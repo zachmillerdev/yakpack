@@ -45,6 +45,7 @@ Some questions are generated fresh for each game, with a random X (`generated.ts
 - About 1 in 10: "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
 - About 1 in 20: "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
 - About 1 in 10: "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `presidents.ts`; add each new president there.
+- As often as any one fixed question: "IQ scores average 100. What percent of people have an IQ above (or below) X?" X is between 70 and 140, and the answer is worked out from the bell curve (standard deviation 15).
 
 Players answer these by picking from a list with suggestions (`pickers.ts`). The pick is turned into a number (a population, or a president's place in order) and scored like a typed guess.
 

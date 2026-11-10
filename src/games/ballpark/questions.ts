@@ -82,17 +82,6 @@ export const QUESTIONS: Question[] = [
     source: { label: "CDC anthropometric reference data, 2021–2023", url: "https://stacks.cdc.gov/view/cdc/174595/cdc_174595_DS1.pdf" },
   },
   {
-    id: "iq-130",
-    kind: "Bell curve",
-    prompt: "IQ scores average 100. What percent of people have an IQ above 130?",
-    unit: "percent",
-    answer: 2.3,
-    answerText: "About 2.3%",
-    explanation:
-      "IQ tests are designed so scores follow a bell curve with a standard deviation of 15. 130 is two standard deviations above average, and only about 2.3% of people are that far out.",
-    source: { label: "Normal distribution: the 68–95–99.7 rule", url: "https://en.wikipedia.org/wiki/68%E2%80%9395%E2%80%9399.7_rule" },
-  },
-  {
     id: "men-six-feet",
     kind: "Bell curve",
     prompt: "What percent of US men are 6'0\" or taller?",
