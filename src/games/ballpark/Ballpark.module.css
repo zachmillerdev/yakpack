@@ -1,0 +1,93 @@
+/* Ballpark's look: a night game under stadium lights. Dark field, chalk-white text, amber scoreboard digits.
+   It's a deliberate single (dark) theme, so it looks the same whatever the system setting. */
+.page {
+  --night: #07130e;
+  --field: #0e271d;
+  --field-2: #133325;
+  --line: #24503d;
+  --chalk: #f1f5ee;
+  --muted: #9cb5a8;
+  --amber: #ffb935;
+  --amber-soft: rgba(255, 185, 53, 0.14);
+  --good: #63d98f;
+  --good-soft: rgba(99, 217, 143, 0.14);
+  --bad: #ff7a66;
+  --bad-soft: rgba(255, 122, 102, 0.14);
+
+  --f-display: "Oswald", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  color-scheme: dark;
+  color: var(--chalk);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.55;
+  background:
+    radial-gradient(ellipse 90% 45% at 50% -10%, rgba(255, 244, 214, 0.12), transparent 70%),
+    var(--night);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+}
+
+.page a {
+  color: var(--amber);
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 8px;
+  font: 500 0.75rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted) !important;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--amber) !important;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 8vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.title span {
+  color: var(--amber);
+}
+
+.tagline {
+  margin: 6px 0 0;
+  color: var(--muted);
+}

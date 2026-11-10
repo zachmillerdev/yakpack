@@ -1,13 +1,13 @@
-// Think Twice server. Cloudflare serves the built React app (dist/) directly; this Worker only handles
-// POST /api/grade, which grades an answer with the Claude API. The API key lives in the ANTHROPIC_API_KEY
-// secret and never reaches the browser.
-import { PUZZLES, type Puzzle } from "../src/puzzles";
+// The Yak Pack server. Cloudflare serves the built React app (dist/) directly; this Worker only handles /api/*:
+//   POST /api/grade                       Think Twice: grades an answer with the Claude API
+//   POST /api/ballpark/rooms              Ballpark: creates a multiplayer room and returns its code
+//   GET  /api/ballpark/rooms/:code/ws     Ballpark: joins a room (WebSocket), handled by the BallparkRoom Durable Object
+// The API key lives in the ANTHROPIC_API_KEY secret and never reaches the browser.
+import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
+import { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN } from "../src/games/ballpark/protocol";
+import type { Env } from "./env";
 
-interface Env {
-  ANTHROPIC_API_KEY?: string;
-  MODEL?: string;
-  GRADE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
-}
+export { BallparkRoom } from "./ballpark-room";
 
 type Verdict = "correct" | "partial" | "incorrect";
 
@@ -131,9 +131,38 @@ async function grade(request: Request, env: Env): Promise<Response> {
   return json(result);
 }
 
+/** Create a room with a fresh code. Retries a few times in the unlikely case a code is already in use. */
+async function createRoom(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (env.ROOM_LIMITER) {
+    const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+    const { success } = await env.ROOM_LIMITER.limit({ key: ip });
+    if (!success) return json({ error: "rate_limited" }, 429);
+  }
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
+    const code = Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
+    const room = env.BALLPARK_ROOMS.get(env.BALLPARK_ROOMS.idFromName(code));
+    const res = await room.fetch(`https://room/init?code=${code}`, { method: "POST" });
+    if (res.ok) return json({ code });
+  }
+  return json({ error: "no_code_available" }, 503);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
+
+    if (pathname === "/api/ballpark/rooms") return createRoom(request, env);
+
+    const join = pathname.match(/^\/api\/ballpark\/rooms\/([A-Za-z]+)\/ws$/);
+    if (join) {
+      const code = join[1].toUpperCase();
+      if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);
+      const room = env.BALLPARK_ROOMS.get(env.BALLPARK_ROOMS.idFromName(code));
+      return room.fetch(request);
+    }
+
     if (pathname === "/api/grade") {
       try {
         return await grade(request, env);
@@ -142,7 +171,7 @@ export default {
         return json({ error: "upstream_error" }, 502);
       }
     }
-    // Anything that isn't a file in dist/.
+    // Only /api/* reaches the Worker (see run_worker_first in wrangler.toml).
     return new Response("Not found", { status: 404 });
   },
 };

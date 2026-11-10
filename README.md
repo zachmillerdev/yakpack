@@ -1,6 +1,11 @@
-# Think Twice
+# The Yak Pack
 
-A quiz game of classic interview brain teasers. Players answer in their own words, Claude grades their reasoning, and every puzzle has a full step-by-step explanation.
+A herd of games for curious minds. The landing page (`/`) lists the games; each game lives at its own address.
+
+| Game | Address |
+|---|---|
+| Think Twice: classic interview brain teasers, graded by Claude | `/think-twice` |
+| Ballpark: guess the number, scored on how close you get. Solo practice or rooms of up to 6 | `/ballpark` |
 
 Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every push to `main` deploys automatically.
 
@@ -8,29 +13,57 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 
 | Path | What it is |
 |---|---|
-| `src/puzzles/` | One file per puzzle, plus `index.ts`, which sets the question order. Most edits happen here. |
-| `src/puzzles/types.ts` | The `Puzzle` type: every field a puzzle has, with notes on each. |
-| `src/components/` | The React components. Each has its own `*.module.css` file next to it. |
-| `src/styles/global.css` | Colours, fonts and page-level styles, including dark mode. |
-| `src/lib/` | Saving progress in the browser (`progress.ts`) and calling the grader (`grade.ts`). |
-| `worker/index.ts` | The server. Grades answers at `POST /api/grade` with the Claude API. |
-| `wrangler.toml` | Cloudflare settings: the model, the rate limit, and where the built app lives. |
+| `src/main.tsx` | Sets up the pages: `/` is the landing page, each game gets `/<slug>`, anything else shows "not found". |
+| `src/pages/` | The landing page, the not-found page and the yak mascot (`Yak.tsx`). |
+| `src/games/index.ts` | The list of games. The landing page and the routes are both built from it. |
+| `src/games/think-twice/` | Everything for Think Twice: `ThinkTwice.tsx`, its components, puzzles and helpers. |
+| `src/games/think-twice/puzzles/` | One file per puzzle, plus `index.ts`, which sets the question order. Most edits happen here. |
+| `src/styles/global.css` | Site-wide basics only. Each page sets its own colours and fonts in its own `*.module.css`. |
+| `src/lib/` | Small helpers shared by every page. |
+| `src/games/ballpark/` | Everything for Ballpark. `questions.ts` holds every question and answer; `scoring.ts` the scoring. |
+| `worker/index.ts` | The server's routes: Think Twice grading (`POST /api/grade`) and creating Ballpark rooms. |
+| `worker/ballpark-room.ts` | One Ballpark multiplayer room (a Cloudflare Durable Object): players, host controls, timer. |
+| `wrangler.toml` | Cloudflare settings: the model, the rate limit, and how addresses are routed. |
 | `index.html` | The page shell Vite builds from. |
 
-## Editing puzzles
+## Adding a game
 
-- **Change a puzzle:** edit its file in `src/puzzles/`. The question, explanation and walkthrough are HTML. Only the question sentence goes in `<b>`.
-- **Add a puzzle:** copy an existing file, give it a new `id`, fill in every field, then import it in `src/puzzles/index.ts` and add it to the `PUZZLES` list where you want it to appear.
-- **Reorder the questions:** reorder the `PUZZLES` list in `src/puzzles/index.ts`. Question numbers follow that order.
+1. Make a folder in `src/games/` with a component for the game, e.g. `src/games/my-game/MyGame.tsx`. Give its outer element its own colour tokens (see `ThinkTwice.module.css`), and call `useDocumentTitle("My Game · The Yak Pack")`.
+2. Add an entry to `GAMES` in `src/games/index.ts`: its `slug` (the address), title, tagline, facts and component.
+3. Optionally, add a small preview picture for its card in `GamePreview` in `src/pages/Landing.tsx`.
+
+That's all: the landing page card and the `/my-game` address appear automatically.
+
+## Editing Ballpark questions
+
+Every question is in `src/games/ballpark/questions.ts`: the prompt, the answer used for scoring, the answer as shown, the unit, an explanation and a source. Questions with a unit other than a percent or a count should say the unit in the prompt ("in dollars", "in kilometers"). Never change an existing question's `id`.
+
+Scoring (`src/games/ballpark/scoring.ts`) is 100 for an exact answer, about 90 for 25% off, 50 for a factor of 2 off, and close to 0 for a factor of 4. Percentages are compared in a way that also respects how close they are to 0% or 100%. The room server and practice mode share the same code, so a change applies to both.
+
+## How Ballpark multiplayer works
+
+- `POST /api/ballpark/rooms` makes a room and returns a 4-letter code. Each code maps to one `BallparkRoom` Durable Object, which holds the room's state and every player's WebSocket (`/api/ballpark/rooms/<code>/ws`).
+- Names must be unique within a room (ignoring case). Rooms hold up to 6 players. New players can only join in the lobby.
+- The host (whoever created the room) changes settings, starts the game, reveals answers early, moves to the next question, removes players and starts another game. If the host drops out, the longest-standing player gets the controls until they come back; if the host leaves, the next player becomes host.
+- A question ends when everyone has answered, when the host reveals it, or when the timer runs out.
+- Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score.
+- Rooms delete themselves after 30 minutes with nobody connected. Rooms use WebSocket hibernation, so idle rooms cost nothing.
+- Durable Objects need a migration entry in `wrangler.toml` the first time they're deployed (already there as `v1`). If you ever rename the class, add a new migration rather than editing the old one.
+
+## Editing Think Twice puzzles
+
+- **Change a puzzle:** edit its file in `src/games/think-twice/puzzles/`. The question, explanation and walkthrough are HTML. Only the question sentence goes in `<b>`.
+- **Add a puzzle:** copy an existing file, give it a new `id`, fill in every field, then import it in `src/games/think-twice/puzzles/index.ts` and add it to the `PUZZLES` list where you want it to appear.
+- **Reorder the questions:** reorder the `PUZZLES` list in `src/games/think-twice/puzzles/index.ts`. Question numbers follow that order.
 - **Never change an existing puzzle's `id`.** Players' saved progress is keyed by it.
 
 The grader reads the same puzzle files, including each puzzle's `gradingNotes`, so there's nothing else to update.
 
 ## Styling
 
-Styles use CSS Modules: each component imports its own `Name.module.css`, and class names are scoped to that component automatically. Colours and fonts are CSS variables in `src/styles/global.css`; use those instead of hard-coded colours so dark mode keeps working.
+Styles use CSS Modules: each component imports its own `Name.module.css`, and class names are scoped to that component automatically. Each page defines its colours and fonts as CSS variables on its outer element (`.page` in `Landing.module.css` and `ThinkTwice.module.css`), including dark mode; use those variables instead of hard-coded colours.
 
-Puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/components/RichText.module.css`.
+Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
 ## Running it on your computer
 
@@ -38,7 +71,7 @@ Requires Node.js.
 
 ```sh
 npm install
-npm run dev          # the app with live reload, at http://localhost:5173
+npm run dev          # the site with live reload, at http://localhost:5173
 ```
 
 Grading needs the Worker too. In a second terminal:
@@ -63,7 +96,9 @@ The API key must be saved in the Cloudflare dashboard as a **Secret** named `ANT
 
 To change the grading model or the rate limit, edit `MODEL` or `[ratelimits.simple]` in `wrangler.toml`.
 
-## How grading works
+Routing: any address that isn't a built file, like `/think-twice`, is served the app's `index.html` (the `single-page-application` setting in `wrangler.toml`), and the app shows the right page. Only `/api/*` reaches the Worker.
+
+## How Think Twice grading works
 
 1. The player submits an answer. The page sends only the puzzle's `id` and the answer to `/api/grade`.
 2. The Worker looks up that puzzle, asks Claude for a verdict (correct, partially correct or incorrect) and a short note, and sends them back.

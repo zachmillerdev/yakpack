@@ -1,0 +1,94 @@
+// Messages between a Ballpark player's browser and the room server, over a WebSocket.
+// Shared by both sides; keep it free of browser- or Worker-only code.
+import type { Kind, Unit } from "./questions";
+
+export const MAX_PLAYERS = 6;
+export const ROUND_OPTIONS = [5, 10, 15] as const;
+export const TIMER_OPTIONS = [0, 30, 60] as const; // seconds; 0 means no timer
+export type RoundCount = (typeof ROUND_OPTIONS)[number];
+export type TimerSeconds = (typeof TIMER_OPTIONS)[number];
+
+export const NAME_MAX_LENGTH = 16;
+/** Room codes use letters that can't be mistaken for each other (no I, O, L). */
+export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ";
+export const CODE_LENGTH = 4;
+export const CODE_PATTERN = /^[A-HJKMNP-Z]{4}$/;
+
+export interface Settings {
+  rounds: RoundCount;
+  timer: TimerSeconds;
+}
+
+export type Phase = "lobby" | "question" | "reveal" | "finished";
+
+export interface PublicPlayer {
+  id: string;
+  name: string;
+  isHost: boolean;
+  connected: boolean;
+  score: number;
+  /** During a question: whether they've locked in a guess (the guess itself stays hidden). */
+  answered: boolean;
+}
+
+export interface PublicQuestion {
+  id: string;
+  prompt: string;
+  unit: Unit;
+  countLabel?: string;
+}
+
+export interface RoundResult {
+  playerId: string;
+  /** null when the player didn't answer in time. */
+  guess: number | null;
+  points: number;
+}
+
+export interface Reveal {
+  answer: number;
+  answerText: string;
+  explanation: string;
+  kind: Kind;
+  source: { label: string; url: string };
+  results: RoundResult[];
+}
+
+export interface RoomView {
+  code: string;
+  phase: Phase;
+  settings: Settings;
+  players: PublicPlayer[];
+  /** 0-based index of the current question, and how many there are this game. */
+  round: number;
+  totalRounds: number;
+  question: PublicQuestion | null;
+  /** When the current question closes (ms since epoch), if there's a timer. */
+  deadline: number | null;
+  /** Your own locked-in guess for the current question. */
+  yourGuess: number | null;
+  reveal: Reveal | null;
+}
+
+export type ClientMessage =
+  | { type: "settings"; settings: Settings }
+  | { type: "start" }
+  | { type: "guess"; value: number }
+  | { type: "reveal" }
+  | { type: "next" }
+  | { type: "playAgain" }
+  | { type: "kick"; playerId: string }
+  | { type: "leave" };
+
+/** Why you couldn't join or were removed. */
+export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked";
+
+export type ServerMessage =
+  | { type: "welcome"; playerId: string; token: string }
+  | { type: "state"; room: RoomView; you: string }
+  | { type: "error"; error: JoinError }
+  | { type: "notice"; message: string };
+
+export function cleanName(raw: string): string {
+  return raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX_LENGTH);
+}

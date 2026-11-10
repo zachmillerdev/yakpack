@@ -247,7 +247,7 @@ export default function PuzzleSheet({ puzzle, number, previous, graderOff, onRec
           <>
             <span className={styles.grading} role="status">
               <span className={styles.dot} />
-              Claude is grading your answer…
+              Grading your answer…
             </span>
             <button className={styles.btn} type="button" onClick={cancelGrading}>
               Cancel

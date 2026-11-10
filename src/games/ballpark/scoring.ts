@@ -1,0 +1,117 @@
+// Ballpark scoring, shared by practice mode and the room server.
+import type { Question, Unit } from "./questions";
+
+/**
+ * How close a guess is, from 0 to 100.
+ *
+ * Closeness is proportional, not absolute:
+ * - Percentages compare log-odds, so 2% vs 4% is a big miss but 47% vs 49% is tiny, and the same holds
+ *   near 100% (95% vs 98% is a big claim).
+ * - Everything else compares the ratio between guess and answer, so guessing double scores the same
+ *   as guessing half.
+ *
+ * score = 100 × e^(−d² / ln 2), where d is that distance. Being off by a factor of 2 scores 50,
+ * about 25% off scores about 90, and a factor of 4 off scores about 6.
+ */
+export function scoreGuess(guess: number, answer: number, unit: Unit): number {
+  const d = signedDistance(guess, answer, unit);
+  if (d == null) return 0;
+  return Math.round(100 * Math.exp((-d * d) / Math.LN2));
+}
+
+/**
+ * How far off a guess is, on the scale the score uses: 0 is spot on, negative is too low, positive too high.
+ * ±0.69 (ln 2) means off by a factor of 2. Returns null for a guess that can't be scored (like 0 for a count).
+ */
+export function signedDistance(guess: number, answer: number, unit: Unit): number | null {
+  if (!Number.isFinite(guess)) return null;
+  if (unit === "percent") {
+    const clamp = (p: number) => Math.min(Math.max(p, 0.05), 99.95) / 100;
+    const logit = (p: number) => Math.log(p / (1 - p));
+    return logit(clamp(guess)) - logit(clamp(answer));
+  }
+  if (guess <= 0) return null;
+  return Math.log(guess / answer);
+}
+
+const MULTIPLIERS: Record<string, number> = {
+  k: 1e3,
+  thousand: 1e3,
+  m: 1e6,
+  mm: 1e6,
+  mil: 1e6,
+  million: 1e6,
+  b: 1e9,
+  bn: 1e9,
+  billion: 1e9,
+  t: 1e12,
+  trillion: 1e12,
+};
+
+/**
+ * Read what a player typed: "1,500", "1.5k", "2 million", "$150,000", "7%", "2.1x" all work.
+ * Returns null when it isn't a usable number.
+ */
+export function parseGuess(text: string): number | null {
+  const cleaned = text
+    .toLowerCase()
+    .replace(/[$,%×\s]/g, "")
+    .replace(/x$/, "")
+    .replace(/(km|meters?|years?|minutes?|mins?|times)$/, "");
+  const m = cleaned.match(/^(\d*\.?\d+)([a-z]*)$/);
+  if (!m) return null;
+  const value = Number(m[1]);
+  const suffix = m[2];
+  if (suffix && !(suffix in MULTIPLIERS)) return null;
+  const result = value * (suffix ? MULTIPLIERS[suffix] : 1);
+  return Number.isFinite(result) && result >= 0 ? result : null;
+}
+
+/** What goes before and after the guess box, and the input hint. */
+export function unitAdornment(q: Pick<Question, "unit" | "countLabel">): { prefix?: string; suffix?: string } {
+  switch (q.unit) {
+    case "percent":
+      return { suffix: "%" };
+    case "dollars":
+      return { prefix: "$" };
+    case "times":
+      return { suffix: "times" };
+    case "km":
+      return { suffix: "km" };
+    case "years":
+      return { suffix: "years" };
+    case "meters":
+      return { suffix: "meters" };
+    case "minutes":
+      return { suffix: "minutes" };
+    case "count":
+      return { suffix: q.countLabel };
+  }
+}
+
+/** Show a number in its unit, e.g. "7%", "$1.07 million", "440,000 km", "2.1×". */
+export function formatValue(value: number, unit: Unit, countLabel?: string): string {
+  const num = (v: number) => {
+    if (v >= 1e6) {
+      const [scale, word] = v >= 1e12 ? [1e12, "trillion"] : v >= 1e9 ? [1e9, "billion"] : [1e6, "million"];
+      return `${trim(v / scale, 3)} ${word}`;
+    }
+    return trim(v, v >= 100 ? 6 : 3);
+  };
+  switch (unit) {
+    case "percent":
+      return `${trim(value, 3)}%`;
+    case "dollars":
+      return `$${num(value)}`;
+    case "times":
+      return `${num(value)}×`;
+    case "count":
+      return countLabel ? `${num(value)} ${countLabel}` : num(value);
+    default:
+      return `${num(value)} ${unit}`;
+  }
+}
+
+function trim(v: number, sig: number): string {
+  return new Intl.NumberFormat("en-US", { maximumSignificantDigits: sig }).format(v);
+}

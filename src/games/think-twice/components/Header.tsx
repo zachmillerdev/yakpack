@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import styles from "./Header.module.css";
 
 interface Props {
@@ -8,9 +9,14 @@ interface Props {
 export default function Header({ solved, total }: Props) {
   return (
     <header className={styles.top}>
-      <h1 className={styles.title}>
-        Think <span className={styles.twice}>Twice</span>
-      </h1>
+      <div>
+        <Link className={styles.back} to="/">
+          ← The Yak Pack
+        </Link>
+        <h1 className={styles.title}>
+          Think <span className={styles.twice}>Twice</span>
+        </h1>
+      </div>
       <div className={styles.stat} aria-live="polite">
         <b>
           {solved}/{total}

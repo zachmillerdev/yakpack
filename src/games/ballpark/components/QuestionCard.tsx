@@ -1,0 +1,85 @@
+import { useState, type FormEvent, type ReactNode } from "react";
+import type { PublicQuestion } from "../protocol";
+import { formatValue, parseGuess, unitAdornment } from "../scoring";
+import ui from "./ui.module.css";
+import styles from "./QuestionCard.module.css";
+
+interface Props {
+  question: PublicQuestion;
+  round: number;
+  totalRounds: number;
+  /** Your locked-in guess, if any. Once set, the input is replaced by it. */
+  lockedGuess: number | null;
+  onGuess: (value: number) => void;
+  /** Extra things for the header line, like a countdown. */
+  aside?: ReactNode;
+  /** Extra things under the guess box, like who has answered. */
+  children?: ReactNode;
+}
+
+export default function QuestionCard({ question, round, totalRounds, lockedGuess, onGuess, aside, children }: Props) {
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { prefix, suffix } = unitAdornment(question);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const value = parseGuess(text);
+    if (value == null) {
+      setError("Type a number, like 12, 1.5, 2,500 or 3 million.");
+      return;
+    }
+    setError(null);
+    onGuess(value);
+  };
+
+  return (
+    <section className={ui.panel}>
+      <div className={styles.meta}>
+        <span>
+          Question <span className={ui.digits}>{round + 1}</span> of {totalRounds}
+        </span>
+        {aside}
+      </div>
+      <h2 className={styles.prompt}>{question.prompt}</h2>
+
+      {lockedGuess == null ? (
+        <form className={styles.form} onSubmit={submit}>
+          <label className={ui.label} htmlFor="guess">
+            Your guess
+          </label>
+          <div className={styles.guessRow}>
+            {prefix && <span className={styles.adorn}>{prefix}</span>}
+            <input
+              id="guess"
+              className={`${ui.input} ${styles.guess}`}
+              inputMode="decimal"
+              autoComplete="off"
+              autoFocus
+              placeholder="Your best guess"
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                setError(null);
+              }}
+            />
+            {suffix && <span className={styles.adorn}>{suffix}</span>}
+            <button className={`${ui.btn} ${ui.primary}`} type="submit">
+              Lock it in
+            </button>
+          </div>
+          {error && (
+            <p className={ui.error} role="alert">
+              {error}
+            </p>
+          )}
+        </form>
+      ) : (
+        <p className={styles.locked}>
+          Locked in: <span className={ui.digits}>{formatValue(lockedGuess, question.unit, question.countLabel)}</span>
+        </p>
+      )}
+      {children}
+    </section>
+  );
+}

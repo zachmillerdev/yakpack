@@ -1,0 +1,56 @@
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font: 500 0.78rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.prompt {
+  margin: 12px 0 20px;
+  font-family: var(--f-body);
+  font-weight: 600;
+  font-size: clamp(1.2rem, 3.6vw, 1.5rem);
+  line-height: 1.35;
+  text-wrap: pretty;
+  max-width: 62ch;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guessRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.guess {
+  width: 13rem;
+  max-width: 100%;
+  font-family: var(--f-mono);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.adorn {
+  font: 500 1.1rem var(--f-mono);
+  color: var(--muted);
+}
+
+.locked {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.locked span {
+  font-size: 1.3rem;
+}

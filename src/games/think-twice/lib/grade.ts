@@ -47,5 +47,5 @@ export async function gradeAnswer(puzzleId: string, answer: string, signal: Abor
 export const GRADE_ERROR_MESSAGES: Record<Exclude<GradeErrorCode, "cancelled">, string> = {
   unavailable: "Grading isn't available right now, so mark this one yourself.",
   rate_limited: "You're submitting answers quickly. Wait a minute before the next one, or mark this one yourself.",
-  failed: "Claude couldn't grade this one, so mark it yourself.",
+  failed: "Your answer couldn't be graded this time, so mark it yourself.",
 };

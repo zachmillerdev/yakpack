@@ -1,0 +1,270 @@
+import { useEffect, useState } from "react";
+import { BY_ID } from "../questions";
+import { MAX_PLAYERS, TIMER_OPTIONS, type JoinError, type RoomView, type Settings } from "../protocol";
+import { useNow, useRoom } from "../lib/useRoom";
+import QuestionCard from "./QuestionCard";
+import RevealPanel from "./RevealPanel";
+import Standings from "./Standings";
+import { RoundPicker } from "./Home";
+import ui from "./ui.module.css";
+import styles from "./Room.module.css";
+
+export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
+  no_room: "There's no room with that code. Check the code and try again.",
+  name_taken: "Someone in that room already has that name. Pick a different one.",
+  room_full: `That room is full (${MAX_PLAYERS} players).`,
+  game_in_progress: "That room's game has already started. Ask the host to let you know when the next one begins.",
+  bad_name: "Enter a name first.",
+  kicked: "The host removed you from the room.",
+};
+
+interface Props {
+  code: string;
+  name: string;
+  /** Called when you leave, or when the server refuses or removes you. */
+  onExit: (message?: string) => void;
+}
+
+export default function Room({ code, name, onExit }: Props) {
+  const { room, you, status, error, send, leave } = useRoom(code, name);
+
+  useEffect(() => {
+    if (error) onExit(JOIN_ERROR_MESSAGES[error]);
+  }, [error, onExit]);
+
+  if (!room || !you) {
+    return (
+      <section className={ui.panel}>
+        <p className={ui.muted}>{status === "closed" ? "Couldn't connect to the room." : `Joining room ${code}…`}</p>
+        {status === "closed" && (
+          <button className={ui.btn} type="button" onClick={() => onExit()}>
+            Back
+          </button>
+        )}
+      </section>
+    );
+  }
+
+  const me = room.players.find((p) => p.id === you);
+  const isHost = !!me?.isHost;
+  const exit = () => {
+    leave();
+    onExit();
+  };
+
+  return (
+    <div className={ui.stack}>
+      <div className={styles.bar}>
+        <span>
+          Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
+        </span>
+        {status === "reconnecting" && <span className={styles.warn}>Reconnecting…</span>}
+        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
+          Leave room
+        </button>
+      </div>
+
+      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "question" && <QuestionPhase room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "reveal" && <RevealPhase room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "finished" && <Final room={room} you={you} isHost={isHost} send={send} onExit={exit} />}
+    </div>
+  );
+}
+
+interface PhaseProps {
+  room: RoomView;
+  you: string;
+  isHost: boolean;
+  send: ReturnType<typeof useRoom>["send"];
+}
+
+function Lobby({ room, you, isHost, send }: PhaseProps) {
+  const [copied, setCopied] = useState(false);
+  const link = `${location.origin}/ballpark?room=${room.code}`;
+  const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
+  const host = room.players.find((p) => p.isHost);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <>
+      <section className={`${ui.panel} ${styles.lobby}`}>
+        <span className={ui.label}>Room code</span>
+        <p className={`${styles.bigCode} ${ui.digits}`}>{room.code}</p>
+        <p className={ui.muted}>
+          Friends can join from the Ballpark page with this code, or with this link:{" "}
+          <span className={styles.link}>{link}</span>{" "}
+          <button className={`${ui.btn} ${styles.copy}`} type="button" onClick={copy}>
+            {copied ? "Copied" : "Copy link"}
+          </button>
+        </p>
+      </section>
+
+      <Standings
+        players={room.players}
+        you={you}
+        title={`Players (${room.players.length}/${MAX_PLAYERS})`}
+        lobby
+        onKick={isHost ? (playerId) => send({ type: "kick", playerId }) : undefined}
+      />
+
+      <section className={ui.panel}>
+        <div className={styles.settings}>
+          <div>
+            <span className={ui.label}>Questions</span>
+            <RoundPicker value={room.settings.rounds} disabled={!isHost} onChange={(rounds) => setSettings({ rounds })} />
+          </div>
+          <div>
+            <span className={ui.label}>Time per question</span>
+            <div className={ui.seg} role="group" aria-label="Time per question">
+              {TIMER_OPTIONS.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={room.settings.timer === t}
+                  disabled={!isHost}
+                  onClick={() => setSettings({ timer: t })}
+                >
+                  {t ? `${t}s` : "None"}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className={styles.startRow}>
+          {isHost ? (
+            <>
+              <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
+                Start game
+              </button>
+              {room.players.length < 2 && <span className={ui.muted}>You can start alone, or wait for friends to join.</span>}
+            </>
+          ) : (
+            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
+function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
+  const question = room.question!;
+  const now = useNow(room.deadline != null);
+  const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
+  const waitingOn = room.players.filter((p) => p.connected && !p.answered).length;
+
+  return (
+    <>
+      <QuestionCard
+        key={`${room.round}-${question.id}`}
+        question={question}
+        round={room.round}
+        totalRounds={room.totalRounds}
+        lockedGuess={room.yourGuess}
+        onGuess={(value) => send({ type: "guess", value })}
+        aside={
+          secondsLeft != null && (
+            <span className={`${styles.timer} ${secondsLeft <= 5 ? styles.timerLow : ""}`}>
+              <span className={ui.digits}>{secondsLeft}</span>s left
+            </span>
+          )
+        }
+      >
+        {room.yourGuess != null && (
+          <p className={ui.muted}>
+            Waiting for {waitingOn} more {waitingOn === 1 ? "player" : "players"}…
+          </p>
+        )}
+        {isHost && (
+          <div className={styles.hostRow}>
+            <button className={ui.btn} type="button" onClick={() => send({ type: "reveal" })}>
+              Reveal answer now
+            </button>
+          </div>
+        )}
+      </QuestionCard>
+      <Standings players={room.players} you={you} showAnswered outOf={room.round * 100} />
+    </>
+  );
+}
+
+function RevealPhase({ room, you, isHost, send }: PhaseProps) {
+  const reveal = room.reveal!;
+  const question = room.question!;
+  const q = BY_ID.get(question.id);
+  const last = room.round + 1 >= room.totalRounds;
+  const host = room.players.find((p) => p.isHost);
+  const names = new Map(room.players.map((p) => [p.id, p.name]));
+
+  return (
+    <>
+      <RevealPanel
+        prompt={question.prompt}
+        unit={question.unit}
+        countLabel={q?.countLabel ?? question.countLabel}
+        answer={reveal.answer}
+        answerText={reveal.answerText}
+        explanation={reveal.explanation}
+        kind={reveal.kind}
+        source={reveal.source}
+        rows={reveal.results
+          .filter((r) => names.has(r.playerId))
+          .map((r) => ({ id: r.playerId, name: names.get(r.playerId)!, guess: r.guess, points: r.points, isYou: r.playerId === you }))}
+        actions={
+          isHost ? (
+            <button className={`${ui.btn} ${ui.primary}`} type="button" autoFocus onClick={() => send({ type: "next" })}>
+              {last ? "See final results" : "Next question"}
+            </button>
+          ) : (
+            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to continue…</span>
+          )
+        }
+      />
+      <Standings players={room.players} you={you} outOf={(room.round + 1) * 100} />
+    </>
+  );
+}
+
+function Final({ room, you, isHost, send, onExit }: PhaseProps & { onExit: () => void }) {
+  const sorted = [...room.players].sort((a, b) => b.score - a.score);
+  const top = sorted[0]?.score ?? 0;
+  const winners = sorted.filter((p) => p.score === top);
+  const max = room.totalRounds * 100;
+
+  return (
+    <>
+      <section className={`${ui.panel} ${styles.final}`}>
+        <span className={ui.label}>Final score</span>
+        <h2 className={styles.winner}>
+          {winners.length > 1 ? "It's a tie!" : winners[0]?.id === you ? "You win!" : `${winners[0]?.name} wins!`}
+        </h2>
+        <p className={ui.muted}>
+          {winners.map((w) => w.name).join(" & ")} with <span className={ui.digits}>{top}</span> of {max} points.
+        </p>
+        <div className={ui.row}>
+          {isHost ? (
+            <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "playAgain" })}>
+              Play again
+            </button>
+          ) : (
+            <span className={ui.muted}>The host can start another game.</span>
+          )}
+          <button className={ui.btn} type="button" onClick={onExit}>
+            Leave room
+          </button>
+        </div>
+      </section>
+      <Standings players={room.players} you={you} outOf={max} title="Final standings" />
+    </>
+  );
+}

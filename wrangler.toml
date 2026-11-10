@@ -6,9 +6,12 @@ compatibility_date = "2026-10-01"
 [build]
 command = "npm run build"
 
-# The built React app. Cloudflare serves these files directly; the Worker only sees /api/grade.
+# The built React app. Cloudflare serves these files directly. Any other address (like /think-twice)
+# gets index.html so the app can show the right page; /api/* goes to the Worker first.
 [assets]
 directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
 
 # The Claude model that grades answers. Haiku is the fastest and cheapest.
 [vars]
@@ -24,3 +27,21 @@ namespace_id = "1001"
   period = 60
 
 # ANTHROPIC_API_KEY is a secret: add it in the Cloudflare dashboard as type "Secret", never here.
+
+# Each visitor can create at most 5 Ballpark rooms per minute.
+[[ratelimits]]
+name = "ROOM_LIMITER"
+namespace_id = "1002"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Ballpark multiplayer rooms: one Durable Object per room code.
+[[durable_objects.bindings]]
+name = "BALLPARK_ROOMS"
+class_name = "BallparkRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BallparkRoom"]

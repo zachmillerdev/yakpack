@@ -1,0 +1,485 @@
+// Ballpark questions. Shared by the browser (practice mode) and the room server (multiplayer).
+// Keep this file free of browser-only code: the Worker imports it too.
+
+/** What kind of number the answer is. Decides how the guess box looks and how closeness is scored. */
+export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes";
+
+/** The kind of intuition the question tests. Shown as a tag after the answer is revealed. */
+export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential";
+
+export interface Question {
+  /** Stable id. Don't change it once published. */
+  id: string;
+  kind: Kind;
+  prompt: string;
+  unit: Unit;
+  /** Optional word shown after the guess box for counts, like "words" or "counties". */
+  countLabel?: string;
+  /** The answer used for scoring. */
+  answer: number;
+  /** How the answer is shown to players, e.g. "About 2%". */
+  answerText: string;
+  /** Why the answer is what it is. */
+  explanation: string;
+  source: { label: string; url: string };
+}
+
+export const QUESTIONS: Question[] = [
+  // ── Your original three ──────────────────────────────────────────────
+  {
+    id: "chicago-asian",
+    kind: "Everyday stats",
+    prompt: "What percent of Chicago residents are Asian?",
+    unit: "percent",
+    answer: 7,
+    answerText: "About 7%",
+    explanation:
+      "In the 2020 census, about 190,000 of Chicago's 2.7 million residents were Asian. People tend to overestimate the size of groups that are visible in their own neighbourhood or in the news.",
+    source: {
+      label: "Chicago Sun-Times, 2020 census",
+      url: "https://chicago.suntimes.com/2021/11/9/22751188/asian-american-population-bridgeport-archer-avenue-chinatown-2020-census-mckinley-park-armour-square",
+    },
+  },
+  {
+    id: "income-above-mean",
+    kind: "Skewed",
+    prompt:
+      "The mean (average) family income in the United States is $152,400. What percent of families earn more than that?",
+    unit: "percent",
+    answer: 33,
+    answerText: "About a third (33%)",
+    explanation:
+      "Not 50%. Incomes are skewed: a small number of very high earners pull the average up, so most families sit below it. The median, the middle family, earns much less than the mean.",
+    source: { label: "FRED, Mean Family Income (2025)", url: "https://fred.stlouisfed.org/data/MAFAINUSA646N" },
+  },
+  {
+    id: "words-half",
+    kind: "Skewed",
+    prompt:
+      "The Oxford English Dictionary has around 520,000 to 600,000 words. How many words would you need to cover 50% of everyday English text and speech?",
+    unit: "count",
+    countLabel: "words",
+    answer: 100,
+    answerText: "About 100 words",
+    explanation:
+      "Word use follows a power law (Zipf's law): a handful of words like \"the\", \"be\", \"to\" and \"of\" do most of the work. The 100 most common words make up about half of all written English.",
+    source: { label: "Most common words in English", url: "https://en.wikipedia.org/wiki/Most_common_words_in_English" },
+  },
+
+  // ── Bell curves ──────────────────────────────────────────────────────
+  {
+    id: "women-taller",
+    kind: "Bell curve",
+    prompt: "US women average 5'3½\" and men 5'9\". What percent of women are taller than the average man?",
+    unit: "percent",
+    answer: 2,
+    answerText: "About 2%",
+    explanation:
+      "The averages are only 5½ inches apart, but heights cluster tightly around the average: 95% of US women are 5'8\" or shorter. Being taller than the average man puts a woman in roughly the top 2%.",
+    source: { label: "CDC anthropometric reference data, 2021–2023", url: "https://stacks.cdc.gov/view/cdc/174595/cdc_174595_DS1.pdf" },
+  },
+  {
+    id: "iq-130",
+    kind: "Bell curve",
+    prompt: "IQ scores average 100. What percent of people have an IQ above 130?",
+    unit: "percent",
+    answer: 2.3,
+    answerText: "About 2.3%",
+    explanation:
+      "IQ tests are designed so scores follow a bell curve with a standard deviation of 15. 130 is two standard deviations above average, and only about 2.3% of people are that far out.",
+    source: { label: "Normal distribution: the 68–95–99.7 rule", url: "https://en.wikipedia.org/wiki/68%E2%80%9395%E2%80%9399.7_rule" },
+  },
+  {
+    id: "men-six-feet",
+    kind: "Bell curve",
+    prompt: "What percent of US men are 6'0\" or taller?",
+    unit: "percent",
+    answer: 14,
+    answerText: "About 14%",
+    explanation:
+      "The average US man is 5'9\", and 90% are under 6'1\". Six feet sounds ordinary because tall men are over-represented in films, sports and dating profiles, but only about 1 in 7 men reach it.",
+    source: { label: "CDC anthropometric reference data, 2021–2023", url: "https://stacks.cdc.gov/view/cdc/174595/cdc_174595_DS1.pdf" },
+  },
+  {
+    id: "low-birthweight",
+    kind: "Bell curve",
+    prompt: "What percent of US babies are born with a low birthweight (under 5½ lb)?",
+    unit: "percent",
+    answer: 8.5,
+    answerText: "8.5%",
+    explanation:
+      "Birthweights form a bell curve around 7–7½ lb, but with a longer tail on the light side, mostly from premature births. That tail makes low birthweight more common than many people expect.",
+    source: { label: "CDC FastStats, births 2024", url: "https://cdc.gov/nchs/fastats/birthweight.htm" },
+  },
+  {
+    id: "due-date",
+    kind: "Bell curve",
+    prompt: "What percent of babies are born on their due date?",
+    unit: "percent",
+    answer: 5,
+    answerText: "About 5%",
+    explanation:
+      "Birth dates spread out over several weeks around the due date. The due date is the single most likely day, but any one day in a spread that wide only gets a small share.",
+    source: { label: "AIMS, citing Khambalia et al. (2013)", url: "https://www.aims.org.uk/information/item/due-date-accuracy" },
+  },
+  {
+    id: "sat-1400",
+    kind: "Bell curve",
+    prompt: "About 2 million students take the SAT each year. What percent score 1400 or higher (out of 1600)?",
+    unit: "percent",
+    answer: 7,
+    answerText: "7%",
+    explanation:
+      "The average SAT score is about 1030, so 1400 is far out in the upper tail. Scores you hear about from friends and college admissions are a very unrepresentative sample.",
+    source: {
+      label: "College Board, 2025 SAT report",
+      url: "https://reports.collegeboard.org/media/pdf/2025-total-group-sat-suite-of-assessments-annual-report_0.pdf",
+    },
+  },
+  {
+    id: "left-handed",
+    kind: "Everyday stats",
+    prompt: "What percent of people are left-handed?",
+    unit: "percent",
+    answer: 10.6,
+    answerText: "About 10.6%",
+    explanation:
+      "A meta-analysis of more than 2 million people put left-handedness at about 10.6%. Depending on how strictly it's defined, estimates range from about 9% to 18%.",
+    source: { label: "Papadatou-Pastou et al. (2020)", url: "https://neurosciencenews.com/left-handedness-study-16070/" },
+  },
+
+  // ── Skewed and power-law ─────────────────────────────────────────────
+  {
+    id: "top1-wealth",
+    kind: "Skewed",
+    prompt: "What share of all US household wealth do the richest 1% of households own?",
+    unit: "percent",
+    answer: 32.5,
+    answerText: "About 32%",
+    explanation:
+      "Wealth is far more concentrated than income. The richest 1% of households hold about a third of all household wealth.",
+    source: { label: "FRED, share of net worth held by the top 1% (2026)", url: "https://fred.stlouisfed.org/graph/?id=WFRBST01134" },
+  },
+  {
+    id: "quakes-m5",
+    kind: "Skewed",
+    prompt: "About 140 earthquakes of magnitude 6 to 6.9 happen worldwide each year. How many of magnitude 5 to 5.9?",
+    unit: "count",
+    countLabel: "earthquakes",
+    answer: 1500,
+    answerText: "About 1,500",
+    explanation:
+      "Earthquakes follow a power law: each step down in magnitude is roughly 10 times more common. Small quakes are vastly more frequent than big ones.",
+    source: { label: "USGS earthquake statistics", url: "https://www.usgs.gov/programs/earthquake-hazards/lists-maps-and-statistics" },
+  },
+  {
+    id: "median-net-worth",
+    kind: "Skewed",
+    prompt: "The mean (average) net worth of US families is about $1.06 million. What's the median, in dollars?",
+    unit: "dollars",
+    answer: 192900,
+    answerText: "$192,900",
+    explanation:
+      "The mean is more than five times the median. A small number of extremely wealthy families drag the average up, so the typical family has far less than the \"average\" suggests.",
+    source: {
+      label: "Federal Reserve, Survey of Consumer Finances 2022",
+      url: "https://www.federalreserve.gov/publications/October-2023-changes-in-us-family-finances-from-2019-to-2022.htm",
+    },
+  },
+  {
+    id: "languages-half",
+    kind: "Skewed",
+    prompt:
+      "About 7,000 languages are spoken in the world today. If you ranked them from most to fewest speakers, how many of the top languages would you need to cover half of the world's population?",
+    unit: "count",
+    countLabel: "languages",
+    answer: 23,
+    answerText: "23",
+    explanation:
+      "A few giants (Mandarin, Spanish, English, Hindi and so on) cover billions of people, while thousands of languages have only a few thousand speakers each.",
+    source: { label: "Ethnologue", url: "https://ethnologue.com/insights/how-many-languages" },
+  },
+  {
+    id: "counties-half",
+    kind: "Skewed",
+    prompt:
+      "The US is divided into 3,142 counties. If you ranked them from most to least populated, how many of the biggest counties would it take to add up to half of all Americans?",
+    unit: "count",
+    countLabel: "counties",
+    answer: 143,
+    answerText: "143",
+    explanation:
+      "Under 5% of counties hold half the population. Big metro counties like Los Angeles County (about 10 million people) dwarf thousands of rural counties with only a few thousand residents.",
+    source: { label: "US Census Bureau (2016 estimates)", url: "https://census.gov/library/stories/2017/10/big-and-small-counties.html" },
+  },
+  {
+    id: "stocks-lose",
+    kind: "Skewed",
+    prompt:
+      "Of all US stocks traded since 1926, what percent did worse over their lifetime than safe Treasury bills?",
+    unit: "percent",
+    answer: 58,
+    answerText: "58%",
+    explanation:
+      "Most individual stocks lose to cash. The market's overall gains come from a tiny group of huge winners: about 4% of stocks account for all of the wealth the market created above Treasury bills.",
+    source: { label: "Bessembinder (2018), via ASU", url: "https://news.wpcarey.asu.edu/20180917-do-stocks-outperform-treasury-bills" },
+  },
+  {
+    id: "endangered-languages",
+    kind: "Skewed",
+    prompt: "What percent of the world's languages are endangered?",
+    unit: "percent",
+    answer: 40,
+    answerText: "About 40%",
+    explanation:
+      "Because so many languages have very few speakers, a large share are at risk. Many have fewer than 1,000 users left.",
+    source: { label: "Ethnologue", url: "https://ethnologue.com/insights/how-many-languages" },
+  },
+
+  // ── Everyday stats ───────────────────────────────────────────────────
+  {
+    id: "ever-lived",
+    kind: "Everyday stats",
+    prompt: "Of all the people who have ever been born, what percent are alive today?",
+    unit: "percent",
+    answer: 7,
+    answerText: "About 7%",
+    explanation:
+      "About 117 billion people have ever been born, and about 8 billion are alive now. The claim that \"most people who ever lived are alive today\" is a myth.",
+    source: { label: "Population Reference Bureau", url: "https://prb.org/articles/how-many-people-have-ever-lived-on-earth/" },
+  },
+  {
+    id: "northern-hemisphere",
+    kind: "Everyday stats",
+    prompt: "What percent of the world's population lives in the Northern Hemisphere?",
+    unit: "percent",
+    answer: 87,
+    answerText: "About 87%",
+    explanation:
+      "Most of the world's land, and nearly all of Asia, Europe and North America, is north of the equator. The Southern Hemisphere is mostly ocean.",
+    source: { label: "Northern Hemisphere", url: "https://en.wikipedia.org/wiki/Northern_Hemisphere" },
+  },
+  {
+    id: "bachelors",
+    kind: "Everyday stats",
+    prompt: "What percent of US adults aged 25 and over have a bachelor's degree or higher?",
+    unit: "percent",
+    answer: 38.6,
+    answerText: "About 39%",
+    explanation: "In 2024, 40.1% of women and 37.1% of men aged 25 and over had at least a bachelor's degree.",
+    source: { label: "US Census Bureau, 2025", url: "https://www.census.gov/newsroom/press-releases/2025/educational-attainment-data.html" },
+  },
+  {
+    id: "internet",
+    kind: "Everyday stats",
+    prompt: "What percent of the world's population uses the internet?",
+    unit: "percent",
+    answer: 75,
+    answerText: "About 75%",
+    explanation: "About 6 billion people were online in 2025, roughly three in four people worldwide.",
+    source: { label: "ITU Facts and Figures 2025", url: "https://www.itu.int/en/mediacentre/Pages/PR-2025-11-17-Facts-and-Figures.aspx" },
+  },
+  {
+    id: "over-65",
+    kind: "Everyday stats",
+    prompt: "What percent of Americans are 65 or older?",
+    unit: "percent",
+    answer: 18,
+    answerText: "18%",
+    explanation: "About 61 million Americans were 65 or older in 2024, compared with 73 million children under 18.",
+    source: { label: "US Census Bureau, 2025", url: "https://www.census.gov/newsroom/press-releases/2025/older-adults-outnumber-children.html" },
+  },
+  {
+    id: "fresh-water",
+    kind: "Everyday stats",
+    prompt: "What percent of Earth's water is fresh water?",
+    unit: "percent",
+    answer: 2.5,
+    answerText: "About 2.5%",
+    explanation:
+      "About 96.5% of Earth's water is in the salty oceans. Most of the fresh water is locked in ice caps and glaciers, so the water in lakes and rivers is a tiny sliver.",
+    source: { label: "USGS", url: "https://usgs.gov/media/images/distribution-water-and-above-earth" },
+  },
+  {
+    id: "twins",
+    kind: "Everyday stats",
+    prompt: "What percent of US births are twins?",
+    unit: "percent",
+    answer: 3,
+    answerText: "About 3%",
+    explanation: "The twin birth rate was 30.1 per 1,000 births in 2024, down from a peak of 33.9 in 2014.",
+    source: { label: "CDC, 2014–2024", url: "https://cdc.gov/nchs/data/hestat/hestat117.htm" },
+  },
+  {
+    id: "o-negative",
+    kind: "Everyday stats",
+    prompt: "What percent of Americans have O-negative blood, the universal donor type?",
+    unit: "percent",
+    answer: 7,
+    answerText: "About 7%",
+    explanation:
+      "O-negative blood can be given to almost anyone, which is why blood banks always need it, but only about 7% of people have it. O-positive is far more common, at about 38%.",
+    source: { label: "American Red Cross", url: "https://www.redcrossblood.org/donate-blood/blood-types/o-blood-type.html" },
+  },
+  {
+    id: "india-china",
+    kind: "Everyday stats",
+    prompt: "What percent of the world's population lives in India or China?",
+    unit: "percent",
+    answer: 35,
+    answerText: "About 35%",
+    explanation: "India (about 1.47 billion) and China (about 1.42 billion) together hold more than a third of the world's 8.2 billion people.",
+    source: { label: "DataReportal, from UN data (2025)", url: "https://datareportal.com/reports/digital-2026-global-population-trends" },
+  },
+  {
+    id: "urban",
+    kind: "Everyday stats",
+    prompt: "What percent of Americans live in urban areas?",
+    unit: "percent",
+    answer: 80,
+    answerText: "80%",
+    explanation: "In the 2020 census, 80% of Americans lived in urban areas, even though urban areas cover only a small part of the country's land.",
+    source: { label: "US Census Bureau, 2020 census", url: "https://census.gov/newsroom/press-releases/2022/urban-rural-populations.html" },
+  },
+  {
+    id: "ocean",
+    kind: "Everyday stats",
+    prompt: "What percent of Earth's surface is covered by ocean?",
+    unit: "percent",
+    answer: 71,
+    answerText: "About 71%",
+    explanation: "The ocean covers just over 70% of the planet's surface and holds about 97% of its water.",
+    source: { label: "NOAA", url: "https://oceanservice.noaa.gov/facts/oceanwater.html" },
+  },
+
+  // ── Compound interest ────────────────────────────────────────────────
+  {
+    id: "invest-10k",
+    kind: "Compounding",
+    prompt: "You invest $10,000 at 7% a year and leave it alone for 40 years. How much do you end up with, in dollars?",
+    unit: "dollars",
+    answer: 149745,
+    answerText: "About $150,000",
+    explanation:
+      "At 7% a year, money doubles about every 10 years (the rule of 72: 72 ÷ 7 ≈ 10). Forty years is four doublings: $10,000 → $20,000 → $40,000 → $80,000 → $160,000.",
+    source: { label: "Calculation: $10,000 × 1.07⁴⁰", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
+  },
+  {
+    id: "credit-card",
+    kind: "Compounding",
+    prompt: "You leave $5,000 unpaid on a credit card at 24% interest (charged monthly) for 5 years. How much do you owe, in dollars?",
+    unit: "dollars",
+    answer: 16405,
+    answerText: "About $16,400",
+    explanation:
+      "24% a year is 2% a month, compounded 60 times. That's more than triple what you borrowed, which is why credit card debt grows so fast when it's left alone.",
+    source: { label: "Calculation: $5,000 × 1.02⁶⁰", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
+  },
+  {
+    id: "start-early",
+    kind: "Compounding",
+    prompt:
+      "Alex invests $5,000 a year from age 25 to 65. Sam invests the same from 35 to 65. Both earn 7% a year. How many times more money does Alex end up with (for example, 1.5)?",
+    unit: "times",
+    answer: 2.1,
+    answerText: "About 2.1 times",
+    explanation:
+      "Alex ends with about $1.07 million and Sam about $505,000. Alex only put in 33% more money, but the early contributions had an extra 10 years, one more doubling, to grow.",
+    source: { label: "Calculation: annual contributions at 7%", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
+  },
+  {
+    id: "fee-cost",
+    kind: "Compounding",
+    prompt:
+      "Your investments earn 7% a year, but you pay a 1% annual fee. Over 40 years, what percent of your final balance does the fee cost you?",
+    unit: "percent",
+    answer: 31,
+    answerText: "About 31%",
+    explanation:
+      "The fee compounds too. Growing at 6% instead of 7% for 40 years leaves you with about 69% of what you'd otherwise have, so a \"1%\" fee takes almost a third.",
+    source: { label: "Calculation: (1.06 ÷ 1.07)⁴⁰", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
+  },
+  {
+    id: "inflation",
+    kind: "Compounding",
+    prompt: "With 3% inflation a year, what will $100 buy in 30 years, in today's dollars?",
+    unit: "dollars",
+    answer: 41.2,
+    answerText: "About $41",
+    explanation:
+      "At 3% a year, prices double about every 24 years (72 ÷ 3). After 30 years, everything costs about 2.4 times as much, so $100 buys what $41 buys today.",
+    source: { label: "Calculation: $100 ÷ 1.03³⁰", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
+  },
+
+  // ── Exponential surprises ────────────────────────────────────────────
+  {
+    id: "quake-energy",
+    kind: "Exponential",
+    prompt: "A magnitude 7 earthquake releases how many times more energy than a magnitude 5?",
+    unit: "times",
+    answer: 1000,
+    answerText: "About 1,000 times",
+    explanation:
+      "Each whole step on the magnitude scale releases about 32 times more energy. Two steps is about 32 × 32 ≈ 1,000.",
+    source: { label: "USGS, earthquake magnitude and energy", url: "https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity" },
+  },
+  {
+    id: "penny-doubling",
+    kind: "Exponential",
+    prompt: "You have 1 cent on day 1 and double it every day. How much do you have on day 30, in dollars?",
+    unit: "dollars",
+    answer: 5368709,
+    answerText: "About $5.4 million",
+    explanation:
+      "Day 30 is 29 doublings of a penny: 2²⁹ cents. Most of the growth happens at the very end: on day 20 you have only about $5,000.",
+    source: { label: "Calculation: $0.01 × 2²⁹", url: "https://en.wikipedia.org/wiki/Exponential_growth" },
+  },
+  {
+    id: "paper-fold",
+    kind: "Exponential",
+    prompt: "If you could fold a sheet of paper (0.1 mm thick) in half 42 times, how thick would it be, in kilometers?",
+    unit: "km",
+    answer: 439805,
+    answerText: "About 440,000 km",
+    explanation:
+      "Each fold doubles the thickness, so 42 folds multiply it by 2⁴², about 4.4 trillion. That's farther than the Moon, which is about 384,000 km away.",
+    source: { label: "Calculation: 0.1 mm × 2⁴²", url: "https://en.wikipedia.org/wiki/Exponential_growth" },
+  },
+  {
+    id: "billion-seconds",
+    kind: "Exponential",
+    prompt: "If you earned $1 every second, nonstop, how long would it take to make $1 billion, in years?",
+    unit: "years",
+    answer: 31.7,
+    answerText: "About 32 years",
+    explanation:
+      "A million seconds is under 12 days, but a billion seconds is nearly 32 years. Millions and billions sound alike, but a billion is a thousand times bigger.",
+    source: { label: "Calculation: 1,000,000,000 seconds", url: "https://en.wikipedia.org/wiki/Orders_of_magnitude_(time)" },
+  },
+  {
+    id: "sun-basketball",
+    kind: "Exponential",
+    prompt: "If the Sun were the size of a basketball, how far away would Earth be, in meters?",
+    unit: "meters",
+    answer: 26,
+    answerText: "About 26 meters",
+    explanation:
+      "At that scale, Earth would be a peppercorn about 2 mm across, 26 meters away. Space is mostly empty: textbook diagrams squash the distances so everything fits on the page.",
+    source: { label: "NASA, Sun facts", url: "https://science.nasa.gov/sun/facts/" },
+  },
+  {
+    id: "humans-minutes",
+    kind: "Exponential",
+    prompt:
+      "If Earth's 4.5-billion-year history were squeezed into one calendar year, how many minutes before 11:59 PM on December 31 would modern humans appear?",
+    unit: "minutes",
+    answer: 34,
+    answerText: "About 34 minutes",
+    explanation:
+      "Modern humans have been around for about 300,000 years, which is about 35 minutes of the cosmic year. All of recorded history, about 5,000 years, fits into the last 35 seconds.",
+    source: { label: "Smithsonian, Homo sapiens (about 300,000 years ago)", url: "https://humanorigins.si.edu/evidence/human-fossils/species/homo-sapiens" },
+  },
+];
+
+export const QUESTION_COUNT = QUESTIONS.length;
+export const BY_ID: ReadonlyMap<string, Question> = new Map(QUESTIONS.map((q) => [q.id, q]));

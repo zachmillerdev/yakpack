@@ -1,5 +1,5 @@
 import { CATEGORIES, DIFFICULTIES, type Puzzle } from "../puzzles";
-import type { CategoryFilter, DifficultyFilter } from "../App";
+import type { CategoryFilter, DifficultyFilter } from "../ThinkTwice";
 import styles from "./Filters.module.css";
 
 interface Props {

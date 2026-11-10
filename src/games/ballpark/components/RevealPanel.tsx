@@ -1,0 +1,121 @@
+import type { ReactNode } from "react";
+import type { Kind, Unit } from "../questions";
+import { formatValue, signedDistance } from "../scoring";
+import ui from "./ui.module.css";
+import styles from "./RevealPanel.module.css";
+
+export interface RevealRow {
+  id: string;
+  name: string;
+  guess: number | null;
+  points: number;
+  isYou?: boolean;
+}
+
+interface Props {
+  prompt: string;
+  unit: Unit;
+  countLabel?: string;
+  answer: number;
+  answerText: string;
+  explanation: string;
+  kind: Kind;
+  source: { label: string; url: string };
+  rows: RevealRow[];
+  /** Buttons or a waiting message. */
+  actions: ReactNode;
+}
+
+/** The answer, how close everyone was, and why. */
+export default function RevealPanel(props: Props) {
+  const { prompt, unit, countLabel, answer, answerText, explanation, kind, source, rows, actions } = props;
+  const sorted = [...rows].sort((a, b) => b.points - a.points);
+
+  return (
+    <section className={ui.panel}>
+      <p className={styles.prompt}>{prompt}</p>
+      <div className={styles.answer}>
+        <span className={ui.label}>Answer</span>
+        <p className={styles.answerText}>{answerText}</p>
+      </div>
+
+      <Meter unit={unit} answer={answer} rows={rows} />
+
+      <table className={styles.results}>
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>Guess</th>
+            <th className={styles.num}>Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((r) => (
+            <tr key={r.id} className={r.isYou ? styles.you : undefined}>
+              <td>
+                {r.name}
+                {r.isYou && r.name !== "You" && <span className={styles.youTag}> (you)</span>}
+              </td>
+              <td>{r.guess == null ? <span className={ui.muted}>No answer</span> : formatValue(r.guess, unit, countLabel)}</td>
+              <td className={`${styles.num} ${ui.digits}`}>{r.points}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div className={styles.why}>
+        <span className={`${ui.pill} ${styles.kind}`}>{kind}</span>
+        <p>{explanation}</p>
+        <p className={styles.source}>
+          Source:{" "}
+          <a href={source.url} target="_blank" rel="noreferrer">
+            {source.label}
+          </a>
+        </p>
+      </div>
+
+      <div className={ui.row}>{actions}</div>
+    </section>
+  );
+}
+
+const RANGE = 2.2; // how far off (in score distance) the edges of the meter are: roughly a factor of 9
+
+/**
+ * A strip with the answer in the middle and each guess placed by how far off it was, on the same
+ * scale the score uses. The bands show 90+ points, 50+ points, and the rest.
+ */
+function Meter({ unit, answer, rows }: { unit: Unit; answer: number; rows: RevealRow[] }) {
+  // Keep markers fully on the strip even when a guess is way off.
+  const pos = (d: number) => Math.min(96, Math.max(4, 50 + (Math.max(-RANGE, Math.min(RANGE, d)) / RANGE) * 50));
+  const inner = (Math.sqrt(Math.LN2 * Math.log(100 / 90)) / RANGE) * 50; // half-width of the 90+ band
+  const outer = (Math.LN2 / RANGE) * 50; // half-width of the 50+ band (a factor of 2)
+  const placed = rows
+    .map((r) => ({ ...r, d: r.guess == null ? null : signedDistance(r.guess, answer, unit) }))
+    .filter((r): r is RevealRow & { d: number } => r.d != null);
+
+  return (
+    <div className={styles.meter} aria-hidden="true">
+      <div className={styles.track}>
+        <div className={styles.band50} style={{ left: `${50 - outer}%`, width: `${outer * 2}%` }} />
+        <div className={styles.band90} style={{ left: `${50 - inner}%`, width: `${inner * 2}%` }} />
+        <div className={styles.center} />
+        {placed.map((r, i) => (
+          <div
+            key={r.id}
+            className={`${styles.marker} ${r.isYou ? styles.markerYou : ""}`}
+            style={{ left: `${pos(r.d)}%`, top: `${8 + (i % 3) * 14}px` }}
+            title={r.name}
+          >
+            {r.name.slice(0, 2)}
+          </div>
+        ))}
+      </div>
+      <div className={styles.scale}>
+        <span>Too low</span>
+        <span>Spot on</span>
+        <span>Too high</span>
+      </div>
+    </div>
+  );
+}

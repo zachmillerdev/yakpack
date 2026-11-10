@@ -1,0 +1,94 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font: 500 0.8rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.bar > :first-child {
+  flex: 1;
+}
+
+.leave {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.warn {
+  color: var(--amber);
+}
+
+.lobby p {
+  margin: 0;
+}
+
+.bigCode {
+  margin: 0 0 8px !important;
+  font-size: clamp(3rem, 14vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: 0.2em;
+}
+
+.link {
+  font-family: var(--f-mono);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  color: var(--chalk);
+}
+
+.copy {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  margin-left: 4px;
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+}
+
+.startRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.timer {
+  font-size: 0.85rem;
+}
+
+.timer span {
+  font-size: 1.15rem;
+}
+
+.timerLow span {
+  color: var(--bad);
+}
+
+.hostRow {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.final {
+  text-align: left;
+}
+
+.winner {
+  margin: 4px 0 6px;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 7vw, 2.8rem);
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.final p {
+  margin: 0 0 18px;
+}

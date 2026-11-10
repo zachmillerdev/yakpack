@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { PUZZLES, type Category, type Difficulty, type Puzzle } from "./puzzles";
 import { loadProgress, saveProgress, type Progress, type Status } from "./lib/progress";
 import Header from "./components/Header";
@@ -6,12 +7,13 @@ import Filters from "./components/Filters";
 import PuzzleSheet from "./components/PuzzleSheet";
 import DoneCard from "./components/DoneCard";
 import AnswerSheet from "./components/AnswerSheet";
-import styles from "./App.module.css";
+import styles from "./ThinkTwice.module.css";
 
 export type CategoryFilter = Category | "All";
 export type DifficultyFilter = Difficulty | "Any";
 
-export default function App() {
+export default function ThinkTwice() {
+  useDocumentTitle("Think Twice · The Yak Pack");
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [category, setCategory] = useState<CategoryFilter>("All");
   const [difficulty, setDifficulty] = useState<DifficultyFilter>("Any");
@@ -102,6 +104,7 @@ export default function App() {
   const puzzle = current == null ? null : PUZZLES[current];
 
   return (
+    <div className={styles.page}>
     <div className={styles.wrap}>
       <Header solved={solved} total={PUZZLES.length} />
       <Filters
@@ -140,6 +143,7 @@ export default function App() {
         onOpen={open}
         onReset={reset}
       />
+    </div>
     </div>
   );
 }

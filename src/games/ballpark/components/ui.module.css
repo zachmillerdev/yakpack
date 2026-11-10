@@ -1,0 +1,154 @@
+/* Shared building blocks for Ballpark screens. Colours come from the .page tokens in Ballpark.module.css. */
+
+.panel {
+  min-width: 0;
+  background: linear-gradient(180deg, var(--field-2), var(--field));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.panelTitle {
+  margin: 0 0 4px;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.label {
+  display: block;
+  margin: 0 0 6px;
+  font: 500 0.72rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.btn {
+  font: 600 0.95rem var(--f-body);
+  padding: 11px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--chalk);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--amber);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.primary {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #1d1300;
+}
+
+.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.danger {
+  color: var(--bad);
+  border-color: transparent;
+  padding-inline: 8px;
+}
+
+.input {
+  font: 500 1.05rem var(--f-body);
+  color: var(--chalk);
+  background: var(--night);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px var(--amber-soft);
+}
+
+.code {
+  font-family: var(--f-mono);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.error {
+  margin: 0;
+  color: var(--bad);
+  font-size: 0.92rem;
+}
+
+/* Segmented picker: 5 / 10 / 15 */
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.seg button {
+  font: 600 0.9rem var(--f-mono);
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.seg button + button {
+  border-left: 1px solid var(--line);
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.seg button:disabled {
+  cursor: default;
+}
+
+/* Scoreboard-style numbers */
+.digits {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--amber);
+}
+
+.pill {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font: 500 0.72rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}

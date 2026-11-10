@@ -1,6 +1,6 @@
 import type { Puzzle } from "../puzzles";
 import type { Progress } from "../lib/progress";
-import type { CategoryFilter, DifficultyFilter } from "../App";
+import type { CategoryFilter, DifficultyFilter } from "../ThinkTwice";
 import Sheet from "./Sheet";
 import styles from "./DoneCard.module.css";
 

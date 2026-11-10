@@ -1,0 +1,150 @@
+.prompt {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.answer {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber);
+}
+
+.answer span {
+  color: var(--amber);
+  margin-bottom: 2px;
+}
+
+.answerText {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.8rem;
+  letter-spacing: 0.02em;
+}
+
+/* The meter */
+.meter {
+  margin: 22px 0 6px;
+}
+
+.track {
+  position: relative;
+  height: 56px;
+  border-radius: 8px;
+  background: var(--bad-soft);
+  overflow: hidden;
+}
+
+.band50 {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--amber-soft);
+}
+
+.band90 {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--good-soft);
+}
+
+.center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--chalk);
+}
+
+.marker {
+  position: absolute;
+  transform: translateX(-50%);
+  min-width: 26px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font: 600 0.7rem var(--f-mono);
+  text-transform: uppercase;
+  color: var(--night);
+  background: var(--chalk);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.markerYou {
+  background: var(--amber);
+}
+
+.scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font: 500 0.68rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+/* Results table */
+.results {
+  width: 100%;
+  margin: 18px 0 4px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.results th {
+  text-align: left;
+  font: 500 0.7rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.results td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.results .num {
+  text-align: right;
+}
+
+.results td.num {
+  font-size: 1.1rem;
+}
+
+.you td {
+  background: var(--amber-soft);
+}
+
+.youTag {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.why {
+  margin: 16px 0 18px;
+  max-width: 62ch;
+}
+
+.why p {
+  margin: 8px 0 0;
+}
+
+.kind {
+  color: var(--amber);
+}
+
+.source {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
