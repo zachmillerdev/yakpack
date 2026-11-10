@@ -2,10 +2,10 @@
 // Keep this file free of browser-only code: the Worker imports it too.
 
 /** What kind of number the answer is. Decides how the guess box looks and how closeness is scored. */
-export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes";
+export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "year";
 
 /** The kind of intuition the question tests. Shown as a tag after the answer is revealed. */
-export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential";
+export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History";
 
 export interface Question {
   /** Stable id. Don't change it once published. */
@@ -478,6 +478,118 @@ export const QUESTIONS: Question[] = [
     explanation:
       "Modern humans have been around for about 300,000 years, which is about 35 minutes of the cosmic year. All of recorded history, about 5,000 years, fits into the last 35 seconds.",
     source: { label: "Smithsonian, Homo sapiens (about 300,000 years ago)", url: "https://humanorigins.si.edu/evidence/human-fossils/species/homo-sapiens" },
+  },
+
+  // ── Years ─────────────────────────────────────────────────────────────
+  {
+    id: "moon-landing",
+    kind: "History",
+    prompt: "In what year did humans first land on the Moon?",
+    unit: "year",
+    answer: 1969,
+    answerText: "1969",
+    explanation: "Apollo 11 landed on July 20, 1969, and Neil Armstrong and Buzz Aldrin walked on the surface that day. It's a good anchor for the other dates in this game.",
+    source: { label: "NASA, Apollo 11", url: "https://www.nasa.gov/mission/apollo-11/" },
+  },
+  {
+    id: "first-email",
+    kind: "History",
+    prompt: "In what year was the first email sent?",
+    unit: "year",
+    answer: 1971,
+    answerText: "1971",
+    explanation: "Ray Tomlinson sent the first networked email in 1971, between two computers side by side, over ARPANET. That's only two years after the Moon landing. He also picked the @ sign to separate the user from the computer.",
+    source: { label: "Centre for Computing History", url: "https://www.computinghistory.org.uk/det/6116/first-e-mail-sent-by-ray-tomlinson" },
+  },
+  {
+    id: "penicillin",
+    kind: "History",
+    prompt: "In what year was penicillin discovered?",
+    unit: "year",
+    answer: 1928,
+    answerText: "1928",
+    explanation: "Alexander Fleming noticed in 1928 that mould had killed bacteria in a dish he'd left out. Antibiotics only became widely available in the 1940s, so they're younger than many people's grandparents.",
+    source: { label: "American Chemical Society", url: "https://www.acs.org/education/whatischemistry/landmarks/flemingpenicillin.html" },
+  },
+  {
+    id: "pluto",
+    kind: "History",
+    prompt: "In what year was Pluto discovered?",
+    unit: "year",
+    answer: 1930,
+    answerText: "1930",
+    explanation: "Clyde Tombaugh found Pluto in 1930. It was reclassified as a dwarf planet in 2006, so it was officially a planet for only 76 years.",
+    source: { label: "History.com, the rise and fall of planet Pluto", url: "https://history.com/news/the-rise-and-fall-of-planet-pluto" },
+  },
+  {
+    id: "first-photograph",
+    kind: "History",
+    prompt: "In what year was the oldest surviving photograph taken?",
+    unit: "year",
+    answer: 1826,
+    answerText: "1826 (or 1827)",
+    explanation: "Nicéphore Niépce's \"View from the Window at Le Gras\" needed an exposure of hours, possibly days. It's dated to 1826 or 1827, so either answer scores full marks.",
+    source: { label: "Harry Ransom Center, University of Texas", url: "https://www.hrc.utexas.edu/press/releases/2012/first-photograph-to-travel.html" },
+  },
+  {
+    id: "fax-machine",
+    kind: "History",
+    prompt: "In what year was the fax machine invented?",
+    unit: "year",
+    answer: 1843,
+    answerText: "1843",
+    explanation: "Alexander Bain patented his \"Electric Printing Telegraph\" in 1843, more than 30 years before the telephone (1876) and before the American Civil War.",
+    source: { label: "Fax (Wikipedia)", url: "https://en.wikipedia.org/wiki/Fax" },
+  },
+  {
+    id: "nintendo",
+    kind: "History",
+    prompt: "In what year was Nintendo founded?",
+    unit: "year",
+    answer: 1889,
+    answerText: "1889",
+    explanation: "Fusajiro Yamauchi started Nintendo in Kyoto in 1889 to make hanafuda, Japanese playing cards. Video games came almost a century later.",
+    source: { label: "Nintendo, company history", url: "https://www.nintendo.co.jp/en/corporate/en/history/index.html" },
+  },
+  {
+    id: "oxford",
+    kind: "History",
+    prompt: "In what year did teaching begin at the University of Oxford?",
+    unit: "year",
+    answer: 1096,
+    answerText: "1096",
+    explanation: "Oxford has no clear founding date, but teaching existed there in some form by 1096. That makes it older than the Aztec Empire, whose capital Tenochtitlan was founded in 1325.",
+    source: { label: "University of Oxford, history", url: "https://ox.ac.uk/about/the-university/history" },
+  },
+  {
+    id: "guillotine",
+    kind: "History",
+    prompt: "In what year did France carry out its last execution by guillotine?",
+    unit: "year",
+    answer: 1977,
+    answerText: "1977",
+    explanation: "Hamida Djandoubi was executed in Marseille in September 1977, a few months after Star Wars came out. France abolished the death penalty in 1981.",
+    source: { label: "Hamida Djandoubi (Wikipedia)", url: "https://en.wikipedia.org/wiki/Hamida_Djandoubi" },
+  },
+  {
+    id: "lighter",
+    kind: "History",
+    prompt: "In what year was the first lighter invented?",
+    unit: "year",
+    answer: 1823,
+    answerText: "1823",
+    explanation: "Johann Döbereiner's lamp of 1823 made a flame from hydrogen and platinum. The first friction matches only went on sale a few years later, in 1827, so lighters came first.",
+    source: { label: "Science Museum Group", url: "https://collection.sciencemuseumgroup.org.uk/objects/co8076929/german-dobereiners-lamp-1823-1889" },
+  },
+  {
+    id: "mammoths",
+    kind: "Everyday stats",
+    prompt: "How many years ago did the last woolly mammoths die out?",
+    unit: "years",
+    answer: 4000,
+    answerText: "About 4,000 years ago",
+    explanation: "Most mammoths vanished about 10,000 years ago, but a small population survived on Wrangel Island, off Siberia, until about 4,000 years ago. By then the Egyptian pyramids had already been built.",
+    source: { label: "National Geographic", url: "https://www.nationalgeographic.com/science/article/woolly-mammoth-last-extinction-genetics" },
   },
 ];
 

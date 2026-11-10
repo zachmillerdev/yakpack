@@ -10,6 +10,8 @@ import type { Question, Unit } from "./questions";
  * - Everything else compares the ratio between guess and answer, so guessing double scores the same
  *   as guessing half.
  *
+ * - Years compare how long ago they were (see signedDistance).
+ *
  * score = 100 × e^(−d² / ln 2), where d is that distance. Being off by a factor of 2 scores 50,
  * about 25% off scores about 90, and a factor of 4 off scores about 6.
  */
@@ -25,6 +27,13 @@ export function scoreGuess(guess: number, answer: number, unit: Unit): number {
  */
 export function signedDistance(guess: number, answer: number, unit: Unit): number | null {
   if (!Number.isFinite(guess)) return null;
+  if (unit === "year") {
+    // Years are compared by how long ago they were: 10 years off is a big miss for 1969 but a good
+    // guess for 1096. Being off by 20% of the time since the event scores 50.
+    const now = new Date().getUTCFullYear();
+    const ago = (y: number) => Math.max(now - y, 0.5);
+    return (-Math.log(ago(guess) / ago(answer)) * Math.LN2) / Math.log(1.2);
+  }
   if (unit === "percent") {
     const clamp = (p: number) => Math.min(Math.max(p, 0.05), 99.95) / 100;
     const logit = (p: number) => Math.log(p / (1 - p));
@@ -84,6 +93,8 @@ export function unitAdornment(q: Pick<Question, "unit" | "countLabel">): { prefi
       return { suffix: "meters" };
     case "minutes":
       return { suffix: "minutes" };
+    case "year":
+      return {};
     case "count":
       return { suffix: q.countLabel };
   }
@@ -105,6 +116,8 @@ export function formatValue(value: number, unit: Unit, countLabel?: string): str
       return `$${num(value)}`;
     case "times":
       return `${num(value)}×`;
+    case "year":
+      return String(Math.round(value));
     case "count":
       return countLabel ? `${num(value)} ${countLabel}` : num(value);
     default:
