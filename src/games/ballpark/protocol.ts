@@ -1,6 +1,7 @@
 // Messages between a Ballpark player's browser and the room server, over a WebSocket.
 // Shared by both sides; keep it free of browser- or Worker-only code.
 import type { Kind, Unit } from "./questions";
+import type { PickKind } from "./pickers";
 
 export const MAX_PLAYERS = 6;
 export const ROUND_OPTIONS = [5, 10, 15] as const;
@@ -36,15 +37,15 @@ export interface PublicQuestion {
   prompt: string;
   unit: Unit;
   countLabel?: string;
-  /** Answer by picking a country (see countryQuestions.ts). */
-  pick?: "country";
+  /** Answer by picking from a list (see pickers.ts). */
+  pick?: PickKind;
 }
 
 export interface RoundResult {
   playerId: string;
   /** null when the player didn't answer in time. */
   guess: number | null;
-  /** The country they picked, for country questions (its code). */
+  /** What they picked, for pick questions (an option id from pickers.ts). */
   pick?: string;
   points: number;
 }
@@ -71,7 +72,7 @@ export interface RoomView {
   deadline: number | null;
   /** Your own locked-in guess for the current question. */
   yourGuess: number | null;
-  /** Your locked-in country, for country questions. */
+  /** Your locked-in pick, for pick questions. */
   yourPick: string | null;
   reveal: Reveal | null;
 }

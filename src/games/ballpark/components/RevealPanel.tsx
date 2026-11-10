@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Unit } from "../questions";
 import { formatValue, signedDistance } from "../scoring";
 import Celebration from "./Celebration";
-import { COUNTRY_BY_CODE, formatPopulation } from "../countryQuestions";
+import { PICKERS, type PickKind } from "../pickers";
 import ui from "./ui.module.css";
 import styles from "./RevealPanel.module.css";
 
@@ -10,7 +10,7 @@ export interface RevealRow {
   id: string;
   name: string;
   guess: number | null;
-  /** The country they picked, for country questions. */
+  /** What they picked, for pick questions. */
   pick?: string;
   points: number;
   isYou?: boolean;
@@ -29,11 +29,13 @@ interface Props {
   actions: ReactNode;
   /** Show the "Home run!" celebration (you scored 100). */
   celebrate?: boolean;
+  /** For pick questions: what kind of thing was picked. */
+  pickKind?: PickKind;
 }
 
 /** The answer, how close everyone was, and why. */
 export default function RevealPanel(props: Props) {
-  const { prompt, unit, countLabel, answer, answerText, explanation, source, rows, actions, celebrate } = props;
+  const { prompt, unit, countLabel, answer, answerText, explanation, source, rows, actions, celebrate, pickKind } = props;
   const sorted = [...rows].sort((a, b) => b.points - a.points);
 
   return (
@@ -62,7 +64,7 @@ export default function RevealPanel(props: Props) {
                 {r.name}
                 {r.isYou && r.name !== "You" && <span className={styles.youTag}> (you)</span>}
               </td>
-              <td>{r.guess == null ? <span className={ui.muted}>No answer</span> : describeGuess(r, unit, countLabel)}</td>
+              <td>{r.guess == null ? <span className={ui.muted}>No answer</span> : describeGuess(r, unit, countLabel, pickKind)}</td>
               <td className={`${styles.num} ${ui.digits}`}>{r.points}</td>
             </tr>
           ))}
@@ -84,11 +86,16 @@ export default function RevealPanel(props: Props) {
   );
 }
 
-/** "Sweden (10.6 million)" for a picked country, otherwise just the number. */
-export function describeGuess(r: { guess: number | null; pick?: string }, unit: Unit, countLabel?: string): string {
+/** "Sweden (10.6 million)" or "Abraham Lincoln (16th)" for a pick, otherwise just the number. */
+export function describeGuess(
+  r: { guess: number | null; pick?: string },
+  unit: Unit,
+  countLabel?: string,
+  pickKind?: PickKind,
+): string {
   if (r.guess == null) return "No answer";
-  const country = r.pick ? COUNTRY_BY_CODE.get(r.pick) : undefined;
-  return country ? `${country.name} (${formatPopulation(country.population)})` : formatValue(r.guess, unit, countLabel);
+  if (r.pick && pickKind) return PICKERS[pickKind].describe(r.pick);
+  return formatValue(r.guess, unit, countLabel);
 }
 
 const RANGE = 2.2; // how far off (in score distance) the edges of the meter are: roughly a factor of 9

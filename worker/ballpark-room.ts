@@ -2,7 +2,8 @@
 // room's state and every player's WebSocket. It uses WebSocket hibernation, so an idle room costs nothing:
 // all state is saved to storage and reloaded when the room wakes up.
 import { DurableObject } from "cloudflare:workers";
-import { COUNTRY_BY_CODE, pickQuestionIds, resolveQuestion } from "../src/games/ballpark/countryQuestions";
+import { pickQuestionIds, resolveQuestion } from "../src/games/ballpark/generated";
+import { PICKERS } from "../src/games/ballpark/pickers";
 import { scoreGuess } from "../src/games/ballpark/scoring";
 import {
   MAX_PLAYERS,
@@ -42,7 +43,7 @@ interface RoomState {
   deadline: number | null;
   /** Guesses for the current question, by player id. */
   guesses: Record<string, number>;
-  /** Picked countries for the current question (country questions only), by player id. */
+  /** What each player picked for the current question (pick questions only), by player id. */
   picks?: Record<string, string>;
   reveal: Reveal | null;
   /** When the last player disconnected; the room is deleted after it's been empty for a while. */
@@ -189,12 +190,13 @@ export class BallparkRoom extends DurableObject<Env> {
         if (room.phase !== "question") return;
         const q = resolveQuestion(room.questionIds[room.round]);
         if (!q) return;
-        if (q.pick === "country") {
-          // The server looks up the population, so nobody can send a made-up number.
-          const country = "pick" in msg ? COUNTRY_BY_CODE.get(String(msg.pick)) : undefined;
-          if (!country) return;
-          room.guesses[player.id] = country.population;
-          (room.picks ??= {})[player.id] = country.code;
+        if (q.pick) {
+          // The server works out the number from the pick, so nobody can send a made-up one.
+          const id = "pick" in msg ? String(msg.pick) : "";
+          const value = PICKERS[q.pick].value(id, q.answer);
+          if (value == null) return;
+          room.guesses[player.id] = value;
+          (room.picks ??= {})[player.id] = id;
         } else {
           const value = "value" in msg ? Number(msg.value) : NaN;
           if (!Number.isFinite(value) || value < 0) return;

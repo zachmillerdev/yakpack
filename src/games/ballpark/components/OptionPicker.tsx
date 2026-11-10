@@ -1,20 +1,22 @@
 import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
-import { findCountry, suggestCountries } from "../countryQuestions";
+import { PICKERS, findOption, suggestOptions, type PickKind } from "../pickers";
 import ui from "./ui.module.css";
 import styles from "./QuestionCard.module.css";
 
 interface Props {
-  onPick: (code: string) => void;
+  kind: PickKind;
+  onPick: (id: string) => void;
 }
 
-/** A text box that suggests countries as you type. Only real countries can be locked in. */
-export default function CountryPicker({ onPick }: Props) {
+/** A text box that suggests options (countries, presidents) as you type. Only real options can be locked in. */
+export default function OptionPicker({ kind, onPick }: Props) {
+  const picker = PICKERS[kind];
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const listId = useId();
-  const suggestions = open ? suggestCountries(text) : [];
+  const suggestions = open ? suggestOptions(kind, text) : [];
 
   const choose = (name: string) => {
     setText(name);
@@ -24,13 +26,15 @@ export default function CountryPicker({ onPick }: Props) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const country = findCountry(text) ?? (suggestions.length === 1 ? suggestions[0] : undefined);
-    if (!country) {
-      setError(text.trim() ? "Pick a country from the list." : "Type a country name.");
+    const typed = findOption(kind, text);
+    const only = suggestOptions(kind, text);
+    const option = typed ?? (only.length === 1 ? only[0] : undefined);
+    if (!option) {
+      setError(text.trim() ? picker.noMatch : "Type a name first.");
       return;
     }
     setError(null);
-    onPick(country.code);
+    onPick(option.id);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -41,7 +45,7 @@ export default function CountryPicker({ onPick }: Props) {
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => (a - 1 + suggestions.length) % suggestions.length);
-    } else if (e.key === "Enter" && !findCountry(text)) {
+    } else if (e.key === "Enter" && !findOption(kind, text)) {
       // Enter on a half-typed name picks the highlighted suggestion; Enter again locks it in.
       e.preventDefault();
       choose(suggestions[active].name);
@@ -53,7 +57,7 @@ export default function CountryPicker({ onPick }: Props) {
   return (
     <form className={styles.form} onSubmit={submit}>
       <label className={ui.label} htmlFor="guess">
-        Your country
+        {picker.label}
       </label>
       <div className={styles.guessRow}>
         <div className={styles.combo}>
@@ -67,7 +71,7 @@ export default function CountryPicker({ onPick }: Props) {
             aria-activedescendant={suggestions.length ? `${listId}-${active}` : undefined}
             autoComplete="off"
             autoFocus
-            placeholder="Start typing a country"
+            placeholder={picker.placeholder}
             value={text}
             onChange={(e) => {
               setText(e.target.value);
@@ -82,7 +86,7 @@ export default function CountryPicker({ onPick }: Props) {
             <ul id={listId} className={styles.suggestions} role="listbox">
               {suggestions.map((c, i) => (
                 <li
-                  key={c.code}
+                  key={c.id}
                   id={`${listId}-${i}`}
                   role="option"
                   aria-selected={i === active}

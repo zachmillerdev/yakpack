@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Question } from "../questions";
 import { scoreGuess } from "../scoring";
-import { COUNTRY_BY_CODE, pickQuestionIds, resolveQuestion } from "../countryQuestions";
+import { pickQuestionIds, resolveQuestion } from "../generated";
+import { PICKERS } from "../pickers";
 import type { RoundCount } from "../protocol";
 import { saveBest } from "../lib/storage";
 import QuestionCard from "./QuestionCard";
@@ -17,7 +18,7 @@ interface Props {
 interface Played {
   question: Question;
   guess: number;
-  /** The country picked, for country questions. */
+  /** What was picked, for pick questions. */
   pick?: string;
   points: number;
 }
@@ -76,7 +77,7 @@ export default function Practice({ rounds, onExit }: Props) {
             {played.map((p) => (
               <tr key={p.question.id}>
                 <td>{p.question.prompt}</td>
-                <td>{describeGuess(p, p.question.unit, p.question.countLabel)}</td>
+                <td>{describeGuess(p, p.question.unit, p.question.countLabel, p.question.pick)}</td>
                 <td>{p.question.answerText}</td>
                 <td className={`${styles.num} ${ui.digits}`}>{p.points}</td>
               </tr>
@@ -130,11 +131,10 @@ export default function Practice({ rounds, onExit }: Props) {
             setPlayed((p) => [...p, { question: q, guess, points: scoreGuess(guess, q.answer, q.unit) }]);
             setRevealed(true);
           }}
-          onPick={(code) => {
-            const country = COUNTRY_BY_CODE.get(code);
-            if (!country) return;
-            const guess = country.population;
-            setPlayed((p) => [...p, { question: q, guess, pick: code, points: scoreGuess(guess, q.answer, q.unit) }]);
+          onPick={(id) => {
+            const guess = q.pick && PICKERS[q.pick].value(id, q.answer);
+            if (guess == null) return;
+            setPlayed((p) => [...p, { question: q, guess, pick: id, points: scoreGuess(guess, q.answer, q.unit) }]);
             setRevealed(true);
           }}
         />
@@ -149,6 +149,7 @@ export default function Practice({ rounds, onExit }: Props) {
           source={q.source}
           rows={[{ id: "you", name: "You", guess: current.guess, pick: current.pick, points: current.points, isYou: true }]}
           celebrate={current.points === 100}
+          pickKind={q.pick}
           actions={
             <button
               className={`${ui.btn} ${ui.primary}`}

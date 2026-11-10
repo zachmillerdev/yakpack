@@ -11,6 +11,7 @@ import type { Question, Unit } from "./questions";
  *   as guessing half.
  *
  * - Years compare how long ago they were (see signedDistance).
+ * - Ordinals (places in a sequence, like the 16th president) compare how many places apart they are.
  *
  * score = 100 × e^(−d² / ln 2), where d is that distance. Being off by a factor of 2 scores 50,
  * about 25% off scores about 90, and a factor of 4 off scores about 6.
@@ -33,6 +34,10 @@ export function signedDistance(guess: number, answer: number, unit: Unit): numbe
     const now = new Date().getUTCFullYear();
     const ago = (y: number) => Math.max(now - y, 0.5);
     return (-Math.log(ago(guess) / ago(answer)) * Math.LN2) / Math.log(1.2);
+  }
+  if (unit === "ordinal") {
+    // Places in a sequence (like the 16th president): 3 places off scores 50, 1 place off about 93.
+    return ((guess - answer) * Math.LN2) / 3;
   }
   if (unit === "percent") {
     const clamp = (p: number) => Math.min(Math.max(p, 0.05), 99.95) / 100;
@@ -96,6 +101,7 @@ export function unitAdornment(q: Pick<Question, "unit" | "countLabel">): { prefi
     case "hours":
       return { suffix: "hours" };
     case "year":
+    case "ordinal":
       return {};
     case "count":
       return { suffix: q.countLabel };
@@ -120,6 +126,11 @@ export function formatValue(value: number, unit: Unit, countLabel?: string): str
       return `${num(value)}×`;
     case "year":
       return String(Math.round(value));
+    case "ordinal": {
+      const n = Math.round(value);
+      const r = n % 100;
+      return `${n}${r >= 11 && r <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+    }
     case "count":
       return countLabel ? `${num(value)} ${countLabel}` : num(value);
     default:

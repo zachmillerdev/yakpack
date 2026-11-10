@@ -1,11 +1,12 @@
 // Ballpark questions. Shared by the browser (practice mode) and the room server (multiplayer).
 // Keep this file free of browser-only code: the Worker imports it too.
+import type { PickKind } from "./pickers";
 
 /** What kind of number the answer is. Decides how the guess box looks and how closeness is scored. */
-export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "hours" | "year";
+export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "hours" | "year" | "ordinal";
 
 /** The kind of intuition the question tests. Shown as a tag after the answer is revealed. */
-export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History";
+export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History" | "Conversion";
 
 export interface Question {
   /** Stable id. Don't change it once published. */
@@ -15,8 +16,8 @@ export interface Question {
   unit: Unit;
   /** Optional word shown after the guess box for counts, like "words" or "counties". */
   countLabel?: string;
-  /** Set when players answer by picking a country instead of typing a number; the country's population is scored. */
-  pick?: "country";
+  /** Set when players answer by picking from a list instead of typing a number (see pickers.ts). */
+  pick?: PickKind;
   /** The answer used for scoring. */
   answer: number;
   /** How the answer is shown to players, e.g. "About 2%". */
@@ -727,6 +728,152 @@ export const QUESTIONS: Question[] = [
     explanation:
       "Researchers measured real showers with water meters in homes across North America. At about 2 gallons a minute, that's around 16 gallons (60 liters) per shower.",
     source: { label: "Alliance for Water Efficiency", url: "https://home-water-works.org/indoor-use/showers" },
+  },
+
+  // ── Conversions ──────────────────────────────────────────────────────
+  {
+    id: "feet-in-mile",
+    kind: "Conversion",
+    prompt: "How many feet are in a mile?",
+    unit: "count",
+    countLabel: "feet",
+    answer: 5280,
+    answerText: "5,280 feet",
+    explanation:
+      "The mile comes from the Roman mille passus, 1,000 paces. England later stretched it to 8 furlongs (a furlong is the length of a plowed furrow, 660 feet), giving the odd 5,280.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "yards-in-mile",
+    kind: "Conversion",
+    prompt: "How many yards are in a mile?",
+    unit: "count",
+    countLabel: "yards",
+    answer: 1760,
+    answerText: "1,760 yards",
+    explanation:
+      "5,280 feet divided by 3 feet per yard. That's about 17½ American football fields, not counting the end zones.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "acres-in-sq-mile",
+    kind: "Conversion",
+    prompt: "How many acres are in a square mile?",
+    unit: "count",
+    countLabel: "acres",
+    answer: 640,
+    answerText: "640 acres",
+    explanation:
+      "A square mile is 8 furlongs by 8 furlongs, and each acre is a tenth of a square furlong. Old US land grants were often a quarter section: 160 acres.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "oz-in-gallon",
+    kind: "Conversion",
+    prompt: "How many US fluid ounces are in a gallon?",
+    unit: "count",
+    countLabel: "ounces",
+    answer: 128,
+    answerText: "128 fluid ounces",
+    explanation:
+      "A gallon is 4 quarts, a quart 2 pints, a pint 2 cups, and a cup 8 fluid ounces: 4 × 2 × 2 × 8 = 128.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "cups-in-gallon",
+    kind: "Conversion",
+    prompt: "How many cups are in a gallon?",
+    unit: "count",
+    countLabel: "cups",
+    answer: 16,
+    answerText: "16 cups",
+    explanation:
+      "A gallon is 4 quarts and each quart is 4 cups. A gallon of milk is enough to fill 16 glasses.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "tsp-in-cup",
+    kind: "Conversion",
+    prompt: "How many teaspoons are in a cup?",
+    unit: "count",
+    countLabel: "teaspoons",
+    answer: 48,
+    answerText: "48 teaspoons",
+    explanation:
+      "A cup is 16 tablespoons, and each tablespoon is 3 teaspoons.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "ml-in-cup",
+    kind: "Conversion",
+    prompt: "How many milliliters are in a US cup?",
+    unit: "count",
+    countLabel: "milliliters",
+    answer: 236.6,
+    answerText: "About 237 milliliters",
+    explanation:
+      "A US cup is 8 fluid ounces, and a fluid ounce is about 29.6 ml. Recipes from Australia, Canada and the UK often use a metric cup of 250 ml instead.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "liters-in-gallon",
+    kind: "Conversion",
+    prompt: "How many liters are in a US gallon?",
+    unit: "count",
+    countLabel: "liters",
+    answer: 3.785,
+    answerText: "About 3.8 liters",
+    explanation:
+      "A US gallon is defined as exactly 231 cubic inches, about 3.785 liters. The UK's imperial gallon is bigger: about 4.55 liters.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "grams-in-ounce",
+    kind: "Conversion",
+    prompt: "How many grams are in an ounce (by weight)?",
+    unit: "count",
+    countLabel: "grams",
+    answer: 28.35,
+    answerText: "About 28 grams",
+    explanation:
+      "An ounce is a sixteenth of a pound: about 28.35 grams. A slice of bread weighs about an ounce.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "lb-in-kg",
+    kind: "Conversion",
+    prompt: "How many pounds are in a kilogram?",
+    unit: "count",
+    countLabel: "pounds",
+    answer: 2.205,
+    answerText: "About 2.2 pounds",
+    explanation:
+      "Since 1959 the pound has been defined as exactly 0.45359237 kg, so a kilogram is about 2.205 pounds.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "km-in-mile",
+    kind: "Conversion",
+    prompt: "How many kilometers are in a mile?",
+    unit: "count",
+    countLabel: "km",
+    answer: 1.609,
+    answerText: "About 1.6 km",
+    explanation:
+      "A mile is exactly 1.609344 km. A handy coincidence: the ratio is close to the golden ratio (1.618), so neighbouring Fibonacci numbers convert roughly: 5 miles ≈ 8 km.",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+  {
+    id: "inches-in-meter",
+    kind: "Conversion",
+    prompt: "How many inches are in a meter?",
+    unit: "count",
+    countLabel: "inches",
+    answer: 39.37,
+    answerText: "About 39.4 inches",
+    explanation:
+      "Since 1959 an inch has been exactly 2.54 cm, so a meter is about 39.37 inches, a little over a yard (36 inches).",
+    source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
   },
 ];
 

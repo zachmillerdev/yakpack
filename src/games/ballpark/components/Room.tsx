@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { resolveQuestion } from "../countryQuestions";
+import { resolveQuestion } from "../generated";
 import { MAX_PLAYERS, TIMER_OPTIONS, type JoinError, type RoomView, type Settings } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
 import QuestionCard from "./QuestionCard";
@@ -220,6 +220,7 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
         answerText={reveal.answerText}
         explanation={reveal.explanation}
         source={reveal.source}
+        pickKind={question.pick}
         celebrate={reveal.results.some((r) => r.playerId === you && r.points === 100)}
         rows={reveal.results
           .filter((r) => names.has(r.playerId))
