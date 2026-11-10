@@ -2,6 +2,9 @@ name = "personal-site"
 main = "worker/index.ts"
 compatibility_date = "2026-10-01"
 
+# The site's own domain. The workers.dev address keeps working too.
+routes = [{ pattern = "zachmiller.dev", custom_domain = true }]
+
 # Builds the React app into dist/ before every deploy.
 [build]
 command = "npm run build"
