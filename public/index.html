@@ -1372,10 +1372,10 @@ function render() {
       <button class="btn" type="button" id="cancelGrade">Cancel</button>
       <button class="linkish" type="button" id="selfInstead">Mark it myself</button>`;
   } else if (view.selfGrade) {
-    actions = `<span class="lbl" style="margin:0">How did you do?</span>
-      <button class="btn good" type="button" data-self="right">I got it</button>
-      <button class="btn" type="button" data-self="partial">Partly</button>
-      <button class="btn bad" type="button" data-self="wrong">Missed it</button>`;
+    actions = `<span class="lbl" style="margin:0">Mark your answer</span>
+      <button class="btn good" type="button" data-self="right">Correct</button>
+      <button class="btn" type="button" data-self="partial">Partly correct</button>
+      <button class="btn bad" type="button" data-self="wrong">Incorrect</button>`;
   } else {
     const hintBtn = `<button class="btn" type="button" id="hintBtn" ${view.hintsShown >= p.hints.length ? "disabled" : ""}>${view.hintsShown >= p.hints.length ? "No more hints" : "Show a hint"}</button>`;
     actions = choices
@@ -1384,7 +1384,7 @@ function render() {
          <span class="kbd">${navigator.platform.includes("Mac") ? "⌘" : "Ctrl"}+Enter: submit</span>`;
   }
 
-  const verdictWord = st === "right" ? "Correct." : st === "partial" ? "Partly right." : st === "shown" ? "" : "Not quite.";
+  const verdictWord = st === "right" ? "Correct." : st === "partial" ? "Partly correct." : st === "shown" ? "" : "Incorrect.";
   const showExplain = view.done || view.selfGrade;
   sheet.innerHTML = `
     <div class="grade ${st === "right" ? "ok" : st === "partial" ? "mid" : ""}" ${view.done && st !== "shown" ? "" : "hidden"} aria-hidden="true">${st === "right" ? "✓" : st === "partial" ? "½" : "✗"}</div>
@@ -1423,14 +1423,14 @@ function render() {
 function renderGrid() {
   const res = Object.values(state.results);
   const c = s => res.filter(r => statusOf(r) === s).length;
-  $("legend").textContent = `${c("right")} right · ${c("partial")} partly · ${c("wrong")} missed · ${c("shown")} revealed · ${PUZZLES.length - res.length} open`;
+  $("legend").textContent = `${c("right")} correct · ${c("partial")} partly correct · ${c("wrong")} incorrect · ${c("shown")} revealed · ${PUZZLES.length - res.length} open`;
   $("grid").innerHTML = PUZZLES.map((p, i) => {
     const s = statusOf(state.results[p.id]);
     let cls = "cell";
     if (s) cls += " " + s;
     if (i === view.idx) cls += " current";
     if (!inFilter(p)) cls += " off";
-    return `<button class="${cls}" type="button" data-q="${i}" title="${p.title}" aria-label="Question ${i + 1}: ${p.title}${s ? ", " + (s === "right" ? "correct" : s === "partial" ? "partly correct" : s === "shown" ? "answer revealed" : "missed") : ""}">${i + 1}</button>`;
+    return `<button class="${cls}" type="button" data-q="${i}" title="${p.title}" aria-label="Question ${i + 1}: ${p.title}${s ? ", " + (s === "right" ? "correct" : s === "partial" ? "partly correct" : s === "shown" ? "answer revealed" : "incorrect") : ""}">${i + 1}</button>`;
   }).join("");
   $("resetArea").innerHTML = view.confirming
     ? `<span class="confirm">Erase all answers? <button class="linkish" id="resetYes" type="button">Yes, reset</button><button class="linkish" id="resetNo" type="button">Cancel</button></span>`
