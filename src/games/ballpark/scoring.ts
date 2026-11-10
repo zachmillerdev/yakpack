@@ -71,7 +71,7 @@ export function parseGuess(text: string): number | null {
     .toLowerCase()
     .replace(/[$,%×\s]/g, "")
     .replace(/x$/, "")
-    .replace(/(km|meters?|years?|minutes?|mins?|times)$/, "");
+    .replace(/(km|meters?|years?|minutes?|mins?|hours?|mph|times)$/, "");
   const m = cleaned.match(/^(\d*\.?\d+)([a-z]*)$/);
   if (!m) return null;
   const value = Number(m[1]);
@@ -100,6 +100,8 @@ export function unitAdornment(q: Pick<Question, "unit" | "countLabel">): { prefi
       return { suffix: "minutes" };
     case "hours":
       return { suffix: "hours" };
+    case "mph":
+      return { suffix: "mph" };
     case "year":
     case "ordinal":
       return {};

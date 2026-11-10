@@ -40,14 +40,15 @@ Every question is in `src/games/ballpark/questions.ts`: the prompt, the answer u
 
 Scoring (`src/games/ballpark/scoring.ts`) is 100 for an exact answer, about 90 for 25% off, 50 for a factor of 2 off, and close to 0 for a factor of 4. Percentages are compared in a way that also respects how close they are to 0% or 100%. Years (unit `year`) are compared by how long ago they were, so 10 years off is a big miss for 1969 but a good guess for 1096; being off by 20% of the time since the event scores 50. The room server and practice mode share the same code, so a change applies to both.
 
-Some questions are generated fresh for each game, with a random X (`generated.ts`). Each question independently has these odds, so a game can have none of a kind, or several:
+Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each question independently has these odds, so a game can have none of a kind, or several:
 
 - About 1 in 10: "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
-- About 1 in 20: "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
 - About 1 in 10: "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `presidents.ts`; add each new president there.
-- As often as any one fixed question: "IQ scores average 100. What percent of people have an IQ above (or below) X?" X is between 70 and 140, and the answer is worked out from the bell curve (standard deviation 15).
+- About 1 in 20: "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
+- About 1 in 20: "What is the top speed of a cheetah, in miles per hour?", for one of the 100 animals in `animals.ts`. Each animal names its source.
+- Formula questions (`formulas.ts`), each as often as any one fixed question: compound interest, credit card debt, starting to invest early, investment fees, inflation, earthquake energy, a doubling penny, folding paper, earning $1 a second, IQ and height percentages (from the bell curve), and how far each planet would be if the Sun were a basketball. Their numbers are picked at random from sensible ranges, and the answers are calculated.
 
-Players answer these by picking from a list with suggestions (`pickers.ts`). The pick is turned into a number (a population, or a president's place in order) and scored like a typed guess.
+The country, president and language questions are answered by picking from a list with suggestions (`pickers.ts`). The pick is turned into a number (a population, or a president's place in order) and scored like a typed guess.
 
 ## How Ballpark multiplayer works
 

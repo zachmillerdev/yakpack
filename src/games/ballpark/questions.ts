@@ -3,7 +3,7 @@
 import type { PickKind } from "./pickers";
 
 /** What kind of number the answer is. Decides how the guess box looks and how closeness is scored. */
-export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "hours" | "year" | "ordinal";
+export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "hours" | "mph" | "year" | "ordinal";
 
 /** The kind of intuition the question tests. Shown as a tag after the answer is revealed. */
 export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History" | "Conversion";
@@ -79,17 +79,6 @@ export const QUESTIONS: Question[] = [
     answerText: "About 2%",
     explanation:
       "The averages are only 5½ inches apart, but heights cluster tightly around the average: 95% of US women are 5'8\" or shorter. Being taller than the average man puts a woman in roughly the top 2%.",
-    source: { label: "CDC anthropometric reference data, 2021–2023", url: "https://stacks.cdc.gov/view/cdc/174595/cdc_174595_DS1.pdf" },
-  },
-  {
-    id: "men-six-feet",
-    kind: "Bell curve",
-    prompt: "What percent of US men are 6'0\" or taller?",
-    unit: "percent",
-    answer: 14,
-    answerText: "About 14%",
-    explanation:
-      "The average US man is 5'9\", and 90% are under 6'1\". Six feet sounds ordinary because tall men are over-represented in films, sports and dating profiles, but only about 1 in 7 men reach it.",
     source: { label: "CDC anthropometric reference data, 2021–2023", url: "https://stacks.cdc.gov/view/cdc/174595/cdc_174595_DS1.pdf" },
   },
   {
@@ -333,121 +322,7 @@ export const QUESTIONS: Question[] = [
     source: { label: "NOAA", url: "https://oceanservice.noaa.gov/facts/oceanwater.html" },
   },
 
-  // ── Compound interest ────────────────────────────────────────────────
-  {
-    id: "invest-10k",
-    kind: "Compounding",
-    prompt: "You invest $10,000 at 7% a year and leave it alone for 40 years. How much do you end up with, in dollars?",
-    unit: "dollars",
-    answer: 149745,
-    answerText: "About $150,000",
-    explanation:
-      "At 7% a year, money doubles about every 10 years (the rule of 72: 72 ÷ 7 ≈ 10). Forty years is four doublings: $10,000 → $20,000 → $40,000 → $80,000 → $160,000.",
-    source: { label: "Calculation: $10,000 × 1.07⁴⁰", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
-  },
-  {
-    id: "credit-card",
-    kind: "Compounding",
-    prompt: "You leave $5,000 unpaid on a credit card at 24% interest (charged monthly) for 5 years. How much do you owe, in dollars?",
-    unit: "dollars",
-    answer: 16405,
-    answerText: "About $16,400",
-    explanation:
-      "24% a year is 2% a month, compounded 60 times. That's more than triple what you borrowed, which is why credit card debt grows so fast when it's left alone.",
-    source: { label: "Calculation: $5,000 × 1.02⁶⁰", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
-  },
-  {
-    id: "start-early",
-    kind: "Compounding",
-    prompt:
-      "Alex invests $5,000 a year from age 25 to 65. Sam invests the same from 35 to 65. Both earn 7% a year. How many times more money does Alex end up with (for example, 1.5)?",
-    unit: "times",
-    answer: 2.1,
-    answerText: "About 2.1 times",
-    explanation:
-      "Alex ends with about $1.07 million and Sam about $505,000. Alex only put in 33% more money, but the early contributions had an extra 10 years, one more doubling, to grow.",
-    source: { label: "Calculation: annual contributions at 7%", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
-  },
-  {
-    id: "fee-cost",
-    kind: "Compounding",
-    prompt:
-      "Your investments earn 7% a year, but you pay a 1% annual fee. Over 40 years, what percent of your final balance does the fee cost you?",
-    unit: "percent",
-    answer: 31,
-    answerText: "About 31%",
-    explanation:
-      "The fee compounds too. Growing at 6% instead of 7% for 40 years leaves you with about 69% of what you'd otherwise have, so a \"1%\" fee takes almost a third.",
-    source: { label: "Calculation: (1.06 ÷ 1.07)⁴⁰", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
-  },
-  {
-    id: "inflation",
-    kind: "Compounding",
-    prompt: "With 3% inflation a year, what will $100 buy in 30 years, in today's dollars?",
-    unit: "dollars",
-    answer: 41.2,
-    answerText: "About $41",
-    explanation:
-      "At 3% a year, prices double about every 24 years (72 ÷ 3). After 30 years, everything costs about 2.4 times as much, so $100 buys what $41 buys today.",
-    source: { label: "Calculation: $100 ÷ 1.03³⁰", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
-  },
-
   // ── Exponential surprises ────────────────────────────────────────────
-  {
-    id: "quake-energy",
-    kind: "Exponential",
-    prompt: "A magnitude 7 earthquake releases how many times more energy than a magnitude 5?",
-    unit: "times",
-    answer: 1000,
-    answerText: "About 1,000 times",
-    explanation:
-      "Each whole step on the magnitude scale releases about 32 times more energy. Two steps is about 32 × 32 ≈ 1,000.",
-    source: { label: "USGS, earthquake magnitude and energy", url: "https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity" },
-  },
-  {
-    id: "penny-doubling",
-    kind: "Exponential",
-    prompt: "You have 1 cent on day 1 and double it every day. How much do you have on day 30, in dollars?",
-    unit: "dollars",
-    answer: 5368709,
-    answerText: "About $5.4 million",
-    explanation:
-      "Day 30 is 29 doublings of a penny: 2²⁹ cents. Most of the growth happens at the very end: on day 20 you have only about $5,000.",
-    source: { label: "Calculation: $0.01 × 2²⁹", url: "https://en.wikipedia.org/wiki/Exponential_growth" },
-  },
-  {
-    id: "paper-fold",
-    kind: "Exponential",
-    prompt: "If you could fold a sheet of paper (0.1 mm thick) in half 42 times, how thick would it be, in kilometers?",
-    unit: "km",
-    answer: 439805,
-    answerText: "About 440,000 km",
-    explanation:
-      "Each fold doubles the thickness, so 42 folds multiply it by 2⁴², about 4.4 trillion. That's farther than the Moon, which is about 384,000 km away.",
-    source: { label: "Calculation: 0.1 mm × 2⁴²", url: "https://en.wikipedia.org/wiki/Exponential_growth" },
-  },
-  {
-    id: "billion-seconds",
-    kind: "Exponential",
-    prompt: "If you earned $1 every second, nonstop, how long would it take to make $1 billion, in years?",
-    unit: "years",
-    answer: 31.7,
-    answerText: "About 32 years",
-    explanation:
-      "A million seconds is under 12 days, but a billion seconds is nearly 32 years. Millions and billions sound alike, but a billion is a thousand times bigger.",
-    source: { label: "Calculation: 1,000,000,000 seconds", url: "https://en.wikipedia.org/wiki/Orders_of_magnitude_(time)" },
-  },
-  {
-    id: "sun-basketball",
-    kind: "Exponential",
-    prompt: "If the Sun were the size of a basketball, how far away would Earth be, in meters?",
-    unit: "meters",
-    answer: 26,
-    answerText: "About 26 meters",
-    explanation:
-      "At that scale, Earth would be a peppercorn about 2 mm across, 26 meters away. Space is mostly empty: textbook diagrams squash the distances so everything fits on the page.",
-    source: { label: "NASA, Sun facts", url: "https://science.nasa.gov/sun/facts/" },
-  },
   {
     id: "humans-minutes",
     kind: "Exponential",

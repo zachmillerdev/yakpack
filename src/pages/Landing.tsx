@@ -43,7 +43,7 @@ export default function Landing() {
           <Yak className={styles.yak} />
           <div>
             <h1 className={styles.title}>The Yak Pack</h1>
-            <p className={styles.tagline}>A herd of games for curious minds.</p>
+            <p className={styles.tagline}>A herd of games for curious minds</p>
           </div>
         </div>
         <Mountains />
