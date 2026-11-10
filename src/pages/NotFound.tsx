@@ -1,11 +1,11 @@
 import { Link } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
-import { PrayerFlags } from "./Landing";
+import { PrayerFlags } from "./YakPack";
 import Yak from "./Yak";
-import styles from "./Landing.module.css";
+import styles from "./YakPack.module.css";
 
 export default function NotFound() {
-  useDocumentTitle("Page not found · The Yak Pack");
+  useDocumentTitle("Page not found · Zach Miller");
   return (
     <div className={styles.page}>
       <PrayerFlags />
@@ -13,7 +13,9 @@ export default function NotFound() {
         <Yak className={styles.yak} />
         <h1>This yak wandered off</h1>
         <p>There's no page at this address.</p>
-        <Link to="/">Back to The Yak Pack</Link>
+        <p>
+          <Link to="/">Go to the homepage</Link> or <Link to="/games">play a game</Link>.
+        </p>
       </main>
     </div>
   );

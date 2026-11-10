@@ -2,14 +2,17 @@ name = "personal-site"
 main = "worker/index.ts"
 compatibility_date = "2026-10-01"
 
-# The site's own domain. The workers.dev address keeps working too.
-routes = [{ pattern = "zachmiller.dev", custom_domain = true }]
+# The site's own domains. The workers.dev address keeps working too.
+routes = [
+  { pattern = "zachmiller.dev", custom_domain = true },
+  { pattern = "www.zachmiller.dev", custom_domain = true },
+]
 
 # Builds the React app into dist/ before every deploy.
 [build]
 command = "npm run build"
 
-# The built React app. Cloudflare serves these files directly. Any other address (like /think-twice)
+# The built React app. Cloudflare serves these files directly. Any other address (like /games/ballpark)
 # gets index.html so the app can show the right page; /api/* goes to the Worker first.
 [assets]
 directory = "./dist"

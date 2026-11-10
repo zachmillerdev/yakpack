@@ -378,6 +378,11 @@
   border-top: 1px solid var(--line);
 }
 
+.footer a {
+  color: var(--wool);
+  font-weight: 600;
+}
+
 /* Ballpark preview: a scrap of its night-game scoreboard. Uses Ballpark's own colours. */
 .scoreboard {
   position: relative;

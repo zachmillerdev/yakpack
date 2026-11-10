@@ -10,7 +10,7 @@ export default function Header({ solved, total }: Props) {
   return (
     <header className={styles.top}>
       <div>
-        <Link className={styles.back} to="/">
+        <Link className={styles.back} to="/games">
           ← The Yak Pack
         </Link>
         <h1 className={styles.title}>

@@ -15,7 +15,7 @@ type Screen =
 
 /**
  * Ballpark: guess the number, scored on how close you get. Practice alone, or play in a room of up to 6.
- * The address is /ballpark, or /ballpark?room=CODE while you're in a room, so a refresh or a shared link
+ * The address is /games/ballpark, or /games/ballpark?room=CODE while you're in a room, so a refresh or a shared link
  * lands in the right room.
  */
 export default function Ballpark() {
@@ -50,7 +50,7 @@ export default function Ballpark() {
       <div className={styles.wrap}>
         <header className={styles.top}>
           <div>
-            <Link className={styles.back} to="/">
+            <Link className={styles.back} to="/games">
               ← The Yak Pack
             </Link>
             <h1 className={styles.title}>

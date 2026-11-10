@@ -1,11 +1,11 @@
 # The Yak Pack
 
-A herd of games for curious minds. The landing page (`/`) lists the games; each game lives at its own address.
+Zach Miller's personal site, live at [zachmiller.dev](https://zachmiller.dev). The homepage (`/`) links to each project. The first is The Yak Pack, a herd of games for curious minds, at `/games`; each game lives at `/games/<slug>`.
 
 | Game | Address |
 |---|---|
-| Think Twice: classic interview brain teasers, graded by Claude | `/think-twice` |
-| Ballpark: guess the number, scored on how close you get. Solo practice or rooms of up to 6 | `/ballpark` |
+| Think Twice: classic interview brain teasers, graded by Claude | `/games/think-twice` |
+| Ballpark: guess the number, scored on how close you get. Solo practice or rooms of up to 6 | `/games/ballpark` |
 
 Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every push to `main` deploys automatically.
 
@@ -13,9 +13,9 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 
 | Path | What it is |
 |---|---|
-| `src/main.tsx` | Sets up the pages: `/` is the landing page, each game gets `/<slug>`, anything else shows "not found". |
-| `src/pages/` | The landing page, the not-found page and the yak mascot (`Yak.tsx`). |
-| `src/games/index.ts` | The list of games. The landing page and the routes are both built from it. |
+| `src/main.tsx` | Sets up the pages: `/` is the homepage, `/games` is The Yak Pack, each game gets `/games/<slug>`, anything else shows "not found". |
+| `src/pages/` | The homepage (`Home.tsx`, with its list of projects), The Yak Pack page (`YakPack.tsx`), the not-found page and the yak mascot (`Yak.tsx`). |
+| `src/games/index.ts` | The list of games. The Yak Pack page and the routes are both built from it. |
 | `src/games/think-twice/` | Everything for Think Twice: `ThinkTwice.tsx`, its components, puzzles and helpers. |
 | `src/games/think-twice/puzzles/` | One file per puzzle, plus `index.ts`, which sets the question order. Most edits happen here. |
 | `src/styles/global.css` | Site-wide basics only. Each page sets its own colours and fonts in its own `*.module.css`. |
@@ -30,9 +30,9 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 
 1. Make a folder in `src/games/` with a component for the game, e.g. `src/games/my-game/MyGame.tsx`. Give its outer element its own colour tokens (see `ThinkTwice.module.css`), and call `useDocumentTitle("My Game · The Yak Pack")`.
 2. Add an entry to `GAMES` in `src/games/index.ts`: its `slug` (the address), title, tagline, facts and component.
-3. Optionally, add a small preview picture for its card in `GamePreview` in `src/pages/Landing.tsx`.
+3. Optionally, add a small preview picture for its card in `GamePreview` in `src/pages/YakPack.tsx`.
 
-That's all: the landing page card and the `/my-game` address appear automatically.
+That's all: the card on The Yak Pack page and the `/games/my-game` address appear automatically.
 
 ## Editing Ballpark questions
 
@@ -71,7 +71,7 @@ The grader reads the same puzzle files, including each puzzle's `gradingNotes`, 
 
 ## Styling
 
-Styles use CSS Modules: each component imports its own `Name.module.css`, and class names are scoped to that component automatically. Each page defines its colours and fonts as CSS variables on its outer element (`.page` in `Landing.module.css` and `ThinkTwice.module.css`), including dark mode; use those variables instead of hard-coded colours.
+Styles use CSS Modules: each component imports its own `Name.module.css`, and class names are scoped to that component automatically. Each page defines its colours and fonts as CSS variables on its outer element (`.page` in `Home.module.css`, `YakPack.module.css` and `ThinkTwice.module.css`), including dark mode; use those variables instead of hard-coded colours.
 
 Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
@@ -106,7 +106,7 @@ The API key must be saved in the Cloudflare dashboard as a **Secret** named `ANT
 
 To change the grading model or the rate limit, edit `MODEL` or `[ratelimits.simple]` in `wrangler.toml`.
 
-Routing: any address that isn't a built file, like `/think-twice`, is served the app's `index.html` (the `single-page-application` setting in `wrangler.toml`), and the app shows the right page. Only `/api/*` reaches the Worker.
+Routing: any address that isn't a built file, like `/games/think-twice`, is served the app's `index.html` (the `single-page-application` setting in `wrangler.toml`), and the app shows the right page. Only `/api/*` reaches the Worker.
 
 ## How Think Twice grading works
 

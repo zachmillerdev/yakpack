@@ -7,7 +7,7 @@ import { QUESTION_COUNT } from "./ballpark/questions";
 import { MAX_PLAYERS } from "./ballpark/protocol";
 
 export interface Game {
-  /** The game's address: /think-twice. Don't change it once people have bookmarked it. */
+  /** The game's address after /games/, like "think-twice" for /games/think-twice. */
   slug: string;
   title: string;
   /** One line for the landing page card. */
@@ -19,7 +19,7 @@ export interface Game {
   Component: ComponentType;
 }
 
-/** Every game on the site, in the order they appear on the landing page. To add a game, add it here. */
+/** Every game on the site, in the order they appear in The Yak Pack (/games). To add a game, add it here. */
 export const GAMES: Game[] = [
   {
     slug: "think-twice",

@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { GAMES, type Game } from "../games";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import Yak from "./Yak";
-import styles from "./Landing.module.css";
+import styles from "./YakPack.module.css";
 
 // Prayer-flag colours, in their traditional order: blue, white, red, green, yellow.
 const FLAG_COUNT = 40;
@@ -32,7 +32,8 @@ export function Mountains() {
   );
 }
 
-export default function Landing() {
+/** The Yak Pack, at /games: every game on the site. */
+export default function YakPack() {
   useDocumentTitle("The Yak Pack");
 
   return (
@@ -60,7 +61,9 @@ export default function Landing() {
         </ul>
       </main>
 
-      <footer className={styles.footer}>Made with a fair amount of yak shaving.</footer>
+      <footer className={styles.footer}>
+        Made with a fair amount of yak shaving · <Link to="/">zachmiller.dev</Link>
+      </footer>
     </div>
   );
 }
@@ -68,7 +71,7 @@ export default function Landing() {
 function GameCard({ game }: { game: Game }) {
   const progress = game.progress?.() ?? null;
   return (
-    <Link className={styles.card} to={`/${game.slug}`}>
+    <Link className={styles.card} to={`/games/${game.slug}`}>
       <GamePreview slug={game.slug} />
       <div className={styles.cardBody}>
         <h3 className={styles.cardTitle}>{game.title}</h3>
