@@ -1,0 +1,24 @@
+.explain {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--line);
+  max-width: 65ch;
+}
+
+.heading {
+  font-family: var(--f-display);
+  font-size: 1.1rem;
+  margin: 0 0 8px;
+}
+
+.sub {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.tests {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}

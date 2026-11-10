@@ -1,0 +1,43 @@
+.meta {
+  display: flex;
+  gap: 14px;
+  font-family: var(--f-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.name {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.big {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 3rem;
+  line-height: 1;
+  margin: 6px 0;
+}
+
+.text {
+  font-size: 1.05rem;
+  max-width: 65ch;
+  margin: 0 0 18px;
+}
+
+.btn {
+  font: 600 0.92rem var(--f-body);
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--paper);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

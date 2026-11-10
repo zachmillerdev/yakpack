@@ -1,14 +1,14 @@
 name = "personal-site"
-main = "src/worker.js"
+main = "worker/index.ts"
 compatibility_date = "2026-10-01"
 
-# Regenerates src/grading.json from public/index.html before every deploy.
+# Builds the React app into dist/ before every deploy.
 [build]
-command = "node scripts/build-grading.mjs"
+command = "npm run build"
 
-# The game page itself.
+# The built React app. Cloudflare serves these files directly; the Worker only sees /api/grade.
 [assets]
-directory = "./public"
+directory = "./dist"
 
 # The Claude model that grades answers. Haiku is the fastest and cheapest.
 [vars]
@@ -23,4 +23,4 @@ namespace_id = "1001"
   limit = 10
   period = 60
 
-# ANTHROPIC_API_KEY is a secret: add it in the Cloudflare dashboard (see README), never here.
+# ANTHROPIC_API_KEY is a secret: add it in the Cloudflare dashboard as type "Secret", never here.
