@@ -143,6 +143,7 @@ export default function Practice({ rounds, onExit }: Props) {
           explanation={q.explanation}
           source={q.source}
           rows={[{ id: "you", name: "You", guess: current.guess, points: current.points, isYou: true }]}
+          celebrate={current.points === 100}
           actions={
             <button
               className={`${ui.btn} ${ui.primary}`}

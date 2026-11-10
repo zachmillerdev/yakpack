@@ -218,6 +218,7 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
         answerText={reveal.answerText}
         explanation={reveal.explanation}
         source={reveal.source}
+        celebrate={reveal.results.some((r) => r.playerId === you && r.points === 100)}
         rows={reveal.results
           .filter((r) => names.has(r.playerId))
           .map((r) => ({ id: r.playerId, name: names.get(r.playerId)!, guess: r.guess, points: r.points, isYou: r.playerId === you }))}

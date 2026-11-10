@@ -1,0 +1,82 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 34px;
+  border-radius: 16px;
+  background: rgba(7, 19, 14, 0.88);
+  border: 2px solid #ffb935;
+  box-shadow: 0 0 40px rgba(255, 185, 53, 0.35);
+  animation: pop 2.6s cubic-bezier(0.2, 0.9, 0.3, 1.3) forwards;
+}
+
+.still {
+  animation: fade 2.6s linear forwards;
+}
+
+.big {
+  font-family: "Oswald", "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.6rem, 11vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #ffb935;
+}
+
+.small {
+  margin-top: 6px;
+  font: 500 0.85rem "IBM Plex Mono", ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #f1f5ee;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.3) rotate(-6deg);
+    opacity: 0;
+  }
+  14% {
+    transform: scale(1.08) rotate(2deg);
+    opacity: 1;
+  }
+  22% {
+    transform: scale(1) rotate(0);
+  }
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

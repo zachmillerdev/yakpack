@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Unit } from "../questions";
 import { formatValue, signedDistance } from "../scoring";
+import Celebration from "./Celebration";
 import ui from "./ui.module.css";
 import styles from "./RevealPanel.module.css";
 
@@ -23,15 +24,18 @@ interface Props {
   rows: RevealRow[];
   /** Buttons or a waiting message. */
   actions: ReactNode;
+  /** Show the "Home run!" celebration (you scored 100). */
+  celebrate?: boolean;
 }
 
 /** The answer, how close everyone was, and why. */
 export default function RevealPanel(props: Props) {
-  const { prompt, unit, countLabel, answer, answerText, explanation, source, rows, actions } = props;
+  const { prompt, unit, countLabel, answer, answerText, explanation, source, rows, actions, celebrate } = props;
   const sorted = [...rows].sort((a, b) => b.points - a.points);
 
   return (
     <section className={ui.panel}>
+      {celebrate && <Celebration />}
       <p className={styles.prompt}>{prompt}</p>
       <div className={styles.answer}>
         <span className={ui.label}>Answer</span>

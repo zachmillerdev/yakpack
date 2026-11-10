@@ -112,17 +112,6 @@ export const QUESTIONS: Question[] = [
     source: { label: "CDC FastStats, births 2024", url: "https://cdc.gov/nchs/fastats/birthweight.htm" },
   },
   {
-    id: "due-date",
-    kind: "Bell curve",
-    prompt: "What percent of babies are born on their due date?",
-    unit: "percent",
-    answer: 5,
-    answerText: "About 5%",
-    explanation:
-      "Birth dates spread out over several weeks around the due date. The due date is the single most likely day, but any one day in a spread that wide only gets a small share.",
-    source: { label: "AIMS, citing Khambalia et al. (2013)", url: "https://www.aims.org.uk/information/item/due-date-accuracy" },
-  },
-  {
     id: "sat-1400",
     kind: "Bell curve",
     prompt: "About 2 million students take the SAT each year. What percent score 1400 or higher (out of 1600)?",
