@@ -82,16 +82,24 @@ async function grade(request, env) {
   });
 
   if (!upstream.ok) {
-    console.error("Anthropic API error", upstream.status, await upstream.text());
-    return json({ error: upstream.status === 429 ? "rate_limited" : "upstream_error" }, upstream.status === 429 ? 429 : 502);
+    const raw = await upstream.text();
+    console.error("Anthropic API error", upstream.status, raw);
+    // Pass Anthropic's own error type and message back (they never contain the key), so a failure can be diagnosed
+    // from the browser's Network tab or with curl.
+    let detail = raw.slice(0, 300);
+    try {
+      const e = JSON.parse(raw).error;
+      if (e) detail = `${e.type}: ${e.message}`;
+    } catch {}
+    return json({ error: "upstream_error", detail: `Anthropic API ${upstream.status}: ${detail}` }, 502);
   }
 
   const data = await upstream.json();
   const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
   const result = parseVerdict(text);
   if (!result) {
-    console.error("Unparseable grader reply", text);
-    return json({ error: "upstream_error" }, 502);
+    console.error("Unparseable grader reply", data.stop_reason, text);
+    return json({ error: "upstream_error", detail: `Couldn't read a verdict from the model's reply (stop_reason: ${data.stop_reason})` }, 502);
   }
   return json(result);
 }
