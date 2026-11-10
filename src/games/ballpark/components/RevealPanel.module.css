@@ -1,3 +1,11 @@
+.meta {
+  margin: 0 0 10px;
+  font: 500 0.78rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
 .prompt {
   margin: 0 0 14px;
   color: var(--muted);

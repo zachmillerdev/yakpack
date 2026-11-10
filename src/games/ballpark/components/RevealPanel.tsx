@@ -31,16 +31,24 @@ interface Props {
   celebrate?: boolean;
   /** For pick questions: what kind of thing was picked. */
   pickKind?: PickKind;
+  /** Which question this is (0-based) and how many there are, for the "Question 3 of 10" label. */
+  round?: number;
+  totalRounds?: number;
 }
 
 /** The answer, how close everyone was, and why. */
 export default function RevealPanel(props: Props) {
-  const { prompt, unit, countLabel, answer, answerText, explanation, source, rows, actions, celebrate, pickKind } = props;
+  const { prompt, unit, countLabel, answer, answerText, explanation, source, rows, actions, celebrate, pickKind, round, totalRounds } = props;
   const sorted = [...rows].sort((a, b) => b.points - a.points);
 
   return (
     <section className={ui.panel}>
       {celebrate && <Celebration />}
+      {round != null && totalRounds != null && (
+        <p className={styles.meta}>
+          Question <span className={ui.digits}>{round + 1}</span> of {totalRounds}
+        </p>
+      )}
       <p className={styles.prompt}>{prompt}</p>
       <div className={styles.answer}>
         <span className={ui.label}>Answer</span>

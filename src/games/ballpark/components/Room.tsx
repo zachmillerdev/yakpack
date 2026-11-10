@@ -5,6 +5,8 @@ import { useNow, useRoom } from "../lib/useRoom";
 import QuestionCard from "./QuestionCard";
 import RevealPanel from "./RevealPanel";
 import Standings from "./Standings";
+import Medal, { medalPlaces } from "./Medal";
+import { LOW_TIME_SHARE } from "./TimerBar";
 import { RoundPicker } from "./Home";
 import ui from "./ui.module.css";
 import styles from "./Room.module.css";
@@ -161,6 +163,7 @@ function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
   const question = room.question!;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
+  const lowSeconds = Math.ceil(room.settings.timer * LOW_TIME_SHARE);
   const waitingOn = room.players.filter((p) => p.connected && !p.answered).length;
 
   return (
@@ -174,9 +177,10 @@ function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
         lockedPick={room.yourPick}
         onGuess={(value) => send({ type: "guess", value })}
         onPick={(pick) => send({ type: "guess", pick })}
+        timer={room.deadline && room.settings.timer ? { deadline: room.deadline, totalSeconds: room.settings.timer } : null}
         aside={
           secondsLeft != null && (
-            <span className={`${styles.timer} ${secondsLeft <= 5 ? styles.timerLow : ""}`}>
+            <span className={`${styles.timer} ${secondsLeft <= lowSeconds ? styles.timerLow : ""}`}>
               <span className={ui.digits}>{secondsLeft}</span>s left
             </span>
           )
@@ -221,6 +225,8 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
         explanation={reveal.explanation}
         source={reveal.source}
         pickKind={question.pick}
+        round={room.round}
+        totalRounds={room.totalRounds}
         celebrate={reveal.results.some((r) => r.playerId === you && r.points === 100)}
         rows={reveal.results
           .filter((r) => names.has(r.playerId))
@@ -245,11 +251,18 @@ function Final({ room, you, isHost, send, onExit }: PhaseProps & { onExit: () =>
   const top = sorted[0]?.score ?? 0;
   const winners = sorted.filter((p) => p.score === top);
   const max = room.totalRounds * 100;
+  const places = medalPlaces(sorted.map((p) => p.score));
+  const yourPlace = places[sorted.findIndex((p) => p.id === you)];
 
   return (
     <>
       <section className={`${ui.panel} ${styles.final}`}>
         <span className={ui.label}>Final score</span>
+        {yourPlace && (
+          <div className={styles.yourMedal}>
+            <Medal place={yourPlace} size={64} />
+          </div>
+        )}
         <h2 className={styles.winner}>
           {winners.length > 1 ? "It's a tie!" : winners[0]?.id === you ? "You win!" : `${winners[0]?.name} wins!`}
         </h2>
@@ -269,7 +282,7 @@ function Final({ room, you, isHost, send, onExit }: PhaseProps & { onExit: () =>
           </button>
         </div>
       </section>
-      <Standings players={room.players} you={you} outOf={max} title="Final standings" />
+      <Standings players={room.players} you={you} outOf={max} title="Final standings" medals />
     </>
   );
 }

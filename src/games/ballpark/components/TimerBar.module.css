@@ -1,0 +1,49 @@
+.track {
+  height: 8px;
+  margin: 12px 0 0;
+  border-radius: 999px;
+  background: var(--night);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--good);
+  transform-origin: left center;
+  transform: scaleX(var(--start));
+  animation:
+    deplete var(--duration) linear forwards,
+    low 0.3s ease var(--low-delay) forwards,
+    pulse 0.6s ease-in-out calc(var(--low-delay) + 0.3s) infinite alternate;
+}
+
+@keyframes deplete {
+  from {
+    transform: scaleX(var(--start));
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes low {
+  to {
+    background: var(--bad);
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    animation:
+      deplete var(--duration) linear forwards,
+      low 0s linear var(--low-delay) forwards;
+  }
+}

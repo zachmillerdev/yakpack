@@ -3,6 +3,7 @@ import type { PublicQuestion } from "../protocol";
 import { formatValue, parseGuess, unitAdornment } from "../scoring";
 import { optionName } from "../pickers";
 import OptionPicker from "./OptionPicker";
+import TimerBar from "./TimerBar";
 import ui from "./ui.module.css";
 import styles from "./QuestionCard.module.css";
 
@@ -19,12 +20,14 @@ interface Props {
   onPick?: (code: string) => void;
   /** Extra things for the header line, like a countdown. */
   aside?: ReactNode;
+  /** When there's a time limit: shows a bar that runs down. */
+  timer?: { deadline: number; totalSeconds: number } | null;
   /** Extra things under the guess box, like who has answered. */
   children?: ReactNode;
 }
 
 export default function QuestionCard(props: Props) {
-  const { question, round, totalRounds, lockedGuess, onGuess, lockedPick, onPick, aside, children } = props;
+  const { question, round, totalRounds, lockedGuess, onGuess, lockedPick, onPick, aside, timer, children } = props;
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { prefix, suffix } = unitAdornment(question);
@@ -48,6 +51,7 @@ export default function QuestionCard(props: Props) {
         </span>
         {aside}
       </div>
+      {timer && <TimerBar deadline={timer.deadline} totalSeconds={timer.totalSeconds} />}
       <h2 className={styles.prompt}>{question.prompt}</h2>
 
       {question.pick ? (

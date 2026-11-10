@@ -56,6 +56,7 @@ export default function Practice({ rounds, onExit }: Props) {
     return (
       <section className={ui.panel}>
         <h2 className={ui.panelTitle}>Practice complete</h2>
+
         <p className={styles.final}>
           <span className={ui.digits}>{total}</span>
           <span className={ui.muted}> / {questions.length * 100}</span>
@@ -149,6 +150,8 @@ export default function Practice({ rounds, onExit }: Props) {
           source={q.source}
           rows={[{ id: "you", name: "You", guess: current.guess, pick: current.pick, points: current.points, isYou: true }]}
           celebrate={current.points === 100}
+          round={index}
+          totalRounds={questions.length}
           pickKind={q.pick}
           actions={
             <button
