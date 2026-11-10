@@ -257,14 +257,14 @@ const PUZZLES = [
   explain:"<p>Out of 1,000 people, 1 has the disease and tests positive. Of the 999 healthy people, 5% also test positive: about 50 people. So about 51 people test positive and only 1 of them is sick.</p><p><span class=\"math\">1 / (1 + 49.95) ≈ 1.96%</span>. The rare base rate overwhelms the test's accuracy.</p>",
   why:"Base-rate neglect and Bayes' theorem. A common analyst and data-science screen."},
 { id:"boygirl", cat:"Probability", d:2, title:"The boy or girl paradox",
-  prompt:"<p>A family has exactly two children.</p><p>The only thing you know about the children is that at least one of them is a boy.</p><p><b>What is the probability that both children are boys?</b></p>",
+  prompt:"<p>A family has exactly 2 children.</p><p>The only thing you know about the children is that at least 1 of them is a boy.</p><p><b>What is the probability that both children are boys?</b></p>",
   hints:["List the equally likely birth orders.","Cross out the ones with no boy."],
   options:["1/3","1/2","1/4","2/3"],
   answer:0,
-  explain:"<p>The equally likely families are BB, BG, GB, GG. \"At least one boy\" rules out GG, leaving three cases, only one of which is BB. So 1/3.</p><p>If instead you'd been told \"the older child is a boy\", the answer would be 1/2. The way you learn the fact matters.</p>",
+  explain:"<p>The equally likely families are BB, BG, GB, GG. \"At least 1 boy\" rules out GG, leaving 3 cases, only 1 of which is BB. So 1/3.</p><p>If instead you'd been told \"the older child is a boy\", the answer would be 1/2. The way you learn the fact matters.</p>",
   why:"Defining the sample space carefully."},
 { id:"birthday", cat:"Probability", d:2, title:"The birthday problem",
-  prompt:"<p>People walk into a room one at a time. Assume each person's birthday is equally likely to be any of the 365 days of the year (ignore February 29 and twins).</p><p><b>What is the smallest number of people needed for there to be a better than 50% chance that at least two people in the room share a birthday?</b></p><p>A shared birthday means the same day and month; the year doesn't matter.</p>",
+  prompt:"<p>People walk into a room one at a time. Assume each person's birthday is equally likely to be any of the 365 days of the year (ignore February 29 and twins).</p><p><b>What is the smallest number of people needed for there to be a better than 50% chance that at least 2 people in the room share a birthday?</b></p><p>A shared birthday means the same day and month; the year doesn't matter.</p>",
   hints:["Count pairs of people, not people.","Compute the chance that everyone's birthday is different."],
   options:["23","57","183","366"],
   answer:0,
@@ -286,95 +286,95 @@ const PUZZLES = [
   why:"Exponential growth, and working backwards."},
 { id:"widgets", cat:"Logic", d:1, title:"Widget machines",
   prompt:"<p>In a factory, 5 identical machines working at the same time make 5 widgets in 5 minutes. Every machine works at the same steady speed, and the machines don't help or slow each other down.</p><p><b>How long would it take 100 of these machines to make 100 widgets?</b></p>",
-  hints:["How long does one machine take to make one widget?"],
+  hints:["How long does 1 machine take to make 1 widget?"],
   options:["5 minutes","100 minutes","20 minutes","1 minute"],
   answer:0,
-  explain:"<p>Each machine makes one widget in 5 minutes. 100 machines working in parallel make 100 widgets in the same 5 minutes.</p>",
+  explain:"<p>Each machine makes 1 widget in 5 minutes. 100 machines working in parallel make 100 widgets in the same 5 minutes.</p>",
   why:"Another Cognitive Reflection Test item: rates, not pattern-matching."},
 { id:"balls8", cat:"Logic", d:2, title:"The heavy ball",
-  prompt:"<p>You have 8 balls that look identical. Seven of them weigh exactly the same; one is slightly heavier. You know the odd one is heavier (not lighter), but not which ball it is.</p><p>You have a balance scale with two pans. For each weighing, you put any balls you like on each pan, and the scale shows which side is heavier, or that the two sides balance. It doesn't show actual weights.</p><p><b>What is the smallest number of weighings that is guaranteed to find the heavy ball, however unlucky you are? Describe how you'd do it.</b></p>",
-  hints:["A balance scale has three outcomes, not two.","Try splitting into groups of 3, 3 and 2."],
+  prompt:"<p>You have 8 balls that look identical. 7 of them weigh exactly the same; one is slightly heavier. You know the odd one is heavier (not lighter), but not which ball it is.</p><p>You have a balance scale with 2 pans. For each weighing, you put any balls you like on each pan, and the scale shows which side is heavier, or that the 2 sides balance. It doesn't show actual weights.</p><p><b>What is the smallest number of weighings that is guaranteed to find the heavy ball, however unlucky you are? Describe how you'd do it.</b></p>",
+  hints:["A balance scale has 3 outcomes, not 2.","Try splitting into groups of 3, 3 and 2."],
   options:["2","3","4","1"],
   answer:0,
-  explain:"<p>Weigh 3 against 3. If one side is heavier, the ball is among those 3: weigh 1 against 1, and if they balance it's the third. If the first weighing balances, the ball is among the remaining 2: weigh them against each other.</p><p>Each weighing splits possibilities three ways, and <span class=\"math\">3² = 9 ≥ 8</span>.</p>",
+  explain:"<p>Weigh 3 against 3. If one side is heavier, the ball is among those 3: weigh 1 against 1, and if they balance it's the third. If the first weighing balances, the ball is among the remaining 2: weigh them against each other.</p><p>Each weighing splits possibilities 3 ways, and <span class=\"math\">3² = 9 ≥ 8</span>.</p>",
   why:"Information theory in miniature: use every outcome of each test."},
-{ id:"eggs", cat:"Math", d:3, title:"Two eggs, 100 floors",
+{ id:"eggs", cat:"Math", d:3, title:"2 eggs, 100 floors",
   prompt:"<p>You're in a 100-floor building with 2 identical eggs. Somewhere in the building is a critical floor: an egg dropped from that floor or any floor above it breaks. An egg dropped from any floor below it lands undamaged and can be used again. (Eggs might break even from floor 1, or might survive even from floor 100.)</p><p>A broken egg can't be used again. You want to find the critical floor for certain.</p><p><b>What is the smallest number of drops that guarantees you find it, even in the worst case? Describe your dropping plan.</b></p>",
-  hints:["Once the first egg breaks, the second egg must go one floor at a time.","Make each step of the first egg one floor shorter than the last, so the worst case stays constant."],
+  hints:["Once the first egg breaks, the second egg must go one floor at a time.","Make each step of the first egg 1 floor shorter than the last, so the worst case stays constant."],
   options:["14","10","19","50"],
   answer:0,
-  explain:"<p>Drop the first egg from floor 14, then 27, 39, 50, 60, 69, 77, 84, 90, 95, 99, 100. Each jump is one smaller, because each drop already used costs you one. If the first egg breaks, test the gap one floor at a time with the second.</p><p>You need the smallest <span class=\"math\">n</span> with <span class=\"math\">n(n+1)/2 ≥ 100</span>, which is 14. The simple \"every 10 floors\" plan needs 19 in the worst case.</p>",
+  explain:"<p>Drop the first egg from floor 14, then 27, 39, 50, 60, 69, 77, 84, 90, 95, 99, 100. Each jump is 1 floor smaller, because each drop already used costs you 1. If the first egg breaks, test the gap one floor at a time with the second.</p><p>You need the smallest <span class=\"math\">n</span> with <span class=\"math\">n(n+1)/2 ≥ 100</span>, which is 14. The simple \"every 10 floors\" plan needs 19 in the worst case.</p>",
   why:"Balancing worst-case cost across branches. A classic Google/quant question."},
 { id:"horses", cat:"Logic", d:3, title:"25 horses",
-  prompt:"<p>You have 25 racehorses and want to find the 3 fastest, in order (fastest, second fastest, third fastest).</p><ul><li>The track fits at most 5 horses per race.</li><li>You have no stopwatch. A race only tells you the finishing order of the horses in it.</li><li>Each horse always runs at exactly the same speed, and no two horses are equally fast.</li></ul><p><b>What is the smallest number of races that guarantees you find the top 3? Describe how you'd run them.</b></p>",
+  prompt:"<p>You have 25 racehorses and want to find the 3 fastest, in order (fastest, second fastest, third fastest).</p><ul><li>The track fits at most 5 horses per race.</li><li>You have no stopwatch. A race only tells you the finishing order of the horses in it.</li><li>Each horse always runs at exactly the same speed, and no 2 horses are equally fast.</li></ul><p><b>What is the smallest number of races that guarantees you find the top 3? Describe how you'd run them.</b></p>",
   hints:["Start with 5 heats, then race the 5 winners.","After race 6, many horses can be ruled out. Which ones could still be 2nd or 3rd overall?"],
   options:["7","6","8","11"],
   answer:0,
-  explain:"<p>Race 5 heats (5 races). Race the 5 heat winners (race 6): its winner is the fastest overall. Call the heats A–E in the order their winners finished.</p><p>Only 5 horses can still be 2nd or 3rd: A2, A3, B1, B2, C1. Race them (race 7) and take the top two. Total: 7.</p>",
+  explain:"<p>Race 5 heats (5 races). Race the 5 heat winners (race 6): its winner is the fastest overall. Call the heats A–E in the order their winners finished.</p><p>Only 5 horses can still be 2nd or 3rd: A2, A3, B1, B2, C1. Race them (race 7) and take the top 2. Total: 7.</p>",
   why:"Pruning: the elimination logic matters more than the arithmetic."},
 { id:"ropes", cat:"Lateral", d:2, title:"Burning ropes",
-  prompt:"<p>You have two ropes and a lighter, and no clock.</p><ul><li>Each rope takes exactly 60 minutes to burn from one end to the other.</li><li>But they burn unevenly: some parts burn quickly and others slowly, so half a rope's length doesn't necessarily take 30 minutes. The two ropes don't burn in the same pattern.</li><li>You can light either end of either rope at any time.</li></ul><p><b>How can you measure exactly 45 minutes?</b></p>",
+  prompt:"<p>You have 2 ropes and a lighter, and no clock.</p><ul><li>Each rope takes exactly 60 minutes to burn from one end to the other.</li><li>But they burn unevenly: some parts burn quickly and others slowly, so half a rope's length doesn't necessarily take 30 minutes. The 2 ropes don't burn in the same pattern.</li><li>You can light either end of either rope at any time.</li></ul><p><b>How can you measure exactly 45 minutes?</b></p>",
   hints:["Lighting a rope from both ends halves its burn time, however uneven it is."],
   options:["Light rope A at both ends and rope B at one end. When A finishes, light B's other end.","Cut each rope in half and burn three halves end to end","Light both ropes at both ends and wait for both to finish","Light rope A at one end; when it's 3/4 burned, stop"],
   answer:0,
   explain:"<p>Rope A, lit at both ends, burns out in 30 minutes. At that moment rope B has 30 minutes left. Light its other end and it burns out in 15 more minutes: 45 total.</p><p>Cutting doesn't work, because uneven burning means a half-length piece isn't half the time.</p>",
   why:"Finding an invariant (total burn time) that holds even when the details don't."},
 { id:"bridge", cat:"Logic", d:2, title:"Bridge and torch",
-  prompt:"<p>Four people need to cross a narrow bridge at night. The rules:</p><ul><li>At most two people can be on the bridge at once.</li><li>They have one torch, and anyone crossing must carry it. So after each crossing, someone has to bring the torch back for the people still waiting.</li><li>When two people cross together, they go at the slower person's speed.</li></ul><p>Crossing alone takes them 1, 2, 5 and 10 minutes respectively.</p><p><b>What is the shortest total time to get all four across? Give the order of crossings.</b></p>",
-  hints:["The obvious plan, where the 1-minute person escorts everyone, takes 19.","Send the two slowest across together."],
+  prompt:"<p>4 people need to cross a narrow bridge at night. The rules:</p><ul><li>At most 2 people can be on the bridge at once.</li><li>They have 1 torch, and anyone crossing must carry it. So after each crossing, someone has to bring the torch back for the people still waiting.</li><li>When 2 people cross together, they go at the slower person's speed.</li></ul><p>Crossing alone takes them 1, 2, 5 and 10 minutes respectively.</p><p><b>What is the shortest total time to get all 4 across? Give the order of crossings.</b></p>",
+  hints:["The obvious plan, where the 1-minute person escorts everyone, takes 19.","Send the 2 slowest across together."],
   options:["17 minutes","19 minutes","18 minutes","15 minutes"],
   answer:0,
-  explain:"<p>1 and 2 cross (2). 1 returns (1). 5 and 10 cross (10). 2 returns (2). 1 and 2 cross (2). Total: <span class=\"math\">2+1+10+2+2 = 17</span>.</p><p>The trick is pairing the two slowest so their times overlap.</p>",
+  explain:"<p>1 and 2 cross (2). 1 returns (1). 5 and 10 cross (10). 2 returns (2). 1 and 2 cross (2). Total: <span class=\"math\">2+1+10+2+2 = 17</span>.</p><p>The trick is pairing the 2 slowest so their times overlap.</p>",
   why:"Questioning the greedy solution."},
 { id:"blueeyes", cat:"Logic", d:3, title:"Blue-eyed islanders",
-  prompt:"<p>An island has 100 people with blue eyes and 100 people with brown eyes. The rules of the island:</p><ul><li>Everyone can see everyone else's eye colour, but there are no mirrors or reflections, so nobody knows their own eye colour.</li><li>Nobody ever talks about eye colour.</li><li>Anyone who becomes certain that their own eyes are blue must leave the island at midnight that night.</li><li>Everyone is a perfect logician, and everyone knows that everyone else is too.</li></ul><p>One day a visitor addresses the whole island at once: \"I can see at least one person with blue eyes.\" Everyone hears this, and everyone knows that everyone heard it.</p><p><b>What happens, and on which night? Explain why the visitor's statement makes a difference, given that everyone could already see people with blue eyes.</b></p>",
+  prompt:"<p>An island has 100 people with blue eyes and 100 people with brown eyes. The rules of the island:</p><ul><li>Everyone can see everyone else's eye colour, but there are no mirrors or reflections, so nobody knows their own eye colour.</li><li>Nobody ever talks about eye colour.</li><li>Anyone who becomes certain that their own eyes are blue must leave the island at midnight that night.</li><li>Everyone is a perfect logician, and everyone knows that everyone else is too.</li></ul><p>One day a visitor addresses the whole island at once: \"I can see at least 1 person with blue eyes.\" Everyone hears this, and everyone knows that everyone heard it.</p><p><b>What happens, and on which night? Explain why the visitor's statement makes a difference, given that everyone could already see people with blue eyes.</b></p>",
   hints:["Solve it for 1 blue-eyed person, then 2, then 3.","Everyone already knew there was a blue-eyed person. What they didn't have was common knowledge."],
   options:["All 100 blue-eyed people leave on the 100th night","Nothing happens, since everyone already knew","One person leaves each night for 100 nights","All 100 leave on the first night"],
   answer:0,
-  explain:"<p>With 1 blue-eyed person, they see no one else with blue eyes, so they leave the first night. With 2, each sees one other; when that person doesn't leave on night 1, each realises they must be blue-eyed too, and both leave on night 2.</p><p>By induction, 100 blue-eyed people all leave together on night 100. The announcement added common knowledge: everyone knows that everyone knows, and so on.</p>",
+  explain:"<p>With 1 blue-eyed person, they see no one else with blue eyes, so they leave the first night. With 2, each sees 1 other; when that person doesn't leave on night 1, each realises they must be blue-eyed too, and both leave on night 2.</p><p>By induction, 100 blue-eyed people all leave together on night 100. The announcement added common knowledge: everyone knows that everyone knows, and so on.</p>",
   why:"Induction and the difference between shared knowledge and common knowledge."},
 { id:"pirates", cat:"Game theory", d:3, title:"Pirate gold",
-  prompt:"<p>Five pirates, ranked from most to least senior as A, B, C, D, E, have to split 100 gold coins. Coins can't be cut into pieces.</p><ol><li>The most senior pirate still alive proposes how to split the coins.</li><li>All living pirates vote on it, including the one who proposed it.</li><li>If at least half vote yes, that split happens and the game ends.</li><li>If not, the proposer is thrown overboard, and the next most senior pirate makes a new proposal.</li></ol><p>Every pirate is perfectly rational and cares about three things, in this order: (1) staying alive, (2) getting as many coins as possible, (3) seeing other pirates thrown overboard. So a pirate votes yes only if the offer is strictly better for them than what they'd get if the proposal failed.</p><p><b>What split should pirate A propose to keep as much gold as possible while still surviving?</b></p>",
-  hints:["Start with only D and E left.","A pirate votes yes if the offer beats what they'd get in the next round, even by one coin."],
+  prompt:"<p>5 pirates, ranked from most to least senior as A, B, C, D, E, have to split 100 gold coins. Coins can't be cut into pieces.</p><ol><li>The most senior pirate still alive proposes how to split the coins.</li><li>All living pirates vote on it, including the one who proposed it.</li><li>If at least half vote yes, that split happens and the game ends.</li><li>If not, the proposer is thrown overboard, and the next most senior pirate makes a new proposal.</li></ol><p>Every pirate is perfectly rational and cares about 3 things, in this order: (1) staying alive, (2) getting as many coins as possible, (3) seeing other pirates thrown overboard. So a pirate votes yes only if the offer is strictly better for them than what they'd get if the proposal failed.</p><p><b>What split should pirate A propose to keep as much gold as possible while still surviving?</b></p>",
+  hints:["Start with only D and E left.","A pirate votes yes if the offer beats what they'd get in the next round, even by 1 coin."],
   options:["A 98, B 0, C 1, D 0, E 1","A 20, and 20 each for everyone","A 97, B 1, C 1, D 1, E 0","A 100, everyone else 0"],
   answer:0,
-  explain:"<p>Two left: D keeps all 100 (his own vote is half). Three left: C gives E 1 coin, since E would get nothing from D; C keeps 99. Four left: B gives D 1 coin and keeps 99, his vote plus D's is half.</p><p>Five left: A needs two more votes. C and E get nothing under B's plan, so 1 coin each buys them. A keeps 98.</p>",
+  explain:"<p>2 left: D keeps all 100 (his own vote is half). 3 left: C gives E 1 coin, since E would get nothing from D; C keeps 99. 4 left: B gives D 1 coin and keeps 99, his vote plus D's is half.</p><p>5 left: A needs 2 more votes. C and E get nothing under B's plan, so 1 coin each buys them. A keeps 98.</p>",
   why:"Backward induction. Popular in quant and consulting interviews."},
-{ id:"switches", cat:"Lateral", d:1, title:"Three switches",
-  prompt:"<p>You're in a hallway next to three ordinary on/off switches. Each one controls one of three ordinary incandescent light bulbs inside a closed room. From the hallway you can't see into the room at all.</p><p>You can flip the switches however you like, for as long as you like. Then you open the door and go into the room once. After that, you can't touch the switches again.</p><p><b>How can you work out which switch controls which bulb?</b></p>",
+{ id:"switches", cat:"Lateral", d:1, title:"3 switches",
+  prompt:"<p>You're in a hallway next to 3 ordinary on/off switches. Each one controls one of 3 ordinary incandescent light bulbs inside a closed room. From the hallway you can't see into the room at all.</p><p>You can flip the switches however you like, for as long as you like. Then you open the door and go into the room once. After that, you can't touch the switches again.</p><p><b>How can you work out which switch controls which bulb?</b></p>",
   hints:["Bulbs give off more than light."],
   options:["Turn switch 1 on for a few minutes, turn it off, turn switch 2 on, then go in and feel the bulbs","Turn all three on and see which is brightest","Turn switch 1 on, go in, come back and repeat","It can't be done with one entry"],
   answer:0,
-  explain:"<p>The lit bulb belongs to switch 2. Of the two dark bulbs, the warm one belongs to switch 1 and the cold one to switch 3.</p>",
+  explain:"<p>The lit bulb belongs to switch 2. Of the 2 dark bulbs, the warm one belongs to switch 1 and the cold one to switch 3.</p>",
   why:"Using a second dimension of information (heat) beyond the obvious one."},
-{ id:"guards", cat:"Logic", d:2, title:"Two doors, two guards",
-  prompt:"<p>You're in a room with two doors. One leads to freedom; the other leads to death. You don't know which is which.</p><p>Two guards stand in the room, and both know which door is which. One guard always tells the truth and the other always lies, but you don't know which guard is which.</p><p>You may ask exactly one question, to one guard of your choice. Then you must go through one of the doors.</p><p><b>What question do you ask, and how do you use the answer to pick the door to freedom?</b></p>",
+{ id:"guards", cat:"Logic", d:2, title:"2 doors, 2 guards",
+  prompt:"<p>You're in a room with 2 doors. One leads to freedom; the other leads to death. You don't know which is which.</p><p>2 guards stand in the room, and both know which door is which. One guard always tells the truth and the other always lies, but you don't know which guard is which.</p><p>You may ask exactly 1 question, to 1 guard of your choice. Then you must go through one of the doors.</p><p><b>What question do you ask, and how do you use the answer to pick the door to freedom?</b></p>",
   hints:["Make your question pass through both guards, so the lie is applied exactly once."],
   options:["\"Which door would the other guard say leads to freedom?\" Then take the opposite door.","\"Are you the liar?\"","\"Which door leads to freedom?\" Then take that door.","\"Is the sky blue?\" to find out who lies first"],
   answer:0,
   explain:"<p>If you ask the truth-teller, he truthfully reports the liar's wrong answer. If you ask the liar, he lies about the truth-teller's right answer. Either way you hear the wrong door, so go through the other one.</p>",
   why:"Composing operations so an unknown cancels out."},
 { id:"hats", cat:"Logic", d:3, title:"100 prisoners and hats",
-  prompt:"<p>100 prisoners stand in a single-file line, all facing forward. Each wears a hat that is either red or blue, chosen at random; any number of the hats could be red.</p><ul><li>Each prisoner can see the hats of everyone in front of them, but not their own hat or the hats of anyone behind them. The prisoner at the back sees all 99 other hats; the one at the front sees none.</li><li>Starting with the prisoner at the back and moving forward, each prisoner says one word out loud: \"red\" or \"blue\". Everyone in line hears every word.</li><li>A prisoner who names their own hat colour is freed. Anyone who gets it wrong is executed, silently, so the others don't learn whether they were right.</li><li>They can agree on a plan before the hats are put on, but once the line is formed they can't communicate in any other way (no tone of voice, pauses or gestures).</li></ul><p><b>How many prisoners can they guarantee to save, and what's the plan?</b></p>",
-  hints:["The person at the back can sacrifice their guess to send one bit of information.","Parity."],
+  prompt:"<p>100 prisoners stand in a single-file line, all facing forward. Each wears a hat that is either red or blue, chosen at random; any number of the hats could be red.</p><ul><li>Each prisoner can see the hats of everyone in front of them, but not their own hat or the hats of anyone behind them. The prisoner at the back sees all 99 other hats; the one at the front sees none.</li><li>Starting with the prisoner at the back and moving forward, each prisoner says 1 word out loud: \"red\" or \"blue\". Everyone in line hears every word.</li><li>A prisoner who names their own hat colour is freed. Anyone who gets it wrong is executed, silently, so the others don't learn whether they were right.</li><li>They can agree on a plan before the hats are put on, but once the line is formed they can't communicate in any other way (no tone of voice, pauses or gestures).</li></ul><p><b>How many prisoners can they guarantee to save, and what's the plan?</b></p>",
+  hints:["The person at the back can sacrifice their guess to send 1 bit of information.","Parity."],
   options:["99","50","100","66"],
   answer:0,
   explain:"<p>The last prisoner says \"red\" if they see an odd number of red hats, \"blue\" if even. They have a 50% chance. Everyone else tracks the parity of red hats from what they see and what they've heard, which tells them their own colour exactly. 99 are guaranteed.</p>",
   why:"Encoding information efficiently. Parity bits are the same idea behind error-checking."},
 { id:"ants", cat:"Probability", d:1, title:"Ants on a triangle",
-  prompt:"<p>Three ants sit on the three corners of a triangle, one ant per corner. At the same moment, each ant picks one of the two edges leading away from its corner, at random with equal chance, and walks along it. All the ants walk at the same speed.</p><p>Two ants collide if they walk toward each other along the same edge.</p><p><b>What is the probability that no two ants collide?</b></p>",
+  prompt:"<p>3 ants sit on the 3 corners of a triangle, 1 ant per corner. At the same moment, each ant picks one of the 2 edges leading away from its corner, at random with equal chance, and walks along it. All the ants walk at the same speed.</p><p>2 ants collide if they walk toward each other along the same edge.</p><p><b>What is the probability that no 2 ants collide?</b></p>",
   hints:["How many ways can they all avoid each other?"],
   options:["1/4","1/8","1/2","1/3"],
   answer:0,
   explain:"<p>There are <span class=\"math\">2³ = 8</span> equally likely choices. They only avoid each other if all go clockwise or all go counterclockwise: 2 cases. <span class=\"math\">2/8 = 1/4</span>.</p>",
   why:"Counting the few good cases instead of the many bad ones."},
 { id:"bullet", cat:"Game theory", d:3, title:"100 prisoners, 1 bullet",
-  prompt:"<p>You are guarding 100 prisoners in an open field. Your only weapon is a gun with exactly one bullet, and you can't reload. The prisoners know this.</p><p>Every prisoner is perfectly rational and cares only about their own survival:</p><ul><li>If running away gives a prisoner any chance of surviving, however small, they will run.</li><li>If a prisoner is certain they would be shot, they stay put.</li><li>Any number of prisoners can run at the same moment, and they all trust that you'll do exactly what you announce.</li></ul><p>Before anything happens, you make one announcement to all of them. <b>What do you announce so that nobody tries to escape, and why does it work?</b></p>",
-  hints:["A threat only works if it lands on one specific person with certainty.","Think about who would be shot if everyone ran at once. Then work up from there."],
+  prompt:"<p>You are guarding 100 prisoners in an open field. Your only weapon is a gun with exactly 1 bullet, and you can't reload. The prisoners know this.</p><p>Every prisoner is perfectly rational and cares only about their own survival:</p><ul><li>If running away gives a prisoner any chance of surviving, however small, they will run.</li><li>If a prisoner is certain they would be shot, they stay put.</li><li>Any number of prisoners can run at the same moment, and they all trust that you'll do exactly what you announce.</li></ul><p>Before anything happens, you make 1 announcement to all of them. <b>What do you announce so that nobody tries to escape, and why does it work?</b></p>",
+  hints:["A threat only works if it lands on 1 specific person with certainty.","Think about who would be shot if everyone ran at once. Then work up from there."],
   options:["Number them 1–100 and announce you will shoot the lowest-numbered prisoner who runs","Announce you will shoot the first prisoner who runs","Fire the bullet into the air to show you are serious","Announce you will shoot a random escaper"],
   answer:0,
   explain:"<p>Give everyone a number and promise to shoot the lowest-numbered runner. Prisoner #1 knows that if he runs, he is always the lowest-numbered runner, so he is certain to die and stays put.</p><p>Everyone knows #1 stays, so #2 is now in exactly the same position, and stays. The argument repeats all the way to #100. \"Shoot the first to run\" fails because they can all run at the same instant, and a random shot leaves each runner a 99% chance.</p>",
-  why:"Backward induction, and making a threat credible by tying it to one identifiable person."},
+  why:"Backward induction, and making a threat credible by tying it to 1 identifiable person."},
 { id:"clock", cat:"Math", d:2, title:"Clock angle",
   prompt:"<p>An ordinary analog clock shows exactly 3:15.</p><p><b>What is the angle between the hour hand and the minute hand, in degrees?</b></p>",
   hints:["The hour hand doesn't stay put on the 3."],
@@ -383,25 +383,25 @@ const PUZZLES = [
   explain:"<p>The minute hand points at the 3 (90°). The hour hand moves 0.5° per minute, so at 3:15 it's at <span class=\"math\">90 + 7.5 = 97.5°</span>. The gap is 7.5°.</p>",
   why:"Catching the hidden moving part."},
 { id:"socks", cat:"Logic", d:2, title:"Socks in the dark",
-  prompt:"<p>A drawer contains 28 loose socks, all mixed together: 12 black, 8 white, 5 green and 3 red. Socks of the same colour are identical, and any two socks of the same colour make a pair. The room is pitch dark, so you can't see the colour of anything you take out, and you can't put socks back.</p><ol><li><b>What is the smallest number of socks you must take out to be certain of having at least one matching pair, of any colour?</b></li><li><b>What is the smallest number of socks you must take out to be certain of having a pair of red socks?</b></li></ol>",
-  hints:["Imagine the worst possible luck on every draw.","For a red pair, what is the largest number of socks you could pull out and still not have two reds?"],
+  prompt:"<p>A drawer contains 28 loose socks, all mixed together: 12 black, 8 white, 5 green and 3 red. Socks of the same colour are identical, and any 2 socks of the same colour make a pair. The room is pitch dark, so you can't see the colour of anything you take out, and you can't put socks back.</p><ol><li><b>What is the smallest number of socks you must take out to be certain of having at least 1 matching pair, of any colour?</b></li><li><b>What is the smallest number of socks you must take out to be certain of having a pair of red socks?</b></li></ol>",
+  hints:["Imagine the worst possible luck on every draw.","For a red pair, what is the largest number of socks you could pull out and still not have 2 reds?"],
   options:["5 and 27","3 and 5","5 and 25","4 and 28"],
   answer:0,
-  explain:"<p>(a) 5 socks. There are 4 colours, so the worst luck is one sock of each colour. The 5th sock has to match one of them.</p><p>(b) 27 socks. The worst luck is pulling every non-red sock first: 12 + 8 + 5 = 25. After that, the next 2 socks must both be red: 25 + 2 = 27.</p>",
+  explain:"<p>(a) 5 socks. There are 4 colours, so the worst luck is 1 sock of each colour. The 5th sock has to match one of them.</p><p>(b) 27 socks. The worst luck is pulling every non-red sock first: 12 + 8 + 5 = 25. After that, the next 2 socks must both be red: 25 + 2 = 27.</p>",
   why:"The pigeonhole principle and worst-case thinking, and reading exactly what each question asks."},
 { id:"handshakes", cat:"Math", d:1, title:"Handshakes",
-  prompt:"<p>Ten people are at a party. Every person shakes hands with every other person exactly once. A handshake between two people counts as one handshake.</p><p><b>How many handshakes take place in total?</b></p>",
-  hints:["Each handshake involves two people. Don't count it twice."],
+  prompt:"<p>10 people are at a party. Every person shakes hands with every other person exactly once. A handshake between 2 people counts as 1 handshake.</p><p><b>How many handshakes take place in total?</b></p>",
+  hints:["Each handshake involves 2 people. Don't count it twice."],
   options:["45","90","100","55"],
   answer:0,
   explain:"<p>Each person shakes 9 hands: <span class=\"math\">10 × 9 = 90</span>, but each handshake was counted twice, so 45. That's <span class=\"math\">C(10, 2)</span>.</p>",
   why:"Combinations and avoiding double-counting."},
 { id:"monty", cat:"Probability", d:1, title:"Monty Hall",
-  prompt:"<p>You're on a game show, facing three closed doors. Behind one is a car; behind each of the other two is a goat. You want the car.</p><p>You pick door 1, but it stays closed for now. The host knows where the car is, and he always follows the same rule: he opens one of the two doors you didn't pick, and it's always one with a goat behind it (if both have goats, he picks either).</p><p>This time he opens door 3 and shows you a goat. He then lets you either stay with door 1 or switch to door 2.</p><p><b>Should you stay, switch, or does it not matter? What is your chance of winning the car each way?</b></p>",
+  prompt:"<p>You're on a game show, facing 3 closed doors. Behind one is a car; behind each of the other 2 is a goat. You want the car.</p><p>You pick door 1, but it stays closed for now. The host knows where the car is, and he always follows the same rule: he opens one of the 2 doors you didn't pick, and it's always one with a goat behind it (if both have goats, he picks either).</p><p>This time he opens door 3 and shows you a goat. He then lets you either stay with door 1 or switch to door 2.</p><p><b>Should you stay, switch, or does it not matter? What is your chance of winning the car each way?</b></p>",
   hints:["What was the chance your first pick was right?","The host's choice is not random. He never shows the car."],
   options:["Switch: it wins 2/3 of the time","Stay: it wins 2/3 of the time","It doesn't matter: each door is 1/2","Switch: it wins 3/4 of the time"],
   answer:0,
-  explain:"<p>Your first pick is right 1/3 of the time. In the other 2/3 of cases the car is behind one of the two doors you didn't pick, and the host is forced to reveal the other one. Switching wins exactly when your first pick was wrong: 2/3.</p>",
+  explain:"<p>Your first pick is right 1/3 of the time. In the other 2/3 of cases the car is behind one of the 2 doors you didn't pick, and the host is forced to reveal the other one. Switching wins exactly when your first pick was wrong: 2/3.</p>",
   why:"Conditioning on information that isn't random."},
 { id:"manhole", cat:"Lateral", d:1, title:"Manhole covers",
   prompt:"<p>Most manhole covers are round, even though square covers would be easier to make and would line up more neatly with paving.</p><p><b>What's the main practical reason manhole covers are round?</b></p>",
@@ -410,29 +410,29 @@ const PUZZLES = [
   answer:0,
   explain:"<p>A circle has the same width in every direction, so no matter how you turn it, it can't drop through the hole. A square lid turned diagonally can fall in. (Rolling and casting are also real benefits, but safety is the classic answer.)</p>",
   why:"The famous Microsoft question. It tests whether you reason from function."},
-{ id:"hh", cat:"Probability", d:3, title:"Waiting for two heads",
-  prompt:"<p>You flip a fair coin over and over and stop as soon as you get two heads in a row (a head immediately followed by another head).</p><p><b>On average, how many flips will it take in total, counting the two final heads?</b></p>",
+{ id:"hh", cat:"Probability", d:3, title:"Waiting for 2 heads",
+  prompt:"<p>You flip a fair coin over and over and stop as soon as you get 2 heads in a row (a head immediately followed by another head).</p><p><b>On average, how many flips will it take in total, counting the 2 final heads?</b></p>",
   hints:["Let E be the expected flips from scratch. What happens after a tail? After a head?"],
   options:["6","4","3","8"],
   answer:0,
-  explain:"<p>From scratch, a tail (½) sends you back to the start; a head (½) puts you one step away. From there, a head (½) finishes; a tail (½) sends you back.</p><p>Solving <span class=\"math\">E = 1 + ½E + ½(1 + ½E)</span> gives <span class=\"math\">E = 6</span>. Waiting for heads-then-tails takes only 4, because a failed attempt doesn't reset you.</p>",
+  explain:"<p>From scratch, a tail (½) sends you back to the start; a head (½) puts you 1 step away. From there, a head (½) finishes; a tail (½) sends you back.</p><p>Solving <span class=\"math\">E = 1 + ½E + ½(1 + ½E)</span> gives <span class=\"math\">E = 6</span>. Waiting for heads-then-tails takes only 4, because a failed attempt doesn't reset you.</p>",
   why:"Setting up a recursive expectation: a quant staple."},
 { id:"roulette", cat:"Probability", d:2, title:"Russian roulette",
-  prompt:"<p>You're playing Russian roulette with a 6-chamber revolver. Two bullets are loaded into two chambers next to each other; the other four chambers are empty. Each pull of the trigger moves the cylinder on to the next chamber in order.</p><p>The cylinder is spun once, so it stops at a random chamber. Your opponent points the gun at you and pulls the trigger: click, an empty chamber. You survived.</p><p>He's going to pull the trigger at you once more. First he gives you a choice: he can spin the cylinder again (stopping at a random chamber) or pull the trigger without spinning (firing the next chamber).</p><p><b>Which should you choose to give yourself the best chance of surviving, and what is that chance?</b></p>",
+  prompt:"<p>You're playing Russian roulette with a 6-chamber revolver. 2 bullets are loaded into 2 chambers next to each other; the other 4 chambers are empty. Each pull of the trigger moves the cylinder on to the next chamber in order.</p><p>The cylinder is spun once, so it stops at a random chamber. Your opponent points the gun at you and pulls the trigger: click, an empty chamber. You survived.</p><p>He's going to pull the trigger at you once more. First he gives you a choice: he can spin the cylinder again (stopping at a random chamber) or pull the trigger without spinning (firing the next chamber).</p><p><b>Which should you choose to give yourself the best chance of surviving, and what is that chance?</b></p>",
   hints:["Of the 4 empty chambers, how many are followed by another empty one?"],
   options:["No: pulling again wins 3/4, spinning wins 2/3","Yes: spinning wins 3/4, pulling wins 2/3","It's the same either way","No: pulling again is 100% safe"],
   answer:0,
   explain:"<p>The bullets are together, so 3 of the 4 empty chambers are followed by another empty one. Without a spin you survive with probability 3/4. With a spin it's 4/6 = 2/3. Don't spin.</p>",
   why:"Using the structure you're given instead of resetting to a blank prior."},
 { id:"wason", cat:"Logic", d:2, title:"Wason selection task",
-  prompt:"<p>Each of four cards has a letter on one side and a number on the other. They lie on a table showing:</p><p class=\"cards\"><span>E</span><span>K</span><span>4</span><span>7</span></p><p>Someone claims this rule holds for all four cards: \"If a card has a vowel on one side, then it has an even number on the other side.\"</p><p><b>Which cards must you turn over to check whether the rule is true? Turn over only the ones you need to, and say why each card is or isn't needed.</b></p>",
+  prompt:"<p>Each of 4 cards has a letter on one side and a number on the other. They lie on a table showing:</p><p class=\"cards\"><span>E</span><span>K</span><span>4</span><span>7</span></p><p>Someone claims this rule holds for all 4 cards: \"If a card has a vowel on one side, then it has an even number on the other side.\"</p><p><b>Which cards must you turn over to check whether the rule is true? Turn over only the ones you need to, and say why each card is or isn't needed.</b></p>",
   hints:["Which card could actually break the rule?","An even number with a consonant on the back doesn't break anything."],
   options:["E and 7","E and 4","E only","E, 4 and 7"],
   answer:0,
   explain:"<p>The rule fails only if a vowel sits opposite an odd number. E might have an odd number on the back, and 7 might have a vowel. K and 4 can't break the rule whatever is behind them. Most people pick E and 4.</p>",
   why:"Looking for disconfirming evidence, not confirming evidence."},
 { id:"linda", cat:"Logic", d:1, title:"The Linda problem",
-  prompt:"<p>Linda is 31 years old, single, outspoken and very bright. She majored in philosophy. As a student, she was deeply concerned with discrimination and social justice, and took part in anti-nuclear protests.</p><p><b>Which of these two statements is more probable?</b></p><ol><li>Linda is a bank teller.</li><li>Linda is a bank teller and is active in the feminist movement.</li></ol>",
+  prompt:"<p>Linda is 31 years old, single, outspoken and very bright. She majored in philosophy. As a student, she was deeply concerned with discrimination and social justice, and took part in anti-nuclear protests.</p><p><b>Which of these 2 statements is more probable?</b></p><ol><li>Linda is a bank teller.</li><li>Linda is a bank teller and is active in the feminist movement.</li></ol>",
   hints:["Is a subset ever bigger than the set containing it?"],
   options:["Linda is a bank teller","Linda is a bank teller and active in the feminist movement","Both are equally likely","Not enough information to compare"],
   answer:0,
@@ -453,15 +453,15 @@ const PUZZLES = [
   explain:"<p>For 60 miles each way: 1 hour out, 2 hours back. 120 miles in 3 hours is 40 mph. You spend more time at the slow speed, so it weighs more (the harmonic mean).</p>",
   why:"Averaging rates over time, not over legs."},
 { id:"boxes", cat:"Probability", d:3, title:"100 prisoners and 100 boxes",
-  prompt:"<p>100 prisoners are numbered 1 to 100. In a room are 100 closed boxes, labelled 1 to 100 on the outside. Inside each box is a slip with one prisoner's number. The slips were shuffled randomly, so each number is in exactly one box.</p><ul><li>Prisoners enter the room one at a time. Each may open up to 50 boxes, looking for the slip with their own number. Then they close every box, leaving the room exactly as they found it, and are taken away.</li><li>Once the first prisoner goes in, they can't communicate with each other in any way.</li><li>If every prisoner finds their own number, all of them are freed. If even one fails, all of them are executed.</li><li>They can agree on a strategy beforehand.</li></ul><p><b>What strategy should they use, and roughly what is their chance of all surviving?</b></p>",
+  prompt:"<p>100 prisoners are numbered 1 to 100. In a room are 100 closed boxes, labelled 1 to 100 on the outside. Inside each box is a slip with one prisoner's number. The slips were shuffled randomly, so each number is in exactly 1 box.</p><ul><li>Prisoners enter the room one at a time. Each may open up to 50 boxes, looking for the slip with their own number. Then they close every box, leaving the room exactly as they found it, and are taken away.</li><li>Once the first prisoner goes in, they can't communicate with each other in any way.</li><li>If every prisoner finds their own number, all of them are freed. If even one fails, all of them are executed.</li><li>They can agree on a strategy beforehand.</li></ul><p><b>What strategy should they use, and roughly what is their chance of all surviving?</b></p>",
   hints:["Random guessing gives (½)¹⁰⁰. There's something much better.","Start at the box with your own number, then open the box whose number you just found."],
   options:["About 31%","About 0%","About 50%","About 10%"],
   answer:0,
   explain:"<p>Each prisoner opens the box with their own number, then follows the chain: open the box labelled with the number found inside, and so on. This follows the cycle containing their number, and they succeed if that cycle has length 50 or less.</p><p>Everyone succeeds unless the random permutation has a cycle longer than 50, which happens about 69% of the time. So they survive about <span class=\"math\">1 − ln 2 ≈ 31%</span> of the time.</p>",
   why:"Correlating outcomes: making everyone's success depend on the same event."},
 { id:"wine", cat:"Math", d:2, title:"Poisoned wine",
-  prompt:"<p>A king has 1,000 bottles of wine for a party, and an assassin has poisoned exactly one of them. The poison kills anyone who drinks even a drop, but only after some time up to 24 hours, with no symptoms before that. A bigger dose doesn't work any faster.</p><p>The party starts in exactly 24 hours. The king has some prisoners who can taste the wine. Each taster can sip from as many bottles as you like, but there's only time for one round: everyone tastes now, and after 24 hours you see who has died.</p><p><b>What is the smallest number of tasters needed to find the poisoned bottle for certain, and how?</b></p>",
-  hints:["Each subject ends up alive or dead: one bit.","Number the bottles in binary."],
+  prompt:"<p>A king has 1,000 bottles of wine for a party, and an assassin has poisoned exactly one of them. The poison kills anyone who drinks even a drop, but only after some time up to 24 hours, with no symptoms before that. A bigger dose doesn't work any faster.</p><p>The party starts in exactly 24 hours. The king has some prisoners who can taste the wine. Each taster can sip from as many bottles as you like, but there's only time for 1 round: everyone tastes now, and after 24 hours you see who has died.</p><p><b>What is the smallest number of tasters needed to find the poisoned bottle for certain, and how?</b></p>",
+  hints:["Each subject ends up alive or dead: 1 bit.","Number the bottles in binary."],
   options:["10","1","32","999"],
   answer:0,
   explain:"<p>Number the bottles 0–999 in binary (10 bits, since <span class=\"math\">2¹⁰ = 1024</span>). Subject k sips from every bottle whose k-th bit is 1. After 24 hours, the pattern of who died spells out the poisoned bottle's number.</p>",
@@ -481,31 +481,31 @@ const PUZZLES = [
   explain:"<p>Divisors come in pairs (2 × 18 = 36), except when a number is a perfect square (6 × 6). Only perfect squares have an odd number of divisors, so only they end up open: 1, 4, 9 … 100. That's 10 lockers.</p>",
   why:"Spotting structure (pairing) instead of simulating."},
 { id:"dollar", cat:"Lateral", d:2, title:"The missing dollar",
-  prompt:"<p>Three friends check into a hotel. The clerk says the room costs $30, so each friend pays $10.</p><p>Later the clerk realises the room was only $25. He gives the bellhop $5 to return to the friends. The bellhop can't split $5 three ways, so he keeps $2 as a tip and gives each friend $1 back.</p><p>Now each friend has paid $9, which makes $27. The bellhop has $2. That's $27 + $2 = $29. But the friends started with $30.</p><p><b>Where did the missing dollar go?</b></p>",
+  prompt:"<p>3 friends check into a hotel. The clerk says the room costs $30, so each friend pays $10.</p><p>Later the clerk realises the room was only $25. He gives the bellhop $5 to return to the friends. The bellhop can't split $5 3 ways, so he keeps $2 as a tip and gives each friend $1 back.</p><p>Now each friend has paid $9, which makes $27. The bellhop has $2. That's $27 + $2 = $29. But the friends started with $30.</p><p><b>Where did the missing dollar go?</b></p>",
   hints:["The $2 is part of the $27, not extra to it."],
   options:["There's no missing dollar. The $27 already includes the $2; it should be $25 + $2.","The clerk kept it","It was lost in rounding","The guests actually paid $10 each"],
   answer:0,
   explain:"<p>The guests paid $27. Of that, $25 is in the till and $2 is with the bellhop. Adding the $2 to the $27 counts it twice. The correct check is <span class=\"math\">27 + 3 returned = 30</span>.</p>",
   why:"Catching an argument whose arithmetic is right but whose sum is meaningless."},
 { id:"simpson", cat:"Probability", d:2, title:"Simpson's paradox",
-  prompt:"<p>A hospital compares two treatments for kidney stones. Over the same period, 350 patients got Treatment A and 350 got Treatment B. Doctors chose the treatment for each patient; it wasn't random. A treatment counts as a success if the stone was cleared.</p><div class=\"tbl\"><table><thead><tr><th></th><th>Treatment A</th><th>Treatment B</th></tr></thead><tbody><tr><td>Small stones</td><td>81 of 87 succeeded (93%)</td><td>234 of 270 succeeded (87%)</td></tr><tr><td>Large stones</td><td>192 of 263 succeeded (73%)</td><td>55 of 80 succeeded (69%)</td></tr><tr><td>All patients</td><td>273 of 350 succeeded (78%)</td><td>289 of 350 succeeded (83%)</td></tr></tbody></table></div><p>Treatment A has the higher success rate for small stones and for large stones, yet Treatment B has the higher success rate overall.</p><p><b>How can both of these be true at once? And if a new patient arrives with a kidney stone, which treatment would you recommend, and why?</b></p>",
+  prompt:"<p>A hospital compares 2 treatments for kidney stones. Over the same period, 350 patients got Treatment A and 350 got Treatment B. Doctors chose the treatment for each patient; it wasn't random. A treatment counts as a success if the stone was cleared.</p><div class=\"tbl\"><table><thead><tr><th></th><th>Treatment A</th><th>Treatment B</th></tr></thead><tbody><tr><td>Small stones</td><td>81 of 87 succeeded (93%)</td><td>234 of 270 succeeded (87%)</td></tr><tr><td>Large stones</td><td>192 of 263 succeeded (73%)</td><td>55 of 80 succeeded (69%)</td></tr><tr><td>All patients</td><td>273 of 350 succeeded (78%)</td><td>289 of 350 succeeded (83%)</td></tr></tbody></table></div><p>Treatment A has the higher success rate for small stones and for large stones, yet Treatment B has the higher success rate overall.</p><p><b>How can both of these be true at once? And if a new patient arrives with a kidney stone, which treatment would you recommend, and why?</b></p>",
   hints:["Look at which kinds of patients each treatment was given to.","Large stones are harder to treat. Which treatment got most of the large-stone patients?"],
   options:[], answer:0,
-  explain:"<p>Recommend Treatment A. It does better for small stones (93% vs 87%) and for large stones (73% vs 69%), so whatever stone a patient has, A is the better bet.</p><p>B only looks better overall because the two treatments were given to very different patients. Most of A's patients had large stones, which are hard to treat (263 of 350). Most of B's had small stones, which are easy (270 of 350). B's overall rate is mostly an average over easy cases, and A's is mostly an average over hard ones. Stone size is a confounder: it affects both which treatment a patient gets and how likely the treatment is to work.</p>",
+  explain:"<p>Recommend Treatment A. It does better for small stones (93% vs 87%) and for large stones (73% vs 69%), so whatever stone a patient has, A is the better bet.</p><p>B only looks better overall because the 2 treatments were given to very different patients. Most of A's patients had large stones, which are hard to treat (263 of 350). Most of B's had small stones, which are easy (270 of 350). B's overall rate is mostly an average over easy cases, and A's is mostly an average over hard ones. Stone size is a confounder: it affects both which treatment a patient gets and how likely the treatment is to work.</p>",
   why:"Spotting a confounding variable, and knowing that an overall average can reverse the pattern inside every group."}
 ];
 
 // Full step-by-step walkthroughs, shown under the short answer.
 const DETAIL = {
 bullet: `
-<p>What you need. A prisoner runs if he has <i>any</i> chance of living. So the threat has to make every single prisoner certain to die if he runs, even though you can only shoot one person.</p>
+<p>What you need. A prisoner runs if he has <i>any</i> chance of living. So the threat has to make every single prisoner certain to die if he runs, even though you can only shoot 1 person.</p>
 <p>Why the obvious threats fail.</p>
 <ul>
 <li>\"I'll shoot the first one who runs.\" If all 100 run at the same moment, there is no first. Each runner then has a 99/100 chance of living, so they all run.</li>
 <li>\"I'll shoot someone at random.\" Same problem: every runner has a good chance of living.</li>
 <li>A warning shot uses up your only bullet.</li>
 </ul>
-<p>The fix: put the prisoners in a fixed order. Number them 1 to 100 (height or alphabetical order would also work). Announce: \"If anyone runs, I will shoot the lowest-numbered prisoner among those who ran.\" Now any group of runners always has exactly one person who will be shot, and everyone knows who that is.</p>
+<p>The fix: put the prisoners in a fixed order. Number them 1 to 100 (height or alphabetical order would also work). Announce: \"If anyone runs, I will shoot the lowest-numbered prisoner among those who ran.\" Now any group of runners always has exactly 1 person who will be shot, and everyone knows who that is.</p>
 <p>Why nobody runs (step by step).</p>
 <ol>
 <li>Prisoner #1. Whoever else runs with him, he is always the lowest number among the runners. Running means certain death, so he stays.</li>
@@ -513,7 +513,7 @@ bullet: `
 <li>Prisoner #3. He knows #1 and #2 will stay, so he would be the lowest-numbered runner. He stays.</li>
 <li>The same argument works all the way up: prisoner #k knows #1 to #k−1 stay, so he would be the one shot. Prisoner #100 stays too.</li>
 </ol>
-<p>The neat part. You never fire the gun. One bullet controls 100 people because the threat always points at exactly one known person. This relies on every prisoner being rational and knowing the others are rational too.</p>`,
+<p>The neat part. You never fire the gun. 1 bullet controls 100 people because the threat always points at exactly 1 known person. This relies on every prisoner being rational and knowing the others are rational too.</p>`,
 
 falsepos: `
 <p>Picture 1,000 people taking the test.</p>
@@ -552,14 +552,14 @@ monty: `
 <tr><td>Door 3</td><td>1/3</td><td>Door 2 (forced)</td><td>Lose</td><td>Win</td></tr>
 </tbody></table></div>
 <p>Staying wins in 1 of 3 cases. Switching wins in 2 of 3.</p>
-<p>Another way to see it. Your first pick was right 1/3 of the time, and nothing the host does changes that. The other 2/3 sits on the two doors you didn't pick. When the host opens one of them, he's not removing any chance from that pair; he's showing you which of the two to take.</p>
-<p>The 100-door version. Pick 1 door out of 100. The host, who knows where the car is, opens 98 goat doors and leaves one other door shut. Would you stick with your 1-in-100 guess? Switching wins 99% of the time.</p>
-<p>The detail that matters. It only works because the host knows where the car is and always shows a goat. If he opened a door at random and it just happened to show a goat, the two remaining doors really would be 50/50.</p>`,
+<p>Another way to see it. Your first pick was right 1/3 of the time, and nothing the host does changes that. The other 2/3 sits on the 2 doors you didn't pick. When the host opens one of them, he's not removing any chance from that pair; he's showing you which of the 2 to take.</p>
+<p>The 100-door version. Pick 1 door out of 100. The host, who knows where the car is, opens 98 goat doors and leaves 1 other door shut. Would you stick with your 1-in-100 guess? Switching wins 99% of the time.</p>
+<p>The detail that matters. It only works because the host knows where the car is and always shows a goat. If he opened a door at random and it just happened to show a goat, the 2 remaining doors really would be 50/50.</p>`,
 
 boygirl: `
-<p>List the families. With two children, there are four equally likely birth orders (older child first):</p>
+<p>List the families. With 2 children, there are 4 equally likely birth orders (older child first):</p>
 <div class="tbl"><table>
-<thead><tr><th>Older</th><th>Younger</th><th>Chance</th><th>At least one boy?</th></tr></thead>
+<thead><tr><th>Older</th><th>Younger</th><th>Chance</th><th>At least 1 boy?</th></tr></thead>
 <tbody>
 <tr><td>Boy</td><td>Boy</td><td>1/4</td><td>Yes</td></tr>
 <tr><td>Boy</td><td>Girl</td><td>1/4</td><td>Yes</td></tr>
@@ -567,16 +567,16 @@ boygirl: `
 <tr><td>Girl</td><td>Girl</td><td>1/4</td><td>No</td></tr>
 </tbody></table></div>
 <ol>
-<li>You're told at least one is a boy, so cross out Girl–Girl.</li>
-<li>Three equally likely families remain. Only one is Boy–Boy.</li>
+<li>You're told at least 1 is a boy, so cross out Girl–Girl.</li>
+<li>3 equally likely families remain. Only 1 is Boy–Boy.</li>
 <li>So the answer is <span class=\"math\">(1/4) / (3/4) = 1/3</span>.</li>
 </ol>
-<p>Why 1/2 is tempting. It assumes you know <i>which</i> child is the boy, so only the other child is uncertain. \"At least one is a boy\" doesn't tell you which one.</p>
+<p>Why 1/2 is tempting. It assumes you know <i>which</i> child is the boy, so only the other child is uncertain. \"At least 1 is a boy\" doesn't tell you which one.</p>
 <p>How the wording changes the answer.</p>
 <ul>
 <li>\"The older child is a boy\": only Boy–Boy and Boy–Girl remain, so 1/2.</li>
-<li>\"You meet one of the children at random and it's a boy\": also 1/2, because a family with two boys is twice as likely to show you a boy.</li>
-<li>\"At least one is a boy born on a Tuesday\": 13/27, which is close to 1/2. Extra detail makes it more likely you're pointing at one particular child.</li>
+<li>\"You meet one of the children at random and it's a boy\": also 1/2, because a family with 2 boys is twice as likely to show you a boy.</li>
+<li>\"At least 1 is a boy born on a Tuesday\": 13/27, which is close to 1/2. Extra detail makes it more likely you're pointing at one particular child.</li>
 </ul>`,
 
 birthday: `
@@ -586,7 +586,7 @@ birthday: `
 <li>Person 2 must avoid that day: 364/365.</li>
 <li>Person 3 must avoid both: 363/365. And so on.</li>
 <li>For 23 people: <span class=\"math\">365/365 × 364/365 × … × 343/365 ≈ 0.493</span>.</li>
-<li>So the chance of at least one shared birthday is <span class=\"math\">1 − 0.493 ≈ 50.7%</span>. With 22 people it's 47.6%, so 23 is the first group size above 50%.</li>
+<li>So the chance of at least 1 shared birthday is <span class=\"math\">1 − 0.493 ≈ 50.7%</span>. With 22 people it's 47.6%, so 23 is the first group size above 50%.</li>
 </ol>
 <div class="tbl"><table>
 <thead><tr><th>People</th><th>10</th><th>20</th><th>23</th><th>30</th><th>40</th><th>50</th><th>57</th><th>70</th></tr></thead>
@@ -605,7 +605,7 @@ batball: `
 <li>Check: $1.05 + $0.05 = $1.10, and $1.05 is exactly $1.00 more than $0.05.</li>
 </ol>
 <p>Why 10¢ jumps out. Your brain subtracts $1.00 from $1.10 and stops. That would be right if the bat cost $1.00. But it costs $1.00 <i>more than the ball</i>, so the gap between them is $1.00, and 10¢ makes the bat $1.10 and the total $1.20.</p>
-<p>Shortcut: when two things add to T and differ by D, the smaller is <span class=\"math\">(T − D) / 2</span>: <span class=\"math\">(1.10 − 1.00) / 2 = 0.05</span>.</p>
+<p>Shortcut: when 2 things add to T and differ by D, the smaller is <span class=\"math\">(T − D) / 2</span>: <span class=\"math\">(1.10 − 1.00) / 2 = 0.05</span>.</p>
 <p>Background. This is the first question of Shane Frederick's Cognitive Reflection Test (2005). Many students at top universities got it wrong. It doesn't measure maths skill; it measures whether you stop to check an answer that feels obvious.</p>`,
 
 lilypad: `
@@ -615,12 +615,12 @@ lilypad: `
 <tbody><tr><td>Lake covered</td><td>100%</td><td>50%</td><td>25%</td><td>12.5%</td><td>6.25%</td><td>0.78%</td><td>≈ 0.000006%</td></tr></tbody>
 </table></div>
 <p>The lake is half covered the day before it's full: day 47.</p>
-<p>Why 24 is wrong. Halving the <i>time</i> doesn't halve the <i>amount</i> when growth is exponential. On day 24 the patch is 1/2²⁴ of the lake, about one sixteen-millionth.</p>
+<p>Why 24 is wrong. Halving the <i>time</i> doesn't halve the <i>amount</i> when growth is exponential. On day 24 the patch is 1/2²⁴ of the lake, about 1 in 17 million.</p>
 <p>The lesson. For 41 days the lily pads cover less than 1% of the lake, and then they take over in a week. Anything that grows exponentially (debt, epidemics, compound interest) looks harmless for a long time, then suddenly isn't.</p>`,
 
 widgets: `
 <ol>
-<li>Find the rate of one machine. 5 machines make 5 widgets in 5 minutes, so each machine makes 1 widget in 5 minutes.</li>
+<li>Find the rate of 1 machine. 5 machines make 5 widgets in 5 minutes, so each machine makes 1 widget in 5 minutes.</li>
 <li>100 machines run side by side, each making 1 widget in 5 minutes.</li>
 <li>After 5 minutes you have 100 widgets.</li>
 </ol>
@@ -629,7 +629,7 @@ widgets: `
 <p>Try a variation: how long would 100 machines take to make 500 widgets? Each machine makes 5 widgets, at 5 minutes each: 25 minutes.</p>`,
 
 balls8: `
-<p>Split the 8 balls into three groups: A = {1, 2, 3}, B = {4, 5, 6}, C = {7, 8}.</p>
+<p>Split the 8 balls into 3 groups: A = {1, 2, 3}, B = {4, 5, 6}, C = {7, 8}.</p>
 <p>Weighing 1: A against B.</p>
 <ul>
 <li>A is heavier: the heavy ball is 1, 2 or 3. Weigh 1 against 2. The heavier side is the answer; if they balance, it's 3.</li>
@@ -637,18 +637,18 @@ balls8: `
 <li>They balance: the heavy ball is 7 or 8. Weigh 7 against 8; the heavier one is the answer.</li>
 </ul>
 <p>Every case finishes in 2 weighings.</p>
-<p>Why you can't do it in 1. One weighing has only 3 outcomes (left heavier, right heavier, balance). You have 8 possible answers, and 3 outcomes can't tell 8 things apart.</p>
-<p>Why 2 is enough. Two weighings give <span class=\"math\">3 × 3 = 9</span> outcomes, which covers 8 balls. The usual mistake is weighing 4 against 4: that wastes the \"balance\" outcome (it can never happen) and needs 3 weighings.</p>
-<p>General rule: with k weighings you can find one heavy ball among up to <span class=\"math\">3ᵏ</span> balls. 9 balls also take 2 weighings; 27 balls take 3.</p>`,
+<p>Why you can't do it in 1. 1 weighing has only 3 outcomes (left heavier, right heavier, balance). You have 8 possible answers, and 3 outcomes can't tell 8 things apart.</p>
+<p>Why 2 is enough. 2 weighings give <span class=\"math\">3 × 3 = 9</span> outcomes, which covers 8 balls. The usual mistake is weighing 4 against 4: that wastes the \"balance\" outcome (it can never happen) and needs 3 weighings.</p>
+<p>General rule: with k weighings you can find 1 heavy ball among up to <span class=\"math\">3ᵏ</span> balls. 9 balls also take 2 weighings; 27 balls take 3.</p>`,
 
 eggs: `
 <p>Start with the limits.</p>
 <ul>
-<li>With one egg you must go floor by floor from 1 upward, because if it breaks you have nothing left. Worst case: 100 drops.</li>
-<li>With two eggs, the first egg can take big jumps to narrow down the range, then the second egg checks that range one floor at a time.</li>
+<li>With 1 egg you must go floor by floor from 1 upward, because if it breaks you have nothing left. Worst case: 100 drops.</li>
+<li>With 2 eggs, the first egg can take big jumps to narrow down the range, then the second egg checks that range one floor at a time.</li>
 </ul>
 <p>The obvious plan: jumps of 10. Drop at 10, 20, 30 … 100. If the egg breaks at 100, you've used 10 drops, then need floors 91 to 99 one by one: 9 more. Worst case: 19. The problem is that late breaks cost much more than early ones.</p>
-<p>The better plan: shrinking jumps. Every drop of the first egg uses up one of your drops, so each jump should be one floor shorter than the last. That keeps the worst case the same no matter where it breaks.</p>
+<p>The better plan: shrinking jumps. Every drop of the first egg uses up one of your drops, so each jump should be 1 floor shorter than the last. That keeps the worst case the same no matter where it breaks.</p>
 <ol>
 <li>Say your worst case is n drops. The first drop should be at floor n: if it breaks, floors 1 to n−1 take n−1 more drops, for n total.</li>
 <li>The second drop goes n−1 floors higher, the third n−2 higher, and so on.</li>
@@ -660,9 +660,9 @@ eggs: `
 <p>Why this is a good interview question. It rewards balancing the worst case across every branch instead of making each step look neat.</p>`,
 
 horses: `
-<p>Races 1–5: the heats. Split the 25 horses into five groups of 5 and race each group. Label the groups A to E, and label horses by finishing place, so A1 won heat A, A2 came second, and so on.</p>
+<p>Races 1–5: the heats. Split the 25 horses into 5 groups of 5 and race each group. Label the groups A to E, and label horses by finishing place, so A1 won heat A, A2 came second, and so on.</p>
 <p>Race 6: the winners. Race A1, B1, C1, D1 and E1. Rename the groups so the winner's heat is A, second is B, and so on. Now A1 is the fastest horse overall.</p>
-<p>Rule horses out. To finish in the top 3, a horse can have at most two horses known to be faster than it.</p>
+<p>Rule horses out. To finish in the top 3, a horse can have at most 2 horses known to be faster than it.</p>
 <div class="tbl"><table>
 <thead><tr><th>Group</th><th>1st</th><th>2nd</th><th>3rd</th><th>4th</th><th>5th</th></tr></thead>
 <tbody>
@@ -677,11 +677,11 @@ horses: `
 <li>C2 is slower than C1, B1 and A1: out. B3 is slower than B2, B1 and A1: out.</li>
 <li>That leaves exactly 5 horses that could be 2nd or 3rd: A2, A3, B1, B2, C1.</li>
 </ul>
-<p>Race 7. Race those 5. The first two across the line are 2nd and 3rd overall. Total: 7 races.</p>
+<p>Race 7. Race those 5. The first 2 across the line are 2nd and 3rd overall. Total: 7 races.</p>
 <p>Why not 6? After race 6 you still can't tell whether A2 or B1 is second fastest. They've never raced each other.</p>`,
 
 ropes: `
-<p>The key fact. A rope burns unevenly, so you can't measure time by length. But if you light a rope at both ends, the two flames always meet after exactly half its total time: 30 minutes. It doesn't matter where they meet.</p>
+<p>The key fact. A rope burns unevenly, so you can't measure time by length. But if you light a rope at both ends, the 2 flames always meet after exactly half its total time: 30 minutes. It doesn't matter where they meet.</p>
 <ol>
 <li>Minute 0: light rope A at both ends and rope B at one end.</li>
 <li>Minute 30: rope A burns out. Rope B has been burning for 30 minutes, so it has exactly 30 minutes of burn time left (however much rope that is).</li>
@@ -689,7 +689,7 @@ ropes: `
 <li>Minute 45: rope B burns out. Done.</li>
 </ol>
 <p>Why cutting doesn't work. Half a rope's length might be 10 minutes of burning or 50. Only burn time is reliable, not length.</p>
-<p>Other times you can measure. One rope gives you 30 or 60 minutes. Start a stopwatch when rope A burns out in the method above, and you've measured 15 minutes. The idea is to find something you know for certain (the total burn time) and build on that.</p>`,
+<p>Other times you can measure. 1 rope gives you 30 or 60 minutes. Start a stopwatch when rope A burns out in the method above, and you've measured 15 minutes. The idea is to find something you know for certain (the total burn time) and build on that.</p>`,
 
 bridge: `
 <p>The obvious plan: the fastest person escorts everyone.</p>
@@ -701,7 +701,7 @@ bridge: `
 <li>1 and 10 cross: 10 min.</li>
 </ol>
 <p>Total: 19 minutes. The problem is that 5 and 10 cross separately, so you pay for both of them.</p>
-<p>The better plan: send the two slowest together.</p>
+<p>The better plan: send the 2 slowest together.</p>
 <ol>
 <li>1 and 2 cross: 2 min.</li>
 <li>1 returns with the torch: 1 min.</li>
@@ -710,15 +710,15 @@ bridge: `
 <li>1 and 2 cross: 2 min.</li>
 </ol>
 <p>Total: <span class=\"math\">2 + 1 + 10 + 2 + 2 = 17</span> minutes.</p>
-<p>Why it works. When 5 and 10 cross together, the 5-minute walk is hidden inside the 10-minute walk. The cost is that the 2-minute person has to cross one extra time, which is cheap.</p>
-<p>General rule. With times sorted a ≤ b ≤ c ≤ d, pair the two slowest when <span class=\"math\">2b &lt; a + c</span>. Here <span class=\"math\">2 × 2 = 4 &lt; 1 + 5 = 6</span>, so pairing wins.</p>`,
+<p>Why it works. When 5 and 10 cross together, the 5-minute walk is hidden inside the 10-minute walk. The cost is that the 2-minute person has to cross 1 extra time, which is cheap.</p>
+<p>General rule. With times sorted a ≤ b ≤ c ≤ d, pair the 2 slowest when <span class=\"math\">2b &lt; a + c</span>. Here <span class=\"math\">2 × 2 = 4 &lt; 1 + 5 = 6</span>, so pairing wins.</p>`,
 
 blueeyes: `
 <p>Start with small cases.</p>
 <ol>
 <li>1 blue-eyed person. She looks around and sees no blue eyes. The visitor said someone has blue eyes, so it must be her. She leaves on night 1.</li>
 <li>2 blue-eyed people (A and B). A sees B. A thinks: \"If my eyes aren't blue, B sees no blue eyes and will leave tonight.\" When B doesn't leave on night 1, A realises B must see someone with blue eyes, and that has to be A. B reasons the same way. Both leave on night 2.</li>
-<li>3 blue-eyed people. Each sees 2. Each thinks: \"If I'm not blue, those two will leave on night 2.\" When they don't, each realises they're the third. All three leave on night 3.</li>
+<li>3 blue-eyed people. Each sees 2. Each thinks: \"If I'm not blue, those 2 will leave on night 2.\" When they don't, each realises they're the third. All 3 leave on night 3.</li>
 <li>In general: with n blue-eyed people, all n leave together on night n. So with 100, all 100 leave on night 100.</li>
 </ol>
 <p>The confusing part: what did the visitor add? With 100 blue-eyed people, everybody already knew someone had blue eyes. What they didn't have was <i>common knowledge</i>: everyone knowing that everyone knows, that everyone knows that everyone knows, and so on.</p>
@@ -733,12 +733,12 @@ pirates: `
 <thead><tr><th>Pirates left</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>Why</th></tr></thead>
 <tbody>
 <tr><td>D, E</td><td>–</td><td>–</td><td>–</td><td>100</td><td>0</td><td>D's own vote is half. He keeps everything.</td></tr>
-<tr><td>C, D, E</td><td>–</td><td>–</td><td>99</td><td>0</td><td>1</td><td>C needs one more vote. E gets 0 if C dies, so 1 coin buys him.</td></tr>
-<tr><td>B, C, D, E</td><td>–</td><td>99</td><td>0</td><td>1</td><td>0</td><td>B needs one more vote (2 of 4). D gets 0 if B dies, so 1 coin buys him.</td></tr>
-<tr><td>All five</td><td>98</td><td>0</td><td>1</td><td>0</td><td>1</td><td>A needs two more votes (3 of 5). C and E get 0 under B's plan, so 1 coin each buys them.</td></tr>
+<tr><td>C, D, E</td><td>–</td><td>–</td><td>99</td><td>0</td><td>1</td><td>C needs 1 more vote. E gets 0 if C dies, so 1 coin buys him.</td></tr>
+<tr><td>B, C, D, E</td><td>–</td><td>99</td><td>0</td><td>1</td><td>0</td><td>B needs 1 more vote (2 of 4). D gets 0 if B dies, so 1 coin buys him.</td></tr>
+<tr><td>All 5</td><td>98</td><td>0</td><td>1</td><td>0</td><td>1</td><td>A needs 2 more votes (3 of 5). C and E get 0 under B's plan, so 1 coin each buys them.</td></tr>
 </tbody></table></div>
 <p>Why not buy D instead? D would get 1 coin under B's plan, so A would have to offer him 2. C and E are cheaper.</p>
-<p>The surprise. The most senior pirate, who seems the most at risk, ends up with almost everything. Each pirate only needs to beat what the others would get one step later. This method of solving from the last move backwards is called backward induction, and it's central to game theory.</p>`,
+<p>The surprise. The most senior pirate, who seems the most at risk, ends up with almost everything. Each pirate only needs to beat what the others would get 1 step later. This method of solving from the last move backwards is called backward induction, and it's central to game theory.</p>`,
 
 switches: `
 <p>The problem. A bulb is either on or off, which only gives you 2 states. With 3 switches you need 3 distinguishable states.</p>
@@ -768,8 +768,8 @@ guards: `
 <tr><td>The liar</td><td>The truth-teller would say \"left\"</td><td>\"Right\" (he lies about it)</td></tr>
 </tbody></table></div>
 <p>Either way you hear \"right\", the wrong door. Take the left.</p>
-<p>Why it works. Your question passes through both guards, so exactly one lie gets applied, whoever you ask. A guaranteed single lie means the answer is always wrong, and an always-wrong answer is as useful as an always-right one.</p>
-<p>Another question that works: \"If I asked you whether the left door leads to freedom, would you say yes?\" The truth-teller answers honestly. The liar would lie about the door, then lie again about what he'd say, and the two lies cancel. Both give you the true answer.</p>
+<p>Why it works. Your question passes through both guards, so exactly 1 lie gets applied, whoever you ask. A guaranteed single lie means the answer is always wrong, and an always-wrong answer is as useful as an always-right one.</p>
+<p>Another question that works: \"If I asked you whether the left door leads to freedom, would you say yes?\" The truth-teller answers honestly. The liar would lie about the door, then lie again about what he'd say, and the 2 lies cancel. Both give you the true answer.</p>
 <p>These are called \"knights and knaves\" puzzles, made popular by logician Raymond Smullyan.</p>`,
 
 hats: `
@@ -788,11 +788,11 @@ hats: `
 ants: `
 <ol>
 <li>Each of the 3 ants picks clockwise or counterclockwise. That gives <span class=\"math\">2 × 2 × 2 = 8</span> equally likely combinations.</li>
-<li>If any two ants walk toward each other along the same edge, they collide.</li>
-<li>The only way to avoid every collision is for all three to go the same way round: all clockwise or all counterclockwise. That's 2 combinations.</li>
+<li>If any 2 ants walk toward each other along the same edge, they collide.</li>
+<li>The only way to avoid every collision is for all 3 to go the same way round: all clockwise or all counterclockwise. That's 2 combinations.</li>
 <li><span class=\"math\">2 / 8 = 1/4</span>.</li>
 </ol>
-<p>Why it helps to count the good cases. Listing all the ways ants can collide is messy. Listing the ways they don't collide takes one line.</p>
+<p>Why it helps to count the good cases. Listing all the ways ants can collide is messy. Listing the ways they don't collide takes 1 line.</p>
 <p>General version: with n ants on the corners of an n-sided shape, the chance of no collision is <span class=\"math\">2 / 2ⁿ = 1 / 2ⁿ⁻¹</span>. For a square it's 1/8; for 10 ants, about 1 in 500.</p>`,
 
 clock: `
@@ -812,11 +812,11 @@ clock: `
 <p>Bonus fact: the hands overlap 11 times in 12 hours, about every 65.45 minutes, not every hour.</p>`,
 
 socks: `
-<p>Both parts work the same way: imagine the worst possible luck, then add the one sock that guarantees success.</p>
+<p>Both parts work the same way: imagine the worst possible luck, then add the 1 sock that guarantees success.</p>
 <p>(a) Any matching pair</p>
 <ol>
 <li>There are 4 colours: black, white, green and red.</li>
-<li>The worst luck is that your first 4 socks are all different colours: one black, one white, one green, one red. Still no pair.</li>
+<li>The worst luck is that your first 4 socks are all different colours: 1 black, 1 white, 1 green, 1 red. Still no pair.</li>
 <li>The 5th sock has to be one of those 4 colours, so it matches one you already have.</li>
 </ol>
 <p>Answer: 5 socks. This is the pigeonhole principle: with k colours, k + 1 socks always contain a pair. The quantities don't matter here, as long as every colour has at least 2 socks.</p>
@@ -833,9 +833,9 @@ socks: `
 <tr><td>Any pair</td><td>1 of each colour (4)</td><td>5</td></tr>
 <tr><td>A red pair</td><td>All 25 non-red socks</td><td>27</td></tr>
 <tr><td>A black pair</td><td>All 16 non-black socks + 1 black</td><td>18</td></tr>
-<tr><td>One sock of every colour</td><td>All 25 non-red socks</td><td>26</td></tr>
+<tr><td>1 sock of every colour</td><td>All 25 non-red socks</td><td>26</td></tr>
 </tbody></table></div>
-<p>Common mistakes: answering 3 for part (a), which only works with 2 colours, and answering 28 for part (b), which is every sock in the drawer. Notice the black pair needs one black sock in the worst case already: once all 16 non-black socks are out, you need 2 blacks, so 16 + 2 = 18.</p>
+<p>Common mistakes: answering 3 for part (a), which only works with 2 colours, and answering 28 for part (b), which is every sock in the drawer. Notice the black pair needs 1 black sock in the worst case already: once all 16 non-black socks are out, you need 2 blacks, so 16 + 2 = 18.</p>
 <p>The lesson: "guarantee" questions are about the worst case, and the rarer the thing you need, the longer the worst case lasts.</p>`,
 
 handshakes: `
@@ -861,20 +861,20 @@ manhole: `
 <p>What the interviewer wants. This was a famous Microsoft interview question. There's no single magic answer; they want to see you reason from what a manhole cover has to do.</p>`,
 
 hh: `
-<p>Set up states. At any moment you're in one of two states:</p>
+<p>Set up states. At any moment you're in one of 2 states:</p>
 <ul>
 <li>Start: no progress (you just began, or last flipped tails).</li>
-<li>One H: your last flip was heads.</li>
+<li>After H: your last flip was heads.</li>
 </ul>
-<p>Let <span class=\"math\">E</span> be the expected number of flips still needed from Start, and <span class=\"math\">F</span> from One H.</p>
+<p>Let <span class=\"math\">E</span> be the expected number of flips still needed from Start, and <span class=\"math\">F</span> from After H.</p>
 <ol>
-<li>From Start, you flip once. Heads (½) moves you to One H; tails (½) leaves you at Start: <span class=\"math\">E = 1 + ½F + ½E</span>.</li>
-<li>From One H, you flip once. Heads (½) finishes; tails (½) sends you back to Start: <span class=\"math\">F = 1 + ½ × 0 + ½E</span>.</li>
+<li>From Start, you flip once. Heads (½) moves you to After H; tails (½) leaves you at Start: <span class=\"math\">E = 1 + ½F + ½E</span>.</li>
+<li>From After H, you flip once. Heads (½) finishes; tails (½) sends you back to Start: <span class=\"math\">F = 1 + ½ × 0 + ½E</span>.</li>
 <li>The first equation simplifies to <span class=\"math\">E = 2 + F</span>.</li>
 <li>Substitute the second: <span class=\"math\">E = 2 + 1 + ½E</span>, so <span class=\"math\">½E = 3</span> and <span class=\"math\">E = 6</span>.</li>
 </ol>
 <p>Compare: heads then tails (HT) takes only 4. Once you have an H, extra heads don't hurt; you're still waiting for a T. That's 2 flips on average to get the first H, then 2 more to get a T. With HH, a tail after your H throws away your progress.</p>
-<p>General result: waiting for n heads in a row takes <span class=\"math\">2ⁿ⁺¹ − 2</span> flips on average: 2 for one head, 6 for two, 14 for three, 30 for four.</p>`,
+<p>General result: waiting for n heads in a row takes <span class=\"math\">2ⁿ⁺¹ − 2</span> flips on average: 2 for 1 head, 6 for 2, 14 for 3, 30 for 4.</p>`,
 
 roulette: `
 <p>Label the chambers. Number them 1 to 6 around the cylinder, with bullets in chambers 1 and 2. Each trigger pull moves to the next chamber.</p>
@@ -887,11 +887,11 @@ roulette: `
 <p>Spin. Any chamber is possible again: 4 empty out of 6, about 67%.</p>
 <p>So pull without spinning.</p>
 <p>Why it works. Because the bullets sit next to each other, an empty chamber is usually followed by another empty one. The empty click told you something, and spinning throws that away.</p>
-<p>Contrast: with just one bullet, the answer flips. Without a spin you'd survive 4 times in 5 (80%), but spinning gives 5 in 6 (about 83%), so spinning is better. The answer depends on how the bullets are arranged.</p>`,
+<p>Contrast: with just 1 bullet, the answer flips. Without a spin you'd survive 4 times in 5 (80%), but spinning gives 5 in 6 (about 83%), so spinning is better. The answer depends on how the bullets are arranged.</p>`,
 
 wason: `
 <p>The rule: if a card has a vowel on one side, it has an even number on the other.</p>
-<p>A rule like this is only broken by one combination: a vowel with an odd number. So for each card ask: could flipping it reveal that combination?</p>
+<p>A rule like this is only broken by 1 combination: a vowel with an odd number. So for each card ask: could flipping it reveal that combination?</p>
 <div class="tbl"><table>
 <thead><tr><th>Card</th><th>Could it break the rule?</th><th>Flip?</th></tr></thead>
 <tbody>
@@ -905,7 +905,7 @@ wason: `
 <p>The same logic in a familiar setting: \"If someone is drinking beer, they must be over 21.\" The cards are: beer, cola, 25 years old, 16 years old. Almost everyone correctly checks the beer drinker and the 16-year-old. It's the same puzzle; it just feels easier when it's about rules people follow every day.</p>`,
 
 linda: `
-<p>One option is inside the other. Every person who is \"a bank teller and a feminist\" is also \"a bank teller\". So the second group can never be bigger than the first. For any two events, <span class=\"math\">P(A and B) ≤ P(A)</span>.</p>
+<p>One option is inside the other. Every person who is \"a bank teller and a feminist\" is also \"a bank teller\". So the second group can never be bigger than the first. For any 2 events, <span class=\"math\">P(A and B) ≤ P(A)</span>.</p>
 <p>With numbers. Suppose 5 out of 100 people like Linda are bank tellers, and 4 of those 5 are feminists. Then:</p>
 <ul>
 <li>Bank teller: 5 out of 100.</li>
@@ -942,7 +942,7 @@ speed: `
 <li>Average speed: <span class=\"math\">120 / 3 = 40 mph</span>.</li>
 </ol>
 <p>Why 45 is wrong. Averaging 60 and 30 treats both speeds as equally important. But you spend twice as long driving at 30 mph, so the slow speed counts for more.</p>
-<p>Formula for the same distance at two speeds: <span class=\"math\">2ab / (a + b) = 2 × 60 × 30 / 90 = 40</span>. This is called the harmonic mean.</p>
+<p>Formula for the same distance at 2 speeds: <span class=\"math\">2ab / (a + b) = 2 × 60 × 30 / 90 = 40</span>. This is called the harmonic mean.</p>
 <p>A famous follow-up. You drive the first leg at 30 mph. How fast do you need to drive back to average 60 mph for the round trip? You can't. To average 60 over 120 miles you'd need to finish in 2 hours total, but the first leg alone already took 2 hours.</p>`,
 
 boxes: `
@@ -956,15 +956,15 @@ boxes: `
 </ol>
 <p>Why it works. The way numbers are placed in boxes forms closed loops. For example: box 1 holds 37, box 37 holds 12, box 12 holds 1, and you're back to the start. Prisoner k begins at box k, which is in the loop that contains the number k. Following the chain, he must eventually reach the box holding k: it's the box just before he'd loop back to where he started.</p>
 <p>So prisoner k succeeds exactly when his loop has 50 boxes or fewer. If every loop is 50 or shorter, everyone succeeds at once.</p>
-<p>The probability. There can be at most one loop longer than 50 (there aren't enough boxes for two). In a random arrangement of 100 boxes, the chance of a loop of exactly length L is 1/L. So:</p>
+<p>The probability. There can be at most 1 loop longer than 50 (there aren't enough boxes for 2). In a random arrangement of 100 boxes, the chance of a loop of exactly length L is 1/L. So:</p>
 <p><span class=\"math\">P(fail) = 1/51 + 1/52 + … + 1/100 ≈ 0.688</span></p>
 <p><span class=\"math\">P(everyone succeeds) ≈ 1 − 0.688 = 31.2%</span></p>
 <p>As the number of prisoners grows, this tends to <span class=\"math\">1 − ln 2 ≈ 30.7%</span>.</p>
 <p>The surprising part. Each individual prisoner still has only a 50% chance. The strategy doesn't make anyone luckier on their own. What it does is tie everyone's fate together: either all of them succeed or many of them fail, so the group wins far more often.</p>`,
 
 wine: `
-<p>The idea: each test subject either lives or dies, which works like one binary digit (a 0 or 1). 10 binary digits can count up to 1,024, which is enough to label all 1,000 bottles.</p>
-<p>Small version first: 8 bottles, 3 subjects. Write each bottle's number in 3-digit binary, and give each digit to one subject.</p>
+<p>The idea: each test subject either lives or dies, which works like 1 binary digit (a 0 or 1). 10 binary digits can count up to 1,024, which is enough to label all 1,000 bottles.</p>
+<p>Small version first: 8 bottles, 3 subjects. Write each bottle's number in 3-digit binary, and give each digit to 1 subject.</p>
 <div class="tbl"><table>
 <thead><tr><th>Bottle</th><th>Binary</th><th>A drinks?</th><th>B drinks?</th><th>C drinks?</th></tr></thead>
 <tbody>
@@ -981,11 +981,11 @@ wine: `
 <li>Each subject sips from every bottle that has a 1 in their column. Everyone drinks at the same time.</li>
 <li>Wait 24 hours.</li>
 <li>Write dead = 1 and alive = 0. Suppose A and C die and B lives: that's 101, which is bottle 5. Only bottle 5 was drunk by exactly A and C.</li>
-<li>Every bottle gives a different pattern of deaths, so the pattern names one bottle. If nobody dies, it's bottle 0.</li>
+<li>Every bottle gives a different pattern of deaths, so the pattern names 1 bottle. If nobody dies, it's bottle 0.</li>
 </ol>
 <p>Scaling to 1,000 bottles. Number the bottles 0 to 999. That needs 10 binary digits, so use 10 subjects. Subject 1 drinks from every bottle whose 1st digit is 1, subject 2 from every bottle whose 2nd digit is 1, and so on. Each subject drinks from about 500 bottles, which is fine since a drop is enough. After 24 hours, read the deaths as a 10-digit binary number.</p>
 <p>Why 10 is the minimum. n subjects give at most <span class=\"math\">2ⁿ</span> different outcomes. 9 subjects give 512, which is fewer than 1,000. 10 give 1,024, which is enough.</p>
-<p>Why you can't do it in stages. The poison takes up to 24 hours and the party is in 24 hours, so there's only one round. You can't use one test to narrow things down and then run another. Every subject must drink at the start, and each one must carry as much information as possible. Giving each subject a single bottle would take 999 of them.</p>`,
+<p>Why you can't do it in stages. The poison takes up to 24 hours and the party is in 24 hours, so there's only 1 round. You can't use 1 test to narrow things down and then run another. Every subject must drink at the start, and each one must carry as much information as possible. Giving each subject a single bottle would take 999 of them.</p>`,
 
 rope: `
 <p>Set it up. The rope's length is the circle's circumference: <span class=\"math\">C = 2πr</span>, where r is the Earth's radius.</p>
@@ -1004,8 +1004,8 @@ lockers: `
 <p>When does a locker end open? It starts closed, so it ends open if it's toggled an odd number of times, which means it has an odd number of divisors.</p>
 <p>Divisors usually come in pairs.</p>
 <ul>
-<li>12: 1 × 12, 2 × 6, 3 × 4. Six divisors, even, so locker 12 ends closed.</li>
-<li>16: 1 × 16, 2 × 8, 4 × 4. The pair 4 × 4 is the same number twice, so the divisors are 1, 2, 4, 8, 16. Five divisors, odd, so locker 16 ends open.</li>
+<li>12: 1 × 12, 2 × 6, 3 × 4. 6 divisors, even, so locker 12 ends closed.</li>
+<li>16: 1 × 16, 2 × 8, 4 × 4. The pair 4 × 4 is the same number twice, so the divisors are 1, 2, 4, 8, 16. 5 divisors, odd, so locker 16 ends open.</li>
 </ul>
 <p>A number only has an unpaired divisor when it's a perfect square. So the open lockers are the perfect squares: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100. That's 10 lockers.</p>
 <p>The lesson. Simulating 100 students by hand would take ages and invite mistakes. Spotting the structure (divisors come in pairs) answers it in a minute, and works just as well for 1,000,000 lockers (1,000 stay open).</p>`,
@@ -1037,7 +1037,7 @@ simpson: `
 <p>Other famous examples:</p>
 <ul>
 <li>UC Berkeley admissions, 1973: men were admitted at a higher rate overall, but within most departments women did as well or better. Women had applied more often to the most competitive departments.</li>
-<li>Baseball, 1995 and 1996: David Justice had a higher batting average than Derek Jeter in each year, but Jeter's average was higher over the two years combined.</li>
+<li>Baseball, 1995 and 1996: David Justice had a higher batting average than Derek Jeter in each year, but Jeter's average was higher over the 2 years combined.</li>
 </ul>`,
 dollar: `
 <p>Follow the money. At the end:</p>
@@ -1053,7 +1053,7 @@ dollar: `
 <p>Where the riddle cheats.</p>
 <ol>
 <li>The guests paid $9 each, so $27 in total. That's correct.</li>
-<li>That $27 went to two places: $25 to the hotel and $2 to the bellhop. So the bellhop's $2 is already <i>inside</i> the $27.</li>
+<li>That $27 went to 2 places: $25 to the hotel and $2 to the bellhop. So the bellhop's $2 is already <i>inside</i> the $27.</li>
 <li>Adding the $2 to the $27 counts it twice. The result, $29, doesn't mean anything, so there's no reason it should equal $30.</li>
 </ol>
 <p>Sums that do make sense:</p>
@@ -1061,7 +1061,7 @@ dollar: `
 <li>What the guests paid, minus the bellhop's tip, is what the hotel got: <span class=\"math\">27 − 2 = 25</span>.</li>
 <li>What the guests paid, plus what they got back, is what they started with: <span class=\"math\">27 + 3 = 30</span>.</li>
 </ul>
-<p>The lesson. Every number in the riddle is correct, but it adds two numbers that shouldn't be added. When an argument sounds wrong, check what each total actually represents.</p>`
+<p>The lesson. Every number in the riddle is correct, but it adds 2 numbers that shouldn't be added. When an argument sounds wrong, check what each total actually represents.</p>`
 };
 
 // How each puzzle is answered. text = free-form, graded by Claude (or self-graded); num = typed number, auto-checked; mc = multiple choice.
