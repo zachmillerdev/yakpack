@@ -1,0 +1,26 @@
+name = "think-twice"
+main = "src/worker.js"
+compatibility_date = "2026-10-01"
+
+# Regenerates src/grading.json from public/index.html before every deploy.
+[build]
+command = "node scripts/build-grading.mjs"
+
+# The game page itself.
+[assets]
+directory = "./public"
+
+# The Claude model that grades answers. Haiku is the fastest and cheapest.
+[vars]
+MODEL = "claude-haiku-5-5"
+
+# Each visitor can request at most 10 grades per minute.
+[[ratelimits]]
+name = "GRADE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# ANTHROPIC_API_KEY is a secret: add it in the Cloudflare dashboard (see README), never here.
