@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { QUESTIONS, type Question } from "../questions";
-import { formatValue, scoreGuess } from "../scoring";
+import type { Question } from "../questions";
+import { scoreGuess } from "../scoring";
+import { COUNTRY_BY_CODE, pickQuestionIds, resolveQuestion } from "../countryQuestions";
 import type { RoundCount } from "../protocol";
 import { saveBest } from "../lib/storage";
 import QuestionCard from "./QuestionCard";
-import RevealPanel from "./RevealPanel";
+import RevealPanel, { describeGuess } from "./RevealPanel";
 import ui from "./ui.module.css";
 import styles from "./Practice.module.css";
 
@@ -16,16 +17,13 @@ interface Props {
 interface Played {
   question: Question;
   guess: number;
+  /** The country picked, for country questions. */
+  pick?: string;
   points: number;
 }
 
 function pick(n: number): Question[] {
-  const pool = [...QUESTIONS];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, n);
+  return pickQuestionIds(n).flatMap((id) => resolveQuestion(id) ?? []);
 }
 
 /** Solo game: same questions and scoring as multiplayer, no server needed. */
@@ -78,7 +76,7 @@ export default function Practice({ rounds, onExit }: Props) {
             {played.map((p) => (
               <tr key={p.question.id}>
                 <td>{p.question.prompt}</td>
-                <td>{formatValue(p.guess, p.question.unit, p.question.countLabel)}</td>
+                <td>{describeGuess(p, p.question.unit, p.question.countLabel)}</td>
                 <td>{p.question.answerText}</td>
                 <td className={`${styles.num} ${ui.digits}`}>{p.points}</td>
               </tr>
@@ -132,6 +130,13 @@ export default function Practice({ rounds, onExit }: Props) {
             setPlayed((p) => [...p, { question: q, guess, points: scoreGuess(guess, q.answer, q.unit) }]);
             setRevealed(true);
           }}
+          onPick={(code) => {
+            const country = COUNTRY_BY_CODE.get(code);
+            if (!country) return;
+            const guess = country.population;
+            setPlayed((p) => [...p, { question: q, guess, pick: code, points: scoreGuess(guess, q.answer, q.unit) }]);
+            setRevealed(true);
+          }}
         />
       ) : (
         <RevealPanel
@@ -142,7 +147,7 @@ export default function Practice({ rounds, onExit }: Props) {
           answerText={q.answerText}
           explanation={q.explanation}
           source={q.source}
-          rows={[{ id: "you", name: "You", guess: current.guess, points: current.points, isYou: true }]}
+          rows={[{ id: "you", name: "You", guess: current.guess, pick: current.pick, points: current.points, isYou: true }]}
           celebrate={current.points === 100}
           actions={
             <button

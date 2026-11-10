@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import type { PublicQuestion } from "../protocol";
 import { formatValue, parseGuess, unitAdornment } from "../scoring";
+import { COUNTRY_BY_CODE } from "../countryQuestions";
+import CountryPicker from "./CountryPicker";
 import ui from "./ui.module.css";
 import styles from "./QuestionCard.module.css";
 
@@ -11,13 +13,18 @@ interface Props {
   /** Your locked-in guess, if any. Once set, the input is replaced by it. */
   lockedGuess: number | null;
   onGuess: (value: number) => void;
+  /** Your locked-in country, for country questions. */
+  lockedPick?: string | null;
+  /** Called with a country code, for country questions. */
+  onPick?: (code: string) => void;
   /** Extra things for the header line, like a countdown. */
   aside?: ReactNode;
   /** Extra things under the guess box, like who has answered. */
   children?: ReactNode;
 }
 
-export default function QuestionCard({ question, round, totalRounds, lockedGuess, onGuess, aside, children }: Props) {
+export default function QuestionCard(props: Props) {
+  const { question, round, totalRounds, lockedGuess, onGuess, lockedPick, onPick, aside, children } = props;
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { prefix, suffix } = unitAdornment(question);
@@ -43,7 +50,15 @@ export default function QuestionCard({ question, round, totalRounds, lockedGuess
       </div>
       <h2 className={styles.prompt}>{question.prompt}</h2>
 
-      {lockedGuess == null ? (
+      {question.pick === "country" ? (
+        lockedGuess == null ? (
+          <CountryPicker onPick={(code) => onPick?.(code)} />
+        ) : (
+          <p className={styles.locked}>
+            Locked in: <span className={ui.digits}>{(lockedPick && COUNTRY_BY_CODE.get(lockedPick)?.name) ?? "your country"}</span>
+          </p>
+        )
+      ) : lockedGuess == null ? (
         <form className={styles.form} onSubmit={submit}>
           <label className={ui.label} htmlFor="guess">
             Your guess

@@ -54,3 +54,40 @@
 .locked span {
   font-size: 1.3rem;
 }
+
+/* Country questions: a text box with suggestions underneath. */
+.combo {
+  position: relative;
+  width: 17rem;
+  max-width: 100%;
+}
+
+.country {
+  width: 100%;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--field-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.suggestions li {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.activeOption {
+  background: var(--amber-soft);
+  color: var(--amber);
+}

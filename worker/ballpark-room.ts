@@ -2,7 +2,7 @@
 // room's state and every player's WebSocket. It uses WebSocket hibernation, so an idle room costs nothing:
 // all state is saved to storage and reloaded when the room wakes up.
 import { DurableObject } from "cloudflare:workers";
-import { BY_ID, QUESTIONS } from "../src/games/ballpark/questions";
+import { COUNTRY_BY_CODE, pickQuestionIds, resolveQuestion } from "../src/games/ballpark/countryQuestions";
 import { scoreGuess } from "../src/games/ballpark/scoring";
 import {
   MAX_PLAYERS,
@@ -42,6 +42,8 @@ interface RoomState {
   deadline: number | null;
   /** Guesses for the current question, by player id. */
   guesses: Record<string, number>;
+  /** Picked countries for the current question (country questions only), by player id. */
+  picks?: Record<string, string>;
   reveal: Reveal | null;
   /** When the last player disconnected; the room is deleted after it's been empty for a while. */
   emptySince: number | null;
@@ -185,9 +187,19 @@ export class BallparkRoom extends DurableObject<Env> {
 
       case "guess": {
         if (room.phase !== "question") return;
-        const value = Number(msg.value);
-        if (!Number.isFinite(value) || value < 0) return;
-        room.guesses[player.id] = value;
+        const q = resolveQuestion(room.questionIds[room.round]);
+        if (!q) return;
+        if (q.pick === "country") {
+          // The server looks up the population, so nobody can send a made-up number.
+          const country = "pick" in msg ? COUNTRY_BY_CODE.get(String(msg.pick)) : undefined;
+          if (!country) return;
+          room.guesses[player.id] = country.population;
+          (room.picks ??= {})[player.id] = country.code;
+        } else {
+          const value = "value" in msg ? Number(msg.value) : NaN;
+          if (!Number.isFinite(value) || value < 0) return;
+          room.guesses[player.id] = value;
+        }
         if (this.everyoneAnswered()) this.revealAnswer();
         break;
       }
@@ -296,12 +308,7 @@ export class BallparkRoom extends DurableObject<Env> {
     const room = this.room!;
     // Anyone who dropped out of the lobby doesn't take part.
     room.players = room.players.filter((p) => p.connected);
-    const ids = QUESTIONS.map((q) => q.id);
-    for (let i = ids.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [ids[i], ids[j]] = [ids[j], ids[i]];
-    }
-    room.questionIds = ids.slice(0, room.settings.rounds);
+    room.questionIds = pickQuestionIds(room.settings.rounds);
     room.round = 0;
     for (const p of room.players) p.score = 0;
     this.startQuestion();
@@ -311,6 +318,7 @@ export class BallparkRoom extends DurableObject<Env> {
     const room = this.room!;
     room.phase = "question";
     room.guesses = {};
+    room.picks = {};
     room.reveal = null;
     room.deadline = room.settings.timer ? Date.now() + room.settings.timer * 1000 : null;
   }
@@ -323,13 +331,14 @@ export class BallparkRoom extends DurableObject<Env> {
 
   private revealAnswer(): void {
     const room = this.room!;
-    const q = BY_ID.get(room.questionIds[room.round]);
+    const q = resolveQuestion(room.questionIds[room.round]);
     if (!q) return;
     const results: RoundResult[] = room.players.map((p) => {
       const guess = p.id in room.guesses ? room.guesses[p.id] : null;
       const points = guess == null ? 0 : scoreGuess(guess, q.answer, q.unit);
       p.score += points;
-      return { playerId: p.id, guess, points };
+      const pick = room.picks?.[p.id];
+      return pick ? { playerId: p.id, guess, pick, points } : { playerId: p.id, guess, points };
     });
     room.reveal = {
       answer: q.answer,
@@ -347,6 +356,7 @@ export class BallparkRoom extends DurableObject<Env> {
     const room = this.room!;
     room.players = room.players.filter((p) => p.id !== id);
     delete room.guesses[id];
+    if (room.picks) delete room.picks[id];
     if (room.hostId === id) {
       room.hostId = room.players.slice().sort((a, b) => a.joinedAt - b.joinedAt)[0]?.id ?? null;
     }
@@ -393,7 +403,7 @@ export class BallparkRoom extends DurableObject<Env> {
   /** What one player is allowed to see. Other players' guesses stay hidden until the reveal. */
   private view(playerId: string): RoomView {
     const room = this.room!;
-    const q = room.phase === "question" || room.phase === "reveal" ? BY_ID.get(room.questionIds[room.round]) : undefined;
+    const q = room.phase === "question" || room.phase === "reveal" ? resolveQuestion(room.questionIds[room.round]) : undefined;
     const hostId = this.effectiveHostId();
     return {
       code: room.code,
@@ -409,9 +419,10 @@ export class BallparkRoom extends DurableObject<Env> {
       })),
       round: room.round,
       totalRounds: room.questionIds.length || room.settings.rounds,
-      question: q ? { id: q.id, prompt: q.prompt, unit: q.unit, countLabel: q.countLabel } : null,
+      question: q ? { id: q.id, prompt: q.prompt, unit: q.unit, countLabel: q.countLabel, pick: q.pick } : null,
       deadline: room.phase === "question" ? room.deadline : null,
       yourGuess: room.phase === "question" ? (room.guesses[playerId] ?? null) : null,
+      yourPick: room.phase === "question" ? (room.picks?.[playerId] ?? null) : null,
       reveal: room.phase === "reveal" ? room.reveal : null,
     };
   }

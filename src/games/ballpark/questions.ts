@@ -2,7 +2,7 @@
 // Keep this file free of browser-only code: the Worker imports it too.
 
 /** What kind of number the answer is. Decides how the guess box looks and how closeness is scored. */
-export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "year";
+export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "hours" | "year";
 
 /** The kind of intuition the question tests. Shown as a tag after the answer is revealed. */
 export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History";
@@ -15,6 +15,8 @@ export interface Question {
   unit: Unit;
   /** Optional word shown after the guess box for counts, like "words" or "counties". */
   countLabel?: string;
+  /** Set when players answer by picking a country instead of typing a number; the country's population is scored. */
+  pick?: "country";
   /** The answer used for scoring. */
   answer: number;
   /** How the answer is shown to players, e.g. "About 2%". */
@@ -579,6 +581,152 @@ export const QUESTIONS: Question[] = [
     answerText: "About 4,000 years ago",
     explanation: "Most mammoths vanished about 10,000 years ago, but a small population survived on Wrangel Island, off Siberia, until about 4,000 years ago. By then the Egyptian pyramids had already been built.",
     source: { label: "National Geographic", url: "https://www.nationalgeographic.com/science/article/woolly-mammoth-last-extinction-genetics" },
+  },
+
+  // ── Nature and space ─────────────────────────────────────────────────
+  {
+    id: "cleopatra-pyramid",
+    kind: "History",
+    prompt: "Cleopatra was born how many years after the Great Pyramid of Giza was built?",
+    unit: "years",
+    answer: 2500,
+    answerText: "About 2,500 years",
+    explanation:
+      "The Great Pyramid was finished around 2560 BC and Cleopatra was born in 69 BC. She lived closer in time to the Moon landing (about 2,040 years later) than to the building of the pyramid.",
+    source: {
+      label: "WorldAtlas",
+      url: "https://www.worldatlas.com/articles/so-cleopatra-lived-closer-in-time-to-the-first-lunar-landing-than-the-great-pyramids.html",
+    },
+  },
+  {
+    id: "ants-per-human",
+    kind: "Everyday stats",
+    prompt: "How many ants are alive on Earth for every human?",
+    unit: "count",
+    countLabel: "ants",
+    answer: 2_500_000,
+    answerText: "About 2.5 million",
+    explanation:
+      "A 2022 study pooling 489 field surveys estimated about 20 quadrillion ants on Earth (20,000,000,000,000,000). Split among 8 billion people, that's about 2.5 million ants each.",
+    source: { label: "Schultheiss et al., PNAS (2022)", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9546634" },
+  },
+  {
+    id: "bee-lifetime-flight",
+    kind: "Everyday stats",
+    prompt: "How far does a worker honey bee fly in its lifetime, in kilometers?",
+    unit: "km",
+    answer: 800,
+    answerText: "About 800 km",
+    explanation:
+      "A summer worker bee lives only about 6 weeks, but spends its last few weeks foraging nonstop. Its wings wear out after about 800 km (500 miles) of flight, and then it dies.",
+    source: { label: "Bee Health (Extension)", url: "https://bee-health.extension.org/how-long-do-worker-honey-bees-live" },
+  },
+  {
+    id: "earths-in-sun",
+    kind: "Exponential",
+    prompt: "How many Earths would fit inside the Sun?",
+    unit: "count",
+    countLabel: "Earths",
+    answer: 1_300_000,
+    answerText: "About 1.3 million",
+    explanation:
+      "The Sun is about 109 times wider than Earth. Volume grows with the cube of width, so 109 × 109 × 109 gives about 1.3 million Earths.",
+    source: { label: "Universe Today", url: "https://www.universetoday.com/articles/how-many-earths-can-fit-in-the-sun" },
+  },
+  {
+    id: "sunlight-minutes",
+    kind: "Everyday stats",
+    prompt: "How long does light from the Sun take to reach Earth, in minutes?",
+    unit: "minutes",
+    answer: 8.3,
+    answerText: "About 8⅓ minutes",
+    explanation:
+      "The Sun is about 150 million km away and light travels about 300,000 km a second, so it takes about 500 seconds: 8 minutes 20 seconds. If the Sun vanished, we wouldn't know for 8 minutes.",
+    source: { label: "Universe Today", url: "https://www.universetoday.com/articles/how-long-does-it-take-sunlight-to-reach-the-earth" },
+  },
+
+  // ── Everyday life ────────────────────────────────────────────────────
+  {
+    id: "flew-2018",
+    kind: "Everyday stats",
+    prompt: "What percent of the world's population took at least one flight in 2018?",
+    unit: "percent",
+    answer: 11,
+    answerText: "About 11%",
+    explanation:
+      "Flying feels routine if you do it, but most people don't. Just 1% of the world's population caused about half of all aviation emissions that year.",
+    source: {
+      label: "Gössling & Humpe, Global Environmental Change (2020)",
+      url: "https://www.lunduniversity.lu.se/article/one-percent-worlds-population-accounts-more-half-flying-emissions",
+    },
+  },
+  {
+    id: "traffic-hours",
+    kind: "Everyday stats",
+    prompt: "How many hours did the typical US driver lose to traffic jams in 2024?",
+    unit: "hours",
+    answer: 43,
+    answerText: "About 43 hours",
+    explanation:
+      "That's a full work week stuck in traffic. In the worst cities, like New York and Chicago, drivers lost over 100 hours.",
+    source: { label: "INRIX 2024 Global Traffic Scorecard", url: "https://inrix.com/press-releases/2024-global-traffic-scorecard-us/" },
+  },
+  {
+    id: "tv-leisure",
+    kind: "Everyday stats",
+    prompt: "What percent of Americans' leisure time is spent watching TV?",
+    unit: "percent",
+    answer: 50,
+    answerText: "About half (50%)",
+    explanation:
+      "Americans have about 5.2 hours of leisure a day and spend 2.6 of them watching TV. Socializing, exercise and reading each get a small fraction of that.",
+    source: { label: "BLS American Time Use Survey (2025)", url: "https://www.bls.gov/news.release/atus.nr0.htm" },
+  },
+  {
+    id: "phone-touches",
+    kind: "Everyday stats",
+    prompt: "How many times a day does the average person touch their phone (every tap, swipe and type)?",
+    unit: "count",
+    countLabel: "touches",
+    answer: 2617,
+    answerText: "About 2,600",
+    explanation:
+      "Researchers recorded every touch from 94 people for 5 days. The heaviest 10% of users touched their phones over 5,400 times a day.",
+    source: { label: "dscout", url: "https://dscout.com/people-nerds/mobile-touches" },
+  },
+  {
+    id: "food-wasted",
+    kind: "Everyday stats",
+    prompt: "What percent of the food available to shoppers and diners worldwide gets thrown away?",
+    unit: "percent",
+    answer: 19,
+    answerText: "About 19%",
+    explanation:
+      "That's over 1 billion tonnes a year, and 60% of it is thrown out at home. Another 13% is lost earlier, between the farm and the shop.",
+    source: { label: "UN Food Waste Index Report 2024", url: "https://wedocs.unep.org/bitstream/handle/20.500.11822/45275/Food-Waste-Index-2024-key-messages.pdf?sequence=4" },
+  },
+  {
+    id: "steps-per-day",
+    kind: "Everyday stats",
+    prompt: "Phone data from 700,000 people in 111 countries tracked their steps. How many steps did the average person take per day?",
+    unit: "count",
+    countLabel: "steps",
+    answer: 4961,
+    answerText: "About 5,000 steps",
+    explanation:
+      "Half the famous 10,000-step goal, which started as a 1960s Japanese pedometer slogan, not science. Hong Kong averaged the most (about 6,900) and Indonesia the fewest (about 3,500).",
+    source: { label: "Althoff et al., Nature (2017)", url: "https://homes.cs.washington.edu/~althoff/docs/activity-inequality-althoffetal-nature.pdf" },
+  },
+  {
+    id: "shower-minutes",
+    kind: "Everyday stats",
+    prompt: "How long does the average American shower last, in minutes?",
+    unit: "minutes",
+    answer: 7.8,
+    answerText: "About 8 minutes",
+    explanation:
+      "Researchers measured real showers with water meters in homes across North America. At about 2 gallons a minute, that's around 16 gallons (60 liters) per shower.",
+    source: { label: "Alliance for Water Efficiency", url: "https://home-water-works.org/indoor-use/showers" },
   },
 ];
 

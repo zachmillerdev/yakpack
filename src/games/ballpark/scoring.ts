@@ -93,6 +93,8 @@ export function unitAdornment(q: Pick<Question, "unit" | "countLabel">): { prefi
       return { suffix: "meters" };
     case "minutes":
       return { suffix: "minutes" };
+    case "hours":
+      return { suffix: "hours" };
     case "year":
       return {};
     case "count":

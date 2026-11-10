@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BY_ID } from "../questions";
+import { resolveQuestion } from "../countryQuestions";
 import { MAX_PLAYERS, TIMER_OPTIONS, type JoinError, type RoomView, type Settings } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
 import QuestionCard from "./QuestionCard";
@@ -171,7 +171,9 @@ function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
         round={room.round}
         totalRounds={room.totalRounds}
         lockedGuess={room.yourGuess}
+        lockedPick={room.yourPick}
         onGuess={(value) => send({ type: "guess", value })}
+        onPick={(pick) => send({ type: "guess", pick })}
         aside={
           secondsLeft != null && (
             <span className={`${styles.timer} ${secondsLeft <= 5 ? styles.timerLow : ""}`}>
@@ -203,7 +205,7 @@ function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
 function RevealPhase({ room, you, isHost, send }: PhaseProps) {
   const reveal = room.reveal!;
   const question = room.question!;
-  const q = BY_ID.get(question.id);
+  const q = resolveQuestion(question.id);
   const last = room.round + 1 >= room.totalRounds;
   const host = room.players.find((p) => p.isHost);
   const names = new Map(room.players.map((p) => [p.id, p.name]));
@@ -221,7 +223,7 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
         celebrate={reveal.results.some((r) => r.playerId === you && r.points === 100)}
         rows={reveal.results
           .filter((r) => names.has(r.playerId))
-          .map((r) => ({ id: r.playerId, name: names.get(r.playerId)!, guess: r.guess, points: r.points, isYou: r.playerId === you }))}
+          .map((r) => ({ id: r.playerId, name: names.get(r.playerId)!, guess: r.guess, pick: r.pick, points: r.points, isYou: r.playerId === you }))}
         actions={
           isHost ? (
             <button className={`${ui.btn} ${ui.primary}`} type="button" autoFocus onClick={() => send({ type: "next" })}>

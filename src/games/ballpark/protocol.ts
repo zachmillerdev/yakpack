@@ -36,12 +36,16 @@ export interface PublicQuestion {
   prompt: string;
   unit: Unit;
   countLabel?: string;
+  /** Answer by picking a country (see countryQuestions.ts). */
+  pick?: "country";
 }
 
 export interface RoundResult {
   playerId: string;
   /** null when the player didn't answer in time. */
   guess: number | null;
+  /** The country they picked, for country questions (its code). */
+  pick?: string;
   points: number;
 }
 
@@ -67,6 +71,8 @@ export interface RoomView {
   deadline: number | null;
   /** Your own locked-in guess for the current question. */
   yourGuess: number | null;
+  /** Your locked-in country, for country questions. */
+  yourPick: string | null;
   reveal: Reveal | null;
 }
 
@@ -74,6 +80,7 @@ export type ClientMessage =
   | { type: "settings"; settings: Settings }
   | { type: "start" }
   | { type: "guess"; value: number }
+  | { type: "guess"; pick: string }
   | { type: "reveal" }
   | { type: "next" }
   | { type: "playAgain" }
