@@ -2,10 +2,11 @@
 // Each kind of pick turns the chosen item into a number, which is scored like a typed guess.
 // Shared by practice mode and the room server: keep it free of browser-only code.
 import { COUNTRIES } from "./countries";
+import { LANGUAGES } from "./languages";
 import { PRESIDENTS, ordinal } from "./presidents";
 import { formatValue } from "./scoring";
 
-export type PickKind = "country" | "president";
+export type PickKind = "country" | "president" | "language";
 
 export interface PickOption {
   id: string;
@@ -28,6 +29,7 @@ interface Picker {
 
 const countryById = new Map(COUNTRIES.map((c) => [c.code, c]));
 const presidentById = new Map(PRESIDENTS.map((p) => [p.id, p]));
+const languageById = new Map(LANGUAGES.map((l) => [l.id, l]));
 
 /** A population to 3 significant figures: "10.6 million", "933,000". */
 export function formatPopulation(n: number): string {
@@ -61,6 +63,20 @@ export const PICKERS: Record<PickKind, Picker> = {
     describe: (id) => {
       const p = presidentById.get(id);
       return p ? `${p.name} (${p.numbers.map(ordinal).join(" and ")})` : id;
+    },
+  },
+  language: {
+    label: "Your language",
+    placeholder: "Start typing a language",
+    noMatch: "Pick a language from the list.",
+    options: LANGUAGES,
+    value: (id) => {
+      const l = languageById.get(id);
+      return l && l.millions * 1e6;
+    },
+    describe: (id) => {
+      const l = languageById.get(id);
+      return l ? `${l.name} (${formatValue(l.millions * 1e6, "count")})` : id;
     },
   },
 };

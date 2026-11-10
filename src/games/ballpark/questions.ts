@@ -574,6 +574,20 @@ export const QUESTIONS: Question[] = [
     source: { label: "Science Museum Group", url: "https://collection.sciencemuseumgroup.org.uk/objects/co8076929/german-dobereiners-lamp-1823-1889" },
   },
   {
+    id: "first-youtube-video",
+    kind: "History",
+    prompt: "In what year was the first YouTube video uploaded?",
+    unit: "year",
+    answer: 2005,
+    answerText: "2005",
+    explanation:
+      "On April 23, 2005, co-founder Jawed Karim uploaded \"Me at the zoo\", 18 seconds of him in front of the elephants at the San Diego Zoo. Google bought YouTube 18 months later for $1.65 billion.",
+    source: {
+      label: "NBC Washington",
+      url: "https://www.nbcwashington.com/news/national-international/20-years-ago-an-18-second-video-recorded-at-the-san-diego-zoo-launched-youtube/3898015/",
+    },
+  },
+  {
     id: "mammoths",
     kind: "Everyday stats",
     prompt: "How many years ago did the last woolly mammoths die out?",

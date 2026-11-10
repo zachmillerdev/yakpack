@@ -40,9 +40,10 @@ Every question is in `src/games/ballpark/questions.ts`: the prompt, the answer u
 
 Scoring (`src/games/ballpark/scoring.ts`) is 100 for an exact answer, about 90 for 25% off, 50 for a factor of 2 off, and close to 0 for a factor of 4. Percentages are compared in a way that also respects how close they are to 0% or 100%. Years (unit `year`) are compared by how long ago they were, so 10 years off is a big miss for 1969 but a good guess for 1096; being off by 20% of the time since the event scores 50. The room server and practice mode share the same code, so a change applies to both.
 
-Some questions are generated fresh for each game, with a random X (`generated.ts`):
+Some questions are generated fresh for each game, with a random X (`generated.ts`). Each question independently has these odds, so a game can have none of a kind, or several:
 
-- About 1 in 5: "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
+- About 1 in 10: "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
+- About 1 in 20: "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
 - About 1 in 10: "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `presidents.ts`; add each new president there.
 
 Players answer these by picking from a list with suggestions (`pickers.ts`). The pick is turned into a number (a population, or a president's place in order) and scored like a typed guess.
