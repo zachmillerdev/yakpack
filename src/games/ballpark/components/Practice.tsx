@@ -141,7 +141,6 @@ export default function Practice({ rounds, onExit }: Props) {
           answer={q.answer}
           answerText={q.answerText}
           explanation={q.explanation}
-          kind={q.kind}
           source={q.source}
           rows={[{ id: "you", name: "You", guess: current.guess, points: current.points, isYou: true }]}
           actions={

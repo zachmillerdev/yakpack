@@ -140,10 +140,6 @@
   margin: 8px 0 0;
 }
 
-.kind {
-  color: var(--amber);
-}
-
 .source {
   font-size: 0.85rem;
   color: var(--muted);

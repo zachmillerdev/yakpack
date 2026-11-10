@@ -134,7 +134,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
                   disabled={!isHost}
                   onClick={() => setSettings({ timer: t })}
                 >
-                  {t ? `${t}s` : "None"}
+                  {t ? `${t}s` : "Unlimited"}
                 </button>
               ))}
             </div>
@@ -185,7 +185,9 @@ function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
             Waiting for {waitingOn} more {waitingOn === 1 ? "player" : "players"}…
           </p>
         )}
-        {isHost && (
+        {/* With a timer, the question always ends by itself. With unlimited time, the host can end it so
+            one missing player can't hold up the game. */}
+        {isHost && room.settings.timer === 0 && (
           <div className={styles.hostRow}>
             <button className={ui.btn} type="button" onClick={() => send({ type: "reveal" })}>
               Reveal answer now
@@ -215,7 +217,6 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
         answer={reveal.answer}
         answerText={reveal.answerText}
         explanation={reveal.explanation}
-        kind={reveal.kind}
         source={reveal.source}
         rows={reveal.results
           .filter((r) => names.has(r.playerId))

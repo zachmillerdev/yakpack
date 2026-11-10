@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Kind, Unit } from "../questions";
+import type { Unit } from "../questions";
 import { formatValue, signedDistance } from "../scoring";
 import ui from "./ui.module.css";
 import styles from "./RevealPanel.module.css";
@@ -19,7 +19,6 @@ interface Props {
   answer: number;
   answerText: string;
   explanation: string;
-  kind: Kind;
   source: { label: string; url: string };
   rows: RevealRow[];
   /** Buttons or a waiting message. */
@@ -28,7 +27,7 @@ interface Props {
 
 /** The answer, how close everyone was, and why. */
 export default function RevealPanel(props: Props) {
-  const { prompt, unit, countLabel, answer, answerText, explanation, kind, source, rows, actions } = props;
+  const { prompt, unit, countLabel, answer, answerText, explanation, source, rows, actions } = props;
   const sorted = [...rows].sort((a, b) => b.points - a.points);
 
   return (
@@ -64,7 +63,6 @@ export default function RevealPanel(props: Props) {
       </table>
 
       <div className={styles.why}>
-        <span className={`${ui.pill} ${styles.kind}`}>{kind}</span>
         <p>{explanation}</p>
         <p className={styles.source}>
           Source:{" "}
