@@ -14,7 +14,7 @@ type Screen =
   | { kind: "room"; code: string; name: string };
 
 /**
- * Ballpark: guess the number, scored on how close you get. Practice alone, or play in a room of up to 6.
+ * Ballpark: guess the answer, scored on how close you get. Practice alone, or play in a room of up to 6.
  * The address is /games/ballpark, or /games/ballpark?room=CODE while you're in a room, so a refresh or a shared link
  * lands in the right room.
  */
@@ -56,7 +56,7 @@ export default function Ballpark() {
             <h1 className={styles.title}>
               Ball<span>park</span>
             </h1>
-            <p className={styles.tagline}>Guess the number. The closer you get, the more you score.</p>
+            <p className={styles.tagline}>Guess the answer. The closer you get, the more you score.</p>
           </div>
         </header>
 

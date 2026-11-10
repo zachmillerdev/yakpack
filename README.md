@@ -5,7 +5,7 @@ Zach Miller's personal site, live at [zachmiller.dev](https://zachmiller.dev). T
 | Game | Address |
 |---|---|
 | Think Twice: classic interview brain teasers, graded by Claude | `/games/think-twice` |
-| Ballpark: guess the number, scored on how close you get. Solo practice or rooms of up to 6 | `/games/ballpark` |
+| Ballpark: guess the answer, scored on how close you get. Solo practice or rooms of up to 6 | `/games/ballpark` |
 
 Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every push to `main` deploys automatically.
 

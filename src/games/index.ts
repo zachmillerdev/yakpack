@@ -35,7 +35,7 @@ export const GAMES: Game[] = [
   {
     slug: "ballpark",
     title: "Ballpark",
-    tagline: "Guess the number. The closer you get, the more you score.",
+    tagline: "Guess the answer. The closer you get, the more you score.",
     facts: [`${QUESTION_COUNT} questions`, `Solo or up to ${MAX_PLAYERS} players`],
     Component: Ballpark,
   },
