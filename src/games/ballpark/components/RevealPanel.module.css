@@ -130,6 +130,35 @@
   font-size: 1.1rem;
 }
 
+/* As the scoreboard: rank, player, guess, this round's points, total. */
+.board td.rank,
+.board th.rank {
+  width: 1.6em;
+  padding-right: 0;
+  text-align: right;
+}
+
+.board td.gain {
+  font: 500 0.9rem var(--f-mono);
+  color: var(--muted);
+}
+
+.outOf {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+@media (max-width: 680px) {
+  .board th,
+  .board td {
+    padding-inline: 5px;
+  }
+
+  .board td {
+    font-size: 0.92rem;
+  }
+}
+
 .you td {
   background: var(--amber-soft);
 }

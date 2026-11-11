@@ -13,6 +13,8 @@ export interface RevealRow {
   /** What they picked, for pick questions. */
   pick?: string;
   points: number;
+  /** Their game total including this question. When given, the table doubles as the scoreboard. */
+  total?: number;
   isYou?: boolean;
 }
 
@@ -34,12 +36,17 @@ interface Props {
   /** Which question this is (0-based) and how many there are, for the "Question 3 of 10" label. */
   round?: number;
   totalRounds?: number;
+  /** Most points possible so far, shown after each total as "/500". */
+  outOf?: number;
 }
 
 /** The answer, how close everyone was, and why. */
 export default function RevealPanel(props: Props) {
-  const { prompt, unit, countLabel, answer, answerText, explanation, source, rows, actions, celebrate, pickKind, round, totalRounds } = props;
-  const sorted = [...rows].sort((a, b) => b.points - a.points);
+  const { prompt, unit, countLabel, answer, answerText, explanation, source, rows, actions, celebrate, pickKind, round, totalRounds, outOf } = props;
+  const withTotals = rows.length > 0 && rows.every((r) => r.total != null);
+  // With totals: ranked by game total (the scoreboard). Without: by this question's points.
+  const sorted = [...rows].sort((a, b) => (withTotals ? b.total! - a.total! : 0) || b.points - a.points || a.name.localeCompare(b.name));
+  const rank = (r: RevealRow) => 1 + sorted.filter((o) => o.total! > r.total!).length;
 
   return (
     <section className={ui.panel}>
@@ -57,23 +64,36 @@ export default function RevealPanel(props: Props) {
 
       <Meter unit={unit} answer={answer} rows={rows} />
 
-      <table className={styles.results}>
+      <table className={`${styles.results} ${withTotals ? styles.board : ""}`}>
         <thead>
           <tr>
+            {withTotals && <th className={styles.rank}>#</th>}
             <th>Player</th>
             <th>Guess</th>
-            <th className={styles.num}>Points</th>
+            <th className={styles.num}>{withTotals ? "Round" : "Points"}</th>
+            {withTotals && <th className={styles.num}>Total</th>}
           </tr>
         </thead>
         <tbody>
           {sorted.map((r) => (
             <tr key={r.id} className={r.isYou ? styles.you : undefined}>
+              {withTotals && <td className={`${styles.rank} ${ui.digits}`}>{rank(r)}</td>}
               <td>
                 {r.name}
                 {r.isYou && r.name !== "You" && <span className={styles.youTag}> (you)</span>}
               </td>
               <td>{r.guess == null ? <span className={ui.muted}>No answer</span> : describeGuess(r, unit, countLabel, pickKind)}</td>
-              <td className={`${styles.num} ${ui.digits}`}>{r.points}</td>
+              {withTotals ? (
+                <>
+                  <td className={`${styles.num} ${styles.gain}`}>+{r.points}</td>
+                  <td className={`${styles.num} ${ui.digits}`}>
+                    {r.total}
+                    {outOf ? <span className={styles.outOf}>/{outOf}</span> : null}
+                  </td>
+                </>
+              ) : (
+                <td className={`${styles.num} ${ui.digits}`}>{r.points}</td>
+              )}
             </tr>
           ))}
         </tbody>

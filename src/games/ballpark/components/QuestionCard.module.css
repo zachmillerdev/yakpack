@@ -54,6 +54,17 @@
   padding: 7px 12px;
 }
 
+/* With a mouse and keyboard, typing "2m" or "2 million" is easy, so skip the buttons (the preview stays). */
+@media (hover: hover) and (pointer: fine) {
+  .scales {
+    display: none;
+  }
+
+  .scaleRow:not(:has(.preview)) {
+    display: none;
+  }
+}
+
 .lock {
   align-self: flex-start;
   margin-top: 6px;

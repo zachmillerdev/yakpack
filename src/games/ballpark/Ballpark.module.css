@@ -91,3 +91,11 @@
   margin: 6px 0 0;
   color: var(--muted);
 }
+
+/* Leave room at the end of the page so the pinned button bar (ui.module.css .sticky) doesn't cover the last
+   thing on it. */
+@media (max-width: 680px) {
+  .page:has([data-sticky]) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}

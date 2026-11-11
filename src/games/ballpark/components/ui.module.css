@@ -187,3 +187,24 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+
+/* The main button on a screen (Start game, Next question). On phones it's pinned to the bottom of the
+   screen, so you never have to scroll to find it. */
+@media (max-width: 680px) {
+  .sticky {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--night) 88%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+  }
+
+  .sticky .btn {
+    width: 100%;
+  }
+}

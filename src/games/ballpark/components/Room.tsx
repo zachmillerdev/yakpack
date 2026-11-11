@@ -8,6 +8,7 @@ import RevealPanel from "./RevealPanel";
 import Standings from "./Standings";
 import Medal, { medalPlaces } from "./Medal";
 import { LOW_TIME_SHARE } from "./TimerBar";
+import { ordinal } from "../presidents";
 import { RoundPicker } from "./Home";
 import ui from "./ui.module.css";
 import styles from "./Room.module.css";
@@ -146,9 +147,11 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
         <div className={styles.startRow}>
           {isHost ? (
             <>
-              <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
-                Start game
-              </button>
+              <div className={ui.sticky} data-sticky>
+                <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
+                  Start game
+                </button>
+              </div>
               {room.players.length < 2 && <span className={ui.muted}>You can start alone, or wait for friends to join.</span>}
             </>
           ) : (
@@ -166,6 +169,9 @@ function QuestionPhase({ room, you, send }: PhaseProps) {
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
   const lowSeconds = Math.ceil(room.settings.timer * LOW_TIME_SHARE);
   const waitingOn = room.players.filter((p) => p.connected && !p.answered).length;
+  const answered = room.players.filter((p) => p.answered).length;
+  const mine = room.players.find((p) => p.id === you);
+  const place = mine ? 1 + room.players.filter((p) => p.score > mine.score).length : null;
 
   return (
     <>
@@ -192,8 +198,18 @@ function QuestionPhase({ room, you, send }: PhaseProps) {
             Waiting for {waitingOn} more {waitingOn === 1 ? "player" : "players"}…
           </p>
         )}
+        <p className={styles.mobileSummary}>
+          <span className={ui.digits}>{answered}</span> of {room.players.length} answered
+          {room.round > 0 && place != null && mine && (
+            <>
+              {" · "}You're <span className={ui.digits}>{ordinal(place)}</span> with <span className={ui.digits}>{mine.score}</span>
+            </>
+          )}
+        </p>
       </QuestionCard>
-      <Standings players={room.players} you={you} showAnswered outOf={room.round * 100} />
+      <div className={styles.desktopOnly}>
+        <Standings players={room.players} you={you} showAnswered outOf={room.round * 100} />
+      </div>
     </>
   );
 }
@@ -204,7 +220,6 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
   const q = resolveQuestion(question.id);
   const last = room.round + 1 >= room.totalRounds;
   const host = room.players.find((p) => p.isHost);
-  const names = new Map(room.players.map((p) => [p.id, p.name]));
   // After clicking, spin until the next question arrives (which replaces this whole view). If nothing comes
   // back, for example because the connection dropped, let the host try again after a few seconds.
   const [moving, setMoving] = useState(false);
@@ -233,28 +248,32 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
         round={room.round}
         totalRounds={room.totalRounds}
         celebrate={reveal.results.some((r) => r.playerId === you && r.points === 100)}
-        rows={reveal.results
-          .filter((r) => names.has(r.playerId))
-          .map((r) => ({ id: r.playerId, name: names.get(r.playerId)!, guess: r.guess, pick: r.pick, points: r.points, isYou: r.playerId === you }))}
+        outOf={(room.round + 1) * 100}
+        rows={room.players.map((p) => {
+          // Everyone in the room gets a row, so the table is the full scoreboard.
+          const r = reveal.results.find((x) => x.playerId === p.id);
+          return { id: p.id, name: p.name, guess: r?.guess ?? null, pick: r?.pick, points: r?.points ?? 0, total: p.score, isYou: p.id === you };
+        })}
         actions={
           isHost ? (
-            <button
-              className={`${ui.btn} ${ui.primary} ${ui.busyBtn}`}
-              type="button"
-              autoFocus
-              disabled={moving}
-              aria-busy={moving}
-              onClick={next}
-            >
-              {moving && <span className={ui.spinner} aria-hidden="true" />}
-              {last ? "See final results" : "Next question"}
-            </button>
+            <div className={ui.sticky} data-sticky>
+              <button
+                className={`${ui.btn} ${ui.primary} ${ui.busyBtn}`}
+                type="button"
+                autoFocus
+                disabled={moving}
+                aria-busy={moving}
+                onClick={next}
+              >
+                {moving && <span className={ui.spinner} aria-hidden="true" />}
+                {last ? "See final results" : "Next question"}
+              </button>
+            </div>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to continue…</span>
           )
         }
       />
-      <Standings players={room.players} you={you} outOf={(room.round + 1) * 100} />
     </>
   );
 }

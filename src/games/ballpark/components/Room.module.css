@@ -109,3 +109,23 @@
   align-self: center;
   font-weight: 600;
 }
+
+/* During a question, phones get a one-line summary instead of the full scoreboard. */
+.mobileSummary {
+  display: none;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+@media (max-width: 680px) {
+  .mobileSummary {
+    display: block;
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+}
