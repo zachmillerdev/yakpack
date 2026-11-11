@@ -24,7 +24,7 @@ export const GAMES: Game[] = [
     slug: "think-twice",
     title: "Think Twice",
     tagline: "Classic brain teasers. Explain your reasoning and get it graded.",
-    facts: [`${PUZZLES.length} puzzles`, "Logic, probability, game theory"],
+    facts: ["Single player", `${PUZZLES.length} puzzles`, "Logic, probability, game theory"],
     progress: () => {
       const solved = Object.values(loadProgress()).filter((r) => r.status === "right").length;
       return solved ? { done: solved, total: PUZZLES.length } : null;
