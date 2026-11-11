@@ -128,5 +128,25 @@ function GamePreview({ slug }: { slug: string }) {
       </div>
     );
   }
+  if (slug === "slice") {
+    return (
+      <div className={styles.bakery} aria-hidden="true">
+        <svg className={styles.bakeryPie} viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="47" fill="#e2a55c" />
+          <path d="M50 50 L50 6 A44 44 0 0 1 93.8 45.6 Z" fill="#d94b4b" />
+          <path d="M50 50 L93.8 45.6 A44 44 0 0 1 64 91.7 Z" fill="#4f6fd6" />
+          <path d="M50 50 L64 91.7 A44 44 0 0 1 12 72 Z" fill="#f3e3c8" />
+          <path d="M50 50 L12 72 A44 44 0 0 1 21 17 Z" fill="#6aa84f" />
+          <path d="M50 50 L21 17 A44 44 0 0 1 50 6 Z" fill="#f3e3c8" />
+        </svg>
+        <div className={styles.bakeryText}>
+          <span className={styles.bakeryLabel}>Most populous countries</span>
+          <span className={styles.bakeryRow}>India <b>33</b></span>
+          <span className={styles.bakeryRow}>China <b>32</b></span>
+          <span className={styles.bakeryRow}>? <b>8</b></span>
+        </div>
+      </div>
+    );
+  }
   return <div className={styles.paper} aria-hidden="true" />;
 }

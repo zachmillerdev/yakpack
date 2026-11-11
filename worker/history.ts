@@ -76,10 +76,49 @@ export async function saveBallparkGame(env: Env, game: FinishedBallparkGame): Pr
   return id;
 }
 
+/**
+ * Save a finished game of any kind with just its settings and final standings (no per-question details).
+ * Used by Slice. Returns the new game's id.
+ */
+export async function saveGameSummary(
+  env: Env,
+  game: {
+    gameType: string;
+    settings: unknown;
+    startedAt: number;
+    finishedAt: number;
+    players: { userId: string; name: string; score: number }[];
+  },
+): Promise<string> {
+  const db = env.DB;
+  const id = newId("g", 9);
+  const place = places(game.players.map((p) => p.score));
+  await db.batch([
+    db.prepare("INSERT INTO games (id, game_type, settings, started_at, finished_at) VALUES (?, ?, ?, ?, ?)").bind(
+      id,
+      game.gameType,
+      JSON.stringify(game.settings),
+      game.startedAt,
+      game.finishedAt,
+    ),
+    ...game.players.flatMap((p, i) => [
+      db.prepare("INSERT INTO game_players (game_id, user_id, display_name, score, place) VALUES (?, ?, ?, ?, ?)").bind(
+        id,
+        p.userId,
+        p.name,
+        p.score,
+        place[i],
+      ),
+      db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId),
+    ]),
+  ]);
+  return id;
+}
+
 // ── Reading ───────────────────────────────────────────────────────────────
 
-/** GET /api/me/games: the visitor's most recent finished games. */
-export async function myGames(env: Env, user: User): Promise<MyGame[]> {
+/** GET /api/me/games: the visitor's most recent finished games of one kind (Ballpark unless `?type=` says). */
+export async function myGames(env: Env, user: User, gameType = "ballpark"): Promise<MyGame[]> {
   const { results } = await env.DB.prepare(
     // For daily games, also count everyone who played the same day's daily, and how many of them scored
     // higher, to work out "top N%". Each daily play is its own game, marked in its settings JSON.
@@ -88,7 +127,7 @@ export async function myGames(env: Env, user: User): Promise<MyGame[]> {
               json_extract(g.settings, '$.mode') AS mode, json_extract(g.settings, '$.day') AS day
          FROM game_players me
          JOIN games g ON g.id = me.game_id
-        WHERE me.user_id = ?
+        WHERE me.user_id = ? AND g.game_type = ?
         ORDER BY g.finished_at DESC
         LIMIT 50
      ),
@@ -105,7 +144,7 @@ export async function myGames(env: Env, user: User): Promise<MyGame[]> {
        FROM mine m
       ORDER BY m.finished_at DESC`,
   )
-    .bind(user.id)
+    .bind(user.id, gameType)
     .all<{
       id: string;
       game_type: string;

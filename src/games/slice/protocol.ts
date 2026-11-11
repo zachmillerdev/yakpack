@@ -1,0 +1,109 @@
+// Messages between a Slice player's browser and the room server, over a WebSocket.
+// Shared by both sides; keep it free of browser- or Worker-only code.
+import type { ListKind } from "./lists";
+
+export { PING, PONG } from "../../lib/rooms/heartbeat";
+export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
+
+export const MAX_PLAYERS = 8;
+export const ROUND_OPTIONS = [5, 10, 15] as const;
+export const TIMER_OPTIONS = [15, 30, 60, 0] as const; // seconds per turn; 0 means no timer
+export type RoundCount = (typeof ROUND_OPTIONS)[number];
+export type TimerSeconds = (typeof TIMER_OPTIONS)[number];
+
+export interface Settings {
+  /** How many categories (capped at how many exist). */
+  rounds: RoundCount;
+  timer: TimerSeconds;
+}
+
+/** lobby → turns (players take turns guessing) → reveal (category over) → … → finished. */
+export type Phase = "lobby" | "turns" | "reveal" | "finished";
+
+export interface PublicPlayer {
+  id: string;
+  name: string;
+  isHost: boolean;
+  connected: boolean;
+  score: number;
+  /** Their slice color, 0–7: fixed for the whole game. */
+  color: number;
+}
+
+/** One answer slot in the current category. `label` and `valueText` stay hidden until it's found (or revealed). */
+export interface PublicAnswer {
+  points: number;
+  /** The answer's id in its pick list, once shown. */
+  id?: string;
+  label?: string;
+  valueText?: string;
+  /** Who found it. */
+  foundBy?: string;
+}
+
+export interface PublicCategory {
+  id: string;
+  title: string;
+  measure: string;
+  note?: string;
+  list: ListKind;
+  answers: PublicAnswer[];
+  source: { label: string; url: string };
+}
+
+export type GuessResult = "right" | "wrong" | "timeout";
+
+/** One turn's outcome, shown in the category's log. */
+export interface TurnLogEntry {
+  playerId: string;
+  result: GuessResult;
+  /** What they named (empty for a timeout). */
+  label: string;
+  points: number;
+}
+
+export interface RoomView {
+  code: string;
+  phase: Phase;
+  settings: Settings;
+  players: PublicPlayer[];
+  /** 0-based index of the current category, and how many this game has. */
+  round: number;
+  totalRounds: number;
+  /** How many categories exist, so the lobby can show which game lengths are possible. */
+  categoryCount: number;
+  category: PublicCategory | null;
+  /** Turn order for this category, and whose turn it is (null between turns). */
+  order: string[];
+  turn: string | null;
+  /** When the current turn runs out (ms since epoch), if there's a timer. */
+  deadline: number | null;
+  /** Players who guessed wrong this category and are out of it. */
+  out: string[];
+  /** Points each player has scored in this category, by player id. */
+  roundPoints: Record<string, number>;
+  log: TurnLogEntry[];
+  /** Once a finished game is saved: its id. */
+  gameId: string | null;
+}
+
+export type ClientMessage =
+  | { type: "settings"; settings: Settings }
+  | { type: "start" }
+  | { type: "guess"; pick: string }
+  | { type: "next" }
+  | { type: "playAgain" }
+  | { type: "kick"; playerId: string }
+  | { type: "leave" };
+
+/** Why you couldn't join or were removed. */
+export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked";
+
+export type ServerMessage =
+  | { type: "welcome"; playerId: string; token: string }
+  | { type: "state"; room: RoomView; you: string }
+  | { type: "error"; error: JoinError }
+  | { type: "notice"; message: string };
+
+/** Slice colors for up to 8 players: fruit fillings. Index = PublicPlayer.color. */
+export const PLAYER_COLORS = ["#d94b4b", "#4f6fd6", "#6aa84f", "#e69a28", "#9b59b6", "#e8785f", "#2a9d8f", "#8d6e63"];

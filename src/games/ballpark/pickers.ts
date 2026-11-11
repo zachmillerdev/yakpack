@@ -89,32 +89,33 @@ export function optionName(kind: PickKind, id: string): string | undefined {
 function normalize(s: string): string {
   return s
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/&/g, " and ")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
 
-const indexes = new Map<PickKind, { option: PickOption; name: string; aliases: string[] }[]>();
-function index(kind: PickKind) {
-  let idx = indexes.get(kind);
+type Indexed = { option: PickOption; name: string; aliases: string[] };
+const indexes = new WeakMap<PickOption[], Indexed[]>();
+function index(options: PickOption[]): Indexed[] {
+  let idx = indexes.get(options);
   if (!idx) {
-    idx = PICKERS[kind].options.map((o) => ({ option: o, name: normalize(o.name), aliases: o.aliases.map(normalize) }));
-    indexes.set(kind, idx);
+    idx = options.map((o) => ({ option: o, name: normalize(o.name), aliases: o.aliases.map(normalize) }));
+    indexes.set(options, idx);
   }
   return idx;
 }
 
 /** The option exactly matching what was typed (its name or another of its names), if any. */
-export function findOption(kind: PickKind, text: string): PickOption | undefined {
+export function findIn(options: PickOption[], text: string): PickOption | undefined {
   const t = normalize(text).replace(/^the /, "");
   if (!t) return undefined;
-  return index(kind).find((s) => s.name === t || s.aliases.includes(t))?.option;
+  return index(options).find((s) => s.name === t || s.aliases.includes(t))?.option;
 }
 
-/** Options to suggest as someone types, best matches first. */
-export function suggestOptions(kind: PickKind, text: string, limit = 6): PickOption[] {
+/** Options to suggest as someone types, best matches first (ties in alphabetical order if `alphabetical`). */
+export function suggestIn(options: PickOption[], text: string, limit = 6, alphabetical = false): PickOption[] {
   const t = normalize(text);
   if (!t) return [];
   const words = (s: string) => s.split(" ");
@@ -127,10 +128,13 @@ export function suggestOptions(kind: PickKind, text: string, limit = 6): PickOpt
     if (t.length >= 3 && s.aliases.some((a) => words(a).some((w) => w.startsWith(t)))) return 3;
     return -1;
   };
-  return index(kind)
+  return index(options)
     .map((s) => ({ s, r: rank(s) }))
     .filter((x) => x.r >= 0)
-    .sort((a, b) => a.r - b.r || (kind === "country" ? a.s.name.localeCompare(b.s.name) : 0))
+    .sort((a, b) => a.r - b.r || (alphabetical ? a.s.name.localeCompare(b.s.name) : 0))
     .slice(0, limit)
     .map((x) => x.s.option);
 }
+
+export const findOption = (kind: PickKind, text: string) => findIn(PICKERS[kind].options, text);
+export const suggestOptions = (kind: PickKind, text: string, limit = 6) => suggestIn(PICKERS[kind].options, text, limit, kind === "country");

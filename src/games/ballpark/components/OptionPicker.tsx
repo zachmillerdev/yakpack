@@ -1,22 +1,41 @@
 import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
-import { PICKERS, findOption, suggestOptions, type PickKind } from "../pickers";
+import { PICKERS, findIn, suggestIn, type PickKind, type PickOption } from "../pickers";
 import ui from "./ui.module.css";
 import styles from "./QuestionCard.module.css";
 
+/** A list to pick from, and the words around the box. */
+export interface PickList {
+  label: string;
+  placeholder: string;
+  /** What to say when the text doesn't match anything on the list. */
+  noMatch: string;
+  options: PickOption[];
+  /** Sort equally good suggestions alphabetically (good for countries; not for presidents, which are in order). */
+  alphabetical?: boolean;
+}
+
 interface Props {
-  kind: PickKind;
+  /** One of Ballpark's lists, or any other list (Slice has its own). */
+  kind?: PickKind;
+  list?: PickList;
   onPick: (id: string) => void;
+  /** Text on the submit button. */
+  submitLabel?: string;
+  /** Checked before a pick is sent: return a message to refuse it (like "Already taken"), or null. */
+  check?: (id: string) => string | null;
 }
 
 /** A text box that suggests options (countries, presidents) as you type. Only real options can be locked in. */
-export default function OptionPicker({ kind, onPick }: Props) {
-  const picker = PICKERS[kind];
+export default function OptionPicker({ kind, list, onPick, submitLabel = "Lock it in", check }: Props) {
+  const picker: PickList = list ?? { ...PICKERS[kind!], alphabetical: kind === "country" };
+  const findOption = (t: string) => findIn(picker.options, t);
+  const suggestOptions = (t: string) => suggestIn(picker.options, t, 6, picker.alphabetical);
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const listId = useId();
-  const suggestions = open ? suggestOptions(kind, text) : [];
+  const suggestions = open ? suggestOptions(text) : [];
 
   const choose = (name: string) => {
     setText(name);
@@ -26,14 +45,20 @@ export default function OptionPicker({ kind, onPick }: Props) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const typed = findOption(kind, text);
-    const only = suggestOptions(kind, text);
+    const typed = findOption(text);
+    const only = suggestOptions(text);
     const option = typed ?? (only.length === 1 ? only[0] : undefined);
     if (!option) {
       setError(text.trim() ? picker.noMatch : "Type a name first.");
       return;
     }
+    const refused = check?.(option.id);
+    if (refused) {
+      setError(refused);
+      return;
+    }
     setError(null);
+    setText("");
     onPick(option.id);
   };
 
@@ -45,7 +70,7 @@ export default function OptionPicker({ kind, onPick }: Props) {
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => (a - 1 + suggestions.length) % suggestions.length);
-    } else if (e.key === "Enter" && !findOption(kind, text)) {
+    } else if (e.key === "Enter" && !findOption(text)) {
       // Enter on a half-typed name picks the highlighted suggestion; Enter again locks it in.
       e.preventDefault();
       choose(suggestions[active].name);
@@ -105,7 +130,7 @@ export default function OptionPicker({ kind, onPick }: Props) {
           )}
         </div>
         <button className={`${ui.btn} ${ui.primary}`} type="submit">
-          Lock it in
+          {submitLabel}
         </button>
       </div>
       {error && (

@@ -2,8 +2,10 @@
 //   POST /api/grade                       Think Twice: grades an answer with the Claude API
 //   POST /api/ballpark/rooms              Ballpark: creates a multiplayer room and returns its code
 //   GET  /api/ballpark/rooms/:code/ws     Ballpark: joins a room (WebSocket), handled by the BallparkRoom Durable Object
+//   POST /api/slice/rooms                 Slice: creates a room
+//   GET  /api/slice/rooms/:code/ws        Slice: joins a room (WebSocket), handled by the SliceRoom Durable Object
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
-//   GET  /api/me/games                    Your finished games, newest first
+//   GET  /api/me/games?type=ballpark      Your finished games of one kind, newest first
 //   GET  /api/games/:id                   One finished game's full results (the shareable results page)
 // The API key lives in the ANTHROPIC_API_KEY secret and never reaches the browser.
 import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
@@ -14,6 +16,11 @@ import { ballparkGame, myGames } from "./history";
 import { USER_HEADER, currentUser, getOrCreateUser, touchUser } from "./session";
 
 export { BallparkRoom } from "./ballpark-room";
+export { SliceRoom } from "./slice-room";
+
+/** Games with multiplayer rooms, by the name in their address (/api/<game>/rooms). */
+const ROOM_GAMES = { ballpark: (env: Env) => env.BALLPARK_ROOMS, slice: (env: Env) => env.SLICE_ROOMS } as const;
+type RoomGame = keyof typeof ROOM_GAMES;
 
 type Verdict = "correct" | "partial" | "incorrect";
 
@@ -147,7 +154,7 @@ async function grade(request: Request, env: Env): Promise<Response> {
 }
 
 /** Create a room with a fresh code. Retries a few times in the unlikely case a code is already in use. */
-async function createRoom(request: Request, env: Env): Promise<Response> {
+async function createRoom(request: Request, env: Env, rooms: DurableObjectNamespace): Promise<Response> {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (env.ROOM_LIMITER) {
     const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
@@ -157,7 +164,7 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
   for (let attempt = 0; attempt < 8; attempt++) {
     const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
     const code = Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
-    const room = env.BALLPARK_ROOMS.get(env.BALLPARK_ROOMS.idFromName(code));
+    const room = rooms.get(rooms.idFromName(code));
     const res = await room.fetch(`https://room/init?code=${code}`, { method: "POST" });
     if (res.ok) return json({ code });
   }
@@ -168,13 +175,15 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
 
-    if (pathname === "/api/ballpark/rooms") return createRoom(request, env);
+    const create = pathname.match(/^\/api\/(ballpark|slice)\/rooms$/);
+    if (create) return createRoom(request, env, ROOM_GAMES[create[1] as RoomGame](env));
 
-    const join = pathname.match(/^\/api\/ballpark\/rooms\/([A-Za-z]+)\/ws$/);
+    const join = pathname.match(/^\/api\/(ballpark|slice)\/rooms\/([A-Za-z]+)\/ws$/);
     if (join) {
-      const code = join[1].toUpperCase();
+      const code = join[2].toUpperCase();
       if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);
-      const room = env.BALLPARK_ROOMS.get(env.BALLPARK_ROOMS.idFromName(code));
+      const rooms = ROOM_GAMES[join[1] as RoomGame](env);
+      const room = rooms.get(rooms.idFromName(code));
       // Tell the room who this is, so it can save their games to their history. The header is set here, never
       // passed through from the browser, so nobody can claim to be someone else.
       const headers = new Headers(request.headers);
@@ -188,7 +197,8 @@ export default {
 
     if (pathname === "/api/me/games") {
       const user = await currentUser(request, env);
-      return json(user ? await myGames(env, user) : []);
+      const type = new URL(request.url).searchParams.get("type") ?? "ballpark";
+      return json(user ? await myGames(env, user, type) : []);
     }
 
     const game = pathname.match(/^\/api\/games\/([A-Za-z0-9_-]+)$/);

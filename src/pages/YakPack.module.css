@@ -472,3 +472,46 @@
     padding-top: 28px;
   }
 }
+
+/* Slice preview: a pie on a bakery counter. Uses Slice's own colours. */
+.bakery {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 132px;
+  padding: 16px 22px;
+  color: #3b2618;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(194, 105, 29, 0.12) 1px, transparent 0) 0 0 / 16px 16px,
+    #fbf3e6;
+  border-bottom: 1px solid var(--line);
+}
+
+.bakeryPie {
+  width: 96px;
+  height: 96px;
+  flex: none;
+}
+
+.bakeryText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bakeryLabel {
+  font: 600 1rem "Fredoka", system-ui, sans-serif;
+  color: #c0392b;
+}
+
+.bakeryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.85rem;
+}
+
+.bakeryRow b {
+  color: #c2691d;
+}

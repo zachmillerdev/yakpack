@@ -4,6 +4,9 @@ import { PUZZLES } from "./think-twice/puzzles";
 import { loadProgress } from "./think-twice/lib/progress";
 import Ballpark from "./ballpark/Ballpark";
 import { MAX_PLAYERS } from "./ballpark/protocol";
+import Slice from "./slice/Slice";
+import { CATEGORIES } from "./slice/categories";
+import { MAX_PLAYERS as SLICE_MAX_PLAYERS } from "./slice/protocol";
 
 export interface Game {
   /** The game's address after /games/, like "think-twice" for /games/think-twice. */
@@ -37,5 +40,12 @@ export const GAMES: Game[] = [
     tagline: "Guess the answer. The closer you get, the more you score.",
     facts: [`Up to ${MAX_PLAYERS} players`],
     Component: Ballpark,
+  },
+  {
+    slug: "slice",
+    title: "Slice",
+    tagline: "Take turns naming the answers. Each one is worth its slice of the pie.",
+    facts: [`Up to ${SLICE_MAX_PLAYERS} players`, `${CATEGORIES.length} categories`],
+    Component: Slice,
   },
 ];

@@ -1,0 +1,326 @@
+/* Home */
+.homeGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 680px) {
+  .homeGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.full {
+  width: 100%;
+}
+
+.join {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+
+.joinField {
+  flex: 1;
+  min-width: 0;
+}
+
+.rules {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Room bar and lobby */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font: 500 0.8rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.bar > :first-child {
+  flex: 1;
+}
+
+.leave {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.warn {
+  color: var(--amber);
+}
+
+.bigCode {
+  margin: 0 0 8px;
+  font-size: clamp(3rem, 14vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: 0.2em;
+}
+
+.flush {
+  margin: 0;
+}
+
+.link {
+  font-family: var(--f-mono);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  color: var(--chalk);
+}
+
+.small {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  margin-left: 4px;
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+}
+
+.hint {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.startRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.panelLabel {
+  margin: 0 0 8px;
+  font: 500 0.72rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+/* Player rows (lobby, turn order, scoreboard, final) */
+.players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.player:last-child {
+  border-bottom: 0;
+}
+
+.you {
+  background: var(--amber-soft);
+}
+
+.current {
+  background: var(--amber-soft);
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+
+.isOut .playerName {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.away {
+  opacity: 0.55;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--dough);
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.12);
+}
+
+.playerName {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.tag {
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  font: 500 0.66rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  vertical-align: 2px;
+}
+
+.status {
+  font: 500 0.72rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.current .status {
+  color: var(--amber);
+}
+
+.roundPts {
+  min-width: 2.6em;
+  text-align: right;
+  font: 600 0.9rem var(--f-mono);
+  color: var(--good);
+}
+
+.total {
+  min-width: 2.4em;
+  text-align: right;
+  font-size: 1.15rem;
+}
+
+.rank,
+.medalSlot {
+  width: 1.6em;
+  flex: none;
+  display: inline-flex;
+  justify-content: flex-end;
+  font: 500 0.95rem var(--f-mono);
+  color: var(--amber);
+}
+
+.medalSlot {
+  width: 26px;
+  justify-content: center;
+}
+
+/* A category in play */
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font: 500 0.78rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.timerLow,
+.timerLow :global(*) {
+  color: var(--bad) !important;
+}
+
+.categoryTitle {
+  margin: 12px 0 4px;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.15;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.last {
+  margin: 14px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.lastRight {
+  background: var(--good-soft);
+}
+
+.lastWrong {
+  background: var(--bad-soft);
+}
+
+.plus {
+  font: 600 0.9rem var(--f-mono);
+  color: var(--good);
+}
+
+.outTag {
+  font: 600 0.72rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bad);
+}
+
+.turnBox {
+  margin: 16px 0 6px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  background: var(--night);
+}
+
+.yourTurn {
+  margin: 0 0 8px;
+  font: 600 1.25rem var(--f-display);
+  color: var(--amber);
+}
+
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.pieGrid {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: 24px;
+  align-items: center;
+  margin-top: 18px;
+}
+
+@media (max-width: 680px) {
+  .pieGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .pieGrid > svg {
+    max-width: 240px;
+  }
+}
+
+.source {
+  margin: 14px 0 16px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.finalActions {
+  margin-top: 18px;
+}

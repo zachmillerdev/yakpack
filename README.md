@@ -21,8 +21,11 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 | `src/styles/global.css` | Site-wide basics only. Each page sets its own colours and fonts in its own `*.module.css`. |
 | `src/lib/` | Small helpers shared by every page. |
 | `src/games/ballpark/` | Everything for Ballpark. `questions.ts` holds every question and answer; `scoring.ts` the scoring. |
-| `worker/index.ts` | The server's routes: Think Twice grading (`POST /api/grade`) and creating Ballpark rooms. |
+| `src/games/slice/` | Everything for Slice. `categories.ts` holds every category and its 8 answers; `lists.ts` the lists players pick answers from. |
+| `src/lib/rooms/` | The browser side of multiplayer rooms, shared by Ballpark and Slice: the WebSocket connection that survives phone drops (`useRoomSocket.ts`) and the reconnect secrets (`tickets.ts`). |
+| `worker/index.ts` | The server's routes: Think Twice grading (`POST /api/grade`) and creating Ballpark and Slice rooms. |
 | `worker/ballpark-room.ts` | One Ballpark multiplayer room (a Cloudflare Durable Object): players, host controls, timer. Saves each finished game to the database. |
+| `worker/slice-room.ts` | One Slice room: turn order, right and wrong answers, turn timers. Saves each finished game's standings. |
 | `worker/session.ts` | Guest users and session cookies. |
 | `worker/history.ts` | Saving finished games, and reading them back for the history and results pages. |
 | `migrations/` | The database's tables, as numbered SQL files. |
@@ -64,6 +67,20 @@ The country, president and language questions are answered by picking from a lis
 - Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score.
 - Rooms delete themselves after 30 minutes with nobody connected. Rooms use WebSocket hibernation, so idle rooms cost nothing.
 - Durable Objects need a migration entry in `wrangler.toml` the first time they're deployed (already there as `v1`). If you ever rename the class, add a new migration rather than editing the old one.
+
+## Slice
+
+Each category has exactly 8 answers (`ANSWERS_PER_CATEGORY`). An answer is worth its share of the category's total, rounded to whole points so the category adds up to exactly 100 (`splitPoints` in `categories.ts`; every answer is worth at least 1).
+
+**Adding a category:** add an entry to `DATA` in `src/games/slice/categories.ts`, with its 8 answers biggest first, each answer's `id` from its pick list in `lists.ts`, the number used for points (`value`), the number as shown (`valueText`) and a source. If players will need to name something that isn't on any list yet (a movie, a city), add a new list to `lists.ts`. Lists should include plenty of wrong answers, so the suggestions don't give the right ones away. Never change an existing category's `id`.
+
+How a game runs (`worker/slice-room.ts`, using the same room setup as Ballpark):
+
+- The host picks 5, 10 or 15 categories (options above the number of categories that exist are greyed out) and the time per turn: 15, 30 or 60 seconds, or unlimited.
+- Players take turns naming one answer. A right answer scores its points; a wrong one, or running out of time, puts that player out until the next category. Naming an answer that's already been found isn't a miss: they're told it's taken and keep their turn.
+- A category ends when all 8 answers are found or everyone is out, and then shows every answer. The first category's turn order is random; after that, the lowest total goes first, with ties in random order.
+- Disconnected players are skipped. With unlimited time, if someone drops out on their turn, they're skipped after 20 seconds.
+- Finished games are saved to `games` and `game_players` with `game_type = 'slice'`; the categories and who found each answer are in the `settings` JSON. There's no Slice history page yet.
 
 ## Editing Think Twice puzzles
 

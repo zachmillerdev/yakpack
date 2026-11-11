@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { CODE_PATTERN } from "./protocol";
 import { loadTicket } from "./lib/storage";
 import Home from "./components/Home";
 import Room from "./components/Room";
-import { clampScroll } from "./lib/viewport";
+import { useFixScrollAfterKeyboard } from "./lib/viewport";
 import styles from "./Ballpark.module.css";
 
 type Screen =
@@ -87,27 +87,4 @@ export function BallparkShell({ children, back = { to: "/games", label: "The Yak
       </div>
     </div>
   );
-}
-
-/**
- * Phones scroll the page up to make room for the keyboard, and when the keyboard closes they can leave it
- * scrolled past the end of the page. When the visible area changes size, scroll back to the real bottom.
- */
-function useFixScrollAfterKeyboard() {
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const onResize = () => {
-      clampScroll();
-      // Once more after the keyboard's closing animation has finished.
-      clearTimeout(timer);
-      timer = setTimeout(clampScroll, 350);
-    };
-    vv.addEventListener("resize", onResize);
-    return () => {
-      vv.removeEventListener("resize", onResize);
-      clearTimeout(timer);
-    };
-  }, []);
 }

@@ -67,3 +67,12 @@ class_name = "BallparkRoom"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["BallparkRoom"]
+
+# Slice rooms: one Durable Object per room code.
+[[durable_objects.bindings]]
+name = "SLICE_ROOMS"
+class_name = "SliceRoom"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["SliceRoom"]

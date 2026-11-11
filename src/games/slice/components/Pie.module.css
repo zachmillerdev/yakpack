@@ -1,0 +1,133 @@
+.pie {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 6px 10px rgba(80, 45, 15, 0.15));
+}
+
+.crust {
+  fill: var(--crust);
+  stroke: #c98a43;
+  stroke-width: 1.5;
+}
+
+.slice {
+  stroke: #fffaf1;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  transform-origin: 100px 100px;
+}
+
+.empty {
+  fill: var(--dough);
+}
+
+.missed {
+  fill: #d9cbb4;
+}
+
+.found {
+  animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .found {
+    animation: none;
+  }
+}
+
+.points {
+  font: 600 13px var(--f-display);
+  fill: #a88866;
+  pointer-events: none;
+}
+
+.pointsOnColor {
+  fill: #fff;
+}
+
+/* The answer list beside the pie */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 4px;
+  background: var(--dough);
+  border: 1px solid var(--line);
+}
+
+.rowMissed .swatch {
+  background: #d9cbb4;
+}
+
+.answer {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.rowMissed .label {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.value {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.hidden {
+  color: var(--line);
+  font-weight: 700;
+}
+
+.by {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.pts {
+  min-width: 2.2em;
+  text-align: right;
+  font: 600 1.05rem var(--f-display);
+  color: var(--amber);
+}
+
+.rowMissed .pts {
+  color: var(--muted);
+}

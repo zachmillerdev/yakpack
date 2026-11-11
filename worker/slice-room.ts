@@ -1,0 +1,579 @@
+// One Slice room. Each room code maps to one instance of this Durable Object, which holds the room's state and
+// every player's WebSocket. Like BallparkRoom it uses WebSocket hibernation: all state is saved to storage and
+// reloaded when the room wakes up, so an idle room costs nothing.
+//
+// The rules: each category has 8 hidden answers worth 100 points in total. Players take turns naming one. A right
+// answer scores its points; a wrong one (or running out of time) puts you out of the category. The category ends
+// when every answer is found or everyone is out. The first category's turn order is random; after that, the
+// lowest total goes first.
+import { DurableObject } from "cloudflare:workers";
+import { ANSWERS_PER_CATEGORY, CATEGORIES, getCategory, pickCategoryIds } from "../src/games/slice/categories";
+import { LISTS } from "../src/games/slice/lists";
+import {
+  MAX_PLAYERS,
+  PING,
+  PONG,
+  ROUND_OPTIONS,
+  TIMER_OPTIONS,
+  cleanName,
+  type ClientMessage,
+  type JoinError,
+  type Phase,
+  type RoomView,
+  type ServerMessage,
+  type Settings,
+  type TurnLogEntry,
+} from "../src/games/slice/protocol";
+import type { Env } from "./env";
+import { saveGameSummary } from "./history";
+import { USER_HEADER } from "./session";
+
+interface Player {
+  id: string;
+  name: string;
+  /** Secret the player's browser keeps so it can reconnect as the same player. */
+  token: string;
+  joinedAt: number;
+  score: number;
+  connected: boolean;
+  color: number;
+  /** Their user in the database (from their session cookie), so the game can be saved to their history. */
+  userId?: string;
+}
+
+/** A finished category, kept until the game ends so it can be saved. */
+interface CategoryRecord {
+  categoryId: string;
+  foundBy: (string | null)[];
+  log: TurnLogEntry[];
+}
+
+interface RoomState {
+  code: string;
+  createdAt: number;
+  phase: Phase;
+  hostId: string | null;
+  players: Player[];
+  settings: Settings;
+  categoryIds: string[];
+  round: number;
+  /** For each answer in the current category: who found it, or null. */
+  foundBy: (string | null)[];
+  order: string[];
+  /** Index into `order` of whose turn it is, or -1. */
+  turnIndex: number;
+  deadline: number | null;
+  /** With unlimited time: when to skip the turn of a player who disconnected on their turn. */
+  skipAt: number | null;
+  out: string[];
+  roundPoints: Record<string, number>;
+  log: TurnLogEntry[];
+  /** When the last player disconnected; the room is deleted after it's been empty for a while. */
+  emptySince: number | null;
+  startedAt?: number;
+  history: CategoryRecord[];
+  gameId: string | null;
+}
+
+/** An empty room is deleted after this long. */
+const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
+/** A room that was created but never joined is deleted after this long. */
+const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
+/** With unlimited time, how long to wait for someone who dropped out on their turn before skipping them. */
+const DISCONNECTED_TURN_GRACE_MS = 20 * 1000;
+
+function shuffle<T>(items: T[]): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export class SliceRoom extends DurableObject<Env> {
+  private room: RoomState | null = null;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    // Browsers ping now and then to check their connection; Cloudflare answers without waking the room.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+    ctx.blockConcurrencyWhile(async () => {
+      this.room = (await ctx.storage.get<RoomState>("room")) ?? null;
+    });
+  }
+
+  // ── HTTP: create the room, or upgrade to a WebSocket to join it ───────────
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname.endsWith("/init") && request.method === "POST") {
+      if (this.room) return new Response("taken", { status: 409 });
+      this.room = {
+        code: url.searchParams.get("code") ?? "",
+        createdAt: Date.now(),
+        phase: "lobby",
+        hostId: null,
+        players: [],
+        settings: { rounds: 5, timer: 30 },
+        categoryIds: [],
+        round: 0,
+        foundBy: [],
+        order: [],
+        turnIndex: -1,
+        deadline: null,
+        skipAt: null,
+        out: [],
+        roundPoints: {},
+        log: [],
+        emptySince: Date.now(),
+        history: [],
+        gameId: null,
+      };
+      await this.save(UNUSED_ROOM_TTL_MS);
+      return new Response("ok");
+    }
+
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
+      return new Response("Expected a WebSocket", { status: 426 });
+    }
+
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    const name = cleanName(url.searchParams.get("name") ?? "");
+    const token = url.searchParams.get("token") ?? "";
+    const result = this.join(name, token, request.headers.get(USER_HEADER) ?? undefined);
+
+    if ("error" in result) {
+      // Accept, explain, and close: a browser can't read the reason from a refused WebSocket handshake.
+      server.accept();
+      server.send(JSON.stringify({ type: "error", error: result.error } satisfies ServerMessage));
+      server.close(4000, result.error);
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    const player = result.player;
+    for (const ws of this.ctx.getWebSockets(player.id)) ws.close(4001, "replaced");
+    this.ctx.acceptWebSocket(server, [player.id]);
+    server.send(JSON.stringify({ type: "welcome", playerId: player.id, token: player.token } satisfies ServerMessage));
+    await this.save();
+    this.broadcast();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  private join(name: string, token: string, userId?: string): { player: Player } | { error: JoinError } {
+    const room = this.room;
+    if (!room) return { error: "no_room" };
+
+    const returning = token ? room.players.find((p) => p.token === token) : undefined;
+    if (returning) {
+      returning.connected = true;
+      returning.userId ??= userId;
+      room.emptySince = null;
+      if (this.currentTurn() === returning.id) room.skipAt = null;
+      return { player: returning };
+    }
+
+    if (!name) return { error: "bad_name" };
+    const sameName = room.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    if (sameName) {
+      if (room.phase === "lobby" && !sameName.connected) {
+        sameName.connected = true;
+        sameName.token = crypto.randomUUID();
+        sameName.userId = userId;
+        room.emptySince = null;
+        return { player: sameName };
+      }
+      return { error: "name_taken" };
+    }
+    if (room.phase !== "lobby") return { error: "game_in_progress" };
+    if (room.players.length >= MAX_PLAYERS) return { error: "room_full" };
+
+    const player: Player = {
+      id: crypto.randomUUID(),
+      name,
+      token: crypto.randomUUID(),
+      joinedAt: Date.now(),
+      score: 0,
+      connected: true,
+      color: room.players.length,
+      userId,
+    };
+    room.players.push(player);
+    room.emptySince = null;
+    if (!room.hostId) room.hostId = player.id;
+    return { player };
+  }
+
+  // ── WebSocket events ─────────────────────────────────────────────────────
+  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
+    const room = this.room;
+    const playerId = this.ctx.getTags(ws)[0];
+    const player = room?.players.find((p) => p.id === playerId);
+    if (!room || !player) return;
+
+    let msg: ClientMessage;
+    try {
+      msg = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw)) as ClientMessage;
+    } catch {
+      return;
+    }
+    const isHost = this.effectiveHostId() === player.id;
+
+    switch (msg.type) {
+      case "settings":
+        if (!isHost || room.phase !== "lobby") return;
+        if (!ROUND_OPTIONS.includes(msg.settings?.rounds) || !TIMER_OPTIONS.includes(msg.settings?.timer)) return;
+        room.settings = { rounds: msg.settings.rounds, timer: msg.settings.timer };
+        break;
+
+      case "start":
+        if (!isHost || (room.phase !== "lobby" && room.phase !== "finished")) return;
+        this.startGame();
+        break;
+
+      case "guess": {
+        if (room.phase !== "turns" || this.currentTurn() !== player.id) return;
+        const category = getCategory(room.categoryIds[room.round]);
+        const pick = String(msg.pick ?? "");
+        const option = category && LISTS[category.list].options.find((o) => o.id === pick);
+        if (!category || !option) return;
+        const index = category.answers.findIndex((a) => a.id === pick);
+        if (index >= 0 && room.foundBy[index]) {
+          // Already found: not a miss, and it's still their turn.
+          ws.send(JSON.stringify({ type: "notice", message: `${category.answers[index].label} is already taken. Try another.` } satisfies ServerMessage));
+          return;
+        }
+        if (index >= 0) {
+          const answer = category.answers[index];
+          room.foundBy[index] = player.id;
+          player.score += answer.points;
+          room.roundPoints[player.id] = (room.roundPoints[player.id] ?? 0) + answer.points;
+          room.log.push({ playerId: player.id, result: "right", label: answer.label, points: answer.points });
+        } else {
+          room.out.push(player.id);
+          room.log.push({ playerId: player.id, result: "wrong", label: option.name, points: 0 });
+        }
+        this.nextTurn();
+        break;
+      }
+
+      case "next":
+        if (!isHost || room.phase !== "reveal") return;
+        if (room.round + 1 < room.categoryIds.length) {
+          room.round += 1;
+          this.startCategory();
+        } else {
+          room.phase = "finished";
+          await this.saveGame();
+        }
+        break;
+
+      case "playAgain":
+        if (!isHost || room.phase !== "finished") return;
+        room.players = room.players.filter((p) => p.connected);
+        room.players.forEach((p, i) => {
+          p.score = 0;
+          p.color = i;
+        });
+        room.phase = "lobby";
+        room.categoryIds = [];
+        room.round = 0;
+        room.history = [];
+        room.gameId = null;
+        this.clearCategory();
+        break;
+
+      case "kick": {
+        if (!isHost || msg.playerId === player.id) return;
+        const target = room.players.find((p) => p.id === msg.playerId);
+        if (!target) return;
+        this.removePlayer(target.id);
+        for (const s of this.ctx.getWebSockets(target.id)) {
+          s.send(JSON.stringify({ type: "error", error: "kicked" } satisfies ServerMessage));
+          s.close(4002, "kicked");
+        }
+        break;
+      }
+
+      case "leave":
+        this.removePlayer(player.id);
+        ws.close(1000, "left");
+        break;
+
+      default:
+        return;
+    }
+
+    await this.save();
+    this.broadcast();
+  }
+
+  async webSocketClose(ws: WebSocket): Promise<void> {
+    await this.handleDisconnect(ws);
+  }
+
+  async webSocketError(ws: WebSocket): Promise<void> {
+    await this.handleDisconnect(ws);
+  }
+
+  private async handleDisconnect(ws: WebSocket): Promise<void> {
+    const room = this.room;
+    const playerId = this.ctx.getTags(ws)[0];
+    const player = room?.players.find((p) => p.id === playerId);
+    if (!room || !player) return;
+    const stillOpen = this.ctx.getWebSockets(player.id).some((s) => s !== ws && s.readyState === WebSocket.OPEN);
+    if (stillOpen) return;
+
+    // Keep their spot and score so they can come back. If it was their turn: with a timer, the clock keeps
+    // running; with unlimited time, wait a little (they may be refreshing), then skip them.
+    player.connected = false;
+    if (room.phase === "turns" && this.currentTurn() === player.id && !room.settings.timer) {
+      room.skipAt = Date.now() + DISCONNECTED_TURN_GRACE_MS;
+    }
+    if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+    await this.save();
+    this.broadcast();
+  }
+
+  // ── Timers and cleanup ───────────────────────────────────────────────────
+  async alarm(): Promise<void> {
+    const room = this.room;
+    if (!room) return;
+    const now = Date.now();
+    if (room.emptySince && !room.players.some((p) => p.connected)) {
+      const ttl = room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS;
+      if (now - room.emptySince >= ttl) {
+        this.room = null;
+        await this.ctx.storage.deleteAll();
+        return;
+      }
+    }
+    const turn = this.currentTurn();
+    if (room.phase === "turns" && turn) {
+      if (room.deadline && now >= room.deadline - 50) {
+        // Out of time: that's a miss.
+        room.out.push(turn);
+        room.log.push({ playerId: turn, result: "timeout", label: "", points: 0 });
+        this.nextTurn();
+        this.broadcast();
+      } else if (room.skipAt && now >= room.skipAt) {
+        // Gone too long on their turn (unlimited time): skip them, without putting them out.
+        this.nextTurn();
+        this.broadcast();
+      }
+    }
+    await this.save();
+  }
+
+  // ── Game flow ────────────────────────────────────────────────────────────
+  private startGame(): void {
+    const room = this.room!;
+    room.players = room.players.filter((p) => p.connected);
+    room.players.forEach((p, i) => {
+      p.score = 0;
+      p.color = i;
+    });
+    room.categoryIds = pickCategoryIds(Math.min(room.settings.rounds, CATEGORIES.length));
+    room.round = 0;
+    room.startedAt = Date.now();
+    room.history = [];
+    room.gameId = null;
+    this.startCategory();
+  }
+
+  private clearCategory(): void {
+    const room = this.room!;
+    room.foundBy = [];
+    room.order = [];
+    room.turnIndex = -1;
+    room.deadline = null;
+    room.skipAt = null;
+    room.out = [];
+    room.roundPoints = {};
+    room.log = [];
+  }
+
+  private startCategory(): void {
+    const room = this.room!;
+    this.clearCategory();
+    room.phase = "turns";
+    room.foundBy = Array(ANSWERS_PER_CATEGORY).fill(null);
+    // First category: random order. After that, lowest total first, with ties in random order.
+    const shuffled = shuffle(room.players);
+    room.order = (room.round === 0 ? shuffled : shuffled.sort((a, b) => a.score - b.score)).map((p) => p.id);
+    this.nextTurn();
+  }
+
+  private currentTurn(): string | null {
+    const room = this.room!;
+    return room.phase === "turns" && room.turnIndex >= 0 ? (room.order[room.turnIndex] ?? null) : null;
+  }
+
+  /**
+   * Pass the turn to the next player in order who's still in and connected, or end the category if every answer
+   * is found or nobody can go. A player who's disconnected keeps their place but is skipped.
+   */
+  private nextTurn(): void {
+    const room = this.room!;
+    room.deadline = null;
+    room.skipAt = null;
+    const allFound = room.foundBy.every((f) => f);
+    const n = room.order.length;
+    let next = -1;
+    if (!allFound) {
+      for (let step = 1; step <= n; step++) {
+        const i = (room.turnIndex + step + n) % n;
+        const p = room.players.find((x) => x.id === room.order[i]);
+        if (p && p.connected && !room.out.includes(p.id)) {
+          next = i;
+          break;
+        }
+      }
+    }
+    if (next < 0) {
+      this.endCategory();
+      return;
+    }
+    room.turnIndex = next;
+    room.deadline = room.settings.timer ? Date.now() + room.settings.timer * 1000 : null;
+  }
+
+  private endCategory(): void {
+    const room = this.room!;
+    room.phase = "reveal";
+    room.turnIndex = -1;
+    room.deadline = null;
+    room.skipAt = null;
+    room.history.push({ categoryId: room.categoryIds[room.round], foundBy: [...room.foundBy], log: [...room.log] });
+  }
+
+  private removePlayer(id: string): void {
+    const room = this.room!;
+    const wasTurn = this.currentTurn() === id;
+    const at = room.order.indexOf(id);
+    room.players = room.players.filter((p) => p.id !== id);
+    if (at >= 0) {
+      room.order.splice(at, 1);
+      // Keep pointing at the same player (or, if it was the removed player's turn, at the one before the next).
+      if (at < room.turnIndex || wasTurn) room.turnIndex -= 1;
+    }
+    room.out = room.out.filter((x) => x !== id);
+    if (room.hostId === id) {
+      room.hostId = room.players.slice().sort((a, b) => a.joinedAt - b.joinedAt)[0]?.id ?? null;
+    }
+    if (room.phase === "turns" && wasTurn) this.nextTurn();
+    if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+  }
+
+  /** Save the finished game, so it shows up in each player's history. A failed save doesn't stop the game. */
+  private async saveGame(): Promise<void> {
+    const room = this.room!;
+    if (room.gameId || !room.history.length) return;
+    const seen = new Set<string>();
+    const players = room.players.filter((p) => p.userId && !seen.has(p.userId) && seen.add(p.userId));
+    if (!players.length) return;
+    const nameOf = new Map(room.players.map((p) => [p.id, p.name]));
+    try {
+      room.gameId = await saveGameSummary(this.env, {
+        gameType: "slice",
+        // The settings, plus what happened in each category, so a results page can be built later.
+        settings: {
+          ...room.settings,
+          categories: room.history.map((c) => ({
+            id: c.categoryId,
+            foundBy: c.foundBy.map((id) => (id ? (nameOf.get(id) ?? null) : null)),
+          })),
+        },
+        startedAt: room.startedAt ?? Date.now(),
+        finishedAt: Date.now(),
+        players: players.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
+      });
+    } catch (err) {
+      console.error("Couldn't save the game", err);
+    }
+  }
+
+  private effectiveHostId(): string | null {
+    const room = this.room!;
+    const host = room.players.find((p) => p.id === room.hostId);
+    if (host?.connected) return host.id;
+    const stand = room.players.filter((p) => p.connected).sort((a, b) => a.joinedAt - b.joinedAt)[0];
+    return stand?.id ?? room.hostId;
+  }
+
+  // ── Persistence and broadcasting ─────────────────────────────────────────
+  private async save(extraTtl?: number): Promise<void> {
+    const room = this.room;
+    if (!room) return;
+    await this.ctx.storage.put("room", room);
+    // Wake up when a turn runs out, to skip a disconnected player, or to delete the room once it's been empty.
+    const times: number[] = [];
+    if (room.phase === "turns" && room.deadline) times.push(room.deadline);
+    if (room.phase === "turns" && room.skipAt) times.push(room.skipAt);
+    if (room.emptySince) times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
+    if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
+    else await this.ctx.storage.deleteAlarm();
+  }
+
+  private broadcast(): void {
+    const room = this.room;
+    if (!room) return;
+    const view = this.view();
+    for (const ws of this.ctx.getWebSockets()) {
+      const playerId = this.ctx.getTags(ws)[0];
+      if (!room.players.some((p) => p.id === playerId)) continue;
+      try {
+        ws.send(JSON.stringify({ type: "state", room: view, you: playerId } satisfies ServerMessage));
+      } catch {
+        // The socket is closing; its close handler will tidy up.
+      }
+    }
+  }
+
+  /** What everyone sees. Answers nobody has found stay hidden until the category ends. */
+  private view(): RoomView {
+    const room = this.room!;
+    const hostId = this.effectiveHostId();
+    const playing = room.phase === "turns" || room.phase === "reveal";
+    const category = playing ? getCategory(room.categoryIds[room.round]) : undefined;
+    return {
+      code: room.code,
+      phase: room.phase,
+      settings: room.settings,
+      players: room.players.map((p) => ({
+        id: p.id,
+        name: p.name,
+        isHost: p.id === hostId,
+        connected: p.connected,
+        score: p.score,
+        color: p.color,
+      })),
+      round: room.round,
+      totalRounds: room.categoryIds.length || Math.min(room.settings.rounds, CATEGORIES.length),
+      categoryCount: CATEGORIES.length,
+      category: category
+        ? {
+            id: category.id,
+            title: category.title,
+            measure: category.measure,
+            note: category.note,
+            list: category.list,
+            source: category.source,
+            answers: category.answers.map((a, i) => {
+              const by = room.foundBy[i];
+              const shown = by || room.phase === "reveal";
+              return shown ? { points: a.points, id: a.id, label: a.label, valueText: a.valueText, foundBy: by ?? undefined } : { points: a.points };
+            }),
+          }
+        : null,
+      order: room.order,
+      turn: this.currentTurn(),
+      deadline: room.phase === "turns" ? room.deadline : null,
+      out: room.out,
+      roundPoints: room.roundPoints,
+      log: room.log,
+      gameId: room.phase === "finished" ? room.gameId : null,
+    };
+  }
+}

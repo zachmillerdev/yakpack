@@ -1,0 +1,462 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { LISTS } from "../lists";
+import {
+  MAX_PLAYERS,
+  PLAYER_COLORS,
+  ROUND_OPTIONS,
+  TIMER_OPTIONS,
+  type JoinError,
+  type PublicPlayer,
+  type RoomView,
+  type Settings,
+  type TurnLogEntry,
+} from "../protocol";
+import { useNow, useRoom } from "../lib/useRoom";
+import { useTap } from "../../ballpark/lib/useTap";
+import OptionPicker from "../../ballpark/components/OptionPicker";
+import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
+import Medal, { medalPlaces } from "../../ballpark/components/Medal";
+import Pie, { AnswerList } from "./Pie";
+import ui from "../../ballpark/components/ui.module.css";
+import styles from "./Slice.module.css";
+
+const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
+  no_room: "There's no room with that code. Check the code and try again.",
+  name_taken: "Someone in that room already has that name. Pick a different one.",
+  room_full: `That room is full (${MAX_PLAYERS} players).`,
+  game_in_progress: "That room's game has already started. Ask the host to let you know when the next one begins.",
+  bad_name: "Enter a name first.",
+  kicked: "The host removed you from the room.",
+};
+
+type Send = ReturnType<typeof useRoom>["send"];
+
+interface Props {
+  code: string;
+  name: string;
+  onExit: (message?: string) => void;
+}
+
+export default function Room({ code, name, onExit }: Props) {
+  const { room, you, status, error, notice, send, leave } = useRoom(code, name);
+
+  useEffect(() => {
+    if (error) onExit(JOIN_ERROR_MESSAGES[error]);
+  }, [error, onExit]);
+
+  if (!room || !you) {
+    return (
+      <section className={ui.panel}>
+        <p className={ui.muted}>{status === "closed" ? "Couldn't connect to the room." : `Joining room ${code}…`}</p>
+        {status === "closed" && (
+          <button className={ui.btn} type="button" onClick={() => onExit()}>
+            Back
+          </button>
+        )}
+      </section>
+    );
+  }
+
+  const isHost = !!room.players.find((p) => p.id === you)?.isHost;
+  const exit = () => {
+    leave();
+    onExit();
+  };
+
+  return (
+    <div className={ui.stack}>
+      <div className={styles.bar}>
+        <span>
+          Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
+        </span>
+        {status === "reconnecting" && <span className={styles.warn}>Reconnecting…</span>}
+        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
+          Leave room
+        </button>
+      </div>
+
+      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "turns" && <Turns room={room} you={you} send={send} notice={notice} />}
+      {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "finished" && <Final room={room} you={you} isHost={isHost} send={send} onExit={exit} />}
+    </div>
+  );
+}
+
+/** Phones only: the screen's main button, kept at the bottom of the screen (see ui.module.css .actionBar). */
+function ActionBar({ children }: { children: ReactNode }) {
+  return <div className={ui.actionBar}>{children}</div>;
+}
+
+const dot = (p: PublicPlayer | undefined) => (
+  <span className={styles.dot} style={{ background: p ? PLAYER_COLORS[p.color % PLAYER_COLORS.length] : undefined }} aria-hidden="true" />
+);
+
+// ── Lobby ─────────────────────────────────────────────────────────────────
+
+function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+  const [copied, setCopied] = useState(false);
+  const link = `${location.origin}/games/slice?room=${room.code}`;
+  const host = room.players.find((p) => p.isHost);
+  const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
+  const startTap = useTap(() => send({ type: "start" }));
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <>
+      <section className={ui.panel}>
+        <span className={ui.label}>Room code</span>
+        <p className={`${styles.bigCode} ${ui.digits}`}>{room.code}</p>
+        <p className={`${ui.muted} ${styles.flush}`}>
+          Friends can join from the Slice page with this code, or with this link: <span className={styles.link}>{link}</span>{" "}
+          <button className={`${ui.btn} ${styles.small}`} type="button" onClick={copy}>
+            {copied ? "Copied" : "Copy link"}
+          </button>
+        </p>
+      </section>
+
+      <section className={ui.panel}>
+        <h3 className={styles.panelLabel}>
+          Players ({room.players.length}/{MAX_PLAYERS})
+        </h3>
+        <ul className={styles.players}>
+          {room.players.map((p) => (
+            <li key={p.id} className={`${styles.player} ${p.id === you ? styles.you : ""} ${p.connected ? "" : styles.away}`}>
+              {dot(p)}
+              <span className={styles.playerName}>
+                {p.name}
+                {p.isHost && <span className={styles.tag}>Host</span>}
+                {p.id === you && <span className={styles.tag}>You</span>}
+                {!p.connected && <span className={styles.tag}>Away</span>}
+              </span>
+              {isHost && p.id !== you && (
+                <button className={`${ui.btn} ${ui.danger}`} type="button" onClick={() => send({ type: "kick", playerId: p.id })}>
+                  Remove
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={ui.panel}>
+        <div className={styles.settings}>
+          <div>
+            <span className={ui.label}>Categories</span>
+            <div className={ui.seg} role="group" aria-label="Number of categories">
+              {ROUND_OPTIONS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  aria-pressed={room.settings.rounds === r}
+                  // Can't play more categories than there are.
+                  disabled={!isHost || r > room.categoryCount}
+                  onClick={() => setSettings({ rounds: r })}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+            {ROUND_OPTIONS.some((r) => r > room.categoryCount) && (
+              <p className={styles.hint}>
+                {room.categoryCount} categories so far, so longer games are coming soon.
+              </p>
+            )}
+          </div>
+          <div>
+            <span className={ui.label}>Time per turn</span>
+            <div className={ui.seg} role="group" aria-label="Time per turn">
+              {TIMER_OPTIONS.map((t) => (
+                <button key={t} type="button" aria-pressed={room.settings.timer === t} disabled={!isHost} onClick={() => setSettings({ timer: t })}>
+                  {t ? `${t}s` : "Unlimited"}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className={styles.startRow}>
+          {isHost ? (
+            <>
+              <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" {...startTap}>
+                Start game
+              </button>
+              {room.players.length < 2 && <span className={ui.muted}>You can start alone, or wait for friends to join.</span>}
+            </>
+          ) : (
+            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>
+          )}
+        </div>
+      </section>
+      {isHost && (
+        <ActionBar>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" {...startTap}>
+            Start game
+          </button>
+        </ActionBar>
+      )}
+    </>
+  );
+}
+
+// ── A category in play ───────────────────────────────────────────────────
+
+function describe(entry: TurnLogEntry, name: string): ReactNode {
+  if (entry.result === "right") {
+    return (
+      <>
+        <strong>{name}</strong> found <strong>{entry.label}</strong> <span className={styles.plus}>+{entry.points}</span>
+      </>
+    );
+  }
+  if (entry.result === "wrong") {
+    return (
+      <>
+        <strong>{name}</strong> said <strong>{entry.label}</strong>: not on the list. <span className={styles.outTag}>Out</span>
+      </>
+    );
+  }
+  return (
+    <>
+      <strong>{name}</strong> ran out of time. <span className={styles.outTag}>Out</span>
+    </>
+  );
+}
+
+function Turns({ room, you, send, notice }: { room: RoomView; you: string; send: Send; notice: { message: string; at: number } | null }) {
+  const category = room.category!;
+  const now = useNow(room.deadline != null);
+  const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
+  const byId = new Map(room.players.map((p) => [p.id, p]));
+  const turnPlayer = room.turn ? byId.get(room.turn) : undefined;
+  const myTurn = room.turn === you;
+  const imOut = room.out.includes(you);
+  const last = room.log[room.log.length - 1];
+  const foundIds = new Set(category.answers.map((a) => a.id).filter(Boolean));
+  const list = LISTS[category.list];
+  // Show the server's "already taken" message for a few seconds.
+  const showNotice = notice && Date.now() - notice.at < 5000 ? notice.message : null;
+
+  return (
+    <>
+      <section className={ui.panel}>
+        <div className={styles.meta}>
+          <span>
+            Category <span className={ui.digits}>{room.round + 1}</span> of {room.totalRounds}
+          </span>
+          {secondsLeft != null && (
+            <span className={secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE) ? styles.timerLow : undefined}>
+              <span className={ui.digits}>{secondsLeft}</span>s left
+            </span>
+          )}
+        </div>
+        {room.deadline && room.settings.timer ? <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} /> : null}
+        <h2 className={styles.categoryTitle}>{category.title}</h2>
+        {category.note && <p className={styles.note}>{category.note}</p>}
+
+        {last && (
+          <p className={`${styles.last} ${last.result === "right" ? styles.lastRight : styles.lastWrong}`} aria-live="polite">
+            {describe(last, last.playerId === you ? "You" : (byId.get(last.playerId)?.name ?? "Someone"))}
+          </p>
+        )}
+
+        <div className={styles.turnBox}>
+          {myTurn ? (
+            <>
+              <p className={styles.yourTurn}>Your turn! Name one.</p>
+              <OptionPicker
+                key={`${room.round}-${room.log.length}`}
+                list={list}
+                submitLabel="Guess"
+                check={(id) => (foundIds.has(id) ? `${list.options.find((o) => o.id === id)?.name} is already taken. Try another.` : null)}
+                onPick={(pick) => send({ type: "guess", pick })}
+              />
+              {showNotice && <p className={ui.error}>{showNotice}</p>}
+            </>
+          ) : (
+            <p className={styles.waiting}>
+              {dot(turnPlayer)}
+              <span>
+                <strong>{turnPlayer?.name ?? "Someone"}</strong> is choosing…
+              </span>
+            </p>
+          )}
+          {imOut && !myTurn && <p className={ui.muted}>You're out of this category. You'll be back for the next one.</p>}
+        </div>
+
+        <div className={styles.pieGrid}>
+          <Pie answers={category.answers} players={room.players} />
+          <AnswerList answers={category.answers} players={room.players} />
+        </div>
+      </section>
+
+      <TurnOrder room={room} you={you} />
+    </>
+  );
+}
+
+/** Everyone in turn order: who's choosing, who's out, and points so far. */
+function TurnOrder({ room, you }: { room: RoomView; you: string }) {
+  const byId = new Map(room.players.map((p) => [p.id, p]));
+  const order = room.order.map((id) => byId.get(id)).filter((p): p is PublicPlayer => !!p);
+  return (
+    <section className={ui.panel}>
+      <h3 className={styles.panelLabel}>Turn order</h3>
+      <ol className={styles.players}>
+        {order.map((p) => {
+          const out = room.out.includes(p.id);
+          const turn = room.turn === p.id;
+          const pts = room.roundPoints[p.id] ?? 0;
+          return (
+            <li
+              key={p.id}
+              className={`${styles.player} ${turn ? styles.current : ""} ${out ? styles.isOut : ""} ${p.connected ? "" : styles.away}`}
+            >
+              {dot(p)}
+              <span className={styles.playerName}>
+                {p.name}
+                {p.id === you && <span className={styles.tag}>You</span>}
+                {!p.connected && <span className={styles.tag}>Away</span>}
+              </span>
+              <span className={styles.status}>{turn ? "Choosing" : out ? "Out" : ""}</span>
+              <span className={styles.roundPts}>{pts ? `+${pts}` : ""}</span>
+              <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+// ── Category over ────────────────────────────────────────────────────────
+
+function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+  const category = room.category!;
+  const last = room.round + 1 >= room.totalRounds;
+  const host = room.players.find((p) => p.isHost);
+  const nobody = category.answers.filter((a) => !a.foundBy).length;
+  // After tapping, spin until the next category arrives; let the host try again if nothing comes back.
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (!moving) return;
+    const t = setTimeout(() => setMoving(false), 5000);
+    return () => clearTimeout(t);
+  }, [moving]);
+  const nextTap = useTap(() => {
+    if (moving) return;
+    setMoving(true);
+    send({ type: "next" });
+  });
+  const nextButton = (
+    <button className={`${ui.btn} ${ui.primary} ${ui.busyBtn}`} type="button" disabled={moving} aria-busy={moving} {...nextTap}>
+      {moving && <span className={ui.spinner} aria-hidden="true" />}
+      {last ? "See final results" : "Next category"}
+    </button>
+  );
+  const ranked = [...room.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+
+  return (
+    <>
+      <section className={ui.panel}>
+        <div className={styles.meta}>
+          <span>
+            Category <span className={ui.digits}>{room.round + 1}</span> of {room.totalRounds} · Done
+          </span>
+        </div>
+        <h2 className={styles.categoryTitle}>{category.title}</h2>
+        <p className={styles.note}>
+          {nobody === 0 ? "Every slice was found!" : `${nobody} ${nobody === 1 ? "answer" : "answers"} nobody found, in grey.`}
+        </p>
+        <div className={styles.pieGrid}>
+          <Pie answers={category.answers} players={room.players} revealed />
+          <AnswerList answers={category.answers} players={room.players} revealed />
+        </div>
+        <p className={styles.source}>
+          {category.measure} · Source:{" "}
+          <a href={category.source.url} target="_blank" rel="noreferrer">
+            {category.source.label}
+          </a>
+        </p>
+        <div className={ui.row}>
+          {isHost ? (
+            <span className={ui.desktopAction}>{nextButton}</span>
+          ) : (
+            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to continue…</span>
+          )}
+        </div>
+      </section>
+
+      <section className={ui.panel}>
+        <h3 className={styles.panelLabel}>Scoreboard</h3>
+        <ol className={styles.players}>
+          {ranked.map((p) => (
+            <li key={p.id} className={`${styles.player} ${p.id === you ? styles.you : ""}`}>
+              <span className={styles.rank}>{1 + ranked.filter((o) => o.score > p.score).length}</span>
+              {dot(p)}
+              <span className={styles.playerName}>{p.name}</span>
+              <span className={styles.roundPts}>{room.roundPoints[p.id] ? `+${room.roundPoints[p.id]}` : ""}</span>
+              <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      {isHost && <ActionBar>{nextButton}</ActionBar>}
+    </>
+  );
+}
+
+// ── Game over ────────────────────────────────────────────────────────────
+
+function Final({ room, you, isHost, send, onExit }: { room: RoomView; you: string; isHost: boolean; send: Send; onExit: () => void }) {
+  const sorted = [...room.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  const top = sorted[0]?.score ?? 0;
+  const winners = sorted.filter((p) => p.score === top);
+  const ranked = sorted.length > 1;
+  const places = medalPlaces(sorted.map((p) => p.score));
+  const youWon = winners.some((w) => w.id === you);
+  const playAgain = useTap(() => send({ type: "playAgain" }));
+
+  return (
+    <section className={ui.panel}>
+      <h2 className={styles.categoryTitle}>
+        {!ranked ? "Game over" : winners.length > 1 ? "It's a tie!" : youWon ? "You won!" : `${winners[0].name} wins!`}
+      </h2>
+      <p className={ui.muted}>
+        {room.totalRounds} {room.totalRounds === 1 ? "category" : "categories"}, out of {room.totalRounds * 100} possible points.
+      </p>
+      <ol className={styles.players}>
+        {sorted.map((p, i) => (
+          <li key={p.id} className={`${styles.player} ${p.id === you ? styles.you : ""}`}>
+            <span className={styles.medalSlot}>
+              {ranked && places[i] ? <Medal place={places[i]!} size={30} /> : <span className={ui.digits}>{1 + sorted.filter((o) => o.score > p.score).length}</span>}
+            </span>
+            {dot(p)}
+            <span className={styles.playerName}>{p.name}</span>
+            <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>
+          </li>
+        ))}
+      </ol>
+      <div className={`${ui.row} ${styles.finalActions}`}>
+        {isHost ? (
+          <button className={`${ui.btn} ${ui.primary}`} type="button" {...playAgain}>
+            Play again
+          </button>
+        ) : (
+          <span className={ui.muted}>The host can start another game.</span>
+        )}
+        <button className={ui.btn} type="button" onClick={onExit}>
+          Leave room
+        </button>
+      </div>
+    </section>
+  );
+}
