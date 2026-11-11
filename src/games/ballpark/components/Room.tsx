@@ -10,6 +10,7 @@ import Medal, { medalPlaces } from "./Medal";
 import { LOW_TIME_SHARE } from "./TimerBar";
 import { RoundPicker } from "./Home";
 import ui from "./ui.module.css";
+import { useTap } from "../lib/useTap";
 import styles from "./Room.module.css";
 
 export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -87,6 +88,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
   const link = `${location.origin}/games/ballpark?room=${room.code}`;
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
   const host = room.players.find((p) => p.isHost);
+  const startTap = useTap(() => send({ type: "start" }));
 
   const copy = async () => {
     try {
@@ -158,7 +160,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
       </section>
       {isHost && (
         <ActionBar>
-          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" {...startTap}>
             Start game
           </button>
         </ActionBar>
@@ -230,11 +232,11 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
     const t = setTimeout(() => setMoving(false), 5000);
     return () => clearTimeout(t);
   }, [moving]);
-  const next = () => {
+  const nextTap = useTap(() => {
     if (moving) return;
     setMoving(true);
     send({ type: "next" });
-  };
+  });
   // Shown in the answer panel on desktop, and in the bottom bar on phones.
   const nextButton = (autoFocus: boolean) => (
     <button
@@ -243,7 +245,7 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
       autoFocus={autoFocus}
       disabled={moving}
       aria-busy={moving}
-      onClick={next}
+      {...nextTap}
     >
       {moving && <span className={ui.spinner} aria-hidden="true" />}
       {last ? "See final results" : "Next question"}

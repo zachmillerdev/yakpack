@@ -6,6 +6,7 @@ import { loadTicket } from "./lib/storage";
 import Home from "./components/Home";
 import Room from "./components/Room";
 import { clampScroll } from "./lib/viewport";
+import TapDebug from "./components/TapDebug";
 import styles from "./Ballpark.module.css";
 
 type Screen =
@@ -71,6 +72,7 @@ export function BallparkShell({ children, back = { to: "/games", label: "The Yak
   useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>
+      {debugOn() && <TapDebug />}
       <div className={styles.wrap}>
         <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
           <div>
@@ -110,4 +112,14 @@ function useFixScrollAfterKeyboard() {
       clearTimeout(timer);
     };
   }, []);
+}
+
+/** ?debug turns on the tap debugger for the rest of this tab's visit (it survives the address changing). */
+function debugOn(): boolean {
+  try {
+    if (new URLSearchParams(location.search).has("debug")) sessionStorage.setItem("ballpark-debug", "1");
+    return sessionStorage.getItem("ballpark-debug") === "1";
+  } catch {
+    return false;
+  }
 }
