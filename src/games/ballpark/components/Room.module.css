@@ -110,21 +110,8 @@
   font-weight: 600;
 }
 
-/* During a question, phones get a one-line summary instead of the full scoreboard. */
-.mobileSummary {
-  display: none;
-  margin: 14px 0 0;
-  padding-top: 12px;
-  border-top: 1px dashed var(--line);
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
+/* During a question, phones skip the scoreboard to keep the page short. */
 @media (max-width: 680px) {
-  .mobileSummary {
-    display: block;
-  }
-
   .desktopOnly {
     display: none;
   }

@@ -18,6 +18,8 @@ import {
   type RoundResult,
   type ServerMessage,
   type Settings,
+  PING,
+  PONG,
 } from "../src/games/ballpark/protocol";
 import type { Env } from "./env";
 import { saveBallparkGame } from "./history";
@@ -77,6 +79,9 @@ export class BallparkRoom extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    // Browsers send "ping" every so often to check their connection is still alive. Cloudflare answers
+    // "pong" by itself, without waking the room up (or billing for it).
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
     ctx.blockConcurrencyWhile(async () => {
       this.room = (await ctx.storage.get<RoomState>("room")) ?? null;
     });

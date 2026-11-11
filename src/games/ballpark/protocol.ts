@@ -101,3 +101,7 @@ export type ServerMessage =
 export function cleanName(raw: string): string {
   return raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX_LENGTH);
 }
+
+/** Heartbeat: the browser sends PING, the server answers PONG (see useRoom and BallparkRoom). */
+export const PING = "ping";
+export const PONG = "pong";

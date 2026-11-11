@@ -8,7 +8,6 @@ import RevealPanel from "./RevealPanel";
 import Standings from "./Standings";
 import Medal, { medalPlaces } from "./Medal";
 import { LOW_TIME_SHARE } from "./TimerBar";
-import { ordinal } from "../presidents";
 import { RoundPicker } from "./Home";
 import ui from "./ui.module.css";
 import styles from "./Room.module.css";
@@ -169,9 +168,6 @@ function QuestionPhase({ room, you, send }: PhaseProps) {
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
   const lowSeconds = Math.ceil(room.settings.timer * LOW_TIME_SHARE);
   const waitingOn = room.players.filter((p) => p.connected && !p.answered).length;
-  const answered = room.players.filter((p) => p.answered).length;
-  const mine = room.players.find((p) => p.id === you);
-  const place = mine ? 1 + room.players.filter((p) => p.score > mine.score).length : null;
 
   return (
     <>
@@ -198,14 +194,6 @@ function QuestionPhase({ room, you, send }: PhaseProps) {
             Waiting for {waitingOn} more {waitingOn === 1 ? "player" : "players"}…
           </p>
         )}
-        <p className={styles.mobileSummary}>
-          <span className={ui.digits}>{answered}</span> of {room.players.length} answered
-          {room.round > 0 && place != null && mine && (
-            <>
-              {" · "}You're <span className={ui.digits}>{ordinal(place)}</span> with <span className={ui.digits}>{mine.score}</span>
-            </>
-          )}
-        </p>
       </QuestionCard>
       <div className={styles.desktopOnly}>
         <Standings players={room.players} you={you} showAnswered outOf={room.round * 100} />
