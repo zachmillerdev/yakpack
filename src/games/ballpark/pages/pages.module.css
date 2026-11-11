@@ -1,0 +1,134 @@
+/* The history and results pages. Colours come from Ballpark's page variables. */
+.games,
+.standings {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.gameRow,
+.standings li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.gameRow {
+  color: inherit !important;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.gameRow:hover {
+  background: var(--amber-soft);
+}
+
+.games li:last-child .gameRow,
+.standings li:last-child {
+  border-bottom: 0;
+}
+
+.medalSlot {
+  flex: none;
+  width: 1.6em;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.gameMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.standings .gameMain {
+  flex-direction: row;
+  align-items: center;
+}
+
+.when {
+  font: 400 0.8rem var(--f-mono);
+  color: var(--muted);
+}
+
+.gameScore {
+  font-size: 1.2rem;
+}
+
+.outOf {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.tag {
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  font: 500 0.66rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.you {
+  background: var(--amber-soft);
+}
+
+.note {
+  margin: 16px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.meta {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.prompt {
+  margin: 8px 0 10px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.answer {
+  margin: 0 0 10px;
+}
+
+.answer strong {
+  color: var(--amber);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  text-align: left;
+  font: 500 0.7rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.table .num {
+  text-align: right;
+}

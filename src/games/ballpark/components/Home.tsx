@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { QUESTION_COUNT } from "../questions";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadBest, loadName, saveName } from "../lib/storage";
@@ -87,7 +88,10 @@ export default function Home({ initialCode = "", message, onPractice, onEnterRoo
 
       <section className={ui.panel}>
         <h2 className={ui.panelTitle}>Play with friends</h2>
-        <p className={ui.muted}>Up to {MAX_PLAYERS} players. Create a room and share its code, or join one.</p>
+        <p className={ui.muted}>
+          Up to {MAX_PLAYERS} players. Create a room and share its code, or join one.{" "}
+          <Link to="/games/ballpark/history">Your past games →</Link>
+        </p>
         <div className={ui.stack}>
           <div>
             <label className={ui.label} htmlFor="player-name">

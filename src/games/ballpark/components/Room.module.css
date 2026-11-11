@@ -110,3 +110,8 @@
 .final p {
   margin: 0 0 18px;
 }
+
+.results {
+  align-self: center;
+  font-weight: 600;
+}

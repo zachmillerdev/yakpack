@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClientMessage, JoinError, RoomView, ServerMessage } from "../protocol";
+import { ensureSession } from "../../../lib/session";
 import { forgetTicket, loadTicket, saveTicket } from "./storage";
 
 export type ConnectionStatus = "connecting" | "open" | "reconnecting" | "closed";
@@ -76,7 +77,10 @@ export function useRoom(code: string, name: string): RoomConnection {
       };
     };
 
-    connect();
+    // Get a session cookie first, so the room knows who this is and can save the game to their history.
+    void ensureSession().then(() => {
+      if (!stopped.current) connect();
+    });
     return () => {
       stopped.current = true;
       clearTimeout(retry);

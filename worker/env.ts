@@ -4,5 +4,8 @@ export interface Env {
   MODEL?: string;
   GRADE_LIMITER?: RateLimit;
   ROOM_LIMITER?: RateLimit;
+  USER_LIMITER?: RateLimit;
   BALLPARK_ROOMS: DurableObjectNamespace;
+  /** The site's database (D1). See migrations/ for its tables. */
+  DB: D1Database;
 }

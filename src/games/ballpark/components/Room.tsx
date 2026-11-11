@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { resolveQuestion } from "../generated";
 import { MAX_PLAYERS, TIMER_OPTIONS, type JoinError, type RoomView, type Settings } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
@@ -280,6 +281,11 @@ function Final({ room, you, isHost, send, onExit }: PhaseProps & { onExit: () =>
           <button className={ui.btn} type="button" onClick={onExit}>
             Leave room
           </button>
+          {room.gameId && (
+            <Link className={styles.results} to={`/games/ballpark/results/${room.gameId}`}>
+              Review every question →
+            </Link>
+          )}
         </div>
       </section>
       <Standings players={room.players} you={you} outOf={max} title="Final standings" medals />

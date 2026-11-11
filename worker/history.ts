@@ -1,0 +1,150 @@
+// Finished games: saving them, and reading them back for the history and results pages.
+import type { BallparkGameResult, MyGame } from "../src/lib/apiTypes";
+import type { Env } from "./env";
+import { newId, type User } from "./session";
+
+// ── Saving ────────────────────────────────────────────────────────────────
+
+export interface FinishedBallparkGame {
+  settings: { rounds: number; timer: number };
+  startedAt: number;
+  finishedAt: number;
+  players: { userId: string; name: string; score: number }[];
+  questions: {
+    questionId: string;
+    prompt: string;
+    unit: string;
+    answer: number;
+    guesses: { userId: string; guess: number | null; pick?: string; points: number }[];
+  }[];
+}
+
+/** Places with ties sharing: scores [90, 90, 70] → [1, 1, 3]. */
+function places(scores: number[]): number[] {
+  return scores.map((s) => 1 + scores.filter((o) => o > s).length);
+}
+
+/** Save a finished Ballpark game in one transaction. Returns the new game's id. */
+export async function saveBallparkGame(env: Env, game: FinishedBallparkGame): Promise<string> {
+  const db = env.DB;
+  const id = newId("g", 9);
+  const place = places(game.players.map((p) => p.score));
+  const saved = new Set(game.players.map((p) => p.userId));
+
+  const statements: D1PreparedStatement[] = [
+    db.prepare("INSERT INTO games (id, game_type, settings, started_at, finished_at) VALUES (?, 'ballpark', ?, ?, ?)").bind(
+      id,
+      JSON.stringify(game.settings),
+      game.startedAt,
+      game.finishedAt,
+    ),
+    ...game.players.flatMap((p, i) => [
+      db.prepare("INSERT INTO game_players (game_id, user_id, display_name, score, place) VALUES (?, ?, ?, ?, ?)").bind(
+        id,
+        p.userId,
+        p.name,
+        p.score,
+        place[i],
+      ),
+      db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId),
+    ]),
+    ...game.questions.flatMap((q, position) => [
+      db.prepare("INSERT INTO ballpark_questions (game_id, position, question_id, prompt, unit, answer) VALUES (?, ?, ?, ?, ?, ?)").bind(
+        id,
+        position,
+        q.questionId,
+        q.prompt,
+        q.unit,
+        q.answer,
+      ),
+      ...q.guesses
+        .filter((g) => saved.has(g.userId))
+        .map((g) =>
+          db.prepare("INSERT INTO ballpark_guesses (game_id, position, user_id, guess, pick, points) VALUES (?, ?, ?, ?, ?, ?)").bind(
+            id,
+            position,
+            g.userId,
+            g.guess,
+            g.pick ?? null,
+            g.points,
+          ),
+        ),
+    ]),
+  ];
+  // batch() is a transaction: if any insert fails, none of them are kept.
+  await db.batch(statements);
+  return id;
+}
+
+// ── Reading ───────────────────────────────────────────────────────────────
+
+/** GET /api/me/games: the visitor's most recent finished games. */
+export async function myGames(env: Env, user: User): Promise<MyGame[]> {
+  const { results } = await env.DB.prepare(
+    `SELECT g.id, g.game_type, g.settings, g.finished_at, me.score, me.place,
+            (SELECT COUNT(*) FROM game_players p WHERE p.game_id = g.id) AS player_count
+       FROM game_players me
+       JOIN games g ON g.id = me.game_id
+      WHERE me.user_id = ?
+      ORDER BY g.finished_at DESC
+      LIMIT 50`,
+  )
+    .bind(user.id)
+    .all<{ id: string; game_type: string; settings: string; finished_at: number; score: number | null; place: number | null; player_count: number }>();
+
+  return results.map((r) => ({
+    id: r.id,
+    gameType: r.game_type,
+    settings: JSON.parse(r.settings) as unknown,
+    finishedAt: r.finished_at,
+    score: r.score,
+    place: r.place,
+    playerCount: r.player_count,
+  }));
+}
+
+/**
+ * GET /api/games/:id: everything about one finished Ballpark game. Anyone with the link can see it, so it
+ * doesn't reveal user ids: players are numbered, and `isYou` marks the visitor.
+ */
+export async function ballparkGame(env: Env, id: string, viewer: User | null): Promise<BallparkGameResult | null> {
+  const game = await env.DB.prepare("SELECT id, game_type, settings, started_at, finished_at FROM games WHERE id = ?")
+    .bind(id)
+    .first<{ id: string; game_type: string; settings: string; started_at: number; finished_at: number }>();
+  if (!game || game.game_type !== "ballpark") return null;
+
+  // These three queries don't depend on each other, so send them together.
+  const [players, questions, guesses] = await env.DB.batch([
+    env.DB.prepare("SELECT user_id, display_name, score, place FROM game_players WHERE game_id = ? ORDER BY place, display_name").bind(id),
+    env.DB.prepare("SELECT position, question_id, prompt, unit, answer FROM ballpark_questions WHERE game_id = ? ORDER BY position").bind(id),
+    env.DB.prepare("SELECT position, user_id, guess, pick, points FROM ballpark_guesses WHERE game_id = ?").bind(id),
+  ]);
+
+  const playerRows = players.results as { user_id: string; display_name: string; score: number; place: number }[];
+  const index = new Map(playerRows.map((p, i) => [p.user_id, i]));
+  const guessRows = guesses.results as { position: number; user_id: string; guess: number | null; pick: string | null; points: number }[];
+
+  return {
+    id: game.id,
+    settings: JSON.parse(game.settings) as { rounds: number; timer: number },
+    startedAt: game.started_at,
+    finishedAt: game.finished_at,
+    players: playerRows.map((p, i) => ({
+      player: i,
+      name: p.display_name,
+      score: p.score,
+      place: p.place,
+      isYou: p.user_id === viewer?.id,
+    })),
+    questions: (questions.results as { position: number; question_id: string; prompt: string; unit: string; answer: number }[]).map((q) => ({
+      position: q.position,
+      questionId: q.question_id,
+      prompt: q.prompt,
+      unit: q.unit,
+      answer: q.answer,
+      guesses: guessRows
+        .filter((g) => g.position === q.position)
+        .map((g) => ({ player: index.get(g.user_id) ?? -1, guess: g.guess, pick: g.pick ?? undefined, points: g.points })),
+    })),
+  };
+}

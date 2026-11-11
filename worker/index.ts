@@ -2,10 +2,16 @@
 //   POST /api/grade                       Think Twice: grades an answer with the Claude API
 //   POST /api/ballpark/rooms              Ballpark: creates a multiplayer room and returns its code
 //   GET  /api/ballpark/rooms/:code/ws     Ballpark: joins a room (WebSocket), handled by the BallparkRoom Durable Object
+//   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
+//   GET  /api/me/games                    Your finished games, newest first
+//   GET  /api/games/:id                   One finished game's full results (the shareable results page)
 // The API key lives in the ANTHROPIC_API_KEY secret and never reaches the browser.
 import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
 import { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN } from "../src/games/ballpark/protocol";
+import type { Me } from "../src/lib/apiTypes";
 import type { Env } from "./env";
+import { ballparkGame, myGames } from "./history";
+import { USER_HEADER, currentUser, getOrCreateUser, touchUser } from "./session";
 
 export { BallparkRoom } from "./ballpark-room";
 
@@ -15,11 +21,20 @@ const MAX_ANSWER_CHARS = 3000;
 const VERDICTS: Verdict[] = ["correct", "partial", "incorrect"];
 const BY_ID = new Map(PUZZLES.map((p) => [p.id, p]));
 
-function json(data: unknown, status = 200): Response {
+function json(data: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extraHeaders },
   });
+}
+
+async function me(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const result = await getOrCreateUser(request, env);
+  if (result === "rate_limited") return json({ error: "rate_limited" }, 429);
+  await touchUser(env, result.user.id);
+  const body: Me = { id: result.user.id, displayName: result.user.displayName };
+  return json(body, 200, result.setCookie ? { "set-cookie": result.setCookie } : {});
 }
 
 /** Turn a puzzle's HTML into plain text for the grader. */
@@ -160,7 +175,26 @@ export default {
       const code = join[1].toUpperCase();
       if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);
       const room = env.BALLPARK_ROOMS.get(env.BALLPARK_ROOMS.idFromName(code));
-      return room.fetch(request);
+      // Tell the room who this is, so it can save their games to their history. The header is set here, never
+      // passed through from the browser, so nobody can claim to be someone else.
+      const headers = new Headers(request.headers);
+      headers.delete(USER_HEADER);
+      const user = await currentUser(request, env);
+      if (user) headers.set(USER_HEADER, user.id);
+      return room.fetch(new Request(request, { headers }));
+    }
+
+    if (pathname === "/api/me") return me(request, env);
+
+    if (pathname === "/api/me/games") {
+      const user = await currentUser(request, env);
+      return json(user ? await myGames(env, user) : []);
+    }
+
+    const game = pathname.match(/^\/api\/games\/([A-Za-z0-9_-]+)$/);
+    if (game) {
+      const result = await ballparkGame(env, game[1], await currentUser(request, env));
+      return result ? json(result) : json({ error: "not_found" }, 404);
     }
 
     if (pathname === "/api/grade") {

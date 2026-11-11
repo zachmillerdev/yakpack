@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { CODE_PATTERN, type RoundCount } from "./protocol";
@@ -46,20 +46,7 @@ export default function Ballpark() {
   );
 
   return (
-    <div className={styles.page}>
-      <div className={styles.wrap}>
-        <header className={styles.top}>
-          <div>
-            <Link className={styles.back} to="/games">
-              ← The Yak Pack
-            </Link>
-            <h1 className={styles.title}>
-              Ball<span>park</span>
-            </h1>
-            <p className={styles.tagline}>Guess the answer. The closer you get, the more you score.</p>
-          </div>
-        </header>
-
+    <BallparkShell>
         {screen.kind === "home" && (
           <Home
             key={screen.message ?? "home"}
@@ -71,6 +58,27 @@ export default function Ballpark() {
         )}
         {screen.kind === "practice" && <Practice rounds={screen.rounds} onExit={() => goHome()} />}
         {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} onExit={goHome} />}
+    </BallparkShell>
+  );
+}
+
+/** Ballpark's page frame and header, shared by the game, the history page and the results page. */
+export function BallparkShell({ children, back = { to: "/games", label: "The Yak Pack" } }: { children: ReactNode; back?: { to: string; label: string } }) {
+  return (
+    <div className={styles.page}>
+      <div className={styles.wrap}>
+        <header className={styles.top}>
+          <div>
+            <Link className={styles.back} to={back.to}>
+              ← {back.label}
+            </Link>
+            <h1 className={styles.title}>
+              Ball<span>park</span>
+            </h1>
+            <p className={styles.tagline}>Guess the answer. The closer you get, the more you score.</p>
+          </div>
+        </header>
+        {children}
       </div>
     </div>
   );

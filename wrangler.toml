@@ -43,6 +43,22 @@ namespace_id = "1002"
   limit = 5
   period = 60
 
+# Each visitor can create at most 20 guest users per minute (normally they need just 1).
+[[ratelimits]]
+name = "USER_LIMITER"
+namespace_id = "1003"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+# The site's database (Cloudflare D1, which is SQLite). Tables are created by the files in migrations/.
+[[d1_databases]]
+binding = "DB"
+database_name = "games-db"
+database_id = "7acd6885-1a71-4186-8d2b-31958bd1cb82"
+migrations_dir = "migrations"
+
 # Ballpark multiplayer rooms: one Durable Object per room code.
 [[durable_objects.bindings]]
 name = "BALLPARK_ROOMS"

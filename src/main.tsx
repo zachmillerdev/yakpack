@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import Home from "./pages/Home";
 import YakPack from "./pages/YakPack";
+import BallparkHistory from "./games/ballpark/pages/History";
+import BallparkResults from "./games/ballpark/pages/Results";
 import NotFound from "./pages/NotFound";
 import { GAMES } from "./games";
 import "./styles/global.css";
@@ -16,6 +18,8 @@ createRoot(document.getElementById("root")!).render(
         {GAMES.map(({ slug, Component }) => (
           <Route key={slug} path={`/games/${slug}`} element={<Component />} />
         ))}
+        <Route path="/games/ballpark/history" element={<BallparkHistory />} />
+        <Route path="/games/ballpark/results/:id" element={<BallparkResults />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

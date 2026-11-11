@@ -75,6 +75,8 @@ export interface RoomView {
   /** Your locked-in pick, for pick questions. */
   yourPick: string | null;
   reveal: Reveal | null;
+  /** Once a finished game is saved: its id, for the results page at /games/ballpark/results/:id. */
+  gameId: string | null;
 }
 
 export type ClientMessage =

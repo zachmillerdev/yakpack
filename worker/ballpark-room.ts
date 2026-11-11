@@ -20,6 +20,8 @@ import {
   type Settings,
 } from "../src/games/ballpark/protocol";
 import type { Env } from "./env";
+import { saveBallparkGame } from "./history";
+import { USER_HEADER } from "./session";
 
 interface Player {
   id: string;
@@ -29,6 +31,17 @@ interface Player {
   joinedAt: number;
   score: number;
   connected: boolean;
+  /** Their user in the database (from their session cookie), so the game can be saved to their history. */
+  userId?: string;
+}
+
+/** One played question, kept until the game ends so it can be saved. */
+interface RoundRecord {
+  questionId: string;
+  prompt: string;
+  unit: string;
+  answer: number;
+  results: RoundResult[];
 }
 
 interface RoomState {
@@ -48,6 +61,10 @@ interface RoomState {
   reveal: Reveal | null;
   /** When the last player disconnected; the room is deleted after it's been empty for a while. */
   emptySince: number | null;
+  /** When the current game started, every question played so far, and the saved game's id once it ends. */
+  startedAt?: number;
+  history?: RoundRecord[];
+  gameId?: string | null;
 }
 
 /** An empty room is deleted after this long. */
@@ -98,7 +115,7 @@ export class BallparkRoom extends DurableObject<Env> {
     const [client, server] = [pair[0], pair[1]];
     const name = cleanName(url.searchParams.get("name") ?? "");
     const token = url.searchParams.get("token") ?? "";
-    const result = this.join(name, token);
+    const result = this.join(name, token, request.headers.get(USER_HEADER) ?? undefined);
 
     if ("error" in result) {
       // Accept, explain, and close: a browser can't read the reason from a refused WebSocket handshake.
@@ -118,7 +135,7 @@ export class BallparkRoom extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  private join(name: string, token: string): { player: Player } | { error: JoinError } {
+  private join(name: string, token: string, userId?: string): { player: Player } | { error: JoinError } {
     const room = this.room;
     if (!room) return { error: "no_room" };
 
@@ -126,6 +143,7 @@ export class BallparkRoom extends DurableObject<Env> {
     const returning = token ? room.players.find((p) => p.token === token) : undefined;
     if (returning) {
       returning.connected = true;
+      returning.userId ??= userId;
       room.emptySince = null;
       return { player: returning };
     }
@@ -137,6 +155,7 @@ export class BallparkRoom extends DurableObject<Env> {
       if (room.phase === "lobby" && !sameName.connected) {
         sameName.connected = true;
         sameName.token = crypto.randomUUID();
+        sameName.userId = userId;
         room.emptySince = null;
         return { player: sameName };
       }
@@ -152,6 +171,7 @@ export class BallparkRoom extends DurableObject<Env> {
       joinedAt: Date.now(),
       score: 0,
       connected: true,
+      userId,
     };
     room.players.push(player);
     room.emptySince = null;
@@ -219,6 +239,7 @@ export class BallparkRoom extends DurableObject<Env> {
         } else {
           room.phase = "finished";
           room.deadline = null;
+          await this.saveGame();
         }
         break;
 
@@ -231,6 +252,8 @@ export class BallparkRoom extends DurableObject<Env> {
         room.reveal = null;
         room.questionIds = [];
         room.round = 0;
+        room.history = [];
+        room.gameId = null;
         break;
 
       case "kick": {
@@ -312,6 +335,9 @@ export class BallparkRoom extends DurableObject<Env> {
     room.players = room.players.filter((p) => p.connected);
     room.questionIds = pickQuestionIds(room.settings.rounds);
     room.round = 0;
+    room.startedAt = Date.now();
+    room.history = [];
+    room.gameId = null;
     for (const p of room.players) p.score = 0;
     this.startQuestion();
   }
@@ -342,6 +368,7 @@ export class BallparkRoom extends DurableObject<Env> {
       const pick = room.picks?.[p.id];
       return pick ? { playerId: p.id, guess, pick, points } : { playerId: p.id, guess, points };
     });
+    (room.history ??= []).push({ questionId: q.id, prompt: q.prompt, unit: q.unit, answer: q.answer, results });
     room.reveal = {
       answer: q.answer,
       answerText: q.answerText,
@@ -364,6 +391,39 @@ export class BallparkRoom extends DurableObject<Env> {
     }
     if (room.phase === "question" && this.everyoneAnswered()) this.revealAnswer();
     if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+  }
+
+  /**
+   * Save the finished game to the database, so it shows up in each player's history. Players are saved by
+   * their user (from their session cookie). If the same browser joined twice, under two names, only the first
+   * is saved, since a user can only appear once per game. A failed save is logged and doesn't stop the game.
+   */
+  private async saveGame(): Promise<void> {
+    const room = this.room!;
+    if (room.gameId || !room.history?.length) return;
+    const seen = new Set<string>();
+    const players = room.players.filter((p) => p.userId && !seen.has(p.userId) && seen.add(p.userId));
+    if (!players.length) return;
+    const userOf = new Map(players.map((p) => [p.id, p.userId!]));
+    try {
+      room.gameId = await saveBallparkGame(this.env, {
+        settings: room.settings,
+        startedAt: room.startedAt ?? Date.now(),
+        finishedAt: Date.now(),
+        players: players.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
+        questions: room.history.map((r) => ({
+          questionId: r.questionId,
+          prompt: r.prompt,
+          unit: r.unit,
+          answer: r.answer,
+          guesses: r.results
+            .filter((g) => userOf.has(g.playerId))
+            .map((g) => ({ userId: userOf.get(g.playerId)!, guess: g.guess, pick: g.pick, points: g.points })),
+        })),
+      });
+    } catch (err) {
+      console.error("Couldn't save the game", err);
+    }
   }
 
   /** The host if they're connected, otherwise the longest-standing connected player. */
@@ -426,6 +486,7 @@ export class BallparkRoom extends DurableObject<Env> {
       yourGuess: room.phase === "question" ? (room.guesses[playerId] ?? null) : null,
       yourPick: room.phase === "question" ? (room.picks?.[playerId] ?? null) : null,
       reveal: room.phase === "reveal" ? room.reveal : null,
+      gameId: room.phase === "finished" ? (room.gameId ?? null) : null,
     };
   }
 }

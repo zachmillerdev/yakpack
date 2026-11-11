@@ -22,7 +22,11 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 | `src/lib/` | Small helpers shared by every page. |
 | `src/games/ballpark/` | Everything for Ballpark. `questions.ts` holds every question and answer; `scoring.ts` the scoring. |
 | `worker/index.ts` | The server's routes: Think Twice grading (`POST /api/grade`) and creating Ballpark rooms. |
-| `worker/ballpark-room.ts` | One Ballpark multiplayer room (a Cloudflare Durable Object): players, host controls, timer. |
+| `worker/ballpark-room.ts` | One Ballpark multiplayer room (a Cloudflare Durable Object): players, host controls, timer. Saves each finished game to the database. |
+| `worker/session.ts` | Guest users and session cookies. |
+| `worker/history.ts` | Saving finished games, and reading them back for the history and results pages. |
+| `migrations/` | The database's tables, as numbered SQL files. |
+| `src/lib/apiTypes.ts` | The shapes of API responses, shared by the Worker and the pages. |
 | `wrangler.toml` | Cloudflare settings: the model, the rate limit, and how addresses are routed. |
 | `index.html` | The page shell Vite builds from. |
 
@@ -75,6 +79,26 @@ Styles use CSS Modules: each component imports its own `Name.module.css`, and cl
 
 Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
+## The database
+
+The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to the Worker as `env.DB` (see `[[d1_databases]]` in `wrangler.toml`). It holds:
+
+- `users` and `sessions`: every browser gets a guest user and a session cookie (`yak_session`) on its first `GET /api/me`. The cookie holds a random token; only its SHA-256 hash is stored. Accounts will later add an email to the same `users` row, so history carries over.
+- `games` and `game_players`: one row per finished game of any kind, and who played it. Shared by every game.
+- `ballpark_questions` and `ballpark_guesses`: Ballpark's details for each game, saved by the room when the host finishes the game, in one transaction.
+- `think_twice_progress`: not used yet.
+
+Pages: `/games/ballpark/history` lists your games, and `/games/ballpark/results/<id>` shows one game question by question (anyone with the link can see it).
+
+**Changing the tables:** never edit a migration that has already run. Add a new numbered file in `migrations/` (or run `npx wrangler d1 migrations create DB <name>`), then:
+
+```sh
+npm run db:migrate:local    # your local copy, used by npm run dev:worker
+npm run db:migrate:remote   # the live database (run this before pushing code that needs the change)
+```
+
+To look inside: `npx wrangler d1 execute DB --local --command "SELECT * FROM games"` (or `--remote`), or open the SQLite file under `.wrangler/state/v3/d1/` with any SQLite viewer.
+
 ## Running it on your computer
 
 Requires Node.js.
@@ -84,10 +108,11 @@ npm install
 npm run dev          # the site with live reload, at http://localhost:5173
 ```
 
-Grading needs the Worker too. In a second terminal:
+Grading, multiplayer and the database need the Worker too. In a second terminal:
 
 ```sh
 echo 'ANTHROPIC_API_KEY="your-key"' > .dev.vars   # once; .dev.vars is git-ignored
+npm run db:migrate:local   # once, and after each new migration
 npm run dev:worker   # the Worker at http://localhost:8787; the app forwards /api requests to it
 ```
 
