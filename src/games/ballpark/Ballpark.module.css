@@ -92,6 +92,18 @@
   color: var(--muted);
 }
 
+/* On phones, only the Ballpark home page shows the title; other pages keep just the back link. */
+@media (max-width: 680px) {
+  .compact .title,
+  .compact .tagline {
+    display: none;
+  }
+
+  .compact .back {
+    margin-bottom: 0;
+  }
+}
+
 /* Leave room at the end of the page so the pinned button bar (ui.module.css .sticky) doesn't cover the last
    thing on it. */
 @media (max-width: 680px) {

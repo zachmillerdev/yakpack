@@ -45,7 +45,7 @@ export default function Ballpark() {
   );
 
   return (
-    <BallparkShell>
+    <BallparkShell banner={screen.kind === "home"}>
         {screen.kind === "home" && (
           <Home
             key={screen.message ?? "home"}
@@ -59,13 +59,20 @@ export default function Ballpark() {
   );
 }
 
+interface ShellProps {
+  children: ReactNode;
+  back?: { to: string; label: string };
+  /** Show the big Ballpark title on phones too. Only the Ballpark home page does; elsewhere phones get just the back link, to save space. */
+  banner?: boolean;
+}
+
 /** Ballpark's page frame and header, shared by the game, the history page and the results page. */
-export function BallparkShell({ children, back = { to: "/games", label: "The Yak Pack" } }: { children: ReactNode; back?: { to: string; label: string } }) {
+export function BallparkShell({ children, back = { to: "/games", label: "The Yak Pack" }, banner = false }: ShellProps) {
   useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>
       <div className={styles.wrap}>
-        <header className={styles.top}>
+        <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
           <div>
             <Link className={styles.back} to={back.to}>
               ← {back.label}
