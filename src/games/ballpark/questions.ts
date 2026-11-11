@@ -6,7 +6,7 @@ import type { PickKind } from "./pickers";
 export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "hours" | "mph" | "year" | "ordinal";
 
 /** The kind of intuition the question tests. Shown as a tag after the answer is revealed. */
-export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History" | "Conversion" | "Sports";
+export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History" | "Conversion" | "Sports" | "Movies & music";
 
 export interface Question {
   /** Stable id. Don't change it once published. */
@@ -967,6 +967,122 @@ export const QUESTIONS: Question[] = [
     explanation:
       "It was a men's singles event with 22 players, organized by a croquet club to pay for a pony-drawn roller for its lawns.",
     source: { label: "1877 Wimbledon Championship (Wikipedia)", url: "https://en.wikipedia.org/wiki/1877_Wimbledon_Championship" },
+  },
+
+  // ── Movies and music ─────────────────────────────────────────────────
+  {
+    id: "titanic-budget",
+    kind: "Movies & music",
+    prompt: "How much did Titanic (1997) cost to make, in dollars?",
+    unit: "dollars",
+    answer: 200000000,
+    answerText: "About $200 million",
+    explanation:
+      "It was budgeted at $100 million and ended up costing about twice that, then the most expensive movie ever made. It went on to make over $1.8 billion in its first run.",
+    source: { label: "HISTORY", url: "https://www.history.com/this-day-in-history/March-23/james-camerons-titanic-wins-11-academy-awards" },
+  },
+  {
+    id: "avatar-gross",
+    kind: "Movies & music",
+    prompt: "How much has Avatar (2009) made at the box office worldwide, including re-releases, in dollars?",
+    unit: "dollars",
+    answer: 2923710708,
+    answerText: "About $2.9 billion",
+    explanation:
+      "It's the highest-grossing movie of all time, helped by re-releases in China in 2021 and worldwide in 2022.",
+    source: { label: "Box Office Mojo", url: "https://www.boxofficemojo.com/title/tt0499549" },
+  },
+  {
+    id: "blair-witch-budget",
+    kind: "Movies & music",
+    prompt: "How much did The Blair Witch Project (1999) cost to shoot, in dollars?",
+    unit: "dollars",
+    answer: 60000,
+    answerText: "About $60,000",
+    explanation:
+      "It was shot over 8 days on handheld cameras, and went on to make about $249 million worldwide: over 4,000 times its budget.",
+    source: { label: "Box Office Mojo", url: "https://www.boxofficemojo.com/title/tt0185937" },
+  },
+  {
+    id: "halftime-pay",
+    kind: "Movies & music",
+    prompt: "How much does a Super Bowl halftime headliner get paid for the performance, in dollars?",
+    unit: "dollars",
+    answer: 1000,
+    answerText: "About $1,000",
+    explanation:
+      "Performers get union scale, about $1,000 a day. The NFL covers production costs, and the artists do it for the exposure: a record-sized TV audience.",
+    source: { label: "CBS News", url: "https://www.cbsnews.com/news/do-super-bowl-halftime-performers-get-paid" },
+  },
+  {
+    id: "old-town-road-weeks",
+    kind: "Movies & music",
+    prompt: "How many weeks did \"Old Town Road\" by Lil Nas X spend at No. 1 on the Billboard Hot 100?",
+    unit: "count",
+    countLabel: "weeks",
+    answer: 19,
+    answerText: "19 weeks",
+    explanation:
+      "In 2019 it broke the record of 16 weeks held by \"Despacito\" and Mariah Carey's \"One Sweet Day\".",
+    source: { label: "Stereogum", url: "https://stereogum.com/2054382/old-town-road-number-1-19-weeks/news" },
+  },
+  {
+    id: "titanic-oscars",
+    kind: "Movies & music",
+    prompt: "How many Oscars did Titanic (1997) win?",
+    unit: "count",
+    countLabel: "Oscars",
+    answer: 11,
+    answerText: "11",
+    explanation:
+      "That tied the record set by Ben-Hur (1959), later matched again by The Lord of the Rings: The Return of the King.",
+    source: { label: "HISTORY", url: "https://www.history.com/this-day-in-history/March-23/james-camerons-titanic-wins-11-academy-awards" },
+  },
+  {
+    id: "longest-best-picture",
+    kind: "Movies & music",
+    prompt: "How long is the longest movie ever to win Best Picture, in minutes?",
+    unit: "minutes",
+    answer: 238,
+    answerText: "About 238 minutes",
+    explanation:
+      "Gone with the Wind (1939) runs nearly 4 hours with its overture and intermission. Lawrence of Arabia comes close at about 3 hours 40 minutes.",
+    source: { label: "/Film", url: "https://www.slashfilm.com/1752557/oscars-longest-shortest-best-picture-winners" },
+  },
+  {
+    id: "thriller-sales",
+    kind: "Movies & music",
+    prompt: "How many copies has Michael Jackson's album Thriller sold worldwide?",
+    unit: "count",
+    countLabel: "copies",
+    answer: 67000000,
+    answerText: "Over 67 million (estimated)",
+    explanation:
+      "It's the best-selling album ever. Sales estimates vary a lot by source; Guinness puts it at over 67 million.",
+    source: { label: "Guinness World Records", url: "https://guinnessworldrecords.com/world-records/70133-best-selling-album" },
+  },
+  {
+    id: "toy-story-years",
+    kind: "Movies & music",
+    prompt: "How many years did it take Pixar to make Toy Story (1995)?",
+    unit: "years",
+    answer: 4,
+    answerText: "About 4 years",
+    explanation:
+      "It was the first fully computer-animated feature film, so much of the technology had to be invented along the way.",
+    source: { label: "The Spokesman-Review (1995)", url: "https://www.spokesman.com/stories/1995/nov/22/animated-feature-was-four-years-in-the-making" },
+  },
+  {
+    id: "infinity-war-credits",
+    kind: "Movies & music",
+    prompt: "Avengers: Infinity War holds the record for the most people credited on a movie. How many?",
+    unit: "count",
+    countLabel: "people",
+    answer: 5109,
+    answerText: "5,109 people",
+    explanation:
+      "The credits run for about 10 minutes. Visual effects alone employed over 2,600 people.",
+    source: { label: "Guinness World Records", url: "https://www.guinnessworldrecords.com/world-records/764436-most-credited-individuals-for-a-movie" },
   },
 ];
 

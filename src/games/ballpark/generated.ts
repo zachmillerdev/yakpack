@@ -2,6 +2,7 @@
 // - Picking from a list: "Name a country whose population is closest to X million", "Who was the Xth
 //   president?", "What language has closest to X million native speakers?" (see pickers.ts)
 // - "What is the top speed of a cheetah?", for one of 100 animals (animals.ts)
+// - "In what year did … come out?", for one of 100 movies and songs (releases.ts)
 // - Formula questions with random numbers: bell curves and the scale of the solar system (formulas.ts)
 // Shared by the browser and the room server: keep it free of browser-only code.
 import { ANIMALS } from "./animals";
@@ -11,6 +12,7 @@ import { LANGUAGES, LANGUAGES_SOURCE } from "./languages";
 import { LATEST_PRESIDENT, PRESIDENTS, PRESIDENTS_SOURCE, ordinal } from "./presidents";
 import { PICKERS } from "./pickers";
 import { BY_ID, QUESTIONS, type Question } from "./questions";
+import { RELEASES } from "./releases";
 import { formatValue } from "./scoring";
 import { choose, type Template } from "./template";
 
@@ -140,14 +142,37 @@ const ANIMAL: Template = {
   },
 };
 
+const RELEASE: Template = {
+  // The number is the title's place in releases.ts, starting at 1.
+  prefix: "release:",
+  share: 1 / 20,
+  random: (rand) => String(1 + Math.floor(rand() * RELEASES.length)),
+  build: (param, id) => {
+    const n = positiveInt(param);
+    const r = n ? RELEASES[n - 1] : undefined;
+    if (!r) return undefined;
+    const search = encodeURIComponent(`${r.title} ${r.kind === "movie" ? "film" : "song"} ${r.by}`);
+    return {
+      id,
+      kind: "History",
+      prompt: r.kind === "movie" ? `In what year did the movie "${r.title}" come out?` : `In what year did "${r.title}" by ${r.by} come out?`,
+      unit: "year",
+      answer: r.year,
+      answerText: String(r.year),
+      explanation: r.kind === "movie" ? `"${r.title}" was directed by ${r.by}.` : `"${r.title}" is by ${r.by}.`,
+      source: { label: "Wikipedia", url: `https://en.wikipedia.org/wiki/Special:Search?search=${search}` },
+    };
+  },
+};
+
 /** Formula questions each come up about as often as any one fixed question. */
 const FORMULA_SHARE = 1 / (QUESTIONS.length + FORMULA_TEMPLATES.length);
 
-const TEMPLATES: Template[] = [COUNTRY, PRESIDENT, LANGUAGE, ANIMAL, ...FORMULA_TEMPLATES.map((t) => ({ ...t, share: FORMULA_SHARE }))];
+const TEMPLATES: Template[] = [COUNTRY, PRESIDENT, LANGUAGE, ANIMAL, RELEASE, ...FORMULA_TEMPLATES.map((t) => ({ ...t, share: FORMULA_SHARE }))];
 
 /**
  * The question ids for one game. Each question independently has a `share` chance of being each generated
- * kind (1 in 20 each for presidents, countries, languages and animals, and each formula
+ * kind (1 in 20 each for presidents, countries, languages, animals and release years, and each formula
  * question as often as any one fixed question) and is otherwise a fixed question. Nothing is guaranteed:
  * a game can have none of a kind, or several.
  */

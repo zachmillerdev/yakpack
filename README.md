@@ -50,6 +50,7 @@ Some questions are generated fresh for each game, with random numbers (`generate
 - About 1 in 20: "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `presidents.ts`; add each new president there.
 - About 1 in 20: "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
 - About 1 in 20: "What is the top speed of a cheetah, in miles per hour?", for one of the 100 animals in `animals.ts`. Each animal names its source.
+- About 1 in 20: "In what year did … come out?", for one of the 100 movies and songs in `releases.ts`.
 - Formula questions (`formulas.ts`), each as often as any one fixed question: IQ and height percentages (from the bell curve), and how far each planet would be if the Sun were a basketball. Their numbers are picked at random, and the answers are calculated.
 
 The country, president and language questions are answered by picking from a list with suggestions (`pickers.ts`). The pick is turned into a number (a population, or a president's place in order) and scored like a typed guess.
