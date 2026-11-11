@@ -174,10 +174,21 @@ export class SliceRoom extends DurableObject<Env> {
 
     const returning = token ? room.players.find((p) => p.token === token) : undefined;
     if (returning) {
+      const wasEmpty = !room.players.some((p) => p.connected);
       returning.connected = true;
       returning.userId ??= userId;
       room.emptySince = null;
-      if (this.currentTurn() === returning.id) room.skipAt = null;
+      if (room.phase === "turns") {
+        const turn = room.players.find((p) => p.id === this.currentTurn());
+        if (turn?.id === returning.id) {
+          // Back on their own turn: no need to skip them, and if the game was paused, the clock starts again.
+          room.skipAt = null;
+          if (room.settings.timer && !room.deadline) room.deadline = Date.now() + room.settings.timer * 1000;
+        } else if (wasEmpty && !turn?.connected) {
+          // The game was paused with nobody here: start again with the first player who's here.
+          this.giveTurn(room.turnIndex);
+        }
+      }
       return { player: returning };
     }
 
@@ -341,12 +352,18 @@ export class SliceRoom extends DurableObject<Env> {
     if (stillOpen) return;
 
     // Keep their spot and score so they can come back. If it was their turn: with a timer, the clock keeps
-    // running; with unlimited time, wait a little (they may be refreshing), then skip them.
+    // running; with unlimited time, wait a little (they may be refreshing), then skip them so the others can
+    // carry on. If nobody's left, the game pauses (no clock, no skipping) until someone comes back.
     player.connected = false;
-    if (room.phase === "turns" && this.currentTurn() === player.id && !room.settings.timer) {
+    const anyoneHere = room.players.some((p) => p.connected);
+    if (room.phase === "turns" && this.currentTurn() === player.id && !room.settings.timer && anyoneHere) {
       room.skipAt = Date.now() + DISCONNECTED_TURN_GRACE_MS;
     }
-    if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+    if (!anyoneHere) {
+      room.emptySince = Date.now();
+      room.deadline = null;
+      room.skipAt = null;
+    }
     await this.save();
     this.broadcast();
   }
@@ -365,7 +382,7 @@ export class SliceRoom extends DurableObject<Env> {
       }
     }
     const turn = this.currentTurn();
-    if (room.phase === "turns" && turn) {
+    if (room.phase === "turns" && turn && room.players.some((p) => p.connected)) {
       if (room.deadline && now >= room.deadline - 50) {
         // Out of time: that's a miss.
         room.misses += 1;
@@ -429,34 +446,45 @@ export class SliceRoom extends DurableObject<Env> {
 
   /**
    * Pass the turn to the next player in order who's still in and connected, or end the category if every answer
-   * is found, everyone taking turns has missed in a row, or nobody can go. A player who's disconnected keeps their
-   * place but is skipped, and doesn't count towards the misses needed to end the category.
+   * is found or every player has missed in a row. A player who's disconnected keeps their place but is skipped.
    */
   private nextTurn(): void {
     const room = this.room!;
-    room.deadline = null;
-    room.skipAt = null;
     const allFound = room.foundBy.every((f) => f);
-    const playing = room.order.filter((id) => room.players.find((p) => p.id === id)?.connected).length;
-    const everyoneMissed = room.misses >= playing;
-    const n = room.order.length;
-    let next = -1;
-    if (!allFound && !everyoneMissed) {
-      for (let step = 1; step <= n; step++) {
-        const i = (room.turnIndex + step + n) % n;
-        const p = room.players.find((x) => x.id === room.order[i]);
-        if (p && p.connected) {
-          next = i;
-          break;
-        }
-      }
-    }
-    if (next < 0) {
+    // Misses are counted against everyone in the game, connected or not, so someone dropping out for a moment
+    // never makes the round end sooner.
+    const everyoneMissed = room.order.length > 0 && room.misses >= room.order.length;
+    if (allFound || everyoneMissed) {
       this.endCategory();
       return;
     }
-    room.turnIndex = next;
-    room.deadline = room.settings.timer ? Date.now() + room.settings.timer * 1000 : null;
+    this.giveTurn(room.turnIndex + 1);
+  }
+
+  /**
+   * Give the turn to the first connected player in turn order, starting at position `from`. If nobody's
+   * connected, the turn waits on the next player with no clock running, until someone comes back (see join).
+   * Disconnects never end a category.
+   */
+  private giveTurn(from: number): void {
+    const room = this.room!;
+    room.deadline = null;
+    room.skipAt = null;
+    const n = room.order.length;
+    if (!n) {
+      this.endCategory();
+      return;
+    }
+    const start = ((from % n) + n) % n;
+    for (let step = 0; step < n; step++) {
+      const i = (start + step) % n;
+      if (room.players.find((p) => p.id === room.order[i])?.connected) {
+        room.turnIndex = i;
+        room.deadline = room.settings.timer ? Date.now() + room.settings.timer * 1000 : null;
+        return;
+      }
+    }
+    room.turnIndex = start;
   }
 
   private endCategory(): void {

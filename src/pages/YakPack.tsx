@@ -2,6 +2,8 @@ import { Link } from "react-router";
 import { GAMES, type Game } from "../games";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import Yak from "./Yak";
+import Pie from "../games/slice/components/Pie";
+import { PLAYER_COLORS, type PublicAnswer, type PublicPlayer } from "../games/slice/protocol";
 import styles from "./YakPack.module.css";
 
 // Prayer-flag colours, in their traditional order: blue, white, red, green, yellow.
@@ -31,6 +33,18 @@ export function Mountains() {
     </svg>
   );
 }
+
+// Slice's card shows the game's real pie, partway through a category.
+const SLICE_PLAYERS: PublicPlayer[] = [
+  { id: "a", name: "", isHost: false, connected: true, score: 0, color: 0 },
+  { id: "b", name: "", isHost: false, connected: true, score: 0, color: 1 },
+  { id: "c", name: "", isHost: false, connected: true, score: 0, color: 2 },
+];
+const SLICE_SAMPLE: PublicAnswer[] = [
+  { id: "IND", label: "India", valueText: "", points: 33, foundBy: "a" },
+  { id: "CHN", label: "China", valueText: "", points: 32, foundBy: "b" },
+  { id: "USA", label: "United States", valueText: "", points: 8, foundBy: "c" },
+];
 
 /** The Yak Pack, at /games: every game on the site. */
 export default function YakPack() {
@@ -131,19 +145,20 @@ function GamePreview({ slug }: { slug: string }) {
   if (slug === "slice") {
     return (
       <div className={styles.bakery} aria-hidden="true">
-        <svg className={styles.bakeryPie} viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="47" fill="#e2a55c" />
-          <path d="M50 50 L50 6 A44 44 0 0 1 93.8 45.6 Z" fill="#d94b4b" />
-          <path d="M50 50 L93.8 45.6 A44 44 0 0 1 64 91.7 Z" fill="#4f6fd6" />
-          <path d="M50 50 L64 91.7 A44 44 0 0 1 12 72 Z" fill="#f3e3c8" />
-          <path d="M50 50 L12 72 A44 44 0 0 1 21 17 Z" fill="#6aa84f" />
-          <path d="M50 50 L21 17 A44 44 0 0 1 50 6 Z" fill="#f3e3c8" />
-        </svg>
+        <div className={styles.bakeryPie}>
+          <Pie answers={SLICE_SAMPLE} remaining={5} players={SLICE_PLAYERS} />
+        </div>
         <div className={styles.bakeryText}>
           <span className={styles.bakeryLabel}>Most populous countries</span>
-          <span className={styles.bakeryRow}>India <b>33</b></span>
-          <span className={styles.bakeryRow}>China <b>32</b></span>
-          <span className={styles.bakeryRow}>? <b>8</b></span>
+          {SLICE_SAMPLE.map((a) => (
+            <span key={a.id} className={styles.bakeryRow}>
+              <i style={{ background: PLAYER_COLORS[SLICE_PLAYERS.find((p) => p.id === a.foundBy)!.color] }} />
+              {a.label} <b>{a.points}</b>
+            </span>
+          ))}
+          <span className={styles.bakeryRow}>
+            <i />? <b />
+          </span>
         </div>
       </div>
     );

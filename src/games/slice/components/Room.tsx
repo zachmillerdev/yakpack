@@ -238,9 +238,8 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const turnPlayer = room.turn ? byId.get(room.turn) : undefined;
   const myTurn = room.turn === you;
-  // Misses in a row so far, and how many end the category (one per player taking turns).
-  const playing = room.order.filter((id) => byId.get(id)?.connected).length;
-  const missesLeft = playing - room.misses;
+  // Misses in a row so far, and how many end the category (one per player in the game).
+  const missesLeft = room.order.length - room.misses;
   const wrongIds = new Set(room.wrongIds);
   const last = room.log[room.log.length - 1];
   const foundIds = new Set(category.answers.map((a) => a.id));
@@ -408,7 +407,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
             )}
             {nobody === 0
               ? "That was the last answer."
-              : `${room.misses === 1 ? "That was a miss" : `That's ${room.misses} misses in a row`}, so the round's over. ${nobody} ${nobody === 1 ? "answer" : "answers"} nobody found ${nobody === 1 ? "is" : "are"} shown in grey.`}
+              : `${room.misses >= room.order.length ? (room.misses === 1 ? "That was a miss, so the round's over." : `That's ${room.misses} misses in a row, so the round's over.`) : "The round's over."} ${nobody} ${nobody === 1 ? "answer" : "answers"} nobody found ${nobody === 1 ? "is" : "are"} shown in grey.`}
           </p>
         </div>
         <h2 className={styles.categoryTitle}>{category.title}</h2>
