@@ -87,9 +87,6 @@ export default function QuestionCard(props: Props) {
               }}
             />
             {suffix && <span className={styles.adorn}>{suffix}</span>}
-            <button className={`${ui.btn} ${ui.primary}`} type="submit">
-              Lock it in
-            </button>
           </div>
           {(scales || preview) && (
             <div className={styles.scaleRow}>
@@ -119,6 +116,9 @@ export default function QuestionCard(props: Props) {
               )}
             </div>
           )}
+          <button className={`${ui.btn} ${ui.primary} ${styles.lock}`} type="submit">
+            Lock it in
+          </button>
           {error && (
             <p className={ui.error} role="alert">
               {error}

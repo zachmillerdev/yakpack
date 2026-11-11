@@ -70,12 +70,6 @@
   color: var(--bad);
 }
 
-.hostRow {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--line);
-}
-
 .final {
   text-align: left;
 }

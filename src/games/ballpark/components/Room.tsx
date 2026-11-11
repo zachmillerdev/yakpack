@@ -160,7 +160,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
   );
 }
 
-function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
+function QuestionPhase({ room, you, send }: PhaseProps) {
   const question = room.question!;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
@@ -191,15 +191,6 @@ function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
           <p className={ui.muted}>
             Waiting for {waitingOn} more {waitingOn === 1 ? "player" : "players"}…
           </p>
-        )}
-        {/* With a timer, the question always ends by itself. With unlimited time, the host can end it so
-            one missing player can't hold up the game. */}
-        {isHost && room.settings.timer === 0 && (
-          <div className={styles.hostRow}>
-            <button className={ui.btn} type="button" onClick={() => send({ type: "reveal" })}>
-              Reveal answer now
-            </button>
-          </div>
         )}
       </QuestionCard>
       <Standings players={room.players} you={you} showAnswered outOf={room.round * 100} />

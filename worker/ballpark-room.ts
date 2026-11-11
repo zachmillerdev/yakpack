@@ -226,11 +226,6 @@ export class BallparkRoom extends DurableObject<Env> {
         break;
       }
 
-      case "reveal":
-        if (!isHost || room.phase !== "question") return;
-        this.revealAnswer();
-        break;
-
       case "next":
         if (!isHost || room.phase !== "reveal") return;
         if (room.round + 1 < room.questionIds.length) {
