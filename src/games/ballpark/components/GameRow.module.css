@@ -1,0 +1,57 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit !important;
+  text-decoration: none;
+}
+
+.row:hover {
+  background: var(--amber-soft);
+}
+
+li:last-child > .row {
+  border-bottom: 0;
+}
+
+.compact {
+  padding: 8px 4px;
+}
+
+.medal {
+  flex: none;
+  width: 1.6em;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.compact .main {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.when {
+  font: 400 0.8rem var(--f-mono);
+  color: var(--muted);
+}
+
+.score {
+  font-size: 1.2rem;
+}
+
+.compact .score {
+  font-size: 1.05rem;
+}

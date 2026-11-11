@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import RecentGames from "./RecentGames";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadName, saveName } from "../lib/storage";
 import ui from "./ui.module.css";
@@ -61,8 +61,7 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
       <section className={ui.panel}>
         <h2 className={ui.panelTitle}>Play with friends</h2>
         <p className={ui.muted}>
-          Up to {MAX_PLAYERS} players. Create a room and share its code, or join one. You can also start a room on your own.{" "}
-          <Link to="/games/ballpark/history">Your past games →</Link>
+          Up to {MAX_PLAYERS} players. Create a room and share its code, or join one. You can also start a room on your own.
         </p>
         <div className={ui.stack}>
           <div>
@@ -117,6 +116,7 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
           )}
         </div>
       </section>
+      <RecentGames />
     </div>
   );
 }

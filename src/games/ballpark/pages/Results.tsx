@@ -9,7 +9,7 @@ import { formatValue } from "../scoring";
 import { BallparkShell } from "../Ballpark";
 import { describeGuess } from "../components/RevealPanel";
 import Medal from "../components/Medal";
-import { formatWhen } from "./History";
+import { formatWhen } from "../components/GameRow";
 import ui from "../components/ui.module.css";
 import styles from "./pages.module.css";
 
