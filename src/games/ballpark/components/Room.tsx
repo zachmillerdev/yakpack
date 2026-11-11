@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { resolveQuestion } from "../generated";
 import { MAX_PLAYERS, TIMER_OPTIONS, type JoinError, type RoomView, type Settings } from "../protocol";
@@ -10,7 +10,6 @@ import Medal, { medalPlaces } from "./Medal";
 import { LOW_TIME_SHARE } from "./TimerBar";
 import { RoundPicker } from "./Home";
 import ui from "./ui.module.css";
-import { nudgeScroll } from "../lib/viewport";
 import styles from "./Room.module.css";
 
 export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -147,11 +146,9 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
         <div className={styles.startRow}>
           {isHost ? (
             <>
-              <div className={ui.sticky} data-sticky>
-                <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
-                  Start game
-                </button>
-              </div>
+              <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" onClick={() => send({ type: "start" })}>
+                Start game
+              </button>
               {room.players.length < 2 && <span className={ui.muted}>You can start alone, or wait for friends to join.</span>}
             </>
           ) : (
@@ -159,8 +156,24 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
           )}
         </div>
       </section>
+      {isHost && (
+        <ActionBar>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
+            Start game
+          </button>
+        </ActionBar>
+      )}
     </>
   );
+}
+
+/**
+ * Phones only: the screen's main button, pinned to the bottom of the screen while you scroll. It's a
+ * direct child of the room's column, so `position: sticky` keeps it at the bottom for the whole page.
+ * (Not `position: fixed`: on iPhones, fixed buttons can stop responding to taps after the keyboard closes.)
+ */
+function ActionBar({ children }: { children: ReactNode }) {
+  return <div className={ui.actionBar}>{children}</div>;
 }
 
 function QuestionPhase({ room, you, send }: PhaseProps) {
@@ -212,11 +225,6 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
   // After clicking, spin until the next question arrives (which replaces this whole view). If nothing comes
   // back, for example because the connection dropped, let the host try again after a few seconds.
   const [moving, setMoving] = useState(false);
-  // The answer screen is where the pinned Next question button appears: make sure taps reach it.
-  useEffect(() => {
-    const t = setTimeout(nudgeScroll, 50);
-    return () => clearTimeout(t);
-  }, []);
   useEffect(() => {
     if (!moving) return;
     const t = setTimeout(() => setMoving(false), 5000);
@@ -227,6 +235,20 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
     setMoving(true);
     send({ type: "next" });
   };
+  // Shown in the answer panel on desktop, and in the bottom bar on phones.
+  const nextButton = (autoFocus: boolean) => (
+    <button
+      className={`${ui.btn} ${ui.primary} ${ui.busyBtn}`}
+      type="button"
+      autoFocus={autoFocus}
+      disabled={moving}
+      aria-busy={moving}
+      onClick={next}
+    >
+      {moving && <span className={ui.spinner} aria-hidden="true" />}
+      {last ? "See final results" : "Next question"}
+    </button>
+  );
 
   return (
     <>
@@ -250,24 +272,13 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
         })}
         actions={
           isHost ? (
-            <div className={ui.sticky} data-sticky>
-              <button
-                className={`${ui.btn} ${ui.primary} ${ui.busyBtn}`}
-                type="button"
-                autoFocus
-                disabled={moving}
-                aria-busy={moving}
-                onClick={next}
-              >
-                {moving && <span className={ui.spinner} aria-hidden="true" />}
-                {last ? "See final results" : "Next question"}
-              </button>
-            </div>
+            <span className={ui.desktopAction}>{nextButton(true)}</span>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to continue…</span>
           )
         }
       />
+      {isHost && <ActionBar>{nextButton(false)}</ActionBar>}
     </>
   );
 }

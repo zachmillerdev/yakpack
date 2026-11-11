@@ -104,14 +104,6 @@
   }
 }
 
-/* Leave room at the end of the page so the pinned button bar (ui.module.css .sticky) doesn't cover the last
-   thing on it. */
-@media (max-width: 680px) {
-  .page:has([data-sticky]) {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
-  }
-}
-
 /* Behind the page too (the area a phone shows when you scroll or bounce past the end), so it's never white. */
 :global(html):has(.page) {
   background: #07130e;
