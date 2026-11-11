@@ -81,6 +81,29 @@ export function parseGuess(text: string): number | null {
   return Number.isFinite(result) && result >= 0 ? result : null;
 }
 
+/**
+ * Buttons under the guess box for big numbers, so phone players (whose number pad has no letters) don't
+ * have to type every zero. Only for units where answers can run into the millions.
+ */
+export const SCALES = [
+  ["thousand", 1e3],
+  ["million", 1e6],
+  ["billion", 1e9],
+] as const;
+export type Scale = (typeof SCALES)[number][0];
+
+export const hasScales = (unit: Unit) => unit === "dollars" || unit === "count";
+
+/** True when the typed text already ends in a scale, like "3m" or "2 billion", so a scale button shouldn't apply too. */
+export const hasTypedScale = (text: string) => /(\d|\s)(k|thousand|m|mm|mil|million|b|bn|billion|t|trillion)\s*$/i.test(text.trim());
+
+/** The guess a player means: what they typed, times the scale button they pressed (if any). */
+export function guessWithScale(text: string, scale: Scale | null): number | null {
+  const value = parseGuess(text);
+  if (value == null || !scale || hasTypedScale(text)) return value;
+  return value * SCALES.find(([name]) => name === scale)![1];
+}
+
 /** What goes before and after the guess box, and the input hint. */
 export function unitAdornment(q: Pick<Question, "unit" | "countLabel">): { prefix?: string; suffix?: string } {
   switch (q.unit) {

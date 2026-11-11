@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import type { PublicQuestion } from "../protocol";
-import { formatValue, parseGuess, unitAdornment } from "../scoring";
+import { formatValue, guessWithScale, hasScales, SCALES, unitAdornment, type Scale } from "../scoring";
 import { optionName } from "../pickers";
 import OptionPicker from "./OptionPicker";
 import TimerBar from "./TimerBar";
@@ -30,11 +30,15 @@ export default function QuestionCard(props: Props) {
   const { question, round, totalRounds, lockedGuess, onGuess, lockedPick, onPick, aside, timer, children } = props;
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [scale, setScale] = useState<Scale | null>(null);
   const { prefix, suffix } = unitAdornment(question);
+  const scales = hasScales(question.unit);
+  const value = guessWithScale(text, scales ? scale : null);
+  // Spell out big guesses so a missing or extra zero is easy to spot.
+  const preview = text.trim() && value != null && (value >= 10_000 || (scales && scale)) ? formatValue(value, question.unit, question.countLabel) : null;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const value = parseGuess(text);
     if (value == null) {
       setError("Type a number, like 12, 1.5, 2,500 or 3 million.");
       return;
@@ -87,6 +91,34 @@ export default function QuestionCard(props: Props) {
               Lock it in
             </button>
           </div>
+          {(scales || preview) && (
+            <div className={styles.scaleRow}>
+              {scales && (
+                <div className={`${ui.seg} ${styles.scales}`} role="group" aria-label="Multiply by">
+                  {SCALES.map(([name]) => (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={scale === name}
+                      // Keep focus (and the phone keyboard) on the guess box.
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setScale(scale === name ? null : name);
+                        setError(null);
+                      }}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {preview && (
+                <span className={styles.preview} aria-live="polite">
+                  = {preview}
+                </span>
+              )}
+            </div>
+          )}
           {error && (
             <p className={ui.error} role="alert">
               {error}

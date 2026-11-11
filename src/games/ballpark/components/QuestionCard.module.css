@@ -41,6 +41,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Thousand / million / billion buttons, and the spelled-out guess. */
+.scaleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.scales button {
+  font-size: 0.85rem;
+  padding: 7px 12px;
+}
+
+.preview {
+  font: 500 0.95rem var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
 .adorn {
   font: 500 1.1rem var(--f-mono);
   color: var(--muted);
