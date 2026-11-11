@@ -1,8 +1,42 @@
+/* Two columns: Daily with Recent games under it on the left, Play with friends on the right. Play spans
+   both rows, so Recent games sits right under Daily with the same gap as between the columns.
+   On narrow screens: one column, in the order Daily, Play, Recent. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "daily play"
+    "recent play";
+  grid-template-rows: auto 1fr;
   gap: 18px;
   align-items: start;
+}
+
+.daily {
+  grid-area: daily;
+}
+
+.play {
+  grid-area: play;
+}
+
+.recent {
+  grid-area: recent;
+}
+
+.recent:empty {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  .grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "daily"
+      "play"
+      "recent";
+    grid-template-rows: auto;
+  }
 }
 
 .full {

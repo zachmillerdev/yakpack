@@ -59,8 +59,10 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
 
   return (
     <div className={styles.grid}>
-      <DailyCard />
-      <section className={ui.panel}>
+      <div className={styles.daily}>
+        <DailyCard />
+      </div>
+      <section className={`${ui.panel} ${styles.play}`}>
         <h2 className={ui.panelTitle}>Play with friends</h2>
         <p className={ui.muted}>
           Up to {MAX_PLAYERS} players. Create a room and share its code, or join one. You can also start a room on your own.
@@ -118,7 +120,9 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
           )}
         </div>
       </section>
-      <RecentGames />
+      <div className={styles.recent}>
+        <RecentGames />
+      </div>
     </div>
   );
 }

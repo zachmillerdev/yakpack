@@ -21,7 +21,7 @@ export default function DailyCard() {
         <span className={styles.badge}>Coming soon</span>
       </div>
       <p className={ui.muted}>
-        {DAILY_QUESTIONS} questions, {DAILY_SECONDS} seconds each, the same for everyone. One try a day, then see how you stack up.
+        {DAILY_QUESTIONS} questions, {DAILY_SECONDS} seconds each. One try a day, see how you stack up.
       </p>
       <div className={styles.today}>
         <span className={ui.label}>Today</span>
