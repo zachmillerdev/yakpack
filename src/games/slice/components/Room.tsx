@@ -292,14 +292,13 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
             <p className={styles.waiting}>
               {dot(turnPlayer)}
               <span>
-                <strong>{turnPlayer?.name ?? "Someone"}</strong> is choosing…
+                <strong>{turnPlayer?.name ?? "Someone"}</strong> is guessing…
               </span>
             </p>
           )}
           {room.misses > 0 && (
             <p className={styles.misses}>
-              {room.misses} {room.misses === 1 ? "miss" : "misses"} in a row.{" "}
-              {missesLeft <= 1 ? "One more and the round's over!" : `${missesLeft} more and the round's over.`}
+              {missesLeft <= 1 ? "One more miss and the round's over!" : `${missesLeft} more misses and the round's over.`}
             </p>
           )}
         </div>
@@ -315,7 +314,7 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
   );
 }
 
-/** Everyone in turn order: who's choosing, and points so far. */
+/** Everyone in turn order: who's guessing, and points so far. */
 function TurnOrder({ room, you }: { room: RoomView; you: string }) {
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const order = room.order.map((id) => byId.get(id)).filter((p): p is PublicPlayer => !!p);
@@ -337,7 +336,7 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
                 {p.id === you && <span className={styles.tag}>You</span>}
                 {!p.connected && <span className={styles.tag}>Away</span>}
               </span>
-              <span className={styles.status}>{turn ? "Choosing" : ""}</span>
+              <span className={styles.status}>{turn ? "Guessing" : ""}</span>
               <span className={styles.roundPts}>{pts ? `+${pts}` : ""}</span>
               <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>
             </li>
@@ -405,9 +404,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
                 )}{" "}
               </>
             )}
-            {nobody === 0
-              ? "That was the last answer."
-              : `${room.misses >= room.order.length ? (room.misses === 1 ? "That was a miss, so the round's over." : `That's ${room.misses} misses in a row, so the round's over.`) : "The round's over."} ${nobody} ${nobody === 1 ? "answer" : "answers"} nobody found ${nobody === 1 ? "is" : "are"} shown in grey.`}
+            {nobody === 0 && "That was the last answer."}
           </p>
         </div>
         <h2 className={styles.categoryTitle}>{category.title}</h2>
