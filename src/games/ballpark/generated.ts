@@ -145,7 +145,7 @@ const ANIMAL: Template = {
 const RELEASE: Template = {
   // The number is the title's place in releases.ts, starting at 1.
   prefix: "release:",
-  share: 1 / 20,
+  share: 1 / 10,
   random: (rand) => String(1 + Math.floor(rand() * RELEASES.length)),
   build: (param, id) => {
     const n = positiveInt(param);
@@ -172,7 +172,7 @@ const TEMPLATES: Template[] = [COUNTRY, PRESIDENT, LANGUAGE, ANIMAL, RELEASE, ..
 
 /**
  * The question ids for one game. Each question independently has a `share` chance of being each generated
- * kind (1 in 20 each for presidents, countries, languages, animals and release years, and each formula
+ * kind (1 in 10 for release years, 1 in 20 each for presidents, countries, languages and animals, and each formula
  * question as often as any one fixed question) and is otherwise a fixed question. Nothing is guaranteed:
  * a game can have none of a kind, or several.
  */

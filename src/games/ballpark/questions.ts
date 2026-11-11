@@ -6,7 +6,7 @@ import type { PickKind } from "./pickers";
 export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "hours" | "mph" | "year" | "ordinal";
 
 /** The kind of intuition the question tests. Shown as a tag after the answer is revealed. */
-export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History" | "Conversion" | "Sports" | "Movies & music";
+export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History" | "Conversion" | "Sports" | "Movies & music" | "World records" | "Cost of things";
 
 export interface Question {
   /** Stable id. Don't change it once published. */
@@ -1083,6 +1083,277 @@ export const QUESTIONS: Question[] = [
     explanation:
       "The credits run for about 10 minutes. Visual effects alone employed over 2,600 people.",
     source: { label: "Guinness World Records", url: "https://www.guinnessworldrecords.com/world-records/764436-most-credited-individuals-for-a-movie" },
+  },
+
+  // ── World records ────────────────────────────────────────────────────
+  {
+    id: "tallest-man",
+    kind: "World records",
+    prompt: "How tall was the tallest man ever, in meters?",
+    unit: "meters",
+    answer: 2.72,
+    answerText: "2.72 meters",
+    explanation:
+      "Robert Wadlow of Illinois was 2.72 m (8 ft 11 in) when last measured in 1940. He was still growing when he died at 22.",
+    source: { label: "Guinness World Records", url: "https://www.guinnessworldrecords.com/world-records/tallest-man-ever" },
+  },
+  {
+    id: "oldest-person",
+    kind: "World records",
+    prompt: "How old was the oldest person ever, in years?",
+    unit: "years",
+    answer: 122.45,
+    answerText: "122 years and 164 days",
+    explanation:
+      "Jeanne Calment of France was born in 1875 and died in 1997. As a teenager she met Vincent van Gogh, who came into her family's shop.",
+    source: { label: "Guinness World Records", url: "https://guinnessworldrecords.com/world-records/oldest-person" },
+  },
+  {
+    id: "longest-fingernails",
+    kind: "World records",
+    prompt: "What's the record for the longest fingernails ever, on both hands added together, in meters?",
+    unit: "meters",
+    answer: 13.07,
+    answerText: "About 13 meters",
+    explanation:
+      "Diana Armstrong of Minnesota stopped cutting her nails in 1997. By 2022 they added up to 13.07 m (42 ft 10 in), longer than a city bus.",
+    source: { label: "Guinness World Records", url: "https://www.guinnessworldrecords.com/world-records/longest-fingernails-female-ever" },
+  },
+  {
+    id: "highest-skydive",
+    kind: "World records",
+    prompt: "How high was the highest skydive ever, in kilometers?",
+    unit: "km",
+    answer: 41.4,
+    answerText: "About 41.4 km",
+    explanation:
+      "In 2014, Google executive Alan Eustace was lifted by a helium balloon to 41,422 m (about 136,000 ft) over New Mexico, then jumped. He fell faster than the speed of sound.",
+    source: { label: "Guinness World Records", url: "https://www.guinnessworldrecords.com/world-records/107938-highest-freefall-parachute-jump" },
+  },
+  {
+    id: "oldest-cat",
+    kind: "World records",
+    prompt: "How old was the oldest cat ever, in years?",
+    unit: "years",
+    answer: 38,
+    answerText: "38 years",
+    explanation:
+      "Creme Puff lived in Austin, Texas, from 1967 to 2005. A typical indoor cat lives about 12 to 18 years.",
+    source: { label: "Guinness World Records", url: "https://guinnessworldrecords.com/world-records/oldest-cat-ever" },
+  },
+  {
+    id: "longest-spaceflight",
+    kind: "World records",
+    prompt: "What's the longest any person has spent in space in one trip, in days?",
+    unit: "count",
+    countLabel: "days",
+    answer: 437,
+    answerText: "About 437 days",
+    explanation:
+      "Russian doctor Valeri Polyakov stayed aboard the Mir space station from January 1994 to March 1995, partly to show people could survive a trip to Mars.",
+    source: { label: "Guinness World Records", url: "https://www.guinnessworldrecords.com/world-records/66119-longest-manned-spaceflight" },
+  },
+  {
+    id: "most-expensive-painting",
+    kind: "World records",
+    prompt: "What's the most anyone has paid for a painting at auction, in dollars?",
+    unit: "dollars",
+    answer: 450312500,
+    answerText: "About $450 million",
+    explanation:
+      "Leonardo da Vinci's Salvator Mundi sold at Christie's in New York in 2017. In 1958 it had sold for £45, when people thought it was a copy.",
+    source: { label: "Guinness World Records", url: "https://www.guinnessworldrecords.com/world-records/62456-most-expensive-painting-sold-at-auction" },
+  },
+  {
+    id: "tallest-dog",
+    kind: "World records",
+    prompt: "How tall was the tallest dog ever (at the shoulder), in meters?",
+    unit: "meters",
+    answer: 1.118,
+    answerText: "About 1.12 meters",
+    explanation:
+      "Zeus, a Great Dane from Michigan, measured 1.118 m (44 in) at the shoulder in 2011. Standing on his hind legs, he was over 2 m tall.",
+    source: { label: "Guinness World Records", url: "https://guinnessworldrecords.com/world-records/tallest-dog-ever" },
+  },
+  {
+    id: "longest-hiccups",
+    kind: "World records",
+    prompt: "What's the longest anyone has had the hiccups, in years?",
+    unit: "years",
+    answer: 68,
+    answerText: "68 years",
+    explanation:
+      "Charles Osborne of Iowa started hiccuping in 1922 while lifting a hog, and stopped in 1990: an estimated 430 million hiccups.",
+    source: { label: "Smithsonian Magazine", url: "https://www.smithsonianmag.com/history/the-curious-case-of-charles-osborne-who-hiccuped-for-68-years-straight-180980232/" },
+  },
+
+  // ── The cost of things ───────────────────────────────────────────────
+  {
+    id: "penny-cost",
+    kind: "Cost of things",
+    prompt: "In 2024, how much did it cost the US Mint to make one penny, in cents?",
+    unit: "count",
+    countLabel: "cents",
+    answer: 3.69,
+    answerText: "About 3.7 cents",
+    explanation:
+      "Every penny cost almost 4 times what it was worth. Nickels were even worse, at about 13.8 cents each. The US stopped making pennies in 2025.",
+    source: { label: "CoinNews, from the US Mint's 2024 annual report", url: "https://www.coinnews.net/2025/02/10/penny-costs-3-69-cents-to-make-in-2024/" },
+  },
+  {
+    id: "hundred-bill-cost",
+    kind: "Cost of things",
+    prompt: "How much does it cost to print a $100 bill, in cents?",
+    unit: "count",
+    countLabel: "cents",
+    answer: 11.3,
+    answerText: "About 11 cents",
+    explanation:
+      "That's for paper, ink, labor and overhead in 2025. A $1 bill costs about 4 cents. The $100 costs more because of its security features, like the 3D ribbon.",
+    source: { label: "Federal Reserve", url: "https://federalreserve.gov/faqs/currency_12771.htm" },
+  },
+  {
+    id: "alaska-price",
+    kind: "Cost of things",
+    prompt: "How much did the US pay Russia for Alaska in 1867, in dollars?",
+    unit: "dollars",
+    answer: 7200000,
+    answerText: "$7.2 million",
+    explanation:
+      "That's less than 2 cents an acre for nearly 600,000 square miles. Critics called it \"Seward's Folly\" after the Secretary of State who arranged it.",
+    source: { label: "National Archives", url: "https://archives.gov/milestone-documents/check-for-the-purchase-of-alaska" },
+  },
+  {
+    id: "louisiana-purchase-price",
+    kind: "Cost of things",
+    prompt: "How much did the US pay France for the Louisiana Purchase in 1803, in dollars?",
+    unit: "dollars",
+    answer: 15000000,
+    answerText: "$15 million",
+    explanation:
+      "About 4 cents an acre. It doubled the size of the country, adding land that became all or part of 15 states.",
+    source: { label: "National Archives", url: "https://www.archives.gov/milestone-documents/louisiana-purchase-treaty" },
+  },
+  {
+    id: "model-t-price",
+    kind: "Cost of things",
+    prompt: "How much did a new Ford Model T cost in 1925, in dollars?",
+    unit: "dollars",
+    answer: 260,
+    answerText: "$260",
+    explanation:
+      "That was for the basic Runabout. In 1909 it cost $825; mass production on the assembly line kept pushing the price down.",
+    source: { label: "FordModelT.net, original prices", url: "https://www.fordmodelt.net/model-t-ford-prices.htm" },
+  },
+  {
+    id: "boeing-747-price",
+    kind: "Cost of things",
+    prompt: "What was the list price of a new Boeing 747-8 jumbo jet, in dollars?",
+    unit: "dollars",
+    answer: 378500000,
+    answerText: "About $380 million",
+    explanation:
+      "That was Boeing's 2017 list price. Airlines usually negotiate big discounts. Boeing built its last 747 in 2023.",
+    source: { label: "24/7 Wall St., Boeing list prices (2017)", url: "https://247wallst.com/aerospace-defense/2017/01/02/heres-the-list-price-of-all-boeings-commercial-airplanes/" },
+  },
+  {
+    id: "f35-price",
+    kind: "Cost of things",
+    prompt: "How much does one F-35A fighter jet cost, in dollars?",
+    unit: "dollars",
+    answer: 92000000,
+    answerText: "About $92 million",
+    explanation:
+      "That's the average for the jets ordered in 2025, including the engine. Flying and maintaining one over its lifetime costs far more.",
+    source: { label: "Air & Space Forces Magazine", url: "https://www.airandspaceforces.com/what-an-f-35-costs-right-now-variants-2026/" },
+  },
+  {
+    id: "f1-car-cost",
+    kind: "Cost of things",
+    prompt: "Roughly how much does it cost to build one Formula 1 car, not counting research and development, in dollars?",
+    unit: "dollars",
+    answer: 20600000,
+    answerText: "About $20 million",
+    explanation:
+      "Most of it is the hybrid engine (power unit), at around $18 million. The front wing alone costs about $140,000.",
+    source: { label: "Motor Sport Magazine", url: "https://www.motorsportmagazine.com/articles/single-seaters/f1/how-much-does-an-f1-car-cost" },
+  },
+  {
+    id: "raising-child-cost",
+    kind: "Cost of things",
+    prompt: "How much does a middle-income US family spend raising a child through age 17, in dollars?",
+    unit: "dollars",
+    answer: 310605,
+    answerText: "About $310,000",
+    explanation:
+      "That's the Brookings Institution's 2022 estimate, updating a government figure for inflation. It doesn't include college.",
+    source: { label: "Brookings estimate, via News4JAX", url: "https://www.news4jax.com/money/2022/08/31/it-now-costs-more-than-300000-to-raise-a-child-analysis-states" },
+  },
+  {
+    id: "wedding-cost",
+    kind: "Cost of things",
+    prompt: "How much did the average US wedding cost in 2024, in dollars?",
+    unit: "dollars",
+    answer: 33000,
+    answerText: "About $33,000",
+    explanation:
+      "The venue is usually the biggest single cost. Averages are pulled up by expensive weddings, so the typical couple spends less.",
+    source: { label: "The Knot 2025 Real Weddings Study, via Fox Business", url: "https://www.foxbusiness.com/lifestyle/wedding-season-here-how-much-one-cost-2025" },
+  },
+  {
+    id: "first-iphone-price",
+    kind: "Cost of things",
+    prompt: "How much did the first iPhone cost when it came out in 2007, in dollars?",
+    unit: "dollars",
+    answer: 499,
+    answerText: "$499",
+    explanation:
+      "That was the 4GB model; the 8GB model was $599. It also needed a 2-year AT&T contract.",
+    source: { label: "Apple, June 2007 press release", url: "https://www.apple.com/newsroom/2007/06/28iPhone-Premieres-This-Friday-Night-at-Apple-Retail-Stores/" },
+  },
+  {
+    id: "halloween-spending",
+    kind: "Cost of things",
+    prompt: "How much did Americans spend on Halloween in 2025, in dollars?",
+    unit: "dollars",
+    answer: 13100000000,
+    answerText: "About $13.1 billion",
+    explanation:
+      "A record, at about $114 per person, on candy, costumes and decorations. Even pet costumes are a sizable chunk.",
+    source: { label: "National Retail Federation", url: "https://nrf.com/media-center/press-releases/nrf-consumer-survey-finds-halloween-spending-to-reach-record-13-1-billion" },
+  },
+  {
+    id: "nasa-budget-share",
+    kind: "Cost of things",
+    prompt: "What percent of US federal spending goes to NASA?",
+    unit: "percent",
+    answer: 0.35,
+    answerText: "About 0.35%",
+    explanation:
+      "About 35 cents of every $100. Polls find Americans guess far higher, often a quarter of the budget. At the height of the Apollo program in 1966, it was over 4%.",
+    source: { label: "The Planetary Society", url: "https://www.planetary.org/space-policy/nasa-budget" },
+  },
+  {
+    id: "super-bowl-ad-cost",
+    kind: "Cost of things",
+    prompt: "How much did a 30-second ad during the 2026 Super Bowl cost, in dollars?",
+    unit: "dollars",
+    answer: 8000000,
+    answerText: "About $8 million",
+    explanation:
+      "That's over $260,000 a second, before paying to make the ad itself. In the first Super Bowl in 1967, 30 seconds cost about $40,000.",
+    source: { label: "eMarketer", url: "https://www.emarketer.com/content/super-bowl-ads-will-reportedly-cost-8-million-per-30-second-slot" },
+  },
+  {
+    id: "insulin-cost",
+    kind: "Cost of things",
+    prompt: "A 2018 study estimated what it costs to make a vial of modern insulin like Humalog, including a fair profit. How much, in dollars?",
+    unit: "dollars",
+    answer: 7,
+    answerText: "About $7",
+    explanation:
+      "The study put a vial of insulin lispro at roughly $6.50 to $8.90. At the time, US list prices for a vial ran to hundreds of dollars.",
+    source: { label: "BMJ Global Health (2018)", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6157569" },
   },
 ];
 
