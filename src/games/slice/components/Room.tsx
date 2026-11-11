@@ -240,7 +240,7 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
   const myTurn = room.turn === you;
   const imOut = room.out.includes(you);
   const last = room.log[room.log.length - 1];
-  const foundIds = new Set(category.answers.map((a) => a.id).filter(Boolean));
+  const foundIds = new Set(category.answers.map((a) => a.id));
   const list = LISTS[category.list];
   // Show the server's "already taken" message for a few seconds.
   const showNotice = notice && Date.now() - notice.at < 5000 ? notice.message : null;
@@ -293,8 +293,8 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
         </div>
 
         <div className={styles.pieGrid}>
-          <Pie answers={category.answers} players={room.players} />
-          <AnswerList answers={category.answers} players={room.players} />
+          <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
+          <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
         </div>
       </section>
 
@@ -344,6 +344,9 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
   const last = room.round + 1 >= room.totalRounds;
   const host = room.players.find((p) => p.isHost);
   const nobody = category.answers.filter((a) => !a.foundBy).length;
+  // What ended the category: the last turn, and why that was the end.
+  const lastTurn = room.log[room.log.length - 1];
+  const lastName = lastTurn && (lastTurn.playerId === you ? "You" : (room.players.find((p) => p.id === lastTurn.playerId)?.name ?? "Someone"));
   // After tapping, spin until the next category arrives; let the host try again if nothing comes back.
   const [moving, setMoving] = useState(false);
   useEffect(() => {
@@ -372,13 +375,34 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
             Category <span className={ui.digits}>{room.round + 1}</span> of {room.totalRounds} · Done
           </span>
         </div>
+        <div className={`${styles.over} ${nobody === 0 ? styles.overAll : ""}`} role="status">
+          <p className={styles.overTitle}>{nobody === 0 ? "Every slice found!" : "Round over"}</p>
+          <p className={styles.overWhy}>
+            {lastTurn && (
+              <>
+                <strong>{lastName}</strong>{" "}
+                {lastTurn.result === "right" ? (
+                  <>
+                    found <strong>{lastTurn.label}</strong>.
+                  </>
+                ) : lastTurn.result === "wrong" ? (
+                  <>
+                    said <strong>{lastTurn.label}</strong>, which isn't on the list.
+                  </>
+                ) : (
+                  <>ran out of time.</>
+                )}{" "}
+              </>
+            )}
+            {nobody === 0
+              ? "That was the last answer."
+              : `That's everyone out, so the round's over. ${nobody} ${nobody === 1 ? "answer" : "answers"} nobody found ${nobody === 1 ? "is" : "are"} shown in grey.`}
+          </p>
+        </div>
         <h2 className={styles.categoryTitle}>{category.title}</h2>
-        <p className={styles.note}>
-          {nobody === 0 ? "Every slice was found!" : `${nobody} ${nobody === 1 ? "answer" : "answers"} nobody found, in grey.`}
-        </p>
         <div className={styles.pieGrid}>
-          <Pie answers={category.answers} players={room.players} revealed />
-          <AnswerList answers={category.answers} players={room.players} revealed />
+          <Pie answers={category.answers} remaining={0} players={room.players} revealed />
+          <AnswerList answers={category.answers} remaining={0} players={room.players} revealed />
         </div>
         <p className={styles.source}>
           {category.measure} · Source:{" "}

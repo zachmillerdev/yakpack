@@ -30,14 +30,14 @@ export interface PublicPlayer {
   color: number;
 }
 
-/** One answer slot in the current category. `label` and `valueText` stay hidden until it's found (or revealed). */
+/** An answer that's been found (or, once the category is over, any answer). */
 export interface PublicAnswer {
   points: number;
-  /** The answer's id in its pick list, once shown. */
-  id?: string;
-  label?: string;
-  valueText?: string;
-  /** Who found it. */
+  /** The answer's id in its pick list. */
+  id: string;
+  label: string;
+  valueText: string;
+  /** Who found it (missing for an answer nobody found). */
   foundBy?: string;
 }
 
@@ -47,7 +47,13 @@ export interface PublicCategory {
   measure: string;
   note?: string;
   list: ListKind;
+  /**
+   * While the category is played: only the answers found so far, in the order they were found. Once it's over:
+   * all of them, biggest first.
+   */
   answers: PublicAnswer[];
+  /** How many answers are still hidden. Their sizes aren't sent. */
+  remaining: number;
   source: { label: string; url: string };
 }
 

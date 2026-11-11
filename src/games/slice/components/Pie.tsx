@@ -4,6 +4,8 @@ import styles from "./Pie.module.css";
 
 interface Props {
   answers: PublicAnswer[];
+  /** How many answers are still hidden (their sizes aren't known). */
+  remaining: number;
   players: PublicPlayer[];
   /** The category is over: show the answers nobody found, in grey. */
   revealed?: boolean;
@@ -24,10 +26,11 @@ function slicePath(start: number, end: number): string {
 }
 
 /**
- * The category as a pie: one slice per answer, sized by its points, biggest first from 12 o'clock. A found slice
- * is filled in the color of whoever found it.
+ * The category as a pie. Found answers are slices sized by their points, in the color of whoever found them,
+ * clockwise from 12 o'clock. The rest of the pie stays whole until the category is over, so it doesn't give away
+ * how big the hidden answers are. Once it's over, every answer is its own slice.
  */
-export default function Pie({ answers, players, revealed }: Props) {
+export default function Pie({ answers, remaining, players, revealed }: Props) {
   const colorOf = new Map(players.map((p) => [p.id, PLAYER_COLORS[p.color % PLAYER_COLORS.length]]));
   let angle = 0;
   const slices = answers.map((a, i) => {
@@ -39,9 +42,24 @@ export default function Pie({ answers, players, revealed }: Props) {
     return { a, i, start, end: angle, sweep, lx, ly, fill };
   });
 
+  // The hidden answers, as one undivided piece of pie.
+  const rest = remaining > 0 ? Math.PI * 2 - angle : 0;
+  const [qx, qy] = point(angle + rest / 2, rest > Math.PI * 1.9 ? 0 : R * 0.55);
+
   return (
     <svg className={styles.pie} viewBox="0 0 200 200" role="img" aria-label="Pie chart of the answers">
       <circle className={styles.crust} cx="100" cy="100" r={R + 6} />
+      {rest > 0 &&
+        (rest > Math.PI * 2 - 0.001 ? (
+          <circle className={`${styles.slice} ${styles.empty}`} cx="100" cy="100" r={R} />
+        ) : (
+          <path className={`${styles.slice} ${styles.empty}`} d={slicePath(angle, Math.PI * 2)} />
+        ))}
+      {rest > 0.6 && (
+        <text className={styles.rest} x={qx} y={qy} textAnchor="middle" dominantBaseline="central">
+          ?
+        </text>
+      )}
       {slices.map(({ a, i, start, end, fill }) => (
         <path
           key={`${i}-${a.foundBy ?? ""}`}
@@ -68,33 +86,34 @@ export default function Pie({ answers, players, revealed }: Props) {
   );
 }
 
-/** The answers as a list, in the same order as the pie: points, the answer once found, and who found it. */
-export function AnswerList({ answers, players, revealed }: Props) {
+/** The answers as a list, in the same order as the pie, then a blank row for each answer still hidden. */
+export function AnswerList({ answers, remaining, players, revealed }: Props) {
   const byId = new Map(players.map((p) => [p.id, p]));
   return (
     <ol className={styles.list}>
-      {answers.map((a, i) => {
+      {answers.map((a) => {
         const finder = a.foundBy ? byId.get(a.foundBy) : undefined;
         const color = finder ? PLAYER_COLORS[finder.color % PLAYER_COLORS.length] : undefined;
-        const shown = !!a.label;
         return (
-          <li key={i} className={`${styles.row} ${a.foundBy ? styles.rowFound : revealed ? styles.rowMissed : ""}`}>
+          <li key={a.id} className={`${styles.row} ${a.foundBy ? styles.rowFound : revealed ? styles.rowMissed : ""}`}>
             <span className={styles.swatch} style={color ? { background: color } : undefined} aria-hidden="true" />
             <span className={styles.answer}>
-              {shown ? (
-                <>
-                  <span className={styles.label}>{a.label}</span>
-                  {a.valueText && <span className={styles.value}>{a.valueText}</span>}
-                </>
-              ) : (
-                <span className={styles.hidden}>?</span>
-              )}
+              <span className={styles.label}>{a.label}</span>
+              <span className={styles.value}>{a.valueText}</span>
             </span>
             <span className={styles.by}>{finder ? finder.name : revealed && !a.foundBy ? "Nobody" : ""}</span>
             <span className={styles.pts}>{a.points}</span>
           </li>
         );
       })}
+      {Array.from({ length: remaining }, (_, i) => (
+        <li key={`hidden-${i}`} className={styles.row}>
+          <span className={styles.swatch} aria-hidden="true" />
+          <span className={styles.answer}>
+            <span className={styles.hidden}>?</span>
+          </span>
+        </li>
+      ))}
     </ol>
   );
 }

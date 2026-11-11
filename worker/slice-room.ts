@@ -59,6 +59,8 @@ interface RoomState {
   round: number;
   /** For each answer in the current category: who found it, or null. */
   foundBy: (string | null)[];
+  /** Indexes of the answers found so far, in the order they were found. */
+  foundOrder: number[];
   order: string[];
   /** Index into `order` of whose turn it is, or -1. */
   turnIndex: number;
@@ -119,6 +121,7 @@ export class SliceRoom extends DurableObject<Env> {
         categoryIds: [],
         round: 0,
         foundBy: [],
+        foundOrder: [],
         order: [],
         turnIndex: -1,
         deadline: null,
@@ -247,6 +250,7 @@ export class SliceRoom extends DurableObject<Env> {
         if (index >= 0) {
           const answer = category.answers[index];
           room.foundBy[index] = player.id;
+          room.foundOrder.push(index);
           player.score += answer.points;
           room.roundPoints[player.id] = (room.roundPoints[player.id] ?? 0) + answer.points;
           room.log.push({ playerId: player.id, result: "right", label: answer.label, points: answer.points });
@@ -385,6 +389,7 @@ export class SliceRoom extends DurableObject<Env> {
   private clearCategory(): void {
     const room = this.room!;
     room.foundBy = [];
+    room.foundOrder = [];
     room.order = [];
     room.turnIndex = -1;
     room.deadline = null;
@@ -531,7 +536,11 @@ export class SliceRoom extends DurableObject<Env> {
     }
   }
 
-  /** What everyone sees. Answers nobody has found stay hidden until the category ends. */
+  /**
+   * What everyone sees. While a category is being played, only the answers found so far are sent, in the order
+   * they were found, so nobody can tell how big the rest are (or which of them is left). When the category
+   * ends, every answer is sent, biggest first.
+   */
   private view(): RoomView {
     const room = this.room!;
     const hostId = this.effectiveHostId();
@@ -560,11 +569,12 @@ export class SliceRoom extends DurableObject<Env> {
             note: category.note,
             list: category.list,
             source: category.source,
-            answers: category.answers.map((a, i) => {
+            answers: (room.phase === "reveal" ? category.answers.map((_, i) => i) : (room.foundOrder ?? [])).map((i) => {
+              const a = category.answers[i];
               const by = room.foundBy[i];
-              const shown = by || room.phase === "reveal";
-              return shown ? { points: a.points, id: a.id, label: a.label, valueText: a.valueText, foundBy: by ?? undefined } : { points: a.points };
+              return { points: a.points, id: a.id, label: a.label, valueText: a.valueText, foundBy: by ?? undefined };
             }),
+            remaining: room.phase === "reveal" ? 0 : room.foundBy.filter((f) => !f).length,
           }
         : null,
       order: room.order,

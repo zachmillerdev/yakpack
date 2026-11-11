@@ -51,6 +51,12 @@
   pointer-events: none;
 }
 
+.rest {
+  font: 700 30px var(--f-display);
+  fill: #c9ab85;
+  pointer-events: none;
+}
+
 .pointsOnColor {
   fill: #fff;
 }

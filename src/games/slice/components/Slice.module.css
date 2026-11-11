@@ -324,3 +324,45 @@
 .finalActions {
   margin-top: 18px;
 }
+
+/* The banner at the top of a finished category, saying what ended it. */
+.over {
+  margin: 14px 0 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bad-soft);
+  border: 1.5px solid rgba(192, 57, 43, 0.35);
+  animation: overIn 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.overAll {
+  background: var(--good-soft);
+  border-color: rgba(60, 138, 71, 0.35);
+}
+
+.overTitle {
+  margin: 0;
+  font: 700 1.5rem var(--f-display);
+  color: var(--bad);
+}
+
+.overAll .overTitle {
+  color: var(--good);
+}
+
+.overWhy {
+  margin: 4px 0 0;
+}
+
+@keyframes overIn {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .over {
+    animation: none;
+  }
+}
