@@ -99,3 +99,8 @@
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }
+
+/* Behind the page too (the area a phone shows when you scroll or bounce past the end), so it's never white. */
+:global(html):has(.page) {
+  background: #07130e;
+}

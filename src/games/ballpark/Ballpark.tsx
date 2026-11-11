@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { CODE_PATTERN } from "./protocol";
@@ -60,6 +60,7 @@ export default function Ballpark() {
 
 /** Ballpark's page frame and header, shared by the game, the history page and the results page. */
 export function BallparkShell({ children, back = { to: "/games", label: "The Yak Pack" } }: { children: ReactNode; back?: { to: string; label: string } }) {
+  useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>
       <div className={styles.wrap}>
@@ -78,4 +79,31 @@ export function BallparkShell({ children, back = { to: "/games", label: "The Yak
       </div>
     </div>
   );
+}
+
+/**
+ * Phones scroll the page up to make room for the keyboard, and when the keyboard closes they can leave it
+ * scrolled past the end of the page. When the visible area grows back, scroll back to the real bottom.
+ */
+function useFixScrollAfterKeyboard() {
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const clamp = () => {
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (window.scrollY > max) window.scrollTo({ top: max });
+    };
+    const onResize = () => {
+      clamp();
+      // Once more after the keyboard's closing animation has finished.
+      clearTimeout(timer);
+      timer = setTimeout(clamp, 350);
+    };
+    vv.addEventListener("resize", onResize);
+    return () => {
+      vv.removeEventListener("resize", onResize);
+      clearTimeout(timer);
+    };
+  }, []);
 }
