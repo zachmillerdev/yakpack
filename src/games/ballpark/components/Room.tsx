@@ -214,6 +214,19 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
   const last = room.round + 1 >= room.totalRounds;
   const host = room.players.find((p) => p.isHost);
   const names = new Map(room.players.map((p) => [p.id, p.name]));
+  // After clicking, spin until the next question arrives (which replaces this whole view). If nothing comes
+  // back, for example because the connection dropped, let the host try again after a few seconds.
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (!moving) return;
+    const t = setTimeout(() => setMoving(false), 5000);
+    return () => clearTimeout(t);
+  }, [moving]);
+  const next = () => {
+    if (moving) return;
+    setMoving(true);
+    send({ type: "next" });
+  };
 
   return (
     <>
@@ -234,7 +247,15 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
           .map((r) => ({ id: r.playerId, name: names.get(r.playerId)!, guess: r.guess, pick: r.pick, points: r.points, isYou: r.playerId === you }))}
         actions={
           isHost ? (
-            <button className={`${ui.btn} ${ui.primary}`} type="button" autoFocus onClick={() => send({ type: "next" })}>
+            <button
+              className={`${ui.btn} ${ui.primary} ${ui.busyBtn}`}
+              type="button"
+              autoFocus
+              disabled={moving}
+              aria-busy={moving}
+              onClick={next}
+            >
+              {moving && <span className={ui.spinner} aria-hidden="true" />}
               {last ? "See final results" : "Next question"}
             </button>
           ) : (

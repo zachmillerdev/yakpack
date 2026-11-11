@@ -3,7 +3,6 @@ import ThinkTwice from "./think-twice/ThinkTwice";
 import { PUZZLES } from "./think-twice/puzzles";
 import { loadProgress } from "./think-twice/lib/progress";
 import Ballpark from "./ballpark/Ballpark";
-import { QUESTION_COUNT } from "./ballpark/questions";
 import { MAX_PLAYERS } from "./ballpark/protocol";
 
 export interface Game {
@@ -36,7 +35,7 @@ export const GAMES: Game[] = [
     slug: "ballpark",
     title: "Ballpark",
     tagline: "Guess the answer. The closer you get, the more you score.",
-    facts: [`${QUESTION_COUNT} questions`, `Up to ${MAX_PLAYERS} players`],
+    facts: [`Up to ${MAX_PLAYERS} players`],
     Component: Ballpark,
   },
 ];
