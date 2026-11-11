@@ -6,10 +6,19 @@ import styles from "./RecentGames.module.css";
 
 const SHOWN = 3;
 
-/** The last few games this browser finished. Shows nothing until there's at least one. */
+/** The last few games this browser finished, or a note saying they'll show up here. */
 export default function RecentGames() {
   const { games } = useMyGames();
-  if (!games?.length) return null;
+  // Nothing while loading (or if loading failed), so the empty message doesn't flash up for returning players.
+  if (!games) return null;
+  if (!games.length) {
+    return (
+      <section className={ui.panel}>
+        <h2 className={ui.panelTitle}>Recent games</h2>
+        <p className={ui.muted}>No games yet. Games you finish show up here.</p>
+      </section>
+    );
+  }
   return (
     <section className={ui.panel}>
       <h2 className={ui.panelTitle}>Recent games</h2>
