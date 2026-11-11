@@ -80,12 +80,6 @@
   background: var(--amber-soft);
 }
 
-.note {
-  margin: 16px 0 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
 .meta {
   margin: 4px 0 0;
   color: var(--muted);

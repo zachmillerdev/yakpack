@@ -44,9 +44,12 @@ export default function History() {
               return (
                 <li key={g.id}>
                   <Link className={styles.gameRow} to={`/games/ballpark/results/${g.id}`}>
-                    <span className={styles.medalSlot}>
-                      {g.place != null && g.place <= 3 && g.playerCount > 1 ? <Medal place={g.place as 1 | 2 | 3} size={26} /> : null}
-                    </span>
+                    {/* A medal for the top 3 in a multiplayer game, otherwise the place; nothing for a solo game. */}
+                    {g.playerCount > 1 && g.place != null && (
+                      <span className={styles.medalSlot}>
+                        {g.place <= 3 ? <Medal place={g.place as 1 | 2 | 3} size={26} /> : <span className={ui.digits}>{g.place}</span>}
+                      </span>
+                    )}
                     <span className={styles.gameMain}>
                       <span>
                         {g.playerCount > 1 && g.place != null ? `${ordinal(g.place)} of ${g.playerCount}` : "Solo game"}
@@ -61,7 +64,6 @@ export default function History() {
             })}
           </ul>
         )}
-        <p className={styles.note}>Games are saved to this browser's guest account. Clearing cookies starts a fresh history.</p>
       </section>
     </BallparkShell>
   );

@@ -12,7 +12,7 @@ type Screen =
   | { kind: "room"; code: string; name: string };
 
 /**
- * Ballpark: guess the answer, scored on how close you get. Play in a room of up to 6.
+ * Ballpark: guess the answer, scored on how close you get. Play in a room of up to 8.
  * The address is /games/ballpark, or /games/ballpark?room=CODE while you're in a room, so a refresh or a shared link
  * lands in the right room.
  */

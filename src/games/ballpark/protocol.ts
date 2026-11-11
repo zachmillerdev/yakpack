@@ -3,7 +3,7 @@
 import type { Kind, Unit } from "./questions";
 import type { PickKind } from "./pickers";
 
-export const MAX_PLAYERS = 6;
+export const MAX_PLAYERS = 8;
 export const ROUND_OPTIONS = [5, 10, 15] as const;
 export const TIMER_OPTIONS = [0, 30, 60] as const; // seconds; 0 means no timer
 export type RoundCount = (typeof ROUND_OPTIONS)[number];

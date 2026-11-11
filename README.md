@@ -5,7 +5,7 @@ Zach Miller's personal site, live at [zachmiller.dev](https://zachmiller.dev). T
 | Game | Address |
 |---|---|
 | Think Twice: classic interview brain teasers, graded by Claude | `/games/think-twice` |
-| Ballpark: guess the answer, scored on how close you get. Rooms of up to 6 players | `/games/ballpark` |
+| Ballpark: guess the answer, scored on how close you get. Rooms of up to 8 players | `/games/ballpark` |
 
 Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every push to `main` deploys automatically.
 
@@ -57,7 +57,7 @@ The country, president and language questions are answered by picking from a lis
 ## How Ballpark multiplayer works
 
 - `POST /api/ballpark/rooms` makes a room and returns a 4-letter code. Each code maps to one `BallparkRoom` Durable Object, which holds the room's state and every player's WebSocket (`/api/ballpark/rooms/<code>/ws`).
-- Names must be unique within a room (ignoring case). Rooms hold up to 6 players. New players can only join in the lobby.
+- Names must be unique within a room (ignoring case). Rooms hold up to 8 players. New players can only join in the lobby.
 - The host (whoever created the room) changes settings, starts the game, reveals answers early, moves to the next question, removes players and starts another game. If the host drops out, the longest-standing player gets the controls until they come back; if the host leaves, the next player becomes host.
 - A question ends when everyone has answered, when the host reveals it, or when the timer runs out.
 - Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score.
