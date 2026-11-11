@@ -220,13 +220,13 @@ function describe(entry: TurnLogEntry, name: string): ReactNode {
   if (entry.result === "wrong") {
     return (
       <>
-        <strong>{name}</strong> said <strong>{entry.label}</strong>: not on the list. <span className={styles.outTag}>Out</span>
+        <strong>{name}</strong> said <strong>{entry.label}</strong>: not on the list.
       </>
     );
   }
   return (
     <>
-      <strong>{name}</strong> ran out of time. <span className={styles.outTag}>Out</span>
+      <strong>{name}</strong> ran out of time.
     </>
   );
 }
@@ -238,7 +238,10 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const turnPlayer = room.turn ? byId.get(room.turn) : undefined;
   const myTurn = room.turn === you;
-  const imOut = room.out.includes(you);
+  // Misses in a row so far, and how many end the category (one per player taking turns).
+  const playing = room.order.filter((id) => byId.get(id)?.connected).length;
+  const missesLeft = playing - room.misses;
+  const wrongIds = new Set(room.wrongIds);
   const last = room.log[room.log.length - 1];
   const foundIds = new Set(category.answers.map((a) => a.id));
   const list = LISTS[category.list];
@@ -276,7 +279,12 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
                 key={`${room.round}-${room.log.length}`}
                 list={list}
                 submitLabel="Guess"
-                check={(id) => (foundIds.has(id) ? `${list.options.find((o) => o.id === id)?.name} is already taken. Try another.` : null)}
+                check={(id) => {
+                  const name = list.options.find((o) => o.id === id)?.name;
+                  if (foundIds.has(id)) return `${name} is already taken. Try another.`;
+                  if (wrongIds.has(id)) return `${name} was already guessed, and it's not on the list. Try another.`;
+                  return null;
+                }}
                 onPick={(pick) => send({ type: "guess", pick })}
               />
               {showNotice && <p className={ui.error}>{showNotice}</p>}
@@ -289,7 +297,12 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
               </span>
             </p>
           )}
-          {imOut && !myTurn && <p className={ui.muted}>You're out of this category. You'll be back for the next one.</p>}
+          {room.misses > 0 && (
+            <p className={styles.misses}>
+              {room.misses} {room.misses === 1 ? "miss" : "misses"} in a row.{" "}
+              {missesLeft <= 1 ? "One more and the round's over!" : `${missesLeft} more and the round's over.`}
+            </p>
+          )}
         </div>
 
         <div className={styles.pieGrid}>
@@ -303,7 +316,7 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
   );
 }
 
-/** Everyone in turn order: who's choosing, who's out, and points so far. */
+/** Everyone in turn order: who's choosing, and points so far. */
 function TurnOrder({ room, you }: { room: RoomView; you: string }) {
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const order = room.order.map((id) => byId.get(id)).filter((p): p is PublicPlayer => !!p);
@@ -312,13 +325,12 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
       <h3 className={styles.panelLabel}>Turn order</h3>
       <ol className={styles.players}>
         {order.map((p) => {
-          const out = room.out.includes(p.id);
           const turn = room.turn === p.id;
           const pts = room.roundPoints[p.id] ?? 0;
           return (
             <li
               key={p.id}
-              className={`${styles.player} ${turn ? styles.current : ""} ${out ? styles.isOut : ""} ${p.connected ? "" : styles.away}`}
+              className={`${styles.player} ${turn ? styles.current : ""} ${p.connected ? "" : styles.away}`}
             >
               {dot(p)}
               <span className={styles.playerName}>
@@ -326,7 +338,7 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
                 {p.id === you && <span className={styles.tag}>You</span>}
                 {!p.connected && <span className={styles.tag}>Away</span>}
               </span>
-              <span className={styles.status}>{turn ? "Choosing" : out ? "Out" : ""}</span>
+              <span className={styles.status}>{turn ? "Choosing" : ""}</span>
               <span className={styles.roundPts}>{pts ? `+${pts}` : ""}</span>
               <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>
             </li>
@@ -396,7 +408,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
             )}
             {nobody === 0
               ? "That was the last answer."
-              : `That's everyone out, so the round's over. ${nobody} ${nobody === 1 ? "answer" : "answers"} nobody found ${nobody === 1 ? "is" : "are"} shown in grey.`}
+              : `${room.misses === 1 ? "That was a miss" : `That's ${room.misses} misses in a row`}, so the round's over. ${nobody} ${nobody === 1 ? "answer" : "answers"} nobody found ${nobody === 1 ? "is" : "are"} shown in grey.`}
           </p>
         </div>
         <h2 className={styles.categoryTitle}>{category.title}</h2>

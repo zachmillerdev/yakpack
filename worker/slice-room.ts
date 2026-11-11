@@ -3,9 +3,9 @@
 // reloaded when the room wakes up, so an idle room costs nothing.
 //
 // The rules: each category has 8 hidden answers worth 100 points in total. Players take turns naming one. A right
-// answer scores its points; a wrong one (or running out of time) puts you out of the category. The category ends
-// when every answer is found or everyone is out. The first category's turn order is random; after that, the
-// lowest total goes first.
+// answer scores its points; a wrong one (or running out of time) scores nothing, and you go again next time round.
+// The category ends when every answer is found, or when everyone in a row has missed (with 4 players, 4 misses in
+// a row). The first category's turn order is random; after that, the lowest total goes first.
 import { DurableObject } from "cloudflare:workers";
 import { ANSWERS_PER_CATEGORY, CATEGORIES, getCategory, pickCategoryIds } from "../src/games/slice/categories";
 import { LISTS } from "../src/games/slice/lists";
@@ -67,7 +67,10 @@ interface RoomState {
   deadline: number | null;
   /** With unlimited time: when to skip the turn of a player who disconnected on their turn. */
   skipAt: number | null;
-  out: string[];
+  /** Wrong answers and timeouts in a row. When it reaches the number of players taking turns, the category ends. */
+  misses: number;
+  /** Wrong answers named so far this category (pick-list ids), so nobody wastes a turn repeating one. */
+  wrongIds: string[];
   roundPoints: Record<string, number>;
   log: TurnLogEntry[];
   /** When the last player disconnected; the room is deleted after it's been empty for a while. */
@@ -126,7 +129,8 @@ export class SliceRoom extends DurableObject<Env> {
         turnIndex: -1,
         deadline: null,
         skipAt: null,
-        out: [],
+        misses: 0,
+        wrongIds: [],
         roundPoints: {},
         log: [],
         emptySince: Date.now(),
@@ -247,6 +251,11 @@ export class SliceRoom extends DurableObject<Env> {
           ws.send(JSON.stringify({ type: "notice", message: `${category.answers[index].label} is already taken. Try another.` } satisfies ServerMessage));
           return;
         }
+        if (room.wrongIds.includes(pick)) {
+          // Someone already tried it: tell them, and let them pick again.
+          ws.send(JSON.stringify({ type: "notice", message: `${option.name} was already guessed, and it's not on the list. Try another.` } satisfies ServerMessage));
+          return;
+        }
         if (index >= 0) {
           const answer = category.answers[index];
           room.foundBy[index] = player.id;
@@ -254,8 +263,10 @@ export class SliceRoom extends DurableObject<Env> {
           player.score += answer.points;
           room.roundPoints[player.id] = (room.roundPoints[player.id] ?? 0) + answer.points;
           room.log.push({ playerId: player.id, result: "right", label: answer.label, points: answer.points });
+          room.misses = 0;
         } else {
-          room.out.push(player.id);
+          room.wrongIds.push(pick);
+          room.misses += 1;
           room.log.push({ playerId: player.id, result: "wrong", label: option.name, points: 0 });
         }
         this.nextTurn();
@@ -357,12 +368,12 @@ export class SliceRoom extends DurableObject<Env> {
     if (room.phase === "turns" && turn) {
       if (room.deadline && now >= room.deadline - 50) {
         // Out of time: that's a miss.
-        room.out.push(turn);
+        room.misses += 1;
         room.log.push({ playerId: turn, result: "timeout", label: "", points: 0 });
         this.nextTurn();
         this.broadcast();
       } else if (room.skipAt && now >= room.skipAt) {
-        // Gone too long on their turn (unlimited time): skip them, without putting them out.
+        // Gone too long on their turn (unlimited time): skip them. That isn't a miss.
         this.nextTurn();
         this.broadcast();
       }
@@ -394,7 +405,8 @@ export class SliceRoom extends DurableObject<Env> {
     room.turnIndex = -1;
     room.deadline = null;
     room.skipAt = null;
-    room.out = [];
+    room.misses = 0;
+    room.wrongIds = [];
     room.roundPoints = {};
     room.log = [];
   }
@@ -417,20 +429,23 @@ export class SliceRoom extends DurableObject<Env> {
 
   /**
    * Pass the turn to the next player in order who's still in and connected, or end the category if every answer
-   * is found or nobody can go. A player who's disconnected keeps their place but is skipped.
+   * is found, everyone taking turns has missed in a row, or nobody can go. A player who's disconnected keeps their
+   * place but is skipped, and doesn't count towards the misses needed to end the category.
    */
   private nextTurn(): void {
     const room = this.room!;
     room.deadline = null;
     room.skipAt = null;
     const allFound = room.foundBy.every((f) => f);
+    const playing = room.order.filter((id) => room.players.find((p) => p.id === id)?.connected).length;
+    const everyoneMissed = room.misses >= playing;
     const n = room.order.length;
     let next = -1;
-    if (!allFound) {
+    if (!allFound && !everyoneMissed) {
       for (let step = 1; step <= n; step++) {
         const i = (room.turnIndex + step + n) % n;
         const p = room.players.find((x) => x.id === room.order[i]);
-        if (p && p.connected && !room.out.includes(p.id)) {
+        if (p && p.connected) {
           next = i;
           break;
         }
@@ -463,7 +478,6 @@ export class SliceRoom extends DurableObject<Env> {
       // Keep pointing at the same player (or, if it was the removed player's turn, at the one before the next).
       if (at < room.turnIndex || wasTurn) room.turnIndex -= 1;
     }
-    room.out = room.out.filter((x) => x !== id);
     if (room.hostId === id) {
       room.hostId = room.players.slice().sort((a, b) => a.joinedAt - b.joinedAt)[0]?.id ?? null;
     }
@@ -580,7 +594,8 @@ export class SliceRoom extends DurableObject<Env> {
       order: room.order,
       turn: this.currentTurn(),
       deadline: room.phase === "turns" ? room.deadline : null,
-      out: room.out,
+      misses: room.misses,
+      wrongIds: room.wrongIds,
       roundPoints: room.roundPoints,
       log: room.log,
       gameId: room.phase === "finished" ? room.gameId : null,

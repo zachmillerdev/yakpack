@@ -139,11 +139,6 @@
   box-shadow: inset 3px 0 0 var(--amber);
 }
 
-.isOut .playerName {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
 .away {
   opacity: 0.55;
 }
@@ -267,10 +262,9 @@
   color: var(--good);
 }
 
-.outTag {
-  font: 600 0.72rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.misses {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
   color: var(--bad);
 }
 

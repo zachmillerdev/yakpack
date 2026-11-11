@@ -122,11 +122,11 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
             Each category has <strong>8 answers</strong>, like the 8 most populous countries. Together they're worth 100
             points, and each one is worth its share: India alone is a third of the pie.
           </li>
-          <li>Take turns naming one. A right answer scores its slice.</li>
+          <li>Take turns naming one. A right answer scores its slice; a wrong one scores nothing, and you try again next turn.</li>
           <li>
-            A wrong answer, or running out of time, means you're <strong>out</strong> for the rest of that category.
+            The category ends when every answer is found, or when <strong>everyone misses in a row</strong> (with 4 players, 4
+            wrong answers in a row).
           </li>
-          <li>The category ends when every answer is found or everyone's out.</li>
           <li>After the first category, whoever's behind goes first.</li>
         </ol>
       </section>

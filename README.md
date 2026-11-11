@@ -77,9 +77,9 @@ Each category has exactly 8 answers (`ANSWERS_PER_CATEGORY`). An answer is worth
 How a game runs (`worker/slice-room.ts`, using the same room setup as Ballpark):
 
 - The host picks 5, 10 or 15 categories (options above the number of categories that exist are greyed out) and the time per turn: 15, 30 or 60 seconds, or unlimited.
-- Players take turns naming one answer. A right answer scores its points; a wrong one, or running out of time, puts that player out until the next category. Naming an answer that's already been found isn't a miss: they're told it's taken and keep their turn.
-- A category ends when all 8 answers are found or everyone is out, and then shows every answer. The first category's turn order is random; after that, the lowest total goes first, with ties in random order.
-- Disconnected players are skipped. With unlimited time, if someone drops out on their turn, they're skipped after 20 seconds.
+- Players take turns naming one answer. A right answer scores its points; a wrong one, or running out of time, scores nothing, and the player tries again on their next turn. Naming an answer that's already been found, or a wrong answer someone already tried, isn't a miss: they're told so and keep their turn.
+- A category ends when all 8 answers are found, or when every player has missed in a row (4 players: 4 misses in a row; any right answer resets the count), and then shows every answer. The first category's turn order is random; after that, the lowest total goes first, with ties in random order.
+- Disconnected players are skipped, and don't count towards the misses needed to end a category. With unlimited time, if someone drops out on their turn, they're skipped after 20 seconds (that isn't a miss).
 - Finished games are saved to `games` and `game_players` with `game_type = 'slice'`; the categories and who found each answer are in the `settings` JSON. There's no Slice history page yet.
 
 ## Editing Think Twice puzzles

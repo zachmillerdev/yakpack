@@ -84,8 +84,10 @@ export interface RoomView {
   turn: string | null;
   /** When the current turn runs out (ms since epoch), if there's a timer. */
   deadline: number | null;
-  /** Players who guessed wrong this category and are out of it. */
-  out: string[];
+  /** Misses (wrong answers and timeouts) in a row. The category ends when it reaches the number of players. */
+  misses: number;
+  /** Wrong answers already named this category, by pick-list id. */
+  wrongIds: string[];
   /** Points each player has scored in this category, by player id. */
   roundPoints: Record<string, number>;
   log: TurnLogEntry[];
