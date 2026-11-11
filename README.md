@@ -5,7 +5,7 @@ Zach Miller's personal site, live at [zachmiller.dev](https://zachmiller.dev). T
 | Game | Address |
 |---|---|
 | Think Twice: classic interview brain teasers, graded by Claude | `/games/think-twice` |
-| Ballpark: guess the answer, scored on how close you get. Solo practice or rooms of up to 6 | `/games/ballpark` |
+| Ballpark: guess the answer, scored on how close you get. Rooms of up to 6 players | `/games/ballpark` |
 
 Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every push to `main` deploys automatically.
 
@@ -42,7 +42,7 @@ That's all: the card on The Yak Pack page and the `/games/my-game` address appea
 
 Every question is in `src/games/ballpark/questions.ts`: the prompt, the answer used for scoring, the answer as shown, the unit, an explanation and a source. Questions with a unit other than a percent or a count should say the unit in the prompt ("in dollars", "in kilometers"). Never change an existing question's `id`.
 
-Scoring (`src/games/ballpark/scoring.ts`) is 100 for an exact answer, about 90 for 25% off, 50 for a factor of 2 off, and close to 0 for a factor of 4. Percentages are compared in a way that also respects how close they are to 0% or 100%. Years (unit `year`) are compared by how long ago they were, so 10 years off is a big miss for 1969 but a good guess for 1096; being off by 20% of the time since the event scores 50. The room server and practice mode share the same code, so a change applies to both.
+Scoring (`src/games/ballpark/scoring.ts`) is 100 for an exact answer, about 90 for 25% off, 50 for a factor of 2 off, and close to 0 for a factor of 4. Percentages are compared in a way that also respects how close they are to 0% or 100%. Years (unit `year`) are compared by how long ago they were, so 10 years off is a big miss for 1969 but a good guess for 1096; being off by 20% of the time since the event scores 50. The browser and the room server share the same code.
 
 Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each question independently has these odds, so a game can have none of a kind, or several:
 

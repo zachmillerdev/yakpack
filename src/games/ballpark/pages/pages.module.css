@@ -132,3 +132,101 @@
 .table .num {
   text-align: right;
 }
+
+/* Results page: the summary stands out; the questions below are quieter. */
+.summary {
+  min-width: 0;
+  padding: 24px;
+  border-radius: 16px;
+  border: 1.5px solid var(--amber);
+  background:
+    radial-gradient(ellipse 80% 60% at 0% 0%, rgba(255, 185, 53, 0.16), transparent 70%),
+    linear-gradient(180deg, var(--field-2), var(--field));
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.summaryHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summaryTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 6vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--night);
+  color: var(--chalk);
+  font: 500 0.8rem var(--f-mono);
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.copyText:empty {
+  display: none;
+}
+
+.winner {
+  margin: 14px 0 4px;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.summary .standings li {
+  padding: 12px 8px;
+  font-size: 1.1rem;
+}
+
+.summary .medalSlot {
+  width: 2.2em;
+}
+
+.summary .gameScore {
+  font-size: 1.5rem;
+}
+
+.sectionLabel {
+  margin: 14px 0 0;
+  font: 500 0.75rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.questionCard {
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(14, 39, 29, 0.55);
+}
+
+.questionCard .prompt {
+  font-size: 1rem;
+}

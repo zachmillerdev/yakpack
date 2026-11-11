@@ -1,4 +1,4 @@
-// Ballpark questions. Shared by the browser (practice mode) and the room server (multiplayer).
+// Ballpark questions. Shared by the browser and the room server.
 // Keep this file free of browser-only code: the Worker imports it too.
 import type { PickKind } from "./pickers";
 

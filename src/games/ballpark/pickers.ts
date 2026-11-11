@@ -1,6 +1,6 @@
 // Questions answered by picking something from a list (a country, a president) instead of typing a number.
 // Each kind of pick turns the chosen item into a number, which is scored like a typed guess.
-// Shared by practice mode and the room server: keep it free of browser-only code.
+// Shared by the browser and the room server: keep it free of browser-only code.
 import { COUNTRIES } from "./countries";
 import { LANGUAGES } from "./languages";
 import { PRESIDENTS, ordinal } from "./presidents";

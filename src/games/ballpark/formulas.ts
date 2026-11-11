@@ -1,7 +1,7 @@
 // Questions whose numbers are picked at random and whose answer is worked out with a formula: compound
 // interest, bell curves, exponential growth and so on. Each one replaced a fixed question, and each
 // comes up about as often as any one fixed question.
-// Shared by practice mode and the room server: keep it free of browser-only code.
+// Shared by the browser and the room server: keep it free of browser-only code.
 import { formatValue } from "./scoring";
 import { about, choose, normalCdf, num, parseParams, roundPercent, roundSig, sup, type Template } from "./template";
 

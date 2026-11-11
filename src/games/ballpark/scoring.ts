@@ -1,4 +1,4 @@
-// Ballpark scoring, shared by practice mode and the room server.
+// Ballpark scoring, shared by the browser and the room server.
 import type { Question, Unit } from "./questions";
 
 /**

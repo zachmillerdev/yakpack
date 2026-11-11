@@ -1,25 +1,21 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { QUESTION_COUNT } from "../questions";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
-import { loadBest, loadName, saveName } from "../lib/storage";
+import { loadName, saveName } from "../lib/storage";
 import ui from "./ui.module.css";
 import styles from "./Home.module.css";
 
 interface Props {
   initialCode?: string;
   message?: string | null;
-  onPractice: (rounds: RoundCount) => void;
   onEnterRoom: (code: string, name: string) => void;
 }
 
-export default function Home({ initialCode = "", message, onPractice, onEnterRoom }: Props) {
-  const [rounds, setRounds] = useState<RoundCount>(10);
+export default function Home({ initialCode = "", message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
   const [code, setCode] = useState(initialCode);
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
-  const best = loadBest(rounds);
 
   const needName = (): string | null => {
     const n = cleanName(name);
@@ -63,33 +59,9 @@ export default function Home({ initialCode = "", message, onPractice, onEnterRoo
   return (
     <div className={styles.grid}>
       <section className={ui.panel}>
-        <h2 className={ui.panelTitle}>Practice</h2>
-        <p className={ui.muted}>
-          Just you. {QUESTION_COUNT} questions in the pool, a random set each game. Score up to 100 per question for
-          getting in the ballpark.
-        </p>
-        <div className={ui.stack}>
-          <div>
-            <span className={ui.label}>Questions</span>
-            <RoundPicker value={rounds} onChange={setRounds} />
-          </div>
-          {best != null && (
-            <p className={styles.best}>
-              Your best for {rounds} questions: <span className={ui.digits}>{best}</span> average
-            </p>
-          )}
-          <div>
-            <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => onPractice(rounds)}>
-              Start practice
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className={ui.panel}>
         <h2 className={ui.panelTitle}>Play with friends</h2>
         <p className={ui.muted}>
-          Up to {MAX_PLAYERS} players. Create a room and share its code, or join one.{" "}
+          Up to {MAX_PLAYERS} players. Create a room and share its code, or join one. You can also start a room on your own.{" "}
           <Link to="/games/ballpark/history">Your past games →</Link>
         </p>
         <div className={ui.stack}>

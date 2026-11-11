@@ -3,7 +3,7 @@
 //   president?", "What language has closest to X million native speakers?" (see pickers.ts)
 // - "What is the top speed of a cheetah?", for one of 100 animals (animals.ts)
 // - Formula questions with random numbers: compound interest, bell curves and so on (formulas.ts)
-// Shared by practice mode and the room server: keep it free of browser-only code.
+// Shared by the browser and the room server: keep it free of browser-only code.
 import { ANIMALS } from "./animals";
 import { COUNTRIES, POPULATION_SOURCE } from "./countries";
 import { FORMULA_TEMPLATES } from "./formulas";

@@ -2,7 +2,6 @@
 
 const NAME_KEY = "ballpark:name";
 const ROOMS_KEY = "ballpark:rooms";
-const BEST_KEY = "ballpark:best";
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -45,16 +44,4 @@ export function forgetTicket(code: string): void {
   const all = read<Record<string, RoomTicket>>(ROOMS_KEY, {});
   delete all[code];
   write(ROOMS_KEY, all);
-}
-
-/** Best practice average, per game length. */
-export function loadBest(rounds: number): number | null {
-  return read<Record<string, number>>(BEST_KEY, {})[rounds] ?? null;
-}
-
-export function saveBest(rounds: number, average: number): boolean {
-  const all = read<Record<string, number>>(BEST_KEY, {});
-  if (all[rounds] != null && all[rounds] >= average) return false;
-  write(BEST_KEY, { ...all, [rounds]: average });
-  return true;
 }
