@@ -10,6 +10,7 @@ import Medal, { medalPlaces } from "./Medal";
 import { LOW_TIME_SHARE } from "./TimerBar";
 import { RoundPicker } from "./Home";
 import ui from "./ui.module.css";
+import { nudgeScroll } from "../lib/viewport";
 import styles from "./Room.module.css";
 
 export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -211,6 +212,11 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
   // After clicking, spin until the next question arrives (which replaces this whole view). If nothing comes
   // back, for example because the connection dropped, let the host try again after a few seconds.
   const [moving, setMoving] = useState(false);
+  // The answer screen is where the pinned Next question button appears: make sure taps reach it.
+  useEffect(() => {
+    const t = setTimeout(nudgeScroll, 50);
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {
     if (!moving) return;
     const t = setTimeout(() => setMoving(false), 5000);

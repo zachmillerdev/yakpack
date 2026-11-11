@@ -44,6 +44,8 @@ export default function QuestionCard(props: Props) {
       return;
     }
     setError(null);
+    // Close the phone keyboard now, rather than leaving it to close whenever the box disappears.
+    (document.activeElement as HTMLElement | null)?.blur();
     onGuess(value);
   };
 

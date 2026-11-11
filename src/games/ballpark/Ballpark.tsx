@@ -5,6 +5,7 @@ import { CODE_PATTERN } from "./protocol";
 import { loadTicket } from "./lib/storage";
 import Home from "./components/Home";
 import Room from "./components/Room";
+import { clampScroll, nudgeScroll } from "./lib/viewport";
 import styles from "./Ballpark.module.css";
 
 type Screen =
@@ -83,22 +84,22 @@ export function BallparkShell({ children, back = { to: "/games", label: "The Yak
 
 /**
  * Phones scroll the page up to make room for the keyboard, and when the keyboard closes they can leave it
- * scrolled past the end of the page. When the visible area grows back, scroll back to the real bottom.
+ * scrolled past the end of the page, with pinned buttons that don't respond to taps (see viewport.ts).
+ * When the visible area changes size, put the scroll position right again.
  */
 function useFixScrollAfterKeyboard() {
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const clamp = () => {
-      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      if (window.scrollY > max) window.scrollTo({ top: max });
-    };
     const onResize = () => {
-      clamp();
+      clampScroll();
       // Once more after the keyboard's closing animation has finished.
       clearTimeout(timer);
-      timer = setTimeout(clamp, 350);
+      timer = setTimeout(() => {
+        clampScroll();
+        nudgeScroll();
+      }, 350);
     };
     vv.addEventListener("resize", onResize);
     return () => {
