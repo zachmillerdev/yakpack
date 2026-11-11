@@ -5,27 +5,50 @@ import Medal from "./Medal";
 import ui from "./ui.module.css";
 import styles from "./GameRow.module.css";
 
-/** One finished game in a list: medal or place, "1st of 4 · 10 questions", when, and score. Links to its results. */
+/**
+ * One finished game in a list, linking to its results. A tag says what kind of game it was ("Daily" or
+ * "Friends"), then how you did ("#142 · Top 27%" or "1st of 4"), when, and your score.
+ */
 export default function GameRow({ game, compact }: { game: MyGame; compact?: boolean }) {
-  const multi = game.playerCount > 1 && game.place != null;
-  const rounds = (game.settings as { rounds?: number }).rounds;
+  const settings = game.settings as { rounds?: number; mode?: string; day?: number };
+  const daily = settings.mode === "daily";
+  const multi = !daily && game.playerCount > 1 && game.place != null;
   return (
     <Link className={`${styles.row} ${compact ? styles.compact : ""}`} to={`/games/ballpark/results/${game.id}`}>
-      {/* A medal for the top 3 in a multiplayer game, otherwise the place; nothing for a solo game. */}
-      {multi && (
-        <span className={styles.medal}>
-          {game.place! <= 3 ? <Medal place={game.place as 1 | 2 | 3} size={compact ? 22 : 26} /> : <span className={ui.digits}>{game.place}</span>}
+      {/* Daily games get a calendar. Room games: a medal for the top 3, otherwise the place; nothing when solo. */}
+      {daily ? (
+        <span className={`${styles.medal} ${styles.daily}`} title="Daily">
+          <CalendarIcon />
         </span>
+      ) : (
+        multi && (
+          <span className={styles.medal}>
+            {game.place! <= 3 ? <Medal place={game.place as 1 | 2 | 3} size={compact ? 22 : 26} /> : <span className={ui.digits}>{game.place}</span>}
+          </span>
+        )
       )}
       <span className={styles.main}>
-        <span>
-          {multi ? `${ordinal(game.place!)} of ${game.playerCount}` : "Solo game"}
-          {!compact && rounds != null && <span className={ui.muted}> · {rounds} questions</span>}
+        <span className={styles.line}>
+          <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Daily" : "Friends"}</span>
+          <span>
+            {daily ? [settings.day ? `#${settings.day}` : null, game.topPercent ? `Top ${game.topPercent}%` : null].filter(Boolean).join(" · ") || "Today"
+              : multi ? `${ordinal(game.place!)} of ${game.playerCount}` : "Solo game"}
+            {!compact && settings.rounds != null && <span className={`${ui.muted} ${styles.rounds}`}> · {settings.rounds} questions</span>}
+          </span>
         </span>
         <span className={styles.when}>{compact ? formatDay(game.finishedAt) : formatWhen(game.finishedAt)}</span>
       </span>
       <span className={`${ui.digits} ${styles.score}`}>{game.score ?? "–"}</span>
     </Link>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
   );
 }
 

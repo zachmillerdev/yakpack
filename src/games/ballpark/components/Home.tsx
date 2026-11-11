@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import DailyCard from "./DailyCard";
 import RecentGames from "./RecentGames";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadName, saveName } from "../lib/storage";
@@ -58,6 +59,7 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
 
   return (
     <div className={styles.grid}>
+      <DailyCard />
       <section className={ui.panel}>
         <h2 className={ui.panelTitle}>Play with friends</h2>
         <p className={ui.muted}>

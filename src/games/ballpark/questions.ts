@@ -6,7 +6,7 @@ import type { PickKind } from "./pickers";
 export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "hours" | "mph" | "year" | "ordinal";
 
 /** The kind of intuition the question tests. Shown as a tag after the answer is revealed. */
-export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History" | "Conversion";
+export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History" | "Conversion" | "Sports";
 
 export interface Question {
   /** Stable id. Don't change it once published. */
@@ -752,6 +752,221 @@ export const QUESTIONS: Question[] = [
     explanation:
       "Since 1959 an inch has been exactly 2.54 cm, so a meter is about 39.37 inches, a little over a yard (36 inches).",
     source: { label: "NIST Handbook 44, Appendix C", url: "https://www.nist.gov/document/2026-nist-handbook-44-appendix-c" },
+  },
+
+  // ── Sports ───────────────────────────────────────────────────────────
+  {
+    id: "nfl-action",
+    kind: "Sports",
+    prompt: "In a typical NFL game, which takes over 3 hours to broadcast, how many minutes is the ball actually in play?",
+    unit: "minutes",
+    answer: 11,
+    answerText: "About 11 minutes",
+    explanation:
+      "A Wall Street Journal study timed every play from snap to whistle. The rest is huddles, players walking back to the line, replays and ads. About 60% of the broadcast shows players standing around between plays.",
+    source: { label: "Wall Street Journal study, via Sports Video Group", url: "https://www.sportsvideo.org/2010/01/15/the-longest-11-minutes-in-sports/" },
+  },
+  {
+    id: "mlb-action",
+    kind: "Sports",
+    prompt: "In a typical 3-hour MLB game, how many minutes of actual action are there (pitches, swings, running)?",
+    unit: "minutes",
+    answer: 18,
+    answerText: "About 18 minutes",
+    explanation:
+      "A Wall Street Journal study stopwatched games and found just under 18 minutes of action. Most of a baseball game is time between pitches.",
+    source: { label: "PolitiFact, on the Wall Street Journal's study", url: "https://www.politifact.com/factchecks/2018/apr/06/snapple/are-there-only-18-minutes-action-baseball-game/" },
+  },
+  {
+    id: "soccer-in-play",
+    kind: "Sports",
+    prompt: "In a Premier League soccer match, what percent of the match is the ball actually in play?",
+    unit: "percent",
+    answer: 55,
+    answerText: "About 55%",
+    explanation:
+      "Throw-ins, free kicks, goal kicks, injuries and celebrations eat up the rest. Of roughly 100 minutes including stoppage time, the ball is in play for about 55.",
+    source: { label: "The Analyst (Opta), Premier League ball-in-play time", url: "https://theanalyst.com/articles/premier-league-ball-in-play-are-we-seeing-less-football-2025-26" },
+  },
+  {
+    id: "fastest-pitch",
+    kind: "Sports",
+    prompt: "What's the fastest pitch ever recorded in MLB, in mph?",
+    unit: "mph",
+    answer: 105.8,
+    answerText: "105.8 mph",
+    explanation:
+      "Aroldis Chapman threw it in 2010. At that speed the ball reaches the plate in under 0.4 seconds.",
+    source: { label: "MLB.com, Statcast speed records", url: "https://www.mlb.com/news/speediest-plays-in-statcast-history" },
+  },
+  {
+    id: "fastest-serve",
+    kind: "Sports",
+    prompt: "What's the fastest tennis serve ever recorded, in mph?",
+    unit: "mph",
+    answer: 163.7,
+    answerText: "163.7 mph",
+    explanation:
+      "Australia's Sam Groth hit it at a tournament in South Korea in 2012. The ATP doesn't count it as the official record because it came at a lower-level event.",
+    source: { label: "Fastest recorded tennis serves (Wikipedia)", url: "https://en.wikipedia.org/wiki/Fastest_recorded_tennis_serves" },
+  },
+  {
+    id: "midfielder-km",
+    kind: "Sports",
+    prompt: "How far does a pro soccer midfielder run in a typical match, in kilometers?",
+    unit: "km",
+    answer: 11,
+    answerText: "About 11 km",
+    explanation:
+      "Central midfielders cover the most ground of any position, about 7 miles a match. Goalkeepers cover about half that.",
+    source: { label: "Sports Illustrated, using PlayerData tracking", url: "https://www.si.com/soccer/how-many-miles-do-soccer-players-run-in-a-game" },
+  },
+  {
+    id: "tour-de-france-km",
+    kind: "Sports",
+    prompt: "How long was the 2025 Tour de France in total, in kilometers?",
+    unit: "km",
+    answer: 3337,
+    answerText: "About 3,340 km",
+    explanation:
+      "Riders covered 3,337 km in 21 stages over 3 weeks, with just 2 rest days. Recent editions range from about 3,300 to 3,700 km.",
+    source: { label: "Rouleur", url: "https://rouleur.cc/racing/how-long-is-the-tour-de-france" },
+  },
+  {
+    id: "high-jump",
+    kind: "Sports",
+    prompt: "What's the men's high jump world record, in meters?",
+    unit: "meters",
+    answer: 2.45,
+    answerText: "2.45 meters",
+    explanation:
+      "That's just over 8 feet, set by Cuba's Javier Sotomayor in 1993. Nobody has beaten it since.",
+    source: { label: "Track & Field News, men's world records", url: "https://trackandfieldnews.com/records/mens-world-records/" },
+  },
+  {
+    id: "long-jump",
+    kind: "Sports",
+    prompt: "What's the men's long jump world record, in meters?",
+    unit: "meters",
+    answer: 8.95,
+    answerText: "8.95 meters",
+    explanation:
+      "That's about 29 feet 4 inches, set by Mike Powell at the 1991 World Championships. It's one of the oldest world records in athletics.",
+    source: { label: "Track & Field News, men's world records", url: "https://trackandfieldnews.com/records/mens-world-records/" },
+  },
+  {
+    id: "ncaa-to-nba",
+    kind: "Sports",
+    prompt: "What percent of NCAA men's basketball players who are eligible for the NBA draft get picked?",
+    unit: "percent",
+    answer: 1,
+    answerText: "About 1%",
+    explanation:
+      "In the 2024 draft, 43 of about 4,400 eligible NCAA players were picked. Most of the 58 draft slots went to college players, but there are thousands of them.",
+    source: { label: "NCAA, estimated probability of competing in professional athletics", url: "https://www.ncaa.org/about/resources/research/estimated-probability-competing-professional-sports" },
+  },
+  {
+    id: "tour-calories",
+    kind: "Sports",
+    prompt: "How many calories does a Tour de France rider eat on one of the hardest mountain stages?",
+    unit: "count",
+    countLabel: "calories",
+    answer: 8000,
+    answerText: "About 8,000 calories",
+    explanation:
+      "That's about 4 times what an average adult eats in a day. Riders eat constantly on the bike, up to 120 grams of carbohydrate an hour, just to keep going.",
+    source: { label: "BikeRadar, with a former EF Education team nutritionist", url: "https://www.bikeradar.com/news/how-many-calories-do-riders-consume-on-the-biggest-mountain-days" },
+  },
+  {
+    id: "super-bowl-ticket",
+    kind: "Sports",
+    prompt: "How much did a ticket to the first Super Bowl, in 1967, cost, in dollars?",
+    unit: "dollars",
+    answer: 12,
+    answerText: "About $12",
+    explanation:
+      "About $115 in today's money. Super Bowl I didn't even sell out: about a third of the seats were empty.",
+    source: { label: "Mental Floss, 8 facts about Super Bowl I", url: "https://www.mentalfloss.com/article/91643/8-facts-about-super-bowl-i" },
+  },
+  {
+    id: "mlb-hot-dogs",
+    kind: "Sports",
+    prompt: "How many hot dogs do fans eat at MLB ballparks in a season?",
+    unit: "count",
+    countLabel: "hot dogs",
+    answer: 19100000,
+    answerText: "About 19 million",
+    explanation:
+      "That's enough hot dogs, laid end to end, to stretch from Los Angeles to Chicago. Fans also eat about 5 million sausages.",
+    source: { label: "National Hot Dog and Sausage Council, via CBS News (2022)", url: "https://www.cbsnews.com/minnesota/news/baseball-fans-expected-to-devour-19m-hot-dogs-this-season" },
+  },
+  {
+    id: "golf-balls-lost",
+    kind: "Sports",
+    prompt: "How many golf balls are lost or thrown away in the US each year?",
+    unit: "count",
+    countLabel: "golf balls",
+    answer: 300000000,
+    answerText: "About 300 million",
+    explanation:
+      "Many end up in ponds and lakes, where divers collect and resell them. A golf ball can take 100 to 1,000 years to break down.",
+    source: { label: "Cronkite News, citing the Danish Golf Union", url: "https://cronkitenews.azpbs.org/2018/02/15/recycling-deep-dive-golf-balls-land-water-hazards-often-find-new-life/" },
+  },
+  {
+    id: "baseball-stitches",
+    kind: "Sports",
+    prompt: "How many stitches are on a baseball?",
+    unit: "count",
+    countLabel: "stitches",
+    answer: 108,
+    answerText: "108 double stitches",
+    explanation:
+      "Every official baseball is sewn by hand, with 108 double stitches of red thread holding the two figure-8 pieces of leather together.",
+    source: { label: "Library of Congress", url: "https://blogs.loc.gov/loc/2018/03/baseballs-the-heart-of-the-matter/" },
+  },
+  {
+    id: "basketball-invented",
+    kind: "History",
+    prompt: "In what year was basketball invented?",
+    unit: "year",
+    answer: 1891,
+    answerText: "1891",
+    explanation:
+      "James Naismith, a teacher in Springfield, Massachusetts, invented it to keep his class busy indoors over the winter. The first hoops were peach baskets, so someone had to fetch the ball after every basket.",
+    source: { label: "James Naismith (Wikipedia)", url: "https://en.wikipedia.org/wiki/James_Naismith" },
+  },
+  {
+    id: "first-modern-olympics",
+    kind: "History",
+    prompt: "In what year were the first modern Olympics held?",
+    unit: "year",
+    answer: 1896,
+    answerText: "1896",
+    explanation:
+      "They were held in Athens, with about 240 athletes from 14 countries, all men. Women first competed 4 years later, in Paris.",
+    source: { label: "1896 Summer Olympics (Wikipedia)", url: "https://en.wikipedia.org/wiki/1896_Summer_Olympics" },
+  },
+  {
+    id: "first-world-cup",
+    kind: "History",
+    prompt: "In what year was the first FIFA World Cup played?",
+    unit: "year",
+    answer: 1930,
+    answerText: "1930",
+    explanation:
+      "Uruguay hosted and won it. Only 13 teams took part, because many European teams didn't want to make the 2-week boat trip to South America.",
+    source: { label: "1930 FIFA World Cup (Wikipedia)", url: "https://en.wikipedia.org/wiki/1930_FIFA_World_Cup" },
+  },
+  {
+    id: "first-wimbledon",
+    kind: "History",
+    prompt: "In what year was the first Wimbledon tournament played?",
+    unit: "year",
+    answer: 1877,
+    answerText: "1877",
+    explanation:
+      "It was a men's singles event with 22 players, organized by a croquet club to pay for a pony-drawn roller for its lawns.",
+    source: { label: "1877 Wimbledon Championship (Wikipedia)", url: "https://en.wikipedia.org/wiki/1877_Wimbledon_Championship" },
   },
 ];
 

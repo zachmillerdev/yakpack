@@ -15,6 +15,11 @@ export interface MyGame {
   score: number | null;
   place: number | null;
   playerCount: number;
+  /**
+   * Daily games only: where your score ranks among everyone who played that day's daily, as "top N%"
+   * (1 = the best). Null for other games, or when you're the only one so far.
+   */
+  topPercent: number | null;
 }
 
 /** GET /api/games/:id: one finished Ballpark game. Players are numbered rather than identified. */

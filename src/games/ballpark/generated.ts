@@ -2,7 +2,7 @@
 // - Picking from a list: "Name a country whose population is closest to X million", "Who was the Xth
 //   president?", "What language has closest to X million native speakers?" (see pickers.ts)
 // - "What is the top speed of a cheetah?", for one of 100 animals (animals.ts)
-// - Formula questions with random numbers: compound interest, bell curves and so on (formulas.ts)
+// - Formula questions with random numbers: bell curves and the scale of the solar system (formulas.ts)
 // Shared by the browser and the room server: keep it free of browser-only code.
 import { ANIMALS } from "./animals";
 import { COUNTRIES, POPULATION_SOURCE } from "./countries";
@@ -35,7 +35,7 @@ const article = (name: string) => (/^[aeiou]/i.test(name) ? "an" : "a");
 
 const COUNTRY: Template = {
   prefix: "country-pop:",
-  share: 1 / 10,
+  share: 1 / 20,
   // In millions.
   random: (rand) => String(niceTarget(COUNTRIES.filter((c) => c.population >= MIN_POP && c.population <= MAX_POP).map((c) => c.population / 1e6), rand)),
   build: (param, id) => {
@@ -61,7 +61,7 @@ const COUNTRY: Template = {
 
 const PRESIDENT: Template = {
   prefix: "president:",
-  share: 1 / 10,
+  share: 1 / 20,
   random: (rand) => String(1 + Math.floor(rand() * LATEST_PRESIDENT)),
   build: (param, id) => {
     const n = positiveInt(param);
@@ -147,7 +147,7 @@ const TEMPLATES: Template[] = [COUNTRY, PRESIDENT, LANGUAGE, ANIMAL, ...FORMULA_
 
 /**
  * The question ids for one game. Each question independently has a `share` chance of being each generated
- * kind (1 in 10 for countries and presidents, 1 in 20 for languages and animals, and each formula
+ * kind (1 in 20 each for presidents, countries, languages and animals, and each formula
  * question as often as any one fixed question) and is otherwise a fixed question. Nothing is guaranteed:
  * a game can have none of a kind, or several.
  */

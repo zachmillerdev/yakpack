@@ -28,6 +28,33 @@ li:last-child > .row {
   justify-content: center;
 }
 
+.daily {
+  color: var(--amber);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.kind {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font: 500 0.64rem var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kindDaily {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
 .main {
   flex: 1;
   min-width: 0;
@@ -54,4 +81,11 @@ li:last-child > .row {
 
 .compact .score {
   font-size: 1.05rem;
+}
+
+/* On phones, leave out the question count so each row stays short. */
+@media (max-width: 480px) {
+  .rounds {
+    display: none;
+  }
 }

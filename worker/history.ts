@@ -81,16 +81,42 @@ export async function saveBallparkGame(env: Env, game: FinishedBallparkGame): Pr
 /** GET /api/me/games: the visitor's most recent finished games. */
 export async function myGames(env: Env, user: User): Promise<MyGame[]> {
   const { results } = await env.DB.prepare(
-    `SELECT g.id, g.game_type, g.settings, g.finished_at, me.score, me.place,
-            (SELECT COUNT(*) FROM game_players p WHERE p.game_id = g.id) AS player_count
-       FROM game_players me
-       JOIN games g ON g.id = me.game_id
-      WHERE me.user_id = ?
-      ORDER BY g.finished_at DESC
-      LIMIT 50`,
+    // For daily games, also count everyone who played the same day's daily, and how many of them scored
+    // higher, to work out "top N%". Each daily play is its own game, marked in its settings JSON.
+    `WITH mine AS (
+       SELECT g.id, g.game_type, g.settings, g.finished_at, me.score, me.place,
+              json_extract(g.settings, '$.mode') AS mode, json_extract(g.settings, '$.day') AS day
+         FROM game_players me
+         JOIN games g ON g.id = me.game_id
+        WHERE me.user_id = ?
+        ORDER BY g.finished_at DESC
+        LIMIT 50
+     ),
+     daily AS (
+       SELECT json_extract(g.settings, '$.day') AS day, p.score
+         FROM games g JOIN game_players p ON p.game_id = g.id
+        WHERE g.game_type = 'ballpark' AND json_extract(g.settings, '$.mode') = 'daily'
+          AND json_extract(g.settings, '$.day') IN (SELECT day FROM mine WHERE mode = 'daily')
+     )
+     SELECT m.id, m.game_type, m.settings, m.finished_at, m.score, m.place,
+            (SELECT COUNT(*) FROM game_players p WHERE p.game_id = m.id) AS player_count,
+            CASE WHEN m.mode = 'daily' THEN (SELECT COUNT(*) FROM daily d WHERE d.day = m.day) END AS daily_players,
+            CASE WHEN m.mode = 'daily' THEN (SELECT COUNT(*) FROM daily d WHERE d.day = m.day AND d.score > m.score) END AS daily_higher
+       FROM mine m
+      ORDER BY m.finished_at DESC`,
   )
     .bind(user.id)
-    .all<{ id: string; game_type: string; settings: string; finished_at: number; score: number | null; place: number | null; player_count: number }>();
+    .all<{
+      id: string;
+      game_type: string;
+      settings: string;
+      finished_at: number;
+      score: number | null;
+      place: number | null;
+      player_count: number;
+      daily_players: number | null;
+      daily_higher: number | null;
+    }>();
 
   return results.map((r) => ({
     id: r.id,
@@ -100,6 +126,11 @@ export async function myGames(env: Env, user: User): Promise<MyGame[]> {
     score: r.score,
     place: r.place,
     playerCount: r.player_count,
+    // Top N%: your rank among that day's players, rounded up so the best score is "top 1%" or better.
+    topPercent:
+      r.daily_players != null && r.daily_players > 1 && r.daily_higher != null
+        ? Math.max(1, Math.ceil(((r.daily_higher + 1) / r.daily_players) * 100))
+        : null,
   }));
 }
 
