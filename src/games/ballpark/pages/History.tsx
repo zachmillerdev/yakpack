@@ -43,7 +43,7 @@ export default function History() {
         ) : games == null ? (
           <p className={ui.muted}>Loading…</p>
         ) : games.length === 0 ? (
-          <p className={ui.muted}>No finished games yet. Games you finish in a room show up here.</p>
+          <p className={ui.muted}>No finished games yet.</p>
         ) : !shown?.length ? (
           <p className={ui.muted}>{filter === "daily" ? "No daily games yet." : "No games with friends yet."}</p>
         ) : (

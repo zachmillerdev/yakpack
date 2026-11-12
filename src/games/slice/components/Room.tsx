@@ -193,7 +193,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
               <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" {...startTap}>
                 Start game
               </button>
-              {room.players.length < 2 && <span className={ui.muted}>You can start alone, or wait for friends to join.</span>}
+              {room.players.length < 2 && <span className={ui.muted}>Start solo or wait for friends.</span>}
             </>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>

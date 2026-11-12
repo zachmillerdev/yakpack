@@ -154,7 +154,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
               <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" onClick={() => send({ type: "start" })}>
                 Start game
               </button>
-              {room.players.length < 2 && <span className={ui.muted}>You can start alone, or wait for friends to join.</span>}
+              {room.players.length < 2 && <span className={ui.muted}>Start solo or wait for friends.</span>}
             </>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>
