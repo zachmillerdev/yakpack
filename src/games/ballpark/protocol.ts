@@ -5,7 +5,7 @@ import type { PickKind } from "./pickers";
 
 export const MAX_PLAYERS = 8;
 export const ROUND_OPTIONS = [5, 10, 15] as const;
-export const TIMER_OPTIONS = [0, 30, 60] as const; // seconds; 0 means no timer
+export const TIMER_OPTIONS = [30, 45, 60, 0] as const; // seconds, in the order shown; 0 means no timer
 export type RoundCount = (typeof ROUND_OPTIONS)[number];
 export type TimerSeconds = (typeof TIMER_OPTIONS)[number];
 
