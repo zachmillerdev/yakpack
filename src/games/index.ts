@@ -4,6 +4,7 @@ import { PUZZLES } from "./think-twice/puzzles";
 import { loadProgress } from "./think-twice/lib/progress";
 import Ballpark from "./ballpark/Ballpark";
 import { MAX_PLAYERS } from "./ballpark/protocol";
+import { QUESTION_COUNT } from "./ballpark/questions";
 import Slice from "./slice/Slice";
 import { CATEGORIES } from "./slice/categories";
 import { MAX_PLAYERS as SLICE_MAX_PLAYERS } from "./slice/protocol";
@@ -27,7 +28,7 @@ export const GAMES: Game[] = [
     slug: "ballpark",
     title: "Ballpark",
     tagline: "The closer you get, the more you score.",
-    facts: [`Up to ${MAX_PLAYERS} players`],
+    facts: [`Up to ${MAX_PLAYERS} players`, `${QUESTION_COUNT} questions`],
     Component: Ballpark,
   },
   {

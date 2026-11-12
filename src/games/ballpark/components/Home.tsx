@@ -59,9 +59,6 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
 
   return (
     <div className={styles.grid}>
-      <div className={styles.daily}>
-        <DailyCard />
-      </div>
       <section className={`${ui.panel} ${styles.play}`}>
         <h2 className={ui.panelTitle}>Play with friends</h2>
         <p className={ui.muted}>
@@ -120,6 +117,9 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
           )}
         </div>
       </section>
+      <div className={styles.daily}>
+        <DailyCard />
+      </div>
       <div className={styles.recent}>
         <RecentGames />
       </div>

@@ -16,21 +16,23 @@ export default function DailyCard() {
 
   return (
     <section className={ui.panel}>
-      <div className={styles.head}>
-        <h2 className={ui.panelTitle}>Daily</h2>
-        <span className={styles.badge}>Coming soon</span>
-      </div>
+      <h2 className={ui.panelTitle}>Daily</h2>
       <p className={ui.muted}>
         {DAILY_QUESTIONS} questions, {DAILY_SECONDS} seconds each. One try a day, see how you stack up.
       </p>
       <div className={styles.today}>
         <span className={ui.label}>Today</span>
         <span className={styles.date}>{today}</span>
-        <span className={styles.next}>Next one in {untilMidnight(now)}</span>
       </div>
-      <button className={`${ui.btn} ${ui.primary}`} type="button" disabled>
-        Start
-      </button>
+      {/* Not built yet: a "Coming soon" strip laid across the disabled Start button. */}
+      <div className={styles.startWrap}>
+        <button className={`${ui.btn} ${ui.primary}`} type="button" disabled aria-describedby="daily-soon">
+          Start
+        </button>
+        <span id="daily-soon" className={styles.soon}>
+          Coming soon
+        </span>
+      </div>
     </section>
   );
 }
@@ -43,12 +45,4 @@ function useMinute(): number {
     return () => clearInterval(id);
   }, []);
   return now;
-}
-
-/** "7h 12m" until local midnight. */
-function untilMidnight(now: number): string {
-  const midnight = new Date(now);
-  midnight.setHours(24, 0, 0, 0);
-  const minutes = Math.ceil((midnight.getTime() - now) / 60_000);
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
