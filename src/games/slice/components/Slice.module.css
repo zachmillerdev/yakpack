@@ -62,6 +62,13 @@
   gap: 8px;
 }
 
+/* A column of panels (a room, a results page), with the same 18px gap as between the home page's columns. */
+.panels {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 /* Room bar and lobby */
 .bar {
   display: flex;
@@ -282,6 +289,25 @@
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 0.95rem;
+}
+
+.skippedNote {
+  background: var(--amber-soft);
+}
+
+/* The host's Skip category button, at the bottom of the category panel. */
+.skipRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 10px;
+  margin-top: 16px;
+}
+
+.skipAsk {
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
 .lastRight {

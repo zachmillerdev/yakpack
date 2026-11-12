@@ -94,6 +94,10 @@ export interface RoomView {
   /** Points each player has scored in this category, by player id. */
   roundPoints: Record<string, number>;
   log: TurnLogEntry[];
+  /** The title of the category the host just skipped, until someone guesses in its replacement. */
+  skipped: string | null;
+  /** Whether there's an unused category left to skip to. */
+  canSkip: boolean;
   /** Once a finished game is saved: its id. */
   gameId: string | null;
 }
@@ -104,6 +108,8 @@ export type ClientMessage =
   | { type: "guess"; pick: string }
   | { type: "guess"; text: string }
   | { type: "next" }
+  /** Host only, during turns: swap the current category for a new one. */
+  | { type: "skip" }
   | { type: "playAgain" }
   | { type: "kick"; playerId: string }
   | { type: "leave" };

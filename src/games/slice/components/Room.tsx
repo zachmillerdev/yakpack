@@ -66,7 +66,7 @@ export default function Room({ code, name, onExit }: Props) {
   };
 
   return (
-    <div className={ui.stack}>
+    <div className={styles.panels}>
       <div className={styles.bar}>
         <span>
           Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
@@ -78,7 +78,7 @@ export default function Room({ code, name, onExit }: Props) {
       </div>
 
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "turns" && <Turns room={room} you={you} send={send} notice={notice} />}
+      {room.phase === "turns" && <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} />}
       {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "finished" && <Final room={room} you={you} isHost={isHost} send={send} onExit={exit} />}
     </div>
@@ -233,7 +233,19 @@ function describe(entry: TurnLogEntry, name: string): ReactNode {
   );
 }
 
-function Turns({ room, you, send, notice }: { room: RoomView; you: string; send: Send; notice: { message: string; at: number } | null }) {
+function Turns({
+  room,
+  you,
+  isHost,
+  send,
+  notice,
+}: {
+  room: RoomView;
+  you: string;
+  isHost: boolean;
+  send: Send;
+  notice: { message: string; at: number } | null;
+}) {
   const category = room.category!;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
@@ -265,6 +277,13 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
         {room.deadline && room.settings.timer ? <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} /> : null}
         <h2 className={styles.categoryTitle}>{category.title}</h2>
         {category.note && <p className={styles.note}>{category.note}</p>}
+
+        {room.skipped && (
+          <p className={`${styles.last} ${styles.skippedNote}`} role="status">
+            {isHost ? "You" : (room.players.find((p) => p.isHost)?.name ?? "The host")} skipped <strong>{room.skipped}</strong>. Here's a new
+            category.
+          </p>
+        )}
 
         {last && (
           <p className={`${styles.last} ${last.result === "right" ? styles.lastRight : styles.lastWrong}`} aria-live="polite">
@@ -323,10 +342,43 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
           <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
           <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
         </div>
+
+        {isHost && room.canSkip && <SkipCategory key={room.round + category.id} found={category.answers.length > 0} send={send} />}
       </section>
 
       <TurnOrder room={room} you={you} />
     </>
+  );
+}
+
+/**
+ * The host's "Skip category" button, which swaps the category for one this game hasn't used. It asks first, since
+ * any points already found in the category are taken back.
+ */
+function SkipCategory({ found, send }: { found: boolean; send: Send }) {
+  const [asking, setAsking] = useState(false);
+  const confirm = useTap(() => send({ type: "skip" }));
+  if (!asking) {
+    return (
+      <div className={styles.skipRow}>
+        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={() => setAsking(true)}>
+          Skip category
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.skipRow}>
+      <span className={styles.skipAsk}>
+        Swap this category for a new one?{found ? " Points found in it so far won't count." : ""}
+      </span>
+      <button className={`${ui.btn} ${ui.primary} ${styles.leave}`} type="button" {...confirm}>
+        Skip it
+      </button>
+      <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={() => setAsking(false)}>
+        Keep playing
+      </button>
+    </div>
   );
 }
 

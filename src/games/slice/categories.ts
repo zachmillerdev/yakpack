@@ -127,7 +127,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "olympic-golds",
-    title: "Most Summer Olympic gold medals",
+    title: "Countries with the most Summer Olympic gold medals",
     measure: "Gold medals",
     list: "olympic",
     answers: [
@@ -280,7 +280,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "world-cup-wins",
-    title: "Most men's World Cup wins",
+    title: "Countries with the most men's World Cup wins",
     measure: "Titles",
     list: "worldcup",
     answers: [
@@ -298,7 +298,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-economies",
-    title: "Largest economies",
+    title: "Countries with the largest economies",
     measure: "GDP, 2026",
     list: "country",
     answers: [
@@ -316,7 +316,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "world-heritage-sites",
-    title: "Most UNESCO World Heritage Sites",
+    title: "Countries with the most UNESCO World Heritage Sites",
     measure: "Sites",
     list: "country",
     answers: [
@@ -334,7 +334,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "winter-golds",
-    title: "Most Winter Olympic gold medals",
+    title: "Countries with the most Winter Olympic gold medals",
     measure: "Gold medals",
     list: "olympic",
     answers: [
@@ -352,7 +352,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "oil-producers",
-    title: "Biggest oil producers",
+    title: "Countries that produce the most oil",
     measure: "Oil production, 2023",
     list: "country",
     answers: [
@@ -370,7 +370,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "coffee-producers",
-    title: "Biggest coffee producers",
+    title: "Countries that grow the most coffee",
     measure: "Coffee harvest, 2024/25",
     list: "country",
     answers: [
@@ -388,7 +388,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "highest-states",
-    title: "Highest US states",
+    title: "US states with the highest peaks",
     measure: "Highest point",
     list: "state",
     answers: [
@@ -586,7 +586,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "world-series-titles",
-    title: "Most World Series titles",
+    title: "MLB teams with the most World Series titles",
     measure: "Titles",
     list: "mlbteam",
     answers: [
@@ -604,7 +604,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "career-home-runs",
-    title: "Most career home runs (MLB)",
+    title: "MLB players with the most career home runs",
     measure: "Home runs",
     list: "mlbplayer",
     answers: [
@@ -622,7 +622,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "grand-slam-titles",
-    title: "Most men's Grand Slam singles titles",
+    title: "Men with the most Grand Slam singles titles",
     measure: "Titles",
     list: "tennis",
     answers: [
@@ -640,7 +640,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "f1-race-wins",
-    title: "Most Formula 1 race wins",
+    title: "Drivers with the most Formula 1 race wins",
     measure: "Race wins",
     list: "f1",
     answers: [
@@ -658,7 +658,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "champions-league-titles",
-    title: "Most Champions League titles",
+    title: "Clubs with the most Champions League titles",
     measure: "Titles",
     list: "club",
     answers: [
@@ -676,7 +676,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "wine-producers",
-    title: "Biggest wine producers",
+    title: "Countries that produce the most wine",
     measure: "Wine produced, 2024",
     list: "country",
     answers: [
@@ -694,7 +694,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "cocoa-producers",
-    title: "Biggest cocoa producers",
+    title: "Countries that grow the most cocoa",
     measure: "Cocoa beans grown, 2024",
     list: "country",
     answers: [
@@ -730,7 +730,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "longest-coastlines",
-    title: "Longest coastlines",
+    title: "Countries with the longest coastlines",
     measure: "Coastline",
     list: "country",
     answers: [
@@ -748,7 +748,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "paris-2024-medals",
-    title: "Most medals at the Paris 2024 Olympics",
+    title: "Countries with the most medals at the Paris 2024 Olympics",
     measure: "Medals",
     list: "olympic",
     answers: [
@@ -1383,7 +1383,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "hot-100-top-10s",
-    title: "Most top-10 hits on the Billboard Hot 100",
+    title: "Artists with the most top-10 hits on the Billboard Hot 100",
     measure: "Top-10 hits",
     people: true,
     answers: [
@@ -1401,7 +1401,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "grammy-wins",
-    title: "Most Grammy wins",
+    title: "People with the most Grammy wins",
     measure: "Grammys won",
     people: true,
     answers: [
@@ -1419,7 +1419,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "grammy-nominations",
-    title: "Most Grammy nominations",
+    title: "People with the most Grammy nominations",
     measure: "Grammy nominations",
     people: true,
     answers: [
@@ -1437,7 +1437,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "halftime-shows",
-    title: "Most-watched Super Bowl halftime shows",
+    title: "Headliners of the most-watched Super Bowl halftime shows",
     measure: "US viewers",
     people: true,
     answers: [
@@ -1455,7 +1455,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "tours-2025",
-    title: "Highest-grossing tours of 2025",
+    title: "Artists with the highest-grossing tours of 2025",
     measure: "Tour gross",
     people: true,
     answers: [
