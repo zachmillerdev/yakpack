@@ -33,7 +33,7 @@ export const GAMES: Game[] = [
   {
     slug: "slice",
     title: "Slice",
-    tagline: "Take turns naming the answers. Each one is worth its slice of the pie.",
+    tagline: "Take turns naming answers to grab the biggest slices of the pie.",
     facts: [`Up to ${SLICE_MAX_PLAYERS} players`, `${CATEGORIES.length} categories`],
     Component: Slice,
   },

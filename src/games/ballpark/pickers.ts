@@ -107,11 +107,13 @@ function index(options: PickOption[]): Indexed[] {
   return idx;
 }
 
-/** The option exactly matching what was typed (its name or another of its names), if any. */
+/** The option exactly matching what was typed (its name or another of its names), if any. A leading "the" is
+ * optional on both sides: "the netherlands" finds Netherlands, and "incredibles" finds The Incredibles. */
 export function findIn(options: PickOption[], text: string): PickOption | undefined {
-  const t = normalize(text).replace(/^the /, "");
+  const bare = (s: string) => s.replace(/^the /, "");
+  const t = bare(normalize(text));
   if (!t) return undefined;
-  return index(options).find((s) => s.name === t || s.aliases.includes(t))?.option;
+  return index(options).find((s) => bare(s.name) === t || s.aliases.some((a) => bare(a) === t))?.option;
 }
 
 /** Options to suggest as someone types, best matches first (ties in alphabetical order if `alphabetical`). */
