@@ -24,17 +24,6 @@ export interface Game {
 /** Every game on the site, in the order they appear in The Yak Pack (/games). To add a game, add it here. */
 export const GAMES: Game[] = [
   {
-    slug: "think-twice",
-    title: "Think Twice",
-    tagline: "Classic brain teasers. Explain your reasoning and get it graded.",
-    facts: ["Single player", `${PUZZLES.length} puzzles`, "Logic, probability, game theory"],
-    progress: () => {
-      const solved = Object.values(loadProgress()).filter((r) => r.status === "right").length;
-      return solved ? { done: solved, total: PUZZLES.length } : null;
-    },
-    Component: ThinkTwice,
-  },
-  {
     slug: "ballpark",
     title: "Ballpark",
     tagline: "Guess the answer. The closer you get, the more you score.",
@@ -47,5 +36,16 @@ export const GAMES: Game[] = [
     tagline: "Take turns naming the answers. Each one is worth its slice of the pie.",
     facts: [`Up to ${SLICE_MAX_PLAYERS} players`, `${CATEGORIES.length} categories`],
     Component: Slice,
+  },
+  {
+    slug: "think-twice",
+    title: "Think Twice",
+    tagline: "Classic brain teasers. Explain your reasoning and get it graded.",
+    facts: ["Single player", `${PUZZLES.length} puzzles`, "Logic, probability, game theory"],
+    progress: () => {
+      const solved = Object.values(loadProgress()).filter((r) => r.status === "right").length;
+      return solved ? { done: solved, total: PUZZLES.length } : null;
+    },
+    Component: ThinkTwice,
   },
 ];

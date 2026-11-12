@@ -69,7 +69,7 @@ function SliceShell({ children, banner }: { children: ReactNode; banner: boolean
             <PieLogo />
             <div>
               <h1 className={styles.title}>Slice</h1>
-              <p className={styles.tagline}>Name the answers. Each one is worth its slice of the pie.</p>
+              <p className={styles.tagline}>Try to get the biggest slices of the pie.</p>
             </div>
           </div>
         </header>
