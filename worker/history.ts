@@ -1,5 +1,6 @@
 // Finished games: saving them, and reading them back for the history and results pages.
-import type { BallparkGameResult, MyGame } from "../src/lib/apiTypes";
+import { getCategory } from "../src/games/slice/categories";
+import type { BallparkGameResult, GameResult, MyGame, SliceGameResult } from "../src/lib/apiTypes";
 import type { Env } from "./env";
 import { newId, type User } from "./session";
 
@@ -173,8 +174,16 @@ export async function myGames(env: Env, user: User, gameType = "ballpark"): Prom
   }));
 }
 
+/** GET /api/games/:id: one finished game of any kind, or null if there's no such game. */
+export async function gameResult(env: Env, id: string, viewer: User | null): Promise<GameResult | null> {
+  const type = await env.DB.prepare("SELECT game_type FROM games WHERE id = ?").bind(id).first<string>("game_type");
+  if (type === "ballpark") return ballparkGame(env, id, viewer);
+  if (type === "slice") return sliceGame(env, id, viewer);
+  return null;
+}
+
 /**
- * GET /api/games/:id: everything about one finished Ballpark game. Anyone with the link can see it, so it
+ * Everything about one finished Ballpark game. Anyone with the link can see it, so it
  * doesn't reveal user ids: players are numbered, and `isYou` marks the visitor.
  */
 export async function ballparkGame(env: Env, id: string, viewer: User | null): Promise<BallparkGameResult | null> {
@@ -196,6 +205,7 @@ export async function ballparkGame(env: Env, id: string, viewer: User | null): P
 
   return {
     id: game.id,
+    gameType: "ballpark",
     settings: JSON.parse(game.settings) as { rounds: number; timer: number },
     startedAt: game.started_at,
     finishedAt: game.finished_at,
@@ -216,5 +226,68 @@ export async function ballparkGame(env: Env, id: string, viewer: User | null): P
         .filter((g) => g.position === q.position)
         .map((g) => ({ player: index.get(g.user_id) ?? -1, guess: g.guess, pick: g.pick ?? undefined, points: g.points })),
     })),
+  };
+}
+
+/** What a Slice game saves in its settings JSON (see saveGame in slice-room.ts). */
+interface SavedSliceSettings {
+  rounds: number;
+  timer: number;
+  /** Each category played, with who found each answer (by name), in the same order as the category's answers. */
+  categories: { id: string; foundBy: (string | null)[] }[];
+  /** Each player's slice color by name. Games saved before colors were added don't have it. */
+  colors?: Record<string, number>;
+}
+
+/**
+ * One finished Slice game. The answers come from categories.ts rather than the database, so a category that's
+ * since been removed is left out.
+ */
+export async function sliceGame(env: Env, id: string, viewer: User | null): Promise<SliceGameResult | null> {
+  const game = await env.DB.prepare("SELECT id, game_type, settings, started_at, finished_at FROM games WHERE id = ?")
+    .bind(id)
+    .first<{ id: string; game_type: string; settings: string; started_at: number; finished_at: number }>();
+  if (!game || game.game_type !== "slice") return null;
+  const { results: playerRows } = await env.DB.prepare(
+    "SELECT user_id, display_name, score, place FROM game_players WHERE game_id = ? ORDER BY place, display_name",
+  )
+    .bind(id)
+    .all<{ user_id: string; display_name: string; score: number; place: number }>();
+
+  const settings = JSON.parse(game.settings) as SavedSliceSettings;
+  const categories = settings.categories.flatMap((played) => {
+    const c = getCategory(played.id);
+    if (!c) return [];
+    return [
+      {
+        id: c.id,
+        title: c.title,
+        measure: c.measure,
+        people: !!c.people,
+        source: c.source,
+        answers: c.answers.map((a, i) => ({ id: a.id, label: a.label, valueText: a.valueText, points: a.points, foundBy: played.foundBy[i] ?? null })),
+      },
+    ];
+  });
+
+  // Older games didn't save colors: hand them out in standings order, then to anyone else who found something.
+  const colors: Record<string, number> = { ...settings.colors };
+  const names = [...playerRows.map((p) => p.display_name), ...categories.flatMap((c) => c.answers.map((a) => a.foundBy))];
+  let next = 0;
+  for (const name of names) {
+    if (name == null || colors[name] != null) continue;
+    while (Object.values(colors).includes(next)) next++;
+    colors[name] = next;
+  }
+
+  return {
+    id: game.id,
+    gameType: "slice",
+    settings: { rounds: settings.rounds, timer: settings.timer },
+    startedAt: game.started_at,
+    finishedAt: game.finished_at,
+    players: playerRows.map((p, i) => ({ player: i, name: p.display_name, score: p.score, place: p.place, isYou: p.user_id === viewer?.id })),
+    colors,
+    categories,
   };
 }

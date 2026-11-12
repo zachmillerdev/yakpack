@@ -55,15 +55,18 @@ export default function Slice() {
   );
 }
 
-/** Slice's page frame and header. On phones, only the home screen shows the big title. */
-function SliceShell({ children, banner }: { children: ReactNode; banner: boolean }) {
+/**
+ * Slice's page frame and header. On phones, only the home screen (`banner`) shows the big title. `back` replaces
+ * the link back to The Yak Pack.
+ */
+export function SliceShell({ children, banner = false, back }: { children: ReactNode; banner?: boolean; back?: { to: string; label: string } }) {
   useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>
       <div className={styles.wrap}>
         <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
-          <Link className={styles.back} to="/games">
-            ← The Yak Pack
+          <Link className={styles.back} to={back?.to ?? "/games"}>
+            ← {back?.label ?? "The Yak Pack"}
           </Link>
           <div className={styles.titleRow}>
             <PieLogo />

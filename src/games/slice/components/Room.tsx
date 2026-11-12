@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Link } from "react-router";
 import { LISTS } from "../lists";
 import { compactText } from "../match";
 import {
@@ -509,6 +510,11 @@ function Final({ room, you, isHost, send, onExit }: { room: RoomView; you: strin
         <button className={ui.btn} type="button" onClick={onExit}>
           Leave room
         </button>
+        {room.gameId && (
+          <Link className={styles.results} to={`/games/slice/results/${room.gameId}`}>
+            Review every category →
+          </Link>
+        )}
       </div>
     </section>
   );

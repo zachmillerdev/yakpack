@@ -5,6 +5,8 @@ import Home from "./pages/Home";
 import YakPack from "./pages/YakPack";
 import BallparkHistory from "./games/ballpark/pages/History";
 import BallparkResults from "./games/ballpark/pages/Results";
+import SliceHistory from "./games/slice/pages/History";
+import SliceResults from "./games/slice/pages/Results";
 import NotFound from "./pages/NotFound";
 import { GAMES } from "./games";
 import "./styles/global.css";
@@ -20,6 +22,8 @@ createRoot(document.getElementById("root")!).render(
         ))}
         <Route path="/games/ballpark/history" element={<BallparkHistory />} />
         <Route path="/games/ballpark/results/:id" element={<BallparkResults />} />
+        <Route path="/games/slice/history" element={<SliceHistory />} />
+        <Route path="/games/slice/results/:id" element={<SliceResults />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

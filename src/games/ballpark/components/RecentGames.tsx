@@ -6,9 +6,9 @@ import styles from "./RecentGames.module.css";
 
 const SHOWN = 3;
 
-/** The last few games this browser finished, or a note saying they'll show up here. */
-export default function RecentGames() {
-  const { games } = useMyGames();
+/** The last few games of one kind this browser finished, or a note saying they'll show up here. */
+export default function RecentGames({ gameType = "ballpark" }: { gameType?: string }) {
+  const { games } = useMyGames(gameType);
   // Nothing while loading (or if loading failed), so the empty message doesn't flash up for returning players.
   if (!games) return null;
   if (!games.length) {
@@ -29,7 +29,7 @@ export default function RecentGames() {
           </li>
         ))}
       </ul>
-      <Link className={styles.all} to="/games/ballpark/history">
+      <Link className={styles.all} to={`/games/${gameType}/history`}>
         See all{games.length > SHOWN ? ` ${games.length}` : ""} →
       </Link>
     </section>

@@ -25,6 +25,7 @@ export interface MyGame {
 /** GET /api/games/:id: one finished Ballpark game. Players are numbered rather than identified. */
 export interface BallparkGameResult {
   id: string;
+  gameType: "ballpark";
   settings: { rounds: number; timer: number };
   startedAt: number;
   finishedAt: number;
@@ -38,3 +39,29 @@ export interface BallparkGameResult {
     guesses: { player: number; guess: number | null; pick?: string; points: number }[];
   }[];
 }
+
+/**
+ * GET /api/games/:id for a finished Slice game: the standings, and each category with who found each answer.
+ * Players are numbered rather than identified. `colors` gives each player's slice color (0–7) by name, including
+ * anyone who found answers but isn't in `players` (players without a session aren't saved).
+ */
+export interface SliceGameResult {
+  id: string;
+  gameType: "slice";
+  settings: { rounds: number; timer: number };
+  startedAt: number;
+  finishedAt: number;
+  players: { player: number; name: string; score: number; place: number; isYou: boolean }[];
+  colors: Record<string, number>;
+  categories: {
+    id: string;
+    title: string;
+    measure: string;
+    people: boolean;
+    source: { label: string; url: string };
+    /** Biggest first. `foundBy` is the finder's name, or null if nobody found it. */
+    answers: { id: string; label: string; valueText: string; points: number; foundBy: string | null }[];
+  }[];
+}
+
+export type GameResult = BallparkGameResult | SliceGameResult;

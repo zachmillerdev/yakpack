@@ -327,6 +327,11 @@
   margin-top: 18px;
 }
 
+.results {
+  align-self: center;
+  font-weight: 600;
+}
+
 /* The banner at the top of a finished category, saying what ended it. */
 .over {
   margin: 14px 0 6px;

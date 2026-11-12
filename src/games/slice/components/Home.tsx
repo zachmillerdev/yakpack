@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { loadName, saveName } from "../../../lib/rooms/tickets";
+import RecentGames from "../../ballpark/components/RecentGames";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, cleanName } from "../protocol";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
@@ -130,6 +131,8 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
           <li>After the first category, whoever's behind goes first.</li>
         </ol>
       </section>
+
+      <RecentGames gameType="slice" />
     </div>
   );
 }

@@ -83,7 +83,7 @@ How a game runs (`worker/slice-room.ts`, using the same room setup as Ballpark):
 - Players take turns naming one answer. A right answer scores its points; a wrong one, or running out of time, scores nothing, and the player tries again on their next turn. Naming an answer that's already been found, or a wrong answer someone already tried, isn't a miss: they're told so and keep their turn.
 - A category ends when all 8 answers are found, or when every player has missed in a row (4 players: 4 misses in a row; any right answer resets the count), and then shows every answer. The first category's turn order is random; after that, the lowest total goes first, with ties in random order.
 - Disconnected players keep their place and are skipped. The misses needed to end a category always count everyone in the game, so a dropped connection never ends a round early. With unlimited time, if someone drops out on their turn, they're skipped after 20 seconds (that isn't a miss). If everyone drops out, the game pauses, with no clock running, until someone comes back.
-- Finished games are saved to `games` and `game_players` with `game_type = 'slice'`; the categories and who found each answer are in the `settings` JSON. There's no Slice history page yet.
+- Finished games are saved to `games` and `game_players` with `game_type = 'slice'`; the categories, who found each answer (by name) and each player's slice color are in the `settings` JSON. The results page rebuilds the answers from `categories.ts`, so a category that's later removed drops out of old results.
 
 ## Editing Think Twice puzzles
 
@@ -109,7 +109,7 @@ The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to t
 - `ballpark_questions` and `ballpark_guesses`: Ballpark's details for each game, saved by the room when the host finishes the game, in one transaction.
 - `think_twice_progress`: not used yet.
 
-Pages: `/games/ballpark/history` lists your games, and `/games/ballpark/results/<id>` shows one game question by question (anyone with the link can see it).
+Pages: `/games/ballpark/history` lists your games, and `/games/ballpark/results/<id>` shows one game question by question (anyone with the link can see it). Slice has the same pair: `/games/slice/history` and `/games/slice/results/<id>`, category by category. `GET /api/games/:id` answers for either kind of game, with a `gameType` field, and each results page only shows its own kind.
 
 **Changing the tables:** never edit a migration that has already run. Add a new numbered file in `migrations/` (or run `npx wrangler d1 migrations create DB <name>`), then:
 

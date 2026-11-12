@@ -6,13 +6,13 @@
 //   GET  /api/slice/rooms/:code/ws        Slice: joins a room (WebSocket), handled by the SliceRoom Durable Object
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
 //   GET  /api/me/games?type=ballpark      Your finished games of one kind, newest first
-//   GET  /api/games/:id                   One finished game's full results (the shareable results page)
+//   GET  /api/games/:id                   One finished game's full results, Ballpark or Slice (the shareable results page)
 // The API key lives in the ANTHROPIC_API_KEY secret and never reaches the browser.
 import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
 import { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN } from "../src/games/ballpark/protocol";
 import type { Me } from "../src/lib/apiTypes";
 import type { Env } from "./env";
-import { ballparkGame, myGames } from "./history";
+import { gameResult, myGames } from "./history";
 import { USER_HEADER, currentUser, getOrCreateUser, touchUser } from "./session";
 
 export { BallparkRoom } from "./ballpark-room";
@@ -203,7 +203,7 @@ export default {
 
     const game = pathname.match(/^\/api\/games\/([A-Za-z0-9_-]+)$/);
     if (game) {
-      const result = await ballparkGame(env, game[1], await currentUser(request, env));
+      const result = await gameResult(env, game[1], await currentUser(request, env));
       return result ? json(result) : json({ error: "not_found" }, 404);
     }
 

@@ -6,15 +6,19 @@ import ui from "./ui.module.css";
 import styles from "./GameRow.module.css";
 
 /**
- * One finished game in a list, linking to its results. A tag says what kind of game it was ("Daily" or
- * "Friends"), then how you did ("#142 · Top 27%" or "1st of 4"), when, and your score.
+ * One finished game in a list, linking to its results. For Ballpark, a tag says what kind of game it was ("Daily"
+ * or "Friends"); then how you did ("#142 · Top 27%" or "1st of 4"), when, and your score. Also used for Slice,
+ * whose games are always with friends, so it gets no tag.
  */
 export default function GameRow({ game, compact }: { game: MyGame; compact?: boolean }) {
-  const settings = game.settings as { rounds?: number; mode?: string; day?: number };
+  const settings = game.settings as { rounds?: number; mode?: string; day?: number; categories?: unknown[] };
+  const slice = game.gameType === "slice";
   const daily = settings.mode === "daily";
+  const count = slice ? (settings.categories?.length ?? settings.rounds) : settings.rounds;
+  const countLabel = slice ? (count === 1 ? "category" : "categories") : "questions";
   const multi = !daily && game.playerCount > 1 && game.place != null;
   return (
-    <Link className={`${styles.row} ${compact ? styles.compact : ""}`} to={`/games/ballpark/results/${game.id}`}>
+    <Link className={`${styles.row} ${compact ? styles.compact : ""}`} to={`/games/${game.gameType}/results/${game.id}`}>
       {/* Daily games get a calendar. Room games: a medal for the top 3, otherwise the place; nothing when solo. */}
       {daily ? (
         <span className={`${styles.medal} ${styles.daily}`} title="Daily">
@@ -29,11 +33,16 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
       )}
       <span className={styles.main}>
         <span className={styles.line}>
-          <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Daily" : "Friends"}</span>
+          {!slice && <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Daily" : "Friends"}</span>}
           <span>
             {daily ? [settings.day ? `#${settings.day}` : null, game.topPercent ? `Top ${game.topPercent}%` : null].filter(Boolean).join(" · ") || "Today"
               : multi ? `${ordinal(game.place!)} of ${game.playerCount}` : "Solo game"}
-            {!compact && settings.rounds != null && <span className={`${ui.muted} ${styles.rounds}`}> · {settings.rounds} questions</span>}
+            {!compact && count != null && (
+              <span className={`${ui.muted} ${styles.rounds}`}>
+                {" "}
+                · {count} {countLabel}
+              </span>
+            )}
           </span>
         </span>
         <span className={styles.when}>{compact ? formatDay(game.finishedAt) : formatWhen(game.finishedAt)}</span>

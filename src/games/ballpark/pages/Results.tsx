@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import type { BallparkGameResult } from "../../../lib/apiTypes";
+import type { BallparkGameResult, GameResult } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { resolveQuestion } from "../generated";
@@ -13,7 +13,7 @@ import { formatWhen } from "../components/GameRow";
 import ui from "../components/ui.module.css";
 import styles from "./pages.module.css";
 
-function LinkIcon() {
+export function LinkIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" />
@@ -22,7 +22,7 @@ function LinkIcon() {
   );
 }
 
-function CheckIcon() {
+export function CheckIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -47,7 +47,12 @@ export default function Results() {
         if (cancelled) return;
         if (res.status === 404) setError("not_found");
         else if (!res.ok) setError("failed");
-        else setGame((await res.json()) as BallparkGameResult);
+        else {
+          // The address is shared by every game: a Slice game's id doesn't belong on this page.
+          const result = (await res.json()) as GameResult;
+          if (result.gameType === "ballpark") setGame(result);
+          else setError("not_found");
+        }
       })
       .catch(() => !cancelled && setError("failed"));
     return () => {

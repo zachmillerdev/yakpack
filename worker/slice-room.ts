@@ -548,6 +548,7 @@ export class SliceRoom extends DurableObject<Env> {
             id: c.categoryId,
             foundBy: c.foundBy.map((id) => (id ? (nameOf.get(id) ?? null) : null)),
           })),
+          colors: Object.fromEntries(room.players.map((p) => [p.name, p.color])),
         },
         startedAt: room.startedAt ?? Date.now(),
         finishedAt: Date.now(),
