@@ -1,6 +1,8 @@
 // Slice categories. Each has 8 answers; an answer is worth its share of the category's total, rounded so the
 // category adds up to exactly 100 points. In "least"/"smallest" categories the shares are flipped (each answer is
-// weighted by 1 ÷ its value), so the smallest answer gets the biggest slice. Answers are ids from the category's pick list (lists.ts).
+// weighted by 1 ÷ its value), so the smallest answer gets the biggest slice.
+// With a `list`, players pick from that list (lists.ts) and answers are ids from it. Without one, players type
+// freely, and answers are matched by name, `aliases` and small typos (match.ts).
 // Shared by the browser and the room server: keep it free of browser-only code.
 import type { ListKind } from "./lists";
 
@@ -11,11 +13,16 @@ interface CategoryData {
   title: string;
   /** What's being measured, for the reveal: "Population", "Area". */
   measure: string;
-  list: ListKind;
+  /** The list players pick from. Leave it out for free typing. */
+  list?: ListKind;
+  /** The answers are people (for "who" rather than "which" in messages). Lists say so themselves. */
+  people?: boolean;
+  /** Free typing only: don't accept a lone last word ("Kardashian") as a whole answer. */
+  noShortcuts?: boolean;
   /** "least" for categories like smallest or least populous: smaller values get bigger slices. */
   order?: "most" | "least";
   /** Biggest slice first. `label` is how the answer is shown; `valueText` is the number, written out. */
-  answers: { id: string; label: string; value: number; valueText: string }[];
+  answers: { id: string; label: string; value: number; valueText: string; aliases?: string[] }[];
   /** Anything players should know, shown with the category. */
   note?: string;
   source: { label: string; url: string };
@@ -24,6 +31,8 @@ interface CategoryData {
 export interface Answer {
   id: string;
   label: string;
+  /** Other accepted names, for free typing. */
+  aliases?: string[];
   value: number;
   valueText: string;
   points: number;
@@ -662,6 +671,322 @@ const DATA: CategoryData[] = [
     ],
     note: "Including the European Cup, through 2026.",
     source: { label: "UEFA: PSG retain the Champions League (2026)", url: "https://www.uefa.com/uefachampionsleague/news/02a5-20c02e59f219-15e92acdc717-1000/" },
+  },
+  {
+    id: "wine-producers",
+    title: "Biggest wine producers",
+    measure: "Wine produced, 2024",
+    list: "country",
+    answers: [
+      { id: "ITA", label: "Italy", value: 44.1, valueText: "44.1 million hectoliters" },
+      { id: "FRA", label: "France", value: 36.1, valueText: "36.1 million hectoliters" },
+      { id: "ESP", label: "Spain", value: 31.0, valueText: "31.0 million hectoliters" },
+      { id: "USA", label: "United States", value: 21.1, valueText: "21.1 million hectoliters" },
+      { id: "ARG", label: "Argentina", value: 10.9, valueText: "10.9 million hectoliters" },
+      { id: "AUS", label: "Australia", value: 10.2, valueText: "10.2 million hectoliters" },
+      { id: "CHL", label: "Chile", value: 9.3, valueText: "9.3 million hectoliters" },
+      { id: "ZAF", label: "South Africa", value: 8.8, valueText: "8.8 million hectoliters" },
+    ],
+    note: "Wine produced in 2024.",
+    source: { label: "OIV, State of the World Vine and Wine Sector in 2024", url: "https://www.oiv.int/sites/default/files/2025-04/OIV-State_of_the_World_Vine-and-Wine-Sector-in-2024.pdf" },
+  },
+  {
+    id: "cocoa-producers",
+    title: "Biggest cocoa producers",
+    measure: "Cocoa beans grown, 2024",
+    list: "country",
+    answers: [
+      { id: "CIV", label: "Ivory Coast", value: 1890442, valueText: "1.89 million tonnes" },
+      { id: "IDN", label: "Indonesia", value: 632702, valueText: "633,000 tonnes" },
+      { id: "GHA", label: "Ghana", value: 530000, valueText: "530,000 tonnes" },
+      { id: "ECU", label: "Ecuador", value: 403699, valueText: "404,000 tonnes" },
+      { id: "NGA", label: "Nigeria", value: 350000, valueText: "350,000 tonnes" },
+      { id: "CMR", label: "Cameroon", value: 320000, valueText: "320,000 tonnes" },
+      { id: "BRA", label: "Brazil", value: 297509, valueText: "298,000 tonnes" },
+      { id: "PER", label: "Peru", value: 157253, valueText: "157,000 tonnes" },
+    ],
+    note: "Cocoa beans grown in 2024.",
+    source: { label: "UN Food and Agriculture Organization, via Wikipedia", url: "https://en.wikipedia.org/wiki/List_of_countries_by_cocoa_production" },
+  },
+  {
+    id: "mcdonalds-countries",
+    title: "Countries with the most McDonald's",
+    measure: "McDonald's restaurants",
+    list: "country",
+    answers: [
+      { id: "USA", label: "United States", value: 13697, valueText: "13,697" },
+      { id: "CHN", label: "China", value: 7740, valueText: "7,740" },
+      { id: "JPN", label: "Japan", value: 3025, valueText: "3,025" },
+      { id: "FRA", label: "France", value: 1629, valueText: "1,629" },
+      { id: "CAN", label: "Canada", value: 1520, valueText: "1,520" },
+      { id: "GBR", label: "United Kingdom", value: 1505, valueText: "1,505" },
+      { id: "DEU", label: "Germany", value: 1382, valueText: "1,382" },
+      { id: "BRA", label: "Brazil", value: 1230, valueText: "1,230" },
+    ],
+    note: "Restaurants open at the end of 2025.",
+    source: { label: "List of countries with McDonald's restaurants (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_countries_with_McDonald%27s_restaurants" },
+  },
+  {
+    id: "longest-coastlines",
+    title: "Longest coastlines",
+    measure: "Coastline",
+    list: "country",
+    answers: [
+      { id: "CAN", label: "Canada", value: 202080, valueText: "202,080 km" },
+      { id: "NOR", label: "Norway", value: 83281, valueText: "83,281 km" },
+      { id: "IDN", label: "Indonesia", value: 54716, valueText: "54,716 km" },
+      { id: "RUS", label: "Russia", value: 37653, valueText: "37,653 km" },
+      { id: "PHL", label: "Philippines", value: 36289, valueText: "36,289 km" },
+      { id: "JPN", label: "Japan", value: 29751, valueText: "29,751 km" },
+      { id: "AUS", label: "Australia", value: 25760, valueText: "25,760 km" },
+      { id: "USA", label: "United States", value: 19924, valueText: "19,924 km" },
+    ],
+    note: "Including islands.",
+    source: { label: "CIA World Factbook, via Wikipedia", url: "https://en.wikipedia.org/wiki/List_of_countries_by_length_of_coastline" },
+  },
+  {
+    id: "paris-2024-medals",
+    title: "Most medals at the Paris 2024 Olympics",
+    measure: "Medals",
+    list: "olympic",
+    answers: [
+      { id: "USA", label: "United States", value: 126, valueText: "126" },
+      { id: "CHN", label: "China", value: 91, valueText: "91" },
+      { id: "GBR", label: "Great Britain", value: 65, valueText: "65" },
+      { id: "FRA", label: "France", value: 64, valueText: "64" },
+      { id: "AUS", label: "Australia", value: 53, valueText: "53" },
+      { id: "JPN", label: "Japan", value: 45, valueText: "45" },
+      { id: "ITA", label: "Italy", value: 40, valueText: "40" },
+      { id: "NLD", label: "Netherlands", value: 34, valueText: "34" },
+    ],
+    note: "Gold, silver and bronze combined.",
+    source: { label: "2024 Summer Olympics medal table (Wikipedia)", url: "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table" },
+  },
+  {
+    id: "nobel-countries",
+    title: "Countries with the most Nobel laureates",
+    measure: "Nobel laureates",
+    answers: [
+      { id: "united-states", label: "United States", value: 426, valueText: "426", aliases: ["US", "USA", "U.S.", "America", "United States of America"] },
+      { id: "united-kingdom", label: "United Kingdom", value: 143, valueText: "143", aliases: ["UK", "Britain", "Great Britain", "England"] },
+      { id: "germany", label: "Germany", value: 116, valueText: "116" },
+      { id: "france", label: "France", value: 78, valueText: "78" },
+      { id: "japan", label: "Japan", value: 34, valueText: "34" },
+      { id: "sweden", label: "Sweden", value: 34, valueText: "34" },
+      { id: "russia", label: "Russia", value: 30, valueText: "30", aliases: ["Soviet Union", "USSR", "Russia/USSR"] },
+      { id: "canada", label: "Canada", value: 30, valueText: "30" },
+    ],
+    note: "As the Nobel committee lists them. Russia and the Soviet Union count together.",
+    source: { label: "List of Nobel laureates by country (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_by_country" },
+  },
+  {
+    id: "presidential-vetoes",
+    title: "Presidents with the most vetoes",
+    measure: "Vetoes",
+    list: "president",
+    answers: [
+      { id: "p32", label: "Franklin D. Roosevelt", value: 635, valueText: "635" },
+      { id: "p22", label: "Grover Cleveland", value: 584, valueText: "584" },
+      { id: "p33", label: "Harry S. Truman", value: 250, valueText: "250" },
+      { id: "p34", label: "Dwight D. Eisenhower", value: 181, valueText: "181" },
+      { id: "p18", label: "Ulysses S. Grant", value: 93, valueText: "93" },
+      { id: "p26", label: "Theodore Roosevelt", value: 82, valueText: "82" },
+      { id: "p40", label: "Ronald Reagan", value: 78, valueText: "78" },
+      { id: "p38", label: "Gerald Ford", value: 66, valueText: "66" },
+    ],
+    note: "Regular and pocket vetoes combined, across all their terms.",
+    source: { label: "List of United States presidential vetoes (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_United_States_presidential_vetoes" },
+  },
+  {
+    id: "tallest-mountains",
+    title: "Tallest mountains",
+    measure: "Height",
+    answers: [
+      { id: "mount-everest", label: "Mount Everest", value: 8849, valueText: "8,849 m", aliases: ["Everest", "Sagarmatha", "Chomolungma"] },
+      { id: "k2", label: "K2", value: 8611, valueText: "8,611 m", aliases: ["Mount Godwin-Austen", "Chhogori"] },
+      { id: "kangchenjunga", label: "Kangchenjunga", value: 8586, valueText: "8,586 m", aliases: ["Kanchenjunga", "Khangchendzonga"] },
+      { id: "lhotse", label: "Lhotse", value: 8516, valueText: "8,516 m" },
+      { id: "makalu", label: "Makalu", value: 8485, valueText: "8,485 m" },
+      { id: "cho-oyu", label: "Cho Oyu", value: 8188, valueText: "8,188 m" },
+      { id: "dhaulagiri", label: "Dhaulagiri", value: 8167, valueText: "8,167 m", aliases: ["Dhaulagiri I"] },
+      { id: "manaslu", label: "Manaslu", value: 8163, valueText: "8,163 m" },
+    ],
+    note: "Height above sea level.",
+    source: { label: "List of highest mountains on Earth (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth" },
+  },
+  {
+    id: "largest-lakes",
+    title: "Largest lakes",
+    measure: "Surface area",
+    answers: [
+      { id: "caspian-sea", label: "Caspian Sea", value: 389000, valueText: "389,000 km²", aliases: ["Caspian"] },
+      { id: "lake-superior", label: "Lake Superior", value: 82100, valueText: "82,100 km²", aliases: ["Superior"] },
+      { id: "lake-victoria", label: "Lake Victoria", value: 59940, valueText: "59,940 km²", aliases: ["Victoria"] },
+      { id: "lake-huron", label: "Lake Huron", value: 59570, valueText: "59,570 km²", aliases: ["Huron"] },
+      { id: "lake-michigan", label: "Lake Michigan", value: 57800, valueText: "57,800 km²", aliases: ["Michigan"] },
+      { id: "lake-tanganyika", label: "Lake Tanganyika", value: 32900, valueText: "32,900 km²", aliases: ["Tanganyika"] },
+      { id: "lake-baikal", label: "Lake Baikal", value: 31722, valueText: "31,722 km²", aliases: ["Baikal"] },
+      { id: "great-bear-lake", label: "Great Bear Lake", value: 31153, valueText: "31,153 km²", aliases: ["Great Bear"] },
+    ],
+    note: "By surface area.",
+    source: { label: "List of lakes by area (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_lakes_by_area" },
+  },
+  {
+    id: "longest-rivers",
+    title: "Longest rivers",
+    measure: "Length",
+    answers: [
+      { id: "nile", label: "Nile", value: 6650, valueText: "6,650 km", aliases: ["Nile River", "River Nile"] },
+      { id: "amazon", label: "Amazon", value: 6400, valueText: "6,400 km", aliases: ["Amazon River"] },
+      { id: "yangtze", label: "Yangtze", value: 6300, valueText: "6,300 km", aliases: ["Yangtze River", "Chang Jiang", "Changjiang"] },
+      { id: "mississippi", label: "Mississippi", value: 6275, valueText: "6,275 km (with the Missouri)", aliases: ["Mississippi River", "Missouri", "Missouri River", "Mississippi-Missouri"] },
+      { id: "yenisei", label: "Yenisei", value: 5539, valueText: "5,539 km", aliases: ["Yenisey", "Yenisei River"] },
+      { id: "yellow-river", label: "Yellow River", value: 5464, valueText: "5,464 km", aliases: ["Huang He", "Huanghe", "Yellow"] },
+      { id: "ob", label: "Ob", value: 5410, valueText: "5,410 km (with the Irtysh)", aliases: ["Ob River", "Irtysh", "Ob-Irtysh"] },
+      { id: "paran", label: "Paraná", value: 4880, valueText: "4,880 km", aliases: ["Parana", "Parana River", "Rio de la Plata", "Río de la Plata"] },
+    ],
+    note: "Whole river systems, measured to their farthest source.",
+    source: { label: "List of river systems by length (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_river_systems_by_length" },
+  },
+  {
+    id: "national-park-visits",
+    title: "Most-visited US national parks",
+    measure: "Visits, 2025",
+    answers: [
+      { id: "great-smoky-mountains", label: "Great Smoky Mountains", value: 11527939, valueText: "11.5 million", aliases: ["Great Smokies", "Smoky Mountains", "Smokies", "Great Smoky Mountains National Park"] },
+      { id: "zion", label: "Zion", value: 4984525, valueText: "5.0 million" },
+      { id: "yellowstone", label: "Yellowstone", value: 4762988, valueText: "4.8 million" },
+      { id: "grand-canyon", label: "Grand Canyon", value: 4430653, valueText: "4.4 million" },
+      { id: "yosemite", label: "Yosemite", value: 4278413, valueText: "4.3 million" },
+      { id: "rocky-mountain", label: "Rocky Mountain", value: 4171413, valueText: "4.2 million", aliases: ["Rocky Mountains", "Rockies", "Rocky Mountain National Park"] },
+      { id: "acadia", label: "Acadia", value: 4079318, valueText: "4.1 million" },
+      { id: "grand-teton", label: "Grand Teton", value: 3800648, valueText: "3.8 million", aliases: ["Grand Tetons", "Tetons", "Teton"] },
+    ],
+    note: "National parks only, visits in 2025.",
+    source: { label: "National Park Service figures, via BBC Wildlife", url: "https://www.discoverwildlife.com/environment/us-national-park-recreation-visits-2025" },
+  },
+  {
+    id: "busiest-airports",
+    title: "Busiest airports",
+    measure: "Passengers, 2025",
+    answers: [
+      { id: "atlanta", label: "Atlanta", value: 106.3, valueText: "106.3 million", aliases: ["ATL", "Hartsfield-Jackson", "Hartsfield Jackson Atlanta", "Atlanta Hartsfield"] },
+      { id: "dubai", label: "Dubai", value: 95.2, valueText: "95.2 million", aliases: ["DXB", "Dubai International"] },
+      { id: "tokyo-haneda", label: "Tokyo Haneda", value: 91.7, valueText: "91.7 million", aliases: ["Haneda", "HND", "Tokyo"] },
+      { id: "dallas-fort-worth", label: "Dallas Fort Worth", value: 85.7, valueText: "85.7 million", aliases: ["DFW", "Dallas", "Dallas/Fort Worth", "Dallas-Fort Worth"] },
+      { id: "shanghai-pudong", label: "Shanghai Pudong", value: 85.0, valueText: "85.0 million", aliases: ["Pudong", "PVG", "Shanghai"] },
+      { id: "chicago-o-hare", label: "Chicago O'Hare", value: 84.8, valueText: "84.8 million", aliases: ["O'Hare", "Ohare", "ORD", "Chicago"] },
+      { id: "london-heathrow", label: "London Heathrow", value: 84.5, valueText: "84.5 million", aliases: ["Heathrow", "LHR", "London"] },
+      { id: "istanbul", label: "Istanbul", value: 84.4, valueText: "84.4 million", aliases: ["IST", "Istanbul Airport"] },
+    ],
+    note: "Passengers in 2025. You can type the city, the airport or its code.",
+    source: { label: "ACI World, via Wikipedia", url: "https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic" },
+  },
+  {
+    id: "populous-us-cities",
+    title: "Most populous US cities",
+    measure: "Population",
+    answers: [
+      { id: "new-york", label: "New York", value: 8584629, valueText: "8.58 million", aliases: ["New York City", "NYC", "NY", "Big Apple"] },
+      { id: "los-angeles", label: "Los Angeles", value: 3869089, valueText: "3.87 million", aliases: ["LA", "L.A."] },
+      { id: "chicago", label: "Chicago", value: 2731585, valueText: "2.73 million" },
+      { id: "houston", label: "Houston", value: 2397315, valueText: "2.40 million" },
+      { id: "phoenix", label: "Phoenix", value: 1665481, valueText: "1.67 million" },
+      { id: "philadelphia", label: "Philadelphia", value: 1574281, valueText: "1.57 million", aliases: ["Philly"] },
+      { id: "san-antonio", label: "San Antonio", value: 1548422, valueText: "1.55 million" },
+      { id: "san-diego", label: "San Diego", value: 1406106, valueText: "1.41 million" },
+    ],
+    note: "The cities themselves, not their metro areas.",
+    source: { label: "US Census Bureau, July 2025 estimates", url: "https://www.census.gov/newsroom/press-releases/2026/vintage-2025-city-town-pop-estimates.html" },
+  },
+  {
+    id: "fortune-500",
+    title: "Largest US companies by revenue",
+    measure: "Revenue",
+    answers: [
+      { id: "amazon", label: "Amazon", value: 716.9, valueText: "$716.9 billion" },
+      { id: "walmart", label: "Walmart", value: 713.2, valueText: "$713.2 billion" },
+      { id: "unitedhealth", label: "UnitedHealth", value: 447.6, valueText: "$447.6 billion", aliases: ["UnitedHealth Group", "United Healthcare", "UnitedHealthcare", "UHG"] },
+      { id: "apple", label: "Apple", value: 416.2, valueText: "$416.2 billion" },
+      { id: "mckesson", label: "McKesson", value: 403.4, valueText: "$403.4 billion" },
+      { id: "alphabet", label: "Alphabet", value: 402.8, valueText: "$402.8 billion", aliases: ["Google"] },
+      { id: "cvs", label: "CVS", value: 402.1, valueText: "$402.1 billion", aliases: ["CVS Health"] },
+      { id: "berkshire-hathaway", label: "Berkshire Hathaway", value: 371.4, valueText: "$371.4 billion", aliases: ["Berkshire"] },
+    ],
+    note: "The 2026 Fortune 500.",
+    source: { label: "Fortune 500 (Wikipedia)", url: "https://en.wikipedia.org/wiki/Fortune_500" },
+  },
+  {
+    id: "concert-tours",
+    title: "Artists with the highest-grossing tours",
+    measure: "Tour gross",
+    people: true,
+    answers: [
+      { id: "taylor-swift", label: "Taylor Swift", value: 2077.6, valueText: "$2.08 billion (The Eras Tour)", aliases: ["Swift", "Taylor", "Eras Tour", "The Eras Tour"] },
+      { id: "coldplay", label: "Coldplay", value: 1524.4, valueText: "$1.52 billion (Music of the Spheres)", aliases: ["Music of the Spheres"] },
+      { id: "the-weeknd", label: "The Weeknd", value: 1300, valueText: "$1.3 billion (After Hours til Dawn)", aliases: ["Weeknd"] },
+      { id: "elton-john", label: "Elton John", value: 939.1, valueText: "$939 million (Farewell Yellow Brick Road)", aliases: ["Elton"] },
+      { id: "ed-sheeran", label: "Ed Sheeran", value: 875.7, valueText: "$876 million (+–=÷× Tour)", aliases: ["Sheeran"] },
+      { id: "u2", label: "U2", value: 736.4, valueText: "$736 million (360° Tour)" },
+      { id: "bruce-springsteen", label: "Bruce Springsteen", value: 729.7, valueText: "$730 million (2023–2025 tour)", aliases: ["Springsteen", "The Boss", "Bruce Springsteen and the E Street Band"] },
+      { id: "metallica", label: "Metallica", value: 668.4, valueText: "$668 million (M72 World Tour)" },
+    ],
+    note: "Each artist's biggest single tour, by worldwide gross, as of 2026.",
+    source: { label: "List of highest-grossing concert tours (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_highest-grossing_concert_tours" },
+  },
+  {
+    id: "instagram-followers",
+    title: "Most-followed Instagram accounts",
+    measure: "Followers",
+    people: true,
+    noShortcuts: true,
+    answers: [
+      { id: "instagram", label: "Instagram", value: 685, valueText: "685 million" },
+      { id: "cristiano-ronaldo", label: "Cristiano Ronaldo", value: 678, valueText: "678 million", aliases: ["Ronaldo", "CR7", "Cristiano"] },
+      { id: "lionel-messi", label: "Lionel Messi", value: 515, valueText: "515 million", aliases: ["Messi", "Leo Messi"] },
+      { id: "selena-gomez", label: "Selena Gomez", value: 404, valueText: "404 million", aliases: ["Selena"] },
+      { id: "dwayne-johnson", label: "Dwayne Johnson", value: 382, valueText: "382 million", aliases: ["The Rock", "Rock"] },
+      { id: "kylie-jenner", label: "Kylie Jenner", value: 382, valueText: "382 million", aliases: ["Kylie"] },
+      { id: "ariana-grande", label: "Ariana Grande", value: 363, valueText: "363 million", aliases: ["Ariana"] },
+      { id: "kim-kardashian", label: "Kim Kardashian", value: 344, valueText: "344 million", aliases: ["Kim K", "Kim"] },
+    ],
+    note: "Followers, as of July 2026.",
+    source: { label: "List of most-followed Instagram accounts (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_most-followed_Instagram_accounts" },
+  },
+  {
+    id: "expensive-paintings",
+    title: "Artists of the most expensive paintings ever sold",
+    measure: "Sale price",
+    people: true,
+    answers: [
+      { id: "leonardo-da-vinci", label: "Leonardo da Vinci", value: 450.3, valueText: "$450.3 million (Salvator Mundi, 2017)", aliases: ["da Vinci", "Leonardo", "Salvator Mundi"] },
+      { id: "willem-de-kooning", label: "Willem de Kooning", value: 300, valueText: "about $300 million (Interchange, 2015)", aliases: ["de Kooning", "Interchange"] },
+      { id: "paul-c-zanne", label: "Paul Cézanne", value: 250, valueText: "$250 million+ (The Card Players, 2011)", aliases: ["Cezanne", "Paul Cezanne", "The Card Players"] },
+      { id: "gustav-klimt", label: "Gustav Klimt", value: 236.4, valueText: "$236.4 million (Portrait of Elisabeth Lederer, 2025)", aliases: ["Klimt"] },
+      { id: "paul-gauguin", label: "Paul Gauguin", value: 210, valueText: "$210 million (When Will You Marry?, 2014)", aliases: ["Gauguin", "Nafea Faa Ipoipo"] },
+      { id: "jackson-pollock", label: "Jackson Pollock", value: 200, valueText: "about $200 million (Number 17A, 2015)", aliases: ["Pollock", "Number 17A"] },
+      { id: "rembrandt", label: "Rembrandt", value: 198, valueText: "$198 million (The Standard Bearer, 2022)", aliases: ["Rembrandt van Rijn", "The Standard Bearer"] },
+      { id: "andy-warhol", label: "Andy Warhol", value: 195, valueText: "$195 million (Shot Sage Blue Marilyn, 2022)", aliases: ["Warhol", "Shot Sage Blue Marilyn"] },
+    ],
+    note: "Each artist's priciest sale, in dollars at the time. Some private sales are estimates.",
+    source: { label: "List of most expensive paintings (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_most_expensive_paintings" },
+  },
+  {
+    id: "best-selling-games",
+    title: "Best-selling video games",
+    measure: "Copies sold",
+    answers: [
+      { id: "tetris", label: "Tetris", value: 520, valueText: "520 million (all versions)" },
+      { id: "minecraft", label: "Minecraft", value: 425, valueText: "425 million" },
+      { id: "grand-theft-auto-v", label: "Grand Theft Auto V", value: 230, valueText: "230 million", aliases: ["GTA V", "GTA 5", "GTA5", "Grand Theft Auto 5"] },
+      { id: "red-dead-redemption-2", label: "Red Dead Redemption 2", value: 87, valueText: "87 million", aliases: ["RDR2", "Red Dead 2", "Red Dead Redemption II"] },
+      { id: "wii-sports", label: "Wii Sports", value: 82.9, valueText: "82.9 million" },
+      { id: "mario-kart-8", label: "Mario Kart 8", value: 80.0, valueText: "80.0 million (with Deluxe)", aliases: ["Mario Kart 8 Deluxe", "Mario Kart", "MK8"] },
+      { id: "pubg", label: "PUBG", value: 75, valueText: "75 million", aliases: ["PUBG: Battlegrounds", "PlayerUnknown's Battlegrounds", "Battlegrounds"] },
+      { id: "terraria", label: "Terraria", value: 70, valueText: "70 million" },
+    ],
+    note: "Copies sold, all versions combined, as of 2026.",
+    source: { label: "List of best-selling video games (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_best-selling_video_games" },
   },
 ];
 

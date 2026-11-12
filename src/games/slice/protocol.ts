@@ -46,7 +46,10 @@ export interface PublicCategory {
   title: string;
   measure: string;
   note?: string;
-  list: ListKind;
+  /** The list to pick from, or missing for free typing. */
+  list?: ListKind;
+  /** The answers are people ("who isn't on the list"). */
+  people: boolean;
   /**
    * While the category is played: only the answers found so far, in the order they were found. Once it's over:
    * all of them, biggest first.
@@ -86,7 +89,7 @@ export interface RoomView {
   deadline: number | null;
   /** Misses (wrong answers and timeouts) in a row. The category ends when it reaches the number of players. */
   misses: number;
-  /** Wrong answers already named this category, by pick-list id. */
+  /** Wrong answers already named this category: pick-list ids, or typed answers as compactText (match.ts). */
   wrongIds: string[];
   /** Points each player has scored in this category, by player id. */
   roundPoints: Record<string, number>;
@@ -99,6 +102,7 @@ export type ClientMessage =
   | { type: "settings"; settings: Settings }
   | { type: "start" }
   | { type: "guess"; pick: string }
+  | { type: "guess"; text: string }
   | { type: "next" }
   | { type: "playAgain" }
   | { type: "kick"; playerId: string }

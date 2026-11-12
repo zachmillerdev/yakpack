@@ -72,7 +72,10 @@ The country, president and language questions are answered by picking from a lis
 
 Each category has exactly 8 answers (`ANSWERS_PER_CATEGORY`). An answer is worth its share of the category's total, rounded to whole points so the category adds up to exactly 100 (`splitPoints` in `categories.ts`; every answer is worth at least 1). Categories marked `order: "least"` (least populous, smallest) flip the shares: each answer is weighted by 1 ÷ its value, so the smallest gets the biggest slice. That can be very lopsided (Vatican City is most of the "smallest countries" pie).
 
-**Adding a category:** add an entry to `DATA` in `src/games/slice/categories.ts`, with its 8 answers biggest first, each answer's `id` from its pick list in `lists.ts`, the number used for points (`value`), the number as shown (`valueText`) and a source. If players will need to name something that isn't on any list yet (a movie, a city), add a new list to `lists.ts`. Lists should include plenty of wrong answers, so the suggestions don't give the right ones away. Never change an existing category's `id`.
+**Adding a category:** add an entry to `DATA` in `src/games/slice/categories.ts`, with its 8 answers biggest first, the number used for points (`value`), the number as shown (`valueText`) and a source. Never change an existing category's `id`. There are two kinds:
+
+- **Pick from a list** (`list: "country"` and so on): each answer's `id` comes from that list in `lists.ts`. Players get suggestions as they type, so lists should include plenty of wrong answers, or the suggestions would give the right ones away.
+- **Free typing** (no `list`): players type anything. `match.ts` ignores capitals, accents, punctuation, spacing, a leading "the", "Mt"/"Mount" and company suffixes like "Inc."; forgives 1 typo in names of 5–8 letters and 2 in longer ones (but never a different number, so "GTA IV" isn't "GTA V"); and accepts a lone last word that belongs to just one answer ("Bonds", "Superior"). Anything else has to be listed in the answer's `aliases` ("NYC", "GTA 5", "The Rock"). Set `noShortcuts: true` if last words are ambiguous (the Kardashians), and `people: true` if the answers are people.
 
 How a game runs (`worker/slice-room.ts`, using the same room setup as Ballpark):
 

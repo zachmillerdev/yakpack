@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { LISTS } from "../lists";
+import { compactText } from "../match";
 import {
   MAX_PLAYERS,
   PLAYER_COLORS,
@@ -243,7 +244,7 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
   const wrongIds = new Set(room.wrongIds);
   const last = room.log[room.log.length - 1];
   const foundIds = new Set(category.answers.map((a) => a.id));
-  const list = LISTS[category.list];
+  const list = category.list ? LISTS[category.list] : null;
   // Show the server's "already taken" message for a few seconds.
   const showNotice = notice && Date.now() - notice.at < 5000 ? notice.message : null;
 
@@ -274,18 +275,32 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
           {myTurn ? (
             <>
               <p className={styles.yourTurn}>Your turn! Name one.</p>
-              <OptionPicker
-                key={`${room.round}-${room.log.length}`}
-                list={list}
-                submitLabel="Guess"
-                check={(id) => {
-                  const name = list.options.find((o) => o.id === id)?.name;
-                  if (foundIds.has(id)) return `${name} is already taken. Try another.`;
-                  if (wrongIds.has(id)) return `${name} was already guessed, and ${list.people ? "they're" : "it's"} not on the list. Try another.`;
-                  return null;
-                }}
-                onPick={(pick) => send({ type: "guess", pick })}
-              />
+              {list ? (
+                <OptionPicker
+                  key={`${room.round}-${room.log.length}`}
+                  list={list}
+                  submitLabel="Guess"
+                  check={(id) => {
+                    const name = list.options.find((o) => o.id === id)?.name;
+                    if (foundIds.has(id)) return `${name} is already taken. Try another.`;
+                    if (wrongIds.has(id)) return `${name} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
+                    return null;
+                  }}
+                  onPick={(pick) => send({ type: "guess", pick })}
+                />
+              ) : (
+                <FreeGuess
+                  key={`${room.round}-${room.log.length}`}
+                  check={(text) => {
+                    const key = compactText(text);
+                    if (!key) return "Type an answer first.";
+                    if (category.answers.some((a) => compactText(a.label) === key)) return `${text.trim()} is already taken. Try another.`;
+                    if (wrongIds.has(key)) return `${text.trim()} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
+                    return null;
+                  }}
+                  onGuess={(text) => send({ type: "guess", text })}
+                />
+              )}
               {showNotice && <p className={ui.error}>{showNotice}</p>}
             </>
           ) : (
@@ -400,7 +415,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
                   </>
                 ) : lastTurn.result === "wrong" ? (
                   <>
-                    said <strong>{lastTurn.label}</strong>, {LISTS[category.list].people ? "who" : "which"} isn't on the list.
+                    said <strong>{lastTurn.label}</strong>, {category.people ? "who" : "which"} isn't on the list.
                   </>
                 ) : (
                   <>ran out of time.</>
@@ -496,5 +511,58 @@ function Final({ room, you, isHost, send, onExit }: { room: RoomView; you: strin
         </button>
       </div>
     </section>
+  );
+}
+
+/**
+ * A plain text box for categories without a list. No suggestions (they'd give answers away); the server forgives
+ * capitals, accents, punctuation and small typos (match.ts).
+ */
+function FreeGuess({ check, onGuess }: { check: (text: string) => string | null; onGuess: (text: string) => void }) {
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const refused = check(text);
+    if (refused) {
+      setError(refused);
+      return;
+    }
+    setError(null);
+    // Close the phone keyboard now, rather than leaving it open while the turn moves on.
+    (document.activeElement as HTMLElement | null)?.blur();
+    onGuess(text.trim());
+  };
+  return (
+    <form className={styles.freeForm} onSubmit={submit}>
+      <label className={ui.label} htmlFor="guess">
+        Your answer
+      </label>
+      <div className={styles.freeRow}>
+        <input
+          id="guess"
+          className={`${ui.input} ${styles.freeInput}`}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          autoFocus
+          maxLength={60}
+          placeholder="Type your answer"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setError(null);
+          }}
+        />
+        <button className={`${ui.btn} ${ui.primary}`} type="submit">
+          Guess
+        </button>
+      </div>
+      {error && (
+        <p className={ui.error} role="alert">
+          {error}
+        </p>
+      )}
+    </form>
   );
 }

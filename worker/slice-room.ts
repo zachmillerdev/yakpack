@@ -9,6 +9,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { ANSWERS_PER_CATEGORY, CATEGORIES, getCategory, pickCategoryIds } from "../src/games/slice/categories";
 import { LISTS } from "../src/games/slice/lists";
+import { compactText, matchAnswer } from "../src/games/slice/match";
 import {
   MAX_PLAYERS,
   PING,
@@ -253,18 +254,34 @@ export class SliceRoom extends DurableObject<Env> {
       case "guess": {
         if (room.phase !== "turns" || this.currentTurn() !== player.id) return;
         const category = getCategory(room.categoryIds[room.round]);
-        const pick = String(msg.pick ?? "");
-        const option = category && LISTS[category.list].options.find((o) => o.id === pick);
-        if (!category || !option) return;
-        const index = category.answers.findIndex((a) => a.id === pick);
+        if (!category) return;
+        const people = !!(category.people || (category.list && LISTS[category.list].people));
+        // A pick from the category's list, or (with no list) typed text, matched by name and small typos.
+        let index: number;
+        let named: string;
+        let key: string;
+        if (category.list) {
+          const pick = "pick" in msg ? String(msg.pick) : "";
+          const option = LISTS[category.list].options.find((o) => o.id === pick);
+          if (!option) return;
+          index = category.answers.findIndex((a) => a.id === pick);
+          named = option.name;
+          key = pick;
+        } else {
+          const typed = "text" in msg ? String(msg.text).replace(/\s+/g, " ").trim().slice(0, 60) : "";
+          if (!compactText(typed)) return;
+          index = matchAnswer(typed, category.answers, !category.noShortcuts) ?? -1;
+          named = typed;
+          key = compactText(typed);
+        }
         if (index >= 0 && room.foundBy[index]) {
           // Already found: not a miss, and it's still their turn.
           ws.send(JSON.stringify({ type: "notice", message: `${category.answers[index].label} is already taken. Try another.` } satisfies ServerMessage));
           return;
         }
-        if (room.wrongIds.includes(pick)) {
+        if (index < 0 && room.wrongIds.includes(key)) {
           // Someone already tried it: tell them, and let them pick again.
-          ws.send(JSON.stringify({ type: "notice", message: `${option.name} was already guessed, and ${LISTS[category.list].people ? "they're" : "it's"} not on the list. Try another.` } satisfies ServerMessage));
+          ws.send(JSON.stringify({ type: "notice", message: `${named} was already guessed, and ${people ? "they're" : "it's"} not on the list. Try another.` } satisfies ServerMessage));
           return;
         }
         if (index >= 0) {
@@ -276,9 +293,9 @@ export class SliceRoom extends DurableObject<Env> {
           room.log.push({ playerId: player.id, result: "right", label: answer.label, points: answer.points });
           room.misses = 0;
         } else {
-          room.wrongIds.push(pick);
+          room.wrongIds.push(key);
           room.misses += 1;
-          room.log.push({ playerId: player.id, result: "wrong", label: option.name, points: 0 });
+          room.log.push({ playerId: player.id, result: "wrong", label: named, points: 0 });
         }
         this.nextTurn();
         break;
@@ -610,6 +627,7 @@ export class SliceRoom extends DurableObject<Env> {
             measure: category.measure,
             note: category.note,
             list: category.list,
+            people: !!(category.people || (category.list && LISTS[category.list].people)),
             source: category.source,
             answers: (room.phase === "reveal" ? category.answers.map((_, i) => i) : (room.foundOrder ?? [])).map((i) => {
               const a = category.answers[i];
