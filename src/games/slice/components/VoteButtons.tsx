@@ -6,7 +6,7 @@ import styles from "./VoteButtons.module.css";
  * buttons show the vote and can't be pressed again.
  */
 export default function VoteButtons({ categoryId }: { categoryId: string }) {
-  const { votes, vote } = useCategoryVotes("slice");
+  const { votes, failed, vote } = useCategoryVotes("slice");
   const mine = votes?.[categoryId];
   const loading = votes == null;
   return (
@@ -26,6 +26,11 @@ export default function VoteButtons({ categoryId }: { categoryId: string }) {
           <Thumb down={v === "dislike"} />
         </button>
       ))}
+      {failed === categoryId && !mine && (
+        <span className={styles.failed} role="alert">
+          Couldn't save your vote. Try again.
+        </span>
+      )}
     </div>
   );
 }

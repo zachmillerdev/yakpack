@@ -1,7 +1,13 @@
 .vote {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.failed {
+  font-size: 0.85rem;
+  color: var(--bad);
 }
 
 .ask {

@@ -207,15 +207,26 @@ export default {
     if (pathname === "/api/me/votes") {
       const user = await currentUser(request, env);
       const type = new URL(request.url).searchParams.get("type") ?? "slice";
-      return json(user ? await myVotes(env, user, type) : {});
+      try {
+        return json(user ? await myVotes(env, user, type) : {});
+      } catch (err) {
+        // Most likely the category_votes table is missing: run npm run db:migrate:remote.
+        console.error("Couldn't read votes", err);
+        return json({ error: "server_error" }, 500);
+      }
     }
 
     if (pathname === "/api/votes") {
       if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
       const user = await currentUser(request, env);
       if (!user) return json({ error: "no_session" }, 401);
-      const vote = await castVote(env, user, await request.json().catch(() => null));
-      return vote ? json({ vote }) : json({ error: "bad_request" }, 400);
+      try {
+        const vote = await castVote(env, user, await request.json().catch(() => null));
+        return vote ? json({ vote }) : json({ error: "bad_request" }, 400);
+      } catch (err) {
+        console.error("Couldn't save a vote", err);
+        return json({ error: "server_error" }, 500);
+      }
     }
 
     const game = pathname.match(/^\/api\/games\/([A-Za-z0-9_-]+)$/);
