@@ -267,8 +267,11 @@ function Turns({
     <>
       <section className={ui.panel}>
         <div className={styles.meta}>
-          <span>
-            Category <span className={ui.digits}>{room.round + 1}</span> of {room.totalRounds}
+          <span className={styles.metaLeft}>
+            <span>
+              Category <span className={ui.digits}>{room.round + 1}</span> of {room.totalRounds}
+            </span>
+            {isHost && room.canSkip && <SkipCategory send={send} />}
           </span>
           {secondsLeft != null && (
             <span className={secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE) ? styles.timerLow : undefined}>
@@ -277,7 +280,10 @@ function Turns({
           )}
         </div>
         {room.deadline && room.settings.timer ? <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} /> : null}
-        <h2 className={styles.categoryTitle}>{category.title}</h2>
+        <div className={styles.titleRow}>
+          <h2 className={styles.categoryTitle}>{category.title}</h2>
+          <VoteButtons categoryId={category.id} />
+        </div>
         {category.note && <p className={styles.note}>{category.note}</p>}
 
         {room.skipped && (
@@ -344,11 +350,6 @@ function Turns({
           <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
           <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
         </div>
-
-        <div className={styles.foot}>
-          <VoteButtons categoryId={category.id} />
-          {isHost && room.canSkip && <SkipCategory key={room.round + category.id} found={category.answers.length > 0} send={send} />}
-        </div>
       </section>
 
       <TurnOrder room={room} you={you} />
@@ -357,33 +358,15 @@ function Turns({
 }
 
 /**
- * The host's "Skip category" button, which swaps the category for one this game hasn't used. It asks first, since
- * any points already found in the category are taken back.
+ * The host's Skip button, next to the category count: one tap swaps the category for one this game hasn't used.
+ * Points already found in the skipped category don't count.
  */
-function SkipCategory({ found, send }: { found: boolean; send: Send }) {
-  const [asking, setAsking] = useState(false);
-  const confirm = useTap(() => send({ type: "skip" }));
-  if (!asking) {
-    return (
-      <div className={styles.skipRow}>
-        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={() => setAsking(true)}>
-          Skip category
-        </button>
-      </div>
-    );
-  }
+function SkipCategory({ send }: { send: Send }) {
+  const skip = useTap(() => send({ type: "skip" }));
   return (
-    <div className={styles.skipRow}>
-      <span className={styles.skipAsk}>
-        Swap this category for a new one?{found ? " Points found in it so far won't count." : ""}
-      </span>
-      <button className={`${ui.btn} ${ui.primary} ${styles.leave}`} type="button" {...confirm}>
-        Skip it
-      </button>
-      <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={() => setAsking(false)}>
-        Keep playing
-      </button>
-    </div>
+    <button className={`${ui.btn} ${styles.skip}`} type="button" {...skip}>
+      Skip
+    </button>
   );
 }
 
@@ -483,7 +466,10 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
             {nobody === 0 && "That was the last answer."}
           </p>
         </div>
-        <h2 className={styles.categoryTitle}>{category.title}</h2>
+        <div className={styles.titleRow}>
+          <h2 className={styles.categoryTitle}>{category.title}</h2>
+          <VoteButtons categoryId={category.id} />
+        </div>
         <div className={styles.pieGrid}>
           <Pie answers={category.answers} remaining={0} players={room.players} revealed />
           <AnswerList answers={category.answers} remaining={0} players={room.players} revealed />
@@ -494,9 +480,6 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
             {category.source.label}
           </a>
         </p>
-        <div className={styles.revealVote}>
-          <VoteButtons categoryId={category.id} />
-        </div>
         <div className={ui.row}>
           {isHost ? (
             <span className={ui.desktopAction}>{nextButton}</span>

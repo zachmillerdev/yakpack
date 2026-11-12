@@ -2,8 +2,8 @@ import { useCategoryVotes } from "../../../lib/useCategoryVotes";
 import styles from "./VoteButtons.module.css";
 
 /**
- * Thumbs up and down for a category. Optional, and once only: after voting (in this game or any earlier one), the
- * buttons show the vote and can't be pressed again.
+ * Thumbs up and down for a category, shown beside its title. Optional, and once only: after voting (in this game or
+ * any earlier one), only the chosen thumb shows, highlighted, and it can't be pressed again.
  */
 export default function VoteButtons({ categoryId }: { categoryId: string }) {
   const { votes, failed, vote } = useCategoryVotes("slice");
@@ -11,13 +11,13 @@ export default function VoteButtons({ categoryId }: { categoryId: string }) {
   const loading = votes == null;
   return (
     <div className={styles.vote} role="group" aria-label="Rate this category">
-      <span className={styles.ask}>{mine === "like" ? "You liked this category" : mine === "dislike" ? "You didn't like this category" : "Like this category?"}</span>
       {(["like", "dislike"] as const).map((v) => (
         <button
           key={v}
           type="button"
           className={`${styles.thumb} ${mine === v ? styles.chosen : ""}`}
-          aria-label={v === "like" ? "Like" : "Dislike"}
+          aria-label={v === "like" ? "Like this category" : "Dislike this category"}
+          title={mine === v ? (v === "like" ? "You liked this category" : "You didn't like this category") : v === "like" ? "Like this category" : "Dislike this category"}
           aria-pressed={mine === v}
           disabled={loading || !!mine}
           hidden={!!mine && mine !== v}

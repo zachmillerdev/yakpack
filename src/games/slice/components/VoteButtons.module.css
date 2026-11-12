@@ -1,18 +1,18 @@
 .vote {
+  position: relative;
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
+/* Under the buttons, so it doesn't push the title around. */
 .failed {
-  font-size: 0.85rem;
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  white-space: nowrap;
+  font-size: 0.8rem;
   color: var(--bad);
-}
-
-.ask {
-  font-size: 0.9rem;
-  color: var(--muted);
 }
 
 .thumb {

@@ -295,33 +295,36 @@
   background: var(--amber-soft);
 }
 
-/* The bottom of the category panel: the like/dislike buttons, and the host's Skip category button. */
-.foot {
-  display: flex;
-  flex-wrap: wrap;
+/* The host's Skip button, next to "Category 1 of 5". */
+.metaLeft {
+  display: inline-flex;
   align-items: center;
+  gap: 10px;
+}
+
+.skip {
+  padding: 3px 10px;
+  font: 600 0.72rem var(--f-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The category title, with the like/dislike buttons beside it. */
+.titleRow {
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px 16px;
-  margin-top: 16px;
+  gap: 12px;
+  margin: 12px 0 4px;
 }
 
-.skipRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px 10px;
-  margin-left: auto;
+.titleRow .categoryTitle {
+  margin: 0;
 }
 
-/* The like/dislike buttons after a category, between the source and the Next button. */
-.revealVote {
-  margin: 0 0 16px;
-}
-
-.skipAsk {
-  font-size: 0.9rem;
-  color: var(--muted);
+.titleRow > :last-child {
+  flex: none;
+  margin-top: 2px;
 }
 
 .lastRight {
