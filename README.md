@@ -109,6 +109,13 @@ The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to t
 - `games` and `game_players`: one row per finished game of any kind, and who played it. Shared by every game.
 - `ballpark_questions` and `ballpark_guesses`: Ballpark's details for each game, saved by the room when the host finishes the game, in one transaction.
 - `think_twice_progress`: not used yet.
+- `category_votes`: likes and dislikes on Slice categories. Players can rate a category (optional) while it's being played or after it's revealed, once per category ever: the primary key (user, game, category) stops a second vote, so the first one stands. `GET /api/me/votes?type=slice` returns yours; `POST /api/votes` casts one.
+
+To see how each category is rated:
+
+```sh
+npx wrangler d1 execute DB --remote --command "SELECT category_id, SUM(vote = 1) AS likes, SUM(vote = -1) AS dislikes FROM category_votes WHERE game_type = 'slice' GROUP BY category_id ORDER BY likes - dislikes"
+```
 
 Pages: `/games/ballpark/history` lists your games, and `/games/ballpark/results/<id>` shows one game question by question (anyone with the link can see it). Slice has the same pair: `/games/slice/history` and `/games/slice/results/<id>`, category by category. `GET /api/games/:id` answers for either kind of game, with a `gameType` field, and each results page only shows its own kind.
 

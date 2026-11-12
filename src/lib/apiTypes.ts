@@ -6,6 +6,12 @@ export interface Me {
   displayName: string | null;
 }
 
+/** A like or dislike on a game category. */
+export type CategoryVote = "like" | "dislike";
+
+/** GET /api/me/votes?type=slice: the visitor's votes in one game, by category id. */
+export type MyVotes = Record<string, CategoryVote>;
+
 /** GET /api/me/games: one of the visitor's finished games. */
 export interface MyGame {
   id: string;

@@ -1,0 +1,40 @@
+import { useCategoryVotes } from "../../../lib/useCategoryVotes";
+import styles from "./VoteButtons.module.css";
+
+/**
+ * Thumbs up and down for a category. Optional, and once only: after voting (in this game or any earlier one), the
+ * buttons show the vote and can't be pressed again.
+ */
+export default function VoteButtons({ categoryId }: { categoryId: string }) {
+  const { votes, vote } = useCategoryVotes("slice");
+  const mine = votes?.[categoryId];
+  const loading = votes == null;
+  return (
+    <div className={styles.vote} role="group" aria-label="Rate this category">
+      <span className={styles.ask}>{mine === "like" ? "You liked this category" : mine === "dislike" ? "You didn't like this category" : "Like this category?"}</span>
+      {(["like", "dislike"] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          className={`${styles.thumb} ${mine === v ? styles.chosen : ""}`}
+          aria-label={v === "like" ? "Like" : "Dislike"}
+          aria-pressed={mine === v}
+          disabled={loading || !!mine}
+          hidden={!!mine && mine !== v}
+          onClick={() => vote(categoryId, v)}
+        >
+          <Thumb down={v === "dislike"} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Thumb({ down }: { down?: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={down ? { transform: "rotate(180deg)" } : undefined}>
+      <path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3z" />
+      <path d="M7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7" />
+    </svg>
+  );
+}

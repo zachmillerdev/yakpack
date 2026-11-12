@@ -19,6 +19,7 @@ import OptionPicker from "../../ballpark/components/OptionPicker";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Pie, { AnswerList } from "./Pie";
+import VoteButtons from "./VoteButtons";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 
@@ -343,7 +344,10 @@ function Turns({
           <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
         </div>
 
-        {isHost && room.canSkip && <SkipCategory key={room.round + category.id} found={category.answers.length > 0} send={send} />}
+        <div className={styles.foot}>
+          <VoteButtons categoryId={category.id} />
+          {isHost && room.canSkip && <SkipCategory key={room.round + category.id} found={category.answers.length > 0} send={send} />}
+        </div>
       </section>
 
       <TurnOrder room={room} you={you} />
@@ -489,6 +493,9 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
             {category.source.label}
           </a>
         </p>
+        <div className={styles.revealVote}>
+          <VoteButtons categoryId={category.id} />
+        </div>
         <div className={ui.row}>
           {isHost ? (
             <span className={ui.desktopAction}>{nextButton}</span>

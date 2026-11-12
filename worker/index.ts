@@ -7,6 +7,8 @@
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
 //   GET  /api/me/games?type=ballpark      Your finished games of one kind, newest first
 //   GET  /api/games/:id                   One finished game's full results, Ballpark or Slice (the shareable results page)
+//   GET  /api/me/votes?type=slice         Your likes and dislikes on one game's categories
+//   POST /api/votes                       Like or dislike a category, once: {type, categoryId, vote}
 // The API key lives in the ANTHROPIC_API_KEY secret and never reaches the browser.
 import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
 import { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN } from "../src/games/ballpark/protocol";
@@ -14,6 +16,7 @@ import type { Me } from "../src/lib/apiTypes";
 import type { Env } from "./env";
 import { gameResult, myGames } from "./history";
 import { USER_HEADER, currentUser, getOrCreateUser, touchUser } from "./session";
+import { castVote, myVotes } from "./votes";
 
 export { BallparkRoom } from "./ballpark-room";
 export { SliceRoom } from "./slice-room";
@@ -199,6 +202,20 @@ export default {
       const user = await currentUser(request, env);
       const type = new URL(request.url).searchParams.get("type") ?? "ballpark";
       return json(user ? await myGames(env, user, type) : []);
+    }
+
+    if (pathname === "/api/me/votes") {
+      const user = await currentUser(request, env);
+      const type = new URL(request.url).searchParams.get("type") ?? "slice";
+      return json(user ? await myVotes(env, user, type) : {});
+    }
+
+    if (pathname === "/api/votes") {
+      if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      const user = await currentUser(request, env);
+      if (!user) return json({ error: "no_session" }, 401);
+      const vote = await castVote(env, user, await request.json().catch(() => null));
+      return vote ? json({ vote }) : json({ error: "bad_request" }, 400);
     }
 
     const game = pathname.match(/^\/api\/games\/([A-Za-z0-9_-]+)$/);

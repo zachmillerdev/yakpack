@@ -1,0 +1,42 @@
+.vote {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ask {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--field-2);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.thumb:hover:not(:disabled) {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.thumb:disabled {
+  cursor: default;
+}
+
+.thumb[hidden] {
+  display: none;
+}
+
+.chosen {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
