@@ -2,20 +2,22 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { CODE_PATTERN } from "./protocol";
-import { loadTicket } from "./lib/storage";
+import { loadName, loadTicket } from "./lib/storage";
 import Home from "./components/Home";
 import Room from "./components/Room";
 import { useFixScrollAfterKeyboard } from "./lib/viewport";
 import styles from "./Ballpark.module.css";
 
+/** On the home screen, `invite` is a room code to offer joining (from a ?room= link, or after a failed join). */
 type Screen =
-  | { kind: "home"; message?: string }
+  | { kind: "home"; message?: string; invite?: string }
   | { kind: "room"; code: string; name: string };
 
 /**
  * Ballpark: guess the answer, scored on how close you get. Play in a room of up to 8.
  * The address is /games/ballpark, or /games/ballpark?room=CODE while you're in a room, so a refresh or a shared link
- * lands in the right room.
+ * lands in the right room. Opening a ?room= link joins straight away if this browser has a name saved from before;
+ * otherwise it asks for a name first.
  */
 export default function Ballpark() {
   useDocumentTitle("Ballpark · The Yak Pack", "/icons/ballpark.svg");
@@ -23,9 +25,11 @@ export default function Ballpark() {
   const linkedCode = (params.get("room") ?? "").toUpperCase();
 
   const [screen, setScreen] = useState<Screen>(() => {
-    // Coming back to a room this browser is already in (a refresh, or reopening the tab)?
-    const ticket = CODE_PATTERN.test(linkedCode) ? loadTicket(linkedCode) : null;
-    return ticket ? { kind: "room", code: linkedCode, name: ticket.name } : { kind: "home" };
+    if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
+    // Already in this room (a refresh, or reopening the tab), or invited with a name saved from an earlier game:
+    // go straight in.
+    const name = loadTicket(linkedCode)?.name ?? loadName();
+    return name ? { kind: "room", code: linkedCode, name } : { kind: "home", invite: linkedCode };
   });
 
   const enterRoom = useCallback(
@@ -37,9 +41,10 @@ export default function Ballpark() {
   );
 
   const goHome = useCallback(
-    (message?: string) => {
+    (message?: string, retry?: boolean) => {
       setParams({}, { replace: true });
-      setScreen({ kind: "home", message });
+      // If only the name was the problem (taken, say), keep offering the same room.
+      setScreen((s) => ({ kind: "home", message, invite: retry && s.kind === "room" ? s.code : undefined }));
     },
     [setParams],
   );
@@ -48,8 +53,8 @@ export default function Ballpark() {
     <BallparkShell banner={screen.kind === "home"}>
         {screen.kind === "home" && (
           <Home
-            key={screen.message ?? "home"}
-            initialCode={CODE_PATTERN.test(linkedCode) ? linkedCode : ""}
+            key={screen.message ?? screen.invite ?? "home"}
+            invite={screen.invite}
             message={screen.message}
             onEnterRoom={enterRoom}
           />

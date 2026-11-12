@@ -25,15 +25,18 @@ export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
 interface Props {
   code: string;
   name: string;
-  /** Called when you leave, or when the server refuses or removes you. */
-  onExit: (message?: string) => void;
+  /**
+   * Called when you leave, or when the server refuses or removes you. `retry`: the room's fine, only the name
+   * wasn't (taken, say), so the home screen can offer the same room again.
+   */
+  onExit: (message?: string, retry?: boolean) => void;
 }
 
 export default function Room({ code, name, onExit }: Props) {
   const { room, you, status, error, send, leave } = useRoom(code, name);
 
   useEffect(() => {
-    if (error) onExit(JOIN_ERROR_MESSAGES[error]);
+    if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
   }, [error, onExit]);
 
   if (!room || !you) {

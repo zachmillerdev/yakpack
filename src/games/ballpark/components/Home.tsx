@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import DailyCard from "./DailyCard";
+import InvitePanel from "./InvitePanel";
 import RecentGames from "./RecentGames";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadName, saveName } from "../lib/storage";
@@ -7,14 +8,16 @@ import ui from "./ui.module.css";
 import styles from "./Home.module.css";
 
 interface Props {
-  initialCode?: string;
+  /** A room to offer joining: from a ?room= link with no saved name, or after a join failed over the name. */
+  invite?: string;
   message?: string | null;
   onEnterRoom: (code: string, name: string) => void;
 }
 
-export default function Home({ initialCode = "", message, onEnterRoom }: Props) {
+export default function Home({ invite: invitedCode, message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
-  const [code, setCode] = useState(initialCode);
+  const [code, setCode] = useState("");
+  const [invite, setInvite] = useState(invitedCode);
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
 
@@ -59,64 +62,78 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
 
   return (
     <div className={styles.grid}>
-      <section className={`${ui.panel} ${styles.play}`}>
-        <h2 className={ui.panelTitle}>Play with friends</h2>
-        <p className={ui.muted}>
-          Up to {MAX_PLAYERS} players. Create a room and share its code, or join one. You can also start a room on your own.
-        </p>
-        <div className={ui.stack}>
-          <div>
-            <label className={ui.label} htmlFor="player-name">
-              Your name
-            </label>
-            <input
-              id="player-name"
-              className={`${ui.input} ${styles.full}`}
-              maxLength={NAME_MAX_LENGTH}
-              autoComplete="nickname"
-              placeholder="e.g. Zach"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setError(null);
-              }}
-            />
-          </div>
-          <div>
-            <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={creating} onClick={create}>
-              {creating ? "Creating…" : "Create a room"}
-            </button>
-          </div>
-          <form className={styles.join} onSubmit={join}>
-            <div className={styles.joinField}>
-              <label className={ui.label} htmlFor="room-code">
-                Or join with a code
+      {invite ? (
+        <InvitePanel
+          code={invite}
+          message={message}
+          className={styles.play}
+          onJoin={(n) => onEnterRoom(invite, n)}
+          onDecline={() => {
+            setInvite(undefined);
+            setError(null);
+          }}
+        />
+      ) : (
+        <section className={`${ui.panel} ${styles.play}`}>
+          <h2 className={ui.panelTitle}>Play with friends</h2>
+          <p className={ui.muted}>
+            Up to {MAX_PLAYERS} players. Create a room and share its code, or join one. You can also start a room on
+            your own.
+          </p>
+          <div className={ui.stack}>
+            <div>
+              <label className={ui.label} htmlFor="player-name">
+                Your name
               </label>
               <input
-                id="room-code"
-                className={`${ui.input} ${ui.code} ${styles.full}`}
-                maxLength={4}
-                autoComplete="off"
-                autoCapitalize="characters"
-                placeholder="ABCD"
-                value={code}
+                id="player-name"
+                className={`${ui.input} ${styles.full}`}
+                maxLength={NAME_MAX_LENGTH}
+                autoComplete="nickname"
+                placeholder="e.g. Zach"
+                value={name}
                 onChange={(e) => {
-                  setCode(e.target.value.toUpperCase());
+                  setName(e.target.value);
                   setError(null);
                 }}
               />
             </div>
-            <button className={ui.btn} type="submit">
-              Join
-            </button>
-          </form>
-          {error && (
-            <p className={ui.error} role="alert">
-              {error}
-            </p>
-          )}
-        </div>
-      </section>
+            <div>
+              <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={creating} onClick={create}>
+                {creating ? "Creating…" : "Create a room"}
+              </button>
+            </div>
+            <form className={styles.join} onSubmit={join}>
+              <div className={styles.joinField}>
+                <label className={ui.label} htmlFor="room-code">
+                  Or join with a code
+                </label>
+                <input
+                  id="room-code"
+                  className={`${ui.input} ${ui.code} ${styles.full}`}
+                  maxLength={4}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  placeholder="ABCD"
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value.toUpperCase());
+                    setError(null);
+                  }}
+                />
+              </div>
+              <button className={ui.btn} type="submit">
+                Join
+              </button>
+            </form>
+            {error && (
+              <p className={ui.error} role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
       <div className={styles.daily}>
         <DailyCard />
       </div>

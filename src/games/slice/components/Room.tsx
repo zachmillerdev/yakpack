@@ -37,14 +37,15 @@ type Send = ReturnType<typeof useRoom>["send"];
 interface Props {
   code: string;
   name: string;
-  onExit: (message?: string) => void;
+  /** Back to the home screen, with a message if joining failed. `retry`: the room's fine, only the name wasn't. */
+  onExit: (message?: string, retry?: boolean) => void;
 }
 
 export default function Room({ code, name, onExit }: Props) {
   const { room, you, status, error, notice, send, leave } = useRoom(code, name);
 
   useEffect(() => {
-    if (error) onExit(JOIN_ERROR_MESSAGES[error]);
+    if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
   }, [error, onExit]);
 
   if (!room || !you) {
