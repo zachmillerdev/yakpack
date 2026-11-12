@@ -2,8 +2,13 @@
 // spacing, a leading "the" and small typos, but never suggests anything (that would give answers away).
 // Shared by the browser and the room server: keep it free of browser-only code.
 
-/** "The Burj Khalifa!" → "burj khalifa". Also "Mt" → "mount", and company suffixes like "Inc." are dropped. */
+/**
+ * "The Burj Khalifa!" → "burj khalifa". Also "Mt" → "mount", and company suffixes like "Inc." are dropped. A blood
+ * type keeps its sign, which would otherwise be stripped with the punctuation: "O-" → "o negative".
+ */
 export function normalizeText(s: string): string {
+  const blood = s.trim().match(/^(ab|a|b|o)\s*([+\-−])$/i);
+  if (blood) return `${blood[1].toLowerCase()} ${blood[2] === "+" ? "positive" : "negative"}`;
   return s
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
