@@ -26,14 +26,14 @@ export const GAMES: Game[] = [
   {
     slug: "ballpark",
     title: "Ballpark",
-    tagline: "Guess the answer. The closer you get, the more you score.",
+    tagline: "The closer you get, the more you score.",
     facts: [`Up to ${MAX_PLAYERS} players`],
     Component: Ballpark,
   },
   {
     slug: "slice",
     title: "Slice",
-    tagline: "Take turns naming answers to grab the biggest slices of the pie.",
+    tagline: "Take turns grabbing the biggest slices of the pie.",
     facts: [`Up to ${SLICE_MAX_PLAYERS} players`, `${CATEGORIES.length} categories`],
     Component: Slice,
   },

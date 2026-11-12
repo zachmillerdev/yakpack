@@ -80,7 +80,7 @@ export function BallparkShell({ children, back = { to: "/games", label: "The Yak
             <h1 className={styles.title}>
               Ball<span>park</span>
             </h1>
-            <p className={styles.tagline}>Guess the answer. The closer you get, the more you score.</p>
+            <p className={styles.tagline}>The closer you get, the more you score.</p>
           </div>
         </header>
         {children}
