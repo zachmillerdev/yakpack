@@ -37,7 +37,7 @@ const article = (name: string) => (/^[aeiou]/i.test(name) ? "an" : "a");
 
 const COUNTRY: Template = {
   prefix: "country-pop:",
-  share: 1 / 20,
+  share: 1 / 40,
   // In millions.
   random: (rand) => String(niceTarget(COUNTRIES.filter((c) => c.population >= MIN_POP && c.population <= MAX_POP).map((c) => c.population / 1e6), rand)),
   build: (param, id) => {
@@ -63,7 +63,7 @@ const COUNTRY: Template = {
 
 const PRESIDENT: Template = {
   prefix: "president:",
-  share: 1 / 20,
+  share: 1 / 40,
   random: (rand) => String(1 + Math.floor(rand() * LATEST_PRESIDENT)),
   build: (param, id) => {
     const n = positiveInt(param);
@@ -88,7 +88,7 @@ const PRESIDENT: Template = {
 
 const LANGUAGE: Template = {
   prefix: "language:",
-  share: 1 / 20,
+  share: 1 / 40,
   // In millions. Above about 150 million there are only a few giant languages, so leave those out.
   random: (rand) => String(niceTarget(LANGUAGES.map((l) => l.millions).filter((m) => m <= 150), rand)),
   build: (param, id) => {
@@ -115,7 +115,7 @@ const LANGUAGE: Template = {
 const ANIMAL: Template = {
   // The number is the animal's place in animals.ts, starting at 1.
   prefix: "animal:",
-  share: 1 / 20,
+  share: 1 / 40,
   random: (rand) => String(1 + Math.floor(rand() * ANIMALS.length)),
   build: (param, id) => {
     const n = positiveInt(param);
@@ -145,7 +145,7 @@ const ANIMAL: Template = {
 const RELEASE: Template = {
   // The number is the title's place in releases.ts, starting at 1.
   prefix: "release:",
-  share: 1 / 10,
+  share: 1 / 20,
   random: (rand) => String(1 + Math.floor(rand() * RELEASES.length)),
   build: (param, id) => {
     const n = positiveInt(param);
@@ -172,7 +172,7 @@ const TEMPLATES: Template[] = [COUNTRY, PRESIDENT, LANGUAGE, ANIMAL, RELEASE, ..
 
 /**
  * The question ids for one game. Each question independently has a `share` chance of being each generated
- * kind (1 in 10 for release years, 1 in 20 each for presidents, countries, languages and animals, and each formula
+ * kind (1 in 20 for release years, 1 in 40 each for presidents, countries, languages and animals, and each formula
  * question as often as any one fixed question) and is otherwise a fixed question. Nothing is guaranteed:
  * a game can have none of a kind, or several.
  */

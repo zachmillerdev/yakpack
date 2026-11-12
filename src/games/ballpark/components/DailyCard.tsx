@@ -18,7 +18,7 @@ export default function DailyCard() {
     <section className={ui.panel}>
       <h2 className={ui.panelTitle}>Daily</h2>
       <p className={ui.muted}>
-        {DAILY_QUESTIONS} questions, {DAILY_SECONDS} seconds each. One try a day, see how you stack up.
+        {DAILY_QUESTIONS} questions, {DAILY_SECONDS}s each. One try a day.
       </p>
       <div className={styles.today}>
         <span className={ui.label}>Today</span>

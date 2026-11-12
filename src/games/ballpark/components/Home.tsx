@@ -76,10 +76,7 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
       ) : (
         <section className={`${ui.panel} ${styles.play}`}>
           <h2 className={ui.panelTitle}>Play with friends</h2>
-          <p className={ui.muted}>
-            Up to {MAX_PLAYERS} players. Create a room and share its code, or join one. You can also start a room on
-            your own.
-          </p>
+          <p className={ui.muted}>Up to {MAX_PLAYERS} players, or play solo.</p>
           <div className={ui.stack}>
             <div>
               <label className={ui.label} htmlFor="player-name">

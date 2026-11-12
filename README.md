@@ -49,11 +49,11 @@ Scoring (`src/games/ballpark/scoring.ts`) is 100 for an exact answer, about 90 f
 
 Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each question independently has these odds, so a game can have none of a kind, or several:
 
-- About 1 in 20: "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
-- About 1 in 20: "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `presidents.ts`; add each new president there.
-- About 1 in 20: "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
-- About 1 in 20: "What is the top speed of a cheetah, in miles per hour?", for one of the 100 animals in `animals.ts`. Each animal names its source.
-- About 1 in 10: "In what year did … come out?", for one of the 100 movies and songs in `releases.ts`.
+- About 1 in 40: "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
+- About 1 in 40: "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `presidents.ts`; add each new president there.
+- About 1 in 40: "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
+- About 1 in 40: "What is the top speed of a cheetah, in miles per hour?", for one of the 100 animals in `animals.ts`. Each animal names its source.
+- About 1 in 20: "In what year did … come out?", for one of the 100 movies and songs in `releases.ts`.
 - Formula questions (`formulas.ts`), each as often as any one fixed question: IQ and height percentages (from the bell curve), and how far each planet would be if the Sun were a basketball. Their numbers are picked at random, and the answers are calculated.
 
 The country, president and language questions are answered by picking from a list with suggestions (`pickers.ts`). The pick is turned into a number (a population, or a president's place in order) and scored like a typed guess.
