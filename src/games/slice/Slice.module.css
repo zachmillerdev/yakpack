@@ -56,7 +56,10 @@
 
 .back {
   display: inline-block;
-  margin-bottom: 10px;
+  margin: -10px -12px 0; /* the padding below widens the tap area without moving the text */
+  padding: 10px 12px;
+  position: relative; /* above the title, which its padding overlaps a little */
+  z-index: 1;
   font: 500 0.75rem var(--f-mono);
   text-transform: uppercase;
   letter-spacing: 0.08em;
