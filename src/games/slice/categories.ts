@@ -1133,8 +1133,8 @@ const DATA: CategoryData[] = [
   },
   {
     id: "beer-per-person",
-    title: "Countries that drink the most beer per person",
-    measure: "Beer per person, 2024",
+    title: "Countries that drink the most beer per capita",
+    measure: "Beer per capita, 2024",
     list: "country",
     answers: [
       { id: "CZE", label: "Czech Republic", value: 148.8, valueText: "148.8 liters" },
@@ -1146,7 +1146,7 @@ const DATA: CategoryData[] = [
       { id: "ESP", label: "Spain", value: 91.8, valueText: "91.8 liters" },
       { id: "SVN", label: "Slovenia", value: 88.4, valueText: "88.4 liters" },
     ],
-    note: "Liters of beer per person in 2024.",
+    note: "Liters of beer per capita in 2024.",
     source: { label: "Kirin Holdings, Global Beer Consumption by Country in 2024", url: "https://www.kirinholdings.com/en/newsroom/release/2025/1222_01.pdf" },
   },
   {
@@ -1164,7 +1164,7 @@ const DATA: CategoryData[] = [
       { id: "RUS", label: "Russia", value: 8.1, valueText: "8.1 million hectoliters" },
       { id: "ARG", label: "Argentina", value: 7.7, valueText: "7.7 million hectoliters" },
     ],
-    note: "Total wine drunk in 2024 (not per person).",
+    note: "Total wine drunk in 2024 (not per capita).",
     source: { label: "OIV, State of the World Vine and Wine Sector in 2024", url: "https://www.oiv.int/sites/default/files/2025-04/OIV-State_of_the_World_Vine-and-Wine-Sector-in-2024.pdf" },
   },
   {
@@ -1223,8 +1223,8 @@ const DATA: CategoryData[] = [
   },
   {
     id: "gdp-per-person",
-    title: "Richest countries per person",
-    measure: "GDP per person, 2026",
+    title: "Countries with the highest GDP per capita",
+    measure: "GDP per capita, 2026",
     list: "country",
     answers: [
       { id: "LIE", label: "Liechtenstein", value: 230417, valueText: "$230,417" },
@@ -1236,7 +1236,7 @@ const DATA: CategoryData[] = [
       { id: "ISL", label: "Iceland", value: 107464, valueText: "$107,464" },
       { id: "USA", label: "United States", value: 95212, valueText: "$95,212" },
     ],
-    note: "GDP per person in US dollars, IMF estimates for 2026.",
+    note: "GDP per capita in US dollars, IMF estimates for 2026.",
     source: { label: "IMF World Economic Outlook, via Wikipedia", url: "https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal)_per_capita" },
   },
   {
