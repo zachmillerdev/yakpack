@@ -81,7 +81,7 @@ export default function Results() {
 
   return (
     <SliceShell back={back}>
-      <div className={ui.stack}>
+      <div className={styles.panels}>
         <section className={pages.summary}>
           <div className={pages.summaryHead}>
             <h2 className={pages.summaryTitle}>Game results</h2>

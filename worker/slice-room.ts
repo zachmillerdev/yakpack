@@ -79,6 +79,10 @@ interface RoomState {
   startedAt?: number;
   history: CategoryRecord[];
   gameId: string | null;
+  /** Categories the host skipped this game, so they don't come back. Missing in rooms saved before skipping. */
+  skippedIds?: string[];
+  /** The title of the category just skipped, shown until the first guess in its replacement. */
+  skipped?: string | null;
 }
 
 /** An empty room is deleted after this long. */
@@ -312,6 +316,20 @@ export class SliceRoom extends DurableObject<Env> {
         }
         break;
 
+      case "skip": {
+        if (!isHost || room.phase !== "turns") return;
+        const replacement = this.unusedCategoryId();
+        if (!replacement) return;
+        const skippedId = room.categoryIds[room.round];
+        // Points found in the skipped category don't count.
+        for (const p of room.players) p.score -= room.roundPoints[p.id] ?? 0;
+        room.skippedIds = [...(room.skippedIds ?? []), skippedId];
+        room.categoryIds[room.round] = replacement;
+        this.startCategory();
+        room.skipped = getCategory(skippedId)?.title ?? null;
+        break;
+      }
+
       case "playAgain":
         if (!isHost || room.phase !== "finished") return;
         room.players = room.players.filter((p) => p.connected);
@@ -324,6 +342,7 @@ export class SliceRoom extends DurableObject<Env> {
         room.round = 0;
         room.history = [];
         room.gameId = null;
+        room.skippedIds = [];
         this.clearCategory();
         break;
 
@@ -428,7 +447,16 @@ export class SliceRoom extends DurableObject<Env> {
     room.startedAt = Date.now();
     room.history = [];
     room.gameId = null;
+    room.skippedIds = [];
     this.startCategory();
+  }
+
+  /** A random category this game hasn't played, isn't playing and hasn't skipped, or null if there's none. */
+  private unusedCategoryId(): string | null {
+    const room = this.room!;
+    const used = new Set([...room.categoryIds, ...(room.skippedIds ?? [])]);
+    const left = CATEGORIES.filter((c) => !used.has(c.id));
+    return left.length ? left[Math.floor(Math.random() * left.length)].id : null;
   }
 
   private clearCategory(): void {
@@ -443,6 +471,7 @@ export class SliceRoom extends DurableObject<Env> {
     room.wrongIds = [];
     room.roundPoints = {};
     room.log = [];
+    room.skipped = null;
   }
 
   private startCategory(): void {
@@ -645,6 +674,9 @@ export class SliceRoom extends DurableObject<Env> {
       wrongIds: room.wrongIds,
       roundPoints: room.roundPoints,
       log: room.log,
+      // Shown until the first guess in the replacement category.
+      skipped: room.phase === "turns" && room.log.length === 0 ? (room.skipped ?? null) : null,
+      canSkip: room.phase === "turns" && this.unusedCategoryId() != null,
       gameId: room.phase === "finished" ? room.gameId : null,
     };
   }

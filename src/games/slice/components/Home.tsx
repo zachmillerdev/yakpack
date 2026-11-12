@@ -59,7 +59,7 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
 
   return (
     <div className={styles.homeGrid}>
-      <section className={ui.panel}>
+      <section className={`${ui.panel} ${styles.homePlay}`}>
         <h2 className={ui.panelTitle}>Play with friends</h2>
         <p className={ui.muted}>Up to {MAX_PLAYERS} players. Create a room and share its code, or join one.</p>
         <div className={ui.stack}>
@@ -116,7 +116,7 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
         </div>
       </section>
 
-      <section className={ui.panel}>
+      <section className={`${ui.panel} ${styles.homeRules}`}>
         <h2 className={ui.panelTitle}>How to play</h2>
         <ol className={styles.rules}>
           <li>
@@ -132,7 +132,9 @@ export default function Home({ initialCode = "", message, onEnterRoom }: Props) 
         </ol>
       </section>
 
-      <RecentGames gameType="slice" />
+      <div className={styles.homeRecent}>
+        <RecentGames gameType="slice" />
+      </div>
     </div>
   );
 }
