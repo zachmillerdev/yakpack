@@ -1,14 +1,41 @@
-/* Home */
+/* Home: Play with friends with Recent games under it on the left, How to play on the right. How to play spans
+   both rows, so Recent games sits right under Play with the same gap as between the columns (like Ballpark).
+   On narrow screens: one column, in the order Play, How to play, Recent. */
 .homeGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "play rules"
+    "recent rules";
+  grid-template-rows: auto 1fr;
   gap: 18px;
   align-items: start;
+}
+
+.homePlay {
+  grid-area: play;
+}
+
+.homeRules {
+  grid-area: rules;
+}
+
+.homeRecent {
+  grid-area: recent;
+}
+
+.homeRecent:empty {
+  display: none;
 }
 
 @media (max-width: 680px) {
   .homeGrid {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "play"
+      "rules"
+      "recent";
+    grid-template-rows: auto;
   }
 }
 
