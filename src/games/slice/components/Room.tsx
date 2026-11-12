@@ -555,7 +555,7 @@ function Final({ room, you, isHost, send, onExit }: { room: RoomView; you: strin
         </button>
         {room.gameId && (
           <Link className={styles.results} to={`/games/slice/results/${room.gameId}`}>
-            Review game →
+            Game summary →
           </Link>
         )}
       </div>

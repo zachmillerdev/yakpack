@@ -324,7 +324,7 @@ function Final({ room, you, isHost, send, onExit }: PhaseProps & { onExit: () =>
           </button>
           {room.gameId && (
             <Link className={styles.results} to={`/games/ballpark/results/${room.gameId}`}>
-              Review every question →
+              Game summary →
             </Link>
           )}
         </div>

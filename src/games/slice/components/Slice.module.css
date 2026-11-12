@@ -387,6 +387,32 @@
   }
 }
 
+/* Results page: what each player scored in a category. */
+.roundScores {
+  margin-top: 16px;
+}
+
+.roundScores ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.roundScores li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.zero {
+  font: 600 0.9rem var(--f-mono);
+  color: var(--muted);
+}
+
 .source {
   margin: 14px 0 16px;
   font-size: 0.85rem;

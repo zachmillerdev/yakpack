@@ -291,7 +291,7 @@ const DATA: CategoryData[] = [
       { id: "FRA", label: "France", value: 2, valueText: "2" },
       { id: "URY", label: "Uruguay", value: 2, valueText: "2" },
       { id: "ESP", label: "Spain", value: 2, valueText: "2" },
-      { id: "GBR", label: "England", value: 1, valueText: "1" },
+      { id: "ENG", label: "England", value: 1, valueText: "1" },
     ],
     note: "All-time, through 2026.",
     source: { label: "ABC News: Spain wins the 2026 World Cup", url: "https://abcnews.com/culture/story/spain-argentina-win-2026-world-cup-134824556" },

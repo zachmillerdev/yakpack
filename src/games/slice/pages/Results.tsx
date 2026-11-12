@@ -15,7 +15,7 @@ import { SliceShell } from "../Slice";
 
 /** /games/slice/results/:id: one finished game, category by category. Anyone with the link can see it. */
 export default function Results() {
-  useDocumentTitle("Game results · Slice", "/icons/slice.svg");
+  useDocumentTitle("Game summary · Slice", "/icons/slice.svg");
   const { id = "" } = useParams();
   const [game, setGame] = useState<SliceGameResult | null>(null);
   const [error, setError] = useState<"not_found" | "failed" | null>(null);
@@ -84,7 +84,7 @@ export default function Results() {
       <div className={styles.panels}>
         <section className={pages.summary}>
           <div className={pages.summaryHead}>
-            <h2 className={pages.summaryTitle}>Game results</h2>
+            <h2 className={pages.summaryTitle}>Game summary</h2>
             <button className={pages.copy} type="button" onClick={copy} aria-label="Copy link to these results" title="Copy link">
               {copied ? <CheckIcon /> : <LinkIcon />}
               <span className={pages.copyText} aria-live="polite">
@@ -129,6 +129,18 @@ export default function Results() {
               <Pie answers={c.answers.map(toPublic)} remaining={0} players={players} revealed />
               <AnswerList answers={c.answers.map(toPublic)} remaining={0} players={players} revealed />
             </div>
+            <div className={styles.roundScores}>
+              <span className={ui.label}>Points this category</span>
+              <ul>
+                {roundScores(c, game.players.map((p) => p.name)).map(({ name, points }) => (
+                  <li key={name}>
+                    <span className={styles.dot} style={{ background: colorOf(name) }} aria-hidden="true" />
+                    <span>{name}</span>
+                    <span className={`${ui.digits} ${points ? styles.plus : styles.zero}`}>{points ? `+${points}` : "0"}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <p className={styles.source}>
               {c.measure} · Source:{" "}
               <a href={c.source.url} target="_blank" rel="noreferrer">
@@ -140,6 +152,16 @@ export default function Results() {
       </div>
     </SliceShell>
   );
+}
+
+/**
+ * What each player scored in one category: everyone in the final standings (0 if they found nothing), plus anyone
+ * else who found an answer. Most points first.
+ */
+function roundScores(c: SliceGameResult["categories"][number], names: string[]): { name: string; points: number }[] {
+  const points = new Map(names.map((n) => [n, 0]));
+  for (const a of c.answers) if (a.foundBy) points.set(a.foundBy, (points.get(a.foundBy) ?? 0) + a.points);
+  return [...points].map(([name, p]) => ({ name, points: p })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
 }
 
 const toPublic = (a: SliceGameResult["categories"][number]["answers"][number]) => ({

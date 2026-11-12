@@ -155,6 +155,14 @@ export class BallparkRoom extends DurableObject<Env> {
 
     if (!name) return { error: "bad_name" };
     const sameName = room.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    // The same browser (same session) joining again under its own name, without its secret token: a second
+    // connection made before the first one's welcome arrived (React does this in development), a cleared ticket,
+    // or another tab. It's the same person, so take over their spot instead of calling the name taken.
+    if (sameName && userId && sameName.userId === userId) {
+      sameName.connected = true;
+      room.emptySince = null;
+      return { player: sameName };
+    }
     if (sameName) {
       // In the lobby nothing is at stake, so a new tab can take over a disconnected player's spot.
       if (room.phase === "lobby" && !sameName.connected) {

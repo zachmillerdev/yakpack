@@ -32,7 +32,7 @@ export function CheckIcon() {
 
 /** /games/ballpark/results/:id: one finished game, question by question. Anyone with the link can see it. */
 export default function Results() {
-  useDocumentTitle("Game results · Ballpark", "/icons/ballpark.svg");
+  useDocumentTitle("Game summary · Ballpark", "/icons/ballpark.svg");
   const { id = "" } = useParams();
   const [game, setGame] = useState<BallparkGameResult | null>(null);
   const [error, setError] = useState<"not_found" | "failed" | null>(null);
@@ -92,7 +92,7 @@ export default function Results() {
       <div className={ui.stack}>
         <section className={styles.summary}>
           <div className={styles.summaryHead}>
-            <h2 className={styles.summaryTitle}>Game results</h2>
+            <h2 className={styles.summaryTitle}>Game summary</h2>
             <button className={styles.copy} type="button" onClick={copy} aria-label="Copy link to these results" title="Copy link">
               {copied ? <CheckIcon /> : <LinkIcon />}
               <span className={styles.copyText} aria-live="polite">

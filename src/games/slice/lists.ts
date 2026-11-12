@@ -37,10 +37,43 @@ const countries: PickOption[] = [
   { id: "VAT", name: "Vatican City", aliases: ["Vatican", "Holy See", "Vatican City State"] },
 ].sort((a, b) => a.name.localeCompare(b.name));
 
-/** Football teams: countries, with West Germany counted as Germany (FIFA treats them as the same team). */
-const football: PickOption[] = countries.map((c) =>
-  c.id === "DEU" ? { ...c, aliases: [...c.aliases, "West Germany", "FRG"] } : c,
-);
+/**
+ * Football teams, as FIFA has them rather than as countries: the UK plays as England, Scotland, Wales and Northern
+ * Ireland; some territories have their own teams (Hong Kong, Faroe Islands…); and a few former countries played in
+ * World Cups. West Germany counts as Germany (FIFA treats them as the same team), and so on for the others FIFA
+ * carries over (Zaire as DR Congo, Dutch East Indies as Indonesia).
+ */
+const FOOTBALL_EXTRA: PickOption[] = [
+  { id: "ENG", name: "England", aliases: [] },
+  { id: "SCO", name: "Scotland", aliases: [] },
+  { id: "WAL", name: "Wales", aliases: ["Cymru"] },
+  { id: "NIR", name: "Northern Ireland", aliases: [] },
+  { id: "TPE", name: "Chinese Taipei", aliases: ["Taiwan"] },
+  { id: "HKG", name: "Hong Kong", aliases: [] },
+  { id: "MAC", name: "Macau", aliases: ["Macao"] },
+  { id: "KVX", name: "Kosovo", aliases: [] },
+  { id: "FRO", name: "Faroe Islands", aliases: ["Faroes"] },
+  { id: "GIB", name: "Gibraltar", aliases: [] },
+  { id: "PUR", name: "Puerto Rico", aliases: [] },
+  { id: "CUW", name: "Curaçao", aliases: ["Curacao"] },
+  { id: "NCL", name: "New Caledonia", aliases: [] },
+  { id: "TAH", name: "Tahiti", aliases: [] },
+  { id: "URS", name: "Soviet Union", aliases: ["USSR", "U.S.S.R."] },
+  { id: "YUG", name: "Yugoslavia", aliases: [] },
+  { id: "TCH", name: "Czechoslovakia", aliases: [] },
+  { id: "GDR", name: "East Germany", aliases: ["GDR", "DDR"] },
+];
+const FOOTBALL_ALIASES: Record<string, string[]> = {
+  DEU: ["West Germany", "FRG"],
+  COD: ["Zaire"],
+  IDN: ["Dutch East Indies"],
+  IRL: ["Republic of Ireland"],
+};
+const football: PickOption[] = [
+  // The UK isn't a football team, and "England" shouldn't find it: it's its own team here.
+  ...countries.filter((c) => c.id !== "GBR").map((c) => (FOOTBALL_ALIASES[c.id] ? { ...c, aliases: [...c.aliases, ...FOOTBALL_ALIASES[c.id]] } : c)),
+  ...FOOTBALL_EXTRA,
+].sort((a, b) => a.name.localeCompare(b.name));
 
 /** Major languages, by the names people use for them. Varieties are grouped (Arabic, Chinese → Mandarin). */
 const LANGUAGE_NAMES: [string, string[]?][] = [
@@ -529,8 +562,8 @@ export const LISTS: Record<ListKind, PickListInfo> = {
   },
   worldcup: {
     label: "Your team",
-    placeholder: "Start typing a country",
-    noMatch: "Pick a country from the list.",
+    placeholder: "Start typing a team",
+    noMatch: "Pick a team from the list.",
     options: football,
     alphabetical: true,
   },
