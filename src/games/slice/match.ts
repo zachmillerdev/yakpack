@@ -49,15 +49,17 @@ export interface Matchable {
 /**
  * Which answer (index) the typed text means, or null. Tries, in order: an exact match on any accepted name; a
  * match with a few typos, if only one answer is that close; and, unless `shortcuts` is false, a single word that
- * is the last word of exactly one answer ("Bonds" for Barry Bonds, "Superior" for Lake Superior).
+ * is the last word of exactly one answer ("Bonds" for Barry Bonds, "Superior" for Lake Superior). With `typos`
+ * false, only exact names count (for first names, where "Sophie" and "Sophia" are different names).
  */
-export function matchAnswer(text: string, answers: Matchable[], shortcuts = true): number | null {
+export function matchAnswer(text: string, answers: Matchable[], shortcuts = true, typos = true): number | null {
   const typed = compactText(text);
   if (!typed) return null;
   const forms = answers.map((a) => [a.label, ...(a.aliases ?? [])].map(compactText));
 
   const exact = forms.findIndex((f) => f.includes(typed));
   if (exact >= 0) return exact;
+  if (!typos) return null;
 
   // Typos are forgiven, but a different number isn't: "GTA IV" is not "GTA V", and "Red Dead Redemption" is not
   // "Red Dead Redemption 2".

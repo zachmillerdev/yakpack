@@ -270,7 +270,7 @@ export class SliceRoom extends DurableObject<Env> {
         } else {
           const typed = "text" in msg ? String(msg.text).replace(/\s+/g, " ").trim().slice(0, 60) : "";
           if (!compactText(typed)) return;
-          index = matchAnswer(typed, category.answers, !category.noShortcuts) ?? -1;
+          index = matchAnswer(typed, category.answers, !category.noShortcuts && !category.exactSpelling, !category.exactSpelling) ?? -1;
           named = typed;
           key = compactText(typed);
         }
