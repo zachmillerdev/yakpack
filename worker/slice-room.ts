@@ -264,7 +264,7 @@ export class SliceRoom extends DurableObject<Env> {
         }
         if (room.wrongIds.includes(pick)) {
           // Someone already tried it: tell them, and let them pick again.
-          ws.send(JSON.stringify({ type: "notice", message: `${option.name} was already guessed, and it's not on the list. Try another.` } satisfies ServerMessage));
+          ws.send(JSON.stringify({ type: "notice", message: `${option.name} was already guessed, and ${LISTS[category.list].people ? "they're" : "it's"} not on the list. Try another.` } satisfies ServerMessage));
           return;
         }
         if (index >= 0) {

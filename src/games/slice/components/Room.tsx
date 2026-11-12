@@ -281,7 +281,7 @@ function Turns({ room, you, send, notice }: { room: RoomView; you: string; send:
                 check={(id) => {
                   const name = list.options.find((o) => o.id === id)?.name;
                   if (foundIds.has(id)) return `${name} is already taken. Try another.`;
-                  if (wrongIds.has(id)) return `${name} was already guessed, and it's not on the list. Try another.`;
+                  if (wrongIds.has(id)) return `${name} was already guessed, and ${list.people ? "they're" : "it's"} not on the list. Try another.`;
                   return null;
                 }}
                 onPick={(pick) => send({ type: "guess", pick })}
@@ -400,7 +400,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
                   </>
                 ) : lastTurn.result === "wrong" ? (
                   <>
-                    said <strong>{lastTurn.label}</strong>, which isn't on the list.
+                    said <strong>{lastTurn.label}</strong>, {LISTS[category.list].people ? "who" : "which"} isn't on the list.
                   </>
                 ) : (
                   <>ran out of time.</>
