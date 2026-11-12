@@ -276,7 +276,7 @@ export class SliceRoom extends DurableObject<Env> {
           const pick = "pick" in msg ? String(msg.pick) : "";
           const option = LISTS[category.list].options.find((o) => o.id === pick);
           if (!option) return;
-          index = category.answers.findIndex((a) => a.id === pick);
+          index = category.answers.findIndex((a) => a.id === pick || a.altIds?.includes(pick));
           named = option.name;
           key = pick;
         } else {

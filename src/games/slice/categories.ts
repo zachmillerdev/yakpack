@@ -24,7 +24,7 @@ interface CategoryData {
   /** "least" for categories like smallest or least populous: smaller values get bigger slices. */
   order?: "most" | "least";
   /** Biggest slice first. `label` is how the answer is shown; `valueText` is the number, written out. */
-  answers: { id: string; label: string; value: number; valueText: string; aliases?: string[] }[];
+  answers: { id: string; label: string; value: number; valueText: string; aliases?: string[]; altIds?: string[] }[];
   /** Anything players should know, shown with the category. */
   note?: string;
   source: { label: string; url: string };
@@ -35,6 +35,8 @@ export interface Answer {
   label: string;
   /** Other accepted names, for free typing. */
   aliases?: string[];
+  /** Other pick-list ids that also count for this answer (ties for 8th). */
+  altIds?: string[];
   value: number;
   valueText: string;
   points: number;
@@ -2828,6 +2830,95 @@ const DATA: CategoryData[] = [
       { id: "love-actually", label: "Love Actually", value: 245.2, valueText: "$245.2 million" },
     ],
     source: { label: "List of highest-grossing Christmas films (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_highest-grossing_Christmas_films" },
+  },
+  {
+    id: "star-wars-screen-time",
+    title: "Characters with the most screen time in the original Star Wars trilogy",
+    measure: "Screen time, Episodes IV–VI",
+    people: true,
+    answers: [
+      { id: "luke-skywalker", label: "Luke Skywalker", value: 106.5, valueText: "106 min 30 sec", aliases: ["Luke"] },
+      { id: "han-solo", label: "Han Solo", value: 60.75, valueText: "60 min 45 sec", aliases: ["Han"] },
+      { id: "leia-organa", label: "Leia Organa", value: 57.5, valueText: "57 min 30 sec", aliases: ["Princess Leia", "Leia"] },
+      { id: "c-3po", label: "C-3PO", value: 47.25, valueText: "47 min 15 sec", aliases: ["C3PO", "Threepio", "See-Threepio"] },
+      { id: "chewbacca", label: "Chewbacca", value: 38.0, valueText: "38 min", aliases: ["Chewie"] },
+      { id: "darth-vader", label: "Darth Vader", value: 37.25, valueText: "37 min 15 sec", aliases: ["Vader", "Anakin Skywalker", "Anakin"] },
+      { id: "r2-d2", label: "R2-D2", value: 36.5, valueText: "36 min 30 sec", aliases: ["R2D2", "Artoo", "Artoo-Detoo"] },
+      { id: "obi-wan-kenobi", label: "Obi-Wan Kenobi", value: 20.25, valueText: "20 min 15 sec", aliases: ["Obi-Wan", "Obi Wan", "Ben Kenobi", "Kenobi"] },
+    ],
+    note: "A New Hope, The Empire Strikes Back and Return of the Jedi combined. Fan-measured, to the nearest 15 seconds.",
+    source: { label: "Sporcle, Star Wars screen time by trilogy", url: "https://www.sporcle.com/blog/star-wars-screen-time-by-trilogy-source-data/" },
+  },
+  {
+    id: "lotr-screen-time",
+    title: "Characters with the most screen time in the Lord of the Rings films",
+    measure: "Screen time, all three films",
+    people: true,
+    answers: [
+      { id: "frodo", label: "Frodo", value: 120, valueText: "120 min", aliases: ["Frodo Baggins"] },
+      { id: "sam", label: "Sam", value: 76, valueText: "76 min", aliases: ["Samwise", "Samwise Gamgee", "Sam Gamgee"] },
+      { id: "aragorn", label: "Aragorn", value: 73, valueText: "73 min", aliases: ["Strider", "Elessar", "King Aragorn"] },
+      { id: "gandalf", label: "Gandalf", value: 70, valueText: "70 min", aliases: ["Gandalf the Grey", "Gandalf the White", "Mithrandir"] },
+      { id: "pippin", label: "Pippin", value: 48, valueText: "48 min", aliases: ["Peregrin Took", "Peregrin", "Pippin Took"] },
+      { id: "merry", label: "Merry", value: 40, valueText: "40 min", aliases: ["Meriadoc Brandybuck", "Meriadoc", "Merry Brandybuck"] },
+      { id: "gollum", label: "Gollum", value: 35, valueText: "35 min", aliases: ["Sméagol", "Smeagol"] },
+      { id: "gimli-legolas", label: "Gimli / Legolas", value: 30, valueText: "30 min each, tied for 8th: either one counts", aliases: ["Gimli", "Legolas"] },
+    ],
+    note: "The theatrical cuts of all three films.",
+    source: { label: "Screen Rant, characters with the most screen time in The Lord of the Rings", url: "https://screenrant.com/characters-most-screentime-lord-of-the-rings-movies/" },
+  },
+  {
+    id: "womens-grand-slam-titles",
+    title: "Women with the most Grand Slam singles titles",
+    measure: "Titles",
+    people: true,
+    answers: [
+      { id: "margaret-court", label: "Margaret Court", value: 24, valueText: "24", aliases: ["Court", "Margaret Smith"] },
+      { id: "serena-williams", label: "Serena Williams", value: 23, valueText: "23", aliases: ["Serena"] },
+      { id: "steffi-graf", label: "Steffi Graf", value: 22, valueText: "22", aliases: ["Stefanie Graf"] },
+      { id: "helen-wills-moody", label: "Helen Wills Moody", value: 19, valueText: "19", aliases: ["Helen Wills", "Helen Moody"] },
+      { id: "chris-evert", label: "Chris Evert", value: 18, valueText: "18", aliases: ["Chris Evert Lloyd", "Chrissie Evert"] },
+      { id: "martina-navratilova", label: "Martina Navratilova", value: 18, valueText: "18", aliases: ["Navratilova", "Martina Navrátilová"] },
+      { id: "billie-jean-king", label: "Billie Jean King", value: 12, valueText: "12", aliases: ["Billie Jean Moffitt"] },
+      { id: "connolly-seles", label: "Maureen Connolly / Monica Seles", value: 9, valueText: "9 each, tied for 8th: either one counts", aliases: ["Maureen Connolly", "Little Mo", "Monica Seles", "Seles", "Connolly"] },
+    ],
+    note: "Women's singles, through the 2026 US Open.",
+    source: { label: "List of Grand Slam women's singles champions (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_Grand_Slam_women%27s_singles_champions" },
+  },
+  {
+    id: "most-volcanoes",
+    title: "Countries with the most volcanoes",
+    measure: "Holocene volcanoes",
+    list: "country",
+    answers: [
+      { id: "USA", label: "United States", value: 165, valueText: "165" },
+      { id: "JPN", label: "Japan", value: 121, valueText: "121" },
+      { id: "IDN", label: "Indonesia", value: 116, valueText: "116" },
+      { id: "RUS", label: "Russia", value: 115, valueText: "115" },
+      { id: "CHL", label: "Chile", value: 91, valueText: "91" },
+      { id: "ETH", label: "Ethiopia", value: 50, valueText: "50" },
+      { id: "PNG", label: "Papua New Guinea", value: 42, valueText: "42" },
+      { id: "ECU", label: "Ecuador / Mexico", value: 36, valueText: "36 each, tied for 8th: either one counts", altIds: ["MEX"] },
+    ],
+    note: "Volcanoes active in roughly the last 12,000 years.",
+    source: { label: "Smithsonian Global Volcanism Program", url: "https://volcano.si.edu/volcanolist_countries.cfm" },
+  },
+  {
+    id: "best-selling-book-series",
+    title: "Best-selling book series",
+    measure: "Copies sold (estimated)",
+    answers: [
+      { id: "harry-potter", label: "Harry Potter", value: 600, valueText: "600 million+" },
+      { id: "one-piece", label: "One Piece", value: 600, valueText: "600 million+" },
+      { id: "goosebumps", label: "Goosebumps", value: 400, valueText: "400 million" },
+      { id: "perry-mason", label: "Perry Mason", value: 300, valueText: "300 million" },
+      { id: "diary-of-a-wimpy-kid", label: "Diary of a Wimpy Kid", value: 300, valueText: "300 million", aliases: ["Wimpy Kid"] },
+      { id: "choose-your-own-adventure", label: "Choose Your Own Adventure", value: 270, valueText: "270 million", aliases: ["CYOA"] },
+      { id: "berenstain-bears", label: "Berenstain Bears", value: 260, valueText: "260 million", aliases: ["The Berenstain Bears", "Berenstein Bears"] },
+      { id: "mr-men-svh-noddy", label: "Mr. Men / Sweet Valley High / Noddy", value: 250, valueText: "250 million each, tied for 8th: any of the three counts", aliases: ["Mr. Men", "Mr Men", "Mr. Men and Little Miss", "Little Miss", "Sweet Valley High", "Sweet Valley", "Noddy"] },
+    ],
+    note: "Low-end estimates of copies sold across each whole series.",
+    source: { label: "List of best-selling books (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_best-selling_books" },
   },
 ];
 
