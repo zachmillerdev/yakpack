@@ -70,7 +70,7 @@ The country, president and language questions are answered by picking from a lis
 
 ## Slice
 
-Each category has exactly 8 answers (`ANSWERS_PER_CATEGORY`). An answer is worth its share of the category's total, rounded to whole points so the category adds up to exactly 100 (`splitPoints` in `categories.ts`; every answer is worth at least 1).
+Each category has exactly 8 answers (`ANSWERS_PER_CATEGORY`). An answer is worth its share of the category's total, rounded to whole points so the category adds up to exactly 100 (`splitPoints` in `categories.ts`; every answer is worth at least 1). Categories marked `order: "least"` (least populous, smallest) flip the shares: each answer is weighted by 1 ÷ its value, so the smallest gets the biggest slice. That can be very lopsided (Vatican City is most of the "smallest countries" pie).
 
 **Adding a category:** add an entry to `DATA` in `src/games/slice/categories.ts`, with its 8 answers biggest first, each answer's `id` from its pick list in `lists.ts`, the number used for points (`value`), the number as shown (`valueText`) and a source. If players will need to name something that isn't on any list yet (a movie, a city), add a new list to `lists.ts`. Lists should include plenty of wrong answers, so the suggestions don't give the right ones away. Never change an existing category's `id`.
 
