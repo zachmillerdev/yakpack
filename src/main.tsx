@@ -8,12 +8,14 @@ import BallparkResults from "./games/ballpark/pages/Results";
 import SliceHistory from "./games/slice/pages/History";
 import SliceResults from "./games/slice/pages/Results";
 import NotFound from "./pages/NotFound";
+import ScrollToTop from "./lib/ScrollToTop";
 import { GAMES } from "./games";
 import "./styles/global.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/games" element={<YakPack />} />
