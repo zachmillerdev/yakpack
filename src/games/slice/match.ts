@@ -43,7 +43,11 @@ function editDistance(a: string, b: string): number {
 const allowedMistakes = (length: number) => (length < 5 ? 0 : length < 9 ? 1 : 2);
 
 /** Words too generic to identify an answer by themselves ("Lake", "River"). */
-const GENERIC = new Set(["lake", "river", "sea", "mount", "mountain", "city", "airport", "international", "national", "park", "tour", "inc", "group", "company"]);
+const GENERIC = new Set([
+  "lake", "river", "sea", "mount", "mountain", "city", "airport", "international", "national", "park", "tour", "inc",
+  "group", "company", "county", "stadium", "island", "islands", "desert", "empire", "dynasty", "caliphate", "state",
+  "states", "united", "new", "great", "south", "north", "west", "east", "movie", "show", "game",
+]);
 
 export interface Matchable {
   label: string;
@@ -52,47 +56,123 @@ export interface Matchable {
 }
 
 /**
- * Which answer (index) the typed text means, or null. Tries, in order: an exact match on any accepted name; a
- * match with a few typos, if only one answer is that close; and, unless `shortcuts` is false, a single word that
- * is the last word of exactly one answer ("Bonds" for Barry Bonds, "Superior" for Lake Superior). With `typos`
- * false, only exact names count (for first names, where "Sophie" and "Sophia" are different names).
+ * "Samuel L. Jackson" → "samuel jackson", "Robert Downey Jr." → "robert downey": initials and Jr./Sr. dropped.
+ * Numbers stay, including single-letter Roman numerals ("Elizabeth I", "Grand Theft Auto V").
+ */
+function loose(name: string): string {
+  return normalizeText(name)
+    .split(" ")
+    .filter((w) => (w.length > 1 || /^[0-9ivx]$/.test(w)) && w !== "jr" && w !== "sr")
+    .join(" ");
+}
+
+/** The numbers in a name ("GTA IV" → "iv"), which have to match exactly even when typos are forgiven. */
+const numbersIn = (s: string) =>
+  normalizeText(s)
+    .split(" ")
+    .filter((w) => /^(\d+|[ivx]+)$/.test(w))
+    .join(" ");
+
+/** One way of writing an answer: the text to compare (no spaces) and the numbers in it. */
+interface Form {
+  index: number;
+  text: string;
+  numbers: string;
+}
+
+/**
+ * The shortened names that can stand for an answer: its last word, or its last few words ("Jabbar", "Abdul-Jabbar"
+ * for Kareem Abdul-Jabbar; "Superior" for Lake Superior). Only ones that belong to a single answer, aren't too short,
+ * and aren't a generic word on their own.
+ */
+function shortcutForms(answers: Matchable[], full: Form[]): Form[] {
+  const fullTexts = new Set(full.map((f) => f.text));
+  const byText = new Map<string, Set<number>>();
+  answers.forEach((a, index) => {
+    for (const name of new Set([normalizeText(a.label), loose(a.label)])) {
+      const words = name.split(" ").filter(Boolean);
+      for (let k = 1; k < words.length; k++) {
+        const tail = words.slice(k);
+        const text = tail.join("");
+        if (text.length < 4 || (tail.length === 1 && GENERIC.has(tail[0])) || tail.every((w) => GENERIC.has(w))) continue;
+        if (!byText.has(text)) byText.set(text, new Set());
+        byText.get(text)!.add(index);
+      }
+    }
+  });
+  const forms: Form[] = [];
+  for (const [text, owners] of byText) {
+    // Shared by two answers ("Jackson" for Michael and Samuel L. Jackson), or the full name of another answer:
+    // not a shortcut.
+    if (owners.size !== 1 || fullTexts.has(text)) continue;
+    const index = [...owners][0];
+    forms.push({ index, text, numbers: numbersIn(text) });
+  }
+  return forms;
+}
+
+/** The answer an exact form points to, or null. */
+function exactMatch(typed: string, forms: Form[]): number | null {
+  const hits = new Set(forms.filter((f) => f.text === typed).map((f) => f.index));
+  return hits.size === 1 ? [...hits][0] : null;
+}
+
+/** The answer within a few typos of the typed text, if exactly one is closest, or null. Numbers must match. */
+function typoMatch(typed: string, typedNumbers: string, forms: Form[], maxMistakes = Infinity): number | null {
+  let best: { index: number; distance: number } | null = null;
+  let tie = false;
+  for (const form of forms) {
+    if (form.numbers !== typedNumbers) continue;
+    const distance = editDistance(typed, form.text);
+    if (distance > Math.min(maxMistakes, allowedMistakes(form.text.length))) continue;
+    if (!best || distance < best.distance) {
+      best = { index: form.index, distance };
+      tie = false;
+    } else if (distance === best.distance && best.index !== form.index) {
+      tie = true;
+    }
+  }
+  return best && !tie ? best.index : null;
+}
+
+/**
+ * Which answer (index) the typed text means, or null. Every answer can be written as its name, any alias, or its
+ * name without initials and "Jr." ("Samuel Jackson"). Tries, in order:
+ *   1. an exact match on any of those;
+ *   2. unless `shortcuts` is false, the last word or last few words of exactly one answer ("Bonds" for Barry Bonds,
+ *      "Abdul-Jabbar" or "Jabbar" for Kareem Abdul-Jabbar, "Superior" for Lake Superior);
+ *   3. a full name with a few typos, if only one answer is that close;
+ *   4. a long shortcut (7+ letters) with one typo ("Chamberlin"), but not a shorter or longer version of it, which is
+ *      too often a different name ("William" isn't John Williams, "Johnson" isn't Johansson).
+ * With `typos` false, only exact names count (for first names, where "Sophie" and "Sophia" are different names).
  */
 export function matchAnswer(text: string, answers: Matchable[], shortcuts = true, typos = true): number | null {
   const typed = compactText(text);
   if (!typed) return null;
-  const forms = answers.map((a) => [a.label, ...(a.aliases ?? [])].map(compactText));
+  const typedNumbers = numbersIn(text);
 
-  const exact = forms.findIndex((f) => f.includes(typed));
-  if (exact >= 0) return exact;
+  const full: Form[] = answers.flatMap((a, index) =>
+    [...new Set([a.label, ...(a.aliases ?? []), loose(a.label)])].map((name) => ({
+      index,
+      text: compactText(name),
+      numbers: numbersIn(name),
+    })),
+  );
+  const exactFull = exactMatch(typed, full);
+  if (exactFull != null) return exactFull;
+
+  const short = shortcuts ? shortcutForms(answers, full) : [];
+  const exactShort = exactMatch(typed, short);
+  if (exactShort != null) return exactShort;
   if (!typos) return null;
 
-  // Typos are forgiven, but a different number isn't: "GTA IV" is not "GTA V", and "Red Dead Redemption" is not
-  // "Red Dead Redemption 2".
-  const numbers = (s: string) => normalizeText(s).split(" ").filter((w) => /^(\d+|[ivx]+)$/.test(w)).join(" ");
-  const typedNumbers = numbers(text);
-  const rawForms = answers.map((a) => [a.label, ...(a.aliases ?? [])]);
-
-  let best: { index: number; distance: number } | null = null;
-  let tie = false;
-  forms.forEach((f, index) => {
-    for (const [k, form] of f.entries()) {
-      if (numbers(rawForms[index][k]) !== typedNumbers) continue;
-      const distance = editDistance(typed, form);
-      if (distance > allowedMistakes(form.length)) continue;
-      if (!best || distance < best.distance) {
-        best = { index, distance };
-        tie = false;
-      } else if (distance === best.distance && best.index !== index) {
-        tie = true;
-      }
-    }
-  });
-  if (best && !tie) return (best as { index: number }).index;
-
-  const words = normalizeText(text).split(" ");
-  if (shortcuts && words.length === 1 && typed.length >= 4 && !GENERIC.has(typed)) {
-    const hits = answers.map((a, i) => (normalizeText(a.label).split(" ").at(-1) === typed ? i : -1)).filter((i) => i >= 0);
-    if (hits.length === 1) return hits[0];
-  }
-  return null;
+  return (
+    typoMatch(typed, typedNumbers, full) ??
+    typoMatch(
+      typed,
+      typedNumbers,
+      short.filter((f) => f.text.length >= 7 && !f.text.startsWith(typed) && !typed.startsWith(f.text)),
+      1,
+    )
+  );
 }
