@@ -320,7 +320,10 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
   const order = room.order.map((id) => byId.get(id)).filter((p): p is PublicPlayer => !!p);
   return (
     <section className={ui.panel}>
-      <h3 className={styles.panelLabel}>Turn order</h3>
+      <div className={styles.boardHead}>
+        <h3 className={styles.panelLabel}>Turn order</h3>
+        <span className={styles.panelLabel}>Points</span>
+      </div>
       <ol className={styles.players}>
         {order.map((p) => {
           const turn = room.turn === p.id;
@@ -428,7 +431,10 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
       </section>
 
       <section className={ui.panel}>
-        <h3 className={styles.panelLabel}>Scoreboard</h3>
+        <div className={styles.boardHead}>
+          <h3 className={styles.panelLabel}>Scoreboard</h3>
+          <span className={styles.panelLabel}>Points</span>
+        </div>
         <ol className={styles.players}>
           {ranked.map((p) => (
             <li key={p.id} className={`${styles.player} ${p.id === you ? styles.you : ""}`}>

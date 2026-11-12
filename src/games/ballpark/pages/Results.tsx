@@ -32,7 +32,7 @@ function CheckIcon() {
 
 /** /games/ballpark/results/:id: one finished game, question by question. Anyone with the link can see it. */
 export default function Results() {
-  useDocumentTitle("Game results · Ballpark");
+  useDocumentTitle("Game results · Ballpark", "/icons/ballpark.svg");
   const { id = "" } = useParams();
   const [game, setGame] = useState<BallparkGameResult | null>(null);
   const [error, setError] = useState<"not_found" | "failed" | null>(null);

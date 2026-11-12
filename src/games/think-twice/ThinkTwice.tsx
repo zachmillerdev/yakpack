@@ -13,7 +13,7 @@ export type CategoryFilter = Category | "All";
 export type DifficultyFilter = Difficulty | "Any";
 
 export default function ThinkTwice() {
-  useDocumentTitle("Think Twice · The Yak Pack");
+  useDocumentTitle("Think Twice · The Yak Pack", "/icons/think-twice.svg");
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [category, setCategory] = useState<CategoryFilter>("All");
   const [difficulty, setDifficulty] = useState<DifficultyFilter>("Any");

@@ -18,7 +18,7 @@ const isDaily = (g: MyGame) => (g.settings as { mode?: string }).mode === "daily
 
 /** /games/ballpark/history: the games this browser has finished, newest first. */
 export default function History() {
-  useDocumentTitle("Your games · Ballpark");
+  useDocumentTitle("Your games · Ballpark", "/icons/ballpark.svg");
   const { games, failed } = useMyGames();
   const [filter, setFilter] = useState<Filter>("all");
   const shown = games?.filter((g) => filter === "all" || (isDaily(g) ? filter === "daily" : filter === "friends"));

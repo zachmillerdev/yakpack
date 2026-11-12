@@ -15,7 +15,7 @@ type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string;
  * The address is /games/slice, or /games/slice?room=CODE while you're in a room.
  */
 export default function Slice() {
-  useDocumentTitle("Slice · The Yak Pack");
+  useDocumentTitle("Slice · The Yak Pack", "/icons/slice.svg");
   const [params, setParams] = useSearchParams();
   const linkedCode = (params.get("room") ?? "").toUpperCase();
 

@@ -18,7 +18,7 @@ type Screen =
  * lands in the right room.
  */
 export default function Ballpark() {
-  useDocumentTitle("Ballpark · The Yak Pack");
+  useDocumentTitle("Ballpark · The Yak Pack", "/icons/ballpark.svg");
   const [params, setParams] = useSearchParams();
   const linkedCode = (params.get("room") ?? "").toUpperCase();
 

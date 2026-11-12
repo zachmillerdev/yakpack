@@ -129,7 +129,7 @@ const DATA: CategoryData[] = [
       { id: "DEU", label: "Germany", value: 213, valueText: "213" },
       { id: "JPN", label: "Japan", value: 189, valueText: "189" },
     ],
-    note: "All-time, through Paris 2024. Teams that no longer exist count separately (the Soviet Union isn't Russia).",
+    note: "All-time, through Paris 2024.",
     source: { label: "Topend Sports, all-time medal tally", url: "https://www.topendsports.com/events/summer/medal-tally/all-time-all.html" },
   },
   {
@@ -185,7 +185,7 @@ const DATA: CategoryData[] = [
       { id: "GBR", label: "United Kingdom", value: 41.2, valueText: "41.2 million" },
       { id: "GRC", label: "Greece", value: 40.7, valueText: "40.7 million" },
     ],
-    note: "International tourist arrivals in 2024. Hong Kong isn't a country, so it doesn't count.",
+    note: "International tourist arrivals in 2024.",
     source: {
       label: "Official tourism figures, via Forbes",
       url: "https://www.forbes.com.au/life/travel/the-worlds-most-visited-countries-according-to-travel-research/",
@@ -207,7 +207,7 @@ const DATA: CategoryData[] = [
       { id: "MCO", label: "Monaco", value: 38341, valueText: "38,341" },
       { id: "LIE", label: "Liechtenstein", value: 41024, valueText: "41,024" },
     ],
-    note: "The smaller the population, the bigger the slice. Vatican City counts.",
+    note: "The smaller the population, the bigger the slice.",
     source: { label: "World Bank, 2025 estimates (Vatican City: UN data)", url: "https://data.worldbank.org/indicator/SP.POP.TOTL" },
   },
   {
@@ -245,7 +245,7 @@ const DATA: CategoryData[] = [
       { id: "RI", label: "Rhode Island", value: 1114521, valueText: "1.11 million" },
       { id: "MT", label: "Montana", value: 1144694, valueText: "1.14 million" },
     ],
-    note: "The smaller the population, the bigger the slice. DC isn't a state.",
+    note: "The smaller the population, the bigger the slice.",
     source: { label: "US Census Bureau, July 2025 estimates", url: "https://www.census.gov/newsroom/press-releases/2026/population-growth-slows.html" },
   },
   {
@@ -264,7 +264,7 @@ const DATA: CategoryData[] = [
       { id: "MA", label: "Massachusetts", value: 10554, valueText: "10,554 sq mi" },
       { id: "HI", label: "Hawaii", value: 10932, valueText: "10,932 sq mi" },
     ],
-    note: "Total area, land and water. The smaller the state, the bigger the slice. DC isn't a state.",
+    note: "Total area, land and water. The smaller the state, the bigger the slice.",
     source: { label: "US Census Bureau, state area measurements", url: "https://www.census.gov/geographies/reference-files/2010/geo/state-area.html" },
   },
   {
@@ -282,7 +282,7 @@ const DATA: CategoryData[] = [
       { id: "ESP", label: "Spain", value: 2, valueText: "2" },
       { id: "GBR", label: "England", value: 1, valueText: "1" },
     ],
-    note: "Every team that has ever won it, through 2026. West Germany's titles count for Germany.",
+    note: "All-time, through 2026.",
     source: { label: "ABC News: Spain wins the 2026 World Cup", url: "https://abcnews.com/culture/story/spain-argentina-win-2026-world-cup-134824556" },
   },
   {
@@ -336,7 +336,7 @@ const DATA: CategoryData[] = [
       { id: "SWE", label: "Sweden", value: 73, valueText: "73" },
       { id: "CHE", label: "Switzerland", value: 69, valueText: "69" },
     ],
-    note: "All-time, through Milano Cortina 2026. East and West Germany count separately from Germany, and the Soviet Union isn't Russia.",
+    note: "All-time, through Milano Cortina 2026.",
     source: { label: "Topend Sports, all-time Winter medal tally", url: "https://www.topendsports.com/events/winter/medal-tally/all-time.htm" },
   },
   {
@@ -426,7 +426,7 @@ const DATA: CategoryData[] = [
       { id: "Au", label: "Gold", value: 19.3, valueText: "19.3 g/cm³" },
       { id: "W", label: "Tungsten", value: 19.25, valueText: "19.25 g/cm³" },
     ],
-    note: "Measured densities only (some superheavy elements are predicted to be denser, but nobody has made enough to weigh).",
+    note: "Measured densities.",
     source: { label: "List of chemical elements (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_chemical_elements" },
   },
   {
@@ -444,7 +444,6 @@ const DATA: CategoryData[] = [
       { id: "triton", label: "Triton", value: 2706.8, valueText: "2,707 km (Neptune)" },
       { id: "titania", label: "Titania", value: 1576.8, valueText: "1,577 km (Uranus)" },
     ],
-    note: "Pluto is a dwarf planet, not a moon.",
     source: { label: "List of Solar System objects by size (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_Solar_System_objects_by_size" },
   },
   {
@@ -462,7 +461,7 @@ const DATA: CategoryData[] = [
       { id: "p12", label: "Zachary Taylor", value: 23476, valueText: "64 years, 100 days" },
       { id: "p34", label: "Dwight D. Eisenhower", value: 22743, valueText: "62 years, 98 days" },
     ],
-    note: "Age when they first became president. Trump counts at his first inauguration, in 2017.",
+    note: "Age when they first became president.",
     source: { label: "List of presidents of the United States by age (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age" },
   },
   {
@@ -481,7 +480,7 @@ const DATA: CategoryData[] = [
       { id: "p14", label: "Franklin Pierce", value: 17633, valueText: "48 years, 101 days" },
       { id: "p20", label: "James A. Garfield", value: 18002, valueText: "49 years, 105 days" },
     ],
-    note: "Age when they first became president, including by succession. The younger, the bigger the slice.",
+    note: "Age when they first became president. The younger, the bigger the slice.",
     source: { label: "List of presidents of the United States by age (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age" },
   },
 ];

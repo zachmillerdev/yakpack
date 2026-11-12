@@ -110,6 +110,14 @@
   color: var(--muted);
 }
 
+/* A panel's title, with a column label ("Points") over the right-hand numbers. */
+.boardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-right: 8px;
+}
+
 /* Player rows (lobby, turn order, scoreboard, final) */
 .players {
   list-style: none;
