@@ -95,16 +95,14 @@
   color: var(--muted);
 }
 
-/* On phones, only the Ballpark home page shows the title; other pages keep just the back link. */
-@media (max-width: 680px) {
-  .compact .title,
-  .compact .tagline {
-    display: none;
-  }
+/* Only the Ballpark home page shows the title; in a game and on other pages, just the back link. */
+.compact .title,
+.compact .tagline {
+  display: none;
+}
 
-  .compact .back {
-    margin-bottom: 0;
-  }
+.compact .back {
+  margin-bottom: 0;
 }
 
 /* Behind the page too (the area a phone shows when you scroll or bounce past the end), so it's never white. */

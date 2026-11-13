@@ -187,7 +187,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
                 </button>
               ))}
             </div>
-            <p className={styles.hint}>A wrong answer or running out of time costs one.</p>
           </div>
           <div>
             <span className={ui.label}>Time per turn</span>
@@ -292,11 +291,14 @@ function Turns({
             </span>
             {isHost && room.canSkip && <SkipCategory send={send} />}
           </span>
-          {secondsLeft != null && (
-            <span className={secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE) ? styles.timerLow : undefined}>
-              <span className={ui.digits}>{secondsLeft}</span>s left
-            </span>
-          )}
+          <span className={styles.metaRight}>
+            {inGame && <Hearts left={myLives} total={totalLives} size="medium" />}
+            {secondsLeft != null && (
+              <span className={secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE) ? styles.timerLow : undefined}>
+                <span className={ui.digits}>{secondsLeft}</span>s left
+              </span>
+            )}
+          </span>
         </div>
         {room.deadline && room.settings.timer ? <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} /> : null}
         <div className={styles.titleRow}>
@@ -322,13 +324,6 @@ function Turns({
               </>
             )}
           </p>
-        )}
-
-        {inGame && (
-          <div className={`${styles.myLives} ${myLives === 0 ? styles.myLivesOut : myLives === 1 ? styles.myLivesLow : ""}`}>
-            <span className={styles.myLivesLabel}>{myLives === 0 ? "You're out for this category" : myLives === 1 ? "Last life!" : "Your lives"}</span>
-            <Hearts left={myLives} total={totalLives} size="large" />
-          </div>
         )}
 
         <div className={styles.turnBox}>

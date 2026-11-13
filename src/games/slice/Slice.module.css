@@ -97,15 +97,13 @@
   color: var(--muted);
 }
 
-/* On phones, only the home screen shows the title; other screens keep just the back link. */
-@media (max-width: 680px) {
-  .compact .titleRow {
-    display: none;
-  }
+/* Only the home screen shows the title; in a game and on other pages, just the back link. */
+.compact .titleRow {
+  display: none;
+}
 
-  .compact .back {
-    margin-bottom: 0;
-  }
+.compact .back {
+  margin-bottom: 0;
 }
 
 /* Behind the page too (what a phone shows when you scroll past the end). */

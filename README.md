@@ -79,7 +79,7 @@ Each category has exactly 8 answers (`ANSWERS_PER_CATEGORY`). An answer is worth
 
 How a game runs (`worker/slice-room.ts`, using the same room setup as Ballpark):
 
-- The host picks 5, 10 or 15 categories (options above the number of categories that exist are greyed out), the lives each player starts every category with (1 to 5, default 3) and the time per turn: 30, 45 or 60 seconds, or unlimited.
+- The host picks 5, 10 or 15 categories (options above the number of categories that exist are greyed out), the lives each player starts every category with (1, 2 or 3; default 3) and the time per turn: 30, 45 or 60 seconds, or unlimited.
 - Players take turns naming one answer. A right answer scores its points; a wrong one, or running out of time, costs a life. Naming an answer that's already been found, or a wrong answer someone already tried, costs nothing: they're told so and keep their turn.
 - A player with no lives left sits out the rest of the category (their turns are skipped). A category ends when all 8 answers are found or nobody has a life left, and then shows every answer. Everyone's lives are refilled for the next category. The first category's turn order is random; after that, the lowest total goes first, with ties in random order.
 - During a category, the host can skip it with the Skip button next to the category count (one tap, no confirmation). It's swapped for a random category this game hasn't used or skipped, points already found in it are taken back, and the turn order starts over. Everyone sees which category was skipped until the first guess in the new one.

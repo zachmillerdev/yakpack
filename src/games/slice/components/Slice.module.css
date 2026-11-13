@@ -496,37 +496,11 @@
   white-space: nowrap;
 }
 
-/* Your own lives, big and always in view during a category. */
-.myLives {
-  display: flex;
+.metaRight {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 14px 0 0;
-  padding: 10px 14px;
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-}
-
-.myLivesLabel {
-  font: 600 1rem var(--f-display);
-}
-
-.myLivesLow {
-  border-color: var(--bad);
-  background: var(--bad-soft);
-}
-
-.myLivesLow .myLivesLabel {
-  color: var(--bad);
-}
-
-.myLivesOut {
-  opacity: 0.75;
-}
-
-.myLivesOut .myLivesLabel {
-  color: var(--muted);
+  gap: 14px;
+  margin-left: auto; /* stays on the right if the row wraps on a phone */
 }
 
 .outPlayer .playerName,

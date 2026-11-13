@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./Hearts.module.css";
 
-const HEART = "M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.6.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z";
+// Mirror-symmetric about x = 12.
+const HEART = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
 /**
- * A row of hearts: full ones for lives left, empty ones for lives lost. When a life is lost, the heart that just
- * emptied pops so everyone notices.
+ * A row of hearts: full ones for lives left, empty ones for lives lost. When a life is lost, that heart cracks in
+ * two, the halves tumble away and the row shakes, so everyone notices.
  */
-export default function Hearts({ left, total, size = "small" }: { left: number; total: number; size?: "small" | "large" }) {
+export default function Hearts({ left, total, size = "small" }: { left: number; total: number; size?: "small" | "medium" | "large" }) {
   const previous = useRef(left);
   const [lost, setLost] = useState<number | null>(null);
   useEffect(() => {
     if (left < previous.current) {
       setLost(left); // the index of the heart that just emptied
-      const t = setTimeout(() => setLost(null), 900);
+      const t = setTimeout(() => setLost(null), 1100);
       previous.current = left;
       return () => clearTimeout(t);
     }
@@ -22,14 +23,27 @@ export default function Hearts({ left, total, size = "small" }: { left: number; 
 
   return (
     <span
-      className={`${styles.hearts} ${size === "large" ? styles.large : ""} ${left === 0 ? styles.out : ""}`}
+      className={`${styles.hearts} ${size === "large" ? styles.large : size === "medium" ? styles.medium : ""} ${lost != null ? styles.shake : ""}`}
       role="img"
       aria-label={`${left} of ${total} ${total === 1 ? "life" : "lives"} left`}
     >
       {Array.from({ length: total }, (_, i) => (
-        <svg key={i} viewBox="0 0 24 24" className={`${styles.heart} ${i < left ? styles.full : styles.empty} ${i === lost ? styles.pop : ""}`} aria-hidden="true">
-          <path d={HEART} />
-        </svg>
+        <span key={i} className={styles.slot}>
+          <svg viewBox="0 0 24 24" className={`${styles.heart} ${i < left ? styles.full : styles.empty} ${i === lost ? styles.appear : ""}`} aria-hidden="true">
+            <path d={HEART} />
+          </svg>
+          {i === lost && (
+            // The lost heart cracks down the middle and its two halves tumble away.
+            <>
+              <svg viewBox="0 0 24 24" className={`${styles.heart} ${styles.full} ${styles.half} ${styles.halfLeft}`} aria-hidden="true">
+                <path d={HEART} />
+              </svg>
+              <svg viewBox="0 0 24 24" className={`${styles.heart} ${styles.full} ${styles.half} ${styles.halfRight}`} aria-hidden="true">
+                <path d={HEART} />
+              </svg>
+            </>
+          )}
+        </span>
       ))}
     </span>
   );

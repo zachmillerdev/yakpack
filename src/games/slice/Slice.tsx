@@ -62,7 +62,7 @@ export default function Slice() {
 }
 
 /**
- * Slice's page frame and header. On phones, only the home screen (`banner`) shows the big title. `back` replaces
+ * Slice's page frame and header. Only the home screen (`banner`) shows the big title. `back` replaces
  * the link back to The Yak Pack.
  */
 export function SliceShell({ children, banner = false, back }: { children: ReactNode; banner?: boolean; back?: { to: string; label: string } }) {
