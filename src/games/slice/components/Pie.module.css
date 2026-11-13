@@ -138,15 +138,6 @@
   color: var(--muted);
 }
 
-/* "5 more to find", under the answers found so far. */
-.more {
-  padding: 8px 4px 0;
-  font: 500 0.78rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-
 /* Phones, while playing: the list sits beside a small pie, so the finder's name goes (their color shows who) and
    everything's a bit smaller. */
 @media (max-width: 680px) {
