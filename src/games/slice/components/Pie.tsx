@@ -87,10 +87,10 @@ export default function Pie({ answers, remaining, players, revealed }: Props) {
 }
 
 /** The answers as a list, in the same order as the pie, then a blank row for each answer still hidden. */
-export function AnswerList({ answers, remaining, players, revealed, compact }: Props & { compact?: boolean }) {
+export function AnswerList({ answers, remaining, players, revealed }: Props) {
   const byId = new Map(players.map((p) => [p.id, p]));
   return (
-    <ol className={`${styles.list} ${compact ? styles.compact : ""}`}>
+    <ol className={styles.list}>
       {answers.map((a) => {
         const finder = a.foundBy ? byId.get(a.foundBy) : undefined;
         const color = finder ? PLAYER_COLORS[finder.color % PLAYER_COLORS.length] : undefined;
@@ -115,5 +115,33 @@ export function AnswerList({ answers, remaining, players, revealed, compact }: P
         </li>
       ))}
     </ol>
+  );
+}
+
+/**
+ * Phones, while a category's being played: the answers found so far as small chips under a big pie (name and
+ * points, in the finder's color), then a dashed "?" chip for each answer still hidden.
+ */
+export function AnswerChips({ answers, remaining, players }: Omit<Props, "revealed">) {
+  const byId = new Map(players.map((p) => [p.id, p]));
+  return (
+    <ul className={styles.chips}>
+      {answers.map((a) => {
+        const finder = a.foundBy ? byId.get(a.foundBy) : undefined;
+        const color = finder ? PLAYER_COLORS[finder.color % PLAYER_COLORS.length] : undefined;
+        return (
+          <li key={a.id} className={styles.chip} title={finder ? `Found by ${finder.name}` : undefined}>
+            <span className={styles.swatch} style={color ? { background: color, borderColor: color } : undefined} aria-hidden="true" />
+            <span className={styles.chipLabel}>{a.label}</span>
+            <span className={styles.chipPts}>{a.points}</span>
+          </li>
+        );
+      })}
+      {Array.from({ length: remaining }, (_, i) => (
+        <li key={`hidden-${i}`} className={`${styles.chip} ${styles.chipHidden}`} aria-label="Not found yet">
+          ?
+        </li>
+      ))}
+    </ul>
   );
 }

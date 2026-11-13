@@ -20,7 +20,7 @@ import OptionPicker from "../../ballpark/components/OptionPicker";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Hearts from "./Hearts";
-import Pie, { AnswerList } from "./Pie";
+import Pie, { AnswerChips, AnswerList } from "./Pie";
 import VoteButtons from "./VoteButtons";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
@@ -331,7 +331,7 @@ function Turns({
         <div className={styles.turnBox}>
           <div className={styles.turnStack}>
             <div className={`${styles.turnLayer} ${myTurn ? "" : styles.hiddenLayer}`} inert={!myTurn}>
-              <p className={styles.yourTurn}>Your turn! Name one.</p>
+              <p className={styles.yourTurn}>Your turn</p>
               {list ? (
                 <OptionPicker
                   key={`${room.round}-${room.log.length}`}
@@ -383,7 +383,12 @@ function Turns({
 
         <div className={`${styles.pieGrid} ${styles.pieGridPlay}`}>
           <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
-          <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} compact />
+          <div className={styles.listWide}>
+            <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
+          </div>
+          <div className={styles.chipsNarrow}>
+            <AnswerChips answers={category.answers} remaining={category.remaining} players={room.players} />
+          </div>
         </div>
       </section>
 

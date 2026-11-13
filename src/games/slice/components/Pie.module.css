@@ -138,38 +138,66 @@
   color: var(--muted);
 }
 
-/* Phones, while playing: the list sits beside a small pie, so the finder's name goes (their color shows who) and
-   everything's a bit smaller. */
-@media (max-width: 680px) {
-  .compact {
-    min-width: 0;
-  }
+/* Chips under the big pie on phones (AnswerChips) */
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
-  .compact .row {
-    gap: 8px;
-    padding: 6px 0;
-  }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  animation: chipIn 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
 
-  .compact .by {
-    display: none;
-  }
+.chip .swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
 
-  .compact .label {
-    font-size: 0.92rem;
-    line-height: 1.25;
-  }
+.chipLabel {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
-  .compact .value {
-    font-size: 0.76rem;
-  }
+.chipPts {
+  flex: none;
+  color: var(--amber);
+}
 
-  .compact .swatch {
-    width: 12px;
-    height: 12px;
-  }
+.chipHidden {
+  min-width: 2.2em;
+  justify-content: center;
+  border-style: dashed;
+  background: transparent;
+  color: #cdb592;
+  font-weight: 700;
+  animation: none;
+}
 
-  .compact .pts {
-    min-width: 1.6em;
-    font-size: 0.95rem;
+@keyframes chipIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    animation: none;
   }
 }

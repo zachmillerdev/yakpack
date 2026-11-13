@@ -578,20 +578,34 @@
   font-weight: 600;
 }
 
-/* Phones: a smaller title, and a small pie beside the answers found so far. */
+/* The answer list (wide screens) or chips (phones), while playing. */
+.chipsNarrow {
+  display: none;
+}
+
+/* Phones: a smaller title, and a big pie with the answers found so far as chips under it. */
 @media (max-width: 680px) {
   .playTitle {
     font-size: 1.3rem;
   }
 
+  /* A big pie, with the answers found so far as chips under it. */
   .pieGridPlay {
-    grid-template-columns: 112px 1fr;
-    gap: 14px;
-    align-items: start;
+    grid-template-columns: 1fr;
+    gap: 12px;
     margin-top: 14px;
   }
 
   .pieGridPlay > svg {
-    max-width: 112px;
+    max-width: 250px;
+  }
+
+  .listWide {
+    display: none;
+  }
+
+  .chipsNarrow {
+    display: block;
   }
 }
+
