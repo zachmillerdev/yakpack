@@ -309,21 +309,25 @@ function Turns({
         <h2 className={`${styles.categoryTitle} ${styles.playTitle}`}>{category.title}</h2>
         {category.note && <p className={styles.note}>{category.note}</p>}
 
-        {/* One line, always there (blank before the first guess), so the guess box below never moves. */}
-        <p className={styles.lastLine} aria-live="polite">
+        {/*
+          Each guess pops up over the page for a couple of seconds, then fades, so it takes no room. Keyed by the
+          number of guesses, so every new one starts the animation again.
+        */}
+        <div className={styles.toastSpot} aria-live="polite">
           {last ? (
-            <>
+            <p
+              key={`${room.round}-${room.log.length}`}
+              className={`${styles.toast} ${last.result === "right" ? styles.toastRight : styles.toastWrong}`}
+            >
               {describe(last, last.playerId === you ? "You" : (byId.get(last.playerId)?.name ?? "Someone"))}
               {justOut && <span className={styles.outNote}> · {justOut === you ? "you're out" : "out"}</span>}
-            </>
+            </p>
           ) : room.skipped ? (
-            <>
+            <p key={`skip-${room.skipped}`} className={styles.toast}>
               {isHost ? "You" : (room.players.find((p) => p.isHost)?.name ?? "The host")} skipped <strong>{room.skipped}</strong>
-            </>
-          ) : (
-            " "
-          )}
-        </p>
+            </p>
+          ) : null}
+        </div>
 
         {/*
           The guess box is always there, hidden while it's someone else's turn, with "… is guessing" on top of it.

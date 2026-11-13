@@ -563,20 +563,74 @@
   margin: 12px 0 4px;
 }
 
-/* The last guess, as one quiet line. */
-.lastLine {
-  margin: 10px 0 0;
-  min-height: 1.45em;
-  line-height: 1.45;
-  font-size: 0.92rem;
+/* The last guess pops up at the top of the screen for a couple of seconds, over the page. */
+.toastSpot {
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.toast {
+  margin: 0;
+  max-width: 100%;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field-2);
+  box-shadow: 0 8px 24px rgba(80, 45, 15, 0.18);
+  font-size: 0.95rem;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  animation: toast 2.8s ease both;
 }
 
-.lastLine strong {
+.toast strong {
   color: var(--chalk);
+}
+
+.toastRight {
+  border-color: var(--good);
+}
+
+.toastWrong {
+  border-color: var(--bad);
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  8%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: toastFade 2.8s step-end both;
+  }
+
+  @keyframes toastFade {
+    100% {
+      visibility: hidden;
+    }
+  }
 }
 
 .cross {
