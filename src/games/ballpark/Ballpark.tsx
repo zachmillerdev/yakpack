@@ -50,7 +50,7 @@ export default function Ballpark() {
   );
 
   return (
-    <BallparkShell banner={screen.kind === "home"}>
+    <BallparkShell banner={screen.kind === "home"} header={screen.kind !== "room"}>
         {screen.kind === "home" && (
           <Home
             key={screen.message ?? screen.invite ?? "home"}
@@ -69,25 +69,29 @@ interface ShellProps {
   back?: { to: string; label: string };
   /** Show the big Ballpark title on phones too. Only the Ballpark home page does; elsewhere phones get just the back link, to save space. */
   banner?: boolean;
+  /** In a room, the room's own row (code and Leave room, at the bottom) takes the header's place. */
+  header?: boolean;
 }
 
 /** Ballpark's page frame and header, shared by the game, the history page and the results page. */
-export function BallparkShell({ children, back = { to: "/games", label: "The Yak Pack" }, banner = false }: ShellProps) {
+export function BallparkShell({ children, back = { to: "/games", label: "The Yak Pack" }, banner = false, header = true }: ShellProps) {
   useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>
       <div className={styles.wrap}>
-        <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
-          <div>
-            <Link className={styles.back} to={back.to}>
-              ← {back.label}
-            </Link>
-            <h1 className={styles.title}>
-              Ball<span>park</span>
-            </h1>
-            <p className={styles.tagline}>The closer you get, the more you score.</p>
-          </div>
-        </header>
+        {header && (
+          <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
+            <div>
+              <Link className={styles.back} to={back.to}>
+                ← {back.label}
+              </Link>
+              <h1 className={styles.title}>
+                Ball<span>park</span>
+              </h1>
+              <p className={styles.tagline}>The closer you get, the more you score.</p>
+            </div>
+          </header>
+        )}
         {children}
       </div>
     </div>

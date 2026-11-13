@@ -88,11 +88,6 @@
   font-size: 0.8rem;
 }
 
-.warn {
-  margin: 0;
-  color: var(--amber);
-}
-
 .roomFooter {
   margin-top: 4px;
   padding-top: 14px;
@@ -432,9 +427,11 @@
   margin-top: 18px;
 }
 
+/* "Game summary →", a link that looks like the buttons beside it. */
 .results {
-  align-self: center;
-  font-weight: 600;
+  display: inline-block;
+  text-decoration: none;
+  color: var(--chalk) !important;
 }
 
 /* The banner at the top of a finished category, saying what ended it. */

@@ -9,6 +9,7 @@ import Standings from "./Standings";
 import Medal, { medalPlaces } from "./Medal";
 import { LOW_TIME_SHARE } from "./TimerBar";
 import { RoundPicker } from "./Home";
+import Reconnecting from "./Reconnecting";
 import ui from "./ui.module.css";
 import { useTap } from "../lib/useTap";
 import styles from "./Room.module.css";
@@ -61,20 +62,22 @@ export default function Room({ code, name, onExit }: Props) {
 
   return (
     <div className={ui.stack}>
-      <div className={styles.bar}>
-        <span>
-          Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
-        </span>
-        {status === "reconnecting" && <span className={styles.warn}>Reconnecting…</span>}
-        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
-          Leave room
-        </button>
-      </div>
+      {status === "reconnecting" && <Reconnecting onLeave={exit} />}
 
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "question" && <QuestionPhase room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "reveal" && <RevealPhase room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "finished" && <Final room={room} you={you} isHost={isHost} send={send} onExit={exit} />}
+      {room.phase === "finished" && <Final room={room} you={you} isHost={isHost} send={send} />}
+
+      {/* The room code and Leave room, out of the way at the bottom of the page. */}
+      <div className={`${styles.bar} ${styles.roomFooter}`}>
+        <span>
+          Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
+        </span>
+        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
+          Leave room
+        </button>
+      </div>
     </div>
   );
 }
@@ -288,11 +291,10 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
   );
 }
 
-function Final({ room, you, isHost, send, onExit }: PhaseProps & { onExit: () => void }) {
+function Final({ room, you, isHost, send }: PhaseProps) {
   const sorted = [...room.players].sort((a, b) => b.score - a.score);
   const top = sorted[0]?.score ?? 0;
   const winners = sorted.filter((p) => p.score === top);
-  const max = room.totalRounds * 100;
   const places = medalPlaces(sorted.map((p) => p.score));
   const yourPlace = places[sorted.findIndex((p) => p.id === you)];
 
@@ -309,7 +311,7 @@ function Final({ room, you, isHost, send, onExit }: PhaseProps & { onExit: () =>
           {winners.length > 1 ? "It's a tie!" : winners[0]?.id === you ? "You win!" : `${winners[0]?.name} wins!`}
         </h2>
         <p className={ui.muted}>
-          {winners.map((w) => w.name).join(" & ")} with <span className={ui.digits}>{top}</span> of {max} points.
+          {winners.map((w) => w.name).join(" & ")} with <span className={ui.digits}>{top}</span> points.
         </p>
         <div className={ui.row}>
           {isHost ? (
@@ -319,17 +321,14 @@ function Final({ room, you, isHost, send, onExit }: PhaseProps & { onExit: () =>
           ) : (
             <span className={ui.muted}>The host can start another game.</span>
           )}
-          <button className={ui.btn} type="button" onClick={onExit}>
-            Leave room
-          </button>
           {room.gameId && (
-            <Link className={styles.results} to={`/games/ballpark/results/${room.gameId}`}>
+            <Link className={`${ui.btn} ${styles.results}`} to={`/games/ballpark/results/${room.gameId}`}>
               Game summary →
             </Link>
           )}
         </div>
       </section>
-      <Standings players={room.players} you={you} outOf={max} title="Final standings" medals />
+      <Standings players={room.players} you={you} title="Final standings" medals />
     </>
   );
 }

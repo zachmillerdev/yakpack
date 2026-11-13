@@ -16,8 +16,11 @@
   font-size: 0.8rem;
 }
 
-.warn {
-  color: var(--amber);
+.roomFooter {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
 }
 
 .lobby p {
@@ -105,9 +108,11 @@
   margin: 0 0 18px;
 }
 
+/* "Game summary →", a link that looks like the buttons beside it. */
 .results {
-  align-self: center;
-  font-weight: 600;
+  display: inline-block;
+  text-decoration: none;
+  color: var(--chalk) !important;
 }
 
 /* During a question, phones skip the scoreboard to keep the page short. */

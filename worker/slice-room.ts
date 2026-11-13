@@ -380,6 +380,7 @@ export class SliceRoom extends DurableObject<Env> {
         return;
     }
 
+    await this.saveIfGameOver();
     await this.save();
     this.broadcast();
   }
@@ -446,6 +447,7 @@ export class SliceRoom extends DurableObject<Env> {
         this.broadcast();
       }
     }
+    await this.saveIfGameOver();
     await this.save();
   }
 
@@ -598,6 +600,15 @@ export class SliceRoom extends DurableObject<Env> {
     }
     if (room.phase === "turns" && wasTurn) this.nextTurn();
     if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+  }
+
+  /**
+   * Once the last category ends, the game's over: save it right away, rather than waiting for the host to tap
+   * "See final results" (they might never). Saving twice is harmless: saveGame does nothing once there's a gameId.
+   */
+  private async saveIfGameOver(): Promise<void> {
+    const room = this.room;
+    if (room?.phase === "reveal" && room.round + 1 >= room.categoryIds.length && !room.gameId) await this.saveGame();
   }
 
   /** Save the finished game, so it shows up in each player's history. A failed save doesn't stop the game. */

@@ -22,6 +22,7 @@ import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Hearts from "./Hearts";
 import Pie, { AnswerChips, AnswerList } from "./Pie";
 import VoteButtons from "./VoteButtons";
+import Reconnecting from "../../ballpark/components/Reconnecting";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 
@@ -71,16 +72,12 @@ export default function Room({ code, name, onExit }: Props) {
 
   return (
     <div className={styles.panels}>
-      {status === "reconnecting" && (
-        <p className={`${styles.bar} ${styles.warn}`} role="status">
-          Reconnecting…
-        </p>
-      )}
+      {status === "reconnecting" && <Reconnecting onLeave={exit} />}
 
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "turns" && <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} />}
       {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "finished" && <Final room={room} you={you} isHost={isHost} send={send} onExit={exit} />}
+      {room.phase === "finished" && <Final room={room} you={you} isHost={isHost} send={send} />}
 
       {/* The room code and Leave room, out of the way at the bottom of the page. */}
       <div className={`${styles.bar} ${styles.roomFooter}`}>
@@ -561,7 +558,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
 
 // ── Game over ────────────────────────────────────────────────────────────
 
-function Final({ room, you, isHost, send, onExit }: { room: RoomView; you: string; isHost: boolean; send: Send; onExit: () => void }) {
+function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
   const sorted = [...room.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   const top = sorted[0]?.score ?? 0;
   const winners = sorted.filter((p) => p.score === top);
@@ -575,9 +572,6 @@ function Final({ room, you, isHost, send, onExit }: { room: RoomView; you: strin
       <h2 className={styles.categoryTitle}>
         {!ranked ? "Game over" : winners.length > 1 ? "It's a tie!" : youWon ? "You won!" : `${winners[0].name} wins!`}
       </h2>
-      <p className={ui.muted}>
-        {room.totalRounds} {room.totalRounds === 1 ? "category" : "categories"}, out of {room.totalRounds * 100} possible points.
-      </p>
       <ol className={styles.players}>
         {sorted.map((p, i) => (
           <li key={p.id} className={`${styles.player} ${p.id === you ? styles.you : ""}`}>
@@ -598,11 +592,8 @@ function Final({ room, you, isHost, send, onExit }: { room: RoomView; you: strin
         ) : (
           <span className={ui.muted}>The host can start another game.</span>
         )}
-        <button className={ui.btn} type="button" onClick={onExit}>
-          Leave room
-        </button>
         {room.gameId && (
-          <Link className={styles.results} to={`/games/slice/results/${room.gameId}`}>
+          <Link className={`${ui.btn} ${styles.results}`} to={`/games/slice/results/${room.gameId}`}>
             Game summary →
           </Link>
         )}
