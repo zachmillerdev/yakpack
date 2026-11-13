@@ -71,20 +71,26 @@ export default function Room({ code, name, onExit }: Props) {
 
   return (
     <div className={styles.panels}>
-      <div className={styles.bar}>
-        <span>
-          Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
-        </span>
-        {status === "reconnecting" && <span className={styles.warn}>Reconnecting…</span>}
-        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
-          Leave room
-        </button>
-      </div>
+      {status === "reconnecting" && (
+        <p className={`${styles.bar} ${styles.warn}`} role="status">
+          Reconnecting…
+        </p>
+      )}
 
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "turns" && <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} />}
       {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "finished" && <Final room={room} you={you} isHost={isHost} send={send} onExit={exit} />}
+
+      {/* The room code and Leave room, out of the way at the bottom of the page. */}
+      <div className={`${styles.bar} ${styles.roomFooter}`}>
+        <span>
+          Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
+        </span>
+        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
+          Leave room
+        </button>
+      </div>
     </div>
   );
 }
@@ -229,7 +235,7 @@ function describe(entry: TurnLogEntry, name: string): ReactNode {
   if (entry.result === "right") {
     return (
       <>
-        <strong>{name}</strong> found {entry.label} <span className={styles.plus}>+{entry.points}</span>
+        <strong>{name}</strong>: {entry.label} <span className={styles.plus}>+{entry.points}</span>
       </>
     );
   }
@@ -237,13 +243,13 @@ function describe(entry: TurnLogEntry, name: string): ReactNode {
   if (entry.result === "wrong") {
     return (
       <>
-        <strong>{name}</strong> said {entry.label} <span className={styles.cross}>✗</span> {lifeLost}
+        <strong>{name}</strong>: {entry.label} <span className={styles.cross}>✗</span> {lifeLost}
       </>
     );
   }
   return (
     <>
-      <strong>{name}</strong> ran out of time {lifeLost}
+      <strong>{name}</strong>: time's up {lifeLost}
     </>
   );
 }
@@ -320,11 +326,11 @@ function Turns({
               className={`${styles.toast} ${last.result === "right" ? styles.toastRight : styles.toastWrong}`}
             >
               {describe(last, last.playerId === you ? "You" : (byId.get(last.playerId)?.name ?? "Someone"))}
-              {justOut && <span className={styles.outNote}> · {justOut === you ? "you're out" : "out"}</span>}
+              {justOut && <span className={styles.outNote}> · out</span>}
             </p>
           ) : room.skipped ? (
             <p key={`skip-${room.skipped}`} className={styles.toast}>
-              {isHost ? "You" : (room.players.find((p) => p.isHost)?.name ?? "The host")} skipped <strong>{room.skipped}</strong>
+              Category skipped
             </p>
           ) : null}
         </div>
@@ -472,9 +478,6 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
   const last = room.round + 1 >= room.totalRounds;
   const host = room.players.find((p) => p.isHost);
   const nobody = category.answers.filter((a) => !a.foundBy).length;
-  // What ended the category: the last turn, and why that was the end.
-  const lastTurn = room.log[room.log.length - 1];
-  const lastName = lastTurn && (lastTurn.playerId === you ? "You" : (room.players.find((p) => p.id === lastTurn.playerId)?.name ?? "Someone"));
   // After tapping, spin until the next category arrives; let the host try again if nothing comes back.
   const [moving, setMoving] = useState(false);
   useEffect(() => {
@@ -499,31 +502,17 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
     <>
       <section className={ui.panel}>
         <div className={styles.meta}>
-          <span>
-            Category <span className={ui.digits}>{room.round + 1}</span> of {room.totalRounds} · Done
+          <span aria-label={`Category ${room.round + 1} of ${room.totalRounds}, done`}>
+            <span className={styles.wideOnly}>Category </span>
+            <span className={ui.digits}>{room.round + 1}</span>
+            <span className={styles.wideOnly}> of </span>
+            <span className={styles.narrowOnly}>/</span>
+            {room.totalRounds} · Done
           </span>
         </div>
         <div className={`${styles.over} ${nobody === 0 ? styles.overAll : ""}`} role="status">
           <p className={styles.overTitle}>{nobody === 0 ? "Every slice found!" : "Round over"}</p>
-          <p className={styles.overWhy}>
-            {lastTurn && (
-              <>
-                <strong>{lastName}</strong>{" "}
-                {lastTurn.result === "right" ? (
-                  <>
-                    found <strong>{lastTurn.label}</strong>.
-                  </>
-                ) : lastTurn.result === "wrong" ? (
-                  <>
-                    said <strong>{lastTurn.label}</strong>, {category.people ? "who" : "which"} isn't on the list.
-                  </>
-                ) : (
-                  <>ran out of time.</>
-                )}{" "}
-              </>
-            )}
-            {nobody === 0 ? "That was the last answer." : lastTurn && lastTurn.result !== "right" ? "Everyone's out of lives." : null}
-          </p>
+          {nobody > 0 && <p className={styles.overWhy}>Everyone's out of lives.</p>}
         </div>
         <div className={styles.titleRow}>
           <h2 className={styles.categoryTitle}>{category.title}</h2>
