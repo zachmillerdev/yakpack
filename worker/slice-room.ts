@@ -3,14 +3,17 @@
 // reloaded when the room wakes up, so an idle room costs nothing.
 //
 // The rules: each category has 8 hidden answers worth 100 points in total. Players take turns naming one. A right
-// answer scores its points; a wrong one (or running out of time) scores nothing, and you go again next time round.
-// The category ends when every answer is found, or when everyone in a row has missed (with 4 players, 4 misses in
-// a row). The first category's turn order is random; after that, the lowest total goes first.
+// answer scores its points; a wrong one (or running out of time) costs a life. Everyone starts each category with
+// the same number of lives (the host picks it); a player with none left sits out the rest of the category. The
+// category ends when every answer is found or nobody has a life left. The first category's turn order is random;
+// after that, the lowest total goes first.
 import { DurableObject } from "cloudflare:workers";
 import { ANSWERS_PER_CATEGORY, CATEGORIES, getCategory, pickCategoryIds } from "../src/games/slice/categories";
 import { LISTS } from "../src/games/slice/lists";
 import { compactText, matchAnswer } from "../src/games/slice/match";
 import {
+  DEFAULT_LIVES,
+  LIVES_OPTIONS,
   MAX_PLAYERS,
   PING,
   PONG,
@@ -68,8 +71,10 @@ interface RoomState {
   deadline: number | null;
   /** With unlimited time: when to skip the turn of a player who disconnected on their turn. */
   skipAt: number | null;
-  /** Wrong answers and timeouts in a row. When it reaches the number of players taking turns, the category ends. */
-  misses: number;
+  /** Lives left in this category, by player id. Missing in rooms saved before lives existed. */
+  lives?: Record<string, number>;
+  /** From rooms saved before lives existed; no longer used. */
+  misses?: number;
   /** Wrong answers named so far this category (pick-list ids), so nobody wastes a turn repeating one. */
   wrongIds: string[];
   roundPoints: Record<string, number>;
@@ -125,7 +130,7 @@ export class SliceRoom extends DurableObject<Env> {
         phase: "lobby",
         hostId: null,
         players: [],
-        settings: { rounds: 5, timer: 30 },
+        settings: { rounds: 5, timer: 30, lives: DEFAULT_LIVES },
         categoryIds: [],
         round: 0,
         foundBy: [],
@@ -134,7 +139,7 @@ export class SliceRoom extends DurableObject<Env> {
         turnIndex: -1,
         deadline: null,
         skipAt: null,
-        misses: 0,
+        lives: {},
         wrongIds: [],
         roundPoints: {},
         log: [],
@@ -255,7 +260,8 @@ export class SliceRoom extends DurableObject<Env> {
       case "settings":
         if (!isHost || room.phase !== "lobby") return;
         if (!ROUND_OPTIONS.includes(msg.settings?.rounds) || !TIMER_OPTIONS.includes(msg.settings?.timer)) return;
-        room.settings = { rounds: msg.settings.rounds, timer: msg.settings.timer };
+        if (!LIVES_OPTIONS.includes(msg.settings?.lives)) return;
+        room.settings = { rounds: msg.settings.rounds, timer: msg.settings.timer, lives: msg.settings.lives };
         break;
 
       case "start":
@@ -303,10 +309,9 @@ export class SliceRoom extends DurableObject<Env> {
           player.score += answer.points;
           room.roundPoints[player.id] = (room.roundPoints[player.id] ?? 0) + answer.points;
           room.log.push({ playerId: player.id, result: "right", label: answer.label, points: answer.points });
-          room.misses = 0;
         } else {
           room.wrongIds.push(key);
-          room.misses += 1;
+          this.loseLife(player.id);
           room.log.push({ playerId: player.id, result: "wrong", label: named, points: 0 });
         }
         this.nextTurn();
@@ -428,14 +433,16 @@ export class SliceRoom extends DurableObject<Env> {
     const turn = this.currentTurn();
     if (room.phase === "turns" && turn && room.players.some((p) => p.connected)) {
       if (room.deadline && now >= room.deadline - 50) {
-        // Out of time: that's a miss.
-        room.misses += 1;
+        // Out of time: that costs a life.
+        this.loseLife(turn);
         room.log.push({ playerId: turn, result: "timeout", label: "", points: 0 });
         this.nextTurn();
         this.broadcast();
       } else if (room.skipAt && now >= room.skipAt) {
-        // Gone too long on their turn (unlimited time): skip them. That isn't a miss.
-        this.nextTurn();
+        // Gone too long on their turn (unlimited time): skip them, without costing a life. If they were the only
+        // one left with lives, the category's over.
+        if (this.connectedWithLives().length) this.nextTurn();
+        else this.endCategory();
         this.broadcast();
       }
     }
@@ -475,7 +482,8 @@ export class SliceRoom extends DurableObject<Env> {
     room.turnIndex = -1;
     room.deadline = null;
     room.skipAt = null;
-    room.misses = 0;
+    room.lives = {};
+    room.misses = undefined;
     room.wrongIds = [];
     room.roundPoints = {};
     room.log = [];
@@ -490,7 +498,24 @@ export class SliceRoom extends DurableObject<Env> {
     // First category: random order. After that, lowest total first, with ties in random order.
     const shuffled = shuffle(room.players);
     room.order = (room.round === 0 ? shuffled : shuffled.sort((a, b) => a.score - b.score)).map((p) => p.id);
+    const lives = room.settings.lives ?? DEFAULT_LIVES;
+    room.lives = Object.fromEntries(room.order.map((id) => [id, lives]));
     this.nextTurn();
+  }
+
+  private livesLeft(id: string): number {
+    return this.room!.lives?.[id] ?? 0;
+  }
+
+  private loseLife(id: string): void {
+    const room = this.room!;
+    room.lives = { ...(room.lives ?? {}), [id]: Math.max(0, this.livesLeft(id) - 1) };
+  }
+
+  /** Players still in this category (with lives left) who are connected. */
+  private connectedWithLives(): string[] {
+    const room = this.room!;
+    return room.order.filter((id) => this.livesLeft(id) > 0 && room.players.find((p) => p.id === id)?.connected);
   }
 
   private currentTurn(): string | null {
@@ -499,16 +524,15 @@ export class SliceRoom extends DurableObject<Env> {
   }
 
   /**
-   * Pass the turn to the next player in order who's still in and connected, or end the category if every answer
-   * is found or every player has missed in a row. A player who's disconnected keeps their place but is skipped.
+   * Pass the turn to the next player in order who has lives left and is connected, or end the category if every
+   * answer is found or nobody has a life left. A player who's disconnected keeps their place and lives but is
+   * skipped.
    */
   private nextTurn(): void {
     const room = this.room!;
     const allFound = room.foundBy.every((f) => f);
-    // Misses are counted against everyone in the game, connected or not, so someone dropping out for a moment
-    // never makes the round end sooner.
-    const everyoneMissed = room.order.length > 0 && room.misses >= room.order.length;
-    if (allFound || everyoneMissed) {
+    const anyLives = room.order.some((id) => this.livesLeft(id) > 0);
+    if (allFound || !anyLives) {
       this.endCategory();
       return;
     }
@@ -516,9 +540,9 @@ export class SliceRoom extends DurableObject<Env> {
   }
 
   /**
-   * Give the turn to the first connected player in turn order, starting at position `from`. If nobody's
-   * connected, the turn waits on the next player with no clock running, until someone comes back (see join).
-   * Disconnects never end a category.
+   * Give the turn to the first connected player with lives left, in turn order from position `from`. If nobody
+   * with lives is connected, the turn waits on the next player with lives, with no clock running: until someone
+   * comes back (see join) if the room's empty, or for a short grace period if others are here (see alarm).
    */
   private giveTurn(from: number): void {
     const room = this.room!;
@@ -530,15 +554,23 @@ export class SliceRoom extends DurableObject<Env> {
       return;
     }
     const start = ((from % n) + n) % n;
+    let waitOn = -1;
     for (let step = 0; step < n; step++) {
       const i = (start + step) % n;
+      if (this.livesLeft(room.order[i]) <= 0) continue;
+      if (waitOn < 0) waitOn = i;
       if (room.players.find((p) => p.id === room.order[i])?.connected) {
         room.turnIndex = i;
         room.deadline = room.settings.timer ? Date.now() + room.settings.timer * 1000 : null;
         return;
       }
     }
-    room.turnIndex = start;
+    if (waitOn < 0) {
+      this.endCategory();
+      return;
+    }
+    room.turnIndex = waitOn;
+    if (room.players.some((p) => p.connected)) room.skipAt = Date.now() + DISCONNECTED_TURN_GRACE_MS;
   }
 
   private endCategory(): void {
@@ -555,6 +587,7 @@ export class SliceRoom extends DurableObject<Env> {
     const wasTurn = this.currentTurn() === id;
     const at = room.order.indexOf(id);
     room.players = room.players.filter((p) => p.id !== id);
+    if (room.lives) delete room.lives[id];
     if (at >= 0) {
       room.order.splice(at, 1);
       // Keep pointing at the same player (or, if it was the removed player's turn, at the one before the next).
@@ -646,7 +679,7 @@ export class SliceRoom extends DurableObject<Env> {
     return {
       code: room.code,
       phase: room.phase,
-      settings: room.settings,
+      settings: { ...room.settings, lives: room.settings.lives ?? DEFAULT_LIVES },
       players: room.players.map((p) => ({
         id: p.id,
         name: p.name,
@@ -678,7 +711,7 @@ export class SliceRoom extends DurableObject<Env> {
       order: room.order,
       turn: this.currentTurn(),
       deadline: room.phase === "turns" ? room.deadline : null,
-      misses: room.misses,
+      lives: room.lives ?? {},
       wrongIds: room.wrongIds,
       roundPoints: room.roundPoints,
       log: room.log,

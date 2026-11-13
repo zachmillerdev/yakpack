@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { LISTS } from "../lists";
 import { compactText } from "../match";
 import {
+  LIVES_OPTIONS,
   MAX_PLAYERS,
   PLAYER_COLORS,
   ROUND_OPTIONS,
@@ -18,6 +19,7 @@ import { useTap } from "../../ballpark/lib/useTap";
 import OptionPicker from "../../ballpark/components/OptionPicker";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
+import Hearts from "./Hearts";
 import Pie, { AnswerList } from "./Pie";
 import VoteButtons from "./VoteButtons";
 import ui from "../../ballpark/components/ui.module.css";
@@ -177,6 +179,17 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             )}
           </div>
           <div>
+            <span className={ui.label}>Lives per category</span>
+            <div className={ui.seg} role="group" aria-label="Lives per category">
+              {LIVES_OPTIONS.map((n) => (
+                <button key={n} type="button" aria-pressed={room.settings.lives === n} disabled={!isHost} onClick={() => setSettings({ lives: n })}>
+                  {n}
+                </button>
+              ))}
+            </div>
+            <p className={styles.hint}>A wrong answer or running out of time costs one.</p>
+          </div>
+          <div>
             <span className={ui.label}>Time per turn</span>
             <div className={ui.seg} role="group" aria-label="Time per turn">
               {TIMER_OPTIONS.map((t) => (
@@ -221,16 +234,17 @@ function describe(entry: TurnLogEntry, name: string): ReactNode {
       </>
     );
   }
+  const lifeLost = <span className={styles.lifeLost}>−1 ♥</span>;
   if (entry.result === "wrong") {
     return (
       <>
-        <strong>{name}</strong> said <strong>{entry.label}</strong>: not on the list.
+        <strong>{name}</strong> said <strong>{entry.label}</strong>: not on the list. {lifeLost}
       </>
     );
   }
   return (
     <>
-      <strong>{name}</strong> ran out of time.
+      <strong>{name}</strong> ran out of time. {lifeLost}
     </>
   );
 }
@@ -254,10 +268,15 @@ function Turns({
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const turnPlayer = room.turn ? byId.get(room.turn) : undefined;
   const myTurn = room.turn === you;
-  // Misses in a row so far, and how many end the category (one per player in the game).
-  const missesLeft = room.order.length - room.misses;
   const wrongIds = new Set(room.wrongIds);
   const last = room.log[room.log.length - 1];
+  const totalLives = room.settings.lives;
+  const livesOf = (id: string) => room.lives[id] ?? 0;
+  const myLives = livesOf(you);
+  const inGame = room.order.includes(you);
+  // Players still in this category, and who just ran out (to say so).
+  const stillIn = room.order.filter((id) => livesOf(id) > 0).length;
+  const justOut = last && last.result !== "right" && livesOf(last.playerId) === 0 ? last.playerId : null;
   const foundIds = new Set(category.answers.map((a) => a.id));
   const list = category.list ? LISTS[category.list] : null;
   // Show the server's "already taken" message for a few seconds.
@@ -296,7 +315,20 @@ function Turns({
         {last && (
           <p className={`${styles.last} ${last.result === "right" ? styles.lastRight : styles.lastWrong}`} aria-live="polite">
             {describe(last, last.playerId === you ? "You" : (byId.get(last.playerId)?.name ?? "Someone"))}
+            {justOut && (
+              <>
+                {" "}
+                <strong>{justOut === you ? "You're out of lives" : `${byId.get(justOut)?.name ?? "They're"} is out`}</strong> for this category.
+              </>
+            )}
           </p>
+        )}
+
+        {inGame && (
+          <div className={`${styles.myLives} ${myLives === 0 ? styles.myLivesOut : myLives === 1 ? styles.myLivesLow : ""}`}>
+            <span className={styles.myLivesLabel}>{myLives === 0 ? "You're out for this category" : myLives === 1 ? "Last life!" : "Your lives"}</span>
+            <Hearts left={myLives} total={totalLives} size="large" />
+          </div>
         )}
 
         <div className={styles.turnBox}>
@@ -337,11 +369,12 @@ function Turns({
               <span>
                 <strong>{turnPlayer?.name ?? "Someone"}</strong> is guessing…
               </span>
+              {turnPlayer && <Hearts left={livesOf(turnPlayer.id)} total={totalLives} />}
             </p>
           )}
-          {room.misses > 0 && (
+          {stillIn === 1 && room.order.length > 1 && (
             <p className={styles.misses}>
-              {missesLeft <= 1 ? "One more miss and the round's over!" : `${missesLeft} more misses and the round's over.`}
+              {myLives > 0 ? "Everyone else is out. It's all on you!" : `Only ${turnPlayer?.name ?? "one player"} is left.`}
             </p>
           )}
         </div>
@@ -378,24 +411,27 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
     <section className={ui.panel}>
       <div className={styles.boardHead}>
         <h3 className={styles.panelLabel}>Turn order</h3>
-        <span className={styles.panelLabel}>Points</span>
+        <span className={styles.panelLabel}>Lives · Points</span>
       </div>
       <ol className={styles.players}>
         {order.map((p) => {
           const turn = room.turn === p.id;
           const pts = room.roundPoints[p.id] ?? 0;
+          const lives = room.lives[p.id] ?? 0;
           return (
             <li
               key={p.id}
-              className={`${styles.player} ${turn ? styles.current : ""} ${p.connected ? "" : styles.away}`}
+              className={`${styles.player} ${turn ? styles.current : ""} ${p.connected ? "" : styles.away} ${lives === 0 ? styles.outPlayer : ""}`}
             >
               {dot(p)}
               <span className={styles.playerName}>
                 {p.name}
                 {p.id === you && <span className={styles.tag}>You</span>}
                 {!p.connected && <span className={styles.tag}>Away</span>}
+                {lives === 0 && <span className={`${styles.tag} ${styles.outTag}`}>Out</span>}
               </span>
               <span className={styles.status}>{turn ? "Guessing" : ""}</span>
+              <Hearts left={lives} total={room.settings.lives} />
               <span className={styles.roundPts}>{pts ? `+${pts}` : ""}</span>
               <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>
             </li>
@@ -463,7 +499,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
                 )}{" "}
               </>
             )}
-            {nobody === 0 && "That was the last answer."}
+            {nobody === 0 ? "That was the last answer." : lastTurn && lastTurn.result !== "right" ? "Everyone's out of lives." : null}
           </p>
         </div>
         <div className={styles.titleRow}>

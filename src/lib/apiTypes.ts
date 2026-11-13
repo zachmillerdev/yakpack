@@ -54,7 +54,8 @@ export interface BallparkGameResult {
 export interface SliceGameResult {
   id: string;
   gameType: "slice";
-  settings: { rounds: number; timer: number };
+  /** `lives` is missing for games played before lives existed. */
+  settings: { rounds: number; timer: number; lives?: number };
   startedAt: number;
   finishedAt: number;
   players: { player: number; name: string; score: number; place: number; isYou: boolean }[];

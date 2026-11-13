@@ -140,12 +140,12 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
             points, and each one is worth its share: India alone is a third of the pie.
           </li>
           <li>
-            Take turns naming one. A right answer scores its slice; a wrong one scores nothing, and you try again next
-            turn.
+            Take turns naming one. A right answer scores its slice; a wrong one <strong>costs a life</strong>. Everyone
+            starts each category with the same number of lives (the host picks how many).
           </li>
           <li>
-            The category ends when every answer is found, or when <strong>everyone misses in a row</strong> (with 4
-            players, 4 wrong answers in a row).
+            Run out of lives and you sit out the rest of the category. It ends when every answer is found or
+            everyone's out.
           </li>
           <li>After the first category, whoever's behind goes first.</li>
         </ol>

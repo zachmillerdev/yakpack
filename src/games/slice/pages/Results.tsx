@@ -95,6 +95,7 @@ export default function Results() {
           <p className={pages.meta}>
             {formatWhen(game.finishedAt)} · {count} {count === 1 ? "category" : "categories"} ·{" "}
             {game.settings.timer ? `${game.settings.timer}s per turn` : "Unlimited time"}
+            {game.settings.lives ? ` · ${game.settings.lives} ${game.settings.lives === 1 ? "life" : "lives"}` : ""}
           </p>
           {ranked && (
             <p className={pages.winner}>{winners.length > 1 ? "It's a tie!" : winners[0]?.isYou ? "You won!" : `${winners[0]?.name} won!`}</p>

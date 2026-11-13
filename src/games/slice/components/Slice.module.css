@@ -488,3 +488,64 @@
   min-width: 0;
   max-width: 22rem;
 }
+
+/* ── Lives ── */
+.lifeLost {
+  font: 600 0.85rem var(--f-mono);
+  color: var(--bad);
+  white-space: nowrap;
+}
+
+/* Your own lives, big and always in view during a category. */
+.myLives {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+}
+
+.myLivesLabel {
+  font: 600 1rem var(--f-display);
+}
+
+.myLivesLow {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.myLivesLow .myLivesLabel {
+  color: var(--bad);
+}
+
+.myLivesOut {
+  opacity: 0.75;
+}
+
+.myLivesOut .myLivesLabel {
+  color: var(--muted);
+}
+
+.outPlayer .playerName,
+.outPlayer .dot {
+  opacity: 0.5;
+}
+
+.outTag {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* Phones: the highlighted row already shows who's guessing, so drop the word to make room for the hearts. */
+@media (max-width: 480px) {
+  .status {
+    display: none;
+  }
+
+  .playerName {
+    overflow-wrap: normal;
+  }
+}

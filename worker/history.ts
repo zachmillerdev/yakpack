@@ -233,6 +233,8 @@ export async function ballparkGame(env: Env, id: string, viewer: User | null): P
 interface SavedSliceSettings {
   rounds: number;
   timer: number;
+  /** Lives per category. Games saved before lives existed don't have it. */
+  lives?: number;
   /** Each category played, with who found each answer (by name), in the same order as the category's answers. */
   categories: { id: string; foundBy: (string | null)[] }[];
   /** Each player's slice color by name. Games saved before colors were added don't have it. */
@@ -283,7 +285,7 @@ export async function sliceGame(env: Env, id: string, viewer: User | null): Prom
   return {
     id: game.id,
     gameType: "slice",
-    settings: { rounds: settings.rounds, timer: settings.timer },
+    settings: { rounds: settings.rounds, timer: settings.timer, lives: settings.lives },
     startedAt: game.started_at,
     finishedAt: game.finished_at,
     players: playerRows.map((p, i) => ({ player: i, name: p.display_name, score: p.score, place: p.place, isYou: p.user_id === viewer?.id })),

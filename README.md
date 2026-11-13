@@ -49,11 +49,11 @@ Scoring (`src/games/ballpark/scoring.ts`) is 100 for an exact answer, about 90 f
 
 Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each question independently has these odds, so a game can have none of a kind, or several:
 
-- About 1 in 40: "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
-- About 1 in 40: "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `presidents.ts`; add each new president there.
-- About 1 in 40: "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
-- About 1 in 40: "What is the top speed of a cheetah, in miles per hour?", for one of the 100 animals in `animals.ts`. Each animal names its source.
-- About 1 in 20: "In what year did … come out?", for one of the 100 movies and songs in `releases.ts`.
+- About 1 in 80: "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
+- About 1 in 80: "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `presidents.ts`; add each new president there.
+- About 1 in 80: "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
+- About 1 in 80: "What is the top speed of a cheetah, in miles per hour?", for one of the 100 animals in `animals.ts`. Each animal names its source.
+- About 1 in 40: "In what year did … come out?", for one of the 100 movies and songs in `releases.ts`.
 - Formula questions (`formulas.ts`), each as often as any one fixed question: IQ and height percentages (from the bell curve), and how far each planet would be if the Sun were a basketball. Their numbers are picked at random, and the answers are calculated.
 
 The country, president and language questions are answered by picking from a list with suggestions (`pickers.ts`). The pick is turned into a number (a population, or a president's place in order) and scored like a typed guess.
@@ -79,11 +79,11 @@ Each category has exactly 8 answers (`ANSWERS_PER_CATEGORY`). An answer is worth
 
 How a game runs (`worker/slice-room.ts`, using the same room setup as Ballpark):
 
-- The host picks 5, 10 or 15 categories (options above the number of categories that exist are greyed out) and the time per turn: 30, 45 or 60 seconds, or unlimited.
-- Players take turns naming one answer. A right answer scores its points; a wrong one, or running out of time, scores nothing, and the player tries again on their next turn. Naming an answer that's already been found, or a wrong answer someone already tried, isn't a miss: they're told so and keep their turn.
-- A category ends when all 8 answers are found, or when every player has missed in a row (4 players: 4 misses in a row; any right answer resets the count), and then shows every answer. The first category's turn order is random; after that, the lowest total goes first, with ties in random order.
+- The host picks 5, 10 or 15 categories (options above the number of categories that exist are greyed out), the lives each player starts every category with (1 to 5, default 3) and the time per turn: 30, 45 or 60 seconds, or unlimited.
+- Players take turns naming one answer. A right answer scores its points; a wrong one, or running out of time, costs a life. Naming an answer that's already been found, or a wrong answer someone already tried, costs nothing: they're told so and keep their turn.
+- A player with no lives left sits out the rest of the category (their turns are skipped). A category ends when all 8 answers are found or nobody has a life left, and then shows every answer. Everyone's lives are refilled for the next category. The first category's turn order is random; after that, the lowest total goes first, with ties in random order.
 - During a category, the host can skip it with the Skip button next to the category count (one tap, no confirmation). It's swapped for a random category this game hasn't used or skipped, points already found in it are taken back, and the turn order starts over. Everyone sees which category was skipped until the first guess in the new one.
-- Disconnected players keep their place and are skipped. The misses needed to end a category always count everyone in the game, so a dropped connection never ends a round early. With unlimited time, if someone drops out on their turn, they're skipped after 20 seconds (that isn't a miss). If everyone drops out, the game pauses, with no clock running, until someone comes back.
+- Disconnected players keep their place and lives and are skipped. With unlimited time, if someone drops out on their turn, they're skipped after 20 seconds (that doesn't cost a life). If the only players with lives left have dropped out, the others wait 20 seconds for them, then the category ends. If everyone drops out, the game pauses, with no clock running, until someone comes back.
 - Finished games are saved to `games` and `game_players` with `game_type = 'slice'`; the categories, who found each answer (by name) and each player's slice color are in the `settings` JSON. The results page rebuilds the answers from `categories.ts`, so a category that's later removed drops out of old results.
 
 ## Editing Think Twice puzzles

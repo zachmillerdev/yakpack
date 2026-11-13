@@ -8,13 +8,18 @@ export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } 
 export const MAX_PLAYERS = 8;
 export const ROUND_OPTIONS = [5, 10, 15] as const;
 export const TIMER_OPTIONS = [30, 45, 60, 0] as const; // seconds per turn, in the order shown; 0 means no timer
+/** Lives each player starts every category with. A wrong answer or running out of time costs one. */
+export const LIVES_OPTIONS = [1, 2, 3, 4, 5] as const;
+export const DEFAULT_LIVES = 3;
 export type RoundCount = (typeof ROUND_OPTIONS)[number];
 export type TimerSeconds = (typeof TIMER_OPTIONS)[number];
+export type LivesCount = (typeof LIVES_OPTIONS)[number];
 
 export interface Settings {
   /** How many categories (capped at how many exist). */
   rounds: RoundCount;
   timer: TimerSeconds;
+  lives: LivesCount;
 }
 
 /** lobby → turns (players take turns guessing) → reveal (category over) → … → finished. */
@@ -87,8 +92,11 @@ export interface RoomView {
   turn: string | null;
   /** When the current turn runs out (ms since epoch), if there's a timer. */
   deadline: number | null;
-  /** Misses (wrong answers and timeouts) in a row. The category ends when it reaches the number of players. */
-  misses: number;
+  /**
+   * Lives each player has left in this category, by player id. Players with none left sit out the rest of the
+   * category; it ends when every answer is found or nobody has any lives left.
+   */
+  lives: Record<string, number>;
   /** Wrong answers already named this category: pick-list ids, or typed answers as compactText (match.ts). */
   wrongIds: string[];
   /** Points each player has scored in this category, by player id. */
