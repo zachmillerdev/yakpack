@@ -151,12 +151,9 @@ export function matchAnswer(text: string, answers: Matchable[], shortcuts = true
   if (!typed) return null;
   const typedNumbers = numbersIn(text);
 
-  const full: Form[] = answers.flatMap((a, index) =>
-    [...new Set([a.label, ...(a.aliases ?? []), loose(a.label)])].map((name) => ({
-      index,
-      text: compactText(name),
-      numbers: numbersIn(name),
-    })),
+  const names = answers.map((a) => [...new Set([a.label, ...(a.aliases ?? []), loose(a.label)])]);
+  const full: Form[] = names.flatMap((list, index) =>
+    list.map((name) => ({ index, text: compactText(name), numbers: numbersIn(name) })),
   );
   const exactFull = exactMatch(typed, full);
   if (exactFull != null) return exactFull;
@@ -166,8 +163,17 @@ export function matchAnswer(text: string, answers: Matchable[], shortcuts = true
   if (exactShort != null) return exactShort;
   if (!typos) return null;
 
+  // A name with whole words missing off the end isn't a typo: "Mario Kart" isn't Mario Kart DS.
+  const words = normalizeText(text);
+  const cutShort = new Set(
+    names.flatMap((list, index) => (list.some((name) => normalizeText(name).startsWith(`${words} `)) ? [index] : [])),
+  );
   return (
-    typoMatch(typed, typedNumbers, full) ??
+    typoMatch(
+      typed,
+      typedNumbers,
+      full.filter((f) => !cutShort.has(f.index)),
+    ) ??
     typoMatch(
       typed,
       typedNumbers,
