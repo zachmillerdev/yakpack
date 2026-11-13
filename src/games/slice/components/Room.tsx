@@ -75,11 +75,11 @@ export default function Room({ code, name, onExit }: Props) {
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
 
       {/*
-        Your big heartbreak, here rather than inside the category so it keeps playing when your last life ends the
-        category and the page switches to the results.
+        The big heartbreak, on everyone's screen whenever anyone loses a life. Here rather than inside the category
+        so it keeps playing when a last life ends the category and the page switches to the results.
       */}
-      {(room.phase === "turns" || room.phase === "reveal") && room.order.includes(you) && (
-        <HeartLossBurst key={room.round} left={room.lives[you] ?? 0} />
+      {(room.phase === "turns" || room.phase === "reveal") && (
+        <HeartLossBurst key={room.round} lives={room.lives} players={room.players} you={you} />
       )}
 
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}

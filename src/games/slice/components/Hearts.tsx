@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { PublicPlayer } from "../protocol";
 import styles from "./Hearts.module.css";
 
 // Mirror-symmetric about x = 12.
@@ -50,22 +51,30 @@ export default function Hearts({ left, total, size = "small" }: { left: number; 
 }
 
 /**
- * Your own life lost, big, in the middle of the screen: a giant heart cracks in two and the halves fall away, over
- * a red flash. It doesn't block anything (taps go through) and is gone in about a second.
+ * A life lost by anyone, big, in the middle of everyone's screen: a giant heart cracks in two and the halves fall
+ * away, over a red flash. It names the player unless it's you. It doesn't block anything (taps go through) and is
+ * gone in about a second.
  */
-export function HeartLossBurst({ left }: { left: number }) {
-  const previous = useRef(left);
-  const [burst, setBurst] = useState<{ id: number; out: boolean } | null>(null);
+export function HeartLossBurst({ lives, players, you }: { lives: Record<string, number>; players: PublicPlayer[]; you: string }) {
+  const previous = useRef(lives);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [burst, setBurst] = useState<{ id: number; text: string } | null>(null);
   const area = useVisibleArea(burst != null);
   useEffect(() => {
-    if (left < previous.current) {
-      setBurst({ id: Date.now(), out: left === 0 });
-      const t = setTimeout(() => setBurst(null), 1100);
-      previous.current = left;
-      return () => clearTimeout(t);
-    }
-    previous.current = left;
-  }, [left]);
+    const before = previous.current;
+    previous.current = lives;
+    // Only drops count: someone joining mid-category arrives with a full set and isn't in `before`.
+    const lost = Object.keys(lives).find((id) => before[id] != null && lives[id] < before[id]);
+    if (!lost) return;
+    const out = lives[lost] === 0;
+    const name = players.find((p) => p.id === lost)?.name ?? "";
+    const text = lost === you ? (out ? "Out of lives" : "−1 life") : out ? `${name} is out` : `${name} −1 life`;
+    setBurst({ id: Date.now(), text });
+    // A new state arrives with every guess, so the timer lives in a ref rather than being reset by each update.
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setBurst(null), 1100);
+  }, [lives, players, you]);
+  useEffect(() => () => clearTimeout(timer.current), []);
   if (!burst) return null;
   return (
     <div key={burst.id} className={styles.burst} style={area} aria-hidden="true">
@@ -77,7 +86,7 @@ export function HeartLossBurst({ left }: { left: number }) {
           <path d={HEART} />
         </svg>
       </div>
-      <p className={styles.burstText}>{burst.out ? "Out of lives" : "−1 life"}</p>
+      <p className={styles.burstText}>{burst.text}</p>
     </div>
   );
 }

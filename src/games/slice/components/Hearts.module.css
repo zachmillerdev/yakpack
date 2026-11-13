@@ -127,7 +127,7 @@
   }
 }
 
-/* ── HeartLossBurst: the big one in the middle of the screen when you lose a life ── */
+/* ── HeartLossBurst: the big one in the middle of the screen when anyone loses a life ── */
 .burst {
   position: fixed;
   inset: 0;
