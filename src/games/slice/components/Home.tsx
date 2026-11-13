@@ -136,8 +136,9 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
         <h2 className={ui.panelTitle}>How to play</h2>
         <ol className={styles.rules}>
           <li>
-            Each category has <strong>8 answers</strong>, like the 8 most populous countries. Together they're worth 100
-            points, and each one is worth its share: India alone is a third of the pie.
+            Each category has <strong>up to 8 answers</strong>, like the 8 most populous countries. Together they're
+            worth 100 points, and each one is worth its share: India alone is a third of the pie. In "Survey says"
+            categories, the answers are what people picked most in a poll.
           </li>
           <li>
             Take turns naming one. A right answer scores its slice; a wrong one <strong>costs a life</strong>. Everyone

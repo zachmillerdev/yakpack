@@ -2,13 +2,13 @@
 // every player's WebSocket. Like BallparkRoom it uses WebSocket hibernation: all state is saved to storage and
 // reloaded when the room wakes up, so an idle room costs nothing.
 //
-// The rules: each category has 8 hidden answers worth 100 points in total. Players take turns naming one. A right
+// The rules: each category has 5 to 8 hidden answers (usually 8) worth 100 points in total. Players take turns naming one. A right
 // answer scores its points; a wrong one (or running out of time) costs a life. Everyone starts each category with
 // the same number of lives (the host picks it); a player with none left sits out the rest of the category. The
 // category ends when every answer is found or nobody has a life left. The first category's turn order is random;
 // after that, the lowest total goes first.
 import { DurableObject } from "cloudflare:workers";
-import { ANSWERS_PER_CATEGORY, CATEGORIES, getCategory, pickCategoryIds } from "../src/games/slice/categories";
+import { CATEGORIES, getCategory, pickCategoryIds } from "../src/games/slice/categories";
 import { LISTS } from "../src/games/slice/lists";
 import { compactText, matchAnswer } from "../src/games/slice/match";
 import {
@@ -518,7 +518,7 @@ export class SliceRoom extends DurableObject<Env> {
     const room = this.room!;
     this.clearCategory();
     room.phase = "turns";
-    room.foundBy = Array(ANSWERS_PER_CATEGORY).fill(null);
+    room.foundBy = Array(getCategory(room.categoryIds[room.round])?.answers.length ?? 0).fill(null);
     // First category: random order. After that, lowest total first, with ties in random order.
     const shuffled = shuffle(room.players);
     room.order = (room.round === 0 ? shuffled : shuffled.sort((a, b) => a.score - b.score)).map((p) => p.id);

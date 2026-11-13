@@ -1,4 +1,4 @@
-// Slice categories. Each has 8 answers; an answer is worth its share of the category's total, rounded so the
+// Slice categories. Each has 5 to 8 answers (usually 8); an answer is worth its share of the category's total, rounded so the
 // category adds up to exactly 100 points. In "least"/"smallest" categories the shares are flipped (each answer is
 // weighted by 1 ÷ its value), so the smallest answer gets the biggest slice.
 // With a `list`, players pick from that list (lists.ts) and answers are ids from it. Without one, players type
@@ -6,7 +6,9 @@
 // Shared by the browser and the room server: keep it free of browser-only code.
 import type { ListKind } from "./lists";
 
-export const ANSWERS_PER_CATEGORY = 8;
+/** Most categories have 8 answers; survey categories can have fewer when the poll's tail is too thin. */
+export const MIN_ANSWERS = 5;
+export const MAX_ANSWERS = 8;
 
 interface CategoryData {
   id: string;
@@ -3679,6 +3681,109 @@ const DATA: CategoryData[] = [
     ],
     note: "Items smelted per piece of fuel. Any wood type of boat counts.",
     source: { label: "Wikily, Minecraft fuel chart", url: "https://wikily.gg/minecraft/charts/fuel" },
+  },
+  {
+    id: "survey-pizza-topping",
+    title: "Survey says: Americans' favorite pizza topping",
+    measure: "Share who picked it",
+    noShortcuts: true,
+    answers: [
+      { id: "pepperoni", label: "Pepperoni", value: 24, valueText: "24%" },
+      { id: "sausage", label: "Sausage", value: 13, valueText: "13%", aliases: ["Italian sausage"] },
+      { id: "extra-cheese", label: "Extra cheese", value: 11, valueText: "11%", aliases: ["Cheese", "Cheese pizza", "Plain cheese", "Plain"] },
+      { id: "mushrooms", label: "Mushrooms", value: 9, valueText: "9%", aliases: ["Mushroom"] },
+      { id: "chicken", label: "Chicken", value: 6, valueText: "6%", aliases: ["BBQ chicken", "Grilled chicken"] },
+      { id: "bacon", label: "Bacon", value: 4, valueText: "4%" },
+      { id: "peppers", label: "Peppers", value: 4, valueText: "4%", aliases: ["Pepper", "Bell peppers", "Bell pepper", "Green peppers", "Green pepper"] },
+      { id: "pineapple", label: "Pineapple", value: 4, valueText: "4%", aliases: ["Hawaiian"] },
+    ],
+    note: "Each person's single favorite, from a YouGov poll of U.S. adults (2023).",
+    source: { label: "YouGov, pizza poll results (2023)", url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/Pizza_poll_results.pdf" },
+  },
+  {
+    id: "survey-ice-cream",
+    title: "Survey says: Americans' favorite ice cream flavor",
+    measure: "Share who picked it",
+    noShortcuts: true,
+    answers: [
+      { id: "chocolate", label: "Chocolate", value: 17, valueText: "17%" },
+      { id: "vanilla", label: "Vanilla", value: 15, valueText: "15%", aliases: ["French vanilla"] },
+      { id: "strawberry", label: "Strawberry", value: 8, valueText: "8%" },
+      { id: "mint-chocolate-chip", label: "Mint chocolate chip", value: 8, valueText: "8%", aliases: ["Mint chip", "Mint"] },
+      { id: "butter-pecan", label: "Butter pecan", value: 8, valueText: "8%" },
+      { id: "cookie-dough", label: "Cookie dough", value: 6, valueText: "6%", aliases: ["Chocolate chip cookie dough"] },
+      { id: "cookies-and-cream", label: "Cookies & cream", value: 6, valueText: "6%", aliases: ["Cookies and cream", "Cookies n cream", "Cookies n creme", "Cookies and creme", "Oreo"] },
+      { id: "rocky-road", label: "Rocky road / Coffee", value: 4, valueText: "4%", aliases: ["Rocky road", "Coffee"] },
+    ],
+    note: "Each person's single favorite, from a YouGov poll of U.S. adults (2020).",
+    source: { label: "YouGov, favorite ice cream flavor (2020)", url: "https://yougov.com/en-us/daily-results/20200713-c2c8a-3" },
+  },
+  {
+    id: "survey-cheese",
+    title: "Survey says: Americans' favorite cheese",
+    measure: "Share who picked it",
+    noShortcuts: true,
+    answers: [
+      { id: "cheddar", label: "Cheddar", value: 19, valueText: "19%", aliases: ["Sharp cheddar"] },
+      { id: "american", label: "American", value: 13, valueText: "13%", aliases: ["American cheese"] },
+      { id: "mozzarella", label: "Mozzarella", value: 9, valueText: "9%", aliases: ["Mozz"] },
+      { id: "swiss", label: "Swiss", value: 8, valueText: "8%", aliases: ["Swiss cheese"] },
+      { id: "colby-jack", label: "Colby Jack / Monterey Jack", value: 7, valueText: "7%", aliases: ["Colby Jack", "Monterey Jack", "Colby", "Monterey"] },
+      { id: "pepper-jack", label: "Pepper Jack", value: 7, valueText: "7%" },
+      { id: "provolone", label: "Provolone", value: 5, valueText: "5%" },
+      { id: "blue", label: "Blue / Gouda", value: 4, valueText: "4%", aliases: ["Blue", "Blue cheese", "Bleu cheese", "Gouda"] },
+    ],
+    note: "Each person's single favorite, from a YouGov poll of U.S. adults (2021).",
+    source: { label: "YouGov, favorite cheese (2021)", url: "https://yougov.com/en-us/daily-results/20210304-06340-1" },
+  },
+  {
+    id: "survey-thanksgiving-pie",
+    title: "Survey says: Americans' favorite Thanksgiving pie",
+    measure: "Share who picked it",
+    noShortcuts: true,
+    answers: [
+      { id: "pumpkin", label: "Pumpkin", value: 29, valueText: "29%", aliases: ["Pumpkin pie"] },
+      { id: "apple", label: "Apple", value: 20, valueText: "20%", aliases: ["Apple pie"] },
+      { id: "pecan", label: "Pecan", value: 14, valueText: "14%", aliases: ["Pecan pie"] },
+      { id: "sweet-potato", label: "Sweet potato", value: 9, valueText: "9%", aliases: ["Sweet potato pie"] },
+      { id: "chocolate", label: "Chocolate", value: 9, valueText: "9%", aliases: ["Chocolate pie", "Chocolate cream"] },
+      { id: "cherry", label: "Cherry", value: 5, valueText: "5%", aliases: ["Cherry pie"] },
+    ],
+    note: "Each person's single favorite, from a YouGov poll of U.S. adults (2024).",
+    source: { label: "YouGov, favorite Thanksgiving pie (2024)", url: "https://yougov.com/en-us/daily-results/20241120-12d45-1" },
+  },
+  {
+    id: "survey-sport-to-watch",
+    title: "Survey says: Americans' favorite sport to watch",
+    measure: "Share who picked it",
+    noShortcuts: true,
+    answers: [
+      { id: "football", label: "Football", value: 31, valueText: "31%", aliases: ["American football", "NFL"] },
+      { id: "basketball", label: "Basketball", value: 11, valueText: "11%", aliases: ["NBA"] },
+      { id: "baseball", label: "Baseball", value: 10, valueText: "10%", aliases: ["MLB"] },
+      { id: "soccer", label: "Soccer", value: 9, valueText: "9%", aliases: ["MLS"] },
+      { id: "ice-hockey", label: "Hockey", value: 4, valueText: "4%", aliases: ["Ice hockey", "NHL"] },
+      { id: "volleyball", label: "Volleyball / Auto racing / MMA", value: 2, valueText: "2%", aliases: ["Volleyball", "Auto racing", "Car racing", "Racing", "NASCAR", "F1", "Formula 1", "MMA", "UFC", "Mixed martial arts"] },
+    ],
+    note: "Each person's single favorite, from a Gallup poll of U.S. adults (August 2026).",
+    source: { label: "Gallup, favorite sport to watch (2026)", url: "https://news.gallup.com/poll/714281/football-top-sport-soccer-inching.aspx" },
+  },
+  {
+    id: "survey-month",
+    title: "Survey says: Americans' favorite month",
+    measure: "Share who picked it",
+    noShortcuts: true,
+    answers: [
+      { id: "december", label: "December", value: 15, valueText: "15%", aliases: ["Dec"] },
+      { id: "october", label: "October", value: 14, valueText: "14%", aliases: ["Oct"] },
+      { id: "june", label: "June", value: 12, valueText: "12%", aliases: ["Jun"] },
+      { id: "may", label: "May", value: 10, valueText: "10%" },
+      { id: "july", label: "July", value: 9, valueText: "9%", aliases: ["Jul"] },
+      { id: "april", label: "April", value: 8, valueText: "8%", aliases: ["Apr"] },
+      { id: "september", label: "September", value: 8, valueText: "8%", aliases: ["Sep", "Sept"] },
+    ],
+    note: "Each person's single favorite, from a YouGov poll of U.S. adults (2023).",
+    source: { label: "YouGov, months poll results (2023)", url: "https://docs.cdn.yougov.com/rj0cy2jqm9/Months_Rating_Toplines_Crosstabs.pdf" },
   },
 ];
 
