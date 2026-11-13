@@ -136,19 +136,12 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
         <h2 className={ui.panelTitle}>How to play</h2>
         <ol className={styles.rules}>
           <li>
-            Each category has <strong>up to 8 answers</strong>, like the 8 most populous countries. Together they're
-            worth 100 points, and each one is worth its share: India alone is a third of the pie. In "Survey says"
-            categories, the answers are what people picked most in a poll.
+            Each category has up to <strong>8 answers</strong> worth 100 points in total. Bigger answers are worth more.
           </li>
           <li>
-            Take turns naming one. A right answer scores its slice; a wrong one <strong>costs a life</strong>. Everyone
-            starts each category with the same number of lives (the host picks how many).
+            Take turns naming one. A wrong answer <strong>costs a life</strong>.
           </li>
-          <li>
-            Run out of lives and you sit out the rest of the category. It ends when every answer is found or
-            everyone's out.
-          </li>
-          <li>After the first category, whoever's behind goes first.</li>
+          <li>The category ends when every answer is found or everyone's out of lives.</li>
         </ol>
       </section>
 
