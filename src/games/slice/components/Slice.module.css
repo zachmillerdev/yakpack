@@ -333,12 +333,6 @@
   color: var(--good);
 }
 
-.misses {
-  margin: 10px 0 0;
-  font-size: 0.9rem;
-  color: var(--bad);
-}
-
 .turnBox {
   margin: 12px 0 6px;
   padding: 14px 16px;

@@ -285,8 +285,7 @@ function Turns({
   const livesOf = (id: string) => room.lives[id] ?? 0;
   const myLives = livesOf(you);
   const inGame = room.order.includes(you);
-  // Players still in this category, and who just ran out (to say so).
-  const stillIn = room.order.filter((id) => livesOf(id) > 0).length;
+  // Who just ran out of lives (to say so).
   const justOut = last && last.result !== "right" && livesOf(last.playerId) === 0 ? last.playerId : null;
   const foundIds = new Set(category.answers.map((a) => a.id));
   const list = category.list ? LISTS[category.list] : null;
@@ -398,11 +397,6 @@ function Turns({
               </div>
             )}
           </div>
-          {stillIn === 1 && room.order.length > 1 && (
-            <p className={styles.misses}>
-              {myLives > 0 ? "Everyone else is out. It's all on you!" : `Only ${turnPlayer?.name ?? "one player"} is left.`}
-            </p>
-          )}
         </div>
 
         <div className={`${styles.pieGrid} ${styles.pieGridPlay}`}>
@@ -444,7 +438,7 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
   return (
     <section className={ui.panel}>
       <div className={styles.boardHead}>
-        <h3 className={styles.panelLabel}>Turn order</h3>
+        <h3 className={styles.panelLabel}>Scoreboard</h3>
         <span className={styles.panelLabel}>Points</span>
       </div>
       <ol className={styles.players}>

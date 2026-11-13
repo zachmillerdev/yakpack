@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./Hearts.module.css";
 
 // Mirror-symmetric about x = 12.
@@ -56,6 +56,7 @@ export default function Hearts({ left, total, size = "small" }: { left: number; 
 export function HeartLossBurst({ left }: { left: number }) {
   const previous = useRef(left);
   const [burst, setBurst] = useState<{ id: number; out: boolean } | null>(null);
+  const area = useVisibleArea(burst != null);
   useEffect(() => {
     if (left < previous.current) {
       setBurst({ id: Date.now(), out: left === 0 });
@@ -67,7 +68,7 @@ export function HeartLossBurst({ left }: { left: number }) {
   }, [left]);
   if (!burst) return null;
   return (
-    <div key={burst.id} className={styles.burst} aria-hidden="true">
+    <div key={burst.id} className={styles.burst} style={area} aria-hidden="true">
       <div className={styles.burstHeart}>
         <svg viewBox="0 0 24 24" className={`${styles.burstHalf} ${styles.burstLeft}`}>
           <path d={HEART} />
@@ -79,4 +80,30 @@ export function HeartLossBurst({ left }: { left: number }) {
       <p className={styles.burstText}>{burst.out ? "Out of lives" : "−1 life"}</p>
     </div>
   );
+}
+
+/**
+ * The part of the page that's actually on screen. On a phone with the keyboard open, a fixed element covering the
+ * whole page is centred on the full page height, so its middle can end up behind the keyboard; this keeps the
+ * burst in the visible part instead. Elsewhere it's just the window.
+ */
+function useVisibleArea(active: boolean): CSSProperties | undefined {
+  const read = (): CSSProperties | undefined => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    return vv ? { top: vv.offsetTop, left: vv.offsetLeft, width: vv.width, height: vv.height, right: "auto", bottom: "auto" } : undefined;
+  };
+  const [area, setArea] = useState(read);
+  useEffect(() => {
+    if (!active) return;
+    const vv = window.visualViewport;
+    const update = () => setArea(read());
+    update();
+    vv?.addEventListener("resize", update);
+    vv?.addEventListener("scroll", update);
+    return () => {
+      vv?.removeEventListener("resize", update);
+      vv?.removeEventListener("scroll", update);
+    };
+  }, [active]);
+  return area;
 }
