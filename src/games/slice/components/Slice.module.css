@@ -345,9 +345,20 @@
 }
 
 .yourTurn {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
   margin: 0 0 8px;
   font: 600 1.25rem var(--f-display);
   color: var(--amber);
+}
+
+.turnClock {
+  font: 500 0.82rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
 }
 
 .waiting {

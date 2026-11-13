@@ -264,6 +264,7 @@ function Turns({
   const category = room.category!;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
+  const timeLow = secondsLeft != null && secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE);
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const turnPlayer = room.turn ? byId.get(room.turn) : undefined;
   const myTurn = room.turn === you;
@@ -331,7 +332,15 @@ function Turns({
         <div className={styles.turnBox}>
           <div className={styles.turnStack}>
             <div className={`${styles.turnLayer} ${myTurn ? "" : styles.hiddenLayer}`} inert={!myTurn}>
-              <p className={styles.yourTurn}>Your turn</p>
+              {/* The seconds left, again, right above the box: on a phone the keyboard pushes the top timer off screen. */}
+              <p className={styles.yourTurn}>
+                <span>Your turn</span>
+                {myTurn && secondsLeft != null && (
+                  <span className={`${styles.turnClock} ${timeLow ? styles.timerLow : ""}`}>
+                    <span className={ui.digits}>{secondsLeft}</span>s left
+                  </span>
+                )}
+              </p>
               {list ? (
                 <OptionPicker
                   key={`${room.round}-${room.log.length}`}
