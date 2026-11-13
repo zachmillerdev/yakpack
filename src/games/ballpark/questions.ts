@@ -6,7 +6,7 @@ import type { PickKind } from "./pickers";
 export type Unit = "percent" | "dollars" | "count" | "times" | "km" | "years" | "meters" | "minutes" | "hours" | "mph" | "year" | "ordinal";
 
 /** The kind of intuition the question tests. Shown as a tag after the answer is revealed. */
-export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History" | "Conversion" | "Sports" | "Movies & music" | "World records" | "Cost of things";
+export type Kind = "Bell curve" | "Skewed" | "Everyday stats" | "Compounding" | "Exponential" | "History" | "Conversion" | "Sports" | "Movies & music" | "World records" | "Cost of things" | "Video games";
 
 export interface Question {
   /** Stable id. Don't change it once published. */
@@ -2320,6 +2320,100 @@ export const QUESTIONS: Question[] = [
     explanation:
       "About $2.2 billion to build it, $243 million to launch it and $300 million to run it for its first two years. That works out to about $8 per American.",
     source: { label: "The Planetary Society", url: "https://www.planetary.org/articles/cost-of-perseverance-in-context" },
+  },
+
+  // ── Minecraft ────────────────────────────────────────────────────────
+  {
+    id: "minecraft-diamond-pickaxe",
+    kind: "Video games",
+    prompt: "In Minecraft, how many blocks can you mine with a diamond pickaxe before it breaks?",
+    unit: "count",
+    countLabel: "blocks",
+    answer: 1561,
+    answerText: "1,561",
+    explanation:
+      "Each block mined uses up one point of durability, and a diamond pickaxe has 1,561. An iron pickaxe has just 250, so diamond lasts more than six times as long. That's without Unbreaking or Mending.",
+    source: { label: "Minecraft Wiki, Pickaxes", url: "https://minecraft.wiki/w/Pickaxes" },
+  },
+  {
+    id: "minecraft-netherite-pickaxe",
+    kind: "Video games",
+    prompt: "In Minecraft, how many blocks can you mine with a netherite pickaxe before it breaks?",
+    unit: "count",
+    countLabel: "blocks",
+    answer: 2031,
+    answerText: "2,031",
+    explanation:
+      "Netherite has 2,031 durability, about 30% more than diamond's 1,561. You make it by upgrading a diamond pickaxe with a netherite ingot at a smithing table. That's without Unbreaking or Mending.",
+    source: { label: "Minecraft Wiki, Pickaxes", url: "https://minecraft.wiki/w/Pickaxes" },
+  },
+  {
+    id: "minecraft-world-height",
+    kind: "Video games",
+    prompt: "How many blocks tall is a Minecraft world, from the lowest block to the build limit?",
+    unit: "count",
+    countLabel: "blocks",
+    answer: 384,
+    answerText: "384 blocks",
+    explanation:
+      "Since the Caves & Cliffs update (1.18, 2021), worlds run from Y = −64 at the bottom to Y = 320 at the build limit. Before that they were 256 blocks tall, from 0 to 256.",
+    source: { label: "Microsoft Learn, Minecraft world height change", url: "https://learn.microsoft.com/en-us/minecraft/creator/documents/worldheightchange" },
+  },
+  {
+    id: "minecraft-day-length",
+    kind: "Video games",
+    prompt: "How many real-world minutes does one full day and night last in Minecraft?",
+    unit: "minutes",
+    answer: 20,
+    answerText: "20 minutes",
+    explanation: "A full Minecraft day is 24,000 game ticks, at 20 ticks a second: 20 minutes. Daytime is about 10 of those minutes, and night about 7.",
+    source: { label: "Minecraft Wiki, Daylight cycle", url: "https://minecraft.wiki/w/Daylight_cycle" },
+  },
+  {
+    id: "minecraft-mojang-price",
+    kind: "Video games",
+    prompt: "In 2014, Microsoft bought Mojang, the studio that makes Minecraft. How much did it pay, in dollars?",
+    unit: "dollars",
+    answer: 2500000000,
+    answerText: "$2.5 billion",
+    explanation:
+      "Microsoft announced the deal in September 2014. Minecraft has since sold more copies than any game except Tetris, so it turned out to be a bargain.",
+    source: { label: "Microsoft, Minecraft to join Microsoft (2014)", url: "https://news.microsoft.com/2014/09/15/minecraft-to-join-microsoft/" },
+  },
+  {
+    id: "minecraft-release-year",
+    kind: "Video games",
+    prompt: "In what year could people first play Minecraft?",
+    unit: "year",
+    answer: 2009,
+    answerText: "2009",
+    explanation:
+      "Markus \"Notch\" Persson posted the first public version in May 2009, after about a week of work. The official full release came later, in November 2011.",
+    source: { label: "Wikipedia, Minecraft", url: "https://en.wikipedia.org/wiki/Minecraft" },
+  },
+  {
+    id: "minecraft-cake-slices",
+    kind: "Video games",
+    prompt: "How many slices can you eat from one cake in Minecraft?",
+    unit: "count",
+    countLabel: "slices",
+    answer: 7,
+    answerText: "7 slices",
+    explanation:
+      "A placed cake has 7 slices, each filling one drumstick of hunger. You can't pick it back up once it's placed, so you eat it right off the floor.",
+    source: { label: "Minecraft Wiki, Cake", url: "https://minecraft.wiki/w/Cake" },
+  },
+  {
+    id: "minecraft-ender-dragon-health",
+    kind: "Video games",
+    prompt: "A Minecraft player has 20 health points (10 hearts). How many does the Ender Dragon have?",
+    unit: "count",
+    countLabel: "health points",
+    answer: 200,
+    answerText: "200 (100 hearts)",
+    explanation:
+      "The Ender Dragon has 200 health points, ten times a player's. The End crystals on the obsidian pillars heal it, which is why players destroy them first.",
+    source: { label: "Minecraft Wiki, Ender Dragon", url: "https://minecraft.wiki/w/Ender_Dragon" },
   },
 ];
 

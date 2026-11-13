@@ -3639,6 +3639,47 @@ const DATA: CategoryData[] = [
     note: "Scripted prime-time shows, as of 2026.",
     source: { label: "List of longest-running scripted American primetime television series (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_longest-running_scripted_American_primetime_television_series" },
   },
+  {
+    id: "minecraft-mob-health",
+    title: "Minecraft mobs with the most health",
+    measure: "Health points",
+    noShortcuts: true, // a plain Guardian (30) isn't the Elder Guardian
+    answers: [
+      { id: "warden", label: "Warden", value: 500, valueText: "500 (250 hearts)", aliases: ["The Warden"] },
+      { id: "wither", label: "Wither", value: 300, valueText: "300 (150 hearts)", aliases: ["The Wither", "Wither boss"] },
+      { id: "ender-dragon", label: "Ender Dragon", value: 200, valueText: "200 (100 hearts)", aliases: ["The Ender Dragon", "Enderdragon", "Dragon"] },
+      { id: "iron-golem", label: "Iron Golem", value: 100, valueText: "100 (50 hearts)", aliases: ["Golem"] },
+      { id: "ravager", label: "Ravager", value: 100, valueText: "100 (50 hearts)" },
+      { id: "elder-guardian", label: "Elder Guardian", value: 80, valueText: "80 (40 hearts)" },
+      { id: "piglin-brute", label: "Piglin Brute", value: 50, valueText: "50 (25 hearts)", aliases: ["Brute"] },
+      {
+        id: "enderman",
+        label: "Enderman / Hoglin / Zoglin / Tamed wolf",
+        value: 40,
+        valueText: "40",
+        aliases: ["Enderman", "Endermen", "Hoglin", "Zoglin", "Tamed wolf", "Wolf"],
+      },
+    ],
+    note: "Max health in Java Edition, in health points (2 per heart). Players have 20.",
+    source: { label: "Sportskeeda, Minecraft mobs and their health", url: "https://sportskeeda.com/minecraft/full-list-minecraft-mobs-health" },
+  },
+  {
+    id: "minecraft-fuel",
+    title: "Minecraft furnace fuels that smelt the most items",
+    measure: "Items smelted",
+    answers: [
+      { id: "lava-bucket", label: "Lava bucket", value: 100, valueText: "100 items", aliases: ["Lava", "Bucket of lava"] },
+      { id: "coal-block", label: "Block of coal", value: 80, valueText: "80 items", aliases: ["Coal block"] },
+      { id: "dried-kelp-block", label: "Dried kelp block", value: 20, valueText: "20 items", aliases: ["Kelp block", "Dried kelp", "Kelp"] },
+      { id: "blaze-rod", label: "Blaze rod", value: 12, valueText: "12 items", aliases: ["Blaze rods", "Blaze"] },
+      { id: "coal", label: "Coal", value: 8, valueText: "8 items" },
+      { id: "charcoal", label: "Charcoal", value: 8, valueText: "8 items" },
+      { id: "boat", label: "Boat", value: 6, valueText: "6 items", aliases: ["Boats", "Raft", "Bamboo raft", "Oak boat", "Spruce boat", "Birch boat", "Jungle boat", "Acacia boat", "Dark oak boat", "Mangrove boat", "Cherry boat", "Pale oak boat"] },
+      { id: "chest-boat", label: "Boat with chest", value: 6, valueText: "6 items", aliases: ["Chest boat", "Raft with chest", "Chest raft", "Bamboo raft with chest", "Oak boat with chest", "Oak chest boat", "Spruce boat with chest", "Spruce chest boat", "Birch boat with chest", "Birch chest boat", "Jungle boat with chest", "Jungle chest boat", "Acacia boat with chest", "Acacia chest boat", "Dark oak boat with chest", "Dark oak chest boat", "Mangrove boat with chest", "Mangrove chest boat", "Cherry boat with chest", "Cherry chest boat", "Pale oak boat with chest", "Pale oak chest boat"] },
+    ],
+    note: "Items smelted per piece of fuel. Any wood type of boat counts.",
+    source: { label: "Wikily, Minecraft fuel chart", url: "https://wikily.gg/minecraft/charts/fuel" },
+  },
 ];
 
 export const CATEGORIES: Category[] = DATA.map((c) => {
