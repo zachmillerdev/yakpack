@@ -289,6 +289,13 @@ function Turns({
   const justOut = last && last.result !== "right" && livesOf(last.playerId) === 0 ? last.playerId : null;
   const foundIds = new Set(category.answers.map((a) => a.id));
   const list = category.list ? LISTS[category.list] : null;
+  // Send a guess. On a phone, also close the keyboard and go back to the top of the page, where the result shows.
+  const guess = (msg: Parameters<Send>[0]) => {
+    send(msg);
+    if (!window.matchMedia("(max-width: 680px)").matches) return;
+    (document.activeElement as HTMLElement | null)?.blur();
+    setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 60);
+  };
   // Show the server's "already taken" message for a few seconds.
   const showNotice = notice && Date.now() - notice.at < 5000 ? notice.message : null;
 
@@ -368,7 +375,7 @@ function Turns({
                     if (wrongIds.has(id)) return `${name} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
                     return null;
                   }}
-                  onPick={(pick) => send({ type: "guess", pick })}
+                  onPick={(pick) => guess({ type: "guess", pick })}
                 />
               ) : (
                 <FreeGuess
@@ -380,7 +387,7 @@ function Turns({
                     if (wrongIds.has(key)) return `${text.trim()} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
                     return null;
                   }}
-                  onGuess={(text) => send({ type: "guess", text })}
+                  onGuess={(text) => guess({ type: "guess", text })}
                 />
               )}
               {myTurn && showNotice && <p className={ui.error}>{showNotice}</p>}
