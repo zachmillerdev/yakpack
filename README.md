@@ -65,7 +65,7 @@ The country, president and language questions are answered by picking from a lis
 - The host (whoever created the room) changes settings, starts the game, reveals answers early, moves to the next question, removes players and starts another game. If the host drops out, the longest-standing player gets the controls until they come back; if the host leaves, the next player becomes host.
 - A question ends when everyone has answered, when the host reveals it, or when the timer runs out.
 - Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score. Leaving mid-game with Leave room keeps the player (and their points) in the room: joining again under the same name, on any device, picks up where they left off. Until then they're skipped and don't take up a place. The same goes for anyone who dropped out, so a name of someone who's away can be taken over; leaving from the lobby removes the player completely.
-- Rooms delete themselves after 30 minutes with nobody connected. Rooms use WebSocket hibernation, so idle rooms cost nothing.
+- When the last player in a room leaves (Leave room), the room is deleted straight away. If everyone just drops (closes the tab, loses signal), it waits 30 minutes for someone to come back first. Rooms use WebSocket hibernation, so idle rooms cost nothing.
 - Durable Objects need a migration entry in `wrangler.toml` the first time they're deployed (already there as `v1`). If you ever rename the class, add a new migration rather than editing the old one.
 
 ## Slice

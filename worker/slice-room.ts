@@ -396,6 +396,13 @@ export class SliceRoom extends DurableObject<Env> {
           if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
         }
         ws.close(1000, "left");
+        // The last one out: there's nothing to come back to, so delete the room now instead of letting it expire.
+        // (A dropped connection still keeps the room for a while, in case they're only refreshing.)
+        if (!room.players.some((p) => p.connected)) {
+          await this.saveIfGameOver();
+          await this.destroy();
+          return;
+        }
         break;
 
       default:
@@ -448,8 +455,7 @@ export class SliceRoom extends DurableObject<Env> {
     if (room.emptySince && !room.players.some((p) => p.connected)) {
       const ttl = room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS;
       if (now - room.emptySince >= ttl) {
-        this.room = null;
-        await this.ctx.storage.deleteAll();
+        await this.destroy();
         return;
       }
     }
@@ -671,6 +677,13 @@ export class SliceRoom extends DurableObject<Env> {
   }
 
   // ── Persistence and broadcasting ─────────────────────────────────────────
+  /** Delete the room and everything stored for it. Its code then works like one that was never used. */
+  private async destroy(): Promise<void> {
+    this.room = null;
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+  }
+
   private async save(extraTtl?: number): Promise<void> {
     const room = this.room;
     if (!room) return;
