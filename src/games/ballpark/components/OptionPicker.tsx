@@ -23,10 +23,14 @@ interface Props {
   submitLabel?: string;
   /** Checked before a pick is sent: return a message to refuse it (like "Already taken"), or null. */
   check?: (id: string) => string | null;
+  /** Hide the label above the box (it's still read out by screen readers); the placeholder says what to type. */
+  hideLabel?: boolean;
+  /** Keep the submit button beside the box, even on a phone. */
+  inline?: boolean;
 }
 
 /** A text box that suggests options (countries, presidents) as you type. Only real options can be locked in. */
-export default function OptionPicker({ kind, list, onPick, submitLabel = "Lock it in", check }: Props) {
+export default function OptionPicker({ kind, list, onPick, submitLabel = "Lock it in", check, hideLabel = false, inline = false }: Props) {
   const picker: PickList = list ?? { ...PICKERS[kind!], alphabetical: kind === "country" };
   const findOption = (t: string) => findIn(picker.options, t);
   const suggestOptions = (t: string) => suggestIn(picker.options, t, 6, picker.alphabetical);
@@ -81,10 +85,10 @@ export default function OptionPicker({ kind, list, onPick, submitLabel = "Lock i
 
   return (
     <form className={styles.form} onSubmit={submit}>
-      <label className={ui.label} htmlFor="guess">
+      <label className={hideLabel ? ui.srOnly : ui.label} htmlFor="guess">
         {picker.label}
       </label>
-      <div className={styles.guessRow}>
+      <div className={`${styles.guessRow} ${inline ? styles.inlineRow : ""}`}>
         <div className={styles.combo}>
           <input
             id="guess"

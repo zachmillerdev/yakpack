@@ -229,21 +229,21 @@ function describe(entry: TurnLogEntry, name: string): ReactNode {
   if (entry.result === "right") {
     return (
       <>
-        <strong>{name}</strong> found <strong>{entry.label}</strong> <span className={styles.plus}>+{entry.points}</span>
+        <strong>{name}</strong> found {entry.label} <span className={styles.plus}>+{entry.points}</span>
       </>
     );
   }
-  const lifeLost = <span className={styles.lifeLost}>−1 ♥</span>;
+  const lifeLost = <span className={styles.lifeLost}>−1♥</span>;
   if (entry.result === "wrong") {
     return (
       <>
-        <strong>{name}</strong> said <strong>{entry.label}</strong>: not on the list. {lifeLost}
+        <strong>{name}</strong> said {entry.label} <span className={styles.cross}>✗</span> {lifeLost}
       </>
     );
   }
   return (
     <>
-      <strong>{name}</strong> ran out of time. {lifeLost}
+      <strong>{name}</strong> ran out of time {lifeLost}
     </>
   );
 }
@@ -286,8 +286,12 @@ function Turns({
       <section className={ui.panel}>
         <div className={styles.meta}>
           <span className={styles.metaLeft}>
-            <span>
-              Category <span className={ui.digits}>{room.round + 1}</span> of {room.totalRounds}
+            <span aria-label={`Category ${room.round + 1} of ${room.totalRounds}`}>
+              <span className={styles.wideOnly}>Category </span>
+              <span className={ui.digits}>{room.round + 1}</span>
+              <span className={styles.wideOnly}> of </span>
+              <span className={styles.narrowOnly}>/</span>
+              {room.totalRounds}
             </span>
             {isHost && room.canSkip && <SkipCategory send={send} />}
           </span>
@@ -295,46 +299,46 @@ function Turns({
             {inGame && <Hearts left={myLives} total={totalLives} size="medium" />}
             {secondsLeft != null && (
               <span className={secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE) ? styles.timerLow : undefined}>
-                <span className={ui.digits}>{secondsLeft}</span>s left
+                <span className={ui.digits}>{secondsLeft}</span>s<span className={styles.wideOnly}> left</span>
               </span>
             )}
           </span>
         </div>
         {room.deadline && room.settings.timer ? <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} /> : null}
-        <div className={styles.titleRow}>
-          <h2 className={styles.categoryTitle}>{category.title}</h2>
-          <VoteButtons categoryId={category.id} />
-        </div>
+        <h2 className={`${styles.categoryTitle} ${styles.playTitle}`}>{category.title}</h2>
         {category.note && <p className={styles.note}>{category.note}</p>}
 
-        {room.skipped && (
-          <p className={`${styles.last} ${styles.skippedNote}`} role="status">
-            {isHost ? "You" : (room.players.find((p) => p.isHost)?.name ?? "The host")} skipped <strong>{room.skipped}</strong>. Here's a new
-            category.
-          </p>
-        )}
-
-        {last && (
-          <p className={`${styles.last} ${last.result === "right" ? styles.lastRight : styles.lastWrong}`} aria-live="polite">
-            {describe(last, last.playerId === you ? "You" : (byId.get(last.playerId)?.name ?? "Someone"))}
-            {justOut && (
-              <>
-                {" "}
-                <strong>{justOut === you ? "You're out of lives" : `${byId.get(justOut)?.name ?? "They're"} is out`}</strong> for this category.
-              </>
-            )}
-          </p>
-        )}
-
-        <div className={styles.turnBox}>
-          {myTurn ? (
+        {/* One line, always there (blank before the first guess), so the guess box below never moves. */}
+        <p className={styles.lastLine} aria-live="polite">
+          {last ? (
             <>
+              {describe(last, last.playerId === you ? "You" : (byId.get(last.playerId)?.name ?? "Someone"))}
+              {justOut && <span className={styles.outNote}> · {justOut === you ? "you're out" : "out"}</span>}
+            </>
+          ) : room.skipped ? (
+            <>
+              {isHost ? "You" : (room.players.find((p) => p.isHost)?.name ?? "The host")} skipped <strong>{room.skipped}</strong>
+            </>
+          ) : (
+            " "
+          )}
+        </p>
+
+        {/*
+          The guess box is always there, hidden while it's someone else's turn, with "… is guessing" on top of it.
+          That way the box is the same size on every turn and nothing below it jumps when the turn changes.
+        */}
+        <div className={styles.turnBox}>
+          <div className={styles.turnStack}>
+            <div className={`${styles.turnLayer} ${myTurn ? "" : styles.hiddenLayer}`} inert={!myTurn}>
               <p className={styles.yourTurn}>Your turn! Name one.</p>
               {list ? (
                 <OptionPicker
                   key={`${room.round}-${room.log.length}`}
                   list={list}
                   submitLabel="Guess"
+                  hideLabel
+                  inline
                   check={(id) => {
                     const name = list.options.find((o) => o.id === id)?.name;
                     if (foundIds.has(id)) return `${name} is already taken. Try another.`;
@@ -356,17 +360,20 @@ function Turns({
                   onGuess={(text) => send({ type: "guess", text })}
                 />
               )}
-              {showNotice && <p className={ui.error}>{showNotice}</p>}
-            </>
-          ) : (
-            <p className={styles.waiting}>
-              {dot(turnPlayer)}
-              <span>
-                <strong>{turnPlayer?.name ?? "Someone"}</strong> is guessing…
-              </span>
-              {turnPlayer && <Hearts left={livesOf(turnPlayer.id)} total={totalLives} />}
-            </p>
-          )}
+              {myTurn && showNotice && <p className={ui.error}>{showNotice}</p>}
+            </div>
+            {!myTurn && (
+              <div className={`${styles.turnLayer} ${styles.waitLayer}`}>
+                <p className={styles.waiting}>
+                  {dot(turnPlayer)}
+                  <span>
+                    <strong>{turnPlayer?.name ?? "Someone"}</strong> is guessing…
+                  </span>
+                  {turnPlayer && <Hearts left={livesOf(turnPlayer.id)} total={totalLives} />}
+                </p>
+              </div>
+            )}
+          </div>
           {stillIn === 1 && room.order.length > 1 && (
             <p className={styles.misses}>
               {myLives > 0 ? "Everyone else is out. It's all on you!" : `Only ${turnPlayer?.name ?? "one player"} is left.`}
@@ -374,9 +381,9 @@ function Turns({
           )}
         </div>
 
-        <div className={styles.pieGrid}>
+        <div className={`${styles.pieGrid} ${styles.pieGridPlay}`}>
           <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
-          <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
+          <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} compact />
         </div>
       </section>
 
@@ -392,8 +399,11 @@ function Turns({
 function SkipCategory({ send }: { send: Send }) {
   const skip = useTap(() => send({ type: "skip" }));
   return (
-    <button className={`${ui.btn} ${styles.skip}`} type="button" {...skip}>
-      Skip
+    <button className={`${ui.btn} ${styles.skip}`} type="button" aria-label="Skip category" title="Skip category" {...skip}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.skipIcon}>
+        <path d="M5 5.5v13l9-6.5zM16 5.5h3v13h-3z" />
+      </svg>
+      <span className={styles.wideOnly}>Skip</span>
     </button>
   );
 }
@@ -406,7 +416,7 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
     <section className={ui.panel}>
       <div className={styles.boardHead}>
         <h3 className={styles.panelLabel}>Turn order</h3>
-        <span className={styles.panelLabel}>Lives · Points</span>
+        <span className={styles.panelLabel}>Points</span>
       </div>
       <ol className={styles.players}>
         {order.map((p) => {
@@ -615,7 +625,7 @@ function FreeGuess({ check, onGuess }: { check: (text: string) => string | null;
   };
   return (
     <form className={styles.freeForm} onSubmit={submit}>
-      <label className={ui.label} htmlFor="guess">
+      <label className={ui.srOnly} htmlFor="guess">
         Your answer
       </label>
       <div className={styles.freeRow}>

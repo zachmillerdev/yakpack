@@ -284,17 +284,6 @@
   color: var(--muted);
 }
 
-.last {
-  margin: 14px 0 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 0.95rem;
-}
-
-.skippedNote {
-  background: var(--amber-soft);
-}
-
 /* The host's Skip button, next to "Category 1 of 5". */
 .metaLeft {
   display: inline-flex;
@@ -303,10 +292,19 @@
 }
 
 .skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 3px 10px;
   font: 600 0.72rem var(--f-body);
   letter-spacing: 0;
   text-transform: none;
+}
+
+.skipIcon {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
 }
 
 /* The category title, with the like/dislike buttons beside it. */
@@ -327,14 +325,6 @@
   margin-top: 2px;
 }
 
-.lastRight {
-  background: var(--good-soft);
-}
-
-.lastWrong {
-  background: var(--bad-soft);
-}
-
 .plus {
   font: 600 0.9rem var(--f-mono);
   color: var(--good);
@@ -347,16 +337,12 @@
 }
 
 .turnBox {
-  margin: 16px 0 6px;
-  padding: 14px 16px;
-  border: 1.5px dashed var(--line);
-  border-radius: 12px;
-  background: var(--night);
+  margin: 10px 0 4px;
 }
 
 .yourTurn {
-  margin: 0 0 8px;
-  font: 600 1.25rem var(--f-display);
+  margin: 0 0 6px;
+  font: 600 1.05rem var(--f-display);
   color: var(--amber);
 }
 
@@ -479,7 +465,6 @@
 
 .freeRow {
   display: flex;
-  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -521,5 +506,84 @@
 
   .playerName {
     overflow-wrap: normal;
+  }
+}
+
+/* ── Keeping the turn area the same size every turn ── */
+.turnStack {
+  display: grid;
+}
+
+.turnLayer {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.hiddenLayer {
+  visibility: hidden;
+}
+
+.waitLayer {
+  display: flex;
+  align-items: center;
+}
+
+/* ── A category in play, kept compact ── */
+/* "Category 1 of 5" on wide screens, "1/5" on phones (and "30s left" / "30s"). */
+.narrowOnly {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  .wideOnly {
+    display: none;
+  }
+
+  .narrowOnly {
+    display: inline;
+  }
+}
+
+.playTitle {
+  margin: 12px 0 4px;
+}
+
+/* The last guess, as one quiet line. */
+.lastLine {
+  margin: 10px 0 0;
+  min-height: 1.45em;
+  line-height: 1.45;
+  font-size: 0.92rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lastLine strong {
+  color: var(--chalk);
+}
+
+.cross {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.outNote {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+/* Phones: a small pie beside the answers found so far. */
+@media (max-width: 680px) {
+  .pieGridPlay {
+    grid-template-columns: 112px 1fr;
+    gap: 14px;
+    align-items: start;
+    margin-top: 14px;
+  }
+
+  .pieGridPlay > svg {
+    max-width: 112px;
   }
 }

@@ -86,11 +86,14 @@ export default function Pie({ answers, remaining, players, revealed }: Props) {
   );
 }
 
-/** The answers as a list, in the same order as the pie, then a blank row for each answer still hidden. */
-export function AnswerList({ answers, remaining, players, revealed }: Props) {
+/**
+ * The answers as a list, in the same order as the pie. While the category's being played, only the answers found
+ * so far, then a note of how many are left (the pie already shows the hidden part).
+ */
+export function AnswerList({ answers, remaining, players, revealed, compact }: Props & { compact?: boolean }) {
   const byId = new Map(players.map((p) => [p.id, p]));
   return (
-    <ol className={styles.list}>
+    <ol className={`${styles.list} ${compact ? styles.compact : ""}`}>
       {answers.map((a) => {
         const finder = a.foundBy ? byId.get(a.foundBy) : undefined;
         const color = finder ? PLAYER_COLORS[finder.color % PLAYER_COLORS.length] : undefined;
@@ -106,14 +109,11 @@ export function AnswerList({ answers, remaining, players, revealed }: Props) {
           </li>
         );
       })}
-      {Array.from({ length: remaining }, (_, i) => (
-        <li key={`hidden-${i}`} className={styles.row}>
-          <span className={styles.swatch} aria-hidden="true" />
-          <span className={styles.answer}>
-            <span className={styles.hidden}>?</span>
-          </span>
+      {remaining > 0 && (
+        <li className={styles.more}>
+          {answers.length ? `${remaining} more to find` : `${remaining} answers to find`}
         </li>
-      ))}
+      )}
     </ol>
   );
 }

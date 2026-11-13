@@ -47,7 +47,7 @@ export default function Slice() {
   );
 
   return (
-    <SliceShell banner={screen.kind === "home"}>
+    <SliceShell banner={screen.kind === "home"} header={screen.kind !== "room"}>
       {screen.kind === "home" && (
         <Home
           key={screen.message ?? screen.invite ?? "home"}
@@ -65,23 +65,36 @@ export default function Slice() {
  * Slice's page frame and header. Only the home screen (`banner`) shows the big title. `back` replaces
  * the link back to The Yak Pack.
  */
-export function SliceShell({ children, banner = false, back }: { children: ReactNode; banner?: boolean; back?: { to: string; label: string } }) {
+export function SliceShell({
+  children,
+  banner = false,
+  back,
+  header = true,
+}: {
+  children: ReactNode;
+  banner?: boolean;
+  back?: { to: string; label: string };
+  /** In a room, the room's own bar (code and Leave room) takes the header's place. */
+  header?: boolean;
+}) {
   useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>
       <div className={styles.wrap}>
-        <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
-          <Link className={styles.back} to={back?.to ?? "/games"}>
-            ← {back?.label ?? "The Yak Pack"}
-          </Link>
-          <div className={styles.titleRow}>
-            <PieLogo />
-            <div>
-              <h1 className={styles.title}>Slice</h1>
-              <p className={styles.tagline}>Take turns grabbing the biggest slices of the pie.</p>
+        {header && (
+          <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
+            <Link className={styles.back} to={back?.to ?? "/games"}>
+              ← {back?.label ?? "The Yak Pack"}
+            </Link>
+            <div className={styles.titleRow}>
+              <PieLogo />
+              <div>
+                <h1 className={styles.title}>Slice</h1>
+                <p className={styles.tagline}>Take turns grabbing the biggest slices of the pie.</p>
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
+        )}
         {children}
       </div>
     </div>
