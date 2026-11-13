@@ -456,12 +456,12 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
           return (
             <li
               key={p.id}
-              className={`${styles.player} ${turn ? styles.current : ""} ${p.connected ? "" : styles.away} ${lives === 0 ? styles.outPlayer : ""} ${p.id === you ? styles.meRow : ""}`}
+              className={`${styles.player} ${turn ? styles.current : ""} ${p.connected ? "" : styles.away} ${lives === 0 ? styles.outPlayer : ""}`}
             >
               {dot(p)}
               <span className={styles.playerName}>
                 {p.name}
-                {p.id === you && <span className={`${styles.tag} ${styles.youTag}`}>You</span>}
+                {p.id === you && <span className={styles.tag}>You</span>}
                 {!p.connected && <span className={styles.tag}>Away</span>}
                 {lives === 0 && <span className={`${styles.tag} ${styles.outTag}`}>Out</span>}
               </span>

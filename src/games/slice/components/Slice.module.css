@@ -512,19 +512,10 @@
   color: var(--bad);
 }
 
-/* Phones: the highlighted row already shows who's guessing, so drop the word to make room for the hearts; and
-   your own row is bold instead of tagged "You". */
+/* Phones: the highlighted row already shows who's guessing, so drop the word to make room for the hearts. */
 @media (max-width: 480px) {
   .status {
     display: none;
-  }
-
-  .youTag {
-    display: none;
-  }
-
-  .meRow .playerName {
-    font-weight: 700;
   }
 
   .playerName {

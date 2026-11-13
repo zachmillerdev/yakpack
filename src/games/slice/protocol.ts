@@ -131,5 +131,8 @@ export type ServerMessage =
   | { type: "error"; error: JoinError }
   | { type: "notice"; message: string };
 
-/** Slice colors for up to 8 players: fruit fillings. Index = PublicPlayer.color. */
-export const PLAYER_COLORS = ["#d94b4b", "#4f6fd6", "#6aa84f", "#e69a28", "#9b59b6", "#e8785f", "#2a9d8f", "#8d6e63"];
+/**
+ * Slice colors for up to 8 players: fruit fillings. Index = PublicPlayer.color. No reds or corals, so a player's
+ * color is never mistaken for the red hearts (lives).
+ */
+export const PLAYER_COLORS = ["#4f6fd6", "#6aa84f", "#e69a28", "#9b59b6", "#2a9d8f", "#d0609e", "#5bb3e0", "#8d6e63"];
