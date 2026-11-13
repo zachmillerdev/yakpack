@@ -26,22 +26,15 @@ export function useSliceSounds(room: RoomView | null, you: string | null): void 
       return;
     }
 
-    // How long the sounds so far run, so the next one follows instead of landing on top.
-    let after = 0;
-    if (room.phase === "turns" && before.phase === "lobby") {
-      play("start");
-      after = 0.5;
-    } else if (room.phase === "turns" && before.phase === "reveal") {
-      play("next");
-      after = 0.35;
-    } else if (room.skipped && room.skipped !== before.skipped) {
-      play("skip");
-      after = 0.35;
-    }
+    // A new category (the game starting, the next one, or a skip) gets one sound, and no "your turn" chime on top.
+    if (room.phase === "turns" && before.phase === "lobby") return play("start");
+    if (room.phase === "turns" && before.phase === "reveal") return play("next");
+    if (room.skipped && room.skipped !== before.skipped) return play("skip");
 
     // A guess (or a turn timing out). It arrives with the turn passing on, or with the category ending.
-    const sameCategory = room.round === before.round && before.phase === "turns" && !after;
-    if (sameCategory && room.log.length > before.log.length) {
+    // `after`: how long its sound runs, so the next one follows instead of landing on top.
+    let after = 0;
+    if (room.round === before.round && before.phase === "turns" && room.log.length > before.log.length) {
       const entry = room.log[room.log.length - 1];
       const volume = entry.playerId === you ? 1 : OTHERS_VOLUME;
       if (entry.result === "right") {

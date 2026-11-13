@@ -1,6 +1,6 @@
 // Sound effects for the games, made in the browser with Web Audio: there are no audio files. Every melodic sound
 // uses one "wooden" voice (short, dry knocks, like a xylophone); thuds, cracks and whooshes are plain tones and
-// filtered noise. Each sound is timed to the animation it goes with (see the notes on each one).
+// filtered noise, and the home run's bat is modelled on a real one. Each sound is timed to the animation it goes with (see the notes on each one).
 //
 // Browsers only allow sound after the player has tapped or typed something, so nothing plays before that, and a
 // sound that can't play is dropped rather than played late.
@@ -44,6 +44,8 @@ const MASTER_VOLUME = 0.55;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let reverb: ConvolverNode | null = null;
+let batSound: AudioBuffer | null = null;
 let muted = readMuted();
 const listeners = new Set<() => void>();
 const lastPlayed = new Map<SoundName, number>();
@@ -91,7 +93,17 @@ function unlock(): void {
       ctx = new Ctor();
       master = ctx.createGain();
       master.gain.value = MASTER_VOLUME;
-      master.connect(ctx.destination);
+      // A limiter, so a hard hit (or two sounds at once) is loud without distorting.
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -10;
+      limiter.knee.value = 6;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.001;
+      limiter.release.value = 0.12;
+      // The browser's limiter also turns everything up; this brings it back to where it was.
+      const trim = ctx.createGain();
+      trim.gain.value = 0.66;
+      master.connect(limiter).connect(trim).connect(ctx.destination);
     }
     if (ctx.state !== "running") void ctx.resume();
   } catch {
@@ -235,7 +247,84 @@ function noise(v: Voice, { t = 0, d = 0.1, g = 0.3, freq = 2000, to, q = 1, kind
   src.start(t0);
 }
 
-/** A sharp crack: a heart breaking, or a bat hitting a ball. */
+/**
+ * A wooden bat hitting a ball, built the way the real sound is made: the ball is on the bat for about a thousandth
+ * of a second (a click), and that sets the bat ringing at dozens of pitches at once, each dying away within a few
+ * hundredths of a second. None of them slide in pitch (that sounds cartoonish). This is a big swing: the pitches
+ * are lower and ring longer than a standard bat's (PITCH, RING).
+ */
+function bat(c: AudioContext): AudioBuffer {
+  if (batSound) return batSound;
+  const PITCH = 0.74;
+  const RING = 1.35;
+  const sr = c.sampleRate;
+  const length = Math.floor(sr * 0.35);
+  const buffer = c.createBuffer(1, length, sr);
+  const d = buffer.getChannelData(0);
+  // Always the same "random" numbers, so the bat sounds the same every time.
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // The bat's main ringing pitches: [Hz, loudness, seconds to die away]...
+  const modes = [[175, 0.55, 0.045], [560, 0.75, 0.03], [1180, 1, 0.022], [1750, 0.7, 0.016], [2600, 0.5, 0.01], [3900, 0.3, 0.006]];
+  // ...plus a cloud of faint ones, which is what makes it sound like wood.
+  for (let i = 0; i < 34; i++) modes.push([700 + random() * 4300, 0.1 + random() * 0.22, 0.004 + random() * 0.012]);
+  for (const [f, amp, tau] of modes) {
+    const decay = sr * tau * RING;
+    const phase = random() * Math.PI * 2;
+    const w = (2 * Math.PI * f * PITCH) / sr;
+    const n = Math.min(length, Math.floor(decay * 8));
+    for (let i = 0; i < n; i++) d[i] += amp * Math.sin(w * i + phase) * Math.exp(-i / decay);
+  }
+  // The moment of contact: a burst of bright noise lasting a couple of thousandths of a second.
+  let last = 0;
+  for (let i = 0; i < Math.floor(sr * 0.012); i++) {
+    const x = random() * 2 - 1;
+    d[i] += (x - last * 0.6) * 2.4 * Math.exp(-i / (sr * 0.0016));
+    last = x;
+  }
+  // A low thump from the weight of the swing.
+  for (let i = 0; i < Math.floor(sr * 0.2); i++) d[i] += 0.5 * Math.sin((2 * Math.PI * 95 * PITCH * i) / sr) * Math.exp(-i / (sr * 0.035));
+  let peak = 0;
+  for (let i = 0; i < length; i++) peak = Math.max(peak, Math.abs(d[i]));
+  for (let i = 0; i < length; i++) d[i] = (d[i] / peak) * 0.95;
+  return (batSound = buffer);
+}
+
+/** The ballpark's echo: a second and a half of fading noise, used as the "room" a sound rings out in. */
+function stadium(c: AudioContext): ConvolverNode {
+  if (reverb) return reverb;
+  const length = Math.floor(c.sampleRate * 1.6);
+  const impulse = c.createBuffer(2, length, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = impulse.getChannelData(ch);
+    for (let i = 0; i < length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3.2;
+  }
+  reverb = c.createConvolver();
+  reverb.buffer = impulse;
+  const wet = c.createGain();
+  wet.gain.value = 0.35;
+  reverb.connect(wet).connect(master!);
+  return reverb;
+}
+
+/** The bat, at time `t`. `echo`: ringing out across the ballpark. `lowpass`: duller, as a far-off reflection is. */
+function hit(v: Voice, { t = 0, g = 1, echo = false, lowpass }: { t?: number; g?: number; echo?: boolean; lowpass?: number }): void {
+  const src = v.c.createBufferSource();
+  src.buffer = bat(v.c);
+  const gain = v.c.createGain();
+  gain.gain.value = g;
+  if (lowpass) {
+    const filter = v.c.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = lowpass;
+    src.connect(filter).connect(gain);
+  } else src.connect(gain);
+  gain.connect(v.out);
+  if (echo) gain.connect(stadium(v.c));
+  src.start(v.at + t);
+}
+
+/** A sharp crack: a heart breaking. */
 function crack(v: Voice, t = 0, g = 0.5): void {
   noise(v, { t, d: 0.07, g, freq: 3500, kind: "highpass" });
   noise(v, { t: t + 0.05, d: 0.12, g: g * 0.5, freq: 1200, q: 2 });
@@ -322,16 +411,14 @@ const SOUNDS: Record<SoundName, (v: Voice) => void> = {
     part(v, { f: 233, to: 117, d: 0.1, g: 0.4 });
   },
   /**
-   * 100 points: a home run. The bat cracks as the "Home run!" banner pops, the ball whistles away, the crowd roars
-   * while the confetti flies (2.2s), and the ballpark organ plays a run up to a held chord.
+   * 100 points: a home run. The bat cracks as the "Home run!" banner pops, the crowd roars while the confetti
+   * flies (2.2s), and the ballpark organ plays a run up to a held chord.
    */
   homeRun: (v) => {
-    // The crack of the bat: a sharp snap and a woody knock.
-    noise(v, { d: 0.05, g: 0.7, freq: 2500, kind: "highpass" });
-    part(v, { f: 950, to: 480, d: 0.07, g: 0.55 });
-    part(v, { f: 240, to: 110, d: 0.1, g: 0.4 });
-    // The ball sailing off.
-    part(v, { f: 520, to: 1500, t: 0.05, d: 0.6, g: 0.07 });
+    // The crack of the bat, heard from the stands: it rings out, and bounces back off the far side twice.
+    hit(v, { g: 1.25, echo: true });
+    hit(v, { t: 0.19, g: 0.28, lowpass: 2000 });
+    hit(v, { t: 0.37, g: 0.11, lowpass: 1300 });
     // The crowd.
     noise(v, { t: 0.12, d: 2.3, g: 0.34, freq: 1100, q: 0.5, swell: 0.45 });
     noise(v, { t: 0.2, d: 2.1, g: 0.1, freq: 3200, kind: "highpass", swell: 0.5 });
