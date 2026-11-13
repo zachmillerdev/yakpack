@@ -337,12 +337,16 @@
 }
 
 .turnBox {
-  margin: 10px 0 4px;
+  margin: 12px 0 6px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  background: var(--night);
 }
 
 .yourTurn {
-  margin: 0 0 6px;
-  font: 600 1.05rem var(--f-display);
+  margin: 0 0 8px;
+  font: 600 1.25rem var(--f-display);
   color: var(--amber);
 }
 
@@ -574,8 +578,12 @@
   font-weight: 600;
 }
 
-/* Phones: a small pie beside the answers found so far. */
+/* Phones: a smaller title, and a small pie beside the answers found so far. */
 @media (max-width: 680px) {
+  .playTitle {
+    font-size: 1.3rem;
+  }
+
   .pieGridPlay {
     grid-template-columns: 112px 1fr;
     gap: 14px;
