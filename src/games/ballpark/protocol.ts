@@ -9,7 +9,7 @@ export const TIMER_OPTIONS = [30, 45, 60, 0] as const; // seconds, in the order 
 export type RoundCount = (typeof ROUND_OPTIONS)[number];
 export type TimerSeconds = (typeof TIMER_OPTIONS)[number];
 
-export const NAME_MAX_LENGTH = 16;
+export const NAME_MAX_LENGTH = 10;
 /** Room codes use letters that can't be mistaken for each other (no I, O, L). */
 export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ";
 export const CODE_LENGTH = 4;
