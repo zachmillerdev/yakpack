@@ -74,6 +74,14 @@ export default function Room({ code, name, onExit }: Props) {
     <div className={styles.panels}>
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
 
+      {/*
+        Your big heartbreak, here rather than inside the category so it keeps playing when your last life ends the
+        category and the page switches to the results.
+      */}
+      {(room.phase === "turns" || room.phase === "reveal") && room.order.includes(you) && (
+        <HeartLossBurst key={room.round} left={room.lives[you] ?? 0} />
+      )}
+
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "turns" && <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} />}
       {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
@@ -301,7 +309,6 @@ function Turns({
           </span>
           <span className={styles.metaRight}>
             {inGame && <Hearts left={myLives} total={totalLives} size="medium" />}
-            {inGame && <HeartLossBurst key={room.round} left={myLives} />}
             {secondsLeft != null && (
               <span className={secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE) ? styles.timerLow : undefined}>
                 <span className={ui.digits}>{secondsLeft}</span>s<span className={styles.wideOnly}> left</span>
