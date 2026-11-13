@@ -48,3 +48,35 @@ export default function Hearts({ left, total, size = "small" }: { left: number; 
     </span>
   );
 }
+
+/**
+ * Your own life lost, big, in the middle of the screen: a giant heart cracks in two and the halves fall away, over
+ * a red flash. It doesn't block anything (taps go through) and is gone in about a second and a half.
+ */
+export function HeartLossBurst({ left }: { left: number }) {
+  const previous = useRef(left);
+  const [burst, setBurst] = useState<{ id: number; out: boolean } | null>(null);
+  useEffect(() => {
+    if (left < previous.current) {
+      setBurst({ id: Date.now(), out: left === 0 });
+      const t = setTimeout(() => setBurst(null), 1600);
+      previous.current = left;
+      return () => clearTimeout(t);
+    }
+    previous.current = left;
+  }, [left]);
+  if (!burst) return null;
+  return (
+    <div key={burst.id} className={styles.burst} aria-hidden="true">
+      <div className={styles.burstHeart}>
+        <svg viewBox="0 0 24 24" className={`${styles.burstHalf} ${styles.burstLeft}`}>
+          <path d={HEART} />
+        </svg>
+        <svg viewBox="0 0 24 24" className={`${styles.burstHalf} ${styles.burstRight}`}>
+          <path d={HEART} />
+        </svg>
+      </div>
+      <p className={styles.burstText}>{burst.out ? "Out of lives" : "−1 life"}</p>
+    </div>
+  );
+}

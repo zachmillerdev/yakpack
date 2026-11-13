@@ -127,7 +127,150 @@
   }
 }
 
+/* ── HeartLossBurst: the big one in the middle of the screen when you lose a life ── */
+.burst {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(224, 70, 75, 0.28), rgba(224, 70, 75, 0) 65%);
+  animation: burstFlash 1.5s ease-out forwards;
+}
+
+.burstHeart {
+  position: relative;
+  width: min(46vw, 200px);
+  aspect-ratio: 1;
+}
+
+.burstHalf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 10px 18px rgba(120, 20, 25, 0.35));
+}
+
+.burstHalf path {
+  fill: #e0464b;
+  stroke: #b8323a;
+  stroke-width: 0.6;
+}
+
+.burstLeft {
+  clip-path: polygon(0 0, 50% 0, 44% 22%, 58% 40%, 42% 60%, 54% 78%, 50% 100%, 0 100%);
+  animation: burstLeft 1.4s cubic-bezier(0.3, 0, 0.6, 1) forwards;
+}
+
+.burstRight {
+  clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%, 54% 78%, 42% 60%, 58% 40%, 44% 22%);
+  animation: burstRight 1.4s cubic-bezier(0.3, 0, 0.6, 1) forwards;
+}
+
+/* Pops in whole, shudders, cracks, then the halves fall apart. */
+@keyframes burstLeft {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  22% {
+    transform: scale(1) rotate(-3deg);
+  }
+  29% {
+    transform: scale(1) rotate(3deg);
+  }
+  36% {
+    transform: translateX(-3%) rotate(-6deg);
+  }
+  100% {
+    transform: translate(-45%, 70%) rotate(-40deg);
+    opacity: 0;
+  }
+}
+
+@keyframes burstRight {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  22% {
+    transform: scale(1) rotate(-3deg);
+  }
+  29% {
+    transform: scale(1) rotate(3deg);
+  }
+  36% {
+    transform: translateX(3%) rotate(6deg);
+  }
+  100% {
+    transform: translate(45%, 70%) rotate(40deg);
+    opacity: 0;
+  }
+}
+
+.burstText {
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #e0464b;
+  color: #fff;
+  font: 700 1.1rem var(--f-display);
+  box-shadow: 0 6px 16px rgba(120, 20, 25, 0.3);
+  animation: burstText 1.4s ease forwards;
+}
+
+@keyframes burstText {
+  0%,
+  10% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  25%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes burstFlash {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .burstHeart {
+    display: none;
+  }
+
+  .burst,
+  .burstText {
+    animation: none;
+  }
+
   .half,
   .shake,
   .appear {

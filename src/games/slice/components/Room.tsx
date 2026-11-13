@@ -19,7 +19,7 @@ import { useTap } from "../../ballpark/lib/useTap";
 import OptionPicker from "../../ballpark/components/OptionPicker";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
-import Hearts from "./Hearts";
+import Hearts, { HeartLossBurst } from "./Hearts";
 import Pie, { AnswerChips, AnswerList } from "./Pie";
 import VoteButtons from "./VoteButtons";
 import Reconnecting from "../../ballpark/components/Reconnecting";
@@ -301,6 +301,7 @@ function Turns({
           </span>
           <span className={styles.metaRight}>
             {inGame && <Hearts left={myLives} total={totalLives} size="medium" />}
+            {inGame && <HeartLossBurst key={room.round} left={myLives} />}
             {secondsLeft != null && (
               <span className={secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE) ? styles.timerLow : undefined}>
                 <span className={ui.digits}>{secondsLeft}</span>s<span className={styles.wideOnly}> left</span>
