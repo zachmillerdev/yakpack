@@ -88,6 +88,15 @@ How a game runs (`worker/slice-room.ts`, using the same room setup as Ballpark):
 - Disconnected players keep their place and lives and are skipped. With unlimited time, if someone drops out on their turn, they're skipped after 20 seconds (that doesn't cost a life). If the only players with lives left have dropped out, the others wait 20 seconds for them, then the category ends. If everyone drops out, the game pauses, with no clock running, until someone comes back.
 - A game is saved as soon as its last category ends (before the host taps "See final results"), to `games` and `game_players` with `game_type = 'slice'`; the categories, who found each answer (by name) and each player's slice color are in the `settings` JSON. The results page rebuilds the answers from `categories.ts`, so a category that's later removed drops out of old results.
 
+## Sound effects
+
+Ballpark and Slice rooms have sound effects, made in the browser with Web Audio (`src/lib/sound.ts`): there are no audio files. Melodic sounds share one "wooden" voice (short, dry knocks); cracks, whooshes and the crowd are filtered noise.
+
+- Each game has a `lib/useSounds.ts` that watches the room and calls `play("name")` when something happens. To add a sound, add it to `SOUNDS` in `sound.ts` and play it from there.
+- Sounds are timed to the animations they go with, so change them together: the heartbreak to the big heart (`Hearts.module.css`), the "right" notes to the slice popping in, `allFound`/`roundOver` to the banner's delay (`.over` in `Slice.module.css`), the winner's chord to the medal, and `homeRun` to the "Home run!" banner and confetti (`Celebration.tsx`).
+- In Slice, things that happen to other players play at half volume, so several phones in one room aren't a chorus. Ticks play only while the timer is red and it's your move.
+- The speaker button at the bottom of a room mutes sound on that device (remembered in `localStorage`). Browsers only allow sound after a tap or key press, so nothing plays before the first one.
+
 ## Editing Think Twice puzzles
 
 - **Change a puzzle:** edit its file in `src/games/think-twice/puzzles/`. The question, explanation and walkthrough are HTML. Only the question sentence goes in `<b>`.

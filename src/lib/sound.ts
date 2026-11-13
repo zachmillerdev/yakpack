@@ -1,0 +1,348 @@
+// Sound effects for the games, made in the browser with Web Audio: there are no audio files. Every melodic sound
+// uses one "wooden" voice (short, dry knocks, like a xylophone); thuds, cracks and whooshes are plain tones and
+// filtered noise. Each sound is timed to the animation it goes with (see the notes on each one).
+//
+// Browsers only allow sound after the player has tapped or typed something, so nothing plays before that, and a
+// sound that can't play is dropped rather than played late.
+import { useSyncExternalStore } from "react";
+
+export type SoundName =
+  | "join"
+  | "start"
+  | "next"
+  | "tick"
+  | "tickLast"
+  | "timesUp"
+  | "winner"
+  | "gameOver"
+  // Slice
+  | "yourTurn"
+  | "right"
+  | "heartbreak"
+  | "out"
+  | "allFound"
+  | "roundOver"
+  | "skip"
+  // Ballpark
+  | "lockIn"
+  | "homeRun"
+  | "close"
+  | "okay"
+  | "wayOff";
+
+export interface PlayOptions {
+  /** 0 to 1. Things that happen to other players are played quieter than your own. */
+  volume?: number;
+  /** Seconds to wait first, so one sound can follow another. */
+  delay?: number;
+  /** For "right": the points scored. A bigger slice gets a longer run of notes. */
+  points?: number;
+}
+
+const MUTE_KEY = "games:sound-muted";
+const MASTER_VOLUME = 0.55;
+
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+let muted = readMuted();
+const listeners = new Set<() => void>();
+const lastPlayed = new Map<SoundName, number>();
+
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function isMuted(): boolean {
+  return muted;
+}
+
+export function setMuted(value: boolean): void {
+  muted = value;
+  try {
+    localStorage.setItem(MUTE_KEY, value ? "1" : "0");
+  } catch {
+    // Private windows and the like: the choice just lasts until the page closes.
+  }
+  listeners.forEach((l) => l());
+}
+
+/** Whether sound is muted on this device, for the toggle button. */
+export function useMuted(): boolean {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    isMuted,
+    () => false,
+  );
+}
+
+/** Start (or wake) the audio engine. Only works from a tap or key press, so it's called on every one. */
+function unlock(): void {
+  try {
+    if (!ctx) {
+      const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) return;
+      ctx = new Ctor();
+      master = ctx.createGain();
+      master.gain.value = MASTER_VOLUME;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state !== "running") void ctx.resume();
+  } catch {
+    ctx = null;
+  }
+}
+if (typeof window !== "undefined") {
+  for (const type of ["pointerdown", "keydown", "touchend"]) window.addEventListener(type, unlock, { passive: true });
+}
+
+/** Play a sound effect, unless sound is muted or the browser hasn't allowed it yet. */
+export function play(name: SoundName, options: PlayOptions = {}): void {
+  if (muted || !ctx || !master || ctx.state !== "running") return;
+  // The same sound twice at once (two things noticing the same event) plays once.
+  const now = performance.now();
+  if (now - (lastPlayed.get(name) ?? -1000) < 80) return;
+  lastPlayed.set(name, now);
+  const out = ctx.createGain();
+  out.gain.value = options.volume ?? 1;
+  out.connect(master);
+  SOUNDS[name]({ c: ctx, out, at: ctx.currentTime + (options.delay ?? 0), points: options.points ?? 0 });
+}
+
+/** How long the "right" sound runs for a slice worth `points`, so the next sound can wait for it. */
+export function rightLength(points: number): number {
+  return rightNotes(points).length * RIGHT_STEP + 0.12;
+}
+
+// ── Building blocks ──────────────────────────────────────────────────────
+interface Voice {
+  c: AudioContext;
+  out: AudioNode;
+  /** When the sound starts, in the audio clock's seconds. */
+  at: number;
+  points: number;
+}
+
+interface PartOptions {
+  f: number;
+  /** Slide to this pitch over the note. */
+  to?: number;
+  /** Seconds after the sound starts. */
+  t?: number;
+  d?: number;
+  g?: number;
+  type?: OscillatorType;
+  /** Soften a buzzy tone. */
+  lowpass?: number;
+}
+
+const midi = (n: number) => 440 * 2 ** ((n - 69) / 12);
+
+/** One plain tone with a quick attack and a fading tail. */
+function part(v: Voice, { f, to, t = 0, d = 0.15, g = 0.3, type = "sine", lowpass }: PartOptions): void {
+  const t0 = v.at + t;
+  const osc = v.c.createOscillator();
+  const gain = v.c.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(f, t0);
+  if (to) osc.frequency.exponentialRampToValueAtTime(to, t0 + d);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(g * (type === "sawtooth" ? 0.4 : 1), t0 + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+  if (lowpass) {
+    const filter = v.c.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = lowpass;
+    osc.connect(filter).connect(gain);
+  } else osc.connect(gain);
+  gain.connect(v.out);
+  osc.start(t0);
+  osc.stop(t0 + d + 0.03);
+}
+
+/** The wooden voice: a short knock at the note's pitch, plus two higher, shorter tones that give it its "wood". */
+const WOOD = [
+  { m: 1, g: 1, d: 0.6 },
+  { m: 2.4, g: 0.35, d: 0.25 },
+  { m: 5.8, g: 0.15, d: 0.1 },
+];
+function wood(v: Voice, { f, to, t = 0, d = 0.15, g = 0.3 }: PartOptions): void {
+  for (const p of WOOD) part(v, { f: f * p.m, to: to ? to * p.m : undefined, t, d: Math.max(0.03, d * p.d), g: g * p.g });
+}
+/** Wooden notes (MIDI numbers) one after another. */
+function run(v: Voice, notes: number[], step: number, d: number, g = 0.3, t = 0): void {
+  notes.forEach((n, i) => wood(v, { f: midi(n), t: t + i * step, d, g }));
+}
+
+/** A held, organ-like note (for the ballpark organ). */
+function organ(v: Voice, f: number, t: number, d: number, g: number): void {
+  const t0 = v.at + t;
+  for (const [m, level] of [[1, 1], [2, 0.5], [3, 0.25], [4, 0.12]]) {
+    const osc = v.c.createOscillator();
+    const gain = v.c.createGain();
+    osc.frequency.value = f * m;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(g * level, t0 + 0.015);
+    gain.gain.setValueAtTime(g * level, t0 + Math.max(0.02, d - 0.05));
+    gain.gain.linearRampToValueAtTime(0.0001, t0 + d);
+    osc.connect(gain).connect(v.out);
+    osc.start(t0);
+    osc.stop(t0 + d + 0.03);
+  }
+}
+
+interface NoiseOptions {
+  t?: number;
+  d?: number;
+  g?: number;
+  freq?: number;
+  /** Sweep the filter to this frequency. */
+  to?: number;
+  q?: number;
+  kind?: BiquadFilterType;
+  /** Seconds to swell up to full volume (a crowd) instead of starting at full volume (a crack). */
+  swell?: number;
+}
+
+/** Filtered noise: cracks, whooshes, a crowd. */
+function noise(v: Voice, { t = 0, d = 0.1, g = 0.3, freq = 2000, to, q = 1, kind = "bandpass", swell }: NoiseOptions): void {
+  const t0 = v.at + t;
+  const length = Math.max(1, Math.floor(v.c.sampleRate * d));
+  const buffer = v.c.createBuffer(1, length, v.c.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+  const src = v.c.createBufferSource();
+  src.buffer = buffer;
+  const filter = v.c.createBiquadFilter();
+  filter.type = kind;
+  filter.Q.value = q;
+  filter.frequency.setValueAtTime(freq, t0);
+  if (to) filter.frequency.exponentialRampToValueAtTime(to, t0 + d);
+  const gain = v.c.createGain();
+  if (swell) {
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(g, t0 + swell);
+    gain.gain.setValueAtTime(g, t0 + Math.max(swell, d * 0.55));
+  } else gain.gain.setValueAtTime(g, t0);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+  src.connect(filter).connect(gain).connect(v.out);
+  src.start(t0);
+}
+
+/** A sharp crack: a heart breaking, or a bat hitting a ball. */
+function crack(v: Voice, t = 0, g = 0.5): void {
+  noise(v, { t, d: 0.07, g, freq: 3500, kind: "highpass" });
+  noise(v, { t: t + 0.05, d: 0.12, g: g * 0.5, freq: 1200, q: 2 });
+}
+
+const RIGHT_STEP = 0.07;
+const RIGHT_SCALE = [72, 76, 79, 84, 88, 91];
+const rightNotes = (points: number) => RIGHT_SCALE.slice(0, Math.min(RIGHT_SCALE.length, 2 + Math.floor(points / 9)));
+
+// ── The sounds ───────────────────────────────────────────────────────────
+const SOUNDS: Record<SoundName, (v: Voice) => void> = {
+  // Both games
+  /** Someone joins the lobby: a small pop. */
+  join: (v) => part(v, { f: 320, to: 640, d: 0.1, g: 0.3 }),
+  /** The game starts. */
+  start: (v) => run(v, [72, 76, 79, 84], 0.085, 0.16),
+  /** On to the next question or category: a swish and a knock. */
+  next: (v) => {
+    noise(v, { d: 0.16, g: 0.55, freq: 800, to: 2600, q: 1.2 });
+    wood(v, { f: midi(79), t: 0.14, d: 0.12, g: 0.24 });
+  },
+  /** One per second while the timer is red. */
+  tick: (v) => part(v, { f: 880, d: 0.05, g: 0.32 }),
+  /** The last second: a double tick. */
+  tickLast: (v) => {
+    part(v, { f: 1175, d: 0.05, g: 0.36 });
+    part(v, { f: 1175, t: 0.11, d: 0.05, g: 0.36 });
+  },
+  /** Out of time: a low buzz. */
+  timesUp: (v) => {
+    part(v, { f: 196, to: 130, d: 0.45, g: 0.9, type: "sawtooth", lowpass: 1100 });
+    part(v, { f: 147, to: 98, d: 0.45, g: 0.75, type: "sawtooth", lowpass: 1100 });
+  },
+  /** You won. Three pickup notes, then the chord lands as the medal does (about 0.4s in). */
+  winner: (v) => {
+    run(v, [67, 72, 76], 0.11, 0.14);
+    for (const n of [72, 76, 79, 84]) wood(v, { f: midi(n), t: 0.36, d: 0.8, g: 0.2 });
+    noise(v, { t: 0.36, d: 0.6, g: 0.12, freq: 7000, kind: "highpass" });
+    run(v, [88, 91, 96], 0.07, 0.25, 0.14, 0.5);
+  },
+  /** The game's over and someone else won: a short sign-off. */
+  gameOver: (v) => run(v, [72, 67, 72], 0.12, 0.2, 0.26),
+
+  // Slice
+  yourTurn: (v) => run(v, [76, 81], 0.1, 0.16),
+  /** A right answer: the notes climb as the slice pops into the pie (0.45s). The bigger the slice, the longer the climb. */
+  right: (v) => {
+    const notes = rightNotes(v.points);
+    run(v, notes, RIGHT_STEP, 0.2);
+    if (v.points >= 25) noise(v, { t: notes.length * RIGHT_STEP, d: 0.35, g: 0.08, freq: 8000, kind: "highpass" });
+  },
+  /** A life lost: the big heart cracks straight away, then its halves fall for about 0.9s. */
+  heartbreak: (v) => {
+    part(v, { f: 185, to: 80, d: 0.25, g: 0.35 });
+    crack(v);
+    wood(v, { f: 494, to: 233, t: 0.08, d: 1.3, g: 0.3 });
+    wood(v, { f: 370, to: 175, t: 0.14, d: 1.3, g: 0.24 });
+  },
+  /** The last life lost: the same crack, then a sad walk down that ends as the heart clears (about 1.1s). */
+  out: (v) => {
+    part(v, { f: 185, to: 80, d: 0.25, g: 0.35 });
+    crack(v);
+    [67, 66, 65].forEach((n, i) => wood(v, { f: midi(n), to: midi(n) * 0.97, t: 0.1 + i * 0.17, d: 0.3, g: 0.3 }));
+    wood(v, { f: midi(64), to: midi(60), t: 0.61, d: 1, g: 0.32 });
+  },
+  /** Every slice found: a sparkle up and a chord, as the green banner pops in. */
+  allFound: (v) => {
+    run(v, [84, 88, 91, 96], 0.06, 0.22, 0.22);
+    for (const n of [72, 79, 84]) wood(v, { f: midi(n), t: 0.26, d: 0.9, g: 0.2 });
+    noise(v, { t: 0.26, d: 0.4, g: 0.08, freq: 8000, kind: "highpass" });
+  },
+  /** The category ended with answers left: two notes down, as the red banner pops in. */
+  roundOver: (v) => {
+    wood(v, { f: midi(67), d: 0.3, g: 0.28 });
+    wood(v, { f: midi(64), t: 0.16, d: 0.5, g: 0.28 });
+  },
+  /** The host skipped the category: a whoosh. */
+  skip: (v) => noise(v, { d: 0.3, g: 0.9, freq: 500, to: 3500, q: 1.2 }),
+
+  // Ballpark
+  /** Your guess is locked in: a thunk. */
+  lockIn: (v) => {
+    noise(v, { d: 0.02, g: 0.3, freq: 3000, kind: "highpass" });
+    part(v, { f: 233, to: 117, d: 0.1, g: 0.4 });
+  },
+  /**
+   * 100 points: a home run. The bat cracks as the "Home run!" banner pops, the ball whistles away, the crowd roars
+   * while the confetti flies (2.2s), and the ballpark organ plays a run up to a held chord.
+   */
+  homeRun: (v) => {
+    // The crack of the bat: a sharp snap and a woody knock.
+    noise(v, { d: 0.05, g: 0.7, freq: 2500, kind: "highpass" });
+    part(v, { f: 950, to: 480, d: 0.07, g: 0.55 });
+    part(v, { f: 240, to: 110, d: 0.1, g: 0.4 });
+    // The ball sailing off.
+    part(v, { f: 520, to: 1500, t: 0.05, d: 0.6, g: 0.07 });
+    // The crowd.
+    noise(v, { t: 0.12, d: 2.3, g: 0.34, freq: 1100, q: 0.5, swell: 0.45 });
+    noise(v, { t: 0.2, d: 2.1, g: 0.1, freq: 3200, kind: "highpass", swell: 0.5 });
+    // The organ.
+    [72, 76, 79].forEach((n, i) => organ(v, midi(n), 0.32 + i * 0.11, 0.1, 0.1));
+    for (const [n, g] of [[84, 0.11], [79, 0.07], [76, 0.07]]) organ(v, midi(n), 0.65, 0.7, g);
+  },
+  /** A close guess (80 points or more). */
+  close: (v) => run(v, [72, 79], 0.1, 0.22),
+  /** A middling guess. */
+  okay: (v) => wood(v, { f: midi(69), d: 0.3, g: 0.26 }),
+  /** Way off: a slide-whistle drop. */
+  wayOff: (v) => part(v, { f: 880, to: 196, d: 0.75, g: 0.34 }),
+};

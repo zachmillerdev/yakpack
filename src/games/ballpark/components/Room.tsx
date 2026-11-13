@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { resolveQuestion } from "../generated";
 import { MAX_PLAYERS, TIMER_OPTIONS, type JoinError, type RoomView, type Settings } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
+import { useBallparkSounds, useTicks } from "../lib/useSounds";
 import QuestionCard from "./QuestionCard";
 import RevealPanel from "./RevealPanel";
 import Standings from "./Standings";
@@ -10,6 +11,7 @@ import Medal, { medalPlaces } from "./Medal";
 import { LOW_TIME_SHARE } from "./TimerBar";
 import { RoundPicker } from "./Home";
 import Reconnecting from "./Reconnecting";
+import SoundToggle from "./SoundToggle";
 import ui from "./ui.module.css";
 import { useTap } from "../lib/useTap";
 import styles from "./Room.module.css";
@@ -35,6 +37,7 @@ interface Props {
 
 export default function Room({ code, name, onExit }: Props) {
   const { room, you, status, error, send, leave } = useRoom(code, name);
+  useBallparkSounds(room, you);
 
   useEffect(() => {
     if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
@@ -74,6 +77,7 @@ export default function Room({ code, name, onExit }: Props) {
         <span>
           Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
         </span>
+        <SoundToggle />
         <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
           Leave room
         </button>
@@ -190,6 +194,7 @@ function QuestionPhase({ room, you, send }: PhaseProps) {
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
   const lowSeconds = Math.ceil(room.settings.timer * LOW_TIME_SHARE);
   const waitingOn = room.players.filter((p) => p.connected && !p.answered).length;
+  useTicks(secondsLeft, (room.yourGuess ?? room.yourPick) == null && secondsLeft != null && secondsLeft <= lowSeconds);
 
   return (
     <>

@@ -66,6 +66,18 @@
   color: var(--chalk);
 }
 
+/* A small square button holding just an icon (the sound toggle). */
+.iconBtn {
+  display: inline-grid;
+  place-items: center;
+  padding: 6px 9px;
+  color: inherit;
+}
+
+.iconBtn[aria-pressed="false"] {
+  opacity: 0.6;
+}
+
 .btn:hover:not(:disabled) {
   border-color: var(--amber);
 }

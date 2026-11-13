@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { play } from "../../../lib/sound";
 import styles from "./Celebration.module.css";
 
 const COLORS = ["#ffb935", "#63d98f", "#f1f5ee", "#ff7a66", "#7fc4ff"];
@@ -16,7 +17,8 @@ interface Piece {
 }
 
 /**
- * A perfect score: "Home run!" pops up and confetti bursts from the bottom of the screen.
+ * A perfect score: "Home run!" pops up and confetti bursts from the bottom of the screen, to the crack of a bat
+ * and a cheering crowd (the "homeRun" sound is timed to this: see src/lib/sound.ts).
  * With reduced motion turned on, only the banner shows, without movement.
  */
 export default function Celebration() {
@@ -25,6 +27,7 @@ export default function Celebration() {
   const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   useEffect(() => {
+    play("homeRun");
     const hide = setTimeout(() => setVisible(false), DURATION_MS + 400);
     if (reduce) return () => clearTimeout(hide);
 

@@ -15,6 +15,7 @@ import {
   type TurnLogEntry,
 } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
+import { useSliceSounds, useTicks } from "../lib/useSounds";
 import { useTap } from "../../ballpark/lib/useTap";
 import OptionPicker from "../../ballpark/components/OptionPicker";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
@@ -23,6 +24,7 @@ import Hearts, { HeartLossBurst } from "./Hearts";
 import Pie, { AnswerChips, AnswerList, MissChips } from "./Pie";
 import VoteButtons from "./VoteButtons";
 import Reconnecting from "../../ballpark/components/Reconnecting";
+import SoundToggle from "../../ballpark/components/SoundToggle";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 
@@ -46,6 +48,7 @@ interface Props {
 
 export default function Room({ code, name, onExit }: Props) {
   const { room, you, status, error, notice, send, leave } = useRoom(code, name);
+  useSliceSounds(room, you);
 
   useEffect(() => {
     if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
@@ -92,6 +95,7 @@ export default function Room({ code, name, onExit }: Props) {
         <span>
           Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
         </span>
+        <SoundToggle />
         <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
           Leave room
         </button>
@@ -280,6 +284,7 @@ function Turns({
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const turnPlayer = room.turn ? byId.get(room.turn) : undefined;
   const myTurn = room.turn === you;
+  useTicks(secondsLeft, myTurn && timeLow);
   const wrongIds = new Set(room.wrongIds);
   const last = room.log[room.log.length - 1];
   const totalLives = room.settings.lives;
