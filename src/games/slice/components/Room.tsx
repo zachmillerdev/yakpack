@@ -20,7 +20,7 @@ import OptionPicker from "../../ballpark/components/OptionPicker";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Hearts, { HeartLossBurst } from "./Hearts";
-import Pie, { AnswerChips, AnswerList } from "./Pie";
+import Pie, { AnswerChips, AnswerList, MissChips } from "./Pie";
 import VoteButtons from "./VoteButtons";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import ui from "../../ballpark/components/ui.module.css";
@@ -273,6 +273,7 @@ function Turns({
   notice: { message: string; at: number } | null;
 }) {
   const category = room.category!;
+  const misses = wrongGuesses(room.log);
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
   const timeLow = secondsLeft != null && secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE);
@@ -410,9 +411,10 @@ function Turns({
           <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
           <div className={styles.listWide}>
             <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
+            <MissChips misses={misses} />
           </div>
           <div className={styles.chipsNarrow}>
-            <AnswerChips answers={category.answers} remaining={category.remaining} players={room.players} />
+            <AnswerChips answers={category.answers} remaining={category.remaining} players={room.players} misses={misses} />
           </div>
         </div>
       </section>
@@ -662,4 +664,17 @@ function FreeGuess({ check, onGuess }: { check: (text: string) => string | null;
       )}
     </form>
   );
+}
+
+/** This category's wrong guesses, oldest first, each once (two players can miss with the same thing). */
+function wrongGuesses(log: TurnLogEntry[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const e of log) {
+    const key = e.label.trim().toLowerCase();
+    if (e.result !== "wrong" || !key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(e.label.trim());
+  }
+  return out;
 }

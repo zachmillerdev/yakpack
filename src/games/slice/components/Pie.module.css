@@ -189,6 +189,19 @@
   animation: none;
 }
 
+.chipMiss {
+  border-color: rgba(192, 57, 43, 0.35);
+  background: rgba(192, 57, 43, 0.06);
+  color: var(--bad);
+  font-weight: 500;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.missRow {
+  margin-top: 12px;
+}
+
 @keyframes chipIn {
   from {
     transform: scale(0.8);

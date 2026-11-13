@@ -122,7 +122,7 @@ export function AnswerList({ answers, remaining, players, revealed }: Props) {
  * Phones, while a category's being played: the answers found so far as small chips under a big pie (name and
  * points, in the finder's color), then a dashed "?" chip for each answer still hidden.
  */
-export function AnswerChips({ answers, remaining, players }: Omit<Props, "revealed">) {
+export function AnswerChips({ answers, remaining, players, misses = [] }: Omit<Props, "revealed"> & { misses?: string[] }) {
   const byId = new Map(players.map((p) => [p.id, p]));
   return (
     <ul className={styles.chips}>
@@ -142,6 +142,29 @@ export function AnswerChips({ answers, remaining, players }: Omit<Props, "reveal
           ?
         </li>
       ))}
+      <MissChipItems misses={misses} />
     </ul>
+  );
+}
+
+/** Wrong guesses so far this category, struck through, so nobody repeats them. */
+export function MissChips({ misses }: { misses: string[] }) {
+  if (!misses.length) return null;
+  return (
+    <ul className={`${styles.chips} ${styles.missRow}`} aria-label="Wrong guesses">
+      <MissChipItems misses={misses} />
+    </ul>
+  );
+}
+
+function MissChipItems({ misses }: { misses: string[] }) {
+  return (
+    <>
+      {misses.map((m) => (
+        <li key={`miss-${m}`} className={`${styles.chip} ${styles.chipMiss}`} aria-label={`Wrong: ${m}`}>
+          <span className={styles.chipLabel}>{m}</span>
+        </li>
+      ))}
+    </>
   );
 }
