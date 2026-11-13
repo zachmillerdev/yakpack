@@ -51,7 +51,7 @@ export default function Hearts({ left, total, size = "small" }: { left: number; 
 
 /**
  * Your own life lost, big, in the middle of the screen: a giant heart cracks in two and the halves fall away, over
- * a red flash. It doesn't block anything (taps go through) and is gone in about a second and a half.
+ * a red flash. It doesn't block anything (taps go through) and is gone in about a second.
  */
 export function HeartLossBurst({ left }: { left: number }) {
   const previous = useRef(left);
@@ -60,7 +60,7 @@ export function HeartLossBurst({ left }: { left: number }) {
   useEffect(() => {
     if (left < previous.current) {
       setBurst({ id: Date.now(), out: left === 0 });
-      const t = setTimeout(() => setBurst(null), 1600);
+      const t = setTimeout(() => setBurst(null), 1100);
       previous.current = left;
       return () => clearTimeout(t);
     }

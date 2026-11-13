@@ -139,7 +139,7 @@
   gap: 8px;
   pointer-events: none;
   background: radial-gradient(circle at center, rgba(224, 70, 75, 0.28), rgba(224, 70, 75, 0) 65%);
-  animation: burstFlash 1.5s ease-out forwards;
+  animation: burstFlash 1s ease-out forwards;
 }
 
 .burstHeart {
@@ -165,32 +165,23 @@
 
 .burstLeft {
   clip-path: polygon(0 0, 50% 0, 44% 22%, 58% 40%, 42% 60%, 54% 78%, 50% 100%, 0 100%);
-  animation: burstLeft 1.4s cubic-bezier(0.3, 0, 0.6, 1) forwards;
+  animation: burstLeft 0.9s cubic-bezier(0.3, 0, 0.6, 1) forwards;
 }
 
 .burstRight {
   clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%, 54% 78%, 42% 60%, 58% 40%, 44% 22%);
-  animation: burstRight 1.4s cubic-bezier(0.3, 0, 0.6, 1) forwards;
+  animation: burstRight 0.9s cubic-bezier(0.3, 0, 0.6, 1) forwards;
 }
 
-/* Pops in whole, shudders, cracks, then the halves fall apart. */
+/* Starts whole and cracks straight away; the halves fall apart. */
 @keyframes burstLeft {
   0% {
-    transform: scale(0.3);
-    opacity: 0;
-  }
-  15% {
-    transform: scale(1.08);
+    transform: none;
     opacity: 1;
   }
-  22% {
-    transform: scale(1) rotate(-3deg);
-  }
-  29% {
-    transform: scale(1) rotate(3deg);
-  }
-  36% {
-    transform: translateX(-3%) rotate(-6deg);
+  12% {
+    transform: translateX(-4%) rotate(-6deg);
+    opacity: 1;
   }
   100% {
     transform: translate(-45%, 70%) rotate(-40deg);
@@ -200,21 +191,12 @@
 
 @keyframes burstRight {
   0% {
-    transform: scale(0.3);
-    opacity: 0;
-  }
-  15% {
-    transform: scale(1.08);
+    transform: none;
     opacity: 1;
   }
-  22% {
-    transform: scale(1) rotate(-3deg);
-  }
-  29% {
-    transform: scale(1) rotate(3deg);
-  }
-  36% {
-    transform: translateX(3%) rotate(6deg);
+  12% {
+    transform: translateX(4%) rotate(6deg);
+    opacity: 1;
   }
   100% {
     transform: translate(45%, 70%) rotate(40deg);
@@ -230,16 +212,15 @@
   color: #fff;
   font: 700 1.1rem var(--f-display);
   box-shadow: 0 6px 16px rgba(120, 20, 25, 0.3);
-  animation: burstText 1.4s ease forwards;
+  animation: burstText 1s ease forwards;
 }
 
 @keyframes burstText {
-  0%,
-  10% {
+  0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
-  25%,
+  15%,
   70% {
     opacity: 1;
     transform: none;
@@ -251,9 +232,6 @@
 
 @keyframes burstFlash {
   0% {
-    opacity: 0;
-  }
-  12% {
     opacity: 1;
   }
   100% {
