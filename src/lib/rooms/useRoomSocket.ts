@@ -39,9 +39,13 @@ export interface RoomSocketOptions<View> {
   screenKey: (room: View) => string;
 }
 
-/** How often to check the connection is alive, and how long to wait for the answer. */
+/**
+ * How often to check the connection is alive, and how long to wait for the answer. Cloudflare closes a WebSocket
+ * that's been silent for 100 seconds, so the ping also keeps an idle connection open, including in a background
+ * tab (where browsers may slow timers to about once a minute, still often enough).
+ */
 const HEARTBEAT_MS = 25_000;
-const PONG_TIMEOUT_MS = 6_000;
+const PONG_TIMEOUT_MS = 10_000;
 /** A tap made while offline is sent once we're back, unless it's older than this. */
 const QUEUE_MAX_AGE_MS = 15_000;
 
@@ -57,8 +61,9 @@ interface Queued<C> {
  *
  * Phones drop connections a lot (screen locks, app switches, Wi-Fi to cellular), so this:
  * - reconnects automatically, and right away when the page comes back into view,
- * - pings the server now and then, and reconnects if no answer comes back (a connection can look open
- *   when it's actually dead),
+ * - pings the server now and then, even in a background tab, so an idle connection isn't closed, and reconnects
+ *   if no answer comes back (a connection can look open when it's actually dead),
+ * - keeps trying for as long as the page is open (backing off to every 10 seconds),
  * - holds on to anything you send while disconnected and sends it once reconnected, so a tap isn't lost.
  */
 export function useRoomSocket<View, Client, Err extends string>(options: RoomSocketOptions<View>): RoomConnection<View, Client, Err> {
@@ -126,13 +131,9 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
           setStatus("closed");
           return;
         }
-        // Lost connection (sleep, network blip, deploy): try again with backoff.
+        // Lost connection (sleep, network blip, deploy): try again with backoff, for as long as the page is open.
         setStatus("reconnecting");
         attempt += 1;
-        if (attempt > 12) {
-          setStatus("closed");
-          return;
-        }
         retry = setTimeout(connect, Math.min(1000 * 2 ** (attempt - 1), 10000));
       };
     };
@@ -159,9 +160,13 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       connect();
     };
 
-    /** Ask the server for a "pong". No answer in time means the connection is dead. */
+    /**
+     * Ask the server for a "pong". No answer in time means the connection is dead. In a background tab the ping
+     * still goes out (it keeps the connection from idling out), but a late answer there isn't treated as dead:
+     * the browser may just be slowing the page down. Coming back to the page checks again.
+     */
     const check = () => {
-      if (stopped.current || document.hidden) return;
+      if (stopped.current) return;
       const ws = socket.current;
       if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
         reconnectNow();
@@ -170,7 +175,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       if (ws.readyState !== WebSocket.OPEN) return; // still connecting
       ws.send(PING);
       clearTimeout(pongTimer);
-      pongTimer = setTimeout(reconnectNow, PONG_TIMEOUT_MS);
+      if (!document.hidden) pongTimer = setTimeout(reconnectNow, PONG_TIMEOUT_MS);
     };
 
     const heartbeat = setInterval(check, HEARTBEAT_MS);
