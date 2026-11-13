@@ -43,6 +43,8 @@ interface Player {
   color: number;
   /** Their user in the database (from their session cookie), so the game can be saved to their history. */
   userId?: string;
+  /** Left mid-game with Leave room: kept (with their points) so they can come back, but skipped and not counted. */
+  left?: boolean;
 }
 
 /** A finished category, kept until the game ends so it can be saved. */
@@ -213,18 +215,22 @@ export class SliceRoom extends DurableObject<Env> {
       return { player: sameName };
     }
     if (sameName) {
-      if (room.phase === "lobby" && !sameName.connected) {
+      // Someone who left (or dropped out) coming back under the same name, maybe on another device: they get
+      // their spot back, points and all.
+      if (!sameName.connected) {
         sameName.connected = true;
+        sameName.left = false;
         sameName.token = crypto.randomUUID();
-        sameName.userId = userId;
+        sameName.userId = userId ?? sameName.userId;
         room.emptySince = null;
         return { player: sameName };
       }
       return { error: "name_taken" };
     }
-    if (room.phase !== "lobby") return { error: "game_in_progress" };
-    if (room.players.length >= MAX_PLAYERS) return { error: "room_full" };
+    // Players who left mid-game don't take up a place.
+    if (room.players.filter((p) => !p.left).length >= MAX_PLAYERS) return { error: "room_full" };
 
+    const taken = new Set(room.players.map((p) => p.color));
     const player: Player = {
       id: crypto.randomUUID(),
       name,
@@ -232,12 +238,17 @@ export class SliceRoom extends DurableObject<Env> {
       joinedAt: Date.now(),
       score: 0,
       connected: true,
-      color: room.players.length,
+      color: [...Array(MAX_PLAYERS).keys()].find((c) => !taken.has(c)) ?? room.players.length,
       userId,
     };
     room.players.push(player);
     room.emptySince = null;
     if (!room.hostId) room.hostId = player.id;
+    // Joining mid-category: they go last in this category's turn order, with a full set of lives.
+    if (room.phase === "turns") {
+      room.order.push(player.id);
+      room.lives = { ...(room.lives ?? {}), [player.id]: room.settings.lives ?? DEFAULT_LIVES };
+    }
     return { player };
   }
 
@@ -372,7 +383,18 @@ export class SliceRoom extends DurableObject<Env> {
       }
 
       case "leave":
-        this.removePlayer(player.id);
+        if (room.phase === "lobby") {
+          this.removePlayer(player.id);
+        } else {
+          // Mid-game, keep their points in case they come back (see join); until then they're skipped.
+          player.left = true;
+          player.connected = false;
+          if (room.phase === "turns" && this.currentTurn() === player.id) {
+            if (this.connectedWithLives().length) this.nextTurn();
+            else this.endCategory();
+          }
+          if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+        }
         ws.close(1000, "left");
         break;
 

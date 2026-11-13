@@ -35,6 +35,8 @@ interface Player {
   connected: boolean;
   /** Their user in the database (from their session cookie), so the game can be saved to their history. */
   userId?: string;
+  /** Left mid-game with Leave room: kept (with their points) so they can come back, but not counted. */
+  left?: boolean;
 }
 
 /** One played question, kept until the game ends so it can be saved. */
@@ -164,18 +166,21 @@ export class BallparkRoom extends DurableObject<Env> {
       return { player: sameName };
     }
     if (sameName) {
-      // In the lobby nothing is at stake, so a new tab can take over a disconnected player's spot.
-      if (room.phase === "lobby" && !sameName.connected) {
+      // Someone who left (or dropped out) coming back under the same name, maybe on another device: they get
+      // their spot back, points and all.
+      if (!sameName.connected) {
         sameName.connected = true;
+        sameName.left = false;
         sameName.token = crypto.randomUUID();
-        sameName.userId = userId;
+        sameName.userId = userId ?? sameName.userId;
         room.emptySince = null;
         return { player: sameName };
       }
       return { error: "name_taken" };
     }
-    if (room.phase !== "lobby") return { error: "game_in_progress" };
-    if (room.players.length >= MAX_PLAYERS) return { error: "room_full" };
+    // Anyone with the code can join mid-game and play from the current question. Players who left mid-game
+    // don't take up a place.
+    if (room.players.filter((p) => !p.left).length >= MAX_PLAYERS) return { error: "room_full" };
 
     const player: Player = {
       id: crypto.randomUUID(),
@@ -277,7 +282,15 @@ export class BallparkRoom extends DurableObject<Env> {
       }
 
       case "leave":
-        this.removePlayer(player.id);
+        if (room.phase === "lobby") {
+          this.removePlayer(player.id);
+        } else {
+          // Mid-game, keep their points in case they come back (see join).
+          player.left = true;
+          player.connected = false;
+          if (room.phase === "question" && this.everyoneAnswered()) this.revealAnswer();
+          if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+        }
         ws.close(1000, "left");
         break;
 
