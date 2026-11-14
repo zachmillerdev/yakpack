@@ -1,0 +1,133 @@
+// Checks every Slice category's data, and what players can type in the free-typing ones (see categories.expectations.ts).
+// Run with `npm test`.
+import { describe, expect, it } from "vitest";
+import { CATEGORIES, MAX_ANSWERS, MIN_ANSWERS, matchTyped, type Category } from "./categories";
+import { LISTS } from "./lists";
+import { ARTIST_SONGS_OUTSIDE_TOP_8, EXPECTATIONS } from "./categories.expectations";
+
+/** The answer a typed guess counts as in a category (its label), or null if it's wrong. */
+const guess = (c: Category, text: string): string | null => {
+  const i = matchTyped(c, text);
+  return i == null ? null : c.answers[i].label;
+};
+
+const typed = CATEGORIES.filter((c) => !c.list);
+const picked = CATEGORIES.filter((c) => c.list);
+const isArtist = (c: Category) => c.id in ARTIST_SONGS_OUTSIDE_TOP_8;
+
+describe("every category", () => {
+  it("has a unique id", () => {
+    const ids = CATEGORIES.map((c) => c.id);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+
+  it.each(CATEGORIES.map((c) => [c.id, c] as const))("%s: 5 to 8 answers, worth 100 points in total, biggest first", (_, c) => {
+    expect(c.answers.length).toBeGreaterThanOrEqual(MIN_ANSWERS);
+    expect(c.answers.length).toBeLessThanOrEqual(MAX_ANSWERS);
+    expect(c.answers.reduce((sum, a) => sum + a.points, 0)).toBe(100);
+    expect(new Set(c.answers.map((a) => a.id)).size).toBe(c.answers.length);
+    for (const a of c.answers) expect(a.points).toBeGreaterThanOrEqual(1);
+    // Biggest slice first ("least" categories run the other way: smallest value first).
+    const points = c.answers.map((a) => a.points);
+    expect(points).toEqual([...points].sort((x, y) => y - x));
+  });
+});
+
+describe("pick-from-a-list categories", () => {
+  it.each(picked.map((c) => [c.id, c] as const))("%s: every answer is on its list", (_, c) => {
+    const onList = new Set(LISTS[c.list!].options.map((o) => o.id));
+    const missing = c.answers.flatMap((a) => [a.id, ...(a.altIds ?? [])]).filter((id) => !onList.has(id));
+    expect(missing).toEqual([]);
+  });
+
+  it.each(picked.map((c) => [c.id, c] as const))("%s: the list has wrong answers too", (_, c) => {
+    // Suggestions come from the list as you type, so a list of only right answers would give them away.
+    expect(LISTS[c.list!].options.length).toBeGreaterThan(c.answers.length * 2);
+  });
+});
+
+describe("free-typing categories", () => {
+  it("each has expectations written for it", () => {
+    const missing = typed.filter((c) => !(c.id in EXPECTATIONS) && !isArtist(c)).map((c) => c.id);
+    expect(missing, "add these to categories.expectations.ts").toEqual([]);
+  });
+
+  it("no expectations are left over for categories that don't exist", () => {
+    const ids = new Set(typed.map((c) => c.id));
+    expect([...Object.keys(EXPECTATIONS), ...Object.keys(ARTIST_SONGS_OUTSIDE_TOP_8)].filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  describe.each(typed.map((c) => [c.id, c] as const))("%s", (_, c) => {
+    it("every answer counts under its name and each of its other names", () => {
+      const wrong = c.answers.flatMap((a) =>
+        [a.label, ...(a.aliases ?? [])].filter((name) => guess(c, name) !== a.label).map((name) => `${name} → ${guess(c, name)} (should be ${a.label})`),
+      );
+      expect(wrong).toEqual([]);
+    });
+
+    it("capitals, punctuation and spaces don't matter", () => {
+      for (const a of c.answers) {
+        expect(guess(c, a.label.toUpperCase()), a.label.toUpperCase()).toBe(a.label);
+        expect(guess(c, `  ${a.label.toLowerCase()} `), a.label).toBe(a.label);
+        // (Blood types are the exception to punctuation: "O+" and "O−" differ only by it.)
+        if (!/[+−]/.test(a.label)) expect(guess(c, `${a.label.toLowerCase()}!!`), a.label).toBe(a.label);
+      }
+    });
+
+    it("names marked as a different thing don't count", () => {
+      for (const a of c.answers) for (const name of a.not ?? []) expect(guess(c, name), name).not.toBe(a.label);
+    });
+
+    const expectation = EXPECTATIONS[c.id];
+    if (expectation) {
+      it.each(Object.entries(expectation.ok))('"%s" counts as %s', (text, label) => {
+        expect(c.answers.map((a) => a.label), "the expectation names an answer that isn't in the category").toContain(label);
+        expect(guess(c, text)).toBe(label);
+      });
+      it.each(expectation.no)('"%s" is wrong', (text) => {
+        expect(guess(c, text)).toBeNull();
+      });
+    }
+  });
+});
+
+describe("artist categories", () => {
+  const artists = typed.filter(isArtist);
+
+  it("there are some", () => {
+    expect(artists.length).toBeGreaterThan(30);
+  });
+
+  describe.each(artists.map((c) => [c.id, c] as const))("%s", (_, c) => {
+    it('a missing or extra "the" is fine', () => {
+      for (const a of c.answers) {
+        const words = a.label.toLowerCase().split(" ");
+        if (words.length > 1 && words.includes("the")) expect(guess(c, words.filter((w) => w !== "the").join(" ")), a.label).toBe(a.label);
+        expect(guess(c, `the ${a.label}`), a.label).toBe(a.label);
+      }
+    });
+
+    it("one typo is forgiven in titles of 5 letters or more", () => {
+      for (const a of c.answers) {
+        const letters = a.label.replace(/[^a-z]/gi, "");
+        if (letters.length < 5 || /\d/.test(a.label)) continue;
+        // Double the last letter of the title's last word ("Umbrellaa").
+        const at = a.label.search(/[a-z](?=[^a-z]*$)/i);
+        const doubled = a.label.slice(0, at) + a.label[at] + a.label.slice(at);
+        expect(guess(c, doubled), doubled).toBe(a.label);
+      }
+    });
+
+    it("short titles need exact spelling", () => {
+      for (const a of c.answers) {
+        const letters = a.label.replace(/[^a-z0-9]/gi, "");
+        if (letters.length >= 5 || (a.aliases ?? []).length) continue;
+        expect(guess(c, `${a.label}x`), `${a.label}x`).toBeNull();
+      }
+    });
+
+    it.each(ARTIST_SONGS_OUTSIDE_TOP_8[c.id])('"%s" (not in the top 8) is wrong', (song) => {
+      expect(guess(c, song)).toBeNull();
+    });
+  });
+});

@@ -67,6 +67,11 @@ export interface Matchable {
   label: string;
   /** Other accepted names. */
   aliases?: string[];
+  /**
+   * Names that are NOT this answer, though the matching would otherwise take them for it: a different thing with
+   * nearly the same name ("The Fast and the Furious", the 2001 film, isn't 2009's "Fast & Furious").
+   */
+  not?: string[];
 }
 
 /**
@@ -112,6 +117,8 @@ function shortcutForms(answers: Matchable[], full: Form[], wordsOf: (s: string) 
       for (let k = 1; k < words.length; k++) {
         const tail = words.slice(k);
         const text = tail.join("");
+        // Not a tail that starts with an initial ("L. Jackson"): one typo from "Jackson", which may be someone else.
+        if (tail.length > 1 && tail[0].length === 1 && !/\d/.test(tail[0])) continue;
         if (text.length < 4 || (tail.length === 1 && GENERIC.has(tail[0])) || tail.every((w) => GENERIC.has(w))) continue;
         if (!byText.has(text)) byText.set(text, new Set());
         byText.get(text)!.add(index);
@@ -165,8 +172,11 @@ function typoMatch(typed: string, typedNumbers: string, forms: Form[], maxMistak
  * With `typos` false, only exact names count (for first names, where "Sophie" and "Sophia" are different names).
  */
 export function matchAnswer(text: string, answers: Matchable[], shortcuts = true, typos = true): number | null {
+  // An answer can't be matched by one of its `not` names: it sits out this guess.
+  const typed = compactText(text);
+  const open = answers.map((a) => (a.not?.some((n) => compactText(n) === typed) ? { label: "" } : a));
   // As typed first; then, if that finds nothing, with every "the" left out of both the guess and the answers.
-  return matchWith(plainWords, text, answers, shortcuts, typos) ?? matchWith(wordsWithoutThe, text, answers, shortcuts, typos);
+  return matchWith(plainWords, text, open, shortcuts, typos) ?? matchWith(wordsWithoutThe, text, open, shortcuts, typos);
 }
 
 function matchWith(wordsOf: (s: string) => string[], text: string, answers: Matchable[], shortcuts: boolean, typos: boolean): number | null {

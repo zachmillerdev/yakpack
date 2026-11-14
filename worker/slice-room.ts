@@ -8,9 +8,9 @@
 // category ends when every answer is found or nobody has a life left. The first category's turn order is random;
 // after that, the lowest total goes first.
 import { DurableObject } from "cloudflare:workers";
-import { CATEGORIES, getCategory, pickCategoryIds } from "../src/games/slice/categories";
+import { CATEGORIES, getCategory, matchTyped, pickCategoryIds } from "../src/games/slice/categories";
 import { LISTS } from "../src/games/slice/lists";
-import { compactText, matchAnswer } from "../src/games/slice/match";
+import { compactText } from "../src/games/slice/match";
 import {
   DEFAULT_LIVES,
   LIVES_OPTIONS,
@@ -299,7 +299,7 @@ export class SliceRoom extends DurableObject<Env> {
         } else {
           const typed = "text" in msg ? String(msg.text).replace(/\s+/g, " ").trim().slice(0, 60) : "";
           if (!compactText(typed)) return;
-          index = matchAnswer(typed, category.answers, !category.noShortcuts && !category.exactSpelling, !category.exactSpelling) ?? -1;
+          index = matchTyped(category, typed) ?? -1;
           named = typed;
           key = compactText(typed);
         }

@@ -1,0 +1,344 @@
+// What players can type in each free-typing Slice category: guesses that must count (`ok`: guess → the answer it
+// stands for) and guesses that must not (`no`). categories.test.ts checks every one against the real matching, and
+// fails if a free-typing category has no entry here, so a new category needs its expectations written too.
+//
+// `ok` is for what's right in context, not just spelling: "Sports" is Wii Sports among Wii games, "Red" is Pokémon
+// Red among Pokémon games. `no` is for real things that aren't on the list, and for names that are too vague to
+// pick one answer ("Zelda" when two Zelda games are on the list).
+
+export interface Expectation {
+  ok: Record<string, string>;
+  no: string[];
+}
+
+export const EXPECTATIONS: Record<string, Expectation> = {
+  // ── Films ──
+  "pixar-box-office": {
+    ok: { "inside out 2": "Inside Out 2", "Inside Out": "Inside Out", "the incredibles 2": "Incredibles 2", "toy story iv": "Toy Story 4", Dory: "Finding Dory", nemo: "Finding Nemo", "finding nemoo": "Finding Nemo" },
+    no: ["Toy Story", "Incredibles", "Cars", "Toy Story 2", "Up", "Finding"],
+  },
+  "disney-animation-box-office": {
+    ok: { "frozen ii": "Frozen 2", frozen: "Frozen", "lion king": "The Lion King", "big hero six": "Big Hero 6", "big hero": "Big Hero 6", zootropolis: "Zootopia", "moana 2": "Moana 2" },
+    no: ["Frozen 3", "Encanto", "Tangled", "Aladdin"],
+  },
+  "mcu-box-office": {
+    ok: { endgame: "Avengers: Endgame", "avengers endgame": "Avengers: Endgame", "infinity war": "Avengers: Infinity War", avengers: "The Avengers", "the avengers": "The Avengers", "age of ultron": "Avengers: Age of Ultron", "no way home": "Spider-Man: No Way Home", deadpool: "Deadpool & Wolverine", "deadpool and wolverine": "Deadpool & Wolverine", "black panter": "Black Panther" },
+    no: ["Spider-Man", "Iron Man", "Avengers 5", "Wakanda Forever", "Captain Marvel"],
+  },
+  "star-wars-box-office": {
+    ok: { "force awakens": "The Force Awakens", "episode 7": "The Force Awakens", "star wars the last jedi": "The Last Jedi", "rise of skywalker": "The Rise of Skywalker", "rogue 1": "Rogue One", "phantom menace": "The Phantom Menace", "revenge of sith": "Revenge of the Sith", "star wars": "Star Wars: A New Hope", "a new hope": "Star Wars: A New Hope", "new hope": "Star Wars: A New Hope", "episode ii": "Attack of the Clones" },
+    no: ["Empire Strikes Back", "Return of the Jedi", "Solo", "Episode 5", "Episode VI"],
+  },
+  "highest-grossing-films": {
+    ok: { avatar: "Avatar", "avatar 2": "Avatar: The Way of Water", "way of water": "Avatar: The Way of Water", endgame: "Avengers: Endgame", titanic: "Titanic", "ne zha": "Ne Zha 2", "force awakens": "Star Wars: The Force Awakens", "infinity war": "Avengers: Infinity War", "brand new day": "Spider-Man: Brand New Day" },
+    no: ["Avengers", "Star Wars", "Spider-Man", "Avatar 3", "Jurassic World", "The Lion King"],
+  },
+  "highest-grossing-animated": {
+    ok: { "nezha 2": "Ne Zha 2", "zootopia 2": "Zootopia 2", "inside out 2": "Inside Out 2", "lion king": "The Lion King (2019)", "frozen 2": "Frozen II", frozen: "Frozen", "mario movie": "The Super Mario Bros. Movie", "super mario bros": "The Super Mario Bros. Movie", mario: "The Super Mario Bros. Movie", "incredibles 2": "Incredibles 2" },
+    no: ["Zootopia", "Inside Out", "Incredibles", "Toy Story 4", "Minions"],
+  },
+  "horror-films": {
+    ok: { it: "It", "it chapter two": "It Chapter Two", "it 2": "It Chapter Two", "sixth sense": "The Sixth Sense", "i am legend": "I Am Legend", "world war z": "World War Z", "last rites": "The Conjuring: Last Rites", jaws: "Jaws" },
+    no: ["The Conjuring", "The Exorcist", "It Follows", "Jaws 2", "Get Out"],
+  },
+  "harry-potter-films": {
+    ok: { "deathly hallows part 2": "Deathly Hallows – Part 2", "deathly hallows 2": "Deathly Hallows – Part 2", "sorcerers stone": "Philosopher's Stone", "harry potter and the philosopher's stone": "Philosopher's Stone", "harry potter 1": "Philosopher's Stone", "order of the phoenix": "Order of the Phoenix", phoenix: "Order of the Phoenix", "half blood prince": "Half-Blood Prince", goblet: "Goblet of Fire", "chamber of secrets": "Chamber of Secrets", azkaban: "Prisoner of Azkaban", "harry potter 3": "Prisoner of Azkaban", "harry potter and the goblet of fire": "Goblet of Fire" },
+    no: ["Harry Potter", "Deathly Hallows", "Fantastic Beasts", "Cursed Child", "Harry Potter 9"],
+  },
+  "james-bond-films": {
+    ok: { skyfall: "Skyfall", spectre: "Spectre", "no time to die": "No Time to Die", "casino royal": "Casino Royale", quantum: "Quantum of Solace", "world is not enough": "The World Is Not Enough", "golden eye": "GoldenEye", "die another day": "Die Another Day" },
+    no: ["Goldfinger", "Dr. No", "Tomorrow Never Dies", "Thunderball", "James Bond"],
+  },
+  "christmas-films": {
+    ok: { grinch: "The Grinch", "the grinch": "The Grinch", "how the grinch stole christmas": "How the Grinch Stole Christmas", "home alone": "Home Alone", "home alone 2": "Home Alone 2: Lost in New York", "christmas carol": "A Christmas Carol", "polar express": "The Polar Express", "batman returns": "Batman Returns", "love actually": "Love Actually" },
+    no: ["Elf", "Die Hard", "Home Alone 3", "The Santa Clause", "Batman"],
+  },
+  "fast-furious-films": {
+    ok: { "furious 7": "Furious 7", "fast 7": "Furious 7", "fate of the furious": "The Fate of the Furious", "fast 8": "The Fate of the Furious", "fast and furious 6": "Fast & Furious 6", "hobbs and shaw": "Hobbs & Shaw", f9: "F9", "fast 9": "F9", "fast x": "Fast X", "fast 10": "Fast X", "fast five": "Fast Five", "fast 5": "Fast Five", "fast and furious": "Fast & Furious", "fast & furious 4": "Fast & Furious" },
+    no: ["The Fast and the Furious", "Fast and the Furious", "2 Fast 2 Furious", "Tokyo Drift", "Fast 3", "Fast 11"],
+  },
+  "nolan-films": {
+    ok: { odyssey: "The Odyssey", "dark knight rises": "The Dark Knight Rises", "dark knight": "The Dark Knight", "the dark knight": "The Dark Knight", oppenheimer: "Oppenheimer", openheimer: "Oppenheimer", inception: "Inception", interstellar: "Interstellar", dunkirk: "Dunkirk", "batman begins": "Batman Begins" },
+    no: ["Tenet", "Memento", "The Prestige", "Batman", "Dark"],
+  },
+  "dc-films": {
+    ok: { aquaman: "Aquaman", "dark knight rises": "The Dark Knight Rises", joker: "Joker", "dark knight": "The Dark Knight", "batman vs superman": "Batman v Superman", "dawn of justice": "Batman v Superman", "wonder woman": "Wonder Woman", "the batman": "The Batman", batman: "The Batman", "suicide squad": "Suicide Squad" },
+    no: ["Superman", "Man of Steel", "Justice League", "Batman Begins", "Joker 2", "Wonder"],
+  },
+  "video-game-films": {
+    ok: { "mario movie": "The Super Mario Bros. Movie", "super mario bros": "The Super Mario Bros. Movie", "super mario galaxy": "The Super Mario Galaxy Movie", "mario galaxy": "The Super Mario Galaxy Movie", minecraft: "A Minecraft Movie", "minecraft movie": "A Minecraft Movie", "sonic 3": "Sonic the Hedgehog 3", warcraft: "Warcraft", pikachu: "Detective Pikachu", "detective pikachu": "Detective Pikachu", rampage: "Rampage", uncharted: "Uncharted" },
+    no: ["Mario", "Sonic", "Sonic 2", "Sonic the Hedgehog", "Tomb Raider", "Five Nights at Freddy's"],
+  },
+  "disney-remakes": {
+    ok: { "lion king": "The Lion King", "beauty and the beast": "Beauty and the Beast", "beauty and beast": "Beauty and the Beast", aladdin: "Aladdin", "lilo and stitch": "Lilo & Stitch", stitch: "Lilo & Stitch", alice: "Alice in Wonderland", "jungle book": "The Jungle Book", maleficent: "Maleficent", mufasa: "Mufasa: The Lion King" },
+    no: ["Cinderella", "Mulan", "Dumbo", "The Little Mermaid", "Maleficent 2"],
+  },
+  "mission-impossible-films": {
+    ok: { fallout: "Fallout", "mission impossible fallout": "Fallout", "rogue nation": "Rogue Nation", "ghost protocol": "Ghost Protocol", "final reckoning": "The Final Reckoning", "dead reckoning": "Dead Reckoning", "mission impossible 2": "Mission: Impossible 2", "mission impossible": "Mission: Impossible", "mission impossible 3": "Mission: Impossible III", mi3: "Mission: Impossible III", "mission impossible 7": "Dead Reckoning" },
+    no: ["Reckoning", "Mission Impossible 9", "Top Gun", "Protocol"],
+  },
+  "spider-man-films": {
+    ok: { "brand new day": "Spider-Man: Brand New Day", "no way home": "Spider-Man: No Way Home", "far from home": "Spider-Man: Far From Home", "spiderman 3": "Spider-Man 3", homecoming: "Spider-Man: Homecoming", "spider-man": "Spider-Man", spiderman: "Spider-Man", "spider man 2": "Spider-Man 2", "amazing spider-man": "The Amazing Spider-Man" },
+    no: ["The Amazing Spider-Man 2", "Into the Spider-Verse", "Venom", "Spider-Man 4", "Home"],
+  },
+  "dreamworks-films": {
+    ok: { "shrek 2": "Shrek 2", "shrek 3": "Shrek the Third", "shrek the third": "Shrek the Third", "shrek 4": "Shrek Forever After", "madagascar 3": "Madagascar 3", "kung fu panda 2": "Kung Fu Panda 2", "kung fu panda": "Kung Fu Panda", "how to train your dragon 2": "How to Train Your Dragon 2", "madagascar 2": "Madagascar: Escape 2 Africa" },
+    no: ["Shrek", "Madagascar", "How to Train Your Dragon", "Kung Fu Panda 3", "Puss in Boots"],
+  },
+  "netflix-movies": {
+    ok: { "kpop demon hunters": "KPop Demon Hunters", "k-pop demon hunters": "KPop Demon Hunters", "red notice": "Red Notice", "carry on": "Carry-On", "dont look up": "Don't Look Up", "adam project": "The Adam Project", "bird box": "Bird Box", "back in action": "Back in Action", "leave the world behind": "Leave the World Behind", "leave world behind": "Leave the World Behind" },
+    no: ["The Gray Man", "Extraction", "Glass Onion", "Bird"],
+  },
+  "highest-grossing-actors": {
+    ok: { "tom holland": "Tom Holland", holland: "Tom Holland", "zoe saldana": "Zoe Saldaña", scarjo: "Scarlett Johansson", "scarlet johanson": "Scarlett Johansson", "chris pratt": "Chris Pratt", "samuel jackson": "Samuel L. Jackson", "samuel l jackson": "Samuel L. Jackson", rdj: "Robert Downey Jr.", "robert downey": "Robert Downey Jr.", cruise: "Tom Cruise", hemsworth: "Chris Hemsworth" },
+    no: ["Tom", "Chris", "Chris Evans", "Tom Hanks", "Johnson", "Michael Jackson"],
+  },
+  "star-wars-screen-time": {
+    ok: { luke: "Luke Skywalker", "han solo": "Han Solo", han: "Han Solo", leia: "Leia Organa", "princess leia": "Leia Organa", c3po: "C-3PO", threepio: "C-3PO", chewie: "Chewbacca", chewy: "Chewbacca", vader: "Darth Vader", "darth vader": "Darth Vader", r2d2: "R2-D2", r2: "R2-D2", "obi wan": "Obi-Wan Kenobi", kenobi: "Obi-Wan Kenobi" },
+    no: ["Yoda", "Lando", "Boba Fett", "Palpatine", "Darth"],
+  },
+  "lotr-screen-time": {
+    ok: { frodo: "Frodo", "frodo baggins": "Frodo", sam: "Sam", samwise: "Sam", aragorn: "Aragorn", strider: "Aragorn", gandalf: "Gandalf", "gandalf the grey": "Gandalf", pippin: "Pippin", merry: "Merry", gollum: "Gollum", smeagol: "Gollum", gimli: "Gimli / Legolas", legolas: "Gimli / Legolas" },
+    no: ["Bilbo", "Boromir", "Sauron", "Saruman", "Arwen"],
+  },
+  "longest-running-broadway": {
+    ok: { phantom: "The Phantom of the Opera", "phantom of the opera": "The Phantom of the Opera", chicago: "Chicago", "lion king": "The Lion King", wicked: "Wicked", cats: "Cats", "les mis": "Les Misérables", "les miserables": "Les Misérables", "chorus line": "A Chorus Line", "oh calcutta": "Oh! Calcutta!" },
+    no: ["Hamilton", "Mamma Mia", "Rent", "The Book of Mormon", "Opera"],
+  },
+  "watched-finales": {
+    ok: { mash: "M*A*S*H", "m*a*s*h": "M*A*S*H", cheers: "Cheers", fugitive: "The Fugitive", seinfeld: "Seinfeld", friends: "Friends", "magnum pi": "Magnum, P.I.", magnum: "Magnum, P.I.", "cosby show": "The Cosby Show", "all in the family": "All in the Family", "all in family": "All in the Family" },
+    no: ["The Office", "Breaking Bad", "Game of Thrones", "Frasier", "Family"],
+  },
+  "most-episodes": {
+    ok: { simpsons: "The Simpsons", gunsmoke: "Gunsmoke", svu: "Law & Order: Special Victims Unit", "law and order svu": "Law & Order: Special Victims Unit", lassie: "Lassie", "law and order": "Law & Order", "law & order": "Law & Order", ncis: "NCIS", "greys anatomy": "Grey's Anatomy", "family guy": "Family Guy" },
+    no: ["South Park", "Bonanza", "NCIS: Los Angeles", "CSI", "Criminal Minds"],
+  },
+
+  // ── Games ──
+  "best-selling-games": {
+    ok: { tetris: "Tetris", minecraft: "Minecraft", "gta 5": "Grand Theft Auto V", "gta v": "Grand Theft Auto V", gta: "Grand Theft Auto V", "grand theft auto": "Grand Theft Auto V", rdr2: "Red Dead Redemption 2", "red dead redemption": "Red Dead Redemption 2", "wii sports": "Wii Sports", "mario kart 8": "Mario Kart 8", "mario kart": "Mario Kart 8", pubg: "PUBG", terraria: "Terraria" },
+    no: ["GTA IV", "GTA 4", "Grand Theft Auto IV", "Fortnite", "Mario", "Pokemon", "Skyrim"],
+  },
+  "best-selling-switch-games": {
+    ok: { "mario kart 8 deluxe": "Mario Kart 8 Deluxe", "mario kart": "Mario Kart 8 Deluxe", "animal crossing": "Animal Crossing: New Horizons", "new horizons": "Animal Crossing: New Horizons", "smash bros": "Super Smash Bros. Ultimate", smash: "Super Smash Bros. Ultimate", botw: "The Legend of Zelda: Breath of the Wild", "breath of the wild": "The Legend of Zelda: Breath of the Wild", "breath of wild": "The Legend of Zelda: Breath of the Wild", "mario odyssey": "Super Mario Odyssey", odyssey: "Super Mario Odyssey", "pokemon scarlet": "Pokémon Scarlet and Violet", violet: "Pokémon Scarlet and Violet", "sword and shield": "Pokémon Sword and Shield", shield: "Pokémon Sword and Shield", totk: "The Legend of Zelda: Tears of the Kingdom", "tears of the kingdom": "The Legend of Zelda: Tears of the Kingdom" },
+    no: ["Zelda", "The Legend of Zelda", "Pokemon", "Mario", "Splatoon", "Super Mario Party"],
+  },
+  "best-selling-ps4-games": {
+    ok: { "gta v": "Grand Theft Auto V", gta: "Grand Theft Auto V", "spider-man": "Marvel's Spider-Man", spiderman: "Marvel's Spider-Man", "god of war": "God of War", horizon: "Horizon Zero Dawn", "horizon zero dawn": "Horizon Zero Dawn", "uncharted 4": "Uncharted 4: A Thief's End", uncharted: "Uncharted 4: A Thief's End", "last of us": "The Last of Us Remastered", "the last of us": "The Last of Us Remastered", minecraft: "Minecraft", "black ops 3": "Call of Duty: Black Ops III", "call of duty": "Call of Duty: Black Ops III", cod: "Call of Duty: Black Ops III" },
+    no: ["GTA IV", "Black Ops 2", "Black Ops 4", "Uncharted 3", "The Last of Us Part II", "FIFA", "Fortnite"],
+  },
+  "best-selling-wii-games": {
+    ok: { "wii sports": "Wii Sports", sports: "Wii Sports", "mario kart wii": "Mario Kart Wii", "mario kart": "Mario Kart Wii", "wii sports resort": "Wii Sports Resort", "sports resort": "Wii Sports Resort", resort: "Wii Sports Resort", "new super mario bros wii": "New Super Mario Bros. Wii", "new super mario bros": "New Super Mario Bros. Wii", "super mario bros": "New Super Mario Bros. Wii", "wii play": "Wii Play", play: "Wii Play", "wii fit": "Wii Fit", fit: "Wii Fit", "wii fit plus": "Wii Fit Plus", "fit plus": "Wii Fit Plus", brawl: "Super Smash Bros. Brawl", "smash bros": "Super Smash Bros. Brawl", "super smash bros brawl": "Super Smash Bros. Brawl" },
+    no: ["Wii", "Mario", "Wii Music", "Wii Party", "Zelda", "Super Mario Galaxy", "Plus"],
+  },
+  "mario-games": {
+    ok: { "mario kart 8": "Mario Kart 8 Deluxe", "mario kart 8 deluxe": "Mario Kart 8 Deluxe", "super mario bros": "Super Mario Bros.", "super mario brothers": "Super Mario Bros.", "mario bros": "Super Mario Bros.", "mario kart wii": "Mario Kart Wii", "new super mario bros": "New Super Mario Bros.", "mario odyssey": "Super Mario Odyssey", odyssey: "Super Mario Odyssey", "new super mario bros wii": "New Super Mario Bros. Wii", "mario kart ds": "Mario Kart DS", "super mario party": "Super Mario Party", "mario party": "Super Mario Party" },
+    no: ["Mario Kart", "Mario", "Super Mario", "Mario Kart 7", "Super Mario World", "Super Mario 64", "Super Mario Galaxy"],
+  },
+  "pokemon-games": {
+    ok: { "pokemon red": "Pokémon Red and Blue", red: "Pokémon Red and Blue", blue: "Pokémon Red and Blue", "red and blue": "Pokémon Red and Blue", "red blue": "Pokémon Red and Blue", scarlet: "Pokémon Scarlet and Violet", "pokemon violet": "Pokémon Scarlet and Violet", sword: "Pokémon Sword and Shield", "sword and shield": "Pokémon Sword and Shield", gold: "Pokémon Gold and Silver", "pokemon silver": "Pokémon Gold and Silver", diamond: "Pokémon Diamond and Pearl", pearl: "Pokémon Diamond and Pearl", "x and y": "Pokémon X and Y", "pokemon x": "Pokémon X and Y", sun: "Pokémon Sun and Moon", "pokemon moon": "Pokémon Sun and Moon", ruby: "Pokémon Ruby and Sapphire", sapphire: "Pokémon Ruby and Sapphire" },
+    no: ["Pokemon", "Yellow", "Pokemon Yellow", "Emerald", "Black and White", "Pokemon Go", "Crystal"],
+  },
+  "video-game-franchises": {
+    ok: { mario: "Mario", "super mario": "Mario", tetris: "Tetris", pokemon: "Pokémon", "call of duty": "Call of Duty", cod: "Call of Duty", gta: "Grand Theft Auto", "grand theft auto": "Grand Theft Auto", minecraft: "Minecraft", fifa: "FIFA", "ea sports fc": "FIFA", "assassins creed": "Assassin's Creed" },
+    no: ["Zelda", "Sonic", "Halo", "Final Fantasy", "Fortnite"],
+  },
+  "minecraft-mob-health": {
+    ok: { warden: "Warden", "the warden": "Warden", wither: "Wither", "ender dragon": "Ender Dragon", dragon: "Ender Dragon", "iron golem": "Iron Golem", golem: "Iron Golem", ravager: "Ravager", "elder guardian": "Elder Guardian", "piglin brute": "Piglin Brute", brute: "Piglin Brute", enderman: "Enderman / Hoglin / Zoglin / Tamed wolf", hoglin: "Enderman / Hoglin / Zoglin / Tamed wolf", wolf: "Enderman / Hoglin / Zoglin / Tamed wolf" },
+    no: ["Guardian", "Wither Skeleton", "Piglin", "Snow Golem", "Creeper", "Zombie", "Ghast"],
+  },
+  "minecraft-fuel": {
+    ok: { "lava bucket": "Lava bucket", lava: "Lava bucket", "block of coal": "Block of coal", "coal block": "Block of coal", "dried kelp block": "Dried kelp block", kelp: "Dried kelp block", "blaze rod": "Blaze rod", coal: "Coal", charcoal: "Charcoal", boat: "Boat", "oak boat": "Boat", "boat with chest": "Boat with chest", "chest boat": "Boat with chest", "birch chest boat": "Boat with chest" },
+    no: ["Wood", "Planks", "Stick", "Log", "Chest", "Water bucket"],
+  },
+
+  // ── Music ──
+  "spotify-songs": {
+    ok: { "blinding lights": "Blinding Lights", "shape of you": "Shape of You", "shape of u": "Shape of You", "sweater weather": "Sweater Weather", starboy: "Starboy", "as it was": "As It Was", "one dance": "One Dance", sunflower: "Sunflower", "someone you loved": "Someone You Loved" },
+    no: ["Someone Like You", "Believer", "Perfect", "Shape", "Blinding"],
+  },
+  "youtube-music-videos": {
+    ok: { despacito: "Despacito", "see you again": "See You Again", "shape of you": "Shape of You", "axel f": "Axel F", "crazy frog": "Axel F", "gangnam style": "Gangnam Style", gangnam: "Gangnam Style", "uptown funk": "Uptown Funk", "dame tu cosita": "Dame Tu Cosita", "waka waka": "Waka Waka" },
+    no: ["Baby Shark", "Baby", "Sorry", "Roar", "See You"],
+  },
+  "grammy-wins": {
+    ok: { beyonce: "Beyoncé", "georg solti": "Georg Solti", solti: "Georg Solti", "chick corea": "Chick Corea", "quincy jones": "Quincy Jones", "alison krauss": "Alison Krauss", kendrick: "Kendrick Lamar", "kendrick lamar": "Kendrick Lamar", "john williams": "John Williams", boulez: "Pierre Boulez" },
+    no: ["Jay-Z", "Taylor Swift", "Stevie Wonder", "John", "William", "Adele"],
+  },
+  "grammy-nominations": {
+    ok: { beyonce: "Beyoncé", "jay z": "Jay-Z", "jay-z": "Jay-Z", "paul mccartney": "Paul McCartney", mccartney: "Paul McCartney", "quincy jones": "Quincy Jones", "chick corea": "Chick Corea", "john williams": "John Williams", kanye: "Kanye West", ye: "Kanye West", "stevie wonder": "Stevie Wonder" },
+    no: ["Taylor Swift", "Kendrick Lamar", "Drake", "Paul", "John Lennon"],
+  },
+
+  // ── People ──
+  "instagram-followers": {
+    ok: { instagram: "Instagram", ronaldo: "Cristiano Ronaldo", cr7: "Cristiano Ronaldo", messi: "Lionel Messi", "selena gomez": "Selena Gomez", "the rock": "Dwayne Johnson", "dwayne johnson": "Dwayne Johnson", "dwayne the rock johnson": "Dwayne Johnson", "kylie jenner": "Kylie Jenner", kylie: "Kylie Jenner", "ariana grande": "Ariana Grande", "kim kardashian": "Kim Kardashian", kim: "Kim Kardashian" },
+    no: ["Kardashian", "Jenner", "Khloe Kardashian", "Kendall Jenner", "Taylor Swift", "Beyonce"],
+  },
+  "expensive-paintings": {
+    ok: { "da vinci": "Leonardo da Vinci", leonardo: "Leonardo da Vinci", "salvator mundi": "Leonardo da Vinci", "de kooning": "Willem de Kooning", cezanne: "Paul Cézanne", klimt: "Gustav Klimt", gauguin: "Paul Gauguin", pollock: "Jackson Pollock", rembrandt: "Rembrandt", warhol: "Andy Warhol" },
+    no: ["Picasso", "Van Gogh", "Monet", "Michelangelo", "Paul"],
+  },
+  "richest-people": {
+    ok: { "elon musk": "Elon Musk", musk: "Elon Musk", "larry page": "Larry Page", brin: "Sergey Brin", bezos: "Jeff Bezos", "jeff bezos": "Jeff Bezos", zuckerberg: "Mark Zuckerberg", zuck: "Mark Zuckerberg", "larry ellison": "Larry Ellison", arnault: "Bernard Arnault", "jensen huang": "Jensen Huang" },
+    no: ["Larry", "Bill Gates", "Warren Buffett", "Mark Cuban", "Steve Jobs"],
+  },
+  "highest-paid-athletes": {
+    ok: { ronaldo: "Cristiano Ronaldo", canelo: "Canelo Álvarez", "canelo alvarez": "Canelo Álvarez", messi: "Lionel Messi", lebron: "LeBron James", "lebron james": "LeBron James", ohtani: "Shohei Ohtani", "steph curry": "Stephen Curry", curry: "Stephen Curry", rahm: "Jon Rahm", benzema: "Karim Benzema" },
+    no: ["Neymar", "Mbappe", "Tiger Woods", "James Harden", "Kevin Durant"],
+  },
+  "x-followers": {
+    ok: { "elon musk": "Elon Musk", elon: "Elon Musk", obama: "Barack Obama", "barack obama": "Barack Obama", ronaldo: "Cristiano Ronaldo", trump: "Donald Trump", "donald trump": "Donald Trump", modi: "Narendra Modi", rihanna: "Rihanna", nasa: "NASA", bieber: "Justin Bieber", "justin bieber": "Justin Bieber" },
+    no: ["Taylor Swift", "Katy Perry", "Joe Biden", "Michelle Obama", "Justin Timberlake"],
+  },
+  "tiktok-followers": {
+    ok: { "khaby lame": "Khaby Lame", khaby: "Khaby Lame", "charli damelio": "Charli D'Amelio", charli: "Charli D'Amelio", "mr beast": "MrBeast", mrbeast: "MrBeast", tiktok: "TikTok", "bella poarch": "Bella Poarch", bella: "Bella Poarch", "addison rae": "Addison Rae", addison: "Addison Rae", "willie salim": "Willie Salim", "zach king": "Zach King" },
+    no: ["Dixie D'Amelio", "Will Smith", "The Rock", "Selena Gomez", "Beast"],
+  },
+  "longest-reigning-monarchs": {
+    ok: { "elizabeth ii": "Elizabeth II", "elizabeth 2": "Elizabeth II", "queen elizabeth ii": "Elizabeth II", "elizabeth the second": "Elizabeth II", victoria: "Victoria", "queen victoria": "Victoria", "george iii": "George III", "george 3": "George III", "henry iii": "Henry III", "edward iii": "Edward III", "elizabeth i": "Elizabeth I", "elizabeth 1": "Elizabeth I", "henry vi": "Henry VI", "henry viii": "Henry VIII", "henry 8": "Henry VIII", "henry the eighth": "Henry VIII" },
+    no: ["Elizabeth", "Henry", "George", "Edward", "Henry VII", "Henry 7", "George II", "Elizabeth III", "Charles III", "Queen Elizabeth"],
+  },
+  "baby-boy-names-2025": { ok: { liam: "Liam", noah: "Noah", oliver: "Oliver", theodore: "Theodore", MATEO: "Mateo" }, no: ["Lian", "Olivier", "Theo", "Henri", "Jame", "Elias", "Matteo"] },
+  "baby-girl-names-2025": { ok: { olivia: "Olivia", charlotte: "Charlotte", emma: "Emma", sophia: "Sophia", mia: "Mia" }, no: ["Sophie", "Sofia", "Emily", "Amelie", "Isabel", "Evelynn"] },
+  "mens-names-century": { ok: { james: "James", michael: "Michael", john: "John", william: "William", joseph: "Joseph" }, no: ["Jon", "Micheal", "Rob", "Dave", "Will", "Richie"] },
+  "womens-names-century": { ok: { mary: "Mary", patricia: "Patricia", jennifer: "Jennifer", elizabeth: "Elizabeth", jessica: "Jessica" }, no: ["Marie", "Jenny", "Lynda", "Elisabeth", "Susanne", "Jessie"] },
+  "common-surnames": { ok: { smith: "Smith", johnson: "Johnson", williams: "Williams", garcia: "Garcia", davis: "Davis" }, no: ["Smyth", "Johnston", "William", "Browne", "Davies", "Wilson"] },
+
+  // ── Places and nature ──
+  "tallest-mountains": {
+    ok: { everest: "Mount Everest", "mt everest": "Mount Everest", "mount everest": "Mount Everest", k2: "K2", kangchenjunga: "Kangchenjunga", kanchenjunga: "Kangchenjunga", lhotse: "Lhotse", makalu: "Makalu", "cho oyu": "Cho Oyu", dhaulagiri: "Dhaulagiri", manaslu: "Manaslu" },
+    no: ["Kilimanjaro", "Denali", "Annapurna", "K3", "Mont Blanc", "Mount"],
+  },
+  "largest-lakes": {
+    ok: { caspian: "Caspian Sea", "caspian sea": "Caspian Sea", superior: "Lake Superior", "lake superior": "Lake Superior", victoria: "Lake Victoria", huron: "Lake Huron", michigan: "Lake Michigan", tanganyika: "Lake Tanganyika", baikal: "Lake Baikal", "great bear": "Great Bear Lake", "great bear lake": "Great Bear Lake" },
+    no: ["Lake", "Erie", "Lake Ontario", "Great Slave Lake", "Great Salt Lake", "Dead Sea"],
+  },
+  "largest-us-lakes": {
+    ok: { superior: "Lake Superior", "lake huron": "Lake Huron", michigan: "Lake Michigan", erie: "Lake Erie", "lake ontario": "Lake Ontario", "lake of the woods": "Lake of the Woods", "lake of woods": "Lake of the Woods", iliamna: "Iliamna Lake", "great salt lake": "Great Salt Lake", "salt lake": "Great Salt Lake" },
+    no: ["Lake", "Lake Tahoe", "Great Bear Lake", "Lake Champlain", "Woods"],
+  },
+  "deepest-lakes": {
+    ok: { baikal: "Lake Baikal", "lake baikal": "Lake Baikal", tanganyika: "Lake Tanganyika", "caspian sea": "Caspian Sea", viedma: "Lake Viedma", "o'higgins": "O'Higgins/San Martín Lake", "san martin": "O'Higgins/San Martín Lake", argentino: "Lake Argentino", malawi: "Lake Malawi", "lake nyasa": "Lake Malawi", "issyk kul": "Issyk-Kul" },
+    no: ["Lake Superior", "Crater Lake", "Lake Tahoe", "Loch Ness", "Lake"],
+  },
+  "longest-rivers": {
+    ok: { nile: "Nile", "nile river": "Nile", "the nile": "Nile", amazon: "Amazon", yangtze: "Yangtze", mississippi: "Mississippi", missouri: "Mississippi", yenisei: "Yenisei", "yellow river": "Yellow River", yellow: "Yellow River", ob: "Ob", parana: "Paraná" },
+    no: ["Congo", "Danube", "Ganges", "River", "Thames", "Mekong"],
+  },
+  "largest-islands": {
+    ok: { greenland: "Greenland", "new guinea": "New Guinea", "papua new guinea": "New Guinea", borneo: "Borneo", madagascar: "Madagascar", baffin: "Baffin Island", "baffin island": "Baffin Island", sumatra: "Sumatra", honshu: "Honshu", "great britain": "Great Britain", britain: "Great Britain" },
+    no: ["Australia", "Iceland", "Ireland", "Japan", "Island", "Java"],
+  },
+  "populous-islands": {
+    ok: { java: "Java", honshu: "Honshu", "great britain": "Great Britain", britain: "Great Britain", luzon: "Luzon", sumatra: "Sumatra", madagascar: "Madagascar", mindanao: "Mindanao", taiwan: "Taiwan" },
+    no: ["Borneo", "Japan", "Ireland", "Sri Lanka", "Manhattan"],
+  },
+  "largest-deserts": {
+    ok: { antarctica: "Antarctic Desert", antarctic: "Antarctic Desert", arctic: "Arctic Desert", sahara: "Sahara", "sahara desert": "Sahara", arabian: "Arabian Desert", "australian desert": "Great Australian Desert", gobi: "Gobi", "gobi desert": "Gobi", kalahari: "Kalahari", patagonia: "Patagonian Desert" },
+    no: ["Mojave", "Atacama", "Desert", "Death Valley", "Namib"],
+  },
+  planets: { ok: { jupiter: "Jupiter", saturn: "Saturn", uranus: "Uranus", neptune: "Neptune", earth: "Earth", venus: "Venus", mars: "Mars", mercury: "Mercury", jupitar: "Jupiter" }, no: ["Pluto", "Moon", "Sun", "Ceres", "Mar"] },
+  "brightest-stars": {
+    ok: { sirius: "Sirius", canopus: "Canopus", "alpha centauri": "Alpha Centauri", arcturus: "Arcturus", vega: "Vega", capella: "Capella", rigel: "Rigel", procyon: "Procyon" },
+    no: ["Betelgeuse", "Polaris", "Sun", "North Star", "Venus", "Centauri B"],
+  },
+  "canadian-provinces": { ok: { ontario: "Ontario", quebec: "Quebec", bc: "British Columbia", "british columbia": "British Columbia", alberta: "Alberta", manitoba: "Manitoba", saskatchewan: "Saskatchewan", "nova scotia": "Nova Scotia", "new brunswick": "New Brunswick" }, no: ["Yukon", "Newfoundland", "PEI", "Toronto", "British"] },
+  "populous-canadian-cities": { ok: { toronto: "Toronto", montreal: "Montreal", calgary: "Calgary", ottawa: "Ottawa", edmonton: "Edmonton", winnipeg: "Winnipeg", mississauga: "Mississauga", vancouver: "Vancouver" }, no: ["Quebec City", "Halifax", "Hamilton", "Victoria", "Ontario"] },
+  "populous-us-counties": {
+    ok: { "los angeles": "Los Angeles County", "la county": "Los Angeles County", la: "Los Angeles County", cook: "Cook County", "cook county": "Cook County", harris: "Harris County", maricopa: "Maricopa County", "san diego": "San Diego County", "orange county": "Orange County", orange: "Orange County", miami: "Miami-Dade County", "miami dade": "Miami-Dade County", dallas: "Dallas County" },
+    no: ["County", "Kings County", "Queens", "Chicago", "Houston", "Phoenix", "Clark County"],
+  },
+  "tallest-buildings": {
+    ok: { "burj khalifa": "Burj Khalifa", burj: "Burj Khalifa", khalifa: "Burj Khalifa", "merdeka 118": "Merdeka 118", merdeka: "Merdeka 118", "shanghai tower": "Shanghai Tower", shanghai: "Shanghai Tower", "clock tower": "Makkah Royal Clock Tower", "abraj al bait": "Makkah Royal Clock Tower", "ping an": "Ping An Finance Center", "lotte world tower": "Lotte World Tower", lotte: "Lotte World Tower", "one world trade center": "One World Trade Center", "freedom tower": "One World Trade Center", "world trade center": "One World Trade Center", "ctf finance centre": "CTF Finance Centre (Guangzhou / Tianjin)" },
+    no: ["Tower", "Empire State Building", "Taipei 101", "Willis Tower", "Petronas Towers", "Eiffel Tower"],
+  },
+  "largest-stadiums": {
+    ok: { "narendra modi stadium": "Narendra Modi Stadium", "narendra modi": "Narendra Modi Stadium", rungrado: "Rungrado 1st of May Stadium", "may day stadium": "Rungrado 1st of May Stadium", "michigan stadium": "Michigan Stadium", "big house": "Michigan Stadium", michigan: "Michigan Stadium", "beaver stadium": "Beaver Stadium", "penn state": "Beaver Stadium", "ohio stadium": "Ohio Stadium", "ohio state": "Ohio Stadium", horseshoe: "Ohio Stadium", "kyle field": "Kyle Field", "texas a&m": "Kyle Field", "tiger stadium": "Tiger Stadium", lsu: "Tiger Stadium", "death valley": "Tiger Stadium", "neyland stadium": "Neyland Stadium", neyland: "Neyland Stadium", tennessee: "Neyland Stadium" },
+    no: ["Stadium", "Wembley", "Camp Nou", "Rose Bowl", "Texas", "Alabama", "Field"],
+  },
+  "theme-parks": {
+    ok: { "magic kingdom": "Magic Kingdom", "disney world": "Magic Kingdom", disneyland: "Disneyland", "universal studios japan": "Universal Studios Japan", usj: "Universal Studios Japan", "universal japan": "Universal Studios Japan", "tokyo disneyland": "Tokyo Disneyland", "shanghai disneyland": "Shanghai Disneyland", chimelong: "Chimelong Ocean Kingdom", disneysea: "Tokyo DisneySea", "tokyo disneysea": "Tokyo DisneySea", "disney sea": "Tokyo DisneySea", epcot: "Epcot" },
+    no: ["Disney", "Universal Studios", "Universal", "Tokyo Disney", "Disneyland Paris", "Animal Kingdom", "Six Flags", "Kingdom", "Universal Studios Florida"],
+  },
+  "visited-art-museums": {
+    ok: { louvre: "Louvre", "the louvre": "Louvre", vatican: "Vatican Museums", "vatican museums": "Vatican Museums", "national museum of korea": "National Museum of Korea", "british museum": "British Museum", british: "British Museum", "the met": "Metropolitan Museum of Art", met: "Metropolitan Museum of Art", metropolitan: "Metropolitan Museum of Art", "metropolitan museum of art": "Metropolitan Museum of Art", "russian museum": "State Russian Museum", "national museum of anthropology": "National Museum of Anthropology", tate: "Tate Modern", "tate modern": "Tate Modern" },
+    no: ["Museum", "MoMA", "Hermitage", "Uffizi", "National Gallery", "Smithsonian", "National Museum"],
+  },
+  "largest-empires": {
+    ok: { "british empire": "British Empire", british: "British Empire", britain: "British Empire", mongol: "Mongol Empire", mongols: "Mongol Empire", mongolian: "Mongol Empire", "russian empire": "Russian Empire", russia: "Russian Empire", qing: "Qing dynasty", "qing dynasty": "Qing dynasty", spanish: "Spanish Empire", spain: "Spanish Empire", french: "French colonial empire", france: "French colonial empire", abbasid: "Abbasid Caliphate", umayyad: "Umayyad Caliphate" },
+    no: ["Empire", "Roman Empire", "Ottoman", "Persian", "Rome", "Soviet Union", "Dynasty", "Caliphate"],
+  },
+  "common-street-names": {
+    ok: { second: "Second Street", "2nd street": "Second Street", "second st": "Second Street", third: "Third Street", "3rd": "Third Street", first: "First Street", "1st street": "First Street", fourth: "Fourth Street", park: "Park Street", "park avenue": "Park Street", fifth: "Fifth Street", main: "Main Street", "main street": "Main Street", "main st": "Main Street", sixth: "Sixth Street", "6th st": "Sixth Street" },
+    no: ["Street", "Seventh", "7th Street", "Oak", "Elm Street", "Broadway", "Maple"],
+  },
+
+  // ── Companies, brands and apps ──
+  "fortune-500": { ok: { amazon: "Amazon", walmart: "Walmart", unitedhealth: "UnitedHealth", "united healthcare": "UnitedHealth", apple: "Apple", mckesson: "McKesson", google: "Alphabet", alphabet: "Alphabet", cvs: "CVS", "cvs health": "CVS", berkshire: "Berkshire Hathaway", "berkshire hathaway": "Berkshire Hathaway" }, no: ["Microsoft", "Exxon", "Costco", "Meta", "United Airlines", "Tesla"] },
+  "peak-market-value": { ok: { nvidia: "Nvidia", apple: "Apple", google: "Alphabet", microsoft: "Microsoft", amazon: "Amazon", aramco: "Saudi Aramco", "saudi aramco": "Saudi Aramco", spacex: "SpaceX", "space x": "SpaceX", tsmc: "TSMC", "taiwan semiconductor": "TSMC" }, no: ["Tesla", "Meta", "Facebook", "Berkshire Hathaway", "Samsung", "OpenAI"] },
+  "largest-us-banks": { ok: { "jpmorgan chase": "JPMorgan Chase", chase: "JPMorgan Chase", "jp morgan": "JPMorgan Chase", "bank of america": "Bank of America", bofa: "Bank of America", citi: "Citigroup", citibank: "Citigroup", "wells fargo": "Wells Fargo", wells: "Wells Fargo", goldman: "Goldman Sachs", "goldman sachs": "Goldman Sachs", "morgan stanley": "Morgan Stanley", "us bank": "U.S. Bancorp", "capital one": "Capital One" }, no: ["Bank", "TD Bank", "PNC", "HSBC", "American Express", "Charles Schwab"] },
+  "largest-companies-revenue": { ok: { amazon: "Amazon", walmart: "Walmart", "state grid": "State Grid", aramco: "Saudi Aramco", "china national petroleum": "China National Petroleum", cnpc: "China National Petroleum", sinopec: "Sinopec", apple: "Apple", google: "Alphabet", alphabet: "Alphabet" }, no: ["Microsoft", "Exxon", "Shell", "Toyota", "China", "Saudi Arabia"] },
+  "chain-locations": { ok: { subway: "Subway", starbucks: "Starbucks", mcdonalds: "McDonald's", "mcdonald's": "McDonald's", "hunt brothers": "Hunt Brothers Pizza", dunkin: "Dunkin'", "dunkin donuts": "Dunkin'", "taco bell": "Taco Bell", dominos: "Domino's", "domino's pizza": "Domino's", "burger king": "Burger King", bk: "Burger King" }, no: ["Wendy's", "Pizza Hut", "KFC", "Chick-fil-A", "Pizza", "Burger"] },
+  "car-brands-2025": { ok: { toyota: "Toyota", ford: "Ford", chevy: "Chevrolet", chevrolet: "Chevrolet", honda: "Honda", hyundai: "Hyundai", hundai: "Hyundai", nissan: "Nissan", kia: "Kia", gmc: "GMC" }, no: ["Tesla", "Subaru", "Jeep", "GM", "BMW", "Volkswagen"] },
+  "most-valuable-brands": { ok: { google: "Google", apple: "Apple", microsoft: "Microsoft", amazon: "Amazon", nvidia: "Nvidia", facebook: "Facebook", instagram: "Instagram", tencent: "Tencent" }, no: ["Meta", "Coca-Cola", "Nike", "Tesla", "Samsung", "McDonald's"] },
+  "most-downloaded-apps-2025": { ok: { chatgpt: "ChatGPT", "chat gpt": "ChatGPT", instagram: "Instagram", insta: "Instagram", tiktok: "TikTok", "tik tok": "TikTok", whatsapp: "WhatsApp", capcut: "CapCut", "tiktok lite": "TikTok Lite", netflix: "Netflix", facebook: "Facebook" }, no: ["YouTube", "Snapchat", "Temu", "Threads", "Messenger", "Lite", "Facebook Lite"] },
+  "youtube-subscribers": { ok: { mrbeast: "MrBeast", "mr beast": "MrBeast", "t-series": "T-Series", tseries: "T-Series", cocomelon: "Cocomelon", "set india": "SET India", "vlad and niki": "Vlad and Niki", "stokes twins": "Stokes Twins", "kids diana show": "Kids Diana Show", "diana show": "Kids Diana Show", kimpro: "KIMPRO" }, no: ["PewDiePie", "Like Nastya", "WWE", "Dude Perfect", "India", "Twins"] },
+  "media-franchises": { ok: { pokemon: "Pokémon", "mickey mouse": "Mickey Mouse & Friends", mickey: "Mickey Mouse & Friends", "winnie the pooh": "Winnie-the-Pooh", pooh: "Winnie-the-Pooh", "star wars": "Star Wars", "disney princess": "Disney Princess", anpanman: "Anpanman", marvel: "Marvel Cinematic Universe", mcu: "Marvel Cinematic Universe", barbie: "Barbie" }, no: ["Disney", "Harry Potter", "Hello Kitty", "Batman", "Mario", "Friends"] },
+  "best-selling-book-series": { ok: { "harry potter": "Harry Potter", "one piece": "One Piece", goosebumps: "Goosebumps", "perry mason": "Perry Mason", "diary of a wimpy kid": "Diary of a Wimpy Kid", "wimpy kid": "Diary of a Wimpy Kid", "choose your own adventure": "Choose Your Own Adventure", "berenstain bears": "Berenstain Bears", "berenstein bears": "Berenstain Bears", "mr men": "Mr. Men / Sweet Valley High / Noddy", "sweet valley high": "Mr. Men / Sweet Valley High / Noddy", noddy: "Mr. Men / Sweet Valley High / Noddy" }, no: ["Lord of the Rings", "Twilight", "Percy Jackson", "Narnia", "Nancy Drew", "Diary"] },
+
+  // ── Surveys and everyday ──
+  "us-blood-types": { ok: { "o+": "O+", "o positive": "O+", "a+": "A+", "b+": "B+", "o-": "O−", "o negative": "O−", "a-": "A−", "ab+": "AB+", "ab positive": "AB+", "b-": "B−", "ab-": "AB−", "ab negative": "AB−" }, no: ["O", "A", "B", "AB", "C+", "positive", "negative"] },
+  "survey-pizza-topping": { ok: { pepperoni: "Pepperoni", peperoni: "Pepperoni", sausage: "Sausage", cheese: "Extra cheese", "extra cheese": "Extra cheese", mushroom: "Mushrooms", mushrooms: "Mushrooms", chicken: "Chicken", bacon: "Bacon", peppers: "Peppers", "green peppers": "Peppers", pineapple: "Pineapple", hawaiian: "Pineapple" }, no: ["Ham", "Olives", "Onions", "Jalapenos", "Anchovies", "Meatball", "Extra"] },
+  "survey-ice-cream": { ok: { chocolate: "Chocolate", vanilla: "Vanilla", strawberry: "Strawberry", "mint chocolate chip": "Mint chocolate chip", "mint chip": "Mint chocolate chip", mint: "Mint chocolate chip", "butter pecan": "Butter pecan", "cookie dough": "Cookie dough", "cookies and cream": "Cookies & cream", oreo: "Cookies & cream", "rocky road": "Rocky road / Coffee", coffee: "Rocky road / Coffee" }, no: ["Chocolate chip", "Pistachio", "Neapolitan", "Cookies", "Chip", "Caramel"] },
+  "survey-cheese": { ok: { cheddar: "Cheddar", american: "American", mozzarella: "Mozzarella", swiss: "Swiss", "colby jack": "Colby Jack / Monterey Jack", "monterey jack": "Colby Jack / Monterey Jack", "pepper jack": "Pepper Jack", provolone: "Provolone", "blue cheese": "Blue / Gouda", gouda: "Blue / Gouda" }, no: ["Jack", "Brie", "Parmesan", "Feta", "Goat", "Cream cheese"] },
+  "survey-thanksgiving-pie": { ok: { pumpkin: "Pumpkin", "pumpkin pie": "Pumpkin", apple: "Apple", "apple pie": "Apple", pecan: "Pecan", "sweet potato": "Sweet potato", "sweet potato pie": "Sweet potato", chocolate: "Chocolate", cherry: "Cherry", "cherry pie": "Cherry" }, no: ["Potato", "Key lime", "Blueberry", "Pie", "Lemon meringue", "Peach"] },
+  "survey-sport-to-watch": { ok: { football: "Football", nfl: "Football", basketball: "Basketball", nba: "Basketball", baseball: "Baseball", soccer: "Soccer", hockey: "Hockey", "ice hockey": "Hockey", volleyball: "Volleyball / Auto racing / MMA", nascar: "Volleyball / Auto racing / MMA", ufc: "Volleyball / Auto racing / MMA" }, no: ["Golf", "Tennis", "Boxing", "Wrestling", "Cricket"] },
+  "survey-month": { ok: { december: "December", dec: "December", october: "October", june: "June", may: "May", july: "July", april: "April", september: "September", sept: "September" }, no: ["January", "February", "March", "August", "November", "Mar"] },
+};
+
+/**
+ * The artist categories ("Rihanna's most-streamed songs on Spotify"): for each, a few of the artist's songs that
+ * are NOT in their top 8, which must be rejected. That the 8 answers themselves are accepted, with typos and a
+ * missing "the", is checked for every one of them in categories.test.ts.
+ */
+export const ARTIST_SONGS_OUTSIDE_TOP_8: Record<string, string[]> = {
+  "spotify-rihanna": ["Needed Me", "Don't Stop the Music", "S&M", "Work", "Rude Boy"],
+  "spotify-taylor-swift": ["August", "Love Story", "Delicate", "Wildest Dreams", "The Fate of Ophelia"],
+  "spotify-beyonce": ["If I Were a Boy", "Texas Hold 'Em", "Drunk in Love", "Run the World", "Formation"],
+  "spotify-drake": ["Nice for What", "Hold On, We're Going Home", "Nonstop", "Started from the Bottom", "Life Is Good"],
+  "spotify-the-weeknd": ["Can't Feel My Face", "Earned It", "Creepin'", "Timeless", "Often"],
+  "spotify-bruno-mars": ["Grenade", "24K Magic", "Leave the Door Open", "The Lazy Song", "Marry You"],
+  "spotify-adele": ["Send My Love", "Love in the Dark", "Chasing Pavements", "All I Ask", "Rumour Has It"],
+  "spotify-michael-jackson": ["They Don't Care About Us", "Man in the Mirror", "Bad", "Remember the Time", "Black or White"],
+  "spotify-queen": ["We Are the Champions", "Radio Ga Ga", "I Want to Break Free", "Love of My Life", "The Show Must Go On"],
+  "spotify-the-beatles": ["I Want to Hold Your Hand", "Something", "Help!", "Eleanor Rigby", "Love Me Do"],
+  "spotify-eminem": ["Stan", "The Monster", "Superman", "Not Afraid", "Rap God"],
+  "spotify-coldplay": ["Paradise", "Adventure of a Lifetime", "Clocks", "My Universe", "Magic"],
+  "spotify-billie-eilish": ["What Was I Made For?", "I Love You", "Bored", "Chihiro", "Bellyache"],
+  "spotify-sabrina-carpenter": ["Juno", "Tears", "Because I Liked a Boy", "Busy Woman", "Good Graces"],
+  "spotify-lady-gaga": ["Telephone", "Paparazzi", "Million Reasons", "Abracadabra", "Born This Way"],
+  "spotify-21-savage": ["Knife Talk", "Glock in My Lap", "Redrum", "Surround Sound", "X"],
+  "spotify-red-hot-chili-peppers": ["Dark Necessities", "Give It Away", "The Zephyr Song", "Around the World", "Soul to Squeeze"],
+  "spotify-doja-cat": ["I Like You", "Agora Hills", "Ain't Shit", "Candy", "Get Into It (Yuh)"],
+  "spotify-ariana-grande": ["Bang Bang", "Dangerous Woman", "No Tears Left to Cry", "Love Me Harder", "Santa Tell Me"],
+  "spotify-justin-bieber": ["Peaches", "Baby", "Despacito", "Cold Water", "Bad Guy"],
+  "spotify-dua-lipa": ["Scared to Be Lonely", "Dance the Night", "Physical", "Houdini", "Be the One"],
+  "spotify-harry-styles": ["Fine Line", "Lights Up", "Sweet Creature", "Kiwi", "Cherry"],
+  "spotify-olivia-rodrigo": ["All I Want", "Brutal", "Bad Idea Right?", "1 Step Forward, 3 Steps Back", "Get Him Back!"],
+  "spotify-katy-perry": ["I Kissed a Girl", "Teenage Dream", "Unconditionally", "Wide Awake", "E.T."],
+  "spotify-miley-cyrus": ["Prisoner", "Midnight Sky", "When I Look at You", "Adore You", "See You Again"],
+  "spotify-kendrick-lamar": ["Family Ties", "Pray for Me", "PRIDE.", "Alright", "LOYALTY."],
+  "spotify-kanye-west": ["Runaway", "Power", "I Wonder", "All Falls Down", "Jesus Walks"],
+  "spotify-travis-scott": ["Love Galore", "Open Arms", "I Know ?", "90210", "Antidote"],
+  "spotify-post-malone": ["I Had Some Help", "Goodbyes", "White Iverson", "Fortnight", "Take What You Want"],
+  "spotify-nicki-minaj": ["Where Them Girls At", "FEFE", "Super Freaky Girl", "MotorSport", "Anaconda"],
+  "spotify-jay-z": ["Monster", "Holy Grail", "Clique", "Otis", "99 Problems"],
+  "spotify-cardi-b": ["Up", "No Limit", "Money", "MotorSport", "Be Careful"],
+  "spotify-nirvana": ["Dumb", "All Apologies", "Drain You", "Polly", "Breed"],
+  "spotify-linkin-park": ["Bleed It Out", "The Emptiness Machine", "Papercut", "Burn It Down", "Breaking the Habit"],
+  "spotify-ac-dc": ["It's a Long Way to the Top", "Rock N Roll Train", "For Those About to Rock", "Moneytalks", "Whole Lotta Rosie"],
+  "spotify-fleetwood-mac": ["Gypsy", "Silver Springs", "Never Going Back Again", "You Make Loving Fun", "Songbird"],
+  "spotify-imagine-dragons": ["Bad Liar", "Sucker for Pain", "On Top of the World", "It's Time", "Follow You"],
+  "spotify-arctic-monkeys": ["Arabella", "I Bet You Look Good on the Dancefloor", "Knee Socks", "When the Sun Goes Down", "Mardy Bum"],
+};
