@@ -30,7 +30,8 @@ export type ListKind =
   | "worldcity"
   | "uscity"
   | "artist"
-  | "nationalpark";
+  | "nationalpark"
+  | "chicagoarea";
 
 export interface PickListInfo {
   label: string;
@@ -1125,6 +1126,87 @@ const artists: PickOption[] = [
   { id: "boyz-ii-men", name: "Boyz II Men", aliases: ["Boys II Men", "Boyz 2 Men"] },
 ];
 
+/** Chicago's 77 community areas, with some of the neighborhoods inside them as other names to search by. */
+const chicagoAreas: PickOption[] = [
+  { id: "rogers-park", name: "Rogers Park", aliases: [] },
+  { id: "west-ridge", name: "West Ridge", aliases: ["West Rogers Park"] },
+  { id: "uptown", name: "Uptown", aliases: [] },
+  { id: "lincoln-square", name: "Lincoln Square", aliases: ["Ravenswood"] },
+  { id: "north-center", name: "North Center", aliases: ["Roscoe Village"] },
+  { id: "lake-view", name: "Lake View", aliases: ["Lakeview", "Wrigleyville", "Boystown", "Northalsted"] },
+  { id: "lincoln-park", name: "Lincoln Park", aliases: [] },
+  { id: "near-north-side", name: "Near North Side", aliases: ["Gold Coast", "Streeterville", "River North", "Old Town"] },
+  { id: "edison-park", name: "Edison Park", aliases: [] },
+  { id: "norwood-park", name: "Norwood Park", aliases: [] },
+  { id: "jefferson-park", name: "Jefferson Park", aliases: [] },
+  { id: "forest-glen", name: "Forest Glen", aliases: [] },
+  { id: "north-park", name: "North Park", aliases: [] },
+  { id: "albany-park", name: "Albany Park", aliases: [] },
+  { id: "portage-park", name: "Portage Park", aliases: [] },
+  { id: "irving-park", name: "Irving Park", aliases: [] },
+  { id: "dunning", name: "Dunning", aliases: [] },
+  { id: "montclare", name: "Montclare", aliases: [] },
+  { id: "belmont-cragin", name: "Belmont Cragin", aliases: ["Belmont-Cragin"] },
+  { id: "hermosa", name: "Hermosa", aliases: [] },
+  { id: "avondale", name: "Avondale", aliases: [] },
+  { id: "logan-square", name: "Logan Square", aliases: [] },
+  { id: "humboldt-park", name: "Humboldt Park", aliases: [] },
+  { id: "west-town", name: "West Town", aliases: ["Wicker Park", "Ukrainian Village", "East Village", "Noble Square"] },
+  { id: "austin", name: "Austin", aliases: [] },
+  { id: "west-garfield-park", name: "West Garfield Park", aliases: [] },
+  { id: "east-garfield-park", name: "East Garfield Park", aliases: [] },
+  { id: "near-west-side", name: "Near West Side", aliases: ["West Loop", "Greektown", "Little Italy", "University Village"] },
+  { id: "north-lawndale", name: "North Lawndale", aliases: [] },
+  { id: "south-lawndale", name: "South Lawndale", aliases: ["Little Village"] },
+  { id: "lower-west-side", name: "Lower West Side", aliases: ["Pilsen"] },
+  { id: "loop", name: "Loop", aliases: ["The Loop", "Downtown"] },
+  { id: "near-south-side", name: "Near South Side", aliases: ["South Loop", "Prairie District"] },
+  { id: "armour-square", name: "Armour Square", aliases: ["Chinatown"] },
+  { id: "douglas", name: "Douglas", aliases: ["Bronzeville"] },
+  { id: "oakland", name: "Oakland", aliases: [] },
+  { id: "fuller-park", name: "Fuller Park", aliases: [] },
+  { id: "grand-boulevard", name: "Grand Boulevard", aliases: [] },
+  { id: "kenwood", name: "Kenwood", aliases: [] },
+  { id: "washington-park", name: "Washington Park", aliases: [] },
+  { id: "hyde-park", name: "Hyde Park", aliases: [] },
+  { id: "woodlawn", name: "Woodlawn", aliases: [] },
+  { id: "south-shore", name: "South Shore", aliases: [] },
+  { id: "chatham", name: "Chatham", aliases: [] },
+  { id: "avalon-park", name: "Avalon Park", aliases: [] },
+  { id: "south-chicago", name: "South Chicago", aliases: [] },
+  { id: "burnside", name: "Burnside", aliases: [] },
+  { id: "calumet-heights", name: "Calumet Heights", aliases: [] },
+  { id: "roseland", name: "Roseland", aliases: [] },
+  { id: "pullman", name: "Pullman", aliases: [] },
+  { id: "south-deering", name: "South Deering", aliases: [] },
+  { id: "east-side", name: "East Side", aliases: [] },
+  { id: "west-pullman", name: "West Pullman", aliases: [] },
+  { id: "riverdale", name: "Riverdale", aliases: [] },
+  { id: "hegewisch", name: "Hegewisch", aliases: [] },
+  { id: "garfield-ridge", name: "Garfield Ridge", aliases: [] },
+  { id: "archer-heights", name: "Archer Heights", aliases: [] },
+  { id: "brighton-park", name: "Brighton Park", aliases: [] },
+  { id: "mckinley-park", name: "McKinley Park", aliases: [] },
+  { id: "bridgeport", name: "Bridgeport", aliases: [] },
+  { id: "new-city", name: "New City", aliases: ["Back of the Yards", "Canaryville"] },
+  { id: "west-elsdon", name: "West Elsdon", aliases: [] },
+  { id: "gage-park", name: "Gage Park", aliases: [] },
+  { id: "clearing", name: "Clearing", aliases: [] },
+  { id: "west-lawn", name: "West Lawn", aliases: [] },
+  { id: "chicago-lawn", name: "Chicago Lawn", aliases: ["Marquette Park"] },
+  { id: "west-englewood", name: "West Englewood", aliases: [] },
+  { id: "englewood", name: "Englewood", aliases: [] },
+  { id: "greater-grand-crossing", name: "Greater Grand Crossing", aliases: [] },
+  { id: "ashburn", name: "Ashburn", aliases: [] },
+  { id: "auburn-gresham", name: "Auburn Gresham", aliases: [] },
+  { id: "beverly", name: "Beverly", aliases: [] },
+  { id: "washington-heights", name: "Washington Heights", aliases: [] },
+  { id: "mount-greenwood", name: "Mount Greenwood", aliases: ["Mt. Greenwood"] },
+  { id: "morgan-park", name: "Morgan Park", aliases: [] },
+  { id: "ohare", name: "O'Hare", aliases: ["Ohare"] },
+  { id: "edgewater", name: "Edgewater", aliases: ["Andersonville"] },
+];
+
 /** All 63 US national parks. */
 const nationalParks: PickOption[] = [
   { id: "acadia", name: "Acadia", aliases: [] },
@@ -1781,6 +1863,13 @@ export const LISTS: Record<ListKind, PickListInfo> = {
     options: artists,
     alphabetical: true,
     people: true,
+  },
+  chicagoarea: {
+    label: "Your community area",
+    placeholder: "Community area…",
+    noMatch: "Pick one of Chicago's 77 community areas.",
+    options: chicagoAreas,
+    alphabetical: true,
   },
   nationalpark: {
     label: "Your park",

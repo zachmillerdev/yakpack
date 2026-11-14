@@ -356,6 +356,35 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { "missouri river": "Missouri", missouri: "Missouri", missisippi: "Mississippi", "mississippi river": "Mississippi", yukon: "Yukon", "rio grande": "Rio Grande", "saint lawrence": "St. Lawrence", "st lawrence river": "St. Lawrence", arkansas: "Arkansas", "colorado river": "Colorado", atchafalaya: "Atchafalaya" },
     no: ["Ohio", "Columbia", "Snake", "Red", "Hudson", "Tennessee", "Amazon"],
   },
+  // ── Chicago ──
+  "chicago-race-ethnicity": {
+    ok: { white: "White", caucasian: "White", hispanic: "Hispanic or Latino", latino: "Hispanic or Latino", latinx: "Hispanic or Latino", "hispanic/latino": "Hispanic or Latino", black: "Black", "african american": "Black", "african-american": "Black", asian: "Asian", "asian american": "Asian", multiracial: "Two or more races", mixed: "Two or more races", "two or more": "Two or more races", biracial: "Two or more races" },
+    no: ["Native American", "Pacific Islander", "Other", "Mexican", "Polish", "Irish"],
+  },
+  "chicago-languages": {
+    ok: { polish: "Polish", polsih: "Polish", chinese: "Chinese", mandarin: "Chinese", cantonese: "Chinese", tagalog: "Tagalog", filipino: "Tagalog", arabic: "Arabic", urdu: "Urdu", gujarati: "Gujarati", gujrati: "Gujarati", russian: "Russian", rusian: "Russian" },
+    no: ["Spanish", "English", "Hindi", "Korean", "Ukrainian", "Greek", "Italian", "German"],
+  },
+  "chicago-tallest-buildings": {
+    ok: { "sears tower": "Willis Tower", willis: "Willis Tower", "willis towers": "Willis Tower", "trump tower": "Trump International Hotel and Tower", "st regis": "St. Regis Chicago", "saint regis": "St. Regis Chicago", "vista tower": "St. Regis Chicago", aon: "Aon Center", "aon centre": "Aon Center", "standard oil building": "Aon Center", "john hancock center": "875 North Michigan Avenue", hancock: "875 North Michigan Avenue", "hancock tower": "875 North Michigan Avenue", "875 n michigan": "875 North Michigan Avenue", "franklin center": "Franklin Center", "at&t corporate center": "Franklin Center", "two prudential plaza": "Two Prudential Plaza", "2 prudential plaza": "Two Prudential Plaza", "two pru": "Two Prudential Plaza", "one chicago": "One Chicago East Tower" },
+    no: ["Aqua", "Marina City", "Tribune Tower", "NEMA Chicago", "311 South Wacker", "Lake Point Tower", "Wrigley Building", "One Prudential Plaza", "900 North Michigan"],
+  },
+  "chicago-l-stations": {
+    ok: { lake: "Lake (Red Line)", "lake/state": "Lake (Red Line)", "o'hare": "O'Hare", ohare: "O'Hare", "o'hare airport": "O'Hare", "clark/lake": "Clark/Lake", "clark and lake": "Clark/Lake", "state/lake": "State/Lake", "state and lake": "State/Lake", chicago: "Chicago (Red Line)", "chicago/state": "Chicago (Red Line)", fullerton: "Fullerton", fulerton: "Fullerton", washington: "Washington (Blue Line)", "washington/dearborn": "Washington (Blue Line)", belmont: "Belmont (Red Line)" },
+    no: ["Roosevelt", "Grand", "Addison", "Washington/Wabash", "Jackson", "Monroe", "Midway", "Howard", "95th/Dan Ryan"],
+  },
+  "chicago-sports-titles": {
+    ok: { bears: "Bears", "chicago bears": "Bears", "da bears": "Bears", blackhawks: "Blackhawks", "black hawks": "Blackhawks", hawks: "Blackhawks", bulls: "Bulls", "chicago bulls": "Bulls", cubs: "Cubs", cubbies: "Cubs", "white sox": "White Sox", "whitesox": "White Sox", sox: "White Sox", sky: "Sky", "chicago sky": "Sky", fire: "Fire", "chicago fire": "Fire" },
+    no: ["Cardinals", "Chicago Cardinals", "Red Stars", "Wolves", "Stags", "Chicago"],
+  },
+  "chicago-mayors": {
+    ok: { "richard m daley": "Richard M. Daley", "richie daley": "Richard M. Daley", "daley jr": "Richard M. Daley", "richard m. daly": "Richard M. Daley", "richard j daley": "Richard J. Daley", "daley sr": "Richard J. Daley", "boss daley": "Richard J. Daley", "ed kelly": "Edward Kelly", "edward kelly": "Edward Kelly", "big bill thompson": "William Hale Thompson", "william hale thompson": "William Hale Thompson", "carter harrison jr": "Carter Harrison Jr.", "carter harrison iv": "Carter Harrison Jr.", "carter harrison sr": "Carter Harrison Sr.", "carter harrison iii": "Carter Harrison Sr.", rahm: "Emanuel / Kennelly", "rahm emmanuel": "Emanuel / Kennelly", "martin kennelly": "Emanuel / Kennelly" },
+    no: ["Daley", "Richard Daley", "Carter Harrison", "Harrison", "Harold Washington", "Jane Byrne", "Lori Lightfoot", "Brandon Johnson", "Anton Cermak", "Michael Bilandic"],
+  },
+  "bulls-points": {
+    ok: { "michael jordan": "Michael Jordan", jordan: "Michael Jordan", mj: "Michael Jordan", "micheal jordan": "Michael Jordan", "scottie pippen": "Scottie Pippen", "scotty pippen": "Scottie Pippen", pippen: "Scottie Pippen", "bob love": "Bob Love", "luol deng": "Luol Deng", deng: "Luol Deng", "jerry sloan": "Jerry Sloan", "zach lavine": "Zach LaVine", "zack lavine": "Zach LaVine", "chet walker": "Chet Walker", "artis gilmore": "Artis Gilmore" },
+    no: ["Derrick Rose", "Kirk Hinrich", "Dennis Rodman", "DeMar DeRozan", "Joakim Noah", "Jimmy Butler", "Reggie Theus", "Toni Kukoc", "Horace Grant"],
+  },
 };
 
 /**
@@ -459,5 +488,18 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "orange-producers": {
     ok: { Brazil: "Brazil", "United States": "United States", Indonesia: "Indonesia" },
     no: ["Italy", "Morocco", "South Africa", "Turkey", "Pakistan"],
+  },
+  // ── Chicago ──
+  "chicago-community-areas-population": {
+    ok: { "Near North Side": "Near North Side", "Gold Coast": "Near North Side", Lakeview: "Lake View", Wrigleyville: "Lake View", Austin: "Austin", "Wicker Park": "West Town", "Little Village": "South Lawndale" },
+    no: ["Lincoln Park", "Uptown", "Edgewater", "Rogers Park", "Pilsen", "Hyde Park"],
+  },
+  "chicago-community-areas-size": {
+    ok: { "O'Hare": "O'Hare", "South Deering": "South Deering", "West Loop": "Near West Side", "Back of the Yards": "New City", Roseland: "Roseland" },
+    no: ["West Town", "South Lawndale", "Garfield Ridge", "Loop", "Lake View"],
+  },
+  "chicago-community-areas-income": {
+    ok: { "North Center": "North Center", "Roscoe Village": "North Center", "Wicker Park": "West Town", Streeterville: "Near North Side", Loop: "Loop", Beverly: "Beverly" },
+    no: ["Lake View", "Near South Side", "Mount Greenwood", "Hyde Park", "Near West Side", "Edgewater"],
   },
 };
