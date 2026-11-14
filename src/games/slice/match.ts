@@ -1,5 +1,6 @@
 // Matching typed answers, for categories without a pick list. Lenient about capitals, accents, punctuation,
-// spacing, a leading "the" and small typos, but never suggests anything (that would give answers away).
+// spacing, a missing or extra "the", "u" for "you" and small typos, but never suggests anything (that would give
+// answers away).
 // Shared by the browser and the room server: keep it free of browser-only code.
 
 /**
@@ -19,11 +20,24 @@ export function normalizeText(s: string): string {
     .trim()
     .replace(/^the /, "")
     .replace(/\bmt\b/g, "mount")
+    .replace(/\bu\b/g, "you")
     .replace(/ (inc|corp|corporation|co|company|llc|plc|ltd)$/, "");
 }
 
 /** The same, with no spaces at all, so "spider man" and "spiderman" compare equal. */
 export const compactText = (s: string) => normalizeText(s).replace(/ /g, "");
+
+/**
+ * The words of a name as they're compared: normalized, and without any "the", so "Love Way You Lie" is "Love the
+ * Way You Lie" (a missing "the" is three letters, too many to forgive as a typo). A name that's nothing but "the"
+ * keeps its words.
+ */
+function wordsWithoutThe(s: string): string[] {
+  const words = normalizeText(s).split(" ").filter(Boolean);
+  const kept = words.filter((w) => w !== "the");
+  return kept.length ? kept : words;
+}
+const plainWords = (s: string) => normalizeText(s).split(" ").filter(Boolean);
 
 /** Edit distance where swapping two neighboring letters counts as one mistake ("Mcihigan"). */
 function editDistance(a: string, b: string): number {
@@ -66,12 +80,16 @@ function loose(name: string): string {
     .join(" ");
 }
 
-/** The numbers in a name ("GTA IV" → "iv"), which have to match exactly even when typos are forgiven. */
-const numbersIn = (s: string) =>
-  normalizeText(s)
-    .split(" ")
-    .filter((w) => /^(\d+|[ivx]+)$/.test(w))
-    .join(" ");
+/**
+ * The numbers in a name ("GTA IV" → "iv"), which have to match exactly even when typos are forgiven. Roman numerals
+ * count only if they're real ones up to 39 ("viv" isn't), and a lone "i" only as the last word ("Elizabeth I"):
+ * anywhere else it's the word "I" ("That's What I Like").
+ */
+const ROMAN = /^(?=[ivx])x{0,3}(ix|iv|v?i{0,3})$/;
+const numbersIn = (s: string) => {
+  const words = normalizeText(s).split(" ");
+  return words.filter((w, k) => /^\d+$/.test(w) || (ROMAN.test(w) && (w !== "i" || (k > 0 && k === words.length - 1)))).join(" ");
+};
 
 /** One way of writing an answer: the text to compare (no spaces) and the numbers in it. */
 interface Form {
@@ -85,12 +103,12 @@ interface Form {
  * for Kareem Abdul-Jabbar; "Superior" for Lake Superior). Only ones that belong to a single answer, aren't too short,
  * and aren't a generic word on their own.
  */
-function shortcutForms(answers: Matchable[], full: Form[]): Form[] {
+function shortcutForms(answers: Matchable[], full: Form[], wordsOf: (s: string) => string[]): Form[] {
   const fullTexts = new Set(full.map((f) => f.text));
   const byText = new Map<string, Set<number>>();
   answers.forEach((a, index) => {
     for (const name of new Set([normalizeText(a.label), loose(a.label)])) {
-      const words = name.split(" ").filter(Boolean);
+      const words = wordsOf(name);
       for (let k = 1; k < words.length; k++) {
         const tail = words.slice(k);
         const text = tail.join("");
@@ -147,26 +165,31 @@ function typoMatch(typed: string, typedNumbers: string, forms: Form[], maxMistak
  * With `typos` false, only exact names count (for first names, where "Sophie" and "Sophia" are different names).
  */
 export function matchAnswer(text: string, answers: Matchable[], shortcuts = true, typos = true): number | null {
-  const typed = compactText(text);
+  // As typed first; then, if that finds nothing, with every "the" left out of both the guess and the answers.
+  return matchWith(plainWords, text, answers, shortcuts, typos) ?? matchWith(wordsWithoutThe, text, answers, shortcuts, typos);
+}
+
+function matchWith(wordsOf: (s: string) => string[], text: string, answers: Matchable[], shortcuts: boolean, typos: boolean): number | null {
+  const typed = wordsOf(text).join("");
   if (!typed) return null;
   const typedNumbers = numbersIn(text);
 
   const names = answers.map((a) => [...new Set([a.label, ...(a.aliases ?? []), loose(a.label)])]);
   const full: Form[] = names.flatMap((list, index) =>
-    list.map((name) => ({ index, text: compactText(name), numbers: numbersIn(name) })),
+    list.map((name) => ({ index, text: wordsOf(name).join(""), numbers: numbersIn(name) })),
   );
   const exactFull = exactMatch(typed, full);
   if (exactFull != null) return exactFull;
 
-  const short = shortcuts ? shortcutForms(answers, full) : [];
+  const short = shortcuts ? shortcutForms(answers, full, wordsOf) : [];
   const exactShort = exactMatch(typed, short);
   if (exactShort != null) return exactShort;
   if (!typos) return null;
 
   // A name with whole words missing off the end isn't a typo: "Mario Kart" isn't Mario Kart DS.
-  const words = normalizeText(text);
+  const words = wordsOf(text).join(" ");
   const cutShort = new Set(
-    names.flatMap((list, index) => (list.some((name) => normalizeText(name).startsWith(`${words} `)) ? [index] : [])),
+    names.flatMap((list, index) => (list.some((name) => wordsOf(name).join(" ").startsWith(`${words} `)) ? [index] : [])),
   );
   return (
     typoMatch(
