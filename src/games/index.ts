@@ -25,18 +25,18 @@ export interface Game {
 /** Every game on the site, in the order they appear in The Yak Pack (/games). To add a game, add it here. */
 export const GAMES: Game[] = [
   {
-    slug: "ballpark",
-    title: "Ballpark",
-    tagline: "The closer you get, the more you score.",
-    facts: [`Up to ${MAX_PLAYERS} players`, `${QUESTION_COUNT} questions`],
-    Component: Ballpark,
-  },
-  {
     slug: "slice",
     title: "Slice",
     tagline: "Take turns grabbing the biggest slices of the pie.",
     facts: [`Up to ${SLICE_MAX_PLAYERS} players`, `${CATEGORIES.length} categories`],
     Component: Slice,
+  },
+  {
+    slug: "ballpark",
+    title: "Ballpark",
+    tagline: "The closer you get, the more you score.",
+    facts: [`Up to ${MAX_PLAYERS} players`, `${QUESTION_COUNT} questions`],
+    Component: Ballpark,
   },
   {
     slug: "think-twice",

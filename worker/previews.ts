@@ -48,7 +48,7 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return SITE;
   if (path === "/games") {
-    return { title: "The Yak Pack", description: "A herd of games for curious minds: Ballpark, Slice and Think Twice.", image: "/og/games.png" };
+    return { title: "The Yak Pack", description: "A herd of games for curious minds: Slice, Ballpark and Think Twice.", image: "/og/games.png" };
   }
 
   const match = path.match(/^\/games\/([a-z-]+)(?:\/(history|results)(?:\/([A-Za-z0-9_-]+))?)?$/);
