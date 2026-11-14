@@ -90,7 +90,7 @@
 .primary {
   background: var(--amber);
   border-color: var(--amber);
-  color: #1d1300;
+  color: var(--on-amber, #1d1300);
 }
 
 .primary:hover:not(:disabled) {

@@ -72,7 +72,7 @@ export default function Pie({ answers, remaining, players, revealed }: Props) {
         sweep > 0.28 ? (
           <text
             key={i}
-            className={`${styles.points} ${fill ? styles.pointsOnColor : ""}`}
+            className={`${styles.points} ${fill ? (isLight(fill) ? styles.pointsOnLight : styles.pointsOnColor) : ""}`}
             x={lx}
             y={ly}
             textAnchor="middle"
@@ -167,4 +167,15 @@ function MissChipItems({ misses }: { misses: string[] }) {
       ))}
     </>
   );
+}
+
+/** Whether a slice's color is light enough (the yellow) that its points read better in dark text than white. */
+function isLight(hex: string): boolean {
+  const m = hex.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if (!m) return false;
+  const [r, g, b] = m.slice(1).map((h) => {
+    const c = parseInt(h, 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45;
 }

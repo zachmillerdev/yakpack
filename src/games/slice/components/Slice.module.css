@@ -434,7 +434,7 @@
   padding: 14px 16px;
   border-radius: 12px;
   background: var(--bad-soft);
-  border: 1.5px solid rgba(192, 57, 43, 0.35);
+  border: 1.5px solid rgba(209, 58, 42, 0.35);
   /*
     It waits for what ended the category to finish first, and pops in with its sound (see useSounds.ts): about a
     second for the last heart breaking, less for the last slice landing.
@@ -444,7 +444,7 @@
 
 .overAll {
   background: var(--good-soft);
-  border-color: rgba(60, 138, 71, 0.35);
+  border-color: rgba(47, 158, 87, 0.35);
   animation-delay: 0.45s;
 }
 

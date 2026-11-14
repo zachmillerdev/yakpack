@@ -132,7 +132,8 @@ export type ServerMessage =
   | { type: "notice"; message: string };
 
 /**
- * Slice colors for up to 8 players: fruit fillings. Index = PublicPlayer.color. No reds or corals, so a player's
- * color is never mistaken for the red hearts (lives).
+ * Slice colors for up to 8 players, bright like game pieces. Index = PublicPlayer.color. The order matters: the first
+ * players get the strongest contrasts (violet and yellow), and green comes late because it's also the "right answer"
+ * color. No reds or corals, so a player's color is never mistaken for the red hearts (lives).
  */
-export const PLAYER_COLORS = ["#4f6fd6", "#6aa84f", "#e69a28", "#9b59b6", "#2a9d8f", "#d0609e", "#5bb3e0", "#8d6e63"];
+export const PLAYER_COLORS = ["#8b5cf6", "#f2b200", "#12b3a4", "#ec4f9b", "#3b63e0", "#2faa58", "#3fb3f0", "#9a6a43"];

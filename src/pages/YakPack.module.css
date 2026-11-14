@@ -475,18 +475,18 @@
 
 /* Slice preview: the game's own pie (components/Pie.tsx) on a bakery counter, with Slice's colours. */
 .bakery {
-  --crust: #e2a55c;
-  --dough: #f3e3c8;
+  --crust: #f0b45e;
+  --dough: #f7ead3;
   --f-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   display: flex;
   align-items: center;
   gap: 20px;
   min-height: 132px;
   padding: 14px 22px;
-  color: #3b2618;
+  color: #2b1d12;
   background:
-    radial-gradient(circle at 1px 1px, rgba(194, 105, 29, 0.12) 1px, transparent 0) 0 0 / 16px 16px,
-    #fbf3e6;
+    radial-gradient(circle at 1px 1px, rgba(208, 70, 34, 0.08) 1px, transparent 0) 0 0 / 16px 16px,
+    #fff8ee;
   border-bottom: 1px solid var(--line);
 }
 
@@ -507,7 +507,7 @@
 .bakeryLabel {
   margin-bottom: 2px;
   font: 600 1rem "Fredoka", "Trebuchet MS", system-ui, sans-serif;
-  color: #c0392b;
+  color: #e2552f;
 }
 
 .bakeryRow {
@@ -522,12 +522,12 @@
   height: 10px;
   flex: none;
   border-radius: 3px;
-  background: #f3e3c8;
-  border: 1px solid #ead7ba;
+  background: #f7ead3;
+  border: 1px solid #f0dfc6;
 }
 
 .bakeryRow b {
   margin-left: auto;
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
-  color: #c2691d;
+  color: #d04622;
 }

@@ -105,10 +105,10 @@ export function SliceShell({
 function PieLogo() {
   return (
     <svg className={styles.logo} viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="30" cy="34" r="26" fill="#e9b872" />
-      <circle cx="30" cy="34" r="21" fill="#c0392b" />
-      <path d="M30 34 L30 13 A21 21 0 0 1 48.2 23.5 Z" fill="#fbf3e6" />
-      <path d="M36 28 L36 6 A22 22 0 0 1 55 17 Z" fill="#c0392b" stroke="#e9b872" strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="30" cy="34" r="26" fill="#f0b45e" />
+      <circle cx="30" cy="34" r="21" fill="#e2552f" />
+      <path d="M30 34 L30 13 A21 21 0 0 1 48.2 23.5 Z" fill="#fff8ee" />
+      <path d="M36 28 L36 6 A22 22 0 0 1 55 17 Z" fill="#e2552f" stroke="#f0b45e" strokeWidth="4" strokeLinejoin="round" />
     </svg>
   );
 }

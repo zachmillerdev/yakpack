@@ -9,12 +9,12 @@
 
 .crust {
   fill: var(--crust);
-  stroke: #c98a43;
+  stroke: #dc9a45;
   stroke-width: 1.5;
 }
 
 .slice {
-  stroke: #fffaf1;
+  stroke: #ffffff;
   stroke-width: 1.6;
   stroke-linejoin: round;
   transform-origin: 100px 100px;
@@ -59,6 +59,10 @@
 
 .pointsOnColor {
   fill: #fff;
+}
+
+.pointsOnLight {
+  fill: #2b1d12;
 }
 
 /* The answer list beside the pie */
