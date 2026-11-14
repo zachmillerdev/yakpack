@@ -105,18 +105,35 @@ function unlock(): void {
       trim.gain.value = 0.66;
       master.connect(limiter).connect(trim).connect(ctx.destination);
     }
-    if (ctx.state !== "running") void ctx.resume();
+    if (ctx.state !== "running") {
+      void ctx.resume();
+      // iPhones only switch sound on once something has actually been played during a tap: play a moment of silence.
+      const silence = ctx.createBufferSource();
+      silence.buffer = ctx.createBuffer(1, 1, 22050);
+      silence.connect(ctx.destination);
+      silence.start(0);
+    }
   } catch {
     ctx = null;
   }
 }
 if (typeof window !== "undefined") {
-  for (const type of ["pointerdown", "keydown", "touchend"]) window.addEventListener(type, unlock, { passive: true });
+  // The end of a tap is what phones count as "the player did something" (the start of one doesn't count on iPhones).
+  for (const type of ["pointerup", "touchend", "click", "keydown"]) window.addEventListener(type, unlock, { capture: true, passive: true });
+  // Coming back to the page (a phone call, switching apps) can leave sound paused: wake it if the browser allows.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
+  });
 }
 
 /** Play a sound effect, unless sound is muted or the browser hasn't allowed it yet. */
 export function play(name: SoundName, options: PlayOptions = {}): void {
-  if (muted || !ctx || !master || ctx.state !== "running") return;
+  if (muted || !ctx || !master) return;
+  if (ctx.state !== "running") {
+    // Paused by the phone (it does that after a call or a switch of apps): ask for it back, and skip this sound.
+    void ctx.resume().catch(() => {});
+    return;
+  }
   // The same sound twice at once (two things noticing the same event) plays once.
   const now = performance.now();
   if (now - (lastPlayed.get(name) ?? -1000) < 80) return;

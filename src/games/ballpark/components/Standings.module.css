@@ -85,3 +85,10 @@
   font-size: 0.75rem;
   color: var(--muted);
 }
+
+/* Phones: just the points, without "/500". */
+@media (max-width: 680px) {
+  .outOf {
+    display: none;
+  }
+}
