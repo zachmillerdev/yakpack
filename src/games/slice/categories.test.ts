@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, MAX_ANSWERS, MIN_ANSWERS, matchTyped, type Category } from "./categories";
 import { LISTS } from "./lists";
-import { ARTIST_SONGS_OUTSIDE_TOP_8, EXPECTATIONS } from "./categories.expectations";
+import { ARTIST_SONGS_OUTSIDE_TOP_8, EXPECTATIONS, PICK_EXPECTATIONS } from "./categories.expectations";
 
 /** The answer a typed guess counts as in a category (its label), or null if it's wrong. */
 const guess = (c: Category, text: string): string | null => {
@@ -43,6 +43,19 @@ describe("pick-from-a-list categories", () => {
   it.each(picked.map((c) => [c.id, c] as const))("%s: the list has wrong answers too", (_, c) => {
     // Suggestions come from the list as you type, so a list of only right answers would give them away.
     expect(LISTS[c.list!].options.length).toBeGreaterThan(c.answers.length * 2);
+  });
+
+  describe.each(picked.filter((c) => c.id in PICK_EXPECTATIONS).map((c) => [c.id, c] as const))("%s", (_, c) => {
+    /** The answer picking this list option (by its name or another name for it) counts as (its label), or null. */
+    const pick = (name: string): string | null => {
+      const option = LISTS[c.list!].options.find((o) => o.name === name || o.aliases.includes(name));
+      expect(option, `"${name}" isn't on the ${c.list} list`).toBeDefined();
+      const a = c.answers.find((a) => a.id === option!.id || a.altIds?.includes(option!.id));
+      return a?.label ?? null;
+    };
+    const { ok, no } = PICK_EXPECTATIONS[c.id];
+    it.each(Object.entries(ok))('picking "%s" counts as %s', (name, label) => expect(pick(name)).toBe(label));
+    it.each(no)('picking "%s" is wrong', (name) => expect(pick(name)).toBeNull());
   });
 });
 

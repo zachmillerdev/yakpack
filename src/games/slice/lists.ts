@@ -509,6 +509,29 @@ const nbaPlayers: PickOption[] = [
   { id: "joel-embiid", name: "Joel Embiid", aliases: [] },
   { id: "demar-derozan", name: "DeMar DeRozan", aliases: [] },
   { id: "tony-parker", name: "Tony Parker", aliases: [] },
+  { id: "jason-kidd", name: "Jason Kidd", aliases: [] },
+  { id: "mark-jackson", name: "Mark Jackson", aliases: [] },
+  { id: "isiah-thomas", name: "Isiah Thomas", aliases: ["Isaiah Thomas"] },
+  { id: "gary-payton", name: "Gary Payton", aliases: ["The Glove"] },
+  { id: "dennis-rodman", name: "Dennis Rodman", aliases: ["Rodman", "The Worm"] },
+  { id: "rajon-rondo", name: "Rajon Rondo", aliases: [] },
+  { id: "kevin-johnson", name: "Kevin Johnson", aliases: [] },
+  { id: "andre-miller", name: "Andre Miller", aliases: [] },
+  { id: "ben-wallace", name: "Ben Wallace", aliases: [] },
+  { id: "kevin-love", name: "Kevin Love", aliases: [] },
+  { id: "andre-drummond", name: "Andre Drummond", aliases: [] },
+  { id: "nate-thurmond", name: "Nate Thurmond", aliases: [] },
+  { id: "walt-bellamy", name: "Walt Bellamy", aliases: [] },
+  { id: "wes-unseld", name: "Wes Unseld", aliases: [] },
+  { id: "jerry-lucas", name: "Jerry Lucas", aliases: [] },
+  { id: "bob-pettit", name: "Bob Pettit", aliases: [] },
+  { id: "bob-cousy", name: "Bob Cousy", aliases: [] },
+  { id: "john-wall", name: "John Wall", aliases: [] },
+  { id: "kyle-lowry", name: "Kyle Lowry", aliases: [] },
+  { id: "rod-strickland", name: "Rod Strickland", aliases: [] },
+  { id: "terry-porter", name: "Terry Porter", aliases: [] },
+  { id: "maurice-cheeks", name: "Maurice Cheeks", aliases: [] },
+  { id: "lenny-wilkens", name: "Lenny Wilkens", aliases: [] },
 ];
 
 /** NFL quarterbacks, past and present. */
@@ -785,6 +808,27 @@ const worldCities: PickOption[] = [
   { id: "algiers", name: "Algiers", aliases: [] },
   { id: "accra", name: "Accra", aliases: [] },
   { id: "addis-ababa", name: "Addis Ababa", aliases: [] },
+  { id: "maracaibo", name: "Maracaibo", aliases: [] },
+  { id: "caracas", name: "Caracas", aliases: [] },
+  { id: "brasilia", name: "Brasília", aliases: ["Brasilia"] },
+  { id: "medellin", name: "Medellín", aliases: ["Medellin"] },
+  { id: "quito", name: "Quito", aliases: [] },
+  { id: "recife", name: "Recife", aliases: [] },
+  { id: "porto-alegre", name: "Porto Alegre", aliases: [] },
+  { id: "salvador", name: "Salvador", aliases: [] },
+  { id: "fortaleza", name: "Fortaleza", aliases: [] },
+  { id: "santo-domingo", name: "Santo Domingo", aliases: [] },
+  { id: "guatemala-city", name: "Guatemala City", aliases: [] },
+  { id: "guayaquil", name: "Guayaquil", aliases: [] },
+  { id: "puebla", name: "Puebla", aliases: [] },
+  { id: "curitiba", name: "Curitiba", aliases: [] },
+  { id: "montevideo", name: "Montevideo", aliases: [] },
+  { id: "asuncion", name: "Asunción", aliases: ["Asuncion"] },
+  { id: "san-juan", name: "San Juan", aliases: [] },
+  { id: "panama-city", name: "Panama City", aliases: [] },
+  { id: "cali", name: "Cali", aliases: [] },
+  { id: "tijuana", name: "Tijuana", aliases: [] },
+  { id: "toluca", name: "Toluca", aliases: [] },
 ];
 
 /** US cities: the biggest ones and other well-known ones. */
@@ -919,6 +963,11 @@ const usCities: PickOption[] = [
   { id: "springfield", name: "Springfield", aliases: [] },
   { id: "dayton", name: "Dayton", aliases: [] },
   { id: "akron", name: "Akron", aliases: [] },
+  { id: "frisco", name: "Frisco", aliases: [] },
+  { id: "mckinney", name: "McKinney", aliases: [] },
+  { id: "amarillo", name: "Amarillo", aliases: [] },
+  { id: "brownsville", name: "Brownsville", aliases: [] },
+  { id: "grand-prairie", name: "Grand Prairie", aliases: [] },
 ];
 
 /** Singers, rappers and bands. */
@@ -1071,6 +1120,9 @@ const artists: PickOption[] = [
   { id: "enrique-iglesias", name: "Enrique Iglesias", aliases: [] },
   { id: "ricky-martin", name: "Ricky Martin", aliases: [] },
   { id: "marc-anthony", name: "Marc Anthony", aliases: [] },
+  { id: "the-supremes", name: "The Supremes", aliases: ["Supremes", "Diana Ross & the Supremes"] },
+  { id: "the-temptations", name: "The Temptations", aliases: ["Temptations"] },
+  { id: "boyz-ii-men", name: "Boyz II Men", aliases: ["Boys II Men", "Boyz 2 Men"] },
 ];
 
 /** All 63 US national parks. */

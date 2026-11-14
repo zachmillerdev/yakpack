@@ -295,6 +295,67 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   "survey-thanksgiving-pie": { ok: { pumpkin: "Pumpkin", "pumpkin pie": "Pumpkin", apple: "Apple", "apple pie": "Apple", pecan: "Pecan", "sweet potato": "Sweet potato", "sweet potato pie": "Sweet potato", chocolate: "Chocolate", cherry: "Cherry", "cherry pie": "Cherry" }, no: ["Potato", "Key lime", "Blueberry", "Pie", "Lemon meringue", "Peach"] },
   "survey-sport-to-watch": { ok: { football: "Football", nfl: "Football", basketball: "Basketball", nba: "Basketball", baseball: "Baseball", soccer: "Soccer", hockey: "Hockey", "ice hockey": "Hockey", volleyball: "Volleyball / Auto racing / MMA", nascar: "Volleyball / Auto racing / MMA", ufc: "Volleyball / Auto racing / MMA" }, no: ["Golf", "Tennis", "Boxing", "Wrestling", "Cricket"] },
   "survey-month": { ok: { december: "December", dec: "December", october: "October", june: "June", may: "May", july: "July", april: "April", september: "September", sept: "September" }, no: ["January", "February", "March", "August", "November", "Mar"] },
+  // ── Added November 2026 ──
+  "stanley-cups": {
+    ok: { habs: "Montreal Canadiens", "montreal canadians": "Montreal Canadiens", canadians: "Montreal Canadiens", leafs: "Toronto Maple Leafs", "maple leaf": "Toronto Maple Leafs", "red wing": "Detroit Red Wings", "boston bruins": "Boston Bruins", bruins: "Boston Bruins", "black hawks": "Chicago Blackhawks", oilers: "Edmonton Oilers", "edmonton oiler": "Edmonton Oilers", pens: "Pittsburgh Penguins", penguin: "Pittsburgh Penguins", "ny rangers": "Rangers / Islanders / Senators", islanders: "Rangers / Islanders / Senators", "ottawa senators": "Rangers / Islanders / Senators" },
+    no: ["Kings", "Lightning", "Avalanche", "Devils", "Panthers", "Hurricanes", "Flyers", "Golden Knights"],
+  },
+  "golf-majors": {
+    ok: { "jack nicklaus": "Jack Nicklaus", nicklaus: "Jack Nicklaus", "jack nicholas": "Jack Nicklaus", "golden bear": "Jack Nicklaus", tiger: "Tiger Woods", "tiger wood": "Tiger Woods", hagen: "Walter Hagen", "ben hogan": "Ben Hogan", "gary player": "Gary Player", "tom watson": "Tom Watson", "arnold palmer": "Palmer / Snead / Sarazen / Jones / Vardon", arnie: "Palmer / Snead / Sarazen / Jones / Vardon", "sam snead": "Palmer / Snead / Sarazen / Jones / Vardon", "bobby jones": "Palmer / Snead / Sarazen / Jones / Vardon" },
+    no: ["Phil Mickelson", "Rory McIlroy", "Scottie Scheffler", "Nick Faldo", "Seve Ballesteros", "Brooks Koepka"],
+  },
+  "olympic-medalists": {
+    ok: { phelps: "Michael Phelps", "micheal phelps": "Michael Phelps", latynina: "Larisa Latynina", "marit bjorgen": "Marit Bjørgen", bjorgen: "Marit Bjørgen", andrianov: "Nikolai Andrianov", "katie ledecky": "Ledecky / Fontana / Bjørndalen / Werth / McKeon", ledecky: "Ledecky / Fontana / Bjørndalen / Werth / McKeon", "arianna fontana": "Ledecky / Fontana / Bjørndalen / Werth / McKeon", "emma mckeon": "Ledecky / Fontana / Bjørndalen / Werth / McKeon", "ole einar bjorndalen": "Ledecky / Fontana / Bjørndalen / Werth / McKeon" },
+    no: ["Usain Bolt", "Simone Biles", "Ryan Lochte", "Carl Lewis", "Mark Spitz", "Paavo Nurmi"],
+  },
+  "ballon-dor": {
+    ok: { messi: "Lionel Messi", "lionel mesi": "Lionel Messi", ronaldo: "Cristiano Ronaldo", cr7: "Cristiano Ronaldo", "christiano ronaldo": "Cristiano Ronaldo", cruyff: "Johan Cruyff", "johann cruyff": "Johan Cruyff", platini: "Michel Platini", "van basten": "Marco van Basten", "marco van basten": "Marco van Basten", beckenbauer: "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", "di stefano": "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", r9: "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", "ronaldo nazario": "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", "kevin keegan": "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário" },
+    no: ["Pelé", "Maradona", "Zidane", "Ronaldinho", "Modric", "Dembélé", "Kaka"],
+  },
+  "nfl-rushing-yards": {
+    ok: { "emmitt smith": "Emmitt Smith", "emmit smith": "Emmitt Smith", "walter payton": "Walter Payton", "walter peyton": "Walter Payton", "frank gore": "Frank Gore", "barry sanders": "Barry Sanders", "adrian peterson": "Adrian Peterson", "curtis martin": "Curtis Martin", "derrick henry": "Derrick Henry", "derek henry": "Derrick Henry", "ladanian tomlinson": "LaDainian Tomlinson", tomlinson: "LaDainian Tomlinson", smith: "Emmitt Smith" },
+    no: ["Jim Brown", "Eric Dickerson", "Marshawn Lynch", "Jerome Bettis", "Tony Dorsett", "Saquon Barkley"],
+  },
+  "oscar-wins-films": {
+    ok: { "ben hur": "Ben-Hur", titanic: "Titanic", "return of the king": "The Return of the King", "lord of the rings": "The Return of the King", lotr: "The Return of the King", "westside story": "West Side Story", gigi: "Gigi", "last emperor": "The Last Emperor", "the english patient": "The English Patient", "gone with the wind": "Gone with the Wind / Amadeus / Gandhi / Cabaret / …", amadeus: "Gone with the Wind / Amadeus / Gandhi / Cabaret / …", "slumdog millionare": "Gone with the Wind / Amadeus / Gandhi / Cabaret / …", "my fair lady": "Gone with the Wind / Amadeus / Gandhi / Cabaret / …" },
+    no: ["The Godfather", "Everything Everywhere All at Once", "Oppenheimer", "Casablanca", "Schindler's List", "La La Land"],
+  },
+  "oscar-acting-nominations": {
+    ok: { streep: "Meryl Streep", "meryl strep": "Meryl Streep", "katherine hepburn": "Katharine Hepburn", hepburn: "Katharine Hepburn", "jack nicolson": "Jack Nicholson", "betty davis": "Bette Davis", "lawrence olivier": "Laurence Olivier", denzel: "Tracy / Washington / Newman / Pacino", "al pacino": "Tracy / Washington / Newman / Pacino", "paul newman": "Tracy / Washington / Newman / Pacino", "spencer tracy": "Tracy / Washington / Newman / Pacino" },
+    no: ["Audrey Hepburn", "Daniel Day-Lewis", "Leonardo DiCaprio", "Tom Hanks", "Cate Blanchett", "Marlon Brando"],
+  },
+  "netflix-series": {
+    ok: { "squid games": "Squid Game", wednesday: "Wednesday", adolecence: "Adolescence", "stranger thing": "Stranger Things", "i will find you": "I Will Find You", dahmer: "Dahmer", "monster the jeffrey dahmer story": "Dahmer", bridgerton: "Bridgerton", "queens gambit": "The Queen's Gambit" },
+    no: ["Money Heist", "The Crown", "Ozark", "You", "The Witcher", "Bird Box", "Red Notice"],
+  },
+  "broadway-grosses": {
+    ok: { "lion king": "The Lion King", wicked: "Wicked", phantom: "The Phantom of the Opera", "phantom of the opera": "The Phantom of the Opera", hamilton: "Hamilton", "book of mormon": "The Book of Mormon", chicago: "Chicago", aladin: "Aladdin", "mama mia": "Mamma Mia!" },
+    no: ["Les Misérables", "Cats", "Hadestown", "Rent", "Moulin Rouge", "Frozen"],
+  },
+  "fast-food-sales": {
+    ok: { mcdonalds: "McDonald's", "mcdonald's": "McDonald's", "mickey ds": "McDonald's", starbucks: "Starbucks", "chick fil a": "Chick-fil-A", chickfila: "Chick-fil-A", "taco bel": "Taco Bell", wendys: "Wendy's", "dunkin donuts": "Dunkin'", dunkin: "Dunkin'", chipotle: "Chipotle", "burger king": "Burger King" },
+    no: ["Subway", "Domino's", "Popeyes", "Sonic", "Panera", "KFC", "Pizza Hut", "Burger"],
+  },
+  "us-vehicles-2025": {
+    ok: { f150: "Ford F-Series", "f-150": "Ford F-Series", "ford f series": "Ford F-Series", silverado: "Chevrolet Silverado", "chevy silverado": "Chevrolet Silverado", rav4: "Toyota RAV4", "honda crv": "Honda CR-V", "dodge ram": "Ram pickup", "ram 1500": "Ram pickup", "gmc sierra": "GMC Sierra", equinox: "Chevrolet Equinox", camry: "Toyota Camry", "toyota camery": "Toyota Camry" },
+    no: ["Tesla Model Y", "Honda Civic", "Toyota Corolla", "Toyota Tacoma", "Jeep Grand Cherokee", "Ford", "Toyota", "Chevrolet"],
+  },
+  "best-selling-cars-ever": {
+    ok: { corolla: "Toyota Corolla", "toyota corola": "Toyota Corolla", "f-150": "Ford F-Series", "f series": "Ford F-Series", "vw golf": "Volkswagen Golf", golf: "Volkswagen Golf", passat: "Volkswagen Passat", "honda civic": "Honda Civic", camry: "Toyota Camry", "ford fiesta": "Ford Fiesta", beetle: "Volkswagen Beetle", "vw bug": "Volkswagen Beetle", "volkswagon beetle": "Volkswagen Beetle" },
+    no: ["Model T", "Ford Model T", "Honda Accord", "Ford Focus", "Toyota RAV4", "Lada", "Toyota", "Volkswagen"],
+  },
+  "most-visited-websites": {
+    ok: { youtube: "YouTube", "you tube": "YouTube", facebook: "Facebook", instagram: "Instagram", insta: "Instagram", chatgpt: "ChatGPT", "chat gpt": "ChatGPT", twitter: "X", x: "X", reddit: "Reddit", bing: "Bing / TikTok", tiktok: "Bing / TikTok" },
+    no: ["Google", "Wikipedia", "Amazon", "Yahoo", "WhatsApp", "Netflix", "Baidu", "Gmail"],
+  },
+  "survey-programming-languages": {
+    ok: { javascript: "JavaScript", js: "JavaScript", "java script": "JavaScript", html: "HTML/CSS", css: "HTML/CSS", sql: "SQL", postgres: "SQL", python: "Python", pyhton: "Python", bash: "Bash/Shell", shell: "Bash/Shell", powershell: "Bash/Shell" },
+    no: ["Java", "TypeScript", "C#", "C++", "C", "Go", "Rust", "PHP"],
+  },
+  "us-rivers": {
+    ok: { "missouri river": "Missouri", missouri: "Missouri", missisippi: "Mississippi", "mississippi river": "Mississippi", yukon: "Yukon", "rio grande": "Rio Grande", "saint lawrence": "St. Lawrence", "st lawrence river": "St. Lawrence", arkansas: "Arkansas", "colorado river": "Colorado", atchafalaya: "Atchafalaya" },
+    no: ["Ohio", "Columbia", "Snake", "Red", "Hudson", "Tennessee", "Amazon"],
+  },
 };
 
 /**
@@ -341,4 +402,62 @@ export const ARTIST_SONGS_OUTSIDE_TOP_8: Record<string, string[]> = {
   "spotify-fleetwood-mac": ["Gypsy", "Silver Springs", "Never Going Back Again", "You Make Loving Fun", "Songbird"],
   "spotify-imagine-dragons": ["Bad Liar", "Sucker for Pain", "On Top of the World", "It's Time", "Follow You"],
   "spotify-arctic-monkeys": ["Arabella", "I Bet You Look Good on the Dancefloor", "Knee Socks", "When the Sun Goes Down", "Mardy Bum"],
+  "spotify-bad-bunny": ["Callaita", "BAILE INoLVIDABLE", "Efecto", "Yonaguni", "Safaera"],
+  "spotify-sza": ["Saturn", "Love Galore", "Open Arms", "Broken Clocks", "The Weekend"],
+  "spotify-justin-timberlake": ["4 Minutes", "Give It To Me", "Ayo Technology", "Love Never Felt So Good", "Suit & Tie"],
+};
+
+/**
+ * Pick-from-a-list categories: list options (by name, as the dropdown shows them) that must count as an answer, and
+ * ones that must not. Mostly for the tied answers, where several options share one slice.
+ */
+export const PICK_EXPECTATIONS: Record<string, Expectation> = {
+  "nba-championships": {
+    ok: { "Boston Celtics": "Boston Celtics", "Los Angeles Lakers": "Los Angeles Lakers", "Detroit Pistons": "76ers / Pistons / Heat / Knicks", "Miami Heat": "76ers / Pistons / Heat / Knicks", "New York Knicks": "76ers / Pistons / Heat / Knicks", "Philadelphia 76ers": "76ers / Pistons / Heat / Knicks" },
+    no: ["Houston Rockets", "Milwaukee Bucks", "Denver Nuggets", "Oklahoma City Thunder"],
+  },
+  "nba-assists": {
+    ok: { "John Stockton": "John Stockton", "Jason Kidd": "Jason Kidd", "Mark Jackson": "Mark Jackson", "LeBron James": "LeBron James" },
+    no: ["Isiah Thomas", "Gary Payton", "Oscar Robertson", "Bob Cousy"],
+  },
+  "nba-rebounds": {
+    ok: { "Wilt Chamberlain": "Wilt Chamberlain", "Bill Russell": "Bill Russell", "Robert Parish": "Robert Parish" },
+    no: ["Dennis Rodman", "Shaquille O'Neal", "Hakeem Olajuwon", "Kevin Garnett", "Dwight Howard"],
+  },
+  "hot-100-number-ones": {
+    ok: { "The Beatles": "The Beatles", "Mariah Carey": "Mariah Carey", Madonna: "The Supremes / Madonna", "The Supremes": "The Supremes / Madonna" },
+    no: ["Whitney Houston", "Stevie Wonder", "The Temptations", "Boyz II Men", "Janet Jackson"],
+  },
+  "populous-asian-countries": {
+    ok: { India: "India", China: "China", Japan: "Japan", Vietnam: "Vietnam" },
+    no: ["Russia", "Thailand", "Iran", "Turkey", "Myanmar"],
+  },
+  "latin-american-metros": {
+    ok: { "São Paulo": "São Paulo", "Mexico City": "Mexico City", "Bogotá": "Bogotá", "Belo Horizonte": "Belo Horizonte" },
+    no: ["Caracas", "Brasília", "Medellín", "Guadalajara", "Monterrey", "Havana"],
+  },
+  "texas-cities": {
+    ok: { Houston: "Houston", Dallas: "Dallas", "Fort Worth": "Fort Worth", Austin: "Austin" },
+    no: ["El Paso", "Arlington, Texas", "Corpus Christi", "Plano", "Frisco"],
+  },
+  "california-cities": {
+    ok: { "Los Angeles": "Los Angeles", "San Jose": "San Jose", "Long Beach": "Long Beach", Oakland: "Oakland" },
+    no: ["Bakersfield", "Anaheim", "Santa Ana", "Riverside", "Irvine"],
+  },
+  "time-zones": {
+    ok: { France: "France", Russia: "Russia", "New Zealand": "Denmark / New Zealand", Denmark: "Denmark / New Zealand" },
+    no: ["China", "Brazil", "India", "Mexico"],
+  },
+  "land-neighbors": {
+    ok: { China: "China", Russia: "Russia", France: "Austria / France / Serbia / Tanzania / Turkey / Zambia", Zambia: "Austria / France / Serbia / Tanzania / Turkey / Zambia", Turkey: "Austria / France / Serbia / Tanzania / Turkey / Zambia" },
+    no: ["United States", "India", "Hungary", "Sudan", "Niger"],
+  },
+  "coffee-per-person": {
+    ok: { Finland: "Finland", Iceland: "Iceland", Belgium: "Belgium" },
+    no: ["Brazil", "Italy", "United States", "Colombia", "Germany"],
+  },
+  "orange-producers": {
+    ok: { Brazil: "Brazil", "United States": "United States", Indonesia: "Indonesia" },
+    no: ["Italy", "Morocco", "South Africa", "Turkey", "Pakistan"],
+  },
 };
