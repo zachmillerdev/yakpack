@@ -102,16 +102,6 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").r
 /** The app's index.html for this page, with its preview put in. Anything that isn't the app's HTML passes through. */
 export async function servePage(request: Request, env: Env): Promise<Response> {
   const page = await env.ASSETS.fetch(request);
-  // Who asked for the page, to see which apps fetch link previews and what they got (Workers Logs in the dashboard).
-  console.log(
-    JSON.stringify({
-      page: new URL(request.url).pathname + new URL(request.url).search,
-      method: request.method,
-      status: page.status,
-      userAgent: request.headers.get("user-agent"),
-      country: (request as Request & { cf?: { country?: string } }).cf?.country,
-    }),
-  );
   if (request.method !== "GET" || !page.headers.get("content-type")?.includes("text/html")) return page;
 
   const url = new URL(request.url);
