@@ -17,6 +17,7 @@ import type { Env } from "./env";
 import { gameResult, myGames } from "./history";
 import { USER_HEADER, currentUser, getOrCreateUser, touchUser } from "./session";
 import { castVote, myVotes } from "./votes";
+import { servePage } from "./previews";
 
 export { BallparkRoom } from "./ballpark-room";
 export { SliceRoom } from "./slice-room";
@@ -243,7 +244,8 @@ export default {
         return json({ error: "upstream_error" }, 502);
       }
     }
-    // Only /api/* reaches the Worker (see run_worker_first in wrangler.toml).
-    return new Response("Not found", { status: 404 });
+    if (pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+    // A page of the app (see run_worker_first in wrangler.toml): its HTML, with its link preview.
+    return servePage(request, env);
   },
 };

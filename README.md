@@ -88,6 +88,16 @@ How a game runs (`worker/slice-room.ts`, using the same room setup as Ballpark):
 - Disconnected players keep their place and lives and are skipped. With unlimited time, if someone drops out on their turn, they're skipped after 20 seconds (that doesn't cost a life). If the only players with lives left have dropped out, the others wait 20 seconds for them, then the category ends. If everyone drops out, the game pauses, with no clock running, until someone comes back.
 - A game is saved as soon as its last category ends (before the host taps "See final results"), to `games` and `game_players` with `game_type = 'slice'`; the categories, who found each answer (by name) and each player's slice color are in the `settings` JSON. The results page rebuilds the answers from `categories.ts`, so a category that's later removed drops out of old results.
 
+## Link previews
+
+When a link to the site is shared (iMessage, WhatsApp, Slack, Discord…), the card comes from tags in the page's HTML: these apps don't run the site's JavaScript. `index.html` has the whole site's preview, and for the app's pages the Worker swaps in each page's own (`worker/previews.ts`, which is why `run_worker_first` in `wrangler.toml` includes the pages):
+
+- `/`, `/games` and each game's page: its title, tagline and image.
+- A room invite (`/games/slice?room=KQTR`): "Join my Slice game", with the room code.
+- A game's results (`/games/slice/results/…`): who won and with how many points, read from the database.
+
+The images are in `public/og/` (1200×630). To add a game, add it to `GAMES` in `previews.ts` with an image. Apps cache previews, so a link shared before a change can keep its old card.
+
 ## Tests
 
 `npm test` runs the tests (Vitest). Each test file sits next to the file it tests, in `src/games/slice/`:

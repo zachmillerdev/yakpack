@@ -1,0 +1,154 @@
+// Link previews: the card iMessage, WhatsApp, Slack, Discord and the like show for a link to the site. They read it
+// from tags in the page's HTML and don't run the site's JavaScript, so every page would otherwise get the same
+// preview. For pages (not /api or files), the Worker takes the app's index.html and puts in that page's title,
+// description and image: a room invite says which game to join, a game's results say who won.
+//
+// The images are in public/og/, 1200×630 (the size every app crops to).
+import type { Env } from "./env";
+
+interface Preview {
+  title: string;
+  description: string;
+  /** Path of the image, under public/. */
+  image: string;
+}
+
+const SITE: Preview = {
+  title: "Zach Miller",
+  description: "I make small games and tools, mostly for fun.",
+  image: "/og/site.png",
+};
+
+/** The games, as their links are previewed. Titles and taglines match src/games/index.ts. */
+const GAMES: Record<string, Preview & { name: string }> = {
+  ballpark: {
+    name: "Ballpark",
+    title: "Ballpark",
+    description: "The closer you get, the more you score. A guessing game for up to 8 players.",
+    image: "/og/ballpark.jpg",
+  },
+  slice: {
+    name: "Slice",
+    title: "Slice",
+    description: "Take turns grabbing the biggest slices of the pie. A party game for up to 8 players.",
+    image: "/og/slice.png",
+  },
+  "think-twice": {
+    name: "Think Twice",
+    title: "Think Twice",
+    description: "Classic brain teasers. Explain your reasoning and get it graded.",
+    image: "/og/think-twice.png",
+  },
+};
+
+const ROOM_CODE = /^[A-Z]{4}$/;
+
+/** The preview for a page of the site, or null to keep the default (the whole site's). */
+export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/") return SITE;
+  if (path === "/games") {
+    return { title: "The Yak Pack", description: "A herd of games for curious minds: Ballpark, Slice and Think Twice.", image: "/og/games.png" };
+  }
+
+  const match = path.match(/^\/games\/([a-z-]+)(?:\/(history|results)(?:\/([A-Za-z0-9_-]+))?)?$/);
+  const game = match && GAMES[match[1]];
+  if (!game) return null;
+  const [, , section, id] = match;
+
+  // A room invite: /games/slice?room=KQTR.
+  const room = url.searchParams.get("room")?.toUpperCase();
+  if (!section && room && ROOM_CODE.test(room) && match[1] !== "think-twice") {
+    return { ...game, title: `Join my ${game.name} game`, description: `Room ${room}. Tap to join: just pick a name, no sign-up.` };
+  }
+  if (section === "history") return { ...game, title: `My ${game.name} games` };
+  if (section === "results" && id) return (await resultsPreview(env, game, id)) ?? game;
+  return game;
+}
+
+/** "Zach won Slice with 512 points", from the saved game. Null if it can't be found. */
+async function resultsPreview(env: Env, game: Preview & { name: string }, id: string): Promise<Preview | null> {
+  try {
+    const rows = await env.DB.prepare(
+      `SELECT g.settings, p.display_name AS name, p.score, p.place
+         FROM games g JOIN game_players p ON p.game_id = g.id
+        WHERE g.id = ? ORDER BY p.place, p.display_name`,
+    )
+      .bind(id)
+      .all<{ settings: string; name: string; score: number; place: number }>();
+    const players = rows.results;
+    if (!players.length) return null;
+    const winners = players.filter((p) => p.place === players[0].place);
+    const names = winners.map((p) => p.name);
+    const together = names.length > 1 ? `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}` : names[0];
+    const title =
+      players.length === 1
+        ? `${names[0]} scored ${players[0].score} points in ${game.name}`
+        : winners.length > 1
+          ? `${together} tied in ${game.name}, with ${players[0].score} points`
+          : `${names[0]} won ${game.name} with ${players[0].score} points`;
+    const rounds = Number((JSON.parse(players[0].settings || "{}") as { rounds?: number }).rounds) || null;
+    const roundsText = rounds ? ` · ${rounds} ${game.name === "Slice" ? "categories" : "questions"}` : "";
+    const playersText = `${players.length} ${players.length === 1 ? "player" : "players"}`;
+    return { ...game, title, description: `${playersText}${roundsText}. See every answer and how everyone scored.` };
+  } catch (err) {
+    console.error("Couldn't read a game for its link preview", err);
+    return null;
+  }
+}
+
+const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** The app's index.html for this page, with its preview put in. Anything that isn't the app's HTML passes through. */
+export async function servePage(request: Request, env: Env): Promise<Response> {
+  const page = await env.ASSETS.fetch(request);
+  if (request.method !== "GET" || !page.headers.get("content-type")?.includes("text/html")) return page;
+
+  const url = new URL(request.url);
+  const preview = await previewFor(url, env);
+  if (!preview) return page;
+
+  // Always https: some apps won't show an image from a plain http address.
+  url.protocol = "https:";
+  const image = new URL(preview.image, url.origin).toString();
+  const tags = [
+    ["property", "og:type", "website"],
+    ["property", "og:site_name", "Zach Miller"],
+    ["property", "og:title", preview.title],
+    ["property", "og:description", preview.description],
+    ["property", "og:url", url.toString()],
+    ["property", "og:image", image],
+    ["property", "og:image:width", "1200"],
+    ["property", "og:image:height", "630"],
+    ["name", "twitter:card", "summary_large_image"],
+    ["name", "twitter:title", preview.title],
+    ["name", "twitter:description", preview.description],
+    ["name", "twitter:image", image],
+  ]
+    .map(([attr, key, value]) => `<meta ${attr}="${key}" content="${escape(value)}" />`)
+    .join("\n    ");
+
+  return new HTMLRewriter()
+    // The defaults in index.html (the whole site's preview) make way for this page's.
+    .on('meta[property^="og:"], meta[name^="twitter:"]', {
+      element(el) {
+        el.remove();
+      },
+    })
+    .on('meta[name="description"]', {
+      element(el) {
+        el.setAttribute("content", preview.description);
+      },
+    })
+    .on("title", {
+      element(el) {
+        el.setInnerContent(preview.title);
+      },
+    })
+    .on("head", {
+      element(el) {
+        el.append(tags, { html: true });
+      },
+    })
+    .transform(page);
+}

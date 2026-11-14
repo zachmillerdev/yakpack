@@ -13,11 +13,13 @@ routes = [
 command = "npm run build"
 
 # The built React app. Cloudflare serves these files directly. Any other address (like /games/ballpark)
-# gets index.html so the app can show the right page; /api/* goes to the Worker first.
+# gets index.html so the app can show the right page. /api/* goes to the Worker first, and so do the app's pages,
+# so the Worker can put each page's link preview into its HTML (worker/previews.ts).
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/", "/games", "/games/*"]
 
 # The Claude model that grades answers. Haiku is the fastest and cheapest.
 [vars]
