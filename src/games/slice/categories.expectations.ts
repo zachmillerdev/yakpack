@@ -387,6 +387,56 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { "michael jordan": "Michael Jordan", jordan: "Michael Jordan", mj: "Michael Jordan", "micheal jordan": "Michael Jordan", "scottie pippen": "Scottie Pippen", "scotty pippen": "Scottie Pippen", pippen: "Scottie Pippen", "bob love": "Bob Love", "luol deng": "Luol Deng", deng: "Luol Deng", "jerry sloan": "Jerry Sloan", "zach lavine": "Zach LaVine", "zack lavine": "Zach LaVine", "chet walker": "Chet Walker", "artis gilmore": "Artis Gilmore" },
     no: ["Derrick Rose", "Kirk Hinrich", "Dennis Rodman", "DeMar DeRozan", "Joakim Noah", "Jimmy Butler", "Reggie Theus", "Toni Kukoc", "Horace Grant"],
   },
+  // ── Added to reach 300 ──
+  "letter-frequency": {
+    ok: { e: "E", E: "E", t: "T", a: "A", o: "O", i: "I", I: "I", n: "N", s: "S", h: "H", "the letter e": "E" },
+    no: ["R", "D", "L", "U", "Z", "Q", "X", "EE"],
+  },
+  "common-words": {
+    ok: { the: "the", The: "the", of: "of", and: "and", to: "to", a: "a", an: "a", in: "in", for: "for", is: "is" },
+    no: ["on", "that", "by", "this", "be", "I", "it", "with", "teh", "thee"],
+  },
+  "longest-bones": {
+    ok: { femur: "Femur", "thigh bone": "Femur", femer: "Femur", tibia: "Tibia", shinbone: "Tibia", fibula: "Fibula", humerus: "Humerus", humorous: "Humerus", "funny bone": "Humerus", ulna: "Ulna", radius: "Radius", raduis: "Radius", rib: "Rib", ribs: "Rib", "7th rib": "Rib" },
+    no: ["Spine", "Sternum", "Pelvis", "Hip bone", "Skull", "Clavicle", "Collarbone", "Patella", "Scapula"],
+  },
+  "heaviest-organs": {
+    ok: { skin: "Skin", liver: "Liver", livr: "Liver", brain: "Brain", lungs: "Lungs", lung: "Lungs", heart: "Heart", kidney: "Kidneys", kidneys: "Kidneys", spleen: "Spleen", pancreas: "Pancreas", pancreus: "Pancreas" },
+    no: ["Stomach", "Intestines", "Thyroid", "Bladder", "Gallbladder", "Femur", "Eyes", "Appendix"],
+  },
+  "state-birds": {
+    ok: { cardinal: "Northern cardinal", "northern cardinal": "Northern cardinal", meadowlark: "Western meadowlark", "western meadowlark": "Western meadowlark", "meadow lark": "Western meadowlark", mockingbird: "Northern mockingbird", "mocking bird": "Northern mockingbird", robin: "American robin", "american robin": "American robin", goldfinch: "American goldfinch", "eastern goldfinch": "American goldfinch", bluebird: "Bluebird / chickadee / chicken", "mountain bluebird": "Bluebird / chickadee / chicken", chickadee: "Bluebird / chickadee / chicken", "blue hen": "Bluebird / chickadee / chicken" },
+    no: ["Bald eagle", "Eagle", "Blue jay", "Wren", "Brown thrasher", "California quail", "Pelican", "Loon", "Nene"],
+  },
+  "common-passwords": {
+    ok: { "123456": "123456", admin: "admin", ADMIN: "admin", "12345678": "12345678", "123456789": "123456789", "12345": "12345", password: "password", Password: "password", aa123456: "Aa123456", "1234567890": "1234567890" },
+    no: ["1234567", "1234", "qwerty", "111111", "password1", "Pass@123", "admin123", "abc123", "iloveyou", "passw0rd"],
+  },
+  "miss-universe": {
+    ok: { usa: "United States", "united states": "United States", america: "United States", venezuela: "Venezuela", venezuala: "Venezuela", "puerto rico": "Puerto Rico", mexico: "Mexico", philippines: "Philippines", phillipines: "Philippines", india: "India / South Africa / Sweden", "south africa": "India / South Africa / Sweden", sweden: "India / South Africa / Sweden" },
+    no: ["Colombia", "Brazil", "Thailand", "Japan", "Russia", "Canada", "Spain"],
+  },
+  "oldest-universities": {
+    ok: { bologna: "University of Bologna", "university of bologna": "University of Bologna", oxford: "University of Oxford", "oxford university": "University of Oxford", salamanca: "University of Salamanca", cambridge: "University of Cambridge", "cambridge university": "University of Cambridge", padua: "University of Padua", padova: "University of Padua", naples: "University of Naples", siena: "University of Siena", coimbra: "Coimbra / Macerata", macerata: "Coimbra / Macerata" },
+    no: ["Harvard", "Sorbonne", "University of Paris", "Al-Qarawiyyin", "Al-Azhar", "Heidelberg", "Prague", "St Andrews", "Yale"],
+  },
+  // ── Past 300 ──
+  "car-colors": {
+    ok: { white: "White", whte: "White", black: "Black", gray: "Gray", grey: "Gray", red: "Red", silver: "Silver", silvr: "Silver", blue: "Blue" },
+    no: ["Green", "Brown", "Beige", "Yellow", "Orange", "Gold", "Purple"],
+  },
+  "steam-peak-players": {
+    ok: { pubg: "PUBG: Battlegrounds", "playerunknown's battlegrounds": "PUBG: Battlegrounds", wukong: "Black Myth: Wukong", "black myth": "Black Myth: Wukong", palworld: "Palworld", "pal world": "Palworld", cs2: "Counter-Strike 2", csgo: "Counter-Strike 2", "counter strike": "Counter-Strike 2", "monster hunter": "Monster Hunter Wilds", "monster hunter wilds": "Monster Hunter Wilds", dota: "Dota 2", "dota 2": "Dota 2", cyberpunk: "Cyberpunk 2077", "cyberpunk 2077": "Cyberpunk 2077", "elden ring": "Elden Ring", "eldin ring": "Elden Ring" },
+    no: ["Baldur's Gate 3", "Apex Legends", "Fortnite", "Minecraft", "Marvel Rivals", "League of Legends", "GTA V", "Battlefield 6", "Monster Hunter World"],
+  },
+  "chess-openings": {
+    ok: { sicilian: "Sicilian Defense", "sicilian defence": "Sicilian Defense", "1.e4 c5": "Sicilian Defense", french: "French Defense", "french defence": "French Defense", scandinavian: "Scandinavian Defense", "center counter": "Scandinavian Defense", "caro kann": "Caro-Kann Defense", "caro-kann": "Caro-Kann Defense", "queens gambit": "Queen's Gambit", "queen's gambit": "Queen's Gambit", italian: "Italian Game", "giuoco piano": "Italian Game", english: "English Opening", "english opening": "English Opening", horwitz: "Horwitz Defense" },
+    no: ["Ruy Lopez", "Pirc Defense", "London System", "King's Indian", "King's Gambit", "Vienna Game", "Nimzo-Indian", "Dutch Defense", "Queen's Gambit Declined", "King's Pawn Game"],
+  },
+  "twitch-followers": {
+    ok: { kaicenat: "KaiCenat", "kai cenat": "KaiCenat", ibai: "Ibai", ninja: "Ninja", "tyler blevins": "Ninja", auronplay: "Auronplay", "auron play": "Auronplay", rubius: "Rubius", elrubius: "Rubius", xqc: "xQc", easyliker: "EasyLiker / TheGrefg", thegrefg: "EasyLiker / TheGrefg", grefg: "EasyLiker / TheGrefg" },
+    no: ["Tfue", "Shroud", "Pokimane", "Juansguarnizo", "IShowSpeed", "Jynxzi", "Summit1g", "TimTheTatman", "DrDisrespect"],
+  },
 };
 
 /**
@@ -503,5 +553,31 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "chicago-community-areas-income": {
     ok: { "North Center": "North Center", "Roscoe Village": "North Center", "Wicker Park": "West Town", Streeterville: "Near North Side", Loop: "Loop", Beverly: "Beverly" },
     no: ["Lake View", "Near South Side", "Mount Greenwood", "Hyde Park", "Near West Side", "Edgewater"],
+  },
+  // ── Added to reach 300 ──
+  "eurovision-wins": {
+    ok: { Ireland: "Ireland", Sweden: "Sweden", Luxembourg: "Luxembourg", "United Kingdom": "United Kingdom", Israel: "Israel", Ukraine: "Austria / Denmark / Italy / Norway / Switzerland / Ukraine", Norway: "Austria / Denmark / Italy / Norway / Switzerland / Ukraine" },
+    no: ["Bulgaria", "Germany", "Spain", "Finland", "Greece", "Russia"],
+  },
+  "tornado-states": {
+    ok: { Texas: "Texas", Kansas: "Kansas", Oklahoma: "Oklahoma", Florida: "Florida", Alabama: "Mississippi / Alabama", Mississippi: "Mississippi / Alabama" },
+    no: ["Missouri", "Colorado", "Louisiana", "Arkansas", "South Dakota", "Tennessee"],
+  },
+  "fortune-500-states": {
+    ok: { Texas: "Texas", California: "California", "New York": "New York", Ohio: "Ohio", Pennsylvania: "Pennsylvania" },
+    no: ["Minnesota", "Georgia", "New Jersey", "Massachusetts", "Washington", "Michigan"],
+  },
+  "michelin-countries": {
+    ok: { France: "France", Japan: "Japan", "United States": "United States", "United Kingdom": "United Kingdom", China: "China" },
+    no: ["Switzerland", "Belgium", "Netherlands", "Austria", "Portugal", "Mexico"],
+  },
+  "longest-ruling-leaders": {
+    ok: { Cameroon: "Cameroon", "Equatorial Guinea": "Equatorial Guinea", Uganda: "Uganda", Belarus: "Belarus", "Republic of the Congo": "Republic of the Congo", Djibouti: "Djibouti" },
+    no: ["Russia", "DR Congo", "Rwanda", "Turkey", "North Korea", "Brunei", "Venezuela"],
+  },
+  // ── Past 300 ──
+  "ikea-countries": {
+    ok: { Germany: "Germany", "United States": "United States", China: "China", Sweden: "Sweden" },
+    no: ["Canada", "Netherlands", "Japan", "Poland", "Russia", "Australia"],
   },
 };
