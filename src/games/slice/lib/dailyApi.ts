@@ -29,16 +29,17 @@ export async function shareResults(day: string, isToday: boolean): Promise<"shar
     if (r.status !== "finished") return "failed";
     const squares = r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("");
     const text = `Slice · ${pieName(r.number, isToday)}\n${r.total}/1000 · Top ${topPercent(r.counts, r.total)}%\n${squares}`;
-    const url = `${location.origin}/games/slice`;
+    // The link goes inside the text: some apps only keep a shared `url` and drop the text.
+    const message = `${text}\n${location.origin}/games/slice`;
     if (navigator.share) {
       try {
-        await navigator.share({ text, url });
+        await navigator.share({ text: message });
         return "shared";
       } catch (err) {
         if ((err as Error).name === "AbortError") return "shared";
       }
     }
-    await navigator.clipboard.writeText(`${text}\n${url}`);
+    await navigator.clipboard.writeText(message);
     return "copied";
   } catch {
     return "failed";

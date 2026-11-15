@@ -442,8 +442,15 @@ export class SliceRoom extends DurableObject<Env> {
 
       case "leave":
         if (room.daily) {
-          // Leaving a daily pie just pauses it, the same as closing the page.
+          // Leaving a daily pie in the middle of a category costs a heart (the turn you walked out on), then the
+          // pie waits for you with no clock running. Between categories, it just waits.
           this.pauseDaily(player);
+          if (room.phase === "turns" && this.currentTurn() === player.id) {
+            this.loseLife(player.id);
+            room.log.push({ playerId: player.id, result: "timeout", label: "", points: 0 });
+            this.nextTurn();
+          }
+          await this.saveIfGameOver();
           await this.save();
           ws.close(1000, "left");
           return;

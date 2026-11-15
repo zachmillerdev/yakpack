@@ -126,9 +126,9 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
           className={`${ui.btn} ${styles.leave}`}
           type="button"
           onClick={exit}
-          title={room.daily ? "Your pie waits for you: come back any time to finish it." : undefined}
+          title={room.daily ? "Come back any time to finish this pie. Leaving in the middle of a category costs a heart." : undefined}
         >
-          {room.daily ? "Pause" : "Leave room"}
+          {room.daily ? "Leave" : "Leave room"}
         </button>
       </div>
     </div>
