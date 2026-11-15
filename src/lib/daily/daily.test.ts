@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES } from "../../games/slice/categories";
 import { DAILY_CATEGORIES } from "../../games/slice/dailySettings";
-import { addDays, dailyDay, daysBetween, nextDailyAt, pickDailyItems, scoreCurve, topBand, topPercent } from "./daily";
+import { addDays, curveBandwidth, dailyDay, daysBetween, nextDailyAt, pickDailyItems, scoreCurve, topBand, topPercent } from "./daily";
 
 describe("days", () => {
   it("roll over at midnight Central, not UTC", () => {
@@ -90,6 +90,20 @@ describe("Top %", () => {
 });
 
 describe("the curve", () => {
+  it("shows two players far apart as two humps with a real dip between them", () => {
+    const curve = scoreCurve([[380, 1], [473, 1]], 1000);
+    const at = (x: number) => curve.reduce((best, p) => (Math.abs(p[0] - x) < Math.abs(best[0] - x) ? p : best))[1];
+    expect(at(426)).toBeLessThan(0.5 * Math.min(at(380), at(473)));
+  });
+
+  it("smooths more for spread-out scores and less as players pile up, within 2–6% of the top score", () => {
+    const few = curveBandwidth([[200, 1], [800, 1]], 1000);
+    const many = curveBandwidth([[450, 400], [500, 500], [550, 400]], 1000);
+    expect(few).toBeLessThanOrEqual(60);
+    expect(many).toBeGreaterThanOrEqual(20);
+    expect(many).toBeLessThan(few);
+  });
+
   it("peaks at 1 where most scores are", () => {
     const curve = scoreCurve([[300, 1], [600, 50], [900, 2]], 1000, 40, 100);
     const peak = curve.reduce((best, p) => (p[1] > best[1] ? p : best));

@@ -20,7 +20,7 @@ export default function DailyCurve({
   height?: number;
 }) {
   const clip = `curve${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const points = scoreCurve(counts, max, max * (max > 100 ? 0.04 : 0.07), 120);
+  const points = scoreCurve(counts, max, undefined, 160);
   const pad = 6;
   const base = height - 18;
   const top = 26;

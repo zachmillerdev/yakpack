@@ -105,10 +105,41 @@ export function playerCount(counts: ScoreCounts): number {
 }
 
 /**
- * A smooth curve of how scores spread out (a kernel density estimate), as `steps + 1` points [score, height] from 0 to
- * `max`, with the tallest point at height 1. `bandwidth` is how much each score is smoothed out, in points.
+ * How much to smooth a curve of these scores (the bandwidth, in points): Silverman's rule of thumb, which narrows as
+ * more players come in and as scores bunch up, made sharper (×0.4) so separate clumps of players show as
+ * separate humps, and kept between 2% and 6% of `max` (4% and 8% for a single category, whose scores come in bigger
+ * steps) so it's never spiky or a featureless blob.
  */
-export function scoreCurve(counts: ScoreCounts, max: number, bandwidth: number, steps = 100): [number, number][] {
+export function curveBandwidth(counts: ScoreCounts, max: number): number {
+  const n = counts.reduce((sum, [, c]) => sum + c, 0);
+  const coarse = max <= 100;
+  const lo = max * (coarse ? 0.04 : 0.02);
+  const hi = max * (coarse ? 0.08 : 0.06);
+  if (n < 2) return hi;
+  const mean = counts.reduce((sum, [s, c]) => sum + s * c, 0) / n;
+  const sd = Math.sqrt(counts.reduce((sum, [s, c]) => sum + c * (s - mean) ** 2, 0) / (n - 1));
+  // The middle half's spread, so a few far-off scores don't widen everything.
+  const sorted = counts.filter(([, c]) => c > 0).sort((a, b) => a[0] - b[0]);
+  const at = (q: number) => {
+    let seen = 0;
+    for (const [s, c] of sorted) {
+      seen += c;
+      if (seen >= q * n) return s;
+    }
+    return sorted[sorted.length - 1][0];
+  };
+  const iqr = at(0.75) - at(0.25);
+  const spread = iqr > 0 ? Math.min(sd, iqr / 1.34) : sd;
+  const h = 0.4 * 0.9 * spread * n ** -0.2;
+  return Math.min(hi, Math.max(lo, h || hi));
+}
+
+/**
+ * A smooth curve of how scores spread out (a kernel density estimate), as `steps + 1` points [score, height] from 0 to
+ * `max`, with the tallest point at height 1. `bandwidth` is how much each score is smoothed out, in points (by
+ * default, curveBandwidth).
+ */
+export function scoreCurve(counts: ScoreCounts, max: number, bandwidth = curveBandwidth(counts, max), steps = 100): [number, number][] {
   const points: [number, number][] = [];
   for (let i = 0; i <= steps; i++) {
     const x = (i / steps) * max;
