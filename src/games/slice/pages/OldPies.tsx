@@ -29,9 +29,8 @@ export default function OldPies() {
 
   return (
     <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
-      <section className={ui.panel}>
+      <section className={`${ui.panel} ${styles.oldPies}`}>
         <h2 className={ui.panelTitle}>Old pies</h2>
-        <p className={ui.muted}>Every pie so far, today's included. Play the ones you missed: they count toward that day's results.</p>
         <div className={`${ui.seg} ${styles.filters}`} role="group" aria-label="Show">
           {(
             [
