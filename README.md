@@ -134,7 +134,7 @@ Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`).
 
 ### The Daily pie
 
-Everyone gets the same 10 categories each day, with 30 seconds a guess and 3 hearts a category, one try each. Slice's settings are in `src/games/slice/dailySettings.ts`.
+Everyone gets the same 5 categories each day (10 until November 2026), with 30 seconds per guess and 3 hearts a category, one try each. Slice's settings are in `src/games/slice/dailySettings.ts`.
 
 The daily machinery is shared, so another game (Ballpark, say) can get a daily the same way: the days, picking, percentile and curve code is in `src/lib/daily/` (tested in `daily.test.ts`, with the curve and Top % pill components), and the server side is `worker/daily.ts`, which works for any game described by a `DailyGame` (Slice's is in `worker/slice-daily.ts`). Its tables have a `game` column. A new game's daily needs its own `DailyGame`, a solo mode in its room, its API routes and pages, and an entry in `DAILY_GAMES` in `worker/index.ts` for the nightly run.
 

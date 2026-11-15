@@ -2,6 +2,7 @@
 import type { DailyLeftover, DailyResults, DailyToday } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
 import { topBand, topPercent } from "../../../lib/daily/daily";
+import { DAILY_MAX } from "../dailySettings";
 
 async function get<T>(path: string): Promise<T> {
   await ensureSession();
@@ -29,7 +30,7 @@ export async function shareResults(day: string): Promise<"shared" | "copied" | "
     if (r.status !== "finished") return "failed";
     const squares = r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("");
     const top = topPercent(r.counts, r.total);
-    const text = `Slice · ${pieName(r.number)}\n${r.total}/1000${top != null ? ` · Top ${top}%` : ""}\n${squares}`;
+    const text = `Slice · ${pieName(r.number)}\n${r.total}/${DAILY_MAX}${top != null ? ` · Top ${top}%` : ""}\n${squares}`;
     // The link goes inside the text: some apps only keep a shared `url` and drop the text.
     const message = `${text}\n${location.origin}/games/slice`;
     if (navigator.share) {

@@ -80,7 +80,7 @@ export type DailyScoreCounts = [number, number][];
 
 /** Your play of one day's daily. */
 export interface DailyPlay {
-  /** 0–1000, or null while you're still playing. */
+  /** The final score (for Slice, 0–500), or null while you're still playing. */
   total: number | null;
   finished: boolean;
   /** Your "Top N%" among everyone who's finished that day's pie, once you've finished. */

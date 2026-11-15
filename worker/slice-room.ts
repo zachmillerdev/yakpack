@@ -31,7 +31,7 @@ import {
 import type { Env } from "./env";
 import { saveGameSummary } from "./history";
 import { finishPlayStatements, startPlay } from "./daily";
-import { DAILY_GAME, DAILY_LIVES, DAILY_TIMER } from "../src/games/slice/dailySettings";
+import { DAILY_CATEGORIES, DAILY_GAME, DAILY_LIVES, DAILY_TIMER } from "../src/games/slice/dailySettings";
 import { USER_HEADER } from "./session";
 
 interface Player {
@@ -189,6 +189,29 @@ export class SliceRoom extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
+  /**
+   * A pie started back when the daily had more categories (10, until November 2026): cut it to the first
+   * DAILY_CATEGORIES, like migration 0004 did to the saved ones. If it was already past them, it ends here, with only
+   * the first ones' points counting, and is saved.
+   */
+  private async trimDaily(owner: Player): Promise<void> {
+    const room = this.room!;
+    if (room.categoryIds.length <= DAILY_CATEGORIES) return;
+    room.categoryIds = room.categoryIds.slice(0, DAILY_CATEGORIES);
+    room.settings = { ...room.settings, rounds: DAILY_CATEGORIES };
+    if (room.round < DAILY_CATEGORIES) return;
+    room.history = room.history.slice(0, DAILY_CATEGORIES);
+    owner.score = room.history.reduce((sum, c) => {
+      const answers = getCategory(c.categoryId)?.answers ?? [];
+      return sum + c.foundBy.reduce((s, by, i) => s + (by === owner.id ? (answers[i]?.points ?? 0) : 0), 0);
+    }, 0);
+    room.round = DAILY_CATEGORIES - 1;
+    this.clearCategory();
+    room.phase = "finished";
+    await this.saveGame();
+    await this.save();
+  }
+
   /** Join (or, the first time, set up and start) a daily pie: a room only its owner can play. */
   private async joinDaily(url: URL, name: string, userId?: string): Promise<{ player: Player } | { error: JoinError }> {
     if (!userId) return { error: "no_room" };
@@ -202,7 +225,7 @@ export class SliceRoom extends DurableObject<Env> {
         phase: "lobby",
         hostId: null,
         players: [],
-        settings: { rounds: 10, timer: DAILY_TIMER, lives: DAILY_LIVES },
+        settings: { rounds: DAILY_CATEGORIES, timer: DAILY_TIMER, lives: DAILY_LIVES },
         categoryIds,
         round: 0,
         foundBy: [],
@@ -224,7 +247,10 @@ export class SliceRoom extends DurableObject<Env> {
     const room = this.room;
     if (room.daily?.userId !== userId) return { error: "no_room" };
     const owner = room.players[0];
-    if (owner) return this.join(name, owner.token, userId);
+    if (owner) {
+      await this.trimDaily(owner);
+      return this.join(name, owner.token, userId);
+    }
     // First visit: the one player, and straight into the first category.
     const player: Player = { id: crypto.randomUUID(), name: name || "You", token: crypto.randomUUID(), joinedAt: Date.now(), score: 0, connected: true, color: 0, userId };
     room.players.push(player);
@@ -771,7 +797,8 @@ export class SliceRoom extends DurableObject<Env> {
   private async saveDaily(player: Player): Promise<void> {
     const room = this.room!;
     const daily = room.daily!;
-    const scores = room.history.map((c) => {
+    const history = room.history.slice(0, DAILY_CATEGORIES);
+    const scores = history.map((c) => {
       const answers = getCategory(c.categoryId)?.answers ?? [];
       return c.foundBy.reduce((sum, by, i) => sum + (by === player.id ? (answers[i]?.points ?? 0) : 0), 0);
     });
@@ -786,7 +813,7 @@ export class SliceRoom extends DurableObject<Env> {
             mode: "daily",
             day: daily.day,
             number: daily.number,
-            categories: room.history.map((c) => ({ id: c.categoryId, foundBy: c.foundBy.map((id) => (id ? player.name : null)) })),
+            categories: history.map((c) => ({ id: c.categoryId, foundBy: c.foundBy.map((id) => (id ? player.name : null)) })),
             colors: { [player.name]: player.color },
           },
           startedAt: room.startedAt ?? finishedAt,

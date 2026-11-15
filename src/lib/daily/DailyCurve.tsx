@@ -4,7 +4,7 @@ import styles from "./daily.module.css";
 
 /**
  * Everyone's scores as a smooth curve, with yours marked and the area to its left (the players you beat) shaded.
- * `max` is the top score (1000 for a whole pie, 100 for a category).
+ * `max` is the top score (for Slice: 500 for a whole pie, 100 for a category).
  */
 export default function DailyCurve({
   counts,

@@ -5,6 +5,7 @@ import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { loadName } from "../../../lib/rooms/tickets";
 import { DAY_PATTERN, dailyDay, longDate, playerCount, topPercent } from "../../../lib/daily/daily";
 import { fetchResults, pieName, shareResults } from "../lib/dailyApi";
+import { DAILY_MAX } from "../dailySettings";
 import ui from "../../ballpark/components/ui.module.css";
 import DailyCurve from "../../../lib/daily/DailyCurve";
 import Room from "../components/Room";
@@ -113,11 +114,11 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
           <div className={styles.resultsHead}>
             <div className={styles.score}>
               <span className={ui.digits}>{r.total}</span>
-              <small> / 1000</small>
+              <small> / {DAILY_MAX}</small>
             </div>
             <TopPill top={top} big />
           </div>
-          <DailyCurve counts={r.counts} score={r.total} max={1000} />
+          <DailyCurve counts={r.counts} score={r.total} max={DAILY_MAX} />
           <p className={styles.curveNote}>
             {top == null
               ? "You're the first to play this pie. Check back later to see how you compare."
