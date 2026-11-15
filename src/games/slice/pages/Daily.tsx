@@ -119,8 +119,9 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
           </div>
           <DailyCurve counts={r.counts} score={r.total} max={1000} />
           <p className={styles.curveNote}>
-            Top {top}% of {players.toLocaleString()} {players === 1 ? "player" : "players"}
-            {isToday ? " so far" : ""}.
+            {top == null
+              ? "You're the first to play this pie. Check back later to see how you compare."
+              : `Top ${top}% of ${players.toLocaleString()} players${isToday ? " so far" : ""}.`}
           </p>
           <div className={styles.buttons}>
             <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={share}>
@@ -158,7 +159,7 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
                     <div className={styles.catOpen}>
                       <DailyCurve counts={c.counts} score={c.score} max={100} height={96} />
                       <p className={styles.curveNote}>
-                        You scored {c.score} of 100: Top {catTop}% in this category.
+                        You scored {c.score} of 100{catTop != null ? `: Top ${catTop}% in this category` : ""}.
                       </p>
                     </div>
                   )}

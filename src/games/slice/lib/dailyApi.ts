@@ -28,7 +28,8 @@ export async function shareResults(day: string): Promise<"shared" | "copied" | "
     const r = await fetchResults(day);
     if (r.status !== "finished") return "failed";
     const squares = r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("");
-    const text = `Slice · ${pieName(r.number)}\n${r.total}/1000 · Top ${topPercent(r.counts, r.total)}%\n${squares}`;
+    const top = topPercent(r.counts, r.total);
+    const text = `Slice · ${pieName(r.number)}\n${r.total}/1000${top != null ? ` · Top ${top}%` : ""}\n${squares}`;
     // The link goes inside the text: some apps only keep a shared `url` and drop the text.
     const message = `${text}\n${location.origin}/games/slice`;
     if (navigator.share) {

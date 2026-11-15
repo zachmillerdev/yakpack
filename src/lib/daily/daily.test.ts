@@ -61,24 +61,31 @@ describe("Top %", () => {
     expect(topPercent(counts, 900)).toBe(1);
   });
 
-  it("counts ties as half above and half below", () => {
-    // 100 players: 10 ahead of a 30-way tie. Ahead of you: 10, plus half of the 29 others who tied, plus you.
+  it("counts a tie as half a win", () => {
+    // 100 players: 10 ahead of a 30-way tie, 60 behind. You beat the 60, and half of the 29 others who tied.
     const counts: [number, number][] = [[100, 10], [80, 30], [20, 60]];
-    expect(topPercent(counts, 80)).toBe(Math.round(((10 + 14.5 + 1) / 100) * 100));
+    expect(topPercent(counts, 80)).toBe(Math.round(100 - ((60 + 14.5) / 99) * 100));
+  });
+
+  it("compares you with the others only (two players: win, tie, lose)", () => {
+    expect(topPercent([[90, 1], [50, 1]], 90)).toBe(1);
+    expect(topPercent([[70, 2]], 70)).toBe(50);
+    expect(topPercent([[90, 1], [50, 1]], 50)).toBe(100);
   });
 
   it("the worst score is Top 100%", () => {
     expect(topPercent([[900, 9], [10, 1]], 10)).toBe(100);
   });
 
-  it("the only player is Top 100%, with nobody to beat yet", () => {
-    expect(topPercent([[612, 1]], 612)).toBe(100);
+  it("is null for the only player, with nobody to compare against yet", () => {
+    expect(topPercent([[612, 1]], 612)).toBeNull();
   });
 
   it("is green, yellow or red by thirds", () => {
     expect(topBand(18)).toBe("high");
     expect(topBand(50)).toBe("middle");
     expect(topBand(80)).toBe("low");
+    expect(topBand(null)).toBe("high");
   });
 });
 

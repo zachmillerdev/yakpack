@@ -80,22 +80,23 @@ export function pickDailyItems(ids: string[], recent: Set<string>, count: number
 export type ScoreCounts = [number, number][];
 
 /**
- * Where a score ranks among everyone's, as "Top N%" (1–100): the share of players above you, counting the others who
- * tied with you as half above and half below. Your own play is in `counts`. The best score alone is Top 1%; the only
- * player is Top 100% (there's nobody to beat yet).
+ * Where a score ranks among everyone else's, as "Top N%" (1–100): 100 minus the share of the other players you beat,
+ * with a tie counting as half a win. Your own play is in `counts` (and left out of the comparison). Beat everyone:
+ * Top 1% (never 0); tie with everyone: Top 50%; lose to everyone: Top 100%. Null when there's nobody else yet.
  */
-export function topPercent(counts: ScoreCounts, score: number): number {
+export function topPercent(counts: ScoreCounts, score: number): number | null {
   let total = 0;
-  let above = 0;
+  let below = 0;
   let same = 0;
   for (const [s, n] of counts) {
     total += n;
-    if (s > score) above += n;
+    if (s < score) below += n;
     else if (s === score) same += n;
   }
-  if (total <= 0) return 100;
-  const ahead = above + Math.max(0, same - 1) / 2 + 1;
-  return Math.min(100, Math.max(1, Math.round((ahead / total) * 100)));
+  const others = total - 1;
+  if (others <= 0) return null;
+  const beaten = below + Math.max(0, same - 1) / 2;
+  return Math.min(100, Math.max(1, Math.round(100 - (beaten / others) * 100)));
 }
 
 /** How many players there are in `counts`. */
@@ -122,7 +123,8 @@ export function scoreCurve(counts: ScoreCounts, max: number, bandwidth: number, 
   return top > 0 ? points.map(([x, y]) => [x, y / top]) : points;
 }
 
-/** Green, yellow or red for a "Top N%": the top third, the middle third, the bottom third. */
-export function topBand(top: number): "high" | "middle" | "low" {
+/** Green, yellow or red for a "Top N%": the top third, the middle third, the bottom third. Null (the first player): green. */
+export function topBand(top: number | null): "high" | "middle" | "low" {
+  if (top == null) return "high";
   return top <= 33 ? "high" : top <= 66 ? "middle" : "low";
 }
