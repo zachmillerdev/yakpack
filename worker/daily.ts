@@ -225,12 +225,12 @@ async function streakOf(env: Env, game: string, user: User, today: string): Prom
   return streak;
 }
 
-/** GET /api/<game>/daily/leftovers: every daily before today, newest first, with your play and Top % where you've played. */
+/** GET /api/<game>/daily/leftovers: every day so far (today's included), newest first, with your play and Top % where you've played. */
 export async function leftovers(env: Env, g: DailyGame, user: User | null): Promise<DailyLeftover[]> {
   const { results } = await env.DB.prepare(
     `SELECT d.day, d.number, p.started_at, p.finished_at, p.total, p.scores, p.game_id
        FROM daily d LEFT JOIN daily_plays p ON p.game = d.game AND p.day = d.day AND p.user_id = ?
-      WHERE d.game = ? AND d.day < ? ORDER BY d.day DESC LIMIT 400`,
+      WHERE d.game = ? AND d.day <= ? ORDER BY d.day DESC LIMIT 400`,
   )
     .bind(user?.id ?? "", g.game, dailyDay())
     .all<PlayRow & { number: number }>();

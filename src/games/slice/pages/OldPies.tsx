@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyLeftover } from "../../../lib/apiTypes";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
-import { shortDate } from "../../../lib/daily/daily";
+import { dailyDay, shortDate } from "../../../lib/daily/daily";
 import { fetchLeftovers } from "../lib/dailyApi";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../components/Daily.module.css";
 import { SliceShell } from "../Slice";
 
-type Filter = "all" | "missed" | "played";
+type Filter = "all" | "played" | "notPlayed";
 
 /**
- * /games/slice/old-pies: every pie before today, newest first. Play the ones you missed (they count toward that
+ * /games/slice/old-pies: every pie so far, today's included, newest first. Play the ones you missed (they count toward that
  * day's results, but not your streak), or look back at your results.
  */
 export default function OldPies() {
@@ -24,20 +24,20 @@ export default function OldPies() {
     fetchLeftovers().then(setDays, () => setFailed(true));
   }, []);
 
-  const missed = days?.filter((d) => !d.play?.finished) ?? [];
-  const shown = days?.filter((d) => filter === "all" || (filter === "missed") === !d.play?.finished) ?? [];
+  const shown = days?.filter((d) => filter === "all" || (filter === "notPlayed") === !d.play?.finished) ?? [];
+  const today = dailyDay();
 
   return (
     <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
       <section className={ui.panel}>
         <h2 className={ui.panelTitle}>Old pies</h2>
-        <p className={ui.muted}>Earlier pies. Play the ones you missed: they count toward that day's results.</p>
+        <p className={ui.muted}>Every pie so far, today's included. Play the ones you missed: they count toward that day's results.</p>
         <div className={`${ui.seg} ${styles.filters}`} role="group" aria-label="Show">
           {(
             [
               ["all", "All"],
-              ["missed", `Missed${days ? ` (${missed.length})` : ""}`],
               ["played", "Played"],
+              ["notPlayed", "Not played"],
             ] as const
           ).map(([key, label]) => (
             <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>
@@ -51,21 +51,23 @@ export default function OldPies() {
           <p className={ui.muted}>Loading…</p>
         ) : !shown.length ? (
           <p className={ui.muted}>
-            {!days.length ? "No old pies yet: the first pie is today's." : filter === "missed" ? "You haven't missed any. Nice!" : "Nothing here yet."}
+            {!days.length ? "No pies yet." : filter === "notPlayed" ? "You've played every pie. Nice!" : "Nothing here yet."}
           </p>
         ) : (
           <ul className={styles.list}>
             {shown.map((d) => (
               <li key={d.day} className={styles.row}>
                 <div>
-                  <div className={styles.rowTitle}>Old pie #{d.number}</div>
+                  <div className={styles.rowTitle}>Pie #{d.number}</div>
                   <div className={styles.rowSub}>
-                    {shortDate(d.day)}
+                    {d.day === today ? "Today" : shortDate(d.day)}
                     {d.play?.finished
                       ? ` · ${d.play.total}${d.play.top != null ? ` · Top ${d.play.top}%` : ""}`
                       : d.play
                         ? " · started"
-                        : " · missed"}
+                        : d.day === today
+                          ? " · not played yet"
+                          : " · missed"}
                   </div>
                 </div>
                 <Link

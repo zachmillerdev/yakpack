@@ -47,7 +47,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
   const done = !!play?.finished;
   const share = async () => {
     if (!today) return;
-    const result = await shareResults(today.day, true);
+    const result = await shareResults(today.day);
     setShared(result === "copied" ? "Copied!" : result === "failed" ? "Couldn't share" : null);
     setTimeout(() => setShared(null), 2000);
   };

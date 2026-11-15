@@ -14,21 +14,21 @@ export const fetchToday = () => get<DailyToday>("/api/slice/daily");
 export const fetchLeftovers = () => get<DailyLeftover[]>("/api/slice/daily/leftovers");
 export const fetchResults = (day: string) => get<DailyResults>(`/api/slice/daily/${day}/results`);
 
-/** "Today's pie #142" for today's, "Old pie #140" for an earlier one. */
-export function pieName(number: number, isToday: boolean): string {
-  return `${isToday ? "Today's pie" : "Old pie"} #${number}`;
+/** "Pie #142" */
+export function pieName(number: number): string {
+  return `Pie #${number}`;
 }
 
 /**
  * Share a finished pie: your score, Top %, and a square per category (green, yellow or red for how you did against
  * everyone). Uses the phone's share sheet where there is one, otherwise copies the text. Returns what happened.
  */
-export async function shareResults(day: string, isToday: boolean): Promise<"shared" | "copied" | "failed"> {
+export async function shareResults(day: string): Promise<"shared" | "copied" | "failed"> {
   try {
     const r = await fetchResults(day);
     if (r.status !== "finished") return "failed";
     const squares = r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("");
-    const text = `Slice · ${pieName(r.number, isToday)}\n${r.total}/1000 · Top ${topPercent(r.counts, r.total)}%\n${squares}`;
+    const text = `Slice · ${pieName(r.number)}\n${r.total}/1000 · Top ${topPercent(r.counts, r.total)}%\n${squares}`;
     // The link goes inside the text: some apps only keep a shared `url` and drop the text.
     const message = `${text}\n${location.origin}/games/slice`;
     if (navigator.share) {

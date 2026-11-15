@@ -15,7 +15,6 @@ import {
   type TurnLogEntry,
 } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
-import { dailyDay } from "../../../lib/daily/daily";
 import { useSliceSounds, useTicks } from "../lib/useSounds";
 import { useTap } from "../../ballpark/lib/useTap";
 import OptionPicker from "../../ballpark/components/OptionPicker";
@@ -114,7 +113,7 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
       <div className={`${styles.bar} ${styles.roomFooter}`}>
         {room.daily ? (
           <span>
-            {room.daily.day === todayKey() ? "Today's pie" : "Old pie"} <span className={ui.digits}>#{room.daily.number}</span>
+            Pie <span className={ui.digits}>#{room.daily.number}</span>
           </span>
         ) : (
           <span>
@@ -134,9 +133,6 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
     </div>
   );
 }
-
-/** Today's date for daily pies (US Central). */
-const todayKey = () => dailyDay();
 
 /** Phones only: the screen's main button, kept at the bottom of the screen (see ui.module.css .actionBar). */
 function ActionBar({ children }: { children: ReactNode }) {

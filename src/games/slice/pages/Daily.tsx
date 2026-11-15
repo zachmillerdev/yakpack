@@ -23,7 +23,7 @@ export default function Daily() {
   const { day = "" } = useParams();
   const navigate = useNavigate();
   const isToday = day === dailyDay();
-  useDocumentTitle(`${isToday ? "Today's pie" : "Old pie"} · Slice`, "/icons/slice.svg");
+  useDocumentTitle(`${isToday ? "Today's pie" : "Pie"} · Slice`, "/icons/slice.svg");
   const [results, setResults] = useState<DailyResults | null>(null);
   const [failed, setFailed] = useState(false);
   const valid = DAY_PATTERN.test(day);
@@ -98,7 +98,7 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
   const players = playerCount(r.counts);
   const top = topPercent(r.counts, r.total);
   const share = async () => {
-    const result = await shareResults(r.day, isToday);
+    const result = await shareResults(r.day);
     setShared(result === "copied" ? "Copied!" : result === "failed" ? "Couldn't share" : null);
     setTimeout(() => setShared(null), 2000);
   };
@@ -108,7 +108,7 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
       <div className={styles.resultsGrid}>
         <section className={ui.panel}>
           <span className={styles.kicker}>
-            {pieName(r.number, isToday)} · {longDate(r.day)}
+            {pieName(r.number)} · {longDate(r.day)}
           </span>
           <div className={styles.resultsHead}>
             <div className={styles.score}>

@@ -101,7 +101,7 @@ export interface DailyToday {
   streak: number;
 }
 
-/** GET /api/<game>/daily/leftovers: every earlier day, newest first, with your play if you've played it. */
+/** GET /api/<game>/daily/leftovers: every day so far (today's included), newest first, with your play if you've played it. */
 export interface DailyLeftover {
   day: string;
   number: number;
