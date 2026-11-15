@@ -1,4 +1,4 @@
-// Daily modes on the server, for any game (Slice's "Today's pie" so far): picking each day's items, and reading
+// Daily modes on the server, for any game (Slice's Daily pie so far): picking each day's items, and reading
 // plays back for the home card, the Leftovers list and the results page. Each game describes itself with a
 // DailyGame (Slice's is in slice-daily.ts). The game itself runs in that game's own room (for Slice, a one-player
 // SliceRoom), which records the start (startPlay) and the finished play (finishPlayStatements).

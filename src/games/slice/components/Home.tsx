@@ -14,7 +14,7 @@ interface Props {
   onEnterRoom: (code: string, name: string) => void;
 }
 
-/** Slice's home screen: Today's pie, then create or join a room. With an invite, it asks just for a name to join. */
+/** Slice's home screen: the Daily pie, then create or join a room. With an invite, it asks just for a name to join. */
 export default function Home({ invite: invitedCode, message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
   const [code, setCode] = useState("");

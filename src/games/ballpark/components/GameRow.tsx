@@ -39,7 +39,7 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
         <span className={styles.line}>
           {!slice && <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Daily" : "Friends"}</span>}
           <span>
-            {daily ? [slice ? `Pie #${settings.number ?? ""}` : settings.day ? `#${settings.day}` : null, game.topPercent ? `Top ${game.topPercent}%` : null].filter(Boolean).join(" · ") || "Today"
+            {daily ? [slice ? `Daily pie #${settings.number ?? ""}` : settings.day ? `#${settings.day}` : null, game.topPercent ? `Top ${game.topPercent}%` : null].filter(Boolean).join(" · ") || "Today"
               : multi ? `${ordinal(game.place!)} of ${game.playerCount}` : "Solo game"}
             {!compact && count != null && (
               <span className={`${ui.muted} ${styles.rounds}`}>

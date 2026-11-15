@@ -84,7 +84,7 @@
   }
 }
 
-/* ── Today's pie card (home) ─────────────────────────────────────────── */
+/* ── Daily pie card (home) ─────────────────────────────────────────── */
 .card {
   background: linear-gradient(160deg, #fff 0%, #fff3e4 100%);
   border: 1.5px solid var(--crust);

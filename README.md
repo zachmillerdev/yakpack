@@ -132,7 +132,7 @@ Styles use CSS Modules: each component imports its own `Name.module.css`, and cl
 
 Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
-### Today's pie (the daily)
+### The Daily pie
 
 Everyone gets the same 10 categories each day, with 30 seconds a guess and 3 hearts a category, one try each. Slice's settings are in `src/games/slice/dailySettings.ts`.
 
@@ -158,7 +158,7 @@ The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to t
 - `games` and `game_players`: one row per finished game of any kind, and who played it. Shared by every game.
 - `ballpark_questions` and `ballpark_guesses`: Ballpark's details for each game, saved by the room when the host finishes the game, in one transaction.
 - `think_twice_progress`: not used yet.
-- `daily`, `daily_plays` and `daily_counts`: daily modes, for any game (a `game` column says whose; Slice's Today's pie so far, see above).
+- `daily`, `daily_plays` and `daily_counts`: daily modes, for any game (a `game` column says whose; Slice's Daily pie so far, see above).
 - `category_votes`: likes and dislikes on Slice categories. Players can rate a category (optional) while it's being played or after it's revealed, once per category ever: the primary key (user, game, category) stops a second vote, so the first one stands. `GET /api/me/votes?type=slice` returns yours; `POST /api/votes` casts one.
 
 To see how each category is rated:

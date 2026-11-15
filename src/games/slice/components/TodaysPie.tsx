@@ -10,7 +10,7 @@ import TopPill from "../../../lib/daily/TopPill";
 import styles from "./Daily.module.css";
 
 /**
- * The home screen's Today's pie card: play it, keep going, or (once it's done) your score, results and a countdown
+ * The home screen's Daily pie card (today's pie): play it, keep going, or (once it's done) your score, results and a countdown
  * to tomorrow's. Links to Old pies, the earlier ones.
  */
 export default function TodaysPie({ className = "" }: { className?: string }) {
@@ -37,7 +37,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
   if (failed) {
     return (
       <section className={`${ui.panel} ${styles.card} ${className}`}>
-        <span className={styles.kicker}>Today's pie</span>
+        <span className={styles.kicker}>Daily pie</span>
         <p className={ui.muted}>Couldn't load today's pie. Try again in a moment.</p>
       </section>
     );
@@ -59,7 +59,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
         <div>
           {/* The date on top, or once you've played, which pie it was (the score takes the title's place). */}
           <span className={styles.kicker}>
-            {!today ? "\u00a0" : done ? `Pie #${today.number} · Done` : `${shortDate(today.day)}${play ? " · In progress" : ""}`}
+            {!today ? "\u00a0" : done ? `Daily pie #${today.number} · Done` : `${shortDate(today.day)}${play ? " · In progress" : ""}`}
           </span>
           {done && play?.total != null ? (
             <div className={styles.cardScore}>
@@ -67,7 +67,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
               {play.top != null && <TopPill top={play.top} />}
             </div>
           ) : (
-            <h2 className={styles.cardTitle}>{today ? `Pie #${today.number}` : "Today's pie"}</h2>
+            <h2 className={styles.cardTitle}>{today ? `Daily pie #${today.number}` : "Daily pie"}</h2>
           )}
           <span className={ui.muted}>
             {done && today ? `Next pie in ${countdown(today.nextAt - now)}` : `${DAILY_CATEGORIES} categories · ${DAILY_TIMER}s a guess`}

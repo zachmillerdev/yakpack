@@ -73,7 +73,7 @@ export interface SliceGameResult {
 
 export type GameResult = BallparkGameResult | SliceGameResult;
 
-// ── Daily modes (Slice's "Today's pie" so far; see src/lib/daily) ──────────
+// ── Daily modes (Slice's Daily pie so far; see src/lib/daily) ──────────
 
 /** [score, players] pairs: how many players got each score. */
 export type DailyScoreCounts = [number, number][];

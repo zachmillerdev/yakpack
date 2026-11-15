@@ -108,7 +108,7 @@ export interface RoomView {
   canSkip: boolean;
   /** Once a finished game is saved: its id. */
   gameId: string | null;
-  /** A daily pie ("Today's pie" or an old pie): which day, and whether the finished play has been saved yet. */
+  /** A Daily pie (today's or an old one): which day, and whether the finished play has been saved yet. */
   daily: { day: string; number: number; saved: boolean } | null;
 }
 

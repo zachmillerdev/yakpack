@@ -1,4 +1,4 @@
-// Daily modes, for any game (Slice's "Today's pie" so far): the same puzzle for everyone each day, with percentiles
+// Daily modes, for any game (Slice's Daily pie so far): the same puzzle for everyone each day, with percentiles
 // against everyone who played it. This file has what doesn't depend on the game: days, picking a day's items
 // without recent repeats, and the percentile and curve math. Each game's own settings live with the game (like
 // src/games/slice/dailySettings.ts). Shared by the browser and the Worker (tested in daily.test.ts); keep it free of

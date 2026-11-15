@@ -57,7 +57,7 @@ export default function OldPies() {
             {shown.map((d) => (
               <li key={d.day} className={styles.row}>
                 <div>
-                  <div className={styles.rowTitle}>Pie #{d.number}</div>
+                  <div className={styles.rowTitle}>Daily pie #{d.number}</div>
                   <div className={styles.rowSub}>
                     {d.day === today ? "Today" : shortDate(d.day)}
                     {d.play?.finished

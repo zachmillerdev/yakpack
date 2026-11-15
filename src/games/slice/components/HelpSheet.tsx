@@ -27,7 +27,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           </li>
           <li>The category ends when every answer is found or the hearts run out.</li>
           <li>
-            <strong>Today's pie</strong> is the same {DAILY_CATEGORIES} categories for everyone, with {DAILY_TIMER} seconds a guess and{" "}
+            The <strong>Daily pie</strong> is the same {DAILY_CATEGORIES} categories for everyone, with {DAILY_TIMER} seconds a guess and{" "}
             {DAILY_LIVES} hearts a category. Missed one? Play it from <strong>Old pies</strong>.
           </li>
         </ol>

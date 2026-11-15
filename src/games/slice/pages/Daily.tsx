@@ -23,7 +23,7 @@ export default function Daily() {
   const { day = "" } = useParams();
   const navigate = useNavigate();
   const isToday = day === dailyDay();
-  useDocumentTitle(`${isToday ? "Today's pie" : "Pie"} · Slice`, "/icons/slice.svg");
+  useDocumentTitle(`Daily pie · Slice`, "/icons/slice.svg");
   const [results, setResults] = useState<DailyResults | null>(null);
   const [failed, setFailed] = useState(false);
   const valid = DAY_PATTERN.test(day);
