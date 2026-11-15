@@ -3,6 +3,7 @@ import { getCategory } from "../src/games/slice/categories";
 import type { BallparkGameResult, GameResult, MyGame, SliceGameResult } from "../src/lib/apiTypes";
 import type { Env } from "./env";
 import { newId, type User } from "./session";
+import { topPercent } from "../src/lib/daily/daily";
 
 // ── Saving ────────────────────────────────────────────────────────────────
 
@@ -126,8 +127,9 @@ export async function saveGameSummary(
 /** GET /api/me/games: the visitor's most recent finished games of one kind (Ballpark unless `?type=` says). */
 export async function myGames(env: Env, user: User, gameType = "ballpark"): Promise<MyGame[]> {
   const { results } = await env.DB.prepare(
-    // For daily games, also count everyone who played the same day's daily, and how many of them scored
-    // higher, to work out "top N%". Each daily play is its own game, marked in its settings JSON.
+    // For daily games, also count how many of the players of the same day's daily scored higher, the same and lower,
+    // to work out "Top N%" (topPercent, the same as the results page). Each daily play is its own game, marked in
+    // its settings JSON.
     `WITH mine AS (
        SELECT g.id, g.game_type, g.settings, g.finished_at, me.score, me.place,
               json_extract(g.settings, '$.mode') AS mode, json_extract(g.settings, '$.day') AS day
@@ -145,8 +147,9 @@ export async function myGames(env: Env, user: User, gameType = "ballpark"): Prom
      )
      SELECT m.id, m.game_type, m.settings, m.finished_at, m.score, m.place,
             (SELECT COUNT(*) FROM game_players p WHERE p.game_id = m.id) AS player_count,
-            CASE WHEN m.mode = 'daily' THEN (SELECT COUNT(*) FROM daily d WHERE d.day = m.day) END AS daily_players,
-            CASE WHEN m.mode = 'daily' THEN (SELECT COUNT(*) FROM daily d WHERE d.day = m.day AND d.score > m.score) END AS daily_higher
+            CASE WHEN m.mode = 'daily' THEN (SELECT COUNT(*) FROM daily d WHERE d.day = m.day AND d.score > m.score) END AS daily_higher,
+            CASE WHEN m.mode = 'daily' THEN (SELECT COUNT(*) FROM daily d WHERE d.day = m.day AND d.score = m.score) END AS daily_same,
+            CASE WHEN m.mode = 'daily' THEN (SELECT COUNT(*) FROM daily d WHERE d.day = m.day AND d.score < m.score) END AS daily_lower
        FROM mine m
       ORDER BY m.finished_at DESC`,
   )
@@ -159,8 +162,9 @@ export async function myGames(env: Env, user: User, gameType = "ballpark"): Prom
       score: number | null;
       place: number | null;
       player_count: number;
-      daily_players: number | null;
       daily_higher: number | null;
+      daily_same: number | null;
+      daily_lower: number | null;
     }>();
 
   return results.map((r) => ({
@@ -171,10 +175,18 @@ export async function myGames(env: Env, user: User, gameType = "ballpark"): Prom
     score: r.score,
     place: r.place,
     playerCount: r.player_count,
-    // Top N%: your rank among that day's players, rounded up so the best score is "top 1%" or better.
+    // Top N% among that day's players (null for other games, or with nobody else yet): the counts above, at, and
+    // below your score are all topPercent needs.
     topPercent:
-      r.daily_players != null && r.daily_players > 1 && r.daily_higher != null
-        ? Math.max(1, Math.ceil(((r.daily_higher + 1) / r.daily_players) * 100))
+      r.score != null && r.daily_higher != null && r.daily_same != null && r.daily_lower != null
+        ? topPercent(
+            [
+              [r.score + 1, r.daily_higher],
+              [r.score, r.daily_same],
+              [r.score - 1, r.daily_lower],
+            ],
+            r.score,
+          )
         : null,
   }));
 }

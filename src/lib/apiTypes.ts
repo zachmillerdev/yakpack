@@ -22,8 +22,8 @@ export interface MyGame {
   place: number | null;
   playerCount: number;
   /**
-   * Daily games only: where your score ranks among everyone who played that day's daily, as "top N%"
-   * (1 = the best). Null for other games, or when you're the only one so far.
+   * Daily games only: where your score ranks among everyone who played that day's daily, as "Top N%" (1 = the
+   * best; see topPercent in src/lib/daily). Null for other games, or when you're the only one so far.
    */
   topPercent: number | null;
 }
