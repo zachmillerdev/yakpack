@@ -1,4 +1,4 @@
-/* Slice's daily pie: the home card, the results page, the Leftovers list and the help sheet. Colors come from
+/* Slice's daily pie: the home card, the results page, the Old pies list and the help sheet. Colors come from
    Slice.module.css (.page). */
 
 /* ── The header's help button and sheet ─────────────────────────────── */
@@ -267,7 +267,7 @@
   gap: 10px;
 }
 
-/* ── Leftovers ────────────────────────────────────────────────────────── */
+/* ── Old pies ─────────────────────────────────────────────────────────── */
 .filters {
   margin: 4px 0 2px;
 }

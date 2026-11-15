@@ -11,11 +11,11 @@ import { SliceShell } from "../Slice";
 type Filter = "all" | "missed" | "played";
 
 /**
- * /games/slice/leftovers: every pie before today, newest first. Play the ones you missed (they count toward that
+ * /games/slice/old-pies: every pie before today, newest first. Play the ones you missed (they count toward that
  * day's results, but not your streak), or look back at your results.
  */
-export default function Leftovers() {
-  useDocumentTitle("Leftovers · Slice", "/icons/slice.svg");
+export default function OldPies() {
+  useDocumentTitle("Old pies · Slice", "/icons/slice.svg");
   const [days, setDays] = useState<DailyLeftover[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
@@ -30,7 +30,7 @@ export default function Leftovers() {
   return (
     <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
       <section className={ui.panel}>
-        <h2 className={ui.panelTitle}>Leftovers</h2>
+        <h2 className={ui.panelTitle}>Old pies</h2>
         <p className={ui.muted}>Earlier pies. Play the ones you missed: they count toward that day's results.</p>
         <div className={`${ui.seg} ${styles.filters}`} role="group" aria-label="Show">
           {(
@@ -46,19 +46,19 @@ export default function Leftovers() {
           ))}
         </div>
         {failed ? (
-          <p className={ui.error}>Couldn't load the Leftovers. Try again in a moment.</p>
+          <p className={ui.error}>Couldn't load the old pies. Try again in a moment.</p>
         ) : !days ? (
           <p className={ui.muted}>Loading…</p>
         ) : !shown.length ? (
           <p className={ui.muted}>
-            {!days.length ? "No leftovers yet: the first pie is today's." : filter === "missed" ? "You haven't missed any. Nice!" : "Nothing here yet."}
+            {!days.length ? "No old pies yet: the first pie is today's." : filter === "missed" ? "You haven't missed any. Nice!" : "Nothing here yet."}
           </p>
         ) : (
           <ul className={styles.list}>
             {shown.map((d) => (
               <li key={d.day} className={styles.row}>
                 <div>
-                  <div className={styles.rowTitle}>Leftover #{d.number}</div>
+                  <div className={styles.rowTitle}>Old pie #{d.number}</div>
                   <div className={styles.rowSub}>
                     {shortDate(d.day)}
                     {d.play?.finished

@@ -114,7 +114,7 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
       <div className={`${styles.bar} ${styles.roomFooter}`}>
         {room.daily ? (
           <span>
-            {room.daily.day === todayKey() ? "Today's pie" : "Leftover"} <span className={ui.digits}>#{room.daily.number}</span>
+            {room.daily.day === todayKey() ? "Today's pie" : "Old pie"} <span className={ui.digits}>#{room.daily.number}</span>
           </span>
         ) : (
           <span>

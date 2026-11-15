@@ -23,7 +23,7 @@ export default function Daily() {
   const { day = "" } = useParams();
   const navigate = useNavigate();
   const isToday = day === dailyDay();
-  useDocumentTitle(`${isToday ? "Today's pie" : "Leftover"} · Slice`, "/icons/slice.svg");
+  useDocumentTitle(`${isToday ? "Today's pie" : "Old pie"} · Slice`, "/icons/slice.svg");
   const [results, setResults] = useState<DailyResults | null>(null);
   const [failed, setFailed] = useState(false);
   const valid = DAY_PATTERN.test(day);
@@ -57,8 +57,8 @@ export default function Daily() {
           <p className={failed ? ui.error : ui.muted}>
             {failed ? "Couldn't load this pie. Try again in a moment." : "There's no pie for that day."}
           </p>
-          <Link className={styles.textLink} to="/games/slice/leftovers">
-            See Leftovers →
+          <Link className={styles.textLink} to="/games/slice/old-pies">
+            See old pies →
           </Link>
         </section>
       </SliceShell>
@@ -172,8 +172,8 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
         <Link className={styles.textLink} to="/games/slice">
           ← Slice
         </Link>
-        <Link className={styles.textLink} to="/games/slice/leftovers">
-          Leftovers →
+        <Link className={styles.textLink} to="/games/slice/old-pies">
+          Old pies →
         </Link>
       </div>
     </SliceShell>

@@ -1,11 +1,13 @@
-/* Home: Today's pie on the left and Play with friends on the right, Recent games across the bottom. How to play
-   is in the header's ? sheet. On narrow screens: one column, Today's pie first. */
+/* Home: Today's pie with Recent games under it on the left, Play with friends on the right (spanning both rows,
+   so Recent games sits right under Today's pie). Every card is one column wide, with the same 18px gap across and
+   down. How to play is in the header's ? sheet. On narrow screens: one column, Today's pie first. */
 .homeGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-areas:
     "daily play"
-    "recent recent";
+    "recent play";
+  grid-template-rows: auto 1fr;
   gap: 18px;
   align-items: start;
 }
@@ -33,6 +35,7 @@
       "daily"
       "play"
       "recent";
+    grid-template-rows: auto;
   }
 }
 

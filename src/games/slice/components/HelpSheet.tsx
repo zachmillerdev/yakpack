@@ -28,7 +28,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           <li>The category ends when every answer is found or the hearts run out.</li>
           <li>
             <strong>Today's pie</strong> is the same {DAILY_CATEGORIES} categories for everyone, with {DAILY_TIMER} seconds a guess and{" "}
-            {DAILY_LIVES} hearts a category. Missed one? It's in <strong>Leftovers</strong>.
+            {DAILY_LIVES} hearts a category. Missed one? Play it from <strong>Old pies</strong>.
           </li>
         </ol>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus style={{ width: "100%" }}>

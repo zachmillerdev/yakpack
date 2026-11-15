@@ -14,9 +14,9 @@ export const fetchToday = () => get<DailyToday>("/api/slice/daily");
 export const fetchLeftovers = () => get<DailyLeftover[]>("/api/slice/daily/leftovers");
 export const fetchResults = (day: string) => get<DailyResults>(`/api/slice/daily/${day}/results`);
 
-/** "Today's pie #142" for today's, "Leftover #140" for an earlier one. */
+/** "Today's pie #142" for today's, "Old pie #140" for an earlier one. */
 export function pieName(number: number, isToday: boolean): string {
-  return `${isToday ? "Today's pie" : "Leftover"} #${number}`;
+  return `${isToday ? "Today's pie" : "Old pie"} #${number}`;
 }
 
 /**

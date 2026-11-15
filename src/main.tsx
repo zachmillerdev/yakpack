@@ -8,7 +8,7 @@ import BallparkResults from "./games/ballpark/pages/Results";
 import SliceHistory from "./games/slice/pages/History";
 import SliceResults from "./games/slice/pages/Results";
 import SliceDaily from "./games/slice/pages/Daily";
-import SliceLeftovers from "./games/slice/pages/Leftovers";
+import SliceOldPies from "./games/slice/pages/OldPies";
 import NotFound from "./pages/NotFound";
 import ScrollToTop from "./lib/ScrollToTop";
 import { GAMES } from "./games";
@@ -29,7 +29,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/games/slice/history" element={<SliceHistory />} />
         <Route path="/games/slice/results/:id" element={<SliceResults />} />
         <Route path="/games/slice/daily/:day" element={<SliceDaily />} />
-        <Route path="/games/slice/leftovers" element={<SliceLeftovers />} />
+        <Route path="/games/slice/old-pies" element={<SliceOldPies />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

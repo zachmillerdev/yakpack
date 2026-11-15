@@ -143,8 +143,8 @@ The daily machinery is shared, so another game (Ballpark, say) can get a daily t
 - **Playing** happens in your own one-player `SliceRoom`, named `daily:<day>:<user>`, so reloading picks up where you left off and a pie can't be restarted. Leaving (Pause, or closing the page) pauses it: the turn you were on keeps its clock, and if it runs out that costs a heart, but then nothing more happens until you come back. A finished pie can't be played again.
 - **Saving:** when the last category ends, the room saves the game (for the all-pies answers page), fills in your row in `daily_plays`, and adds one player at each of your scores in `daily_counts` (slot -1 is the total, 0–9 the categories), all in one transaction. Results pages read only those counts, not every play, which keeps database reads small.
 - **Top %:** the share of players above you, with ties counted half above and half below (`topPercent`). The curve is drawn in the browser from the counts.
-- **Leftovers:** earlier pies can be played any time and count toward that day's results, but streaks only count pies started on their own day (`on_time`).
-- Pages: the home card, `/games/slice/daily/<day>` (play, then your results), `/games/slice/leftovers`. The answers ("See answers") are the usual `/games/slice/results/<id>` page.
+- **Old pies:** earlier pies can be played any time and count toward that day's results, but streaks only count pies started on their own day (`on_time`).
+- Pages: the home card, `/games/slice/daily/<day>` (play, then your results), `/games/slice/old-pies`. The answers ("See answers") are the usual `/games/slice/results/<id>` page.
 
 The browser never gets the categories' answers: the games page's category count is worked out at build time (`vite.config.ts`), and the game sends only what's been found.
 

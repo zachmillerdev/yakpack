@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
 import { DAILY_CATEGORIES, DAILY_TIMER } from "../dailySettings";
+import { shortDate } from "../../../lib/daily/daily";
 import { fetchToday, shareResults } from "../lib/dailyApi";
 import { PLAYER_COLORS } from "../protocol";
 import ui from "../../ballpark/components/ui.module.css";
@@ -10,7 +11,7 @@ import styles from "./Daily.module.css";
 
 /**
  * The home screen's Today's pie card: play it, keep going, or (once it's done) your score, results and a countdown
- * to tomorrow's. Links to Leftovers, the earlier pies.
+ * to tomorrow's. Links to Old pies, the earlier ones.
  */
 export default function TodaysPie({ className = "" }: { className?: string }) {
   const [today, setToday] = useState<DailyToday | null>(null);
@@ -56,14 +57,17 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
       <div className={styles.cardHead}>
         <CardPie filled={done ? 8 : 3} />
         <div>
-          <span className={styles.kicker}>{done ? "Today's pie · done" : "Today's pie"}</span>
+          {/* The date on top, or once you've played, which pie it was (the score takes the title's place). */}
+          <span className={styles.kicker}>
+            {!today ? "\u00a0" : done ? `Pie #${today.number} · Done` : `${shortDate(today.day)}${play ? " · In progress" : ""}`}
+          </span>
           {done && play?.total != null ? (
             <div className={styles.cardScore}>
               <span className={ui.digits}>{play.total}</span>
               {play.top != null && <TopPill top={play.top} />}
             </div>
           ) : (
-            <h2 className={styles.cardTitle}>{today ? `Today's pie #${today.number}` : "Today's pie"}</h2>
+            <h2 className={styles.cardTitle}>{today ? `Pie #${today.number}` : "Today's pie"}</h2>
           )}
           <span className={ui.muted}>
             {done && today ? `Next pie in ${countdown(today.nextAt - now)}` : `${DAILY_CATEGORIES} categories · ${DAILY_TIMER}s a guess`}
@@ -87,7 +91,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
           </>
         ) : (
           <Link className={`${ui.btn} ${ui.primary} ${styles.linkBtn} ${styles.onAmber}`} to={`/games/slice/daily/${today.day}`}>
-            {play ? "Keep playing" : "Play today's pie"}
+            {play ? "Keep playing" : "Play"}
           </Link>
         )}
       </div>
@@ -97,8 +101,8 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
           {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
           {today ? `${today.players.toLocaleString()} played` : ""}
         </span>
-        <Link className={styles.textLink} to="/games/slice/leftovers">
-          Leftovers →
+        <Link className={styles.textLink} to="/games/slice/old-pies">
+          Old pies →
         </Link>
       </div>
     </section>
