@@ -96,7 +96,7 @@ export function SliceShell({
               <PieLogo />
               <div>
                 <h1 className={styles.title}>Slice</h1>
-                <p className={styles.tagline}>Take turns grabbing the biggest slices of the pie.</p>
+                <p className={styles.tagline}>Grab the biggest slices of the pie.</p>
               </div>
             </div>
           </header>

@@ -30,7 +30,7 @@ const GAMES: Record<string, Preview & { name: string }> = {
   slice: {
     name: "Slice",
     title: "Slice",
-    description: "Take turns grabbing the biggest slices of the pie. A party game for up to 8 players.",
+    description: "Grab the biggest slices of the pie. A party game for up to 8 players.",
     image: "/og/slice.png",
   },
   "think-twice": {
