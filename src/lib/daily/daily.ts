@@ -80,9 +80,10 @@ export function pickDailyItems(ids: string[], recent: Set<string>, count: number
 export type ScoreCounts = [number, number][];
 
 /**
- * Where a score ranks among everyone else's, as "Top N%" (1–100): 100 minus the share of the other players you beat,
- * with a tie counting as half a win. Your own play is in `counts` (and left out of the comparison). Beat everyone:
- * Top 1% (never 0); tie with everyone: Top 50%; lose to everyone: Top 100%. Null when there's nobody else yet.
+ * Where a score ranks among everyone else's, as "Top N%" (1–100): 100 minus the share of the other players you beat
+ * or tied, so everyone on the same score gets the same, best rank (a perfect 100 is always Top 1%). Your own play is in
+ * `counts` (and left out of the comparison). Beat or tie everyone: Top 1% (never 0); lose to everyone: Top 100%. Null
+ * when there's nobody else yet.
  */
 export function topPercent(counts: ScoreCounts, score: number): number | null {
   let total = 0;
@@ -95,7 +96,7 @@ export function topPercent(counts: ScoreCounts, score: number): number | null {
   }
   const others = total - 1;
   if (others <= 0) return null;
-  const beaten = below + Math.max(0, same - 1) / 2;
+  const beaten = below + Math.max(0, same - 1);
   return Math.min(100, Math.max(1, Math.round(100 - (beaten / others) * 100)));
 }
 

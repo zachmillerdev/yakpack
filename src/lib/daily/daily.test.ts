@@ -61,15 +61,21 @@ describe("Top %", () => {
     expect(topPercent(counts, 900)).toBe(1);
   });
 
-  it("counts a tie as half a win", () => {
-    // 100 players: 10 ahead of a 30-way tie, 60 behind. You beat the 60, and half of the 29 others who tied.
+  it("counts a tie as a win", () => {
+    // 100 players: 10 ahead of a 30-way tie, 60 behind. You beat the 60 and tie the 29 others: 89 of 99, Top 10%.
     const counts: [number, number][] = [[100, 10], [80, 30], [20, 60]];
-    expect(topPercent(counts, 80)).toBe(Math.round(100 - ((60 + 14.5) / 99) * 100));
+    expect(topPercent(counts, 80)).toBe(10);
+  });
+
+  it("gives everyone tied for the best score Top 1%", () => {
+    // 4 players, 3 of them on a perfect 100.
+    expect(topPercent([[100, 3], [40, 1]], 100)).toBe(1);
+    expect(topPercent([[100, 3], [40, 1]], 40)).toBe(100);
   });
 
   it("compares you with the others only (two players: win, tie, lose)", () => {
     expect(topPercent([[90, 1], [50, 1]], 90)).toBe(1);
-    expect(topPercent([[70, 2]], 70)).toBe(50);
+    expect(topPercent([[70, 2]], 70)).toBe(1);
     expect(topPercent([[90, 1], [50, 1]], 50)).toBe(100);
   });
 
