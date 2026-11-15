@@ -211,9 +211,6 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
         </section>
       </div>
       <div className={styles.foot}>
-        <Link className={styles.textLink} to="/games/slice">
-          ← Slice
-        </Link>
         <Link className={styles.textLink} to="/games/slice/old-pies">
           Old pies →
         </Link>
