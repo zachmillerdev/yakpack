@@ -89,7 +89,11 @@ export async function saveGameSummary(
     startedAt: number;
     finishedAt: number;
     players: { userId: string; name: string; score: number }[];
+    /** Don't remember the names used as the players' display names (a daily pie, played under a stand-in name). */
+    keepDisplayNames?: boolean;
   },
+  /** More statements to run in the same transaction, given the new game's id. */
+  extra: (gameId: string) => D1PreparedStatement[] = () => [],
 ): Promise<string> {
   const db = env.DB;
   const id = newId("g", 9);
@@ -110,8 +114,9 @@ export async function saveGameSummary(
         p.score,
         place[i],
       ),
-      db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId),
+      ...(game.keepDisplayNames ? [] : [db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId)]),
     ]),
+    ...extra(id),
   ]);
   return id;
 }
@@ -135,7 +140,7 @@ export async function myGames(env: Env, user: User, gameType = "ballpark"): Prom
      daily AS (
        SELECT json_extract(g.settings, '$.day') AS day, p.score
          FROM games g JOIN game_players p ON p.game_id = g.id
-        WHERE g.game_type = 'ballpark' AND json_extract(g.settings, '$.mode') = 'daily'
+        WHERE g.game_type = ? AND json_extract(g.settings, '$.mode') = 'daily'
           AND json_extract(g.settings, '$.day') IN (SELECT day FROM mine WHERE mode = 'daily')
      )
      SELECT m.id, m.game_type, m.settings, m.finished_at, m.score, m.place,
@@ -145,7 +150,7 @@ export async function myGames(env: Env, user: User, gameType = "ballpark"): Prom
        FROM mine m
       ORDER BY m.finished_at DESC`,
   )
-    .bind(user.id, gameType)
+    .bind(user.id, gameType, gameType)
     .all<{
       id: string;
       game_type: string;

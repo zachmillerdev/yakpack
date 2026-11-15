@@ -1,4 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
+import HelpSheet from "./components/HelpSheet";
+import daily from "./components/Daily.module.css";
 import { Link, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
@@ -78,6 +80,7 @@ export function SliceShell({
   header?: boolean;
 }) {
   useFixScrollAfterKeyboard();
+  const [help, setHelp] = useState(false);
   return (
     <div className={styles.page}>
       <div className={styles.wrap}>
@@ -86,6 +89,9 @@ export function SliceShell({
             <Link className={styles.back} to={back?.to ?? "/games"}>
               ← {back?.label ?? "The Yak Pack"}
             </Link>
+            <button className={daily.helpBtn} type="button" aria-label="How to play" title="How to play" onClick={() => setHelp(true)}>
+              ?
+            </button>
             <div className={styles.titleRow}>
               <PieLogo />
               <div>
@@ -97,6 +103,7 @@ export function SliceShell({
         )}
         {children}
       </div>
+      {help && <HelpSheet onClose={() => setHelp(false)} />}
     </div>
   );
 }

@@ -16,6 +16,10 @@ const picked = CATEGORIES.filter((c) => c.list);
 const isArtist = (c: Category) => c.id in ARTIST_SONGS_OUTSIDE_TOP_8;
 
 describe("every category", () => {
+  it("is counted right for the games page (vite.config.ts counts them without loading them)", () => {
+    expect(__SLICE_CATEGORY_COUNT__).toBe(CATEGORIES.length);
+  });
+
   it("has a unique id", () => {
     const ids = CATEGORIES.map((c) => c.id);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);

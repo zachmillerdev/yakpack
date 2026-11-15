@@ -1,0 +1,181 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import type { DailyResults } from "../../../lib/apiTypes";
+import { useDocumentTitle } from "../../../lib/useDocumentTitle";
+import { loadName } from "../../../lib/rooms/tickets";
+import { DAY_PATTERN, dailyDay, longDate, playerCount, topPercent } from "../../../lib/daily/daily";
+import { fetchResults, pieName, shareResults } from "../lib/dailyApi";
+import ui from "../../ballpark/components/ui.module.css";
+import DailyCurve from "../../../lib/daily/DailyCurve";
+import Room from "../components/Room";
+import TopPill from "../../../lib/daily/TopPill";
+import styles from "../components/Daily.module.css";
+import { SliceShell } from "../Slice";
+
+type Finished = Extract<DailyResults, { status: "finished" }>;
+
+/**
+ * /games/slice/daily/:day: one day's pie. If you haven't finished it, you play it (your own one-player room, which
+ * waits for you if you leave); once it's done, your results: your score on everyone's curve, and your Top % in
+ * each category.
+ */
+export default function Daily() {
+  const { day = "" } = useParams();
+  const navigate = useNavigate();
+  const isToday = day === dailyDay();
+  useDocumentTitle(`${isToday ? "Today's pie" : "Leftover"} · Slice`, "/icons/slice.svg");
+  const [results, setResults] = useState<DailyResults | null>(null);
+  const [failed, setFailed] = useState(false);
+  const valid = DAY_PATTERN.test(day);
+
+  const load = useCallback(async () => {
+    // Just finished: the save can take a moment to show up, so try a few times.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        const r = await fetchResults(day);
+        setResults(r);
+        if (r.status !== "in_progress" || attempt === 3) return r;
+      } catch {
+        if (attempt === 3) setFailed(true);
+      }
+      await new Promise((ok) => setTimeout(ok, 700));
+    }
+    return null;
+  }, [day]);
+
+  useEffect(() => {
+    if (valid) void fetchResults(day).then(setResults, () => setFailed(true));
+  }, [day, valid]);
+
+  const finished = useCallback(() => void load(), [load]);
+  const exit = useCallback(() => navigate("/games/slice"), [navigate]);
+
+  if (!valid || results?.status === "not_found" || failed) {
+    return (
+      <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
+        <section className={ui.panel}>
+          <p className={failed ? ui.error : ui.muted}>
+            {failed ? "Couldn't load this pie. Try again in a moment." : "There's no pie for that day."}
+          </p>
+          <Link className={styles.textLink} to="/games/slice/leftovers">
+            See Leftovers →
+          </Link>
+        </section>
+      </SliceShell>
+    );
+  }
+
+  if (!results) {
+    return (
+      <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
+        <section className={ui.panel}>
+          <p className={ui.muted}>Loading…</p>
+        </section>
+      </SliceShell>
+    );
+  }
+
+  if (results.status === "finished") return <ResultsView r={results} isToday={isToday} />;
+
+  // Not played yet, or not finished: play (or carry on).
+  return (
+    <SliceShell header={false}>
+      <Room
+        key={day}
+        code=""
+        name={loadName() || "You"}
+        daily={day}
+        onExit={exit}
+        onFinished={finished}
+      />
+    </SliceShell>
+  );
+}
+
+function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const [shared, setShared] = useState<string | null>(null);
+  const players = playerCount(r.counts);
+  const top = topPercent(r.counts, r.total);
+  const share = async () => {
+    const result = await shareResults(r.day, isToday);
+    setShared(result === "copied" ? "Copied!" : result === "failed" ? "Couldn't share" : null);
+    setTimeout(() => setShared(null), 2000);
+  };
+
+  return (
+    <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
+      <div className={styles.resultsGrid}>
+        <section className={ui.panel}>
+          <span className={styles.kicker}>
+            {pieName(r.number, isToday)} · {longDate(r.day)}
+          </span>
+          <div className={styles.resultsHead}>
+            <div className={styles.score}>
+              <span className={ui.digits}>{r.total}</span>
+              <small> / 1000</small>
+            </div>
+            <TopPill top={top} big />
+          </div>
+          <DailyCurve counts={r.counts} score={r.total} max={1000} />
+          <p className={styles.curveNote}>
+            Top {top}% of {players.toLocaleString()} {players === 1 ? "player" : "players"}
+            {isToday ? " so far" : ""}.
+          </p>
+          <div className={styles.buttons}>
+            <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={share}>
+              {shared ?? "Share"}
+            </button>
+            {r.gameId ? (
+              <Link className={`${ui.btn} ${styles.linkBtn}`} to={`/games/slice/results/${r.gameId}`}>
+                See answers
+              </Link>
+            ) : (
+              <button className={ui.btn} type="button" disabled>
+                See answers
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section className={ui.panel}>
+          <span className={styles.kicker}>Category by category</span>
+          <ul className={styles.cats}>
+            {r.items.map((c, i) => {
+              const catTop = topPercent(c.counts, c.score);
+              const isOpen = open === i;
+              return (
+                <li key={c.id} className={styles.cat}>
+                  <button className={styles.catBtn} type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
+                    <span className={styles.catTitle}>{c.title}</span>
+                    <span className={styles.catScore}>{c.score}</span>
+                    <TopPill top={catTop} />
+                    <span className={styles.meter} aria-hidden="true">
+                      <i style={{ width: `${c.score}%` }} />
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className={styles.catOpen}>
+                      <DailyCurve counts={c.counts} score={c.score} max={100} height={96} />
+                      <p className={styles.curveNote}>
+                        You scored {c.score} of 100: Top {catTop}% in this category.
+                      </p>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+      <div className={styles.foot}>
+        <Link className={styles.textLink} to="/games/slice">
+          ← Slice
+        </Link>
+        <Link className={styles.textLink} to="/games/slice/leftovers">
+          Leftovers →
+        </Link>
+      </div>
+    </SliceShell>
+  );
+}

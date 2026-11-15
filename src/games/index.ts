@@ -6,7 +6,6 @@ import Ballpark from "./ballpark/Ballpark";
 import { MAX_PLAYERS } from "./ballpark/protocol";
 import { QUESTION_COUNT } from "./ballpark/questions";
 import Slice from "./slice/Slice";
-import { CATEGORIES } from "./slice/categories";
 import { MAX_PLAYERS as SLICE_MAX_PLAYERS } from "./slice/protocol";
 
 export interface Game {
@@ -28,7 +27,7 @@ export const GAMES: Game[] = [
     slug: "slice",
     title: "Slice",
     tagline: "Take turns grabbing the biggest slices of the pie.",
-    facts: [`Up to ${SLICE_MAX_PLAYERS} players`, `${CATEGORIES.length} categories`],
+    facts: [`Up to ${SLICE_MAX_PLAYERS} players`, `${__SLICE_CATEGORY_COUNT__} categories`],
     Component: Slice,
   },
   {

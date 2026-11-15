@@ -1,0 +1,12 @@
+// Slice's daily mode, "Today's pie", described for the shared daily code (daily.ts): 10 categories a day, from
+// every category in categories.ts. The game itself runs in a one-player SliceRoom (slice-room.ts).
+import { CATEGORIES, getCategory } from "../src/games/slice/categories";
+import { DAILY_CATEGORIES, DAILY_GAME } from "../src/games/slice/dailySettings";
+import type { DailyGame } from "./daily";
+
+export const SLICE_DAILY: DailyGame = {
+  game: DAILY_GAME,
+  perDay: DAILY_CATEGORIES,
+  itemIds: () => CATEGORIES.map((c) => c.id),
+  title: (id) => getCategory(id)?.title ?? "A retired category",
+};

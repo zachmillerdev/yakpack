@@ -21,6 +21,10 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/api/*", "/", "/games", "/games/*"]
 
+# Every night at 4:00 UTC (10 or 11 pm US Central), pick the coming week's Slice daily pies (worker/slice-daily.ts).
+[triggers]
+crons = ["0 4 * * *"]
+
 # The Claude model that grades answers. Haiku is the fastest and cheapest.
 [vars]
 MODEL = "claude-haiku-5-5"

@@ -11,14 +11,18 @@ import styles from "./GameRow.module.css";
  * whose games are always with friends, so it gets no tag.
  */
 export default function GameRow({ game, compact }: { game: MyGame; compact?: boolean }) {
-  const settings = game.settings as { rounds?: number; mode?: string; day?: number; categories?: unknown[] };
+  const settings = game.settings as { rounds?: number; mode?: string; day?: number | string; number?: number; categories?: unknown[] };
   const slice = game.gameType === "slice";
   const daily = settings.mode === "daily";
   const count = slice ? (settings.categories?.length ?? settings.rounds) : settings.rounds;
   const countLabel = slice ? (count === 1 ? "category" : "categories") : "questions";
   const multi = !daily && game.playerCount > 1 && game.place != null;
   return (
-    <Link className={`${styles.row} ${compact ? styles.compact : ""}`} to={`/games/${game.gameType}/results/${game.id}`}>
+    <Link
+      className={`${styles.row} ${compact ? styles.compact : ""}`}
+      // A Slice daily pie opens its results (Top % and curve); everything else, its game summary.
+      to={slice && daily && settings.day ? `/games/slice/daily/${settings.day}` : `/games/${game.gameType}/results/${game.id}`}
+    >
       {/* Daily games get a calendar. Room games: a medal for the top 3, otherwise the place; nothing when solo. */}
       {daily ? (
         <span className={`${styles.medal} ${styles.daily}`} title="Daily">
@@ -35,7 +39,7 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
         <span className={styles.line}>
           {!slice && <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Daily" : "Friends"}</span>}
           <span>
-            {daily ? [settings.day ? `#${settings.day}` : null, game.topPercent ? `Top ${game.topPercent}%` : null].filter(Boolean).join(" · ") || "Today"
+            {daily ? [slice ? `Pie #${settings.number ?? ""}` : settings.day ? `#${settings.day}` : null, game.topPercent ? `Top ${game.topPercent}%` : null].filter(Boolean).join(" · ") || "Today"
               : multi ? `${ordinal(game.place!)} of ${game.playerCount}` : "Solo game"}
             {!compact && count != null && (
               <span className={`${ui.muted} ${styles.rounds}`}>

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { loadName, saveName } from "../../../lib/rooms/tickets";
 import InvitePanel from "../../ballpark/components/InvitePanel";
 import RecentGames from "../../ballpark/components/RecentGames";
+import TodaysPie from "./TodaysPie";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, cleanName } from "../protocol";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
@@ -13,7 +14,7 @@ interface Props {
   onEnterRoom: (code: string, name: string) => void;
 }
 
-/** Slice's home screen: create or join a room, and the rules. With an invite, it asks just for a name to join. */
+/** Slice's home screen: Today's pie, then create or join a room. With an invite, it asks just for a name to join. */
 export default function Home({ invite: invitedCode, message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
   const [code, setCode] = useState("");
@@ -62,6 +63,7 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
 
   return (
     <div className={styles.homeGrid}>
+      <TodaysPie className={styles.homeDaily} />
       {invite ? (
         <InvitePanel
           code={invite}
@@ -76,7 +78,7 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
       ) : (
         <section className={`${ui.panel} ${styles.homePlay}`}>
           <h2 className={ui.panelTitle}>Play with friends</h2>
-          <p className={ui.muted}>Up to {MAX_PLAYERS} players, or play solo.</p>
+          <p className={ui.muted}>Up to {MAX_PLAYERS} players, or practice solo.</p>
           <div className={ui.stack}>
             <div>
               <label className={ui.label} htmlFor="player-name">
@@ -131,19 +133,6 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
           </div>
         </section>
       )}
-
-      <section className={`${ui.panel} ${styles.homeRules}`}>
-        <h2 className={ui.panelTitle}>How to play</h2>
-        <ol className={styles.rules}>
-          <li>
-            Each category has up to <strong>8 answers</strong> worth 100 points in total. Bigger answers are worth more.
-          </li>
-          <li>
-            Take turns naming one. A wrong answer <strong>costs a life</strong>.
-          </li>
-          <li>The category ends when every answer is found or everyone's out of lives.</li>
-        </ol>
-      </section>
 
       <div className={styles.homeRecent}>
         <RecentGames gameType="slice" />

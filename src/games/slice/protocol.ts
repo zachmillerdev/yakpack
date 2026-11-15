@@ -108,6 +108,8 @@ export interface RoomView {
   canSkip: boolean;
   /** Once a finished game is saved: its id. */
   gameId: string | null;
+  /** A daily pie ("Today's pie" or a leftover): which day, and whether the finished play has been saved yet. */
+  daily: { day: string; number: number; saved: boolean } | null;
 }
 
 export type ClientMessage =
@@ -123,7 +125,8 @@ export type ClientMessage =
   | { type: "leave" };
 
 /** Why you couldn't join or were removed. */
-export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked";
+/** `finished`: a daily pie you've already finished (it can't be played again). */
+export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked" | "finished";
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }

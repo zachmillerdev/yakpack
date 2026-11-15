@@ -1,0 +1,284 @@
+// Daily modes on the server, for any game (Slice's "Today's pie" so far): picking each day's items, and reading
+// plays back for the home card, the Leftovers list and the results page. Each game describes itself with a
+// DailyGame (Slice's is in slice-daily.ts). The game itself runs in that game's own room (for Slice, a one-player
+// SliceRoom), which records the start (startPlay) and the finished play (finishPlayStatements).
+//
+// Each day's items are picked ahead of time by a nightly scheduled run (see `scheduled` in index.ts and
+// [triggers] in wrangler.toml), which keeps the next week filled in. If a day is somehow still missing when someone
+// opens it, it's picked on the spot.
+import {
+  REPEAT_WINDOW_DAYS,
+  addDays,
+  dailyDay,
+  daysBetween,
+  nextDailyAt,
+  pickDailyItems,
+  playerCount,
+  topPercent,
+  type ScoreCounts,
+} from "../src/lib/daily/daily";
+import type { DailyLeftover, DailyPlay, DailyResults, DailyToday } from "../src/lib/apiTypes";
+import type { Env } from "./env";
+import type { User } from "./session";
+
+/** How many days ahead the nightly run keeps picked (today plus this many). */
+export const DAYS_AHEAD = 7;
+
+/** A game with a daily mode. */
+export interface DailyGame {
+  /** Its name in the daily tables (the `game` column), like "slice". */
+  game: string;
+  /** How many items (categories, questions) each day has. */
+  perDay: number;
+  /** Every item that can be picked, by id. */
+  itemIds: () => string[];
+  /** An item's title, for the results page. */
+  title: (id: string) => string;
+}
+
+export interface DailyRow {
+  day: string;
+  number: number;
+  itemIds: string[];
+}
+
+interface DailyDbRow {
+  day: string;
+  number: number;
+  item_ids: string;
+}
+
+const toRow = (r: DailyDbRow): DailyRow => ({ day: r.day, number: r.number, itemIds: JSON.parse(r.item_ids) as string[] });
+
+/**
+ * Make sure `from` and the `count - 1` days after it have their items picked, in date order, so each day can steer
+ * clear of the days before it. An item used within REPEAT_WINDOW_DAYS of a day (before or after it) isn't picked for
+ * it. Days already picked are never changed.
+ */
+export async function ensureDays(env: Env, g: DailyGame, from: string, count: number): Promise<void> {
+  const last = addDays(from, count - 1);
+  const { results } = await env.DB.prepare("SELECT day, number, item_ids FROM daily WHERE game = ? AND day BETWEEN ? AND ? ORDER BY day")
+    .bind(g.game, addDays(from, -REPEAT_WINDOW_DAYS), addDays(last, REPEAT_WINDOW_DAYS))
+    .all<DailyDbRow>();
+  const known = new Map(results.map((r) => [r.day, toRow(r)]));
+  const missing = Array.from({ length: count }, (_, i) => addDays(from, i)).filter((d) => !known.has(d));
+  if (!missing.length) return;
+
+  // Numbering: #1 is the first day ever picked, and each day after it is one more.
+  const first = await env.DB.prepare("SELECT day, number FROM daily WHERE game = ? ORDER BY day LIMIT 1")
+    .bind(g.game)
+    .first<{ day: string; number: number }>();
+  const ids = g.itemIds();
+  const statements: D1PreparedStatement[] = [];
+  for (const day of missing) {
+    const recent = new Set<string>();
+    for (const [d, row] of known) if (d !== day && Math.abs(daysBetween(day, d)) <= REPEAT_WINDOW_DAYS) row.itemIds.forEach((id) => recent.add(id));
+    const itemIds = pickDailyItems(ids, recent, g.perDay);
+    const number = first ? first.number + daysBetween(first.day, day) : 1 + daysBetween(missing[0], day);
+    known.set(day, { day, number, itemIds });
+    // OR IGNORE: if another request picked this day a moment ago, theirs stands (both get the same pie).
+    statements.push(
+      env.DB.prepare("INSERT OR IGNORE INTO daily (game, day, number, item_ids, created_at) VALUES (?, ?, ?, ?, ?)").bind(
+        g.game,
+        day,
+        number,
+        JSON.stringify(itemIds),
+        Date.now(),
+      ),
+    );
+  }
+  await env.DB.batch(statements);
+}
+
+/** One day's pie, or null if there's none (a future day, or before the first one). Picks today's if it's missing. */
+export async function getDay(env: Env, g: DailyGame, day: string): Promise<DailyRow | null> {
+  const today = dailyDay();
+  if (day > today) return null;
+  const read = () => env.DB.prepare("SELECT day, number, item_ids FROM daily WHERE game = ? AND day = ?").bind(g.game, day).first<DailyDbRow>();
+  let row = await read();
+  if (!row && day === today) {
+    await ensureDays(env, g, today, 1);
+    row = await read();
+  }
+  return row ? toRow(row) : null;
+}
+
+// ── Counts (for percentiles) ─────────────────────────────────────────────
+
+/** A day's score counts, kept for a minute per Worker instance so busy results pages don't re-read them every time. */
+const countsCache = new Map<string, { at: number; slots: Map<number, ScoreCounts> }>();
+const COUNTS_TTL_MS = 60_000;
+
+async function dayCounts(env: Env, game: string, day: string, fresh = false): Promise<Map<number, ScoreCounts>> {
+  const key = `${game}:${day}`;
+  const hit = countsCache.get(key);
+  if (hit && !fresh && Date.now() - hit.at < COUNTS_TTL_MS) return hit.slots;
+  const { results } = await env.DB.prepare("SELECT slot, score, n FROM daily_counts WHERE game = ? AND day = ?")
+    .bind(game, day)
+    .all<{ slot: number; score: number; n: number }>();
+  const slots = new Map<number, ScoreCounts>();
+  for (const r of results) {
+    if (!slots.has(r.slot)) slots.set(r.slot, []);
+    slots.get(r.slot)!.push([r.score, r.n]);
+  }
+  countsCache.set(key, { at: Date.now(), slots });
+  return slots;
+}
+
+/**
+ * The statements that record a finished play: your scores, and one more player at each of your scores in the counts.
+ * The counts only go up if the play wasn't already finished, so saving twice can't count you twice. Run them in
+ * one batch (a transaction), counts first.
+ */
+export function finishPlayStatements(
+  env: Env,
+  play: { game: string; day: string; userId: string; total: number; scores: number[]; gameId: string | null; finishedAt: number },
+): D1PreparedStatement[] {
+  const db = env.DB;
+  const count = (slot: number, score: number) =>
+    db
+      .prepare(
+        `INSERT INTO daily_counts (game, day, slot, score, n)
+         SELECT ?, ?, ?, ?, 1 WHERE EXISTS (SELECT 1 FROM daily_plays WHERE game = ? AND day = ? AND user_id = ? AND finished_at IS NULL)
+         ON CONFLICT (game, day, slot, score) DO UPDATE SET n = n + 1`,
+      )
+      .bind(play.game, play.day, slot, score, play.game, play.day, play.userId);
+  return [
+    count(-1, play.total),
+    ...play.scores.map((s, i) => count(i, s)),
+    db
+      .prepare(
+        "UPDATE daily_plays SET finished_at = ?, total = ?, scores = ?, game_id = ? WHERE game = ? AND day = ? AND user_id = ? AND finished_at IS NULL",
+      )
+      .bind(play.finishedAt, play.total, JSON.stringify(play.scores), play.gameId, play.game, play.day, play.userId),
+  ];
+}
+
+/** Record that someone started a day's daily (once; starting again changes nothing). */
+export async function startPlay(env: Env, game: string, day: string, userId: string): Promise<void> {
+  await env.DB.prepare("INSERT OR IGNORE INTO daily_plays (game, day, user_id, started_at, on_time) VALUES (?, ?, ?, ?, ?)")
+    .bind(game, day, userId, Date.now(), day === dailyDay() ? 1 : 0)
+    .run();
+}
+
+interface PlayRow {
+  day: string;
+  started_at: number;
+  finished_at: number | null;
+  total: number | null;
+  scores: string | null;
+  game_id: string | null;
+}
+
+async function myPlay(env: Env, game: string, day: string, user: User | null): Promise<PlayRow | null> {
+  if (!user) return null;
+  return env.DB.prepare("SELECT day, started_at, finished_at, total, scores, game_id FROM daily_plays WHERE game = ? AND day = ? AND user_id = ?")
+    .bind(game, day, user.id)
+    .first<PlayRow>();
+}
+
+/** Whether you've finished a day's daily (then it can't be played again). */
+export async function hasFinished(env: Env, game: string, day: string, user: User): Promise<boolean> {
+  return !!(await myPlay(env, game, day, user))?.finished_at;
+}
+
+// ── What the pages read ──────────────────────────────────────────────────
+
+/** GET /api/<game>/daily */
+export async function today(env: Env, g: DailyGame, user: User | null): Promise<DailyToday | null> {
+  const day = dailyDay();
+  const row = await getDay(env, g, day);
+  if (!row) return null;
+  const play = await myPlay(env, g.game, day, user);
+  const justFinished = play?.finished_at != null && Date.now() - play.finished_at < COUNTS_TTL_MS;
+  const [slots, streak] = await Promise.all([dayCounts(env, g.game, day, justFinished), user ? streakOf(env, g.game, user, day) : 0]);
+  const totals = slots.get(-1) ?? [];
+  return {
+    day,
+    number: row.number,
+    nextAt: nextDailyAt(),
+    players: playerCount(totals),
+    play: play ? toPlay(play, totals) : null,
+    streak,
+  };
+}
+
+function toPlay(row: PlayRow, totals: ScoreCounts | null): DailyPlay {
+  const finished = row.finished_at != null && row.total != null;
+  return { total: row.total, finished, top: finished && totals ? topPercent(totals, row.total!) : null };
+}
+
+/** Days in a row, up to today (or yesterday, if today's isn't done yet), that you finished the daily on its day. */
+async function streakOf(env: Env, game: string, user: User, today: string): Promise<number> {
+  const { results } = await env.DB.prepare(
+    "SELECT day FROM daily_plays WHERE game = ? AND user_id = ? AND on_time = 1 AND finished_at IS NOT NULL AND day <= ? ORDER BY day DESC LIMIT 1000",
+  )
+    .bind(game, user.id, today)
+    .all<{ day: string }>();
+  const days = new Set(results.map((r) => r.day));
+  let day = days.has(today) ? today : addDays(today, -1);
+  let streak = 0;
+  while (days.has(day)) {
+    streak += 1;
+    day = addDays(day, -1);
+  }
+  return streak;
+}
+
+/** GET /api/<game>/daily/leftovers: every daily before today, newest first, with your play and Top % where you've played. */
+export async function leftovers(env: Env, g: DailyGame, user: User | null): Promise<DailyLeftover[]> {
+  const { results } = await env.DB.prepare(
+    `SELECT d.day, d.number, p.started_at, p.finished_at, p.total, p.scores, p.game_id
+       FROM daily d LEFT JOIN daily_plays p ON p.game = d.game AND p.day = d.day AND p.user_id = ?
+      WHERE d.game = ? AND d.day < ? ORDER BY d.day DESC LIMIT 400`,
+  )
+    .bind(user?.id ?? "", g.game, dailyDay())
+    .all<PlayRow & { number: number }>();
+  // Top % for the days you've finished, from those days' total counts (one query for all of them).
+  const finished = results.filter((r) => r.finished_at != null);
+  const totalsByDay = new Map<string, ScoreCounts>();
+  if (finished.length) {
+    const { results: counts } = await env.DB.prepare(
+      `SELECT c.day, c.score, c.n FROM daily_counts c
+         JOIN daily_plays p ON p.game = c.game AND p.day = c.day AND p.user_id = ? AND p.finished_at IS NOT NULL
+        WHERE c.game = ? AND c.slot = -1`,
+    )
+      .bind(user?.id ?? "", g.game)
+      .all<{ day: string; score: number; n: number }>();
+    for (const c of counts) {
+      if (!totalsByDay.has(c.day)) totalsByDay.set(c.day, []);
+      totalsByDay.get(c.day)!.push([c.score, c.n]);
+    }
+  }
+  return results.map((r) => ({
+    day: r.day,
+    number: r.number,
+    play: r.started_at != null ? toPlay(r, totalsByDay.get(r.day) ?? null) : null,
+  }));
+}
+
+/** GET /api/<game>/daily/:day/results */
+export async function results(env: Env, g: DailyGame, day: string, user: User | null): Promise<DailyResults> {
+  const row = await getDay(env, g, day);
+  if (!row) return { status: "not_found" };
+  const play = await myPlay(env, g.game, day, user);
+  if (!play) return { status: "not_played", day, number: row.number };
+  if (play.finished_at == null || play.total == null) return { status: "in_progress", day, number: row.number };
+  // Just finished: read the counts fresh, so your own play is in them.
+  const slots = await dayCounts(env, g.game, day, Date.now() - play.finished_at < COUNTS_TTL_MS);
+  const scores = JSON.parse(play.scores ?? "[]") as number[];
+  return {
+    status: "finished",
+    day,
+    number: row.number,
+    total: play.total,
+    counts: slots.get(-1) ?? [[play.total, 1]],
+    items: row.itemIds.map((id, i) => ({
+      id,
+      title: g.title(id),
+      score: scores[i] ?? 0,
+      counts: slots.get(i) ?? [[scores[i] ?? 0, 1]],
+    })),
+    gameId: play.game_id,
+  };
+}

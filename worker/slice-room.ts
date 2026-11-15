@@ -30,6 +30,8 @@ import {
 } from "../src/games/slice/protocol";
 import type { Env } from "./env";
 import { saveGameSummary } from "./history";
+import { finishPlayStatements, startPlay } from "./daily";
+import { DAILY_GAME, DAILY_LIVES, DAILY_TIMER } from "../src/games/slice/dailySettings";
 import { USER_HEADER } from "./session";
 
 interface Player {
@@ -90,6 +92,11 @@ interface RoomState {
   skippedIds?: string[];
   /** The title of the category just skipped, shown until the first guess in its replacement. */
   skipped?: string | null;
+  /**
+   * Set for a daily pie: a one-player room for one person's play of one day, kept until they finish (it's never
+   * deleted for being empty before then). Leaving pauses it; see handleDisconnect.
+   */
+  daily?: { day: string; number: number; userId: string };
 }
 
 /** An empty room is deleted after this long. */
@@ -161,7 +168,9 @@ export class SliceRoom extends DurableObject<Env> {
     const [client, server] = [pair[0], pair[1]];
     const name = cleanName(url.searchParams.get("name") ?? "");
     const token = url.searchParams.get("token") ?? "";
-    const result = this.join(name, token, request.headers.get(USER_HEADER) ?? undefined);
+    const userId = request.headers.get(USER_HEADER) ?? undefined;
+    // A daily pie (only the Worker can send these parameters; see index.ts). The first visit sets up the room.
+    const result = url.pathname.endsWith("/daily") ? await this.joinDaily(url, name, userId) : this.join(name, token, userId);
 
     if ("error" in result) {
       // Accept, explain, and close: a browser can't read the reason from a refused WebSocket handshake.
@@ -178,6 +187,55 @@ export class SliceRoom extends DurableObject<Env> {
     await this.save();
     this.broadcast();
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** Join (or, the first time, set up and start) a daily pie: a room only its owner can play. */
+  private async joinDaily(url: URL, name: string, userId?: string): Promise<{ player: Player } | { error: JoinError }> {
+    if (!userId) return { error: "no_room" };
+    if (!this.room) {
+      const day = url.searchParams.get("day") ?? "";
+      const categoryIds = JSON.parse(url.searchParams.get("ids") ?? "[]") as string[];
+      if (!day || !categoryIds.length) return { error: "no_room" };
+      this.room = {
+        code: "PIE",
+        createdAt: Date.now(),
+        phase: "lobby",
+        hostId: null,
+        players: [],
+        settings: { rounds: 10, timer: DAILY_TIMER, lives: DAILY_LIVES },
+        categoryIds,
+        round: 0,
+        foundBy: [],
+        foundOrder: [],
+        order: [],
+        turnIndex: -1,
+        deadline: null,
+        skipAt: null,
+        lives: {},
+        wrongIds: [],
+        roundPoints: {},
+        log: [],
+        emptySince: null,
+        history: [],
+        gameId: null,
+        daily: { day, number: Number(url.searchParams.get("number")) || 0, userId },
+      };
+    }
+    const room = this.room;
+    if (room.daily?.userId !== userId) return { error: "no_room" };
+    const owner = room.players[0];
+    if (owner) return this.join(name, owner.token, userId);
+    // First visit: the one player, and straight into the first category.
+    const player: Player = { id: crypto.randomUUID(), name: name || "You", token: crypto.randomUUID(), joinedAt: Date.now(), score: 0, connected: true, color: 0, userId };
+    room.players.push(player);
+    room.hostId = player.id;
+    this.startGame();
+    try {
+      await startPlay(this.env, DAILY_GAME, room.daily.day, userId);
+    } catch (err) {
+      console.error("Couldn't record the start of a daily pie", err);
+    }
+    return { player };
   }
 
   private join(name: string, token: string, userId?: string): { player: Player } | { error: JoinError } {
@@ -269,14 +327,14 @@ export class SliceRoom extends DurableObject<Env> {
 
     switch (msg.type) {
       case "settings":
-        if (!isHost || room.phase !== "lobby") return;
+        if (!isHost || room.phase !== "lobby" || room.daily) return;
         if (!ROUND_OPTIONS.includes(msg.settings?.rounds) || !TIMER_OPTIONS.includes(msg.settings?.timer)) return;
         if (!LIVES_OPTIONS.includes(msg.settings?.lives)) return;
         room.settings = { rounds: msg.settings.rounds, timer: msg.settings.timer, lives: msg.settings.lives };
         break;
 
       case "start":
-        if (!isHost || (room.phase !== "lobby" && room.phase !== "finished")) return;
+        if (!isHost || (room.phase !== "lobby" && room.phase !== "finished") || room.daily) return;
         this.startGame();
         break;
 
@@ -341,7 +399,7 @@ export class SliceRoom extends DurableObject<Env> {
         break;
 
       case "skip": {
-        if (!isHost || room.phase !== "turns") return;
+        if (!isHost || room.phase !== "turns" || room.daily) return;
         const replacement = this.unusedCategoryId();
         if (!replacement) return;
         const skippedId = room.categoryIds[room.round];
@@ -355,7 +413,7 @@ export class SliceRoom extends DurableObject<Env> {
       }
 
       case "playAgain":
-        if (!isHost || room.phase !== "finished") return;
+        if (!isHost || room.phase !== "finished" || room.daily) return;
         room.players = room.players.filter((p) => p.connected);
         room.players.forEach((p, i) => {
           p.score = 0;
@@ -371,7 +429,7 @@ export class SliceRoom extends DurableObject<Env> {
         break;
 
       case "kick": {
-        if (!isHost || msg.playerId === player.id) return;
+        if (!isHost || msg.playerId === player.id || room.daily) return;
         const target = room.players.find((p) => p.id === msg.playerId);
         if (!target) return;
         this.removePlayer(target.id);
@@ -383,6 +441,13 @@ export class SliceRoom extends DurableObject<Env> {
       }
 
       case "leave":
+        if (room.daily) {
+          // Leaving a daily pie just pauses it, the same as closing the page.
+          this.pauseDaily(player);
+          await this.save();
+          ws.close(1000, "left");
+          return;
+        }
         if (room.phase === "lobby") {
           this.removePlayer(player.id);
         } else {
@@ -430,6 +495,12 @@ export class SliceRoom extends DurableObject<Env> {
     const stillOpen = this.ctx.getWebSockets(player.id).some((s) => s !== ws && s.readyState === WebSocket.OPEN);
     if (stillOpen) return;
 
+    if (room.daily) {
+      this.pauseDaily(player);
+      await this.save();
+      return;
+    }
+
     // Keep their spot and score so they can come back. If it was their turn: with a timer, the clock keeps
     // running; with unlimited time, wait a little (they may be refreshing), then skip them so the others can
     // carry on. If nobody's left, the game pauses (no clock, no skipping) until someone comes back.
@@ -447,12 +518,24 @@ export class SliceRoom extends DurableObject<Env> {
     this.broadcast();
   }
 
+  /**
+   * A daily pie's player is gone. The turn they were on keeps its clock: if it runs out, that costs a heart as
+   * usual (see alarm), and then the game waits, with no clock, until they come back (see join).
+   */
+  private pauseDaily(player: Player): void {
+    const room = this.room!;
+    player.connected = false;
+    room.emptySince = Date.now();
+    room.skipAt = null;
+  }
+
   // ── Timers and cleanup ───────────────────────────────────────────────────
   async alarm(): Promise<void> {
     const room = this.room;
     if (!room) return;
     const now = Date.now();
-    if (room.emptySince && !room.players.some((p) => p.connected)) {
+    // A daily pie is only deleted once it's finished and saved (the results then come from the database).
+    if (room.emptySince && !room.players.some((p) => p.connected) && (!room.daily || room.gameId)) {
       const ttl = room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS;
       if (now - room.emptySince >= ttl) {
         await this.destroy();
@@ -460,7 +543,8 @@ export class SliceRoom extends DurableObject<Env> {
       }
     }
     const turn = this.currentTurn();
-    if (room.phase === "turns" && turn && room.players.some((p) => p.connected)) {
+    // (A daily pie's clock runs out even with its player away: see pauseDaily.)
+    if (room.phase === "turns" && turn && (room.daily || room.players.some((p) => p.connected))) {
       if (room.deadline && now >= room.deadline - 50) {
         // Out of time: that costs a life.
         this.loseLife(turn);
@@ -487,7 +571,8 @@ export class SliceRoom extends DurableObject<Env> {
       p.score = 0;
       p.color = i;
     });
-    room.categoryIds = pickCategoryIds(Math.min(room.settings.rounds, CATEGORIES.length));
+    // A daily pie's categories are set when its room is made.
+    if (!room.daily) room.categoryIds = pickCategoryIds(Math.min(room.settings.rounds, CATEGORIES.length));
     room.round = 0;
     room.startedAt = Date.now();
     room.history = [];
@@ -647,6 +732,10 @@ export class SliceRoom extends DurableObject<Env> {
     const players = room.players.filter((p) => p.userId && !seen.has(p.userId) && seen.add(p.userId));
     if (!players.length) return;
     const nameOf = new Map(room.players.map((p) => [p.id, p.name]));
+    if (room.daily) {
+      await this.saveDaily(players[0]);
+      return;
+    }
     try {
       room.gameId = await saveGameSummary(this.env, {
         gameType: "slice",
@@ -665,6 +754,44 @@ export class SliceRoom extends DurableObject<Env> {
       });
     } catch (err) {
       console.error("Couldn't save the game", err);
+    }
+  }
+
+  /**
+   * Save a finished daily pie: the game (for the all-pies answers page) and the play, with its points in each category
+   * and one more player at each of those scores in the day's counts, all in one transaction.
+   */
+  private async saveDaily(player: Player): Promise<void> {
+    const room = this.room!;
+    const daily = room.daily!;
+    const scores = room.history.map((c) => {
+      const answers = getCategory(c.categoryId)?.answers ?? [];
+      return c.foundBy.reduce((sum, by, i) => sum + (by === player.id ? (answers[i]?.points ?? 0) : 0), 0);
+    });
+    const finishedAt = Date.now();
+    try {
+      room.gameId = await saveGameSummary(
+        this.env,
+        {
+          gameType: "slice",
+          settings: {
+            ...room.settings,
+            mode: "daily",
+            day: daily.day,
+            number: daily.number,
+            categories: room.history.map((c) => ({ id: c.categoryId, foundBy: c.foundBy.map((id) => (id ? player.name : null)) })),
+            colors: { [player.name]: player.color },
+          },
+          startedAt: room.startedAt ?? finishedAt,
+          finishedAt,
+          players: [{ userId: player.userId!, name: player.name, score: player.score }],
+          keepDisplayNames: true,
+        },
+        (gameId) =>
+          finishPlayStatements(this.env, { game: DAILY_GAME, day: daily.day, userId: player.userId!, total: player.score, scores, gameId, finishedAt }),
+      );
+    } catch (err) {
+      console.error("Couldn't save a daily pie", err);
     }
   }
 
@@ -692,7 +819,9 @@ export class SliceRoom extends DurableObject<Env> {
     const times: number[] = [];
     if (room.phase === "turns" && room.deadline) times.push(room.deadline);
     if (room.phase === "turns" && room.skipAt) times.push(room.skipAt);
-    if (room.emptySince) times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
+    if (room.emptySince && (!room.daily || room.gameId)) {
+      times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
+    }
     if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
     else await this.ctx.storage.deleteAlarm();
   }
@@ -763,8 +892,9 @@ export class SliceRoom extends DurableObject<Env> {
       log: room.log,
       // Shown until the first guess in the replacement category.
       skipped: room.phase === "turns" && room.log.length === 0 ? (room.skipped ?? null) : null,
-      canSkip: room.phase === "turns" && this.unusedCategoryId() != null,
+      canSkip: room.phase === "turns" && !room.daily && this.unusedCategoryId() != null,
       gameId: room.phase === "finished" ? room.gameId : null,
+      daily: room.daily ? { day: room.daily.day, number: room.daily.number, saved: !!room.gameId } : null,
     };
   }
 }

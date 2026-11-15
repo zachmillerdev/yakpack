@@ -1,0 +1,317 @@
+/* Slice's daily pie: the home card, the results page, the Leftovers list and the help sheet. Colors come from
+   Slice.module.css (.page). */
+
+/* ── The header's help button and sheet ─────────────────────────────── */
+.helpBtn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--amber);
+  font: 600 18px var(--f-display);
+  cursor: pointer;
+}
+
+.helpBtn:hover {
+  border-color: var(--amber);
+}
+
+.sheetBack {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(43, 29, 18, 0.35);
+  animation: fadeIn 0.15s ease-out;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  background: var(--field);
+  border-radius: 22px 22px 0 0;
+  padding: 12px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 30px rgba(43, 29, 18, 0.15);
+  animation: slideUp 0.2s ease-out;
+}
+
+@media (min-width: 681px) {
+  .sheetBack {
+    align-items: center;
+  }
+  .sheet {
+    border-radius: 22px;
+  }
+}
+
+.grab {
+  width: 40px;
+  height: 5px;
+  border-radius: 9px;
+  background: var(--line);
+  margin: 0 auto 12px;
+}
+
+.sheetTitle {
+  margin: 0;
+  font: 600 22px var(--f-display);
+}
+
+.sheet ol {
+  margin: 10px 0 16px;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+/* ── Today's pie card (home) ─────────────────────────────────────────── */
+.card {
+  background: linear-gradient(160deg, #fff 0%, #fff3e4 100%);
+  border: 1.5px solid var(--crust);
+}
+
+.cardHead {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.cardPie {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+
+.kicker {
+  font: 600 11px var(--f-mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cardTitle {
+  margin: 0;
+  font: 600 22px/1.15 var(--f-display);
+}
+
+.cardScore {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 700 32px/1.1 var(--f-display);
+  color: var(--amber);
+}
+
+.cardActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cardActions > * {
+  flex: 1;
+  text-align: center;
+}
+
+.cardFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font: 500 12px var(--f-mono);
+  color: var(--muted);
+}
+
+.textLink {
+  font: 600 15px var(--f-display);
+  color: var(--amber);
+  text-decoration: none;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+}
+
+/* ── Results ──────────────────────────────────────────────────────────── */
+.resultsGrid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .resultsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.resultsHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.score {
+  font: 700 clamp(44px, 9vw, 58px) / 1 var(--f-display);
+  color: var(--amber);
+}
+
+.score small {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.curveNote {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.buttons > * {
+  flex: 1;
+  text-align: center;
+}
+
+.cats {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.cat {
+  border-top: 1px solid var(--line);
+}
+
+.cat:first-child {
+  border-top: 0;
+}
+
+.catBtn {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 4px 10px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catTitle {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.catScore {
+  font: 500 14px var(--f-mono);
+}
+
+.meter {
+  grid-column: 1 / -1;
+  height: 6px;
+  background: var(--dough);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--crust);
+  border-radius: 99px;
+}
+
+.catOpen {
+  padding: 0 0 12px;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ── Leftovers ────────────────────────────────────────────────────────── */
+.filters {
+  margin: 4px 0 2px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.rowTitle {
+  font: 600 16px var(--f-display);
+}
+
+.rowSub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.small {
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+/* Links that look like buttons keep the button's text color (Slice colors plain links tomato). */
+.linkBtn {
+  text-decoration: none;
+  text-align: center;
+  color: var(--chalk) !important;
+}
+
+.linkBtn.onAmber {
+  color: var(--on-amber, #fff) !important;
+}

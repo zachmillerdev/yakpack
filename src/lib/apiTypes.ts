@@ -72,3 +72,62 @@ export interface SliceGameResult {
 }
 
 export type GameResult = BallparkGameResult | SliceGameResult;
+
+// ── Daily modes (Slice's "Today's pie" so far; see src/lib/daily) ──────────
+
+/** [score, players] pairs: how many players got each score. */
+export type DailyScoreCounts = [number, number][];
+
+/** Your play of one day's daily. */
+export interface DailyPlay {
+  /** 0–1000, or null while you're still playing. */
+  total: number | null;
+  finished: boolean;
+  /** Your "Top N%" among everyone who's finished that day's pie, once you've finished. */
+  top: number | null;
+}
+
+/** GET /api/<game>/daily: today's daily, and how you're doing with it. */
+export interface DailyToday {
+  day: string;
+  number: number;
+  /** When the next pie starts (ms since 1970). */
+  nextAt: number;
+  /** How many people have finished today's. */
+  players: number;
+  /** Your play, or null if you haven't started. */
+  play: DailyPlay | null;
+  /** Days in a row you've played the daily on its own day (today, or up to yesterday if today's isn't done yet). */
+  streak: number;
+}
+
+/** GET /api/<game>/daily/leftovers: every earlier day, newest first, with your play if you've played it. */
+export interface DailyLeftover {
+  day: string;
+  number: number;
+  play: DailyPlay | null;
+}
+
+/** GET /api/<game>/daily/:day/results */
+export type DailyResults =
+  | { status: "not_found" }
+  | { status: "not_played" | "in_progress"; day: string; number: number }
+  | {
+      status: "finished";
+      day: string;
+      number: number;
+      total: number;
+      /** Everyone's totals, including yours. */
+      counts: DailyScoreCounts;
+      /** Each item (for Slice, each category), in play order. */
+      items: {
+        id: string;
+        title: string;
+        /** Your score in it (for Slice, 0–100 points). */
+        score: number;
+        /** Everyone's points in it, including yours. */
+        counts: DailyScoreCounts;
+      }[];
+      /** The saved game (for Slice, the page with every pie and its answers). */
+      gameId: string | null;
+    };

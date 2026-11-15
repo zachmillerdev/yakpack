@@ -1,0 +1,92 @@
+// Daily modes: dates in Central time, picking a day's items without recent repeats, and percentiles.
+import { describe, expect, it } from "vitest";
+import { CATEGORIES } from "../../games/slice/categories";
+import { DAILY_CATEGORIES } from "../../games/slice/dailySettings";
+import { addDays, dailyDay, daysBetween, nextDailyAt, pickDailyItems, scoreCurve, topBand, topPercent } from "./daily";
+
+describe("days", () => {
+  it("roll over at midnight Central, not UTC", () => {
+    // 11:30 pm Central on Nov 14 is already Nov 15 in UTC.
+    expect(dailyDay(Date.parse("2026-11-15T05:30:00Z"))).toBe("2026-11-14");
+    expect(dailyDay(Date.parse("2026-11-15T06:00:00Z"))).toBe("2026-11-15");
+    // Summer (daylight saving time): midnight Central is 05:00 UTC.
+    expect(dailyDay(Date.parse("2026-07-04T04:59:00Z"))).toBe("2026-07-03");
+    expect(dailyDay(Date.parse("2026-07-04T05:00:00Z"))).toBe("2026-07-04");
+  });
+
+  it("know when the next pie starts, in and out of daylight saving time", () => {
+    expect(nextDailyAt(Date.parse("2026-11-15T18:00:00Z"))).toBe(Date.parse("2026-11-16T06:00:00Z"));
+    expect(nextDailyAt(Date.parse("2026-07-04T18:00:00Z"))).toBe(Date.parse("2026-07-05T05:00:00Z"));
+  });
+
+  it("add up across months and years", () => {
+    expect(addDays("2026-11-30", 1)).toBe("2026-12-01");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+    expect(daysBetween("2026-11-08", "2026-11-15")).toBe(7);
+    expect(daysBetween("2026-11-15", "2026-11-08")).toBe(-7);
+  });
+});
+
+describe("picking a day's items (Slice's categories here)", () => {
+  const ids = CATEGORIES.map((c) => c.id);
+
+  it("picks 10 different categories", () => {
+    const picked = pickDailyItems(ids, new Set(), DAILY_CATEGORIES);
+    expect(picked).toHaveLength(DAILY_CATEGORIES);
+    expect(new Set(picked).size).toBe(DAILY_CATEGORIES);
+  });
+
+  it("never repeats a category from the last 7 days", () => {
+    // Simulate two months of days: each one avoids the 7 before it.
+    const days: string[][] = [];
+    for (let d = 0; d < 60; d++) {
+      const recent = new Set(days.slice(-7).flat());
+      const picked = pickDailyItems(ids, recent, DAILY_CATEGORIES);
+      for (const id of picked) expect(recent.has(id), `day ${d} repeated ${id}`).toBe(false);
+      days.push(picked);
+    }
+  });
+
+  it("only falls back on recent categories when there aren't enough fresh ones", () => {
+    const picked = pickDailyItems(["a", "b", "c", "d"], new Set(["a", "b"]), 3);
+    expect(picked.slice(0, 2).sort()).toEqual(["c", "d"]);
+    expect(["a", "b"]).toContain(picked[2]);
+  });
+});
+
+describe("Top %", () => {
+  it("the best score alone is Top 1%", () => {
+    const counts: [number, number][] = [[900, 1], [500, 99]];
+    expect(topPercent(counts, 900)).toBe(1);
+  });
+
+  it("counts ties as half above and half below", () => {
+    // 100 players: 10 ahead of a 30-way tie. Ahead of you: 10, plus half of the 29 others who tied, plus you.
+    const counts: [number, number][] = [[100, 10], [80, 30], [20, 60]];
+    expect(topPercent(counts, 80)).toBe(Math.round(((10 + 14.5 + 1) / 100) * 100));
+  });
+
+  it("the worst score is Top 100%", () => {
+    expect(topPercent([[900, 9], [10, 1]], 10)).toBe(100);
+  });
+
+  it("the only player is Top 100%, with nobody to beat yet", () => {
+    expect(topPercent([[612, 1]], 612)).toBe(100);
+  });
+
+  it("is green, yellow or red by thirds", () => {
+    expect(topBand(18)).toBe("high");
+    expect(topBand(50)).toBe("middle");
+    expect(topBand(80)).toBe("low");
+  });
+});
+
+describe("the curve", () => {
+  it("peaks at 1 where most scores are", () => {
+    const curve = scoreCurve([[300, 1], [600, 50], [900, 2]], 1000, 40, 100);
+    const peak = curve.reduce((best, p) => (p[1] > best[1] ? p : best));
+    expect(peak[1]).toBe(1);
+    expect(peak[0]).toBe(600);
+  });
+});

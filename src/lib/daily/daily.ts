@@ -1,0 +1,128 @@
+// Daily modes, for any game (Slice's "Today's pie" so far): the same puzzle for everyone each day, with percentiles
+// against everyone who played it. This file has what doesn't depend on the game: days, picking a day's items
+// without recent repeats, and the percentile and curve math. Each game's own settings live with the game (like
+// src/games/slice/dailySettings.ts). Shared by the browser and the Worker (tested in daily.test.ts); keep it free of
+// browser- and Worker-only code. The server side is worker/daily.ts.
+
+/** An item (a category, a question) used in a daily can't come back for this many days. */
+export const REPEAT_WINDOW_DAYS = 7;
+/** Days roll over at midnight in this time zone. */
+export const DAILY_TIME_ZONE = "America/Chicago";
+
+export const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// ── Dates ─────────────────────────────────────────────────────────────────
+
+const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: DAILY_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+
+/** The daily's day (its date in US Central time) at a moment, like "2026-11-15". */
+export function dailyDay(at: number = Date.now()): string {
+  return dayFormat.format(new Date(at));
+}
+
+/** A day plus `n` days ("2026-11-30" + 1 → "2026-12-01"). */
+export function addDays(day: string, n: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Whole days from `a` to `b` (positive if `b` is later). */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
+}
+
+/** When the next day's daily starts (midnight Central), as ms since 1970. */
+export function nextDailyAt(now: number = Date.now()): number {
+  const tomorrow = addDays(dailyDay(now), 1);
+  // Midnight Central is 05:00 or 06:00 UTC depending on daylight saving time: take whichever is the real one.
+  for (const hour of [5, 6]) {
+    const t = Date.parse(`${tomorrow}T0${hour}:00:00Z`);
+    if (dailyDay(t) === tomorrow && dailyDay(t - 1) !== tomorrow) return t;
+  }
+  return Date.parse(`${tomorrow}T06:00:00Z`);
+}
+
+/** "Sat, Nov 15" */
+export function shortDate(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+/** "Saturday, November 15" */
+export function longDate(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+}
+
+// ── Picking a day's items ───────────────────────────────────────────────
+
+/**
+ * Pick `count` items (a game's categories or questions, by id) at random, leaving out any in `recent` (used in a
+ * daily within REPEAT_WINDOW_DAYS). Only if there aren't enough fresh ones does it fall back to recent ones.
+ * `random` returns [0, 1).
+ */
+export function pickDailyItems(ids: string[], recent: Set<string>, count: number, random: () => number = Math.random): string[] {
+  const shuffle = (items: string[]) => {
+    const a = [...items];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const fresh = shuffle(ids.filter((id) => !recent.has(id)));
+  const stale = shuffle(ids.filter((id) => recent.has(id)));
+  return [...fresh, ...stale].slice(0, count);
+}
+
+// ── Percentiles and the curve ───────────────────────────────────────────
+
+/** How many players got each score: [score, players] pairs. */
+export type ScoreCounts = [number, number][];
+
+/**
+ * Where a score ranks among everyone's, as "Top N%" (1–100): the share of players above you, counting the others who
+ * tied with you as half above and half below. Your own play is in `counts`. The best score alone is Top 1%; the only
+ * player is Top 100% (there's nobody to beat yet).
+ */
+export function topPercent(counts: ScoreCounts, score: number): number {
+  let total = 0;
+  let above = 0;
+  let same = 0;
+  for (const [s, n] of counts) {
+    total += n;
+    if (s > score) above += n;
+    else if (s === score) same += n;
+  }
+  if (total <= 0) return 100;
+  const ahead = above + Math.max(0, same - 1) / 2 + 1;
+  return Math.min(100, Math.max(1, Math.round((ahead / total) * 100)));
+}
+
+/** How many players there are in `counts`. */
+export function playerCount(counts: ScoreCounts): number {
+  return counts.reduce((sum, [, n]) => sum + n, 0);
+}
+
+/**
+ * A smooth curve of how scores spread out (a kernel density estimate), as `steps + 1` points [score, height] from 0 to
+ * `max`, with the tallest point at height 1. `bandwidth` is how much each score is smoothed out, in points.
+ */
+export function scoreCurve(counts: ScoreCounts, max: number, bandwidth: number, steps = 100): [number, number][] {
+  const points: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const x = (i / steps) * max;
+    let y = 0;
+    for (const [s, n] of counts) {
+      const z = (x - s) / bandwidth;
+      y += n * Math.exp(-0.5 * z * z);
+    }
+    points.push([x, y]);
+  }
+  const top = Math.max(...points.map(([, y]) => y));
+  return top > 0 ? points.map(([x, y]) => [x, y / top]) : points;
+}
+
+/** Green, yellow or red for a "Top N%": the top third, the middle third, the bottom third. */
+export function topBand(top: number): "high" | "middle" | "low" {
+  return top <= 33 ? "high" : top <= 66 ? "middle" : "low";
+}

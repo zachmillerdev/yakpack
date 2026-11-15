@@ -132,6 +132,24 @@ Styles use CSS Modules: each component imports its own `Name.module.css`, and cl
 
 Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
+### Today's pie (the daily)
+
+Everyone gets the same 10 categories each day, with 30 seconds a guess and 3 hearts a category, one try each. Slice's settings are in `src/games/slice/dailySettings.ts`.
+
+The daily machinery is shared, so another game (Ballpark, say) can get a daily the same way: the days, picking, percentile and curve code is in `src/lib/daily/` (tested in `daily.test.ts`, with the curve and Top % pill components), and the server side is `worker/daily.ts`, which works for any game described by a `DailyGame` (Slice's is in `worker/slice-daily.ts`). Its tables have a `game` column. A new game's daily needs its own `DailyGame`, a solo mode in its room, its API routes and pages, and an entry in `DAILY_GAMES` in `worker/index.ts` for the nightly run.
+
+- **Days** roll over at midnight US Central (`DAILY_TIME_ZONE`). Days are dates like `2026-11-15`; pies are numbered from #1, the first day ever picked.
+- **Picking:** a nightly scheduled run (`[triggers]` in `wrangler.toml`, 4:00 UTC, which is 10 or 11 pm Central) keeps today and the next 7 days picked, in `daily`. A category used within 7 days (`REPEAT_WINDOW_DAYS`) of a day can't be picked for it. Picked days never change, so you can see (and hand-edit) the coming week's pies in the database. If a day is somehow missing when someone opens it, it's picked on the spot.
+- **Playing** happens in your own one-player `SliceRoom`, named `daily:<day>:<user>`, so reloading picks up where you left off and a pie can't be restarted. Leaving (Pause, or closing the page) pauses it: the turn you were on keeps its clock, and if it runs out that costs a heart, but then nothing more happens until you come back. A finished pie can't be played again.
+- **Saving:** when the last category ends, the room saves the game (for the all-pies answers page), fills in your row in `daily_plays`, and adds one player at each of your scores in `daily_counts` (slot -1 is the total, 0–9 the categories), all in one transaction. Results pages read only those counts, not every play, which keeps database reads small.
+- **Top %:** the share of players above you, with ties counted half above and half below (`topPercent`). The curve is drawn in the browser from the counts.
+- **Leftovers:** earlier pies can be played any time and count toward that day's results, but streaks only count pies started on their own day (`on_time`).
+- Pages: the home card, `/games/slice/daily/<day>` (play, then your results), `/games/slice/leftovers`. The answers ("See answers") are the usual `/games/slice/results/<id>` page.
+
+The browser never gets the categories' answers: the games page's category count is worked out at build time (`vite.config.ts`), and the game sends only what's been found.
+
+To try the nightly run locally: `npx wrangler dev --test-scheduled`, then open `http://localhost:8787/cdn-cgi/handler/scheduled`.
+
 ## The database
 
 The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to the Worker as `env.DB` (see `[[d1_databases]]` in `wrangler.toml`). It holds:
@@ -140,6 +158,7 @@ The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to t
 - `games` and `game_players`: one row per finished game of any kind, and who played it. Shared by every game.
 - `ballpark_questions` and `ballpark_guesses`: Ballpark's details for each game, saved by the room when the host finishes the game, in one transaction.
 - `think_twice_progress`: not used yet.
+- `daily`, `daily_plays` and `daily_counts`: daily modes, for any game (a `game` column says whose; Slice's Today's pie so far, see above).
 - `category_votes`: likes and dislikes on Slice categories. Players can rate a category (optional) while it's being played or after it's revealed, once per category ever: the primary key (user, game, category) stops a second vote, so the first one stands. `GET /api/me/votes?type=slice` returns yours; `POST /api/votes` casts one.
 
 To see how each category is rated:

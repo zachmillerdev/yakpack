@@ -113,3 +113,8 @@
 :global(html):has(.page) {
   background: #fff8ee;
 }
+
+/* The header: the back link, and the ? (how to play) button in its top right corner. */
+.top {
+  position: relative;
+}

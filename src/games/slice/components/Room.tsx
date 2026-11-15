@@ -15,6 +15,7 @@ import {
   type TurnLogEntry,
 } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
+import { dailyDay } from "../../../lib/daily/daily";
 import { useSliceSounds, useTicks } from "../lib/useSounds";
 import { useTap } from "../../ballpark/lib/useTap";
 import OptionPicker from "../../ballpark/components/OptionPicker";
@@ -35,6 +36,7 @@ const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   game_in_progress: "That room's game has already started. Ask the host to let you know when the next one begins.",
   bad_name: "Enter a name first.",
   kicked: "The host removed you from the room.",
+  finished: "You've already finished this pie.",
 };
 
 type Send = ReturnType<typeof useRoom>["send"];
@@ -44,20 +46,31 @@ interface Props {
   name: string;
   /** Back to the home screen, with a message if joining failed. `retry`: the room's fine, only the name wasn't. */
   onExit: (message?: string, retry?: boolean) => void;
+  /** A daily pie: the day (like "2026-11-15") to play, alone, in your own room. */
+  daily?: string;
+  /** A daily pie, once it's over and saved (or already finished before). */
+  onFinished?: () => void;
 }
 
-export default function Room({ code, name, onExit }: Props) {
-  const { room, you, status, error, notice, send, leave } = useRoom(code, name);
+export default function Room({ code, name, onExit, daily, onFinished }: Props) {
+  const { room, you, status, error, notice, send, leave } = useRoom(code, name, daily);
   useSliceSounds(room, you);
 
   useEffect(() => {
-    if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
-  }, [error, onExit]);
+    if (error === "finished" && onFinished) onFinished();
+    else if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
+  }, [error, onExit, onFinished]);
+
+  // A daily pie goes to its results page once the game's over and saved.
+  const over = room?.phase === "finished" && !!room.daily?.saved;
+  useEffect(() => {
+    if (over) onFinished?.();
+  }, [over, onFinished]);
 
   if (!room || !you) {
     return (
       <section className={ui.panel}>
-        <p className={ui.muted}>{status === "closed" ? "Couldn't connect to the room." : `Joining room ${code}…`}</p>
+        <p className={ui.muted}>{status === "closed" ? "Couldn't connect to the room." : daily ? "Warming up the pie…" : `Joining room ${code}…`}</p>
         {status === "closed" && (
           <button className={ui.btn} type="button" onClick={() => onExit()}>
             Back
@@ -88,21 +101,42 @@ export default function Room({ code, name, onExit }: Props) {
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "turns" && <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} />}
       {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "finished" && <Final room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "finished" &&
+        (room.daily ? (
+          <section className={ui.panel}>
+            <p className={ui.muted}>{room.daily.saved ? "Opening your results…" : "Saving your pie… If this takes a while, reload the page."}</p>
+          </section>
+        ) : (
+          <Final room={room} you={you} isHost={isHost} send={send} />
+        ))}
 
       {/* The room code and Leave room, out of the way at the bottom of the page. */}
       <div className={`${styles.bar} ${styles.roomFooter}`}>
-        <span>
-          Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
-        </span>
+        {room.daily ? (
+          <span>
+            {room.daily.day === todayKey() ? "Today's pie" : "Leftover"} <span className={ui.digits}>#{room.daily.number}</span>
+          </span>
+        ) : (
+          <span>
+            Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
+          </span>
+        )}
         <SoundToggle />
-        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
-          Leave room
+        <button
+          className={`${ui.btn} ${styles.leave}`}
+          type="button"
+          onClick={exit}
+          title={room.daily ? "Your pie waits for you: come back any time to finish it." : undefined}
+        >
+          {room.daily ? "Pause" : "Leave room"}
         </button>
       </div>
     </div>
   );
 }
+
+/** Today's date for daily pies (US Central). */
+const todayKey = () => dailyDay();
 
 /** Phones only: the screen's main button, kept at the bottom of the screen (see ui.module.css .actionBar). */
 function ActionBar({ children }: { children: ReactNode }) {
@@ -318,6 +352,11 @@ function Turns({
               {room.totalRounds}
             </span>
             {isHost && room.canSkip && <SkipCategory send={send} />}
+            {room.daily && (
+              <span className={styles.dailyTotal}>
+                <span className={ui.digits}>{room.players.find((p) => p.id === you)?.score ?? 0}</span> pts
+              </span>
+            )}
           </span>
           <span className={styles.metaRight}>
             {inGame && <Hearts left={myLives} total={totalLives} size="medium" />}
@@ -424,7 +463,7 @@ function Turns({
         </div>
       </section>
 
-      <TurnOrder room={room} you={you} />
+      {room.daily ? null : <TurnOrder room={room} you={you} />}
     </>
   );
 }
@@ -506,7 +545,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
   const nextButton = (
     <button className={`${ui.btn} ${ui.primary} ${ui.busyBtn}`} type="button" disabled={moving} aria-busy={moving} {...nextTap}>
       {moving && <span className={ui.spinner} aria-hidden="true" />}
-      {last ? "See final results" : "Next category"}
+      {last ? (room.daily ? "See your results" : "See final results") : "Next category"}
     </button>
   );
   const ranked = [...room.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
@@ -525,7 +564,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
         </div>
         <div className={`${styles.over} ${nobody === 0 ? styles.overAll : ""}`} role="status">
           <p className={styles.overTitle}>{nobody === 0 ? "Every slice found!" : "Round over"}</p>
-          {nobody > 0 && <p className={styles.overWhy}>Everyone's out of lives.</p>}
+          {nobody > 0 && <p className={styles.overWhy}>{room.daily ? "You're out of hearts." : "Everyone's out of lives."}</p>}
         </div>
         <div className={styles.titleRow}>
           <h2 className={styles.categoryTitle}>{category.title}</h2>
@@ -550,6 +589,18 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
         </div>
       </section>
 
+      {room.daily ? (
+        <section className={ui.panel}>
+          <p className={styles.dailyReveal}>
+            <span>
+              <span className={ui.digits}>+{room.roundPoints[you] ?? 0}</span> this category
+            </span>
+            <span>
+              <span className={ui.digits}>{room.players.find((p) => p.id === you)?.score ?? 0}</span> total
+            </span>
+          </p>
+        </section>
+      ) : (
       <section className={ui.panel}>
         <div className={styles.boardHead}>
           <h3 className={styles.panelLabel}>Scoreboard</h3>
@@ -567,6 +618,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
           ))}
         </ol>
       </section>
+      )}
       {isHost && <ActionBar>{nextButton}</ActionBar>}
     </>
   );
