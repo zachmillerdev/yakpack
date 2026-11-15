@@ -2712,7 +2712,7 @@ const DATA: CategoryData[] = [
     answers: [
       { id: "wii-sports", label: "Wii Sports", value: 82.9, valueText: "82.9 million", aliases: ["Sports"] },
       { id: "mario-kart-wii", label: "Mario Kart Wii", value: 37.38, valueText: "37.38 million", aliases: ["Mario Kart", "Kart"] },
-      { id: "wii-sports-resort", label: "Wii Sports Resort", value: 33.14, valueText: "33.14 million", aliases: ["Sports Resort", "Resort"] },
+      { id: "wii-sports-resort", label: "Wii Sports Resort", value: 33.14, valueText: "33.14 million", aliases: ["Sports Resort", "Resort", "Wii Resort"] },
       { id: "new-super-mario-bros-wii", label: "New Super Mario Bros. Wii", value: 30.32, valueText: "30.32 million", aliases: ["New Super Mario Bros", "New Super Mario Bros Wii", "Super Mario Bros", "Mario Bros", "NSMB", "NSMB Wii", "Super Mario Bros Wii", "New Super Mario Brothers", "New Super Mario Brothers Wii"] },
       { id: "wii-play", label: "Wii Play", value: 28.02, valueText: "28.02 million", aliases: ["Play"] },
       { id: "wii-fit", label: "Wii Fit", value: 22.67, valueText: "22.67 million", aliases: ["Fit"] },

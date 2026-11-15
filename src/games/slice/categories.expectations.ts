@@ -130,7 +130,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["GTA IV", "Black Ops 2", "Black Ops 4", "Uncharted 3", "The Last of Us Part II", "FIFA", "Fortnite"],
   },
   "best-selling-wii-games": {
-    ok: { "wii sports": "Wii Sports", sports: "Wii Sports", "mario kart wii": "Mario Kart Wii", "mario kart": "Mario Kart Wii", "wii sports resort": "Wii Sports Resort", "sports resort": "Wii Sports Resort", resort: "Wii Sports Resort", "new super mario bros wii": "New Super Mario Bros. Wii", "new super mario bros": "New Super Mario Bros. Wii", "super mario bros": "New Super Mario Bros. Wii", "wii play": "Wii Play", play: "Wii Play", "wii fit": "Wii Fit", fit: "Wii Fit", "wii fit plus": "Wii Fit Plus", "fit plus": "Wii Fit Plus", brawl: "Super Smash Bros. Brawl", "smash bros": "Super Smash Bros. Brawl", "super smash bros brawl": "Super Smash Bros. Brawl" },
+    ok: { "wii sports": "Wii Sports", sports: "Wii Sports", "mario kart wii": "Mario Kart Wii", "mario kart": "Mario Kart Wii", "wii sports resort": "Wii Sports Resort", "sports resort": "Wii Sports Resort", resort: "Wii Sports Resort", "wii resort": "Wii Sports Resort", "new super mario bros wii": "New Super Mario Bros. Wii", "new super mario bros": "New Super Mario Bros. Wii", "super mario bros": "New Super Mario Bros. Wii", "wii play": "Wii Play", play: "Wii Play", "wii fit": "Wii Fit", fit: "Wii Fit", "wii fit plus": "Wii Fit Plus", "fit plus": "Wii Fit Plus", brawl: "Super Smash Bros. Brawl", "smash bros": "Super Smash Bros. Brawl", "super smash bros brawl": "Super Smash Bros. Brawl" },
     no: ["Wii", "Mario", "Wii Music", "Wii Party", "Zelda", "Super Mario Galaxy", "Plus"],
   },
   "mario-games": {
