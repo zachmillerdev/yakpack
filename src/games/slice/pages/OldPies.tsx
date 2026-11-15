@@ -4,6 +4,7 @@ import type { DailyLeftover } from "../../../lib/apiTypes";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { dailyDay, shortDate } from "../../../lib/daily/daily";
 import { fetchLeftovers } from "../lib/dailyApi";
+import Pager, { usePaged } from "../../ballpark/components/Pager";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../components/Daily.module.css";
 import { SliceShell } from "../Slice";
@@ -26,6 +27,7 @@ export default function OldPies() {
 
   const shown = days?.filter((d) => filter === "all" || (filter === "notPlayed") === !d.play?.finished) ?? [];
   const today = dailyDay();
+  const paged = usePaged(shown, filter);
 
   return (
     <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
@@ -53,31 +55,34 @@ export default function OldPies() {
             {!days.length ? "No pies yet." : filter === "notPlayed" ? "You've played every pie. Nice!" : "Nothing here yet."}
           </p>
         ) : (
-          <ul className={styles.list}>
-            {shown.map((d) => (
-              <li key={d.day} className={styles.row}>
-                <div>
-                  <div className={styles.rowTitle}>Daily pie #{d.number}</div>
-                  <div className={styles.rowSub}>
-                    {d.day === today ? "Today" : shortDate(d.day)}
-                    {d.play?.finished
-                      ? ` · ${d.play.total}${d.play.top != null ? ` · Top ${d.play.top}%` : ""}`
-                      : d.play
-                        ? " · started"
-                        : d.day === today
-                          ? " · not played yet"
-                          : " · missed"}
+          <>
+            <ul className={styles.list}>
+              {paged.items.map((d) => (
+                <li key={d.day} className={styles.row}>
+                  <div>
+                    <div className={styles.rowTitle}>Daily pie #{d.number}</div>
+                    <div className={styles.rowSub}>
+                      {d.day === today ? "Today" : shortDate(d.day)}
+                      {d.play?.finished
+                        ? ` · ${d.play.total}${d.play.top != null ? ` · Top ${d.play.top}%` : ""}`
+                        : d.play
+                          ? " · started"
+                          : d.day === today
+                            ? " · not played yet"
+                            : " · missed"}
+                    </div>
                   </div>
-                </div>
-                <Link
-                  className={`${ui.btn} ${styles.linkBtn} ${d.play?.finished ? "" : `${ui.primary} ${styles.onAmber}`} ${styles.small}`}
-                  to={`/games/slice/daily/${d.day}`}
-                >
-                  {d.play?.finished ? "Results" : d.play ? "Continue" : "Play"}
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  <Link
+                    className={`${ui.btn} ${styles.linkBtn} ${d.play?.finished ? "" : `${ui.primary} ${styles.onAmber}`} ${styles.small}`}
+                    to={`/games/slice/daily/${d.day}`}
+                  >
+                    {d.play?.finished ? "Results" : d.play ? "Continue" : "Play"}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Pager {...paged} />
+          </>
         )}
       </section>
     </SliceShell>

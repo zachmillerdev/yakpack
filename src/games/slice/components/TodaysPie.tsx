@@ -70,7 +70,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
             <h2 className={styles.cardTitle}>{today ? `Daily pie #${today.number}` : "Daily pie"}</h2>
           )}
           <span className={ui.muted}>
-            {done && today ? `Next pie in ${countdown(today.nextAt - now)}` : `${DAILY_CATEGORIES} categories · ${DAILY_TIMER}s a guess`}
+            {done && today ? `Next pie in ${countdown(today.nextAt - now)}` : `${DAILY_CATEGORIES} categories · ${DAILY_TIMER}s per guess`}
           </span>
         </div>
       </div>

@@ -1,0 +1,21 @@
+/* The page buttons under a long list (Pager.tsx). Colors come from the game's own page variables. */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.btn {
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.where {
+  font: 500 13px var(--f-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}

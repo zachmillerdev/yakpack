@@ -137,7 +137,7 @@ export async function myGames(env: Env, user: User, gameType = "ballpark"): Prom
          JOIN games g ON g.id = me.game_id
         WHERE me.user_id = ? AND g.game_type = ?
         ORDER BY g.finished_at DESC
-        LIMIT 50
+        LIMIT 200
      ),
      daily AS (
        SELECT json_extract(g.settings, '$.day') AS day, p.score

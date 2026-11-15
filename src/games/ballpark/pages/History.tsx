@@ -3,6 +3,7 @@ import type { MyGame } from "../../../lib/apiTypes";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { BallparkShell } from "../Ballpark";
 import GameRow from "../components/GameRow";
+import Pager, { usePaged } from "../components/Pager";
 import { useMyGames } from "../lib/useMyGames";
 import ui from "../components/ui.module.css";
 import styles from "./pages.module.css";
@@ -22,6 +23,7 @@ export default function History() {
   const { games, failed } = useMyGames();
   const [filter, setFilter] = useState<Filter>("all");
   const shown = games?.filter((g) => filter === "all" || (isDaily(g) ? filter === "daily" : filter === "friends"));
+  const paged = usePaged(shown ?? [], filter);
 
   return (
     <BallparkShell back={{ to: "/games/ballpark", label: "Ballpark" }}>
@@ -47,13 +49,16 @@ export default function History() {
         ) : !shown?.length ? (
           <p className={ui.muted}>{filter === "daily" ? "No daily games yet." : "No games with friends yet."}</p>
         ) : (
-          <ul className={styles.games}>
-            {shown.map((g: MyGame) => (
-              <li key={g.id}>
-                <GameRow game={g} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className={styles.games}>
+              {paged.items.map((g: MyGame) => (
+                <li key={g.id}>
+                  <GameRow game={g} />
+                </li>
+              ))}
+            </ul>
+            <Pager {...paged} />
+          </>
         )}
       </section>
     </BallparkShell>
