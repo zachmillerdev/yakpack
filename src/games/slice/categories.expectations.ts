@@ -437,6 +437,128 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { kaicenat: "KaiCenat", "kai cenat": "KaiCenat", ibai: "Ibai", ninja: "Ninja", "tyler blevins": "Ninja", auronplay: "Auronplay", "auron play": "Auronplay", rubius: "Rubius", elrubius: "Rubius", xqc: "xQc", easyliker: "EasyLiker / TheGrefg", thegrefg: "EasyLiker / TheGrefg", grefg: "EasyLiker / TheGrefg" },
     no: ["Tfue", "Shroud", "Pokimane", "Juansguarnizo", "IShowSpeed", "Jynxzi", "Summit1g", "TimTheTatman", "DrDisrespect"],
   },
+  // ── Pop culture (November 2026) ──
+  "spielberg-box-office": {
+    ok: { "jurassic park": "Jurassic Park", et: "E.T. the Extra-Terrestrial", "e.t.": "E.T. the Extra-Terrestrial", "crystal skull": "Indiana Jones and the Kingdom of the Crystal Skull", "indiana jones 4": "Indiana Jones and the Kingdom of the Crystal Skull", "lost world": "The Lost World: Jurassic Park", "jurassic park 2": "The Lost World: Jurassic Park", "ready player one": "Ready Player One", "war of the worlds": "War of the Worlds", jaws: "Jaws", "saving private ryan": "Saving Private Ryan", "saving privat ryan": "Saving Private Ryan" },
+    no: ["Indiana Jones", "Last Crusade", "Raiders of the Lost Ark", "Schindler's List", "Jaws 2", "Jurassic World", "Hook", "Lincoln"],
+  },
+  "tom-cruise-box-office": {
+    ok: { "top gun maverick": "Top Gun: Maverick", maverick: "Top Gun: Maverick", "top gun 2": "Top Gun: Maverick", fallout: "Mission: Impossible – Fallout", "mission impossible 6": "Mission: Impossible – Fallout", "rogue nation": "Mission: Impossible – Rogue Nation", "ghost protocol": "Mission: Impossible – Ghost Protocol", mi4: "Mission: Impossible – Ghost Protocol", "war of the worlds": "War of the Worlds", "final reckoning": "Mission: Impossible – The Final Reckoning", "dead reckoning": "Mission: Impossible – Dead Reckoning Part One", "mission impossible 2": "Mission: Impossible 2", "mission impossible ii": "Mission: Impossible 2" },
+    no: ["Top Gun", "Mission Impossible", "Mission Impossible 3", "The Last Samurai", "Jerry Maguire", "Rain Man", "Reckoning", "Edge of Tomorrow"],
+  },
+  "anime-box-office": {
+    ok: { "infinity castle": "Demon Slayer: Infinity Castle", "demon slayer infinity castle": "Demon Slayer: Infinity Castle", "mugen train": "Demon Slayer: Mugen Train", "your name": "Your Name", "kimi no na wa": "Your Name", "spirited away": "Spirited Away", suzume: "Suzume", "boy and the heron": "The Boy and the Heron", "slam dunk": "The First Slam Dunk", "one piece red": "One Piece Film: Red", "one piece": "One Piece Film: Red" },
+    no: ["Demon Slayer", "Howl's Moving Castle", "Princess Mononoke", "Ponyo", "Akira", "Weathering with You", "Jujutsu Kaisen 0"],
+  },
+  "office-lines": {
+    ok: { "michael scott": "Michael", michael: "Michael", dwight: "Dwight", "dwight shrute": "Dwight", "jim halpert": "Jim", pam: "Pam", "pam beesly": "Pam", "andy bernard": "Andy", angela: "Angela", "kevin malone": "Kevin", erin: "Erin" },
+    no: ["Oscar", "Ryan", "Darryl", "Stanley", "Creed", "Toby", "Kelly", "Phyllis", "Meredith"],
+  },
+  "got-screen-time": {
+    ok: { tyrion: "Tyrion", "tyrion lannister": "Tyrion", "jon snow": "Jon Snow", "john snow": "Jon Snow", khaleesi: "Daenerys", dany: "Daenerys", "daenerys targaryen": "Daenerys", cersei: "Cersei", sansa: "Sansa", "arya stark": "Arya", "jaime lannister": "Jaime", jamie: "Jaime", jorah: "Jorah" },
+    no: ["Lannister", "Stark", "Bran", "Davos", "Varys", "Ned Stark", "Theon", "The Hound", "Brienne", "Robb"],
+  },
+  subreddits: {
+    ok: { funny: "r/funny", "r/funny": "r/funny", askreddit: "r/AskReddit", "ask reddit": "r/AskReddit", gaming: "r/gaming", aww: "r/aww", music: "r/Music", pics: "r/pics", science: "r/science", worldnews: "r/worldnews", "world news": "r/worldnews" },
+    no: ["news", "videos", "todayilearned", "movies", "memes", "Showerthoughts", "announcements", "politics"],
+  },
+  "manga-sales": {
+    ok: { "one piece": "One Piece", doraemon: "Doraemon", "golgo 13": "Golgo 13", "detective conan": "Detective Conan", "case closed": "Detective Conan", "dragon ball": "Dragon Ball", dragonball: "Dragon Ball", naruto: "Naruto", "demon slayer": "Demon Slayer", "slam dunk": "Slam Dunk" },
+    no: ["Jujutsu Kaisen", "Attack on Titan", "Bleach", "My Hero Academia", "Death Note", "JoJo's Bizarre Adventure", "KochiKame"],
+  },
+  "bestselling-novels": {
+    ok: { "tale of two cities": "A Tale of Two Cities", "little prince": "The Little Prince", "the alchemist": "The Alchemist", "sorcerer's stone": "Harry Potter and the Philosopher's Stone", "philosophers stone": "Harry Potter and the Philosopher's Stone", "and then there were none": "And Then There Were None", "dream of the red chamber": "Dream of the Red Chamber", hobbit: "The Hobbit", "alice in wonderland": "Alice's Adventures in Wonderland" },
+    no: ["Harry Potter", "Don Quixote", "The Da Vinci Code", "The Lord of the Rings", "Chamber of Secrets", "The Catcher in the Rye", "The Bible"],
+  },
+  "survey-movie-genre": {
+    ok: { comedy: "Comedy", comedies: "Comedy", thriller: "Thriller", action: "Action", drama: "Drama", "sci-fi": "Science fiction", "science fiction": "Science fiction" },
+    no: ["Horror", "Romance", "Animation", "Documentary", "Western", "Musical", "Fantasy"],
+  },
+  "survey-halloween-candy": {
+    ok: { "reese's": "Reese's Peanut Butter Cups", reeses: "Reese's Peanut Butter Cups", "peanut butter cups": "Reese's Peanut Butter Cups", snickers: "Snickers", "m&ms": "M&M's", "m and m's": "M&M's", kitkat: "Kit Kat", "kit kat": "Kit Kat", "candy corn": "Candy corn" },
+    no: ["Twix", "Skittles", "Milky Way", "Butterfinger", "Hershey's", "Starburst", "Tootsie Roll"],
+  },
+  "survey-classic-costume": {
+    ok: { witch: "Witch", vampire: "Vampire", dracula: "Vampire", ghost: "Ghost", skeleton: "Skeleton", zombie: "Zombie", zombies: "Zombie" },
+    no: ["Pirate", "Mummy", "Werewolf", "Frankenstein", "Devil", "Clown", "Cat"],
+  },
+  // ── Actors' highest-grossing films ──
+  "tom-hanks-box-office": {
+    ok: { "toy story 3": "Toy Story 3", "da vinci code": "The Da Vinci Code", "forest gump": "Forrest Gump", "angels and demons": "Angels & Demons", "saving private ryan": "Saving Private Ryan", "Toy Story 5": "Toy Story 5", "Toy Story 4": "Toy Story 4", "Toy Story 3": "Toy Story 3", "The Da Vinci Code": "The Da Vinci Code", "Forrest Gump": "Forrest Gump", "Toy Story 2": "Toy Story 2", "Angels & Demons": "Angels & Demons", "Saving Private Ryan": "Saving Private Ryan" },
+    no: ["Toy Story", "Cast Away", "Big", "Apollo 13", "Toy Story 6", "Inferno"],
+  },
+  "will-smith-box-office": {
+    ok: { "independance day": "Independence Day", "mib 3": "Men in Black 3", "men in black 2": "Men in Black II", "men in black": "Men in Black", "i am legend": "I Am Legend", "Aladdin": "Aladdin", "Independence Day": "Independence Day", "Suicide Squad": "Suicide Squad", "Men in Black 3": "Men in Black 3", "Hancock": "Hancock", "Men in Black": "Men in Black", "I Am Legend": "I Am Legend", "Men in Black II": "Men in Black II" },
+    no: ["Bad Boys", "Hitch", "Men in Black 4", "Shark Tale", "Ali", "Wild Wild West"],
+  },
+  "brad-pitt-box-office": {
+    ok: { "f1": "F1", "wwz": "World War Z", "mr and mrs smith": "Mr. & Mrs. Smith", "oceans 11": "Ocean's Eleven", "ocean's twelve": "Ocean's Twelve", "benjamin button": "The Curious Case of Benjamin Button", "F1": "F1", "World War Z": "World War Z", "Troy": "Troy", "Mr. & Mrs. Smith": "Mr. & Mrs. Smith", "Ocean's Eleven": "Ocean's Eleven", "Once Upon a Time in Hollywood": "Once Upon a Time in Hollywood", "Ocean's Twelve": "Ocean's Twelve", "The Curious Case of Benjamin Button": "The Curious Case of Benjamin Button" },
+    no: ["Ocean's Thirteen", "Se7en", "Fight Club", "Megamind", "Inglourious Basterds", "Ocean's"],
+  },
+  "matt-damon-box-office": {
+    ok: { "odyssey": "The Odyssey", "martian": "The Martian", "bourne ultimatum": "The Bourne Ultimatum", "jason bourne": "Jason Bourne", "oceans eleven": "Ocean's Eleven", "intersteller": "Interstellar", "The Odyssey": "The Odyssey", "Oppenheimer": "Oppenheimer", "The Martian": "The Martian", "Interstellar": "Interstellar", "Ocean's Eleven": "Ocean's Eleven", "The Bourne Ultimatum": "The Bourne Ultimatum", "Jason Bourne": "Jason Bourne", "Ocean's Twelve": "Ocean's Twelve" },
+    no: ["Bourne", "The Bourne Identity", "Good Will Hunting", "Ocean's Thirteen", "The Departed", "The Great Wall"],
+  },
+  "keanu-reeves-box-office": {
+    ok: { "matrix reloaded": "The Matrix Reloaded", "matrix": "The Matrix", "matrix revolutions": "The Matrix Revolutions", "john wick 4": "John Wick: Chapter 4", "parabellum": "John Wick: Chapter 3 – Parabellum", "sonic 3": "Sonic the Hedgehog 3", "toy story 4": "Toy Story 4", "Toy Story 4": "Toy Story 4", "The Matrix Reloaded": "The Matrix Reloaded", "Sonic the Hedgehog 3": "Sonic the Hedgehog 3", "The Matrix": "The Matrix", "John Wick: Chapter 4": "John Wick: Chapter 4", "The Matrix Revolutions": "The Matrix Revolutions", "John Wick: Chapter 3 – Parabellum": "John Wick: Chapter 3 – Parabellum", "Speed": "Speed" },
+    no: ["John Wick", "Sonic", "The Matrix Resurrections", "Constantine", "Point Break", "Toy Story"],
+  },
+  "julia-roberts-box-office": {
+    ok: { "pretty woman": "Pretty Woman", "nottinghill": "Notting Hill", "oceans 12": "Ocean's Twelve", "my best friends wedding": "My Best Friend's Wedding", "hook": "Hook", "Ocean's Eleven": "Ocean's Eleven", "Pretty Woman": "Pretty Woman", "Notting Hill": "Notting Hill", "Ocean's Twelve": "Ocean's Twelve", "Wonder": "Wonder", "Runaway Bride": "Runaway Bride", "Hook": "Hook", "My Best Friend's Wedding": "My Best Friend's Wedding" },
+    no: ["Ocean's Thirteen", "Erin Brockovich", "Valentine's Day", "Eat Pray Love", "Steel Magnolias"],
+  },
+  "jim-carrey-box-office": {
+    ok: { "sonic 2": "Sonic the Hedgehog 2", "the grinch": "How the Grinch Stole Christmas", "mask": "The Mask", "liar liar": "Liar Liar", "bruce almighty": "Bruce Almighty", "batman forever": "Batman Forever", "Sonic the Hedgehog 3": "Sonic the Hedgehog 3", "Bruce Almighty": "Bruce Almighty", "Sonic the Hedgehog 2": "Sonic the Hedgehog 2", "The Mask": "The Mask", "How the Grinch Stole Christmas": "How the Grinch Stole Christmas", "Batman Forever": "Batman Forever", "A Christmas Carol": "A Christmas Carol", "Liar Liar": "Liar Liar" },
+    no: ["Sonic", "Sonic the Hedgehog", "Dumb and Dumber", "The Truman Show", "Ace Ventura", "Horton Hears a Who"],
+  },
+  "arnold-schwarzenegger-box-office": {
+    ok: { "t2": "Terminator 2: Judgment Day", "terminator 2": "Terminator 2: Judgment Day", "terminator 3": "Terminator 3: Rise of the Machines", "genisys": "Terminator Genisys", "dark fate": "Terminator: Dark Fate", "true lies": "True Lies", "batman and robin": "Batman & Robin", "Terminator 2: Judgment Day": "Terminator 2: Judgment Day", "Terminator 3: Rise of the Machines": "Terminator 3: Rise of the Machines", "Terminator Genisys": "Terminator Genisys", "True Lies": "True Lies", "Total Recall": "Total Recall", "Terminator: Dark Fate": "Terminator: Dark Fate", "Batman & Robin": "Batman & Robin", "Eraser": "Eraser" },
+    no: ["Terminator", "Predator", "Twins", "Kindergarten Cop", "Commando", "Terminator 4"],
+  },
+  "dwayne-johnson-box-office": {
+    ok: { "furious 7": "Furious 7", "fate of the furious": "The Fate of the Furious", "fast 8": "The Fate of the Furious", "moana 2": "Moana 2", "moana": "Moana", "welcome to the jungle": "Jumanji: Welcome to the Jungle", "next level": "Jumanji: The Next Level", "fast and furious 6": "Fast & Furious 6", "hobbs and shaw": "Hobbs & Shaw", "Furious 7": "Furious 7", "The Fate of the Furious": "The Fate of the Furious", "Moana 2": "Moana 2", "Jumanji: Welcome to the Jungle": "Jumanji: Welcome to the Jungle", "Jumanji: The Next Level": "Jumanji: The Next Level", "Fast & Furious 6": "Fast & Furious 6", "Hobbs & Shaw": "Hobbs & Shaw", "Moana": "Moana" },
+    no: ["Fast & Furious", "Jumanji", "Fast Five", "San Andreas", "Rampage", "Black Adam"],
+  },
+  "denzel-washington-box-office": {
+    ok: { "gladiator 2": "Gladiator II", "american gangster": "American Gangster", "equalizer": "The Equalizer", "equalizer 2": "The Equalizer 2", "equalizer 3": "The Equalizer 3", "magnificent 7": "The Magnificent Seven", "Gladiator II": "Gladiator II", "American Gangster": "American Gangster", "Safe House": "Safe House", "Philadelphia": "Philadelphia", "The Magnificent Seven": "The Magnificent Seven", "The Equalizer": "The Equalizer", "The Equalizer 3": "The Equalizer 3", "The Equalizer 2": "The Equalizer 2" },
+    no: ["Gladiator", "Training Day", "The Pelican Brief", "Inside Man", "Equalizer 4"],
+  },
+  "meryl-streep-box-office": {
+    ok: { "devil wears prada 2": "The Devil Wears Prada 2", "devil wears prada": "The Devil Wears Prada", "mamma mia": "Mamma Mia!", "mama mia": "Mamma Mia!", "out of africa": "Out of Africa", "lemony snicket": "A Series of Unfortunate Events", "The Devil Wears Prada 2": "The Devil Wears Prada 2", "Mamma Mia!": "Mamma Mia!", "The Devil Wears Prada": "The Devil Wears Prada", "Out of Africa": "Out of Africa", "It's Complicated": "It's Complicated", "Little Women": "Little Women", "Into the Woods": "Into the Woods", "A Series of Unfortunate Events": "A Series of Unfortunate Events" },
+    no: ["Mamma Mia 2", "Here We Go Again", "The Post", "Sophie's Choice", "Kramer vs. Kramer", "Devil Wears Prada 3"],
+  },
+  "adam-sandler-box-office": {
+    ok: { "hotel transylvania 3": "Hotel Transylvania 3: Summer Vacation", "hotel transylvania": "Hotel Transylvania", "hotel transylvania 2": "Hotel Transylvania 2", "grown ups": "Grown Ups", "grown ups 2": "Grown Ups 2", "big daddy": "Big Daddy", "Hotel Transylvania 3: Summer Vacation": "Hotel Transylvania 3: Summer Vacation", "Hotel Transylvania 2": "Hotel Transylvania 2", "Hotel Transylvania": "Hotel Transylvania", "Grown Ups": "Grown Ups", "Grown Ups 2": "Grown Ups 2", "Pixels": "Pixels", "Click": "Click", "Big Daddy": "Big Daddy" },
+    no: ["Hotel Transylvania 4", "Happy Gilmore", "The Waterboy", "50 First Dates", "Grown Ups 3", "Just Go with It"],
+  },
+  "bruce-willis-box-office": {
+    ok: { "sixth sense": "The Sixth Sense", "armageddon": "Armageddon", "die hard 4": "Live Free or Die Hard", "die hard with a vengeance": "Die Hard with a Vengeance", "gi joe retaliation": "G.I. Joe: Retaliation", "expendables 2": "The Expendables 2", "good day to die hard": "A Good Day to Die Hard", "The Sixth Sense": "The Sixth Sense", "Armageddon": "Armageddon", "Live Free or Die Hard": "Live Free or Die Hard", "G.I. Joe: Retaliation": "G.I. Joe: Retaliation", "Die Hard with a Vengeance": "Die Hard with a Vengeance", "Over the Hedge": "Over the Hedge", "The Expendables 2": "The Expendables 2", "A Good Day to Die Hard": "A Good Day to Die Hard" },
+    no: ["Die Hard", "Die Hard 2", "GI Joe", "The Fifth Element", "Pulp Fiction", "Expendables"],
+  },
+  "leonardo-dicaprio-box-office": {
+    ok: { "titanic": "Titanic", "inception": "Inception", "revenant": "The Revenant", "django": "Django Unchained", "wolf of wall street": "The Wolf of Wall Street", "great gatsby": "The Great Gatsby", "catch me if you can": "Catch Me If You Can", "Titanic": "Titanic", "Inception": "Inception", "The Revenant": "The Revenant", "Django Unchained": "Django Unchained", "The Wolf of Wall Street": "The Wolf of Wall Street", "Once Upon a Time in Hollywood": "Once Upon a Time in Hollywood", "The Great Gatsby": "The Great Gatsby", "Catch Me If You Can": "Catch Me If You Can" },
+    no: ["Shutter Island", "The Departed", "Romeo + Juliet", "The Aviator", "Blood Diamond"],
+  },
+  "harrison-ford-box-office": {
+    ok: { "force awakens": "Star Wars: The Force Awakens", "star wars": "Star Wars: A New Hope", "a new hope": "Star Wars: A New Hope", "empire strikes back": "The Empire Strikes Back", "return of the jedi": "Return of the Jedi", "crystal skull": "Indiana Jones and the Kingdom of the Crystal Skull", "last crusade": "Indiana Jones and the Last Crusade", "secret life of pets 2": "The Secret Life of Pets 2", "brave new world": "Captain America: Brave New World", "Star Wars: The Force Awakens": "Star Wars: The Force Awakens", "Indiana Jones and the Kingdom of the Crystal Skull": "Indiana Jones and the Kingdom of the Crystal Skull", "Star Wars: A New Hope": "Star Wars: A New Hope", "The Empire Strikes Back": "The Empire Strikes Back", "Return of the Jedi": "Return of the Jedi", "Indiana Jones and the Last Crusade": "Indiana Jones and the Last Crusade", "The Secret Life of Pets 2": "The Secret Life of Pets 2", "Captain America: Brave New World": "Captain America: Brave New World" },
+    no: ["Indiana Jones", "Raiders of the Lost Ark", "The Fugitive", "Dial of Destiny", "Blade Runner", "Temple of Doom", "Captain America"],
+  },
+  "sandra-bullock-box-office": {
+    ok: { "minions": "Minions", "gravity": "Gravity", "the proposal": "The Proposal", "blind side": "The Blind Side", "oceans 8": "Ocean's 8", "speed": "Speed", "prince of egypt": "The Prince of Egypt", "Minions": "Minions", "Gravity": "Gravity", "The Proposal": "The Proposal", "The Blind Side": "The Blind Side", "Ocean's 8": "Ocean's 8", "Speed": "Speed", "The Heat": "The Heat", "The Prince of Egypt": "The Prince of Egypt" },
+    no: ["Miss Congeniality", "Minions 2", "Bird Box", "The Lost City", "While You Were Sleeping"],
+  },
+  "margot-robbie-box-office": {
+    ok: { "barbie": "Barbie", "suicide squad": "Suicide Squad", "wolf of wall street": "The Wolf of Wall Street", "peter rabbit": "Peter Rabbit", "tarzan": "The Legend of Tarzan", "birds of prey": "Birds of Prey", "Barbie": "Barbie", "Suicide Squad": "Suicide Squad", "The Wolf of Wall Street": "The Wolf of Wall Street", "Once Upon a Time in Hollywood": "Once Upon a Time in Hollywood", "Peter Rabbit": "Peter Rabbit", "The Legend of Tarzan": "The Legend of Tarzan", "Wuthering Heights": "Wuthering Heights", "Birds of Prey": "Birds of Prey" },
+    no: ["The Suicide Squad 2", "Focus", "I, Tonya", "Peter Rabbit 2", "About Time"],
+  },
+  "johnny-depp-box-office": {
+    ok: { "dead man's chest": "Pirates of the Caribbean: Dead Man's Chest", "pirates 2": "Pirates of the Caribbean: Dead Man's Chest", "on stranger tides": "Pirates of the Caribbean: On Stranger Tides", "alice in wonderland": "Alice in Wonderland", "at worlds end": "Pirates of the Caribbean: At World's End", "dead men tell no tales": "Pirates of the Caribbean: Dead Men Tell No Tales", "curse of the black pearl": "Pirates of the Caribbean: The Curse of the Black Pearl", "crimes of grindelwald": "Fantastic Beasts: The Crimes of Grindelwald", "charlie and the chocolate factory": "Charlie and the Chocolate Factory", "Pirates of the Caribbean: Dead Man's Chest": "Pirates of the Caribbean: Dead Man's Chest", "Pirates of the Caribbean: On Stranger Tides": "Pirates of the Caribbean: On Stranger Tides", "Alice in Wonderland": "Alice in Wonderland", "Pirates of the Caribbean: At World's End": "Pirates of the Caribbean: At World's End", "Pirates of the Caribbean: Dead Men Tell No Tales": "Pirates of the Caribbean: Dead Men Tell No Tales", "Fantastic Beasts: The Crimes of Grindelwald": "Fantastic Beasts: The Crimes of Grindelwald", "Pirates of the Caribbean: The Curse of the Black Pearl": "Pirates of the Caribbean: The Curse of the Black Pearl", "Charlie and the Chocolate Factory": "Charlie and the Chocolate Factory" },
+    no: ["Pirates of the Caribbean", "Fantastic Beasts", "Edward Scissorhands", "Murder on the Orient Express", "Alice Through the Looking Glass"],
+  },
+  "jennifer-lawrence-box-office": {
+    ok: { "catching fire": "The Hunger Games: Catching Fire", "mockingjay part 1": "The Hunger Games: Mockingjay – Part 1", "mockingjay 2": "The Hunger Games: Mockingjay – Part 2", "hunger games": "The Hunger Games", "days of future past": "X-Men: Days of Future Past", "x-men apocalypse": "X-Men: Apocalypse", "first class": "X-Men: First Class", "passengers": "Passengers", "The Hunger Games: Catching Fire": "The Hunger Games: Catching Fire", "The Hunger Games: Mockingjay – Part 1": "The Hunger Games: Mockingjay – Part 1", "X-Men: Days of Future Past": "X-Men: Days of Future Past", "The Hunger Games": "The Hunger Games", "The Hunger Games: Mockingjay – Part 2": "The Hunger Games: Mockingjay – Part 2", "X-Men: Apocalypse": "X-Men: Apocalypse", "X-Men: First Class": "X-Men: First Class", "Passengers": "Passengers" },
+    no: ["Mockingjay", "X-Men", "Dark Phoenix", "Silver Linings Playbook", "Red Sparrow", "American Hustle"],
+  },
 };
 
 /**
