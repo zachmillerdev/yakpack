@@ -31,74 +31,85 @@
   letter-spacing: 0.02em;
 }
 
-/* The meter */
-.meter {
-  margin: 22px 0 6px;
+/* The call for your at-bat ("Double!"), and how far off you were. Space is kept for it while the ball flies. */
+.call {
+  min-height: 3.6rem;
+  margin: 6px 0 0;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.2s,
+    transform 0.25s;
 }
 
-.track {
-  position: relative;
-  height: 56px;
-  border-radius: 8px;
-  background: var(--bad-soft);
-  overflow: hidden;
+.call.shown {
+  opacity: 1;
+  transform: none;
 }
 
-.band50 {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--amber-soft);
-}
-
-.band90 {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--good-soft);
-}
-
-.center {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--chalk);
-}
-
-.marker {
-  position: absolute;
-  transform: translateX(-50%);
-  min-width: 26px;
-  height: 22px;
-  padding: 0 5px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  font: 600 0.7rem var(--f-mono);
+.callText {
+  margin: 0;
+  font: 600 1.9rem/1.1 var(--f-display);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--night);
-  background: var(--chalk);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  color: var(--good);
 }
 
-.markerYou {
-  background: var(--amber);
+.call[data-result="K"] .callText {
+  color: var(--bad);
 }
 
-.scale {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 6px;
-  font: 500 0.68rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.howFar {
+  margin: 2px 0 0;
+  font: 500 0.8rem var(--f-mono);
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
-/* Results table */
+/* Everyone's scores wait for your ball to land (keeping their space, so nothing jumps). */
+.pending {
+  visibility: hidden;
+}
+
+.results:not(.pending) {
+  animation: fadeIn 0.35s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Each player's at-bat, as a tag. */
+.hitCol {
+  width: 2.6em;
+  padding-inline: 4px;
+}
+
+.hit {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  text-align: center;
+  font: 600 0.75rem var(--f-display);
+  letter-spacing: 0.06em;
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.hit[data-result="K"] {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.hit[data-result="HR"] {
+  background: var(--amber);
+  color: var(--night);
+}
+
 .results {
   width: 100%;
   margin: 18px 0 4px;

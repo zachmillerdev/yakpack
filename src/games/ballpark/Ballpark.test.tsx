@@ -300,10 +300,7 @@ describe("in a room", () => {
     expect(screen.getByText(alaska.explanation)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: alaska.source.label })).toHaveAttribute("href", alaska.source.url);
     const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
-    expect(rows.map((r) => r.textContent)).toEqual([
-      expect.stringMatching(/^1Ann \(you\)750,000 people\+9090\/100$/),
-      expect.stringMatching(/^2BobNo answer\+00\/100$/),
-    ]);
+    expect(rows.map((r) => r.textContent)).toEqual(["1Ann (you)750,000 people3B+9090/100", "2BobNo answerK+00/100"]);
     await user.click(screen.getAllByRole("button", { name: "Next question" })[0]);
     expect(ws.messages).toEqual([{ type: "next" }]);
     expect(screen.getAllByRole("button", { name: "Next question" })[0]).toBeDisabled();
@@ -469,7 +466,9 @@ describe("a Daily room", () => {
       });
       const { user } = renderApp(`/games/ballpark/daily/${day}`);
       const ws = await inRoom(dailyView({ phase: "reveal", round: 9, question: asQuestion(), reveal: reveal(100) }));
-      expect(screen.getByText("Home run!")).toBeInTheDocument();
+      // The celebration waits for the ball to clear the fence.
+      expect(screen.queryByText("Home run!")).toBeNull();
+      expect(await screen.findByText("Home run!", {}, { timeout: 3000 })).toBeInTheDocument();
       await waitFor(() => expect(drawn).toContain("fillRect"));
       await user.click(screen.getAllByRole("button", { name: "See your results" })[0]);
       expect(ws.messages).toEqual([{ type: "next" }]);

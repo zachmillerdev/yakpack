@@ -19,13 +19,8 @@ export function useBallparkSounds(room: RoomView | null, you: string | null): vo
       else if (room.round === before.round && (room.yourGuess ?? room.yourPick) != null && (before.yourGuess ?? before.yourPick) == null)
         play("lockIn");
     } else if (room.phase === "reveal") {
-      if (before.phase !== "question") return;
-      // How you did. 100 points is a home run: the celebration plays its own sound (Celebration.tsx).
-      const mine = room.reveal?.results.find((r) => r.playerId === you);
-      if (!mine) return;
-      if (mine.guess == null && mine.pick == null) play("timesUp");
-      else if (mine.points >= 100) return;
-      else play(mine.points >= 80 ? "close" : mine.points >= 40 ? "okay" : "wayOff");
+      // How you did plays as your at-bat's ball lands (RevealPanel).
+      return;
     } else if (room.phase === "finished" && before.phase !== "finished") {
       // The chord lands as your medal does.
       const top = Math.max(...room.players.map((p) => p.score));

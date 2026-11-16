@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Unit } from "../questions";
-import { formatValue, signedDistance } from "../scoring";
+import { formatValue } from "../scoring";
+import { AT_BATS, atBat, howFarOff } from "../atBat";
+import { play } from "../../../lib/sound";
+import AtBatField from "./AtBatField";
 import Celebration from "./Celebration";
 import { PICKERS, type PickKind } from "../pickers";
 import ui from "./ui.module.css";
@@ -40,7 +43,10 @@ interface Props {
   outOf?: number;
 }
 
-/** The answer, how close everyone was, and why. */
+/**
+ * The answer, your at-bat (how close you were, as a hit), everyone's guesses, and why. The scores stay hidden until
+ * your ball lands.
+ */
 export default function RevealPanel(props: Props) {
   const {
     prompt,
@@ -62,10 +68,23 @@ export default function RevealPanel(props: Props) {
   // With totals: ranked by game total (the scoreboard). Without: by this question's points.
   const sorted = [...rows].sort((a, b) => (withTotals ? b.total! - a.total! : 0) || b.points - a.points || a.name.localeCompare(b.name));
   const rank = (r: RevealRow) => 1 + sorted.filter((o) => o.total! > r.total!).length;
+  const you = rows.find((r) => r.isYou);
+  const result = you ? atBat(you.guess, you.points) : null;
+  const [landed, setLanded] = useState(!result);
+  const land = useCallback(() => setLanded(true), []);
+
+  // How you did, as the ball lands. A home run's sound comes with its celebration.
+  const yourGuess = you?.guess ?? null;
+  const yourPoints = you?.points ?? 0;
+  useEffect(() => {
+    if (!landed || !you) return;
+    if (yourGuess == null) play("timesUp");
+    else if (yourPoints < 100) play(yourPoints >= 80 ? "close" : yourPoints >= 40 ? "okay" : "wayOff");
+  }, [landed, you, yourGuess, yourPoints]);
 
   return (
     <section className={ui.panel}>
-      {celebrate && <Celebration />}
+      {celebrate && landed && <Celebration />}
       {round != null && totalRounds != null && (
         <p className={styles.meta}>
           Question <span className={ui.digits}>{round + 1}</span> of {totalRounds}
@@ -77,14 +96,26 @@ export default function RevealPanel(props: Props) {
         <p className={styles.answerText}>{answerText}</p>
       </div>
 
-      <Meter unit={unit} answer={answer} rows={rows} />
+      {result && (
+        <>
+          <AtBatField result={result} onLanded={land} />
+          {/* A home run's call is the celebration's banner. */}
+          <div className={`${styles.call} ${landed ? styles.shown : ""}`} data-result={result} aria-live="polite">
+            {landed && result !== "HR" && <p className={styles.callText}>{AT_BATS[result].call}</p>}
+            {landed && you?.guess != null && <p className={styles.howFar}>{howFarOff(you.guess, answer, unit)}</p>}
+          </div>
+        </>
+      )}
 
-      <table className={`${styles.results} ${withTotals ? styles.board : ""}`}>
+      <table className={`${styles.results} ${withTotals ? styles.board : ""} ${landed ? "" : styles.pending}`} aria-busy={!landed}>
         <thead>
           <tr>
             {withTotals && <th className={styles.rank}>#</th>}
             <th>Player</th>
             <th>Guess</th>
+            <th className={styles.hitCol}>
+              <span className={ui.srOnly}>Hit</span>
+            </th>
             <th className={styles.num}>{withTotals ? "Round" : "Points"}</th>
             {withTotals && <th className={styles.num}>Total</th>}
           </tr>
@@ -98,6 +129,9 @@ export default function RevealPanel(props: Props) {
                 {r.isYou && r.name !== "You" && <span className={styles.youTag}> (you)</span>}
               </td>
               <td>{r.guess == null ? <span className={ui.muted}>No answer</span> : describeGuess(r, unit, countLabel, pickKind)}</td>
+              <td className={styles.hitCol}>
+                <HitTag result={atBat(r.guess, r.points)} />
+              </td>
               {withTotals ? (
                 <>
                   <td className={`${styles.num} ${styles.gain}`}>+{r.points}</td>
@@ -136,43 +170,11 @@ export function describeGuess(r: { guess: number | null; pick?: string }, unit: 
   return formatValue(r.guess, unit, countLabel);
 }
 
-const RANGE = 2.2; // how far off (in score distance) the edges of the meter are: roughly a factor of 9
-
-/**
- * A strip with the answer in the middle and each guess placed by how far off it was, on the same
- * scale the score uses. The bands show 90+ points, 50+ points, and the rest.
- */
-function Meter({ unit, answer, rows }: { unit: Unit; answer: number; rows: RevealRow[] }) {
-  // Keep markers fully on the strip even when a guess is way off.
-  const pos = (d: number) => Math.min(96, Math.max(4, 50 + (Math.max(-RANGE, Math.min(RANGE, d)) / RANGE) * 50));
-  const inner = (Math.sqrt(Math.LN2 * Math.log(100 / 90)) / RANGE) * 50; // half-width of the 90+ band
-  const outer = (Math.LN2 / RANGE) * 50; // half-width of the 50+ band (a factor of 2)
-  const placed = rows
-    .map((r) => ({ ...r, d: r.guess == null ? null : signedDistance(r.guess, answer, unit) }))
-    .filter((r): r is RevealRow & { d: number } => r.d != null);
-
+/** A player's at-bat as a small tag: K, 1B, 2B, 3B or HR. */
+function HitTag({ result }: { result: ReturnType<typeof atBat> }) {
   return (
-    <div className={styles.meter} aria-hidden="true">
-      <div className={styles.track}>
-        <div className={styles.band50} style={{ left: `${50 - outer}%`, width: `${outer * 2}%` }} />
-        <div className={styles.band90} style={{ left: `${50 - inner}%`, width: `${inner * 2}%` }} />
-        <div className={styles.center} />
-        {placed.map((r, i) => (
-          <div
-            key={r.id}
-            className={`${styles.marker} ${r.isYou ? styles.markerYou : ""}`}
-            style={{ left: `${pos(r.d)}%`, top: `${8 + (i % 3) * 14}px` }}
-            title={r.name}
-          >
-            {r.name.slice(0, 2)}
-          </div>
-        ))}
-      </div>
-      <div className={styles.scale}>
-        <span>Too low</span>
-        <span>Spot on</span>
-        <span>Too high</span>
-      </div>
-    </div>
+    <span className={styles.hit} data-result={result}>
+      {AT_BATS[result].tag}
+    </span>
   );
 }

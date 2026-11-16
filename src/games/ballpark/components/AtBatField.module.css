@@ -1,0 +1,80 @@
+/* Your at-bat, in the answer reveal (AtBatField.tsx). */
+.field {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 14px 0 0;
+}
+
+.sky {
+  fill: #0b2018;
+}
+
+.grass {
+  fill: #16402c;
+}
+
+.stripe {
+  fill: #1a4a33;
+}
+
+.dirt {
+  fill: #6b4a2e;
+}
+
+.plate {
+  fill: var(--chalk);
+}
+
+.tick {
+  stroke: var(--muted);
+}
+
+.label {
+  font: 500 11px var(--f-mono);
+  letter-spacing: 0.06em;
+  fill: var(--muted);
+}
+
+.fence {
+  fill: var(--field);
+  stroke: var(--line);
+}
+
+.fenceTop {
+  fill: var(--amber);
+}
+
+.mitt {
+  fill: #7a5230;
+}
+
+.shadow {
+  fill: #000;
+  opacity: 0.4;
+}
+
+.ball {
+  fill: #fbf6ea;
+  stroke: #c9c2b0;
+  stroke-width: 0.8;
+}
+
+.seam {
+  fill: none;
+  stroke: #d4473a;
+  stroke-width: 1;
+}
+
+/* Phones: the drawing shrinks to under half size, so the ball and the labels are drawn bigger. */
+@media (max-width: 680px) {
+  .grow {
+    transform: scale(1.9);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .label {
+    font-size: 22px;
+  }
+}

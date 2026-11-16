@@ -50,6 +50,8 @@ Every question is in `src/games/ballpark/questions.ts`: the prompt, the answer u
 
 Scoring (`src/games/ballpark/scoring.ts`) is 100 for an exact answer, about 90 for 25% off, 50 for a factor of 2 off, and close to 0 for a factor of 4. Percentages are compared in a way that also respects how close they are to 0% or 100%. Years (unit `year`) are compared by how long ago they were, so 10 years off is a big miss for 1969 but a good guess for 1096; being off by 20% of the time since the event scores 50. The browser and the room server share the same code.
 
+When a question's answer is revealed, your guess plays out as an at-bat (`atBat.ts`, drawn by `AtBatField.tsx`). It's only for show; points are still the score. No guess in time is a strikeout (K); any guess gets on base: a single for 0–49 points, a double for 50–89, a triple for 90–99, and a home run for 100 (with the "Home run!" celebration). Your ball flies first; the call ("Double!"), how far off you were ("Too low by 38%"), everyone's points and the sound wait until it lands. Each player's at-bat shows as a tag in the results table. With reduced motion turned on, it all shows at once.
+
 Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each kind comes up as often as any one fixed question (with 319 fixed questions and 8 kinds, about 1 in 327 each), independently for every question, so a game can have none of a kind, or several:
 
 - "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
@@ -127,12 +129,14 @@ Ballpark, in `src/games/ballpark/`:
 - `questions.test.ts`: every fixed question's data: unique ids and prompts, a sensible answer for its unit, the unit named in the prompt, a source, and that typing the answer scores full marks.
 - `generated.test.ts`: every generated kind of question builds a valid question for hundreds of random setups, picked questions always have a good option to pick, and a game's questions are all different and mostly fixed ones.
 - `pickers.test.ts`: the country, president and language lists, and how they're searched and suggested.
+- `atBat.test.ts`: which at-bat each score is, and how far off a guess is in words, for every kind of unit.
 
 The screens. These render the real app (`src/test/render.tsx` puts `App` in a memory router at any address) and act like a player: typing, clicking and reading what's on screen. Nothing talks to a server: `src/test/api.ts` answers `fetch` from routes each test sets up (`api({ "GET /api/me/games": [...] })`), and `src/test/socket.ts` stands in for WebSockets, so a test plays the room server's part (`ws.receive({ type: "state", room })`, then checks `ws.messages`). `src/test/audio.ts` stands in for Web Audio. Storage is cleared between tests (`src/test/setup.ts`).
 
 - `src/pages/pages.test.tsx`: the homepage, The Yak Pack and the not-found page.
 - `src/games/ballpark/Ballpark.test.tsx` and `src/games/slice/Slice.test.tsx`: each game's home page (creating and joining rooms, invite links, the Daily card, recent games) and room (lobby settings, guessing or picking, reveals, final scores, refusals, leaving, reconnecting, a Daily's room).
 - `pages/pages.test.tsx` in each game: your games and a game's summary.
+- `src/games/ballpark/components/RevealPanel.test.tsx`: the answer reveal's at-bat: the scores held back until the ball lands, each call, strikeouts, and everyone's tags.
 - `src/games/think-twice/ThinkTwice.test.tsx`: answering, grading (and marking your own when it fails), hints, keyboard shortcuts, filters, the answer sheet and saved progress.
 - `src/lib/daily/Daily.test.tsx`: both games' daily results pages, sharing, playing a day, and the list of past days.
 - `src/lib/rooms/useRoomSocket.test.tsx`: the room connection: reconnecting with backoff, the heartbeat, taps made while offline, errors and leaving (with fake timers).
@@ -159,7 +163,7 @@ When a rule is wrong for one line, turn it off there with a reason: `// oxlint-d
 Ballpark and Slice rooms have sound effects, made in the browser with Web Audio (`src/lib/sound.ts`): there are no audio files. Melodic sounds share one "wooden" voice (short, dry knocks); cracks, whooshes and the crowd are filtered noise.
 
 - Each game has a `lib/useSounds.ts` that watches the room and calls `play("name")` when something happens. To add a sound, add it to `SOUNDS` in `sound.ts` and play it from there.
-- Sounds are timed to the animations they go with, so change them together: the heartbreak to the big heart (`Hearts.module.css`), the "right" notes to the slice popping in, `allFound`/`roundOver` to the banner's delay (`.over` in `Slice.module.css`), the winner's chord to the medal, and `homeRun` to the "Home run!" banner and confetti (`Celebration.tsx`).
+- Sounds are timed to the animations they go with, so change them together: the heartbreak to the big heart (`Hearts.module.css`), the "right" notes to the slice popping in, `allFound`/`roundOver` to the banner's delay (`.over` in `Slice.module.css`), the winner's chord to the medal, and `homeRun` to the "Home run!" banner and confetti (`Celebration.tsx`). Ballpark's how-you-did sounds play as your at-bat's ball lands (`RevealPanel.tsx`).
 - In Slice, things that happen to other players play at half volume, so several phones in one room aren't a chorus. Ticks play only while the timer is red and it's your move.
 - The speaker button at the bottom of a room mutes sound on that device (remembered in `localStorage`). Browsers only allow sound after a tap or key press, so nothing plays before the first one.
 
