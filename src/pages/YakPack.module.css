@@ -417,7 +417,6 @@
 
 /* Privacy page: plain reading text. */
 .prose {
-  max-width: 680px;
   line-height: 1.65;
 }
 

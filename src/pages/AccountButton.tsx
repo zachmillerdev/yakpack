@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
 import type { Me } from "../lib/apiTypes";
 import { ensureSession } from "../lib/session";
 import styles from "./AccountButton.module.css";
 
 /**
  * Sign in with Google, in the corner of the Yak Pack page (see worker/auth.ts). Signed out: a "Sign in" button that goes
- * to Google and comes back here. Signed in: your initial, with a menu (who you're signed in as, your games, sign out).
+ * to Google and comes back here. Signed in: your initial, with a menu (who you're signed in as, and sign out).
  */
 export default function AccountButton() {
   const [me, setMe] = useState<Me | null>(null);
@@ -84,12 +84,6 @@ export default function AccountButton() {
             {name && <b>{name}</b>}
             {email && <span>{email}</span>}
           </div>
-          <Link className={styles.item} role="menuitem" to="/ballpark/history">
-            Your Ballpark games
-          </Link>
-          <Link className={styles.item} role="menuitem" to="/slice/history">
-            Your Slice games
-          </Link>
           <button className={styles.item} role="menuitem" type="button" onClick={signOut}>
             Sign out
           </button>

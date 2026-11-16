@@ -2,7 +2,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { api, calls } from "../test/api";
-import { location, renderApp } from "../test/render";
+import { renderApp } from "../test/render";
 
 const signedIn = { id: "u_me", displayName: "Ann", account: { name: "Ann Lee", email: "ann@example.com" } };
 
@@ -18,7 +18,7 @@ it("says when sign-in didn't work, and doesn't come back to that", async () => {
   expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/api/auth/google?return=%2F");
 });
 
-it("shows your initial, with a menu of your games", async () => {
+it("shows your initial, with a menu to sign out", async () => {
   api({ "GET /api/me": signedIn });
   const { user } = renderApp("/");
   const button = await screen.findByRole("button", { name: "Account: Ann Lee" });
@@ -29,8 +29,7 @@ it("shows your initial, with a menu of your games", async () => {
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   await user.click(button);
-  await user.click(screen.getByRole("menuitem", { name: "Your Slice games" }));
-  expect(location.current).toBe("/slice/history");
+  expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Sign out"]);
 });
 
 it("signs out, and reloads as a fresh guest", async () => {
