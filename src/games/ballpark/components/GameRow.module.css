@@ -83,6 +83,20 @@ li:last-child > .row {
   font-size: 1.05rem;
 }
 
+/* Desktop: one line per game (when it was, beside what it was), so a full page of 10 fits on screen with its pager. */
+@media (min-width: 681px) {
+  .row {
+    padding: 7px 6px;
+  }
+
+  .main {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px 12px;
+    flex-wrap: wrap;
+  }
+}
+
 /* On phones, leave out the question count so each row stays short. */
 @media (max-width: 480px) {
   .rounds {

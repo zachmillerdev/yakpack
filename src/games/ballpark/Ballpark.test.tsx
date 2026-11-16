@@ -184,7 +184,7 @@ describe("recent games", () => {
     ]);
     expect(rows[1]).toHaveAttribute("href", "/games/ballpark/daily/2026-11-14");
     expect(rows[0]).toHaveAttribute("href", "/games/ballpark/results/g1");
-    expect(within(recent).getByRole("link", { name: "See all 4 →" })).toHaveAttribute("href", "/games/ballpark/history");
+    expect(within(recent).getByRole("link", { name: "See all →" })).toHaveAttribute("href", "/games/ballpark/history");
   });
 
   it("says games will show up there", async () => {

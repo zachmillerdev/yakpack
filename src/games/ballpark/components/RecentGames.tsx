@@ -30,7 +30,7 @@ export default function RecentGames({ gameType = "ballpark" }: { gameType?: stri
         ))}
       </ul>
       <Link className={styles.all} to={`/games/${gameType}/history`}>
-        See all{games.length > SHOWN ? ` ${games.length}` : ""} →
+        See all →
       </Link>
     </section>
   );

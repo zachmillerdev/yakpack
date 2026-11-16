@@ -323,6 +323,20 @@
   color: var(--muted);
 }
 
+/* Desktop: each day on one line (its name, then the date and how you did), so a full page fits on screen with its pager. */
+@media (min-width: 681px) {
+  .row {
+    padding: 6px 0;
+  }
+
+  .row > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+  }
+}
+
 .small {
   padding: 6px 14px;
   font-size: 14px;
