@@ -72,7 +72,8 @@ export default function QuestionCard(props: Props) {
         )
       ) : lockedGuess == null ? (
         <form className={styles.form} onSubmit={submit}>
-          <label className={ui.label} htmlFor="guess">
+          {/* Read out by screen readers; the box's hint says it on screen. */}
+          <label className={ui.srOnly} htmlFor="guess">
             Your guess
           </label>
           <div className={styles.guessRow}>
@@ -83,7 +84,7 @@ export default function QuestionCard(props: Props) {
               inputMode="decimal"
               autoComplete="off"
               autoFocus
-              placeholder="Your best guess"
+              placeholder="Your guess"
               value={text}
               onChange={(e) => {
                 setText(e.target.value);
