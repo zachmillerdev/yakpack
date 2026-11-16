@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { DAILY_CATEGORIES, DAILY_LIVES, DAILY_TIMER } from "../dailySettings";
 import ui from "../../ballpark/components/ui.module.css";
-import styles from "./Daily.module.css";
+import styles from "../../../lib/daily/DailyPages.module.css";
 
 /** How to play, in a sheet that slides up over the page (the ? button in the header). */
 export default function HelpSheet({ onClose }: { onClose: () => void }) {

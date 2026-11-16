@@ -1,4 +1,4 @@
-// Daily modes on the server, for any game (Slice's Daily pie so far): picking each day's items, and reading
+// Daily modes on the server, for any game (Slice's Daily pie and Ballpark's Daily): picking each day's items, and reading
 // plays back for the home card, the Leftovers list and the results page. Each game describes itself with a
 // DailyGame (Slice's is in slice-daily.ts). The game itself runs in that game's own room (for Slice, a one-player
 // SliceRoom), which records the start (startPlay) and the finished play (finishPlayStatements).
@@ -18,23 +18,14 @@ import {
   type ScoreCounts,
 } from "../src/lib/daily/daily";
 import type { DailyLeftover, DailyPlay, DailyResults, DailyToday } from "../src/lib/apiTypes";
+import type { DailyGame } from "../src/lib/daily/daily";
+
+export type { DailyGame };
 import type { Env } from "./env";
 import type { User } from "./session";
 
 /** How many days ahead the nightly run keeps picked (today plus this many). */
 export const DAYS_AHEAD = 7;
-
-/** A game with a daily mode. */
-export interface DailyGame {
-  /** Its name in the daily tables (the `game` column), like "slice". */
-  game: string;
-  /** How many items (categories, questions) each day has. */
-  perDay: number;
-  /** Every item that can be picked, by id. */
-  itemIds: () => string[];
-  /** An item's title, for the results page. */
-  title: (id: string) => string;
-}
 
 export interface DailyRow {
   day: string;
@@ -73,8 +64,8 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
   for (const day of missing) {
     const recent = new Set<string>();
     for (const [d, row] of known)
-      if (d !== day && Math.abs(daysBetween(day, d)) <= REPEAT_WINDOW_DAYS) row.itemIds.forEach((id) => recent.add(id));
-    const itemIds = pickDailyItems(ids, recent, g.perDay);
+      if (d !== day && Math.abs(daysBetween(day, d)) <= REPEAT_WINDOW_DAYS) row.itemIds.forEach((id) => recent.add(g.poolId?.(id) ?? id));
+    const itemIds = pickDailyItems(ids, recent, g.perDay).map((id) => g.concrete?.(id) ?? id);
     const number = first ? first.number + daysBetween(first.day, day) : 1 + daysBetween(missing[0], day);
     known.set(day, { day, number, itemIds });
     // OR IGNORE: if another request picked this day a moment ago, theirs stands (both get the same pie).

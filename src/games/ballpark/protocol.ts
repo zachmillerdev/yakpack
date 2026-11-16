@@ -77,6 +77,8 @@ export interface RoomView {
   reveal: Reveal | null;
   /** Once a finished game is saved: its id, for the results page at /games/ballpark/results/:id. */
   gameId: string | null;
+  /** Set for a Daily: which day, its number, and whether the finished game has been saved yet. */
+  daily: { day: string; number: number; saved: boolean } | null;
 }
 
 export type ClientMessage =
@@ -90,8 +92,8 @@ export type ClientMessage =
   | { type: "kick"; playerId: string }
   | { type: "leave" };
 
-/** Why you couldn't join or were removed. */
-export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked";
+/** Why you couldn't join or were removed ("finished": a Daily you've already played). */
+export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked" | "finished";
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }

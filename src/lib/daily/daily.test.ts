@@ -2,7 +2,18 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES } from "../../games/slice/categories";
 import { DAILY_CATEGORIES } from "../../games/slice/dailySettings";
-import { addDays, curveBandwidth, dailyDay, daysBetween, nextDailyAt, pickDailyItems, scoreCurve, topBand, topPercent } from "./daily";
+import {
+  REPEAT_WINDOW_DAYS,
+  addDays,
+  curveBandwidth,
+  dailyDay,
+  daysBetween,
+  nextDailyAt,
+  pickDailyItems,
+  scoreCurve,
+  topBand,
+  topPercent,
+} from "./daily";
 
 describe("days", () => {
   it("roll over at midnight Central, not UTC", () => {
@@ -31,17 +42,17 @@ describe("days", () => {
 describe("picking a day's items (Slice's categories here)", () => {
   const ids = CATEGORIES.map((c) => c.id);
 
-  it("picks 10 different categories", () => {
+  it("picks a day's worth of different categories", () => {
     const picked = pickDailyItems(ids, new Set(), DAILY_CATEGORIES);
     expect(picked).toHaveLength(DAILY_CATEGORIES);
     expect(new Set(picked).size).toBe(DAILY_CATEGORIES);
   });
 
-  it("never repeats a category from the last 7 days", () => {
-    // Simulate two months of days: each one avoids the 7 before it.
+  it(`never repeats a category from the last ${REPEAT_WINDOW_DAYS} days`, () => {
+    // Simulate a few months of days: each one avoids the ones just before it.
     const days: string[][] = [];
-    for (let d = 0; d < 60; d++) {
-      const recent = new Set(days.slice(-7).flat());
+    for (let d = 0; d < 120; d++) {
+      const recent = new Set(days.slice(-REPEAT_WINDOW_DAYS).flat());
       const picked = pickDailyItems(ids, recent, DAILY_CATEGORIES);
       for (const id of picked) expect(recent.has(id), `day ${d} repeated ${id}`).toBe(false);
       days.push(picked);

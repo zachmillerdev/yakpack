@@ -20,8 +20,8 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
   return (
     <Link
       className={`${styles.row} ${compact ? styles.compact : ""}`}
-      // A Slice daily pie opens its results (Top % and curve); everything else, its game summary.
-      to={slice && daily && settings.day ? `/games/slice/daily/${settings.day}` : `/games/${game.gameType}/results/${game.id}`}
+      // A daily opens its results (Top % and curve); everything else, its game summary.
+      to={daily && settings.day ? `/games/${game.gameType}/daily/${settings.day}` : `/games/${game.gameType}/results/${game.id}`}
     >
       {/* Daily games get a calendar. Room games: a medal for the top 3, otherwise the place; nothing when solo. */}
       {daily ? (
@@ -48,7 +48,7 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
           <span>
             {daily
               ? [
-                  slice ? `Daily pie #${settings.number ?? ""}` : settings.day ? `#${settings.day}` : null,
+                  slice ? `Daily pie #${settings.number ?? ""}` : `#${settings.number ?? ""}`,
                   game.topPercent ? `Top ${game.topPercent}%` : null,
                 ]
                   .filter(Boolean)

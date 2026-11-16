@@ -5,7 +5,7 @@
 // browser- and Worker-only code. The server side is worker/daily.ts.
 
 /** An item (a category, a question) used in a daily can't come back for this many days. */
-export const REPEAT_WINDOW_DAYS = 7;
+export const REPEAT_WINDOW_DAYS = 21;
 /** Days roll over at midnight in this time zone. */
 export const DAILY_TIME_ZONE = "America/Chicago";
 
@@ -51,6 +51,25 @@ export function shortDate(day: string): string {
 /** "Saturday, November 15" */
 export function longDate(day: string): string {
   return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+}
+
+/** A game with a daily mode. */
+export interface DailyGame {
+  /** Its name in the daily tables (the `game` column), like "slice". */
+  game: string;
+  /** How many items (categories, questions) each day has. */
+  perDay: number;
+  /** Every item that can be picked, by id. */
+  itemIds: () => string[];
+  /** An item's title, for the results page. */
+  title: (id: string) => string;
+  /**
+   * For items that stand for many (Ballpark's generated questions, like "iq:"): `concrete` turns a picked one into a
+   * specific item for that day (like "iq:130"), and `poolId` turns that back into the item it came from, so a recent
+   * one still counts as recent. Leave both out when items are used as they are.
+   */
+  concrete?: (id: string) => string;
+  poolId?: (id: string) => string;
 }
 
 // ── Picking a day's items ───────────────────────────────────────────────

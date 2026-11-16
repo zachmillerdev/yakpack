@@ -1,6 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
 import HelpSheet from "./components/HelpSheet";
-import daily from "./components/Daily.module.css";
+import daily from "../../lib/daily/DailyPages.module.css";
 import { Link, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";

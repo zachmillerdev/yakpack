@@ -55,17 +55,23 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
     };
   }
 
-  // Slice's daily pages: /games/slice/daily/2026-11-15 and /games/slice/old-pies.
-  const daily = path.match(/^\/games\/slice\/daily\/(\d{4}-\d{2}-\d{2})$/);
+  // The daily pages: /games/slice/daily/2026-11-15, /games/slice/old-pies, and Ballpark's /games/ballpark/daily/…
+  // and /games/ballpark/past-dailies.
+  const daily = path.match(/^\/games\/(slice|ballpark)\/daily\/(\d{4}-\d{2}-\d{2})$/);
   if (daily) {
-    const date = new Date(`${daily[1]}T12:00:00Z`);
+    const date = new Date(`${daily[2]}T12:00:00Z`);
     const day = Number.isNaN(date.getTime())
       ? ""
       : ` for ${date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}`;
-    return { ...GAMES.slice, title: "Slice daily pie", description: `The daily pie${day}: 5 categories, the same for everyone.` };
+    return daily[1] === "slice"
+      ? { ...GAMES.slice, title: "Slice daily pie", description: `The daily pie${day}: 5 categories, the same for everyone.` }
+      : { ...GAMES.ballpark, title: "Ballpark Daily", description: `The Daily${day}: 10 questions, the same for everyone.` };
   }
   if (path === "/games/slice/old-pies") {
     return { ...GAMES.slice, title: "Slice old pies", description: "Every daily pie so far. Play any you missed." };
+  }
+  if (path === "/games/ballpark/past-dailies") {
+    return { ...GAMES.ballpark, title: "Ballpark past dailies", description: "Every Daily so far. Play any you missed." };
   }
 
   const match = path.match(/^\/games\/([a-z-]+)(?:\/(history|results)(?:\/([A-Za-z0-9_-]+))?)?$/);

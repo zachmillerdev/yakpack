@@ -4,17 +4,17 @@
 //   GET  /api/ballpark/rooms/:code/ws     Ballpark: joins a room (WebSocket), handled by the BallparkRoom Durable Object
 //   POST /api/slice/rooms                 Slice: creates a room
 //   GET  /api/slice/rooms/:code/ws        Slice: joins a room (WebSocket), handled by the SliceRoom Durable Object
-//   GET  /api/slice/daily                 Slice: today's pie, your play of it, and your streak
-//   GET  /api/slice/daily/leftovers       Slice: every earlier pie, newest first, with your plays
-//   GET  /api/slice/daily/:day/results    Slice: your result for one day's pie, with everyone's score counts
-//   GET  /api/slice/daily/:day/ws         Slice: play one day's pie (WebSocket): your own one-player SliceRoom
+//   GET  /api/:game/daily                 Slice or Ballpark: today's daily, your play of it, and your streak
+//   GET  /api/:game/daily/leftovers       Every earlier daily, newest first, with your plays
+//   GET  /api/:game/daily/:day/results    Your result for one day's daily, with everyone's score counts
+//   GET  /api/:game/daily/:day/ws         Play one day's daily (WebSocket): your own one-player room
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
 //   GET  /api/me/games?type=ballpark      Your finished games of one kind, newest first
 //   GET  /api/games/:id                   One finished game's full results, Ballpark or Slice (the shareable results page)
 //   GET  /api/me/votes?type=slice         Your likes and dislikes on one game's categories
 //   POST /api/votes                       Like or dislike a category, once: {type, categoryId, vote}
 // The API key lives in the ANTHROPIC_API_KEY secret and never reaches the browser.
-// A nightly scheduled run (see `scheduled` below and [triggers] in wrangler.toml) picks the coming week's daily pies.
+// A nightly scheduled run (see `scheduled` below and [triggers] in wrangler.toml) picks the coming week of each daily.
 import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
 import { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN } from "../src/games/ballpark/protocol";
 import type { Me } from "../src/lib/apiTypes";
@@ -23,10 +23,19 @@ import { gameResult, myGames } from "./history";
 import { USER_HEADER, currentUser, getOrCreateUser, touchUser } from "./session";
 import { castVote, myVotes } from "./votes";
 import { servePage } from "./previews";
-import { DAYS_AHEAD, ensureDays, getDay, hasFinished, leftovers, results as dailyResults, today as dailyToday } from "./daily";
+import {
+  DAYS_AHEAD,
+  ensureDays,
+  type DailyGame,
+  getDay,
+  hasFinished,
+  leftovers,
+  results as dailyResults,
+  today as dailyToday,
+} from "./daily";
 import { SLICE_DAILY } from "./slice-daily";
+import { BALLPARK_DAILY } from "./ballpark-daily";
 import { DAY_PATTERN, dailyDay } from "../src/lib/daily/daily";
-import type { JoinError } from "../src/games/slice/protocol";
 
 export { BallparkRoom } from "./ballpark-room";
 export { SliceRoom } from "./slice-room";
@@ -189,11 +198,14 @@ async function createRoom(request: Request, env: Env, rooms: DurableObjectNamesp
   return json({ error: "no_code_available" }, 503);
 }
 
-/** Every game with a daily mode, for the nightly run. */
-const DAILY_GAMES = [SLICE_DAILY];
+/** Every game with a daily mode, by its address (/api/slice/daily…), with the rooms its dailies are played in. */
+const DAILY_GAMES: Record<RoomGame, { daily: DailyGame; rooms: (env: Env) => DurableObjectNamespace }> = {
+  slice: { daily: SLICE_DAILY, rooms: ROOM_GAMES.slice },
+  ballpark: { daily: BALLPARK_DAILY, rooms: ROOM_GAMES.ballpark },
+};
 
 /** Answer a WebSocket request with an error the browser can read (it can't read a refused handshake), then close. */
-function refuseSocket(error: JoinError): Response {
+function refuseSocket(error: "no_room" | "finished"): Response {
   const pair = new WebSocketPair();
   const [client, server] = [pair[0], pair[1]];
   server.accept();
@@ -202,25 +214,26 @@ function refuseSocket(error: JoinError): Response {
   return new Response(null, { status: 101, webSocket: client });
 }
 
-/** Slice's daily pies: GET /api/slice/daily… (see the list at the top). Null if the address isn't one of them. */
-async function sliceDaily(request: Request, env: Env, pathname: string): Promise<Response | null> {
-  if (pathname === "/api/slice/daily") {
-    const body = await dailyToday(env, SLICE_DAILY, await currentUser(request, env));
+/** A game's dailies: GET /api/:game/daily… (see the list at the top). Null if the address isn't one of them. */
+async function dailyRoutes(request: Request, env: Env, game: RoomGame, rest: string): Promise<Response | null> {
+  const { daily, rooms } = DAILY_GAMES[game];
+  if (rest === "") {
+    const body = await dailyToday(env, daily, await currentUser(request, env));
     return body ? json(body) : json({ error: "not_found" }, 404);
   }
-  if (pathname === "/api/slice/daily/leftovers") return json(await leftovers(env, SLICE_DAILY, await currentUser(request, env)));
+  if (rest === "/leftovers") return json(await leftovers(env, daily, await currentUser(request, env)));
 
-  const match = pathname.match(/^\/api\/slice\/daily\/([0-9-]+)\/(results|ws)$/);
+  const match = rest.match(/^\/([0-9-]+)\/(results|ws)$/);
   if (!match || !DAY_PATTERN.test(match[1])) return null;
   const day = match[1];
   const user = await currentUser(request, env);
-  if (match[2] === "results") return json(await dailyResults(env, SLICE_DAILY, day, user));
+  if (match[2] === "results") return json(await dailyResults(env, daily, day, user));
 
-  // Playing: your own room for this day, set up on the first visit with the day's categories.
+  // Playing: your own room for this day, set up on the first visit with the day's items.
   if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return json({ error: "expected_websocket" }, 426);
-  const row = user ? await getDay(env, SLICE_DAILY, day) : null;
+  const row = user ? await getDay(env, daily, day) : null;
   if (!user || !row) return refuseSocket("no_room");
-  if (await hasFinished(env, SLICE_DAILY.game, day, user)) return refuseSocket("finished");
+  if (await hasFinished(env, daily.game, day, user)) return refuseSocket("finished");
   const url = new URL("https://room/daily");
   url.searchParams.set("day", day);
   url.searchParams.set("number", String(row.number));
@@ -228,26 +241,28 @@ async function sliceDaily(request: Request, env: Env, pathname: string): Promise
   url.searchParams.set("name", user.displayName || "You");
   const headers = new Headers(request.headers);
   headers.set(USER_HEADER, user.id);
-  const room = env.SLICE_ROOMS.get(env.SLICE_ROOMS.idFromName(`daily:${day}:${user.id}`));
+  const ns = rooms(env);
+  const room = ns.get(ns.idFromName(`daily:${day}:${user.id}`));
   return room.fetch(new Request(url, { method: "GET", headers }));
 }
 
 export default {
   /** Nightly: make sure each game's daily for today and the next week is picked. */
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    for (const game of DAILY_GAMES) ctx.waitUntil(ensureDays(env, game, dailyDay(), DAYS_AHEAD + 1));
+    for (const { daily } of Object.values(DAILY_GAMES)) ctx.waitUntil(ensureDays(env, daily, dailyDay(), DAYS_AHEAD + 1));
   },
 
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
 
-    if (pathname.startsWith("/api/slice/daily")) {
+    const daily = pathname.match(/^\/api\/(ballpark|slice)\/daily(\/.*)?$/);
+    if (daily) {
       try {
-        const response = await sliceDaily(request, env, pathname);
+        const response = await dailyRoutes(request, env, daily[1] as RoomGame, daily[2] ?? "");
         if (response) return response;
       } catch (err) {
         // Most likely the daily tables are missing: run npm run db:migrate:remote.
-        console.error("Daily pie error", err);
+        console.error("Daily error", err);
         return json({ error: "server_error" }, 500);
       }
     }

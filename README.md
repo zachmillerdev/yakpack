@@ -2,11 +2,11 @@
 
 Zach Miller's personal site, live at [zachmiller.dev](https://zachmiller.dev). The homepage (`/`) links to each project. The first is The Yak Pack, a herd of games for curious minds, at `/games`; each game lives at `/games/<slug>`.
 
-| Game                                                                                  | Address              |
-| ------------------------------------------------------------------------------------- | -------------------- |
-| Think Twice: classic interview brain teasers, graded by Claude                        | `/games/think-twice` |
-| Ballpark: guess the answer, scored on how close you get. Rooms of up to 8 players     | `/games/ballpark`    |
-| Slice: name the biggest slices of the pie, plus a Daily pie. Rooms of up to 8 players | `/games/slice`       |
+| Game                                                                                            | Address              |
+| ----------------------------------------------------------------------------------------------- | -------------------- |
+| Think Twice: classic interview brain teasers, graded by Claude                                  | `/games/think-twice` |
+| Ballpark: guess the answer, scored on how close you get, plus a Daily. Rooms of up to 8 players | `/games/ballpark`    |
+| Slice: name the biggest slices of the pie, plus a Daily pie. Rooms of up to 8 players           | `/games/slice`       |
 
 Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every push to `main` deploys automatically.
 
@@ -48,14 +48,14 @@ Every question is in `src/games/ballpark/questions.ts`: the prompt, the answer u
 
 Scoring (`src/games/ballpark/scoring.ts`) is 100 for an exact answer, about 90 for 25% off, 50 for a factor of 2 off, and close to 0 for a factor of 4. Percentages are compared in a way that also respects how close they are to 0% or 100%. Years (unit `year`) are compared by how long ago they were, so 10 years off is a big miss for 1969 but a good guess for 1096; being off by 20% of the time since the event scores 50. The browser and the room server share the same code.
 
-Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each question independently has these odds, so a game can have none of a kind, or several:
+Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each kind comes up as often as any one fixed question (with 301 fixed questions and 8 kinds, about 1 in 309 each), independently for every question, so a game can have none of a kind, or several:
 
-- About 1 in 80: "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
-- About 1 in 80: "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `presidents.ts`; add each new president there.
-- About 1 in 80: "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
-- About 1 in 80: "What is the top speed of a cheetah, in miles per hour?", for one of the 100 animals in `animals.ts`. Each animal names its source.
-- About 1 in 40: "In what year did … come out?", for one of the 100 movies and songs in `releases.ts`.
-- Formula questions (`formulas.ts`), each as often as any one fixed question: IQ and height percentages (from the bell curve), and how far each planet would be if the Sun were a basketball. Their numbers are picked at random, and the answers are calculated.
+- "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `countries.ts`, from the World Bank's 2025 estimates.
+- "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `presidents.ts`; add each new president there.
+- "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
+- "What is the top speed of a cheetah, in miles per hour?", for one of the 100 animals in `animals.ts`. Each animal names its source.
+- "In what year did … come out?", for one of the 100 movies and songs in `releases.ts`.
+- Formula questions (`formulas.ts`): IQ and height percentages (from the bell curve), and how far each planet would be if the Sun were a basketball. Their numbers are picked at random, and the answers are calculated.
 
 The country, president and language questions are answered by picking from a list with suggestions (`pickers.ts`). The pick is turned into a number (a population, or a president's place in order) and scored like a typed guess.
 
@@ -149,19 +149,22 @@ Styles use CSS Modules: each component imports its own `Name.module.css`, and cl
 
 Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
-### The Daily pie
+### Dailies: Slice's Daily pie and Ballpark's Daily
 
-Everyone gets the same 5 categories each day (it was 10 before November 2026), with 30 seconds per guess and 3 hearts a category, one try each. Slice's settings are in `src/games/slice/dailySettings.ts`.
+Everyone gets the same puzzle each day, one try each:
 
-The daily machinery is shared, so another game (Ballpark, say) can get a daily the same way: the days, picking, percentile and curve code is in `src/lib/daily/` (tested in `daily.test.ts`, with the curve and Top % pill components), and the server side is `worker/daily.ts`, which works for any game described by a `DailyGame` (Slice's is in `worker/slice-daily.ts`). Its tables have a `game` column. A new game's daily needs its own `DailyGame`, a solo mode in its room, its API routes and pages, and an entry in `DAILY_GAMES` in `worker/index.ts` for the nightly run.
+- **Slice's Daily pie:** 5 categories (it was 10 before November 2026), 30 seconds per guess and 3 hearts a category. Settings in `src/games/slice/dailySettings.ts`.
+- **Ballpark's Daily:** 10 questions, 30 seconds each, scored out of 1,000. Settings in `src/games/ballpark/dailySettings.ts`. Questions come from every fixed question plus each kind of generated one (as likely as any one fixed question); a generated kind gets its own numbers for the day ("iq:" becomes "iq:130", see `concrete` in `worker/ballpark-daily.ts`).
 
-- **Days** roll over at midnight US Central (`DAILY_TIME_ZONE`). Days are dates like `2026-11-15`; pies are numbered from #1, the first day ever picked.
-- **Picking:** a nightly scheduled run (`[triggers]` in `wrangler.toml`, 4:00 UTC, which is 10 or 11 pm Central) keeps today and the next 7 days picked, in `daily`. A category used within 7 days (`REPEAT_WINDOW_DAYS`) of a day can't be picked for it. Picked days never change, so you can see (and hand-edit) the coming week's pies in the database. If a day is somehow missing when someone opens it, it's picked on the spot.
-- **Playing** happens in your own one-player `SliceRoom`, named `daily:<day>:<user>`, so reloading picks up where you left off and a pie can't be restarted. You can leave and come back any time. Leaving in the middle of a category (the Leave button) costs a heart, like running out of time; closing the page instead leaves that turn's clock running, so it costs a heart if it runs out. Either way, nothing more happens until you come back, when you get a fresh turn. A finished pie can't be played again.
-- **Saving:** when the last category ends, the room saves the game (for the all-pies answers page), fills in your row in `daily_plays`, and adds one player at each of your scores in `daily_counts` (slot -1 is the total, 0–9 the categories), all in one transaction. Results pages read only those counts, not every play, which keeps database reads small.
+The machinery is shared. In the browser, `src/lib/daily/`: the days, picking, percentile and curve code (`daily.ts`, tested in `daily.test.ts`), the API calls and share text (`api.ts`), the daily and past-dailies pages (`DailyPage.tsx`, each game passing its page frame, room and `DailyInfo`), their styles (`DailyPages.module.css`), and the curve and Top % pill. On the server, `worker/daily.ts` works for any game described by a `DailyGame` (`worker/slice-daily.ts`, `worker/ballpark-daily.ts`), and `worker/index.ts` serves `/api/<game>/daily…` for every game in `DAILY_GAMES`. The tables have a `game` column. Each game's room has a solo daily mode.
+
+- **Days** roll over at midnight US Central (`DAILY_TIME_ZONE`). Days are dates like `2026-11-15`; each game's dailies are numbered from #1, the first day ever picked.
+- **Picking:** a nightly scheduled run (`[triggers]` in `wrangler.toml`, 4:00 UTC, which is 10 or 11 pm Central) keeps today and the next 7 days picked for each game, in `daily`. An item used within 21 days (`REPEAT_WINDOW_DAYS`) of a day can't be picked for it. Picked days never change, so you can see (and hand-edit) the coming week in the database. If a day is somehow missing when someone opens it, it's picked on the spot.
+- **Playing** happens in your own one-player room (`SliceRoom` or `BallparkRoom`), named `daily:<day>:<user>`, so reloading picks up where you left off and a daily can't be restarted. You can leave and come back any time. In Slice, leaving in the middle of a category (the Leave button) costs a heart, like running out of time; closing the page instead leaves that turn's clock running. In Ballpark, the question you leave keeps its clock, and scores 0 if it runs out. Either way, nothing more happens until you come back. A finished daily can't be played again.
+- **Saving:** when the last category or question ends, the room saves the game (for its answers page), fills in your row in `daily_plays`, and adds one player at each of your scores in `daily_counts` (slot -1 is the total, 0, 1, 2… the items), all in one transaction. Results pages read only those counts, not every play, which keeps database reads small.
 - **Top %:** compares you with everyone else who played that day: 100 minus the share of them you beat or tied (`topPercent`), so everyone on the same score gets the same rank and a perfect score is always Top 1%. Losing to everyone is Top 100%. The first player has nobody to compare with, so they see "First to play". The curve is drawn in the browser from the counts.
-- **Old pies:** the list of every pie so far (today's included); earlier ones can be played any time and count toward that day's results, but streaks only count pies started on their own day (`on_time`).
-- Pages: the home card, `/games/slice/daily/<day>` (play, then your results), `/games/slice/old-pies`. The answers ("See answers") are the usual `/games/slice/results/<id>` page.
+- **Past days** (Slice's Old pies, Ballpark's Past dailies): every day so far (today's included); earlier ones can be played any time and count toward that day's results, but streaks only count dailies started on their own day (`on_time`).
+- Pages: each game's home card, `/games/<game>/daily/<day>` (play, then your results), `/games/slice/old-pies` and `/games/ballpark/past-dailies`. The answers ("See answers") are the usual `/games/<game>/results/<id>` page.
 
 The browser never gets the categories' answers: the games page's category count is worked out at build time (`vite.config.ts`), and the game sends only what's been found.
 

@@ -5,12 +5,15 @@ import { tickets } from "./storage";
 
 export { useNow, type ConnectionStatus } from "../../../lib/rooms/useRoomSocket";
 
-/** Connects to a Ballpark room and keeps the latest room state. See useRoomSocket for how it handles drops. */
-export function useRoom(code: string, name: string): RoomConnection<RoomView, ClientMessage, JoinError> {
+/**
+ * Connects to a Ballpark room by its code, or with `daily` (a day like "2026-11-15"), your own room for that day's
+ * Daily, and keeps the latest room state. See useRoomSocket for how it handles drops.
+ */
+export function useRoom(code: string, name: string, daily?: string): RoomConnection<RoomView, ClientMessage, JoinError> {
   return useRoomSocket<RoomView, ClientMessage, JoinError>({
-    code,
+    code: daily ? `day:${daily}` : code,
     name,
-    path: `/api/ballpark/rooms/${code}/ws`,
+    path: daily ? `/api/ballpark/daily/${daily}/ws` : `/api/ballpark/rooms/${code}/ws`,
     tickets,
     screenKey: (room) => `${room.phase}:${room.round}`,
   });

@@ -1,6 +1,8 @@
 // One Ballpark multiplayer room. Each room code maps to one instance of this Durable Object, which holds the
 // room's state and every player's WebSocket. It uses WebSocket hibernation, so an idle room costs nothing:
 // all state is saved to storage and reloaded when the room wakes up.
+// A room can also be one person's play of one day's Daily (`daily`): one player, the day's questions, 30 seconds
+// each, kept until it's finished and saved.
 import { DurableObject } from "cloudflare:workers";
 import { pickQuestionIds, resolveQuestion } from "../src/games/ballpark/generated";
 import { PICKERS } from "../src/games/ballpark/pickers";
@@ -23,6 +25,8 @@ import {
 } from "../src/games/ballpark/protocol";
 import type { Env } from "./env";
 import { saveBallparkGame } from "./history";
+import { finishPlayStatements, startPlay } from "./daily";
+import { DAILY_GAME, DAILY_QUESTIONS, DAILY_TIMER } from "../src/games/ballpark/dailySettings";
 import { USER_HEADER } from "./session";
 
 interface Player {
@@ -69,6 +73,11 @@ interface RoomState {
   startedAt?: number;
   history?: RoundRecord[];
   gameId?: string | null;
+  /**
+   * Set for a Daily: a one-player room for one person's play of one day, kept until they finish (it's never
+   * deleted before it's saved). Its questions are the day's, set when the room is made.
+   */
+  daily?: { day: string; number: number; userId: string };
 }
 
 /** An empty room is deleted after this long. */
@@ -122,7 +131,9 @@ export class BallparkRoom extends DurableObject<Env> {
     const [client, server] = [pair[0], pair[1]];
     const name = cleanName(url.searchParams.get("name") ?? "");
     const token = url.searchParams.get("token") ?? "";
-    const result = this.join(name, token, request.headers.get(USER_HEADER) ?? undefined);
+    const userId = request.headers.get(USER_HEADER) ?? undefined;
+    // A Daily (only the Worker can send these parameters; see index.ts). The first visit sets up the room.
+    const result = url.pathname.endsWith("/daily") ? await this.joinDaily(url, name, userId) : this.join(name, token, userId);
 
     if ("error" in result) {
       // Accept, explain, and close: a browser can't read the reason from a refused WebSocket handshake.
@@ -140,6 +151,54 @@ export class BallparkRoom extends DurableObject<Env> {
     await this.save();
     this.broadcast();
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** Join (or, the first time, set up and start) a Daily: a room only its owner can play. */
+  private async joinDaily(url: URL, name: string, userId?: string): Promise<{ player: Player } | { error: JoinError }> {
+    if (!userId) return { error: "no_room" };
+    if (!this.room) {
+      const day = url.searchParams.get("day") ?? "";
+      const questionIds = (JSON.parse(url.searchParams.get("ids") ?? "[]") as string[]).slice(0, DAILY_QUESTIONS);
+      if (!day || !questionIds.length || !questionIds.every((id) => resolveQuestion(id))) return { error: "no_room" };
+      this.room = {
+        code: "DAY",
+        createdAt: Date.now(),
+        phase: "lobby",
+        hostId: null,
+        players: [],
+        settings: { rounds: DAILY_QUESTIONS, timer: DAILY_TIMER },
+        questionIds,
+        round: 0,
+        deadline: null,
+        guesses: {},
+        reveal: null,
+        emptySince: null,
+        daily: { day, number: Number(url.searchParams.get("number")) || 0, userId },
+      };
+    }
+    const room: RoomState = this.room;
+    if (room.daily?.userId !== userId) return { error: "no_room" };
+    const owner = room.players[0];
+    if (owner) return this.join(name, owner.token, userId);
+    // First visit: the one player, and straight into the first question.
+    const player: Player = {
+      id: crypto.randomUUID(),
+      name: name || "You",
+      token: crypto.randomUUID(),
+      joinedAt: Date.now(),
+      score: 0,
+      connected: true,
+      userId,
+    };
+    room.players.push(player);
+    room.hostId = player.id;
+    this.startGame();
+    try {
+      await startPlay(this.env, DAILY_GAME, room.daily.day, userId);
+    } catch (err) {
+      console.error("Couldn't record the start of a Daily", err);
+    }
+    return { player };
   }
 
   private join(name: string, token: string, userId?: string): { player: Player } | { error: JoinError } {
@@ -214,13 +273,13 @@ export class BallparkRoom extends DurableObject<Env> {
 
     switch (msg.type) {
       case "settings":
-        if (!isHost || room.phase !== "lobby") return;
+        if (!isHost || room.phase !== "lobby" || room.daily) return;
         if (!ROUND_OPTIONS.includes(msg.settings?.rounds) || !TIMER_OPTIONS.includes(msg.settings?.timer)) return;
         room.settings = { rounds: msg.settings.rounds, timer: msg.settings.timer };
         break;
 
       case "start":
-        if (!isHost || (room.phase !== "lobby" && room.phase !== "finished")) return;
+        if (!isHost || (room.phase !== "lobby" && room.phase !== "finished") || room.daily) return;
         this.startGame();
         break;
 
@@ -246,7 +305,7 @@ export class BallparkRoom extends DurableObject<Env> {
 
       case "reveal":
         // The host can end a question early, for example when someone has stopped playing on an unlimited timer.
-        if (!isHost || room.phase !== "question") return;
+        if (!isHost || room.phase !== "question" || room.daily) return;
         this.revealAnswer();
         break;
 
@@ -263,7 +322,7 @@ export class BallparkRoom extends DurableObject<Env> {
         break;
 
       case "playAgain":
-        if (!isHost || room.phase !== "finished") return;
+        if (!isHost || room.phase !== "finished" || room.daily) return;
         // Back to the lobby with everyone still here.
         room.players = room.players.filter((p) => p.connected);
         for (const p of room.players) p.score = 0;
@@ -276,7 +335,7 @@ export class BallparkRoom extends DurableObject<Env> {
         break;
 
       case "kick": {
-        if (!isHost || msg.playerId === player.id) return;
+        if (!isHost || msg.playerId === player.id || room.daily) return;
         const target = room.players.find((p) => p.id === msg.playerId);
         if (!target) return;
         this.removePlayer(target.id);
@@ -288,6 +347,13 @@ export class BallparkRoom extends DurableObject<Env> {
       }
 
       case "leave":
+        if (room.daily) {
+          // A Daily waits for you. The question you walked out on keeps its clock, so it scores 0 if it runs out.
+          this.pauseDaily(player);
+          await this.save();
+          ws.close(1000, "left");
+          return;
+        }
         if (room.phase === "lobby") {
           this.removePlayer(player.id);
         } else {
@@ -331,6 +397,12 @@ export class BallparkRoom extends DurableObject<Env> {
     const stillOpen = this.ctx.getWebSockets(player.id).some((s) => s !== ws && s.readyState === WebSocket.OPEN);
     if (stillOpen) return;
 
+    if (room.daily) {
+      this.pauseDaily(player);
+      await this.save();
+      return;
+    }
+
     // Keep their spot (and score) so they can reconnect. While the host is away, the longest-standing
     // connected player acts as host; the host gets their controls back when they return.
     // Don't end the question just because someone dropped (they may be refreshing); the host can reveal
@@ -341,12 +413,22 @@ export class BallparkRoom extends DurableObject<Env> {
     this.broadcast();
   }
 
+  /**
+   * A Daily's player is gone. The question they were on keeps its clock: if it runs out, it scores 0 (see alarm), and
+   * then the game waits at the answer until they come back.
+   */
+  private pauseDaily(player: Player): void {
+    player.connected = false;
+    this.room!.emptySince = Date.now();
+  }
+
   // ── Timer and cleanup ────────────────────────────────────────────────────
   async alarm(): Promise<void> {
     const room = this.room;
     if (!room) return;
     const now = Date.now();
-    if (room.emptySince && !room.players.some((p) => p.connected)) {
+    // A Daily is only deleted once it's finished and saved (the results then come from the database).
+    if (room.emptySince && !room.players.some((p) => p.connected) && (!room.daily || room.gameId)) {
       const ttl = room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS;
       if (now - room.emptySince >= ttl) {
         await this.destroy();
@@ -365,7 +447,8 @@ export class BallparkRoom extends DurableObject<Env> {
     const room = this.room!;
     // Anyone who dropped out of the lobby doesn't take part.
     room.players = room.players.filter((p) => p.connected);
-    room.questionIds = pickQuestionIds(room.settings.rounds);
+    // A Daily's questions are the day's, set when the room was made.
+    if (!room.daily) room.questionIds = pickQuestionIds(room.settings.rounds);
     room.round = 0;
     room.startedAt = Date.now();
     room.history = [];
@@ -436,6 +519,10 @@ export class BallparkRoom extends DurableObject<Env> {
     const seen = new Set<string>();
     const players = room.players.filter((p) => p.userId && !seen.has(p.userId) && seen.add(p.userId));
     if (!players.length) return;
+    if (room.daily) {
+      await this.saveDaily(players[0]);
+      return;
+    }
     const userOf = new Map(players.map((p) => [p.id, p.userId!]));
     try {
       room.gameId = await saveBallparkGame(this.env, {
@@ -455,6 +542,51 @@ export class BallparkRoom extends DurableObject<Env> {
       });
     } catch (err) {
       console.error("Couldn't save the game", err);
+    }
+  }
+
+  /**
+   * Save a finished Daily: the game (for its answers page) and the play, with its score for each question and one
+   * more player at each of those scores in the day's counts, all in one transaction.
+   */
+  private async saveDaily(player: Player): Promise<void> {
+    const room = this.room!;
+    const daily = room.daily!;
+    const history = room.history ?? [];
+    const scores = history.map((r) => r.results.find((g) => g.playerId === player.id)?.points ?? 0);
+    const finishedAt = Date.now();
+    try {
+      room.gameId = await saveBallparkGame(
+        this.env,
+        {
+          settings: { ...room.settings, mode: "daily", day: daily.day, number: daily.number },
+          startedAt: room.startedAt ?? finishedAt,
+          finishedAt,
+          players: [{ userId: player.userId!, name: player.name, score: player.score }],
+          questions: history.map((r) => ({
+            questionId: r.questionId,
+            prompt: r.prompt,
+            unit: r.unit,
+            answer: r.answer,
+            guesses: r.results
+              .filter((g) => g.playerId === player.id)
+              .map((g) => ({ userId: player.userId!, guess: g.guess, pick: g.pick, points: g.points })),
+          })),
+          keepDisplayNames: true,
+        },
+        (gameId) =>
+          finishPlayStatements(this.env, {
+            game: DAILY_GAME,
+            day: daily.day,
+            userId: player.userId!,
+            total: player.score,
+            scores,
+            gameId,
+            finishedAt,
+          }),
+      );
+    } catch (err) {
+      console.error("Couldn't save a Daily", err);
     }
   }
 
@@ -482,7 +614,9 @@ export class BallparkRoom extends DurableObject<Env> {
     // Wake up for the question timer, or to delete the room once it's been empty long enough.
     const times: number[] = [];
     if (room.phase === "question" && room.deadline) times.push(room.deadline);
-    if (room.emptySince) times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
+    if (room.emptySince && (!room.daily || room.gameId)) {
+      times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
+    }
     if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
     else await this.ctx.storage.deleteAlarm();
   }
@@ -526,6 +660,7 @@ export class BallparkRoom extends DurableObject<Env> {
       yourPick: room.phase === "question" ? (room.picks?.[playerId] ?? null) : null,
       reveal: room.phase === "reveal" ? room.reveal : null,
       gameId: room.phase === "finished" ? (room.gameId ?? null) : null,
+      daily: room.daily ? { day: room.daily.day, number: room.daily.number, saved: !!room.gameId } : null,
     };
   }
 }

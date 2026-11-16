@@ -16,6 +16,8 @@ import { RELEASES } from "./releases";
 import { formatValue } from "./scoring";
 import { choose, type Template } from "./template";
 
+type BaseTemplate = Omit<Template, "share">;
+
 /** Country targets stay in this range: above it, only a few giant countries are anywhere near. */
 const MIN_POP = 2e6;
 const MAX_POP = 150e6;
@@ -35,9 +37,8 @@ function positiveInt(param: string): number | undefined {
 
 const article = (name: string) => (/^[aeiou]/i.test(name) ? "an" : "a");
 
-const COUNTRY: Template = {
+const COUNTRY: BaseTemplate = {
   prefix: "country-pop:",
-  share: 1 / 80,
   // In millions.
   random: (rand) =>
     String(
@@ -70,9 +71,8 @@ const COUNTRY: Template = {
   },
 };
 
-const PRESIDENT: Template = {
+const PRESIDENT: BaseTemplate = {
   prefix: "president:",
-  share: 1 / 80,
   random: (rand) => String(1 + Math.floor(rand() * LATEST_PRESIDENT)),
   build: (param, id) => {
     const n = positiveInt(param);
@@ -95,9 +95,8 @@ const PRESIDENT: Template = {
   },
 };
 
-const LANGUAGE: Template = {
+const LANGUAGE: BaseTemplate = {
   prefix: "language:",
-  share: 1 / 80,
   // In millions. Above about 150 million there are only a few giant languages, so leave those out.
   random: (rand) =>
     String(
@@ -130,10 +129,9 @@ const LANGUAGE: Template = {
   },
 };
 
-const ANIMAL: Template = {
+const ANIMAL: BaseTemplate = {
   // The number is the animal's place in animals.ts, starting at 1.
   prefix: "animal:",
-  share: 1 / 80,
   random: (rand) => String(1 + Math.floor(rand() * ANIMALS.length)),
   build: (param, id) => {
     const n = positiveInt(param);
@@ -160,10 +158,9 @@ const ANIMAL: Template = {
   },
 };
 
-const RELEASE: Template = {
+const RELEASE: BaseTemplate = {
   // The number is the title's place in releases.ts, starting at 1.
   prefix: "release:",
-  share: 1 / 40,
   random: (rand) => String(1 + Math.floor(rand() * RELEASES.length)),
   build: (param, id) => {
     const n = positiveInt(param);
@@ -184,23 +181,17 @@ const RELEASE: Template = {
   },
 };
 
-/** Formula questions each come up about as often as any one fixed question. */
-const FORMULA_SHARE = 1 / (QUESTIONS.length + FORMULA_TEMPLATES.length);
+const BASE_TEMPLATES: BaseTemplate[] = [COUNTRY, PRESIDENT, LANGUAGE, ANIMAL, RELEASE, ...FORMULA_TEMPLATES];
 
-/** Every kind of generated question. Exported for the tests. */
-export const TEMPLATES: Template[] = [
-  COUNTRY,
-  PRESIDENT,
-  LANGUAGE,
-  ANIMAL,
-  RELEASE,
-  ...FORMULA_TEMPLATES.map((t) => ({ ...t, share: FORMULA_SHARE })),
-];
+/** Each kind of generated question comes up as often as any one fixed question. */
+const SHARE = 1 / (QUESTIONS.length + BASE_TEMPLATES.length);
+
+/** Every kind of generated question. Exported for the tests and the daily. */
+export const TEMPLATES: Template[] = BASE_TEMPLATES.map((t) => ({ ...t, share: SHARE }));
 
 /**
  * The question ids for one game. Each question independently has a `share` chance of being each generated
- * kind (1 in 40 for release years, 1 in 80 each for presidents, countries, languages and animals, and each formula
- * question as often as any one fixed question) and is otherwise a fixed question. Nothing is guaranteed:
+ * kind (each kind as often as any one fixed question) and is otherwise a fixed question. Nothing is guaranteed:
  * a game can have none of a kind, or several.
  */
 export function pickQuestionIds(count: number, rand: () => number = Math.random): string[] {

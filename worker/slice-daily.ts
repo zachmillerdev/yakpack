@@ -2,7 +2,7 @@
 // every category in categories.ts. The game itself runs in a one-player SliceRoom (slice-room.ts).
 import { CATEGORIES, getCategory } from "../src/games/slice/categories";
 import { DAILY_CATEGORIES, DAILY_GAME } from "../src/games/slice/dailySettings";
-import type { DailyGame } from "./daily";
+import type { DailyGame } from "../src/lib/daily/daily";
 
 export const SLICE_DAILY: DailyGame = {
   game: DAILY_GAME,

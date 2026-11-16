@@ -7,7 +7,7 @@ import { fetchToday, shareResults } from "../lib/dailyApi";
 import { PLAYER_COLORS } from "../protocol";
 import ui from "../../ballpark/components/ui.module.css";
 import TopPill from "../../../lib/daily/TopPill";
-import styles from "./Daily.module.css";
+import styles from "../../../lib/daily/DailyPages.module.css";
 
 /**
  * The home screen's Daily pie card (today's pie): play it, keep going, or (once it's done) your score, results and a countdown

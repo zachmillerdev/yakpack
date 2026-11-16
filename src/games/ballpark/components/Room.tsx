@@ -25,6 +25,7 @@ export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   game_in_progress: "That room's game has already started. Ask the host to let you know when the next one begins.",
   bad_name: "Enter a name first.",
   kicked: "The host removed you from the room.",
+  finished: "You've already played this Daily.",
 };
 
 interface Props {
@@ -35,10 +36,14 @@ interface Props {
    * wasn't (taken, say), so the home screen can offer the same room again.
    */
   onExit: (message?: string, retry?: boolean) => void;
+  /** A Daily: the day (like "2026-11-15") to play, alone, in your own room. */
+  daily?: string;
+  /** A Daily, once it's over and saved (or already finished before). */
+  onFinished?: () => void;
 }
 
-export default function Room({ code, name, onExit }: Props) {
-  const { room, you, status, error, send, leave } = useRoom(code, name);
+export default function Room({ code, name, onExit, daily, onFinished }: Props) {
+  const { room, you, status, error, send, leave } = useRoom(code, name, daily);
   useBallparkSounds(room, you);
   useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
   // Back in a room, so the home screen no longer needs to offer the one you left.
@@ -48,13 +53,22 @@ export default function Room({ code, name, onExit }: Props) {
   }, [inRoom]);
 
   useEffect(() => {
-    if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
-  }, [error, onExit]);
+    if (error === "finished" && onFinished) onFinished();
+    else if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
+  }, [error, onExit, onFinished]);
+
+  // A Daily goes to its results page once the game's over and saved.
+  const over = room?.phase === "finished" && !!room.daily?.saved;
+  useEffect(() => {
+    if (over) onFinished?.();
+  }, [over, onFinished]);
 
   if (!room || !you) {
     return (
       <section className={ui.panel}>
-        <p className={ui.muted}>{status === "closed" ? "Couldn't connect to the room." : `Joining room ${code}…`}</p>
+        <p className={ui.muted}>
+          {status === "closed" ? "Couldn't connect to the room." : daily ? "Getting your Daily ready…" : `Joining room ${code}…`}
+        </p>
         {status === "closed" && (
           <button className={ui.btn} type="button" onClick={() => onExit()}>
             Back
@@ -68,7 +82,7 @@ export default function Room({ code, name, onExit }: Props) {
   const isHost = !!me?.isHost;
   const midGame = room.phase === "question" || room.phase === "reveal";
   const exit = () => {
-    if (midGame) rememberLeftRoom("ballpark:left", room.code);
+    if (midGame && !room.daily) rememberLeftRoom("ballpark:left", room.code);
     leave();
     onExit();
   };
@@ -80,16 +94,36 @@ export default function Room({ code, name, onExit }: Props) {
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "question" && <QuestionPhase room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "reveal" && <RevealPhase room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "finished" && <Final room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "finished" &&
+        (room.daily ? (
+          <section className={ui.panel}>
+            <p className={ui.muted}>
+              {room.daily.saved ? "Opening your results…" : "Saving your Daily… If this takes a while, reload the page."}
+            </p>
+          </section>
+        ) : (
+          <Final room={room} you={you} isHost={isHost} send={send} />
+        ))}
 
       {/* The room code and Leave room, out of the way at the bottom of the page. */}
       <div className={`${styles.bar} ${styles.roomFooter}`}>
-        <span>
-          Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
-        </span>
+        {room.daily ? (
+          <span>
+            Daily <span className={ui.digits}>#{room.daily.number}</span>
+          </span>
+        ) : (
+          <span>
+            Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
+          </span>
+        )}
         <SoundToggle />
-        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
-          Leave room
+        <button
+          className={`${ui.btn} ${styles.leave}`}
+          type="button"
+          onClick={exit}
+          title={room.daily ? "Come back any time to finish this Daily. The question you leave keeps its clock." : undefined}
+        >
+          {room.daily ? "Leave" : "Leave room"}
         </button>
       </div>
     </div>
@@ -238,9 +272,12 @@ function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
           </div>
         )}
       </QuestionCard>
-      <div className={styles.desktopOnly}>
-        <Standings players={room.players} you={you} showAnswered outOf={room.round * 100} />
-      </div>
+      {/* A Daily is played alone, so it has no scoreboard. */}
+      {!room.daily && (
+        <div className={styles.desktopOnly}>
+          <Standings players={room.players} you={you} showAnswered outOf={room.round * 100} />
+        </div>
+      )}
     </>
   );
 }
@@ -275,7 +312,7 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
       {...nextTap}
     >
       {moving && <span className={ui.spinner} aria-hidden="true" />}
-      {last ? "See final results" : "Next question"}
+      {last ? (room.daily ? "See your results" : "See final results") : "Next question"}
     </button>
   );
 

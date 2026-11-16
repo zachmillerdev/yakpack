@@ -8,7 +8,8 @@ import { topPercent } from "../src/lib/daily/daily";
 // ── Saving ────────────────────────────────────────────────────────────────
 
 export interface FinishedBallparkGame {
-  settings: { rounds: number; timer: number };
+  /** The room's settings, plus `mode: "daily"`, `day` and `number` for a Daily. */
+  settings: { rounds: number; timer: number; mode?: "daily"; day?: string; number?: number };
   startedAt: number;
   finishedAt: number;
   players: { userId: string; name: string; score: number }[];
@@ -19,6 +20,8 @@ export interface FinishedBallparkGame {
     answer: number;
     guesses: { userId: string; guess: number | null; pick?: string; points: number }[];
   }[];
+  /** Don't remember the names used as the players' display names (a Daily, played under a stand-in name). */
+  keepDisplayNames?: boolean;
 }
 
 /** Places with ties sharing: scores [90, 90, 70] → [1, 1, 3]. */
@@ -26,8 +29,12 @@ function places(scores: number[]): number[] {
   return scores.map((s) => 1 + scores.filter((o) => o > s).length);
 }
 
-/** Save a finished Ballpark game in one transaction. Returns the new game's id. */
-export async function saveBallparkGame(env: Env, game: FinishedBallparkGame): Promise<string> {
+/** Save a finished Ballpark game in one transaction, with any `extra` statements (a Daily's play). Returns its id. */
+export async function saveBallparkGame(
+  env: Env,
+  game: FinishedBallparkGame,
+  extra: (gameId: string) => D1PreparedStatement[] = () => [],
+): Promise<string> {
   const db = env.DB;
   const id = newId("g", 9);
   const place = places(game.players.map((p) => p.score));
@@ -41,7 +48,7 @@ export async function saveBallparkGame(env: Env, game: FinishedBallparkGame): Pr
       db
         .prepare("INSERT INTO game_players (game_id, user_id, display_name, score, place) VALUES (?, ?, ?, ?, ?)")
         .bind(id, p.userId, p.name, p.score, place[i]),
-      db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId),
+      ...(game.keepDisplayNames ? [] : [db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId)]),
     ]),
     ...game.questions.flatMap((q, position) => [
       db
@@ -57,7 +64,7 @@ export async function saveBallparkGame(env: Env, game: FinishedBallparkGame): Pr
     ]),
   ];
   // batch() is a transaction: if any insert fails, none of them are kept.
-  await db.batch(statements);
+  await db.batch([...statements, ...extra(id)]);
   return id;
 }
 

@@ -50,14 +50,14 @@ export default function DailyCurve({
           <rect x="0" y="0" width={mx} height={height} />
         </clipPath>
       </defs>
-      <path d={area} fill="var(--dough)" />
+      <path d={area} fill="var(--dough, var(--line))" />
       <path d={area} fill="var(--amber)" fillOpacity="0.22" clipPath={`url(#${clip})`} />
-      <path d={line} fill="none" stroke="var(--crust)" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d={line} fill="none" stroke="var(--crust, var(--amber))" strokeWidth="2.5" strokeLinejoin="round" />
       <line x1={mx} x2={mx} y1={my} y2={base} stroke="var(--amber)" strokeWidth="2" strokeDasharray="3 3" />
       <circle cx={mx} cy={my} r="6" fill="var(--amber)" stroke="#fff" strokeWidth="2" />
       <g fontFamily="var(--f-display)" fontWeight="600" fontSize="12">
         <rect x={tagX - 18} y={my - 30} width="36" height="20" rx="10" fill="var(--amber)" />
-        <text x={tagX} y={my - 16} textAnchor="middle" fill="#fff">
+        <text x={tagX} y={my - 16} textAnchor="middle" fill="var(--on-amber, #1d1300)">
           You
         </text>
       </g>

@@ -1,0 +1,295 @@
+// The daily pages, shared by Slice and Ballpark: one day's daily (play it, then see your results) and the list of
+// every day so far. Each game passes its own page frame, its room and its DailyInfo (see api.ts).
+import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import type { DailyLeftover, DailyResults } from "../apiTypes";
+import { DAY_PATTERN, dailyDay, longDate, playerCount, shortDate, topPercent } from "./daily";
+import { dailyApi, type DailyInfo } from "./api";
+import DailyCurve from "./DailyCurve";
+import TopPill from "./TopPill";
+import Pager, { usePaged } from "../../games/ballpark/components/Pager";
+import ui from "../../games/ballpark/components/ui.module.css";
+import styles from "./DailyPages.module.css";
+
+/** A game's page frame (SliceShell, BallparkShell). */
+export type Shell = ComponentType<{ children: ReactNode; back?: { to: string; label: string }; header?: boolean }>;
+
+type Finished = Extract<DailyResults, { status: "finished" }>;
+
+interface PageProps {
+  info: DailyInfo;
+  Shell: Shell;
+  /** The game's room, playing one day's daily: it calls onExit to leave, onFinished once it's over and saved. */
+  Room: ComponentType<DailyRoomProps>;
+}
+
+export interface DailyRoomProps {
+  day: string;
+  onExit: () => void;
+  onFinished: () => void;
+}
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * /games/<game>/daily/:day: one day's daily. If you haven't finished it, you play it (your own one-player room, which
+ * waits for you if you leave); once it's done, your results: your score on everyone's curve, and your Top % for
+ * each item.
+ */
+export function DailyPage({ info, Shell, Room }: PageProps) {
+  const { day = "" } = useParams();
+  const navigate = useNavigate();
+  const api = useMemo(() => dailyApi(info), [info]);
+  const isToday = day === dailyDay();
+  const home = `/games/${info.slug}`;
+  const back = { to: home, label: info.gameName };
+  const [results, setResults] = useState<DailyResults | null>(null);
+  const [failed, setFailed] = useState(false);
+  const valid = DAY_PATTERN.test(day);
+
+  const load = useCallback(async () => {
+    // Just finished: the save can take a moment to show up, so try a few times.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        const r = await api.fetchResults(day);
+        setResults(r);
+        if (r.status !== "in_progress" || attempt === 3) return r;
+      } catch {
+        if (attempt === 3) setFailed(true);
+      }
+      await new Promise((ok) => setTimeout(ok, 700));
+    }
+    return null;
+  }, [api, day]);
+
+  useEffect(() => {
+    if (valid) void api.fetchResults(day).then(setResults, () => setFailed(true));
+  }, [api, day, valid]);
+
+  const finished = useCallback(() => void load(), [load]);
+  const exit = useCallback(() => navigate(home), [navigate, home]);
+
+  if (!valid || results?.status === "not_found" || failed) {
+    return (
+      <Shell back={back}>
+        <section className={ui.panel}>
+          <p className={failed ? ui.error : ui.muted}>
+            {failed ? `Couldn't load this ${info.noun}. Try again in a moment.` : `There's no ${info.noun} for that day.`}
+          </p>
+          <Link className={styles.textLink} to={info.past.path}>
+            See {info.past.label.toLowerCase()} →
+          </Link>
+        </section>
+      </Shell>
+    );
+  }
+
+  if (!results) {
+    return (
+      <Shell back={back}>
+        <section className={ui.panel}>
+          <p className={ui.muted}>Loading…</p>
+        </section>
+      </Shell>
+    );
+  }
+
+  if (results.status === "finished") {
+    return (
+      <Shell back={back}>
+        <DailyResultsView r={results} isToday={isToday} info={info} share={api.shareResults} />
+      </Shell>
+    );
+  }
+
+  // Not played yet, or not finished: play (or carry on).
+  return (
+    <Shell header={false}>
+      <Room key={day} day={day} onExit={exit} onFinished={finished} />
+    </Shell>
+  );
+}
+
+function DailyResultsView({
+  r,
+  isToday,
+  info,
+  share: shareResults,
+}: {
+  r: Finished;
+  isToday: boolean;
+  info: DailyInfo;
+  share: (day: string) => Promise<"shared" | "copied" | "failed">;
+}) {
+  const [open, setOpen] = useState<number | null>(null);
+  const [shared, setShared] = useState<string | null>(null);
+  const players = playerCount(r.counts);
+  const top = topPercent(r.counts, r.total);
+  const share = async () => {
+    const result = await shareResults(r.day);
+    setShared(result === "copied" ? "Copied!" : result === "failed" ? "Couldn't share" : null);
+    setTimeout(() => setShared(null), 2000);
+  };
+
+  return (
+    <>
+      <div className={`${styles.resultsGrid} ${open == null ? styles.even : ""}`}>
+        <section className={`${ui.panel} ${styles.summary}`}>
+          <div>
+            <span className={styles.kicker}>
+              {info.name(r.number)} · {longDate(r.day)}
+            </span>
+            <div className={styles.resultsHead}>
+              <div className={styles.score}>
+                <span className={ui.digits}>{r.total}</span>
+                <small> / {info.max}</small>
+              </div>
+              <TopPill top={top} big />
+            </div>
+            {/* A curve of one score says nothing, so the first player just gets the note. */}
+            {top != null && <DailyCurve counts={r.counts} score={r.total} max={info.max} />}
+            <p className={styles.curveNote}>
+              {top == null
+                ? `You're the first to play this ${info.noun}. Check back later to see how you compare.`
+                : `Top ${top}% of ${players.toLocaleString()} players${isToday ? " so far" : ""}.`}
+            </p>
+          </div>
+          <div className={styles.buttons}>
+            <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={share}>
+              {shared ?? "Share"}
+            </button>
+            {r.gameId ? (
+              <Link className={`${ui.btn} ${styles.linkBtn}`} to={`/games/${info.slug}/results/${r.gameId}`}>
+                See answers
+              </Link>
+            ) : (
+              <button className={ui.btn} type="button" disabled>
+                See answers
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section className={ui.panel}>
+          <span className={styles.kicker}>
+            {capitalize(info.itemWord)} by {info.itemWord}
+          </span>
+          <ul className={styles.cats}>
+            {r.items.map((c, i) => {
+              const itemTop = topPercent(c.counts, c.score);
+              const isOpen = open === i;
+              return (
+                <li key={`${i}-${c.id}`} className={styles.cat}>
+                  <button className={styles.catBtn} type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
+                    <span className={styles.catTitle}>{c.title}</span>
+                    <span className={styles.catScore}>{c.score}</span>
+                    {/* "First to play" is already at the top; no need to repeat it on every item. */}
+                    {itemTop != null && <TopPill top={itemTop} />}
+                    <span className={styles.meter} aria-hidden="true">
+                      <i style={{ width: `${(100 * c.score) / info.itemMax}%` }} />
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className={styles.catOpen}>
+                      {itemTop != null && <DailyCurve counts={c.counts} score={c.score} max={info.itemMax} height={96} />}
+                      <p className={styles.curveNote}>
+                        You scored {c.score} of {info.itemMax}
+                        {itemTop != null ? `: Top ${itemTop}% on this ${info.itemWord}` : ""}.
+                      </p>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+      <div className={styles.foot}>
+        <Link className={styles.textLink} to={info.past.path}>
+          {info.past.label} →
+        </Link>
+      </div>
+    </>
+  );
+}
+
+type Filter = "all" | "played" | "notPlayed";
+
+/**
+ * Every day's daily so far, today's included, newest first. Play the ones you missed (they count toward that day's
+ * results, but not your streak), or look back at your results.
+ */
+export function PastDailies({ info, Shell }: { info: DailyInfo; Shell: Shell }) {
+  const api = useMemo(() => dailyApi(info), [info]);
+  const [days, setDays] = useState<DailyLeftover[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [filter, setFilter] = useState<Filter>("all");
+
+  useEffect(() => {
+    api.fetchLeftovers().then(setDays, () => setFailed(true));
+  }, [api]);
+
+  const shown = days?.filter((d) => filter === "all" || (filter === "notPlayed") === !d.play?.finished) ?? [];
+  const today = dailyDay();
+  const paged = usePaged(shown, filter);
+  const plural = info.past.label.toLowerCase();
+
+  return (
+    <Shell back={{ to: `/games/${info.slug}`, label: info.gameName }}>
+      <section className={`${ui.panel} ${styles.oldPies}`}>
+        <h2 className={ui.panelTitle}>{info.past.label}</h2>
+        <div className={`${ui.seg} ${styles.filters}`} role="group" aria-label="Show">
+          {(
+            [
+              ["all", "All"],
+              ["played", "Played"],
+              ["notPlayed", "Not played"],
+            ] as const
+          ).map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {failed ? (
+          <p className={ui.error}>Couldn't load the {plural}. Try again in a moment.</p>
+        ) : !days ? (
+          <p className={ui.muted}>Loading…</p>
+        ) : !shown.length ? (
+          <p className={ui.muted}>
+            {!days.length ? `No ${plural} yet.` : filter === "notPlayed" ? `You've played every ${info.noun}. Nice!` : "Nothing here yet."}
+          </p>
+        ) : (
+          <>
+            <ul className={styles.list}>
+              {paged.items.map((d) => (
+                <li key={d.day} className={styles.row}>
+                  <div>
+                    <div className={styles.rowTitle}>{info.name(d.number)}</div>
+                    <div className={styles.rowSub}>
+                      {d.day === today ? "Today" : shortDate(d.day)}
+                      {d.play?.finished
+                        ? ` · ${d.play.total}${d.play.top != null ? ` · Top ${d.play.top}%` : ""}`
+                        : d.play
+                          ? " · started"
+                          : d.day === today
+                            ? " · not played yet"
+                            : " · missed"}
+                    </div>
+                  </div>
+                  <Link
+                    className={`${ui.btn} ${styles.linkBtn} ${d.play?.finished ? "" : `${ui.primary} ${styles.onAmber}`} ${styles.small}`}
+                    to={`/games/${info.slug}/daily/${d.day}`}
+                  >
+                    {d.play?.finished ? "Results" : d.play ? "Continue" : "Play"}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Pager {...paged} />
+          </>
+        )}
+      </section>
+    </Shell>
+  );
+}

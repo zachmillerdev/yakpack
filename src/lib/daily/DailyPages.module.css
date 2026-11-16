@@ -1,5 +1,6 @@
-/* Slice's daily pie: the home card, the results page, the Old pies list and the help sheet. Colors come from
-   Slice.module.css (.page). */
+/* Daily pages, shared by Slice and Ballpark: the home card, the results page, the list of past dailies, and Slice's
+   help sheet. Colors come from each game's page variables (Slice.module.css, Ballpark.module.css); Slice's pie
+   colors (--crust, --dough) fall back to Ballpark's amber and lines. */
 
 /* ── The header's help button and sheet ─────────────────────────────── */
 .helpBtn {
@@ -87,7 +88,7 @@
 /* ── Daily pie card (home) ─────────────────────────────────────────── */
 .card {
   background: linear-gradient(160deg, #fff 0%, #fff3e4 100%);
-  border: 1.5px solid var(--crust);
+  border: 1.5px solid var(--crust, var(--amber));
 }
 
 .cardHead {
@@ -259,7 +260,7 @@
 .meter {
   grid-column: 1 / -1;
   height: 6px;
-  background: var(--dough);
+  background: var(--dough, var(--line));
   border-radius: 99px;
   overflow: hidden;
 }
@@ -267,7 +268,7 @@
 .meter i {
   display: block;
   height: 100%;
-  background: var(--crust);
+  background: var(--crust, var(--amber));
   border-radius: 99px;
 }
 
@@ -334,5 +335,5 @@
 }
 
 .linkBtn.onAmber {
-  color: var(--on-amber, #fff) !important;
+  color: var(--on-amber, #1d1300) !important;
 }
