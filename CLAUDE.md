@@ -8,7 +8,7 @@ The README is the main guide to this project (layout, how each game works, the d
 - Mobile matters as much as desktop. Check both widths for UI changes.
 - Keep text in the UI short. Avoid clutter.
 - Only commit or push when I ask. Pushing to `main` deploys the site (Cloudflare builds every push).
-- Keep commit messages very concise: one short line, no body.
+- Keep commit messages very concise: one short line, no body, in Conventional Commits style: `type(scope): summary`, like `feat(ballpark): show reveals as at-bats`. Types: `feat`, `fix`, `test`, `docs`, `refactor`, `style`, `perf`, `chore`. Scope is the game or area (`ballpark`, `slice`, `think-twice`, `daily`, `worker`), left off for site-wide changes.
 - Database migrations: I run `npm run db:migrate:remote` myself before pushing code that needs them. Say so when a change adds one.
 
 ## Before saying something is done
