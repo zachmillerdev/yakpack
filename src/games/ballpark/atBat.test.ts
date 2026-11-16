@@ -5,7 +5,8 @@ import { atBat, howFarOff } from "./atBat";
 describe("atBat", () => {
   it.each([
     [null, 0, "K"],
-    [5, 0, "1B"],
+    [5, 0, "K"],
+    [5, 1, "1B"],
     [5, 49, "1B"],
     [5, 50, "2B"],
     [5, 89, "2B"],

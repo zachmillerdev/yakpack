@@ -61,6 +61,13 @@ describe("your at-bat", () => {
     expect(screen.queryByText(/too (high|low)/)).toBeNull();
   });
 
+  it("strikes you out for a guess worth 0 points, saying how far off it was", () => {
+    reduceMotion();
+    reveal({ guess: 2000, points: 0 });
+    expect(screen.getByText("Struck out")).toBeInTheDocument();
+    expect(screen.getByText("18× too high")).toBeInTheDocument();
+  });
+
   it("leaves a home run's call to the celebration", () => {
     reduceMotion();
     reveal({ guess: 111, points: 100 });

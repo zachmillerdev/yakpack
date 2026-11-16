@@ -39,6 +39,7 @@ it.each([
   [20, 3, ["batCrack", "wayOff"]],
   [111, 100, ["batCrack", "homeRun"]],
   [null, 0, ["strike"]],
+  [5000, 0, ["strike"]],
 ])("guess %s with %i points plays %j", (guess, points, sounds) => {
   reveal(guess, points);
   expect(played).toEqual(sounds);

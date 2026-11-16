@@ -75,10 +75,11 @@ export default function RevealPanel(props: Props) {
 
   // How close you were, as a hit lands (the bat's crack played as it took off: see AtBatField). A home run's fanfare
   // comes with its celebration; a strikeout's sound is the pitch into the mitt.
+  // (A strikeout is no guess, or one worth 0 points.)
   const yourGuess = you?.guess ?? null;
   const yourPoints = you?.points ?? 0;
   useEffect(() => {
-    if (!landed || !you || yourGuess == null || yourPoints >= 100) return;
+    if (!landed || !you || yourGuess == null || yourPoints <= 0 || yourPoints >= 100) return;
     play(yourPoints >= 80 ? "close" : yourPoints >= 40 ? "okay" : "wayOff");
   }, [landed, you, yourGuess, yourPoints]);
 

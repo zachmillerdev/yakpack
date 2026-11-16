@@ -1,5 +1,5 @@
-// Each guess, scored as an at-bat for the answer reveal (cosmetic: points are still the score). No guess in time is a
-// strikeout; any guess gets on base, further the closer it was.
+// Each guess, scored as an at-bat for the answer reveal (cosmetic: points are still the score). No guess in time, or a
+// guess worth 0 points, is a strikeout; any other guess gets on base, further the closer it was.
 import { formatValue } from "./scoring";
 import type { Unit } from "./questions";
 
@@ -13,9 +13,9 @@ export const AT_BATS: Record<AtBat, { tag: string; call: string }> = {
   HR: { tag: "HR", call: "Home run!" },
 };
 
-/** The at-bat for a guess and its points: K (no guess), 1B (0–49), 2B (50–89), 3B (90–99) or HR (100). */
+/** The at-bat for a guess and its points: K (no guess, or 0), 1B (1–49), 2B (50–89), 3B (90–99) or HR (100). */
 export function atBat(guess: number | null, points: number): AtBat {
-  if (guess == null) return "K";
+  if (guess == null || points <= 0) return "K";
   if (points >= 100) return "HR";
   if (points >= 90) return "3B";
   if (points >= 50) return "2B";
