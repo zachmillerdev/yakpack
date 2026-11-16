@@ -4,6 +4,8 @@
 export interface Me {
   id: string;
   displayName: string | null;
+  /** Set when signed in with Google: the account's name and email (for the account menu). */
+  account: { name: string | null; email: string | null } | null;
 }
 
 /** A like or dislike on a game category. */

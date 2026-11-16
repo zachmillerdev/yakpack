@@ -13,6 +13,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export interface User {
   id: string;
   displayName: string | null;
+  /** Set when the user is signed in with Google (auth.ts); null for a guest. */
+  account: { googleSub: string; name: string | null; email: string | null } | null;
 }
 
 /** A random id with a readable prefix, like "u_k3j9…". */
@@ -26,7 +28,7 @@ export function newId(prefix: string, bytes = 12): string {
   return `${prefix}_${text}`;
 }
 
-async function sha256(text: string): Promise<string> {
+export async function sha256(text: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -48,7 +50,18 @@ interface UserRow {
   id: string;
   display_name: string | null;
   merged_into: string | null;
+  google_sub: string | null;
+  account_name: string | null;
+  email: string | null;
 }
+
+const USER_COLUMNS = "u.id, u.display_name, u.merged_into, u.google_sub, u.account_name, u.email";
+
+const toUser = (row: UserRow): User => ({
+  id: row.id,
+  displayName: row.display_name,
+  account: row.google_sub ? { googleSub: row.google_sub, name: row.account_name, email: row.email } : null,
+});
 
 /** The signed-in user for this request, or null if there's no valid session cookie. */
 export async function currentUser(request: Request, env: Env): Promise<User | null> {
@@ -57,7 +70,7 @@ export async function currentUser(request: Request, env: Env): Promise<User | nu
   const hash = await sha256(token);
   const now = Date.now();
   const session = await env.DB.prepare(
-    `SELECT u.id, u.display_name, u.merged_into, s.expires_at
+    `SELECT ${USER_COLUMNS}, s.expires_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.expires_at > ?`,
   )
@@ -75,13 +88,13 @@ export async function currentUser(request: Request, env: Env): Promise<User | nu
   // A guest that was merged into another account follows the merge (at most a few hops).
   let user: UserRow = session;
   for (let hops = 0; user.merged_into && hops < 5; hops++) {
-    const next: UserRow | null = await env.DB.prepare("SELECT id, display_name, merged_into FROM users WHERE id = ?")
+    const next: UserRow | null = await env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users u WHERE u.id = ?`)
       .bind(user.merged_into)
       .first<UserRow>();
     if (!next) break;
     user = next;
   }
-  return { id: user.id, displayName: user.display_name };
+  return toUser(user);
 }
 
 /**
@@ -98,20 +111,38 @@ export async function getOrCreateUser(request: Request, env: Env): Promise<{ use
     if (!success) return "rate_limited";
   }
 
-  const now = Date.now();
   const userId = newId("u");
-  const token = newId("s", 32);
+  const now = Date.now();
+  const session = await newSession(env, userId);
   // batch() runs both statements in one transaction: either both rows exist or neither does.
   await env.DB.batch([
     env.DB.prepare("INSERT INTO users (id, created_at, last_seen_at) VALUES (?, ?, ?)").bind(userId, now, now),
-    env.DB.prepare("INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)").bind(
-      await sha256(token),
-      userId,
-      now,
-      now + SESSION_DAYS * DAY_MS,
-    ),
+    session.statement,
   ]);
-  return { user: { id: userId, displayName: null }, setCookie: sessionCookie(token) };
+  return { user: { id: userId, displayName: null, account: null }, setCookie: session.setCookie };
+}
+
+/** A new session for a user, signed in on this browser: the row to save, and the Set-Cookie header to send. */
+export async function newSession(env: Env, userId: string): Promise<{ statement: D1PreparedStatement; setCookie: string }> {
+  const now = Date.now();
+  const token = newId("s", 32);
+  const statement = env.DB.prepare("INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)").bind(
+    await sha256(token),
+    userId,
+    now,
+    now + SESSION_DAYS * DAY_MS,
+  );
+  return { statement, setCookie: sessionCookie(token) };
+}
+
+/** End this browser's session (signing out): its row goes, and the Set-Cookie header that clears the cookie. */
+export async function endSession(request: Request, env: Env): Promise<string> {
+  const token = readCookie(request);
+  if (token)
+    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?")
+      .bind(await sha256(token))
+      .run();
+  return `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 }
 
 /** Record that a user was just here. */

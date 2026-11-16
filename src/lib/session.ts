@@ -14,3 +14,8 @@ export function ensureSession(): Promise<Me | null> {
     });
   return pending;
 }
+
+/** Forget the result, so the next call asks again (for tests). */
+export function forgetSession(): void {
+  pending = null;
+}

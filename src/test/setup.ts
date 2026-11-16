@@ -5,6 +5,7 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { fakeFetch, resetApi } from "./api";
 import { FakeWebSocket } from "./socket";
+import { forgetSession } from "../lib/session";
 
 beforeEach(() => {
   localStorage.clear();
@@ -17,6 +18,7 @@ afterEach(() => {
   cleanup();
   FakeWebSocket.all = [];
   resetApi();
+  forgetSession();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });

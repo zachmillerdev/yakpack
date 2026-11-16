@@ -10,6 +10,7 @@ import SliceResults from "./games/slice/pages/Results";
 import SliceDaily from "./games/slice/pages/Daily";
 import SliceOldPies from "./games/slice/pages/OldPies";
 import NotFound from "./pages/NotFound";
+import Privacy from "./pages/Privacy";
 import ScrollToTop from "./lib/ScrollToTop";
 import { GAMES } from "./games";
 
@@ -19,6 +20,7 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<YakPack />} />
+        <Route path="/privacy" element={<Privacy />} />
         {GAMES.map(({ slug, Component }) => (
           <Route key={slug} path={`/${slug}`} element={<Component />} />
         ))}

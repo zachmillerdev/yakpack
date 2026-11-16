@@ -56,7 +56,7 @@ describe("GET /api/me", () => {
     const other = await newGuest();
     await env.DB.prepare("UPDATE users SET merged_into = ? WHERE id = ?").bind(other.id, guest.id).run();
     await env.DB.prepare("UPDATE users SET display_name = 'Zed' WHERE id = ?").bind(other.id).run();
-    expect(await getJson("/api/me", guest.cookie)).toEqual({ id: other.id, displayName: "Zed" });
+    expect(await getJson("/api/me", guest.cookie)).toEqual({ id: other.id, displayName: "Zed", account: null });
   });
 
   it("records when a guest was last seen", async () => {

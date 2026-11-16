@@ -1,0 +1,96 @@
+/* The account corner on the Yak Pack page (AccountButton.tsx). Colours come from the page (YakPack.module.css). */
+.account {
+  position: absolute;
+  top: 14px;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.signIn {
+  padding: 7px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: 500 0.88rem var(--f-body);
+  text-decoration: none;
+}
+
+.signIn:hover {
+  border-color: var(--butter);
+}
+
+.failed {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: #ff9a87;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wool);
+  color: #1d1300;
+  font: 700 0.95rem var(--f-display);
+  cursor: pointer;
+}
+
+.avatar:focus-visible,
+.signIn:focus-visible,
+.item:focus-visible {
+  outline: 2px solid var(--butter);
+  outline-offset: 2px;
+}
+
+.menu {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  width: 230px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.who b {
+  font-weight: 600;
+}
+
+.who span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: 400 0.92rem var(--f-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--sky);
+}

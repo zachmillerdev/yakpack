@@ -142,10 +142,12 @@ The screens. These render the real app (`src/test/render.tsx` puts `App` in a me
 - `src/lib/daily/Daily.test.tsx`: both games' daily results pages, sharing, playing a day, and the list of past days.
 - `src/lib/rooms/useRoomSocket.test.tsx`: the room connection: reconnecting with backoff, the heartbeat, taps made while offline, errors and leaving (with fake timers).
 - `src/lib/sound.test.tsx`, `src/lib/session.test.tsx`, `src/games/ballpark/lib/viewport.test.tsx`: sound effects, the guest session, and the phone keyboard fix.
+- `src/pages/AccountButton.test.tsx`: the sign-in button, the failed message, the account menu and signing out.
 
 The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: a local D1 database with every migration applied (`test/setup.ts`), real Durable Objects, and the rate limits. Each test file starts with an empty database, shared by the tests in that file. `test/helpers.ts` makes guests (with session cookies) and WebSocket clients; `test/rooms.ts` joins rooms and reaches into a room's Durable Object (to move a clock into the past, then run its alarm). The Claude API key is a stand-in (`test-key`), so no test can call the real API; grading tests fake Claude's replies.
 
 - `session.test.ts`: guest users and session cookies (only a hash stored, expiry pushed back, merged guests, the rate limit).
+- `auth.test.ts`: signing in with Google (Google's token endpoint faked): a guest becomes the account, a new browser joins it bringing its guest games, cancelled or tampered sign-ins change nothing, safe return pages, signing out.
 - `api.test.ts`: votes, history lists, creating and joining rooms, grading (with Claude's replies faked), the nightly run, unknown addresses.
 - `daily.test.ts`: picking days (numbering, no repeats within 21 days, Ballpark's generated questions), plays counted once, streaks, Top %, leftovers and results, and who can open a day's room.
 - `history.test.ts`: saving Ballpark and Slice games (shared places for ties, no user ids in results, all or nothing) and reading them back.
@@ -209,7 +211,7 @@ To try the nightly run locally: `npx wrangler dev --test-scheduled`, then open `
 
 The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to the Worker as `env.DB` (see `[[d1_databases]]` in `wrangler.toml`). It holds:
 
-- `users` and `sessions`: every browser gets a guest user and a session cookie (`yak_session`) on its first `GET /api/me`. The cookie holds a random token; only its SHA-256 hash is stored. Accounts will later add an email to the same `users` row, so history carries over.
+- `users` and `sessions`: every browser gets a guest user and a session cookie (`yak_session`) on its first `GET /api/me`. The cookie holds a random token; only its SHA-256 hash is stored. Signing in with Google adds `google_sub`, `email` and `account_name` to the user (see [Signing in](#signing-in-with-google)).
 - `games` and `game_players`: one row per finished game of any kind, and who played it. Shared by every game.
 - `ballpark_questions` and `ballpark_guesses`: Ballpark's details for each game, saved by the room when the host finishes the game, in one transaction.
 - `think_twice_progress`: not used yet.
@@ -246,6 +248,8 @@ Grading, multiplayer and the database need the Worker too. In a second terminal:
 
 ```sh
 echo 'ANTHROPIC_API_KEY="your-key"' > .dev.vars   # once; .dev.vars is git-ignored
+echo 'GOOGLE_CLIENT_SECRET="your-secret"' >> .dev.vars   # for signing in
+echo 'SITE_ORIGIN="http://localhost:8787"' >> .dev.vars   # so Google sends you back here
 npm run db:migrate:local   # once, and after each new migration
 npm run dev:worker   # the Worker at http://localhost:8787; the app forwards /api requests to it
 ```
@@ -261,13 +265,24 @@ Other commands:
 
 Cloudflare builds and deploys every push to `main` (it runs `npm install`, then `npx wrangler deploy`, which runs `npm run build` first). If a build fails, the site keeps the last working version; the error is in the Worker's Builds tab in the Cloudflare dashboard.
 
-The API key must be saved in the Cloudflare dashboard as a **Secret** named `ANTHROPIC_API_KEY` (Worker → Settings → Variables and Secrets). Plain text variables are replaced on every deploy; secrets are not.
+The API key must be saved in the Cloudflare dashboard as a **Secret** named `ANTHROPIC_API_KEY` (Worker → Settings → Variables and Secrets). Plain text variables are replaced on every deploy; secrets are not. So must `GOOGLE_CLIENT_SECRET`, for signing in.
 
 To change the grading model or the rate limit, edit `MODEL` or `[ratelimits.simple]` in `wrangler.toml`.
 
 Routing: any address that isn't a built file, like `/think-twice`, is served the app's `index.html` (the `single-page-application` setting in `wrangler.toml`), and the app shows the right page. `/api/*` and the pages listed in `run_worker_first` reach the Worker first (for link previews).
 
 Domains: `wrangler.toml` lists yakpack.fun and www.yakpack.fun (which the Worker redirects to the bare domain). A domain must be added to the same Cloudflare account (and active) before a deploy that lists it, or the deploy fails. The Worker is called `yakpack` in Cloudflare; `name` in `wrangler.toml` must match it, or a deploy creates a new Worker.
+
+## Signing in with Google
+
+Everyone starts as a guest. Signing in (top-right of the home page) lets your games follow you to other devices and browsers. It's Google's sign-in flow with PKCE, in `worker/auth.ts`:
+
+- `GET /api/auth/google?return=/page` sends the browser to Google, with a one-time `state` and PKCE verifier kept in a short-lived cookie (`yak_signin`).
+- `GET /api/auth/google/callback` checks `state`, trades the code for Google's ID token (server to server, with `GOOGLE_CLIENT_SECRET`), checks it's for this app and current, then goes back to the page (or adds `?signin=failed`).
+- The first sign-in turns this browser's guest into the account, keeping its games. Signing in on another browser moves that browser's guest games into the account (the guest is marked `merged_into`, like before).
+- `POST /api/auth/signout` ends the session; the browser becomes a fresh guest, and the games stay with the account.
+
+`GOOGLE_CLIENT_ID` is in `wrangler.toml`. The secret is a Cloudflare Secret, plus `.dev.vars` locally. Without them, sign-in answers 503. The OAuth client is in Google Cloud Console (APIs & Services → Credentials), with `https://yakpack.fun/api/auth/google/callback` and `http://localhost:8787/api/auth/google/callback` as redirect URIs. `/privacy` says what's kept.
 
 ## Moving to yakpack.fun
 

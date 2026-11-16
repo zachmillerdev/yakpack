@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { GAMES, type Game } from "../games";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import Yak from "./Yak";
+import AccountButton from "./AccountButton";
 import Pie from "../games/slice/components/Pie";
 import { PLAYER_COLORS, type PublicAnswer, type PublicPlayer } from "../games/slice/protocol";
 import styles from "./YakPack.module.css";
@@ -55,6 +56,7 @@ export default function YakPack() {
       <PrayerFlags />
       <header className={styles.hero}>
         <div className={styles.heroInner}>
+          <AccountButton />
           <Yak className={styles.yak} />
           <div>
             <h1 className={styles.title}>Yak Pack</h1>
@@ -76,7 +78,7 @@ export default function YakPack() {
       </main>
 
       <footer className={styles.footer}>
-        Made with a fair amount of yak shaving · <a href="https://zachmiller.dev">zachmiller.dev</a>
+        Made with a fair amount of yak shaving · <a href="https://zachmiller.dev">zachmiller.dev</a> · <Link to="/privacy">Privacy</Link>
       </footer>
     </div>
   );

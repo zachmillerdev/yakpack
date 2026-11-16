@@ -34,8 +34,16 @@ export default defineConfig({
         plugins: [
           cloudflareTest(async () => ({
             wrangler: { configPath: "./wrangler.toml" },
-            // A stand-in API key, so no test can reach the real Claude API with the one in .dev.vars.
-            miniflare: { bindings: { ANTHROPIC_API_KEY: "test-key", TEST_MIGRATIONS: await readD1Migrations("./migrations") } },
+            // Stand-in keys, so no test can reach the real Claude API or Google with the ones in .dev.vars.
+            miniflare: {
+              bindings: {
+                ANTHROPIC_API_KEY: "test-key",
+                GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com",
+                GOOGLE_CLIENT_SECRET: "test-secret",
+                SITE_ORIGIN: "https://yakpack.fun",
+                TEST_MIGRATIONS: await readD1Migrations("./migrations"),
+              },
+            },
           })),
         ],
         test: { name: "worker", include: ["worker/**/*.test.ts"], setupFiles: ["./worker/test/setup.ts"] },

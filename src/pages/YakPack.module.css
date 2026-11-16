@@ -98,6 +98,7 @@
 }
 
 .heroInner {
+  position: relative;
   max-width: 1200px;
   margin: 0 auto;
   display: flex;
@@ -412,6 +413,36 @@
   font: 500 0.68rem var(--f-mono);
   letter-spacing: 0.04em;
   color: #9cb5a8;
+}
+
+/* Privacy page: plain reading text. */
+.prose {
+  max-width: 680px;
+  line-height: 1.65;
+}
+
+.prose h1 {
+  margin: 12px 0 8px;
+  font: 800 2.2rem var(--f-display);
+  color: var(--wool);
+}
+
+.prose h2 {
+  margin: 28px 0 6px;
+  font: 700 1.2rem var(--f-display);
+}
+
+.prose p {
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+
+.backLink {
+  font: 500 0.8rem var(--f-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
 }
 
 /* Not-found page */

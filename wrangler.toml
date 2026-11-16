@@ -39,6 +39,9 @@ crons = ["0 4 * * *"]
 # The Claude model that grades answers. Haiku is the fastest and cheapest.
 [vars]
 MODEL = "claude-haiku-5-5"
+# Sign in with Google (worker/auth.ts): the app's OAuth client ID, which is public. Its secret, GOOGLE_CLIENT_SECRET, is a
+# Cloudflare secret (and in .dev.vars locally), never here.
+GOOGLE_CLIENT_ID = "115143466193-pp7b4qfc3s991bogt8cfkijiergn7scb.apps.googleusercontent.com"
 
 # Each visitor can request at most 10 grades per minute.
 [[ratelimits]]

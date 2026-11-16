@@ -10,6 +10,8 @@
 //   GET  /api/:game/daily/:day/results    Your result for one day's daily, with everyone's score counts
 //   GET  /api/:game/daily/:day/ws         Play one day's daily (WebSocket): your own one-player room
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
+//   GET  /api/auth/google                 Sign in with Google (auth.ts); /api/auth/google/callback is Google's way back
+//   POST /api/auth/signout                Sign out: this browser is a fresh guest from then on
 //   GET  /api/me/games?type=ballpark      Your finished games of one kind, newest first
 //   GET  /api/games/:id                   One finished game's full results, Ballpark or Slice (the shareable results page)
 //   GET  /api/me/votes?type=slice         Your likes and dislikes on one game's categories
@@ -21,7 +23,8 @@ import { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN } from "../src/games/ballpark/
 import type { Me } from "../src/lib/apiTypes";
 import type { Env } from "./env";
 import { gameResult, myGames } from "./history";
-import { USER_HEADER, currentUser, getOrCreateUser, touchUser } from "./session";
+import { USER_HEADER, currentUser, endSession, getOrCreateUser, touchUser } from "./session";
+import { finishGoogle, startGoogle } from "./auth";
 import { castVote, myVotes } from "./votes";
 import { servePage } from "./previews";
 import {
@@ -63,7 +66,12 @@ async function me(request: Request, env: Env): Promise<Response> {
   const result = await getOrCreateUser(request, env);
   if (result === "rate_limited") return json({ error: "rate_limited" }, 429);
   await touchUser(env, result.user.id);
-  const body: Me = { id: result.user.id, displayName: result.user.displayName };
+  const { account } = result.user;
+  const body: Me = {
+    id: result.user.id,
+    displayName: result.user.displayName,
+    account: account ? { name: account.name, email: account.email } : null,
+  };
   return json(body, 200, result.setCookie ? { "set-cookie": result.setCookie } : {});
 }
 
@@ -294,6 +302,13 @@ export default {
     }
 
     if (pathname === "/api/me") return me(request, env);
+
+    if (pathname === "/api/auth/google") return startGoogle(request, env);
+    if (pathname === "/api/auth/google/callback") return finishGoogle(request, env);
+    if (pathname === "/api/auth/signout") {
+      if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      return json({ ok: true }, 200, { "set-cookie": await endSession(request, env) });
+    }
 
     if (pathname === "/api/me/games") {
       const user = await currentUser(request, env);
