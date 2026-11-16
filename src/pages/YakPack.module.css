@@ -98,7 +98,7 @@
 }
 
 .heroInner {
-  max-width: 960px;
+  max-width: 1200px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -147,7 +147,7 @@
 .main {
   flex: 1;
   width: 100%;
-  max-width: 960px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 32px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
   background: var(--snow);
@@ -166,9 +166,25 @@
   margin: 0;
   padding: 0;
   display: grid;
-  /* Cards at least 270px wide: three to a row on desktop, fewer as the screen narrows. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
-  gap: 16px;
+  /* Cards at least 300px wide: three to a row on desktop, fewer as the screen narrows. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+
+/* Each card spans two rows of the grid, its picture and its text, shared with the cards beside it (subgrid): the
+   pictures in a row all take the tallest one's height, so the game names line up. */
+.grid > li {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+.grid > li > .card {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
 }
 
 .card {
@@ -357,57 +373,44 @@
   font-weight: 600;
 }
 
-/* Ballpark preview: a scrap of its night-game scoreboard. Uses Ballpark's own colours. */
-.scoreboard {
+/* Ballpark preview: an at-bat, like its answer reveal. The field fills the space, anchored to the ground (it can be
+   taller than its drawing when another card's preview sets the row's height); the call sits on top. */
+.atBat {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 10px 28px;
   min-height: 132px;
-  padding: 18px 22px;
-  color: #f1f5ee;
-  background: radial-gradient(ellipse 90% 70% at 50% -20%, rgba(255, 244, 214, 0.16), transparent 70%), #07130e;
+  padding: 16px 22px;
+  background: #0b2018;
   border-bottom: 1px solid var(--line);
 }
 
-.scoreboard > div:not(.sbMeter) {
-  display: flex;
-  flex-direction: column;
-}
-
-.sbLabel {
-  font: 500 0.68rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #9cb5a8;
-}
-
-.sbDigits {
-  font: 500 2rem var(--f-mono);
-  line-height: 1.1;
-  color: #ffb935;
-  font-variant-numeric: tabular-nums;
-}
-
-.sbMeter {
-  position: relative;
-  flex-basis: 100%;
-  height: 10px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(255, 122, 102, 0.3), rgba(99, 217, 143, 0.45) 50%, rgba(255, 122, 102, 0.3));
-}
-
-.sbMeter span {
+.atBatField {
   position: absolute;
-  left: 56%;
-  top: -3px;
-  width: 16px;
-  height: 16px;
-  margin-left: -8px;
-  border-radius: 50%;
-  background: #ffb935;
-  box-shadow: 0 0 0 2px #07130e;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.atBatCall,
+.atBatHow {
+  position: relative;
+  display: block;
+}
+
+.atBatCall {
+  font:
+    600 1.65rem/1.1 "Oswald",
+    "Arial Narrow",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #63d98f;
+}
+
+.atBatHow {
+  margin-top: 2px;
+  font: 500 0.68rem var(--f-mono);
+  letter-spacing: 0.04em;
+  color: #9cb5a8;
 }
 
 /* Not-found page */
