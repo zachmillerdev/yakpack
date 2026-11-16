@@ -1,0 +1,40 @@
+# Notes for Claude
+
+The README is the main guide to this project (layout, how each game works, the database, deploying). Read the section for whatever you're changing. This file adds how I like to work and the decisions that aren't obvious from the code.
+
+## How I like to work
+
+- When I ask for thoughts, ideas, "should we", or "show me", give options (with screenshots or mockups for UI) and wait for me to pick. Don't implement until I say so.
+- Mobile matters as much as desktop. Check both widths for UI changes.
+- Keep text in the UI short. Avoid clutter.
+- Only commit or push when I ask. Pushing to `main` deploys the site (Cloudflare builds every push).
+- Database migrations: I run `npm run db:migrate:remote` myself before pushing code that needs them. Say so when a change adds one.
+
+## Before saying something is done
+
+```bash
+npm run typecheck
+npm run lint
+npm run format:check   # npm run format to fix
+npm test
+```
+
+Oxlint is used instead of ESLint because `typescript-eslint` doesn't support TypeScript 7 yet.
+
+## Slice categories
+
+- Use a pick list (dropdown) when it doesn't make the category too easy. Otherwise free typing.
+- Every new category needs tests in `categories.expectations.ts`: guesses that must count (aliases, nicknames, typos, slightly wrong wording) and guesses that must not (real things not on the list, names too vague to pick one answer).
+- Avoid lopsided categories, where one answer takes most of the pie (roughly over 45%).
+- A tie for the last place becomes one combined answer.
+- Companies count under their stock ticker too.
+- Actor categories ("X's highest-grossing films") count voice roles, and say so in the note.
+- Use real, sourced numbers. If good data can't be found, drop the category and tell me rather than estimating.
+- When I ask for new ideas, check them against the existing categories for repeats, and give a numbered list I can pick from.
+
+## The Daily pie (Slice's daily mode)
+
+- 5 categories, 30 seconds per guess, 3 lives. Days follow Chicago time.
+- The cron (04:00 UTC) picks pies a week ahead. A category can't repeat within 7 days.
+- Top %: compared with the other players only, and a tie counts as a win, so a perfect score is always Top 1%.
+- Don't worry about cheating (seeing answers in old pies, replaying, and so on).
