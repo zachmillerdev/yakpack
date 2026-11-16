@@ -14,19 +14,34 @@ import type { Question, Unit } from "./questions";
  * - Ordinals (places in a sequence, like the 16th president) compare how many places apart they are.
  *
  * score = 100 × e^(−d² / ln 2), where d is that distance. Being off by a factor of 2 scores 50,
- * about 25% off scores about 90, and a factor of 4 off scores about 6.
+ * about 25% off scores about 90, and a factor of 4 off scores about 6. `spread` makes that stricter for a
+ * question most people roughly know (see Question.spread).
+ *
+ * Only a spot-on guess scores 100 (see isSpotOn); anything else tops out at 99.
  */
-export function scoreGuess(guess: number, answer: number, unit: Unit): number {
-  const d = signedDistance(guess, answer, unit);
+export function scoreGuess(guess: number, answer: number, unit: Unit, spread?: number): number {
+  const d = signedDistance(guess, answer, unit, spread);
   if (d == null) return 0;
-  return Math.round(100 * Math.exp((-d * d) / Math.LN2));
+  if (isSpotOn(guess, answer, unit)) return 100;
+  return Math.min(99, Math.round(100 * Math.exp((-d * d) / Math.LN2)));
+}
+
+/** How close counts as spot on: within 1.5% of the answer, enough for rounding (2.2 for 2.205, 28 for 28.35). */
+const SPOT_ON = 0.015;
+
+/** Whether a guess is the answer, give or take rounding. Years and places in a sequence must be exact. */
+export function isSpotOn(guess: number, answer: number, unit: Unit): boolean {
+  if (!Number.isFinite(guess)) return false;
+  if (unit === "year" || unit === "ordinal") return Math.round(guess) === Math.round(answer);
+  return Math.abs(guess - answer) <= Math.abs(answer) * SPOT_ON;
 }
 
 /**
  * How far off a guess is, on the scale the score uses: 0 is spot on, negative is too low, positive too high.
- * ±0.69 (ln 2) means off by a factor of 2. Returns null for a guess that can't be scored (like 0 for a count).
+ * ±0.69 (ln 2) means off by a factor of 2, or by `spread` when it's given. Returns null for a guess that can't be
+ * scored (like 0 for a count).
  */
-export function signedDistance(guess: number, answer: number, unit: Unit): number | null {
+export function signedDistance(guess: number, answer: number, unit: Unit, spread?: number): number | null {
   if (!Number.isFinite(guess)) return null;
   if (unit === "year") {
     // Years are compared by how long ago they were: 10 years off is a big miss for 1969 but a good
@@ -39,13 +54,15 @@ export function signedDistance(guess: number, answer: number, unit: Unit): numbe
     // Places in a sequence (like the 16th president): 3 places off scores 50, 1 place off about 93.
     return ((guess - answer) * Math.LN2) / 3;
   }
+  // A question with a `spread` stretches the distance, so being off by that ratio counts as a factor of 2.
+  const stretch = spread && spread > 1 ? Math.LN2 / Math.log(spread) : 1;
   if (unit === "percent") {
     const clamp = (p: number) => Math.min(Math.max(p, 0.05), 99.95) / 100;
     const logit = (p: number) => Math.log(p / (1 - p));
-    return logit(clamp(guess)) - logit(clamp(answer));
+    return (logit(clamp(guess)) - logit(clamp(answer))) * stretch;
   }
   if (guess <= 0) return null;
-  return Math.log(guess / answer);
+  return Math.log(guess / answer) * stretch;
 }
 
 const MULTIPLIERS: Record<string, number> = {

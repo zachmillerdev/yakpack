@@ -56,6 +56,13 @@ describe.each(QUESTIONS.map((q) => [q.id, q] as const))("%s", (_, q) => {
     if (q.unit === "ordinal") expect(Number.isInteger(q.answer)).toBe(true);
   });
 
+  it("has a sensible spread, if any: stricter than normal, and not for years or places in a sequence", () => {
+    if (q.spread == null) return;
+    expect(q.spread).toBeGreaterThan(1);
+    expect(q.spread).toBeLessThan(2);
+    expect(["year", "ordinal"]).not.toContain(q.unit);
+  });
+
   it("has a count label if, and only if, it's a count", () => {
     expect(!!q.countLabel?.trim()).toBe(q.unit === "count");
   });
@@ -66,8 +73,8 @@ describe.each(QUESTIONS.map((q) => [q.id, q] as const))("%s", (_, q) => {
   });
 
   it("scores 100 for its own answer, and less for a guess twice as big", () => {
-    expect(scoreGuess(q.answer, q.answer, q.unit)).toBe(100);
-    if (q.unit !== "year" && q.unit !== "ordinal") expect(scoreGuess(q.answer * 2, q.answer, q.unit)).toBeLessThan(100);
+    expect(scoreGuess(q.answer, q.answer, q.unit, q.spread)).toBe(100);
+    if (q.unit !== "year" && q.unit !== "ordinal") expect(scoreGuess(q.answer * 2, q.answer, q.unit, q.spread)).toBeLessThan(100);
   });
 
   it("scores near-perfect when the player types the answer the way the game shows numbers", () => {
@@ -76,6 +83,6 @@ describe.each(QUESTIONS.map((q) => [q.id, q] as const))("%s", (_, q) => {
     const typed = q.unit === "percent" ? `${q.answer}%` : formatValue(q.answer, q.unit);
     const guess = parseGuess(typed);
     expect(guess, typed).not.toBeNull();
-    expect(scoreGuess(guess!, q.answer, q.unit)).toBeGreaterThanOrEqual(95);
+    expect(scoreGuess(guess!, q.answer, q.unit, q.spread)).toBeGreaterThanOrEqual(95);
   });
 });

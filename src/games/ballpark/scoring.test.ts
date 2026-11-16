@@ -10,6 +10,32 @@ describe("scoreGuess", () => {
     expect(scoreGuess(1969, 1969, "year")).toBe(100);
   });
 
+  it("only gives 100 when spot on, give or take rounding", () => {
+    expect(scoreGuess(200, 193, "count")).toBe(99);
+    expect(scoreGuess(197, 193, "count")).toBe(99);
+    expect(scoreGuess(195, 193, "count")).toBe(100);
+    expect(scoreGuess(2.2, 2.205, "times")).toBe(100);
+    expect(scoreGuess(28, 28.35, "count")).toBe(100);
+    expect(scoreGuess(5000, 4961, "count")).toBe(100);
+    expect(scoreGuess(87, 87, "percent")).toBe(100);
+    expect(scoreGuess(1938, 1937, "year")).toBe(99);
+    expect(scoreGuess(17, 16, "ordinal")).toBe(93);
+  });
+
+  it("is stricter for a question with a spread", () => {
+    // 10% off scores 50 with a spread of 1.1.
+    expect(scoreGuess(110, 100, "count", 1.1)).toBe(50);
+    expect(scoreGuess(200, 193, "count", 1.1)).toBe(91);
+    expect(scoreGuess(210, 193, "count", 1.1)).toBe(58);
+    expect(scoreGuess(250, 193, "count", 1.1)).toBe(1);
+    // Rounding still counts as spot on.
+    expect(scoreGuess(28, 28.35, "count", 1.1)).toBe(100);
+    // Percentages too, on their own scale.
+    expect(scoreGuess(60, 50, "percent", 1.5)).toBeLessThan(scoreGuess(60, 50, "percent"));
+    // Years and places in a sequence keep their own scales.
+    expect(scoreGuess(1950, 1937, "year", 1.1)).toBe(scoreGuess(1950, 1937, "year"));
+  });
+
   it("gives 50 for a factor of 2, too high or too low", () => {
     expect(scoreGuess(200, 100, "count")).toBe(50);
     expect(scoreGuess(50, 100, "count")).toBe(50);

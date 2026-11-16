@@ -20,6 +20,12 @@ export interface Question {
   pick?: PickKind;
   /** The answer used for scoring. */
   answer: number;
+  /**
+   * For an answer most people roughly know (UN members, grams in an ounce), how far off scores 50 points, as a
+   * ratio: 1.1 means 10% off. Without it, it's a factor of 2. Not for years or places in a sequence, which have
+   * their own scales (see scoring.ts).
+   */
+  spread?: number;
   /** How the answer is shown to players, e.g. "About 2%". */
   answerText: string;
   /** Why the answer is what it is. */
@@ -320,6 +326,7 @@ export const QUESTIONS: Question[] = [
     prompt: "What percent of Earth's surface is covered by ocean?",
     unit: "percent",
     answer: 71,
+    spread: 1.25,
     answerText: "About 71%",
     explanation: "The ocean covers just over 70% of the planet's surface and holds about 97% of its water.",
     source: { label: "NOAA", url: "https://oceanservice.noaa.gov/facts/oceanwater.html" },
@@ -521,6 +528,7 @@ export const QUESTIONS: Question[] = [
     prompt: "How long does light from the Sun take to reach Earth, in minutes?",
     unit: "minutes",
     answer: 8.3,
+    spread: 1.25,
     answerText: "About 8⅓ minutes",
     explanation:
       "The Sun is about 150 million km away and light travels about 300,000 km a second, so it takes about 500 seconds: 8 minutes 20 seconds. If the Sun vanished, we wouldn't know for 8 minutes.",
@@ -619,6 +627,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "feet",
     answer: 5280,
+    spread: 1.1,
     answerText: "5,280 feet",
     explanation:
       "The mile comes from the Roman mille passus, 1,000 paces. England later stretched it to 8 furlongs (a furlong is the length of a plowed furrow, 660 feet), giving the odd 5,280.",
@@ -631,6 +640,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "yards",
     answer: 1760,
+    spread: 1.1,
     answerText: "1,760 yards",
     explanation:
       "5,280 feet divided by 3 feet per yard. That's about 17½ American football fields, not counting the end zones.",
@@ -643,6 +653,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "acres",
     answer: 640,
+    spread: 1.25,
     answerText: "640 acres",
     explanation:
       "A square mile is 8 furlongs by 8 furlongs, and each acre is a tenth of a square furlong. Old US land grants were often a quarter section: 160 acres.",
@@ -655,6 +666,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "ounces",
     answer: 128,
+    spread: 1.1,
     answerText: "128 fluid ounces",
     explanation:
       "A gallon is 4 quarts, a quart 2 pints, a pint 2 cups, and a cup 8 fluid ounces: 4 × 2 × 2 × 8 = 128.",
@@ -667,6 +679,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "cups",
     answer: 16,
+    spread: 1.1,
     answerText: "16 cups",
     explanation:
       "A gallon is 4 quarts and each quart is 4 cups. A gallon of milk is enough to fill 16 glasses.",
@@ -679,6 +692,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "teaspoons",
     answer: 48,
+    spread: 1.25,
     answerText: "48 teaspoons",
     explanation:
       "A cup is 16 tablespoons, and each tablespoon is 3 teaspoons.",
@@ -691,6 +705,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "milliliters",
     answer: 236.6,
+    spread: 1.1,
     answerText: "About 237 milliliters",
     explanation:
       "A US cup is 8 fluid ounces, and a fluid ounce is about 29.6 ml. Recipes from Australia, Canada and the UK often use a metric cup of 250 ml instead.",
@@ -703,6 +718,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "liters",
     answer: 3.785,
+    spread: 1.1,
     answerText: "About 3.8 liters",
     explanation:
       "A US gallon is defined as exactly 231 cubic inches, about 3.785 liters. The UK's imperial gallon is bigger: about 4.55 liters.",
@@ -715,6 +731,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "grams",
     answer: 28.35,
+    spread: 1.1,
     answerText: "About 28 grams",
     explanation:
       "An ounce is a sixteenth of a pound: about 28.35 grams. A slice of bread weighs about an ounce.",
@@ -727,6 +744,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "pounds",
     answer: 2.205,
+    spread: 1.1,
     answerText: "About 2.2 pounds",
     explanation:
       "Since 1959 the pound has been defined as exactly 0.45359237 kg, so a kilogram is about 2.205 pounds.",
@@ -739,6 +757,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "km",
     answer: 1.609,
+    spread: 1.1,
     answerText: "About 1.6 km",
     explanation:
       "A mile is exactly 1.609344 km. A handy coincidence: the ratio is close to the golden ratio (1.618), so neighbouring Fibonacci numbers convert roughly: 5 miles ≈ 8 km.",
@@ -751,6 +770,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "inches",
     answer: 39.37,
+    spread: 1.1,
     answerText: "About 39.4 inches",
     explanation:
       "Since 1959 an inch has been exactly 2.54 cm, so a meter is about 39.37 inches, a little over a yard (36 inches).",
@@ -797,6 +817,7 @@ export const QUESTIONS: Question[] = [
     prompt: "What's the fastest pitch ever recorded in MLB, in mph?",
     unit: "mph",
     answer: 105.8,
+    spread: 1.25,
     answerText: "105.8 mph",
     explanation:
       "Aroldis Chapman threw it in 2010. At that speed the ball reaches the plate in under 0.4 seconds.",
@@ -841,6 +862,7 @@ export const QUESTIONS: Question[] = [
     prompt: "What's the men's high jump world record, in meters?",
     unit: "meters",
     answer: 2.45,
+    spread: 1.25,
     answerText: "2.45 meters",
     explanation:
       "That's just over 8 feet, set by Cuba's Javier Sotomayor in 1993. Nobody has beaten it since.",
@@ -922,6 +944,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "stitches",
     answer: 108,
+    spread: 1.1,
     answerText: "108 double stitches",
     explanation:
       "Every official baseball is sewn by hand, with 108 double stitches of red thread holding the two figure-8 pieces of leather together.",
@@ -1309,6 +1332,7 @@ export const QUESTIONS: Question[] = [
     prompt: "How much did the first iPhone cost when it came out in 2007, in dollars?",
     unit: "dollars",
     answer: 499,
+    spread: 1.1,
     answerText: "$499",
     explanation:
       "That was the 4GB model; the 8GB model was $599. It also needed a 2-year AT&T contract.",
@@ -1389,6 +1413,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "people",
     answer: 23,
+    spread: 1.1,
     answerText: "23 people",
     explanation:
       "It sounds like it should take about 183, but what matters is the number of pairs. 23 people make 253 pairs, and each pair is another chance at a match. With 70 people the chance is over 99.9%.",
@@ -1400,6 +1425,7 @@ export const QUESTIONS: Question[] = [
     prompt: "Bacteria in a jar double every minute, and the jar is full after 60 minutes. After how many minutes is it half full?",
     unit: "minutes",
     answer: 59,
+    spread: 1.1,
     answerText: "59 minutes",
     explanation:
       "Because they double every minute, the jar goes from half full to full in the last minute. At 55 minutes it's only about 3% full, which is why exponential growth catches people off guard.",
@@ -1411,6 +1437,7 @@ export const QUESTIONS: Question[] = [
     prompt: "If an investment grows 7% a year, how many years does it take to double?",
     unit: "years",
     answer: 10.2,
+    spread: 1.25,
     answerText: "About 10 years",
     explanation:
       "The rule of 72: divide 72 by the growth rate to get the doubling time, so 72 ÷ 7 ≈ 10. The exact answer is 10.2 years. At 7% for 40 years, money doubles 4 times and grows about 15-fold.",
@@ -1567,6 +1594,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "square feet",
     answer: 43560,
+    spread: 1.25,
     answerText: "43,560 square feet",
     explanation:
       "An acre was the land a team of oxen could plow in a day: 1 furlong (660 ft) by 1 chain (66 ft). An American football field, end zones included, is about 1.3 acres.",
@@ -1579,6 +1607,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "seconds",
     answer: 31536000,
+    spread: 1.1,
     answerText: "About 31.5 million",
     explanation:
       "60 × 60 × 24 × 365 = 31,536,000. A handy shortcut: a year is about π × 10 million seconds.",
@@ -1590,6 +1619,7 @@ export const QUESTIONS: Question[] = [
     prompt: "What's the men's marathon world record, in minutes?",
     unit: "minutes",
     answer: 119.5,
+    spread: 1.25,
     answerText: "1:59:30 (119.5 minutes)",
     explanation:
       "Sabastian Sawe ran 1:59:30 at the 2026 London Marathon, the first sub-2-hour marathon in a race. That's an average of about 4:34 per mile for 26.2 miles.",
@@ -1660,6 +1690,7 @@ export const QUESTIONS: Question[] = [
     prompt: "How tall is the Burj Khalifa, the world's tallest building, in meters?",
     unit: "meters",
     answer: 828,
+    spread: 1.25,
     answerText: "828 meters",
     explanation:
       "About 2,717 feet, more than twice the Empire State Building. It has held the record since it opened in Dubai in 2010.",
@@ -1751,6 +1782,7 @@ export const QUESTIONS: Question[] = [
     prompt: "What percent of an adult's body weight is water?",
     unit: "percent",
     answer: 60,
+    spread: 1.25,
     answerText: "About 60%",
     explanation:
       "It's higher in babies (about 75%) and lower in older people. The brain and heart are about 73% water, and even bones are about 31%.",
@@ -1853,6 +1885,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "km/h",
     answer: 96.6,
+    spread: 1.1,
     answerText: "About 96.6 km/h",
     explanation:
       "A mile is 1.609 km, so 60 mph is 96.56 km/h. A quick rule: multiply mph by 1.6.",
@@ -1865,6 +1898,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "points",
     answer: 100,
+    spread: 1.1,
     answerText: "100 points",
     explanation:
       "Wilt Chamberlain scored 100 for the Philadelphia Warriors against the Knicks on March 2, 1962. The closest anyone has come since is Kobe Bryant's 81 in 2006.",
@@ -2147,6 +2181,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "meters",
     answer: 1852,
+    spread: 1.25,
     answerText: "1,852 meters",
     explanation:
       "It's based on one minute of latitude, a sixtieth of a degree, which is why ships and planes use it. It's about 1.15 regular miles.",
@@ -2182,6 +2217,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "home runs",
     answer: 73,
+    spread: 1.1,
     answerText: "73",
     explanation:
       "Barry Bonds hit 73 in 2001. The American League record is Aaron Judge's 62 in 2022.",
@@ -2206,6 +2242,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "feet",
     answer: 94,
+    spread: 1.1,
     answerText: "94 feet",
     explanation:
       "It's 50 feet wide. A FIBA court used in international games is a little shorter, at 28 meters (about 92 feet).",
@@ -2346,6 +2383,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "blocks",
     answer: 384,
+    spread: 1.25,
     answerText: "384 blocks",
     explanation:
       "Since the Caves & Cliffs update (1.18, 2021), worlds run from Y = −64 at the bottom to Y = 320 at the build limit. Before that they were 256 blocks tall, from 0 to 256.",
@@ -2357,6 +2395,7 @@ export const QUESTIONS: Question[] = [
     prompt: "How many real-world minutes does one full day and night last in Minecraft?",
     unit: "minutes",
     answer: 20,
+    spread: 1.25,
     answerText: "20 minutes",
     explanation: "A full Minecraft day is 24,000 game ticks, at 20 ticks a second: 20 minutes. Daytime is about 10 of those minutes, and night about 7.",
     source: { label: "Minecraft Wiki, Daylight cycle", url: "https://minecraft.wiki/w/Daylight_cycle" },
@@ -2937,6 +2976,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "months",
     answer: 22,
+    spread: 1.25,
     answerText: "About 22 months",
     explanation: "The longest of any land mammal. The calf weighs about 100 kg (220 lb) at birth and can stand within an hour.",
     source: { label: "San Diego Zoo Wildlife Alliance, African elephant", url: "https://animals.sandiegozoo.org/animals/elephant" },
@@ -2970,6 +3010,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "liters",
     answer: 5,
+    spread: 1.25,
     answerText: "About 5 liters (1.2 to 1.5 gallons)",
     explanation: "About 7% of body weight. A blood donation takes about a pint, a tenth of it, and the body replaces the fluid within a day.",
     source: { label: "American Red Cross", url: "https://www.redcrossblood.org/donate-blood/how-to-donate/how-blood-donations-help/blood-needs-blood-supply.html" },
@@ -3144,6 +3185,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "seconds",
     answer: 10.49,
+    spread: 1.25,
     answerText: "10.49 seconds",
     explanation: "Florence Griffith-Joyner ran it in 1988, Elaine Thompson-Herah has come closest, with 10.54 in 2021. The men's record is 9.58.",
     source: { label: "World Athletics", url: "https://worldathletics.org/records/by-discipline/sprints/100-metres/outdoor/women" },
@@ -3257,6 +3299,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "teeth",
     answer: 42,
+    spread: 1.25,
     answerText: "42",
     explanation: "Ten more than an adult human. Puppies have 28 baby teeth, which fall out by about 6 months.",
     source: { label: "American Kennel Club", url: "https://www.akc.org/expert-advice/health/how-many-teeth-do-dogs-have/" },
@@ -3321,6 +3364,7 @@ export const QUESTIONS: Question[] = [
     unit: "count",
     countLabel: "countries",
     answer: 193,
+    spread: 1.1,
     answerText: "193",
     explanation: "South Sudan was the last to join, in 2011. Vatican City and Palestine take part as observers but aren't members.",
     source: { label: "United Nations, Member States", url: "https://www.un.org/en/about-us/member-states" },

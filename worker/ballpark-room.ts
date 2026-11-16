@@ -478,7 +478,7 @@ export class BallparkRoom extends DurableObject<Env> {
     if (!q) return;
     const results: RoundResult[] = room.players.map((p) => {
       const guess = p.id in room.guesses ? room.guesses[p.id] : null;
-      const points = guess == null ? 0 : scoreGuess(guess, q.answer, q.unit);
+      const points = guess == null ? 0 : scoreGuess(guess, q.answer, q.unit, q.spread);
       p.score += points;
       const pick = room.picks?.[p.id];
       return pick ? { playerId: p.id, guess, pick, points } : { playerId: p.id, guess, points };
