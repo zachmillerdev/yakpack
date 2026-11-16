@@ -1,7 +1,7 @@
 // Checks every fixed Ballpark question's data (questions.ts). Run with `npm test`.
 import { describe, expect, it } from "vitest";
 import { BY_ID, QUESTION_COUNT, QUESTIONS, type Question } from "./questions";
-import { formatValue, parseGuess, scoreGuess } from "./scoring";
+import { formatValue, isSpotOn, parseGuess, scoreGuess } from "./scoring";
 
 /** Words a prompt must use for its unit, so players know what to type ("in dollars", "in kilometers"). */
 const UNIT_WORDS: Partial<Record<Question["unit"], RegExp>> = {
@@ -54,6 +54,19 @@ describe.each(QUESTIONS.map((q) => [q.id, q] as const))("%s", (_, q) => {
       expect(q.answer).toBeLessThanOrEqual(thisYear);
     }
     if (q.unit === "ordinal") expect(Number.isInteger(q.answer)).toBe(true);
+  });
+
+  it("shows the answer it scores against, so typing the answer as shown scores 100", () => {
+    // Only for an answer shown as one number ("About 0.54%", "$20.6 million"), not a range, a fraction or a time.
+    const text = q.answerText.split("(")[0];
+    if ((text.match(/\d[\d,.]*/g) ?? []).length !== 1 || /[¼½¾⅓⅔]/.test(text)) return;
+    const shown = parseGuess(
+      text
+        .replace(/^(about|around|roughly|over|under|almost|nearly)\s+/i, "")
+        .match(/^\$?[\d.,]+(\s*(thousand|million|billion|trillion)\b)?/i)?.[0] ?? "",
+    );
+    if (shown == null) return;
+    expect(isSpotOn(shown, q.answer, q.unit), `${q.answerText} for ${q.answer}`).toBe(true);
   });
 
   it("has a sensible spread, if any: stricter than normal, and not for years or places in a sequence", () => {
