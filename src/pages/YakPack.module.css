@@ -1,18 +1,18 @@
-/* The Yak Pack: high-plateau colours. Glacier sky, yak-wool browns, yak-butter gold,
-   and a string of prayer flags across the top. */
+/* The Yak Pack: high-plateau colours at night. Glacier sky, yak-wool browns, yak-butter gold,
+   and a string of prayer flags across the top. Dark only, whatever the device's setting. */
 .page {
-  --sky: #e6edf2;
-  --snow: #fbfcfd;
-  --ridge-far: #c9d5de;
-  --ink: #2b1d14;
-  --wool: #6b4a33;
-  --butter: #d9951c;
-  --muted: #5f6a73;
-  --card: #ffffff;
-  --line: #d3dce3;
+  --sky: #141c26;
+  --snow: #0e131a;
+  --ridge-far: #1e2a37;
+  --ink: #f1ebe3;
+  --wool: #c79c76;
+  --butter: #f0b54a;
+  --muted: #a2abb4;
+  --card: #161e28;
+  --line: #2a3644;
 
   --flag-blue: #2f6fb5;
-  --flag-white: #f6f6f2;
+  --flag-white: #d9dbd6;
   --flag-red: #c8402f;
   --flag-green: #3c8d4f;
   --flag-yellow: #e8b42f;
@@ -31,23 +31,7 @@
   font-family: var(--f-body);
   font-size: 16px;
   line-height: 1.55;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  .page {
-    --sky: #141c26;
-    --snow: #0e131a;
-    --ridge-far: #1e2a37;
-    --ink: #f1ebe3;
-    --wool: #c79c76;
-    --butter: #f0b54a;
-    --muted: #a2abb4;
-    --card: #161e28;
-    --line: #2a3644;
-    --flag-white: #d9dbd6;
-    color-scheme: dark;
-  }
+  color-scheme: dark;
 }
 
 .page a:focus-visible {
@@ -298,12 +282,12 @@
 
 /* Think Twice preview: a scrap of its ruled exam paper. Uses Think Twice's own colours. */
 .paper {
-  --tt-paper: #fbfcfe;
-  --tt-rule: #d6dff0;
-  --tt-margin: #f0b6ad;
-  --tt-ink: #18223d;
-  --tt-accent: #2348b5;
-  --tt-good: #1f7a4d;
+  --tt-paper: #141b31;
+  --tt-rule: #212b48;
+  --tt-margin: #5a2b33;
+  --tt-ink: #e5e9f4;
+  --tt-accent: #8eaaff;
+  --tt-good: #5fd39a;
 
   position: relative;
   display: flex;
@@ -316,17 +300,6 @@
   background-position: 0 10px;
   border-bottom: 1px solid var(--line);
   color: var(--tt-ink);
-}
-
-@media (prefers-color-scheme: dark) {
-  .paper {
-    --tt-paper: #141b31;
-    --tt-rule: #212b48;
-    --tt-margin: #5a2b33;
-    --tt-ink: #e5e9f4;
-    --tt-accent: #8eaaff;
-    --tt-good: #5fd39a;
-  }
 }
 
 .paper::before {
