@@ -4,6 +4,7 @@ import InvitePanel from "./InvitePanel";
 import RecentGames from "./RecentGames";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadName, saveName } from "../lib/storage";
+import { loadLeftRoom } from "../../../lib/rooms/tickets";
 import ui from "./ui.module.css";
 import styles from "./Home.module.css";
 
@@ -16,7 +17,8 @@ interface Props {
 
 export default function Home({ invite: invitedCode, message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
-  const [code, setCode] = useState("");
+  // The room you just left mid-game, ready to rejoin with one tap on Join.
+  const [code, setCode] = useState(() => loadLeftRoom("ballpark:left"));
   const [invite, setInvite] = useState(invitedCode);
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
@@ -92,6 +94,9 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
                 onChange={(e) => {
                   setName(e.target.value);
                   setError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !creating) void create();
                 }}
               />
             </div>

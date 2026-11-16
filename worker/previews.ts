@@ -55,6 +55,19 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
     };
   }
 
+  // Slice's daily pages: /games/slice/daily/2026-11-15 and /games/slice/old-pies.
+  const daily = path.match(/^\/games\/slice\/daily\/(\d{4}-\d{2}-\d{2})$/);
+  if (daily) {
+    const date = new Date(`${daily[1]}T12:00:00Z`);
+    const day = Number.isNaN(date.getTime())
+      ? ""
+      : ` for ${date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}`;
+    return { ...GAMES.slice, title: "Slice daily pie", description: `The daily pie${day}: 5 categories, the same for everyone.` };
+  }
+  if (path === "/games/slice/old-pies") {
+    return { ...GAMES.slice, title: "Slice old pies", description: "Every daily pie so far. Play any you missed." };
+  }
+
   const match = path.match(/^\/games\/([a-z-]+)(?:\/(history|results)(?:\/([A-Za-z0-9_-]+))?)?$/);
   const game = match && GAMES[match[1]];
   if (!game) return null;

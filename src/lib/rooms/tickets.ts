@@ -47,6 +47,18 @@ export function ticketStore(key: string): TicketStore {
   };
 }
 
+/**
+ * The room you last left in the middle of a game, under `key` (like "slice:left"), so the home screen can fill in
+ * its code if you want back in. Forgotten after 30 minutes, when an empty room would be gone anyway.
+ */
+const LEFT_ROOM_MS = 30 * 60 * 1000;
+export const rememberLeftRoom = (key: string, code: string): void => write(key, { code, at: Date.now() });
+export const forgetLeftRoom = (key: string): void => write(key, null);
+export function loadLeftRoom(key: string): string {
+  const left = read<{ code?: string; at?: number } | null>(key, null);
+  return left?.code && left.at && Date.now() - left.at < LEFT_ROOM_MS ? left.code : "";
+}
+
 /** The name you last played under, shared by every game. */
 const NAME_KEY = "ballpark:name";
 export const loadName = (): string => read(NAME_KEY, "");

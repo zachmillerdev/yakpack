@@ -30,7 +30,8 @@ export default function History() {
       <section className={ui.panel}>
         <div className={styles.historyHead}>
           <h2 className={ui.panelTitle}>Your games</h2>
-          {!!games?.length && (
+          {/* Filters only help once there are both kinds (Ballpark's daily isn't out yet). */}
+          {!!games?.some(isDaily) && games.some((g) => !isDaily(g)) && (
             <div className={ui.seg} role="group" aria-label="Show">
               {FILTERS.map(([value, label]) => (
                 <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>

@@ -52,8 +52,11 @@ export const QUESTIONS: Question[] = [
     answer: 33,
     answerText: "About a third (33%)",
     explanation:
-      "Not 50%. Incomes are skewed: a small number of very high earners pull the average up, so most families sit below it. The median, the middle family, earns much less than the mean.",
-    source: { label: "FRED, Mean Family Income (2025)", url: "https://fred.stlouisfed.org/data/MAFAINUSA646N" },
+      "Not 50%. Incomes are skewed: a small number of very high earners pull the average up, so most families sit below it. In 2024, 33.8% of families earned over $150,000.",
+    source: {
+      label: "Census CPS data, via Economist Writing Every Day (2025)",
+      url: "https://economistwritingeveryday.com/2025/09/17/one-third-of-us-families-earn-over-150000/",
+    },
   },
   {
     id: "words-half",

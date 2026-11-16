@@ -73,7 +73,7 @@ export function HeartLossBurst({ lives, players, you }: { lives: Record<string, 
     if (!lost) return;
     const out = lives[lost] === 0;
     const name = players.find((p) => p.id === lost)?.name ?? "";
-    const text = lost === you ? (out ? "Out of lives" : "−1 life") : out ? `${name} is out` : `${name} −1 life`;
+    const text = lost === you ? (out ? "Out of hearts" : "−1 heart") : out ? `${name} is out` : `${name} −1 heart`;
     setBurst({ id: Date.now(), text });
     // A new state arrives with every guess, so the timer lives in a ref rather than being reset by each update.
     clearTimeout(timer.current);

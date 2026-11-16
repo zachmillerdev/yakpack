@@ -14,6 +14,9 @@ import Reconnecting from "./Reconnecting";
 import SoundToggle from "./SoundToggle";
 import ui from "./ui.module.css";
 import { useTap } from "../lib/useTap";
+import LeaveButton from "../../../lib/rooms/LeaveButton";
+import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
+import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import styles from "./Room.module.css";
 
 export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -38,6 +41,12 @@ interface Props {
 export default function Room({ code, name, onExit }: Props) {
   const { room, you, status, error, send, leave } = useRoom(code, name);
   useBallparkSounds(room, you);
+  useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
+  // Back in a room, so the home screen no longer needs to offer the one you left.
+  const inRoom = !!room;
+  useEffect(() => {
+    if (inRoom) forgetLeftRoom("ballpark:left");
+  }, [inRoom]);
 
   useEffect(() => {
     if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
@@ -58,7 +67,9 @@ export default function Room({ code, name, onExit }: Props) {
 
   const me = room.players.find((p) => p.id === you);
   const isHost = !!me?.isHost;
+  const midGame = room.phase === "question" || room.phase === "reveal";
   const exit = () => {
+    if (midGame) rememberLeftRoom("ballpark:left", room.code);
     leave();
     onExit();
   };
@@ -78,9 +89,7 @@ export default function Room({ code, name, onExit }: Props) {
           Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
         </span>
         <SoundToggle />
-        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
-          Leave room
-        </button>
+        <LeaveButton className={`${ui.btn} ${styles.leave}`} label="Leave room" confirm={midGame} onLeave={exit} />
       </div>
     </div>
   );
@@ -187,7 +196,7 @@ function ActionBar({ children }: { children: ReactNode }) {
   return <div className={ui.actionBar}>{children}</div>;
 }
 
-function QuestionPhase({ room, you, send }: PhaseProps) {
+function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
   const question = room.question!;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
@@ -216,9 +225,16 @@ function QuestionPhase({ room, you, send }: PhaseProps) {
         }
       >
         {room.yourGuess != null && (
-          <p className={ui.muted}>
-            Waiting for {waitingOn} more {waitingOn === 1 ? "player" : "players"}…
-          </p>
+          <div className={styles.waiting}>
+            <p className={ui.muted}>
+              Waiting for {waitingOn} more {waitingOn === 1 ? "player" : "players"}…
+            </p>
+            {isHost && waitingOn > 0 && (
+              <button className={ui.btn} type="button" onClick={() => send({ type: "reveal" })}>
+                Reveal now
+              </button>
+            )}
+          </div>
         )}
       </QuestionCard>
       <div className={styles.desktopOnly}>
@@ -323,7 +339,9 @@ function Final({ room, you, isHost, send }: PhaseProps) {
           {winners.length > 1 ? "It's a tie!" : winners[0]?.id === you ? "You win!" : `${winners[0]?.name} wins!`}
         </h2>
         <p className={ui.muted}>
-          {winners.map((w) => w.name).join(" & ")} with <span className={ui.digits}>{top}</span> points.
+          {/* "You win!" already says who, so just the score; otherwise the winners' names too. */}
+          {winners.length === 1 && winners[0]?.id === you ? "" : `${winners.map((w) => w.name).join(" & ")} with `}
+          <span className={ui.digits}>{top}</span> points.
         </p>
         <div className={ui.row}>
           {isHost ? (

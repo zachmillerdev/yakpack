@@ -41,7 +41,8 @@ export default function QuestionCard(props: Props) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (value == null) {
-      setError("Type a number, like 12, 1.5, 2,500 or 3 million.");
+      // Phones' number pads have no letters, so "3 million" is only an example where it can be typed.
+      setError(scales && !finePointer() ? "Type a number, like 12, 1.5 or 2,500." : "Type a number, like 12, 1.5, 2,500 or 3 million.");
       return;
     }
     setError(null);
@@ -136,4 +137,9 @@ export default function QuestionCard(props: Props) {
       {children}
     </section>
   );
+}
+
+/** A mouse or trackpad (not a touch screen), matching where the scale buttons are hidden in the CSS. */
+function finePointer(): boolean {
+  return typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
 }

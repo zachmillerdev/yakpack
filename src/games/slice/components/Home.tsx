@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { loadName, saveName } from "../../../lib/rooms/tickets";
+import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
 import InvitePanel from "../../ballpark/components/InvitePanel";
 import RecentGames from "../../ballpark/components/RecentGames";
 import TodaysPie from "./TodaysPie";
@@ -17,7 +17,8 @@ interface Props {
 /** Slice's home screen: the Daily pie, then create or join a room. With an invite, it asks just for a name to join. */
 export default function Home({ invite: invitedCode, message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
-  const [code, setCode] = useState("");
+  // The room you just left mid-game, ready to rejoin with one tap on Join.
+  const [code, setCode] = useState(() => loadLeftRoom("slice:left"));
   const [invite, setInvite] = useState(invitedCode);
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
@@ -94,6 +95,9 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
                 onChange={(e) => {
                   setName(e.target.value);
                   setError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !creating) void create();
                 }}
               />
             </div>

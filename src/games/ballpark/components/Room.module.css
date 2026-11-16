@@ -121,3 +121,15 @@
     display: none;
   }
 }
+
+/* "Waiting for 2 more players…", with the host's Reveal now button beside it. */
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.waiting p {
+  margin: 0;
+}

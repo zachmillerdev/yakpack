@@ -2,10 +2,11 @@
 
 Zach Miller's personal site, live at [zachmiller.dev](https://zachmiller.dev). The homepage (`/`) links to each project. The first is The Yak Pack, a herd of games for curious minds, at `/games`; each game lives at `/games/<slug>`.
 
-| Game                                                                              | Address              |
-| --------------------------------------------------------------------------------- | -------------------- |
-| Think Twice: classic interview brain teasers, graded by Claude                    | `/games/think-twice` |
-| Ballpark: guess the answer, scored on how close you get. Rooms of up to 8 players | `/games/ballpark`    |
+| Game                                                                                  | Address              |
+| ------------------------------------------------------------------------------------- | -------------------- |
+| Think Twice: classic interview brain teasers, graded by Claude                        | `/games/think-twice` |
+| Ballpark: guess the answer, scored on how close you get. Rooms of up to 8 players     | `/games/ballpark`    |
+| Slice: name the biggest slices of the pie, plus a Daily pie. Rooms of up to 8 players | `/games/slice`       |
 
 Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every push to `main` deploys automatically.
 
@@ -62,9 +63,9 @@ The country, president and language questions are answered by picking from a lis
 
 - `POST /api/ballpark/rooms` makes a room and returns a 4-letter code. Each code maps to one `BallparkRoom` Durable Object, which holds the room's state and every player's WebSocket (`/api/ballpark/rooms/<code>/ws`).
 - Names must be unique within a room (ignoring case). Rooms hold up to 8 players. Anyone with the code can join mid-game and play from there (in Slice, they go last in the current category's turn order, with full lives).
-- The host (whoever created the room) changes settings, starts the game, reveals answers early, moves to the next question, removes players and starts another game. If the host drops out, the longest-standing player gets the controls until they come back; if the host leaves, the next player becomes host.
+- The host (whoever created the room) changes settings, starts the game, reveals answers early (Ballpark's "Reveal now", once they've answered), moves to the next question, removes players and starts another game. If the host drops out, the longest-standing player gets the controls until they come back; if the host leaves, the next player becomes host.
 - A question ends when everyone has answered, when the host reveals it, or when the timer runs out.
-- Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score. Leaving mid-game with Leave room keeps the player (and their points) in the room: joining again under the same name, on any device, picks up where they left off. Until then they're skipped and don't take up a place. The same goes for anyone who dropped out, so a name of someone who's away can be taken over; leaving from the lobby removes the player completely.
+- Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score. Leaving mid-game with Leave room (it asks once: "Really leave?") keeps the player (and their points) in the room, and the home page fills in that room's code for 30 minutes: joining again under the same name, on any device, picks up where they left off. Until then they're skipped and don't take up a place. The same goes for anyone who dropped out, so a name of someone who's away can be taken over; leaving from the lobby removes the player completely.
 - When the last player in a room leaves (Leave room), the room is deleted straight away. If everyone just drops (closes the tab, loses signal), it waits 30 minutes for someone to come back first. Rooms use WebSocket hibernation, so idle rooms cost nothing.
 - Durable Objects need a migration entry in `wrangler.toml` the first time they're deployed (already there as `v1`). If you ever rename the class, add a new migration rather than editing the old one.
 
@@ -141,13 +142,13 @@ Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`).
 
 ### The Daily pie
 
-Everyone gets the same 5 categories each day (10 until November 2026), with 30 seconds per guess and 3 hearts a category, one try each. Slice's settings are in `src/games/slice/dailySettings.ts`.
+Everyone gets the same 5 categories each day (it was 10 before November 2026), with 30 seconds per guess and 3 hearts a category, one try each. Slice's settings are in `src/games/slice/dailySettings.ts`.
 
 The daily machinery is shared, so another game (Ballpark, say) can get a daily the same way: the days, picking, percentile and curve code is in `src/lib/daily/` (tested in `daily.test.ts`, with the curve and Top % pill components), and the server side is `worker/daily.ts`, which works for any game described by a `DailyGame` (Slice's is in `worker/slice-daily.ts`). Its tables have a `game` column. A new game's daily needs its own `DailyGame`, a solo mode in its room, its API routes and pages, and an entry in `DAILY_GAMES` in `worker/index.ts` for the nightly run.
 
 - **Days** roll over at midnight US Central (`DAILY_TIME_ZONE`). Days are dates like `2026-11-15`; pies are numbered from #1, the first day ever picked.
 - **Picking:** a nightly scheduled run (`[triggers]` in `wrangler.toml`, 4:00 UTC, which is 10 or 11 pm Central) keeps today and the next 7 days picked, in `daily`. A category used within 7 days (`REPEAT_WINDOW_DAYS`) of a day can't be picked for it. Picked days never change, so you can see (and hand-edit) the coming week's pies in the database. If a day is somehow missing when someone opens it, it's picked on the spot.
-- **Playing** happens in your own one-player `SliceRoom`, named `daily:<day>:<user>`, so reloading picks up where you left off and a pie can't be restarted. You can leave and come back any time. Leaving in the middle of a category (the Leave button) costs a heart, like running out of time; closing the page instead leaves that turn's clock running, so it costs a heart if it runs out. Either way, nothing more happens until you come back, when you get a fresh turn. A finished pie can't be played again.
+- **Playing** starts with a Start button (the first turn's clock starts as soon as the room opens), then happens in your own one-player `SliceRoom`, named `daily:<day>:<user>`, so reloading picks up where you left off and a pie can't be restarted. You can leave and come back any time. Leaving in the middle of a category (the Leave button) costs a heart, like running out of time; closing the page instead leaves that turn's clock running, so it costs a heart if it runs out. Either way, nothing more happens until you come back, when you get a fresh turn. A finished pie can't be played again.
 - **Saving:** when the last category ends, the room saves the game (for the all-pies answers page), fills in your row in `daily_plays`, and adds one player at each of your scores in `daily_counts` (slot -1 is the total, 0–9 the categories), all in one transaction. Results pages read only those counts, not every play, which keeps database reads small.
 - **Top %:** compares you with everyone else who played that day: 100 minus the share of them you beat or tied (`topPercent`), so everyone on the same score gets the same rank and a perfect score is always Top 1%. Losing to everyone is Top 100%. The first player has nobody to compare with, so they see "First to play". The curve is drawn in the browser from the counts.
 - **Old pies:** the list of every pie so far (today's included); earlier ones can be played any time and count toward that day's results, but streaks only count pies started on their own day (`on_time`).

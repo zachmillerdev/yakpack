@@ -5,7 +5,7 @@ import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { loadName } from "../../../lib/rooms/tickets";
 import { DAY_PATTERN, dailyDay, longDate, playerCount, topPercent } from "../../../lib/daily/daily";
 import { fetchResults, pieName, shareResults } from "../lib/dailyApi";
-import { DAILY_MAX } from "../dailySettings";
+import { DAILY_CATEGORIES, DAILY_LIVES, DAILY_MAX, DAILY_TIMER } from "../dailySettings";
 import ui from "../../ballpark/components/ui.module.css";
 import DailyCurve from "../../../lib/daily/DailyCurve";
 import Room from "../components/Room";
@@ -27,6 +27,7 @@ export default function Daily() {
   useDocumentTitle(`Daily pie · Slice`, "/icons/slice.svg");
   const [results, setResults] = useState<DailyResults | null>(null);
   const [failed, setFailed] = useState(false);
+  const [started, setStarted] = useState(false);
   const valid = DAY_PATTERN.test(day);
 
   const load = useCallback(async () => {
@@ -78,7 +79,26 @@ export default function Daily() {
 
   if (results.status === "finished") return <ResultsView r={results} isToday={isToday} />;
 
-  // Not played yet, or not finished: play (or carry on).
+  // Not started: wait for a tap, since the first turn's clock starts as soon as the pie opens.
+  if (results.status === "not_played" && !started) {
+    return (
+      <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
+        <section className={ui.panel}>
+          <span className={styles.kicker}>
+            {pieName(results.number)} · {longDate(results.day)}
+          </span>
+          <p className={ui.muted}>
+            {DAILY_CATEGORIES} categories, {DAILY_TIMER} seconds a guess, {DAILY_LIVES} hearts each. The clock starts when you do.
+          </p>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" autoFocus onClick={() => setStarted(true)}>
+            Start
+          </button>
+        </section>
+      </SliceShell>
+    );
+  }
+
+  // Started, or not finished: play (or carry on).
   return (
     <SliceShell header={false}>
       <Room key={day} code="" name={loadName() || "You"} daily={day} onExit={exit} onFinished={finished} />
@@ -112,7 +132,8 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
               </div>
               <TopPill top={top} big />
             </div>
-            <DailyCurve counts={r.counts} score={r.total} max={DAILY_MAX} />
+            {/* A curve of one score says nothing, so the first player just gets the note. */}
+            {top != null && <DailyCurve counts={r.counts} score={r.total} max={DAILY_MAX} />}
             <p className={styles.curveNote}>
               {top == null
                 ? "You're the first to play this pie. Check back later to see how you compare."
@@ -146,14 +167,15 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
                   <button className={styles.catBtn} type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
                     <span className={styles.catTitle}>{c.title}</span>
                     <span className={styles.catScore}>{c.score}</span>
-                    <TopPill top={catTop} />
+                    {/* "First to play" is already at the top; no need to repeat it on every category. */}
+                    {catTop != null && <TopPill top={catTop} />}
                     <span className={styles.meter} aria-hidden="true">
                       <i style={{ width: `${c.score}%` }} />
                     </span>
                   </button>
                   {isOpen && (
                     <div className={styles.catOpen}>
-                      <DailyCurve counts={c.counts} score={c.score} max={100} height={96} />
+                      {catTop != null && <DailyCurve counts={c.counts} score={c.score} max={100} height={96} />}
                       <p className={styles.curveNote}>
                         You scored {c.score} of 100
                         {catTop != null ? `: Top ${catTop}% in this category` : ""}.

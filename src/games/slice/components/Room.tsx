@@ -25,6 +25,9 @@ import Pie, { AnswerChips, AnswerList, MissChips } from "./Pie";
 import VoteButtons from "./VoteButtons";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
+import LeaveButton from "../../../lib/rooms/LeaveButton";
+import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
+import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 
@@ -54,6 +57,12 @@ interface Props {
 export default function Room({ code, name, onExit, daily, onFinished }: Props) {
   const { room, you, status, error, notice, send, leave } = useRoom(code, name, daily);
   useSliceSounds(room, you);
+  useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
+  // Back in a room, so the home screen no longer needs to offer the one you left.
+  const inRoom = !!room;
+  useEffect(() => {
+    if (inRoom) forgetLeftRoom("slice:left");
+  }, [inRoom]);
 
   useEffect(() => {
     if (error === "finished" && onFinished) onFinished();
@@ -82,7 +91,9 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
   }
 
   const isHost = !!room.players.find((p) => p.id === you)?.isHost;
+  const midGame = room.phase === "turns" || room.phase === "reveal";
   const exit = () => {
+    if (midGame && !room.daily) rememberLeftRoom("slice:left", room.code);
     leave();
     onExit();
   };
@@ -125,14 +136,14 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
           </span>
         )}
         <SoundToggle />
-        <button
+        <LeaveButton
           className={`${ui.btn} ${styles.leave}`}
-          type="button"
-          onClick={exit}
+          label={room.daily ? "Leave" : "Leave room"}
+          // In a daily pie, only leaving in the middle of a category costs anything (a heart).
+          confirm={room.daily ? room.phase === "turns" : midGame}
+          onLeave={exit}
           title={room.daily ? "Come back any time to finish this pie. Leaving in the middle of a category costs a heart." : undefined}
-        >
-          {room.daily ? "Leave" : "Leave room"}
-        </button>
+        />
       </div>
     </div>
   );
@@ -226,8 +237,8 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             )}
           </div>
           <div>
-            <span className={ui.label}>Lives per category</span>
-            <div className={ui.seg} role="group" aria-label="Lives per category">
+            <span className={ui.label}>Hearts per category</span>
+            <div className={ui.seg} role="group" aria-label="Hearts per category">
               {LIVES_OPTIONS.map((n) => (
                 <button
                   key={n}
@@ -575,7 +586,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
           </span>
         </div>
         <div className={`${styles.over} ${nobody === 0 ? styles.overAll : ""}`} role="status">
-          <p className={styles.overTitle}>{nobody === 0 ? "Every slice found!" : "Round over"}</p>
+          <p className={styles.overTitle}>{nobody === 0 ? "Every slice found!" : "Category over"}</p>
           {nobody > 0 && <p className={styles.overWhy}>{room.daily ? "You're out of hearts." : "Everyone's out of lives."}</p>}
         </div>
         <div className={styles.titleRow}>

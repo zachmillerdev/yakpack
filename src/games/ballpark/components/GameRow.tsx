@@ -41,7 +41,10 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
       )}
       <span className={styles.main}>
         <span className={styles.line}>
-          {!slice && <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Daily" : "Friends"}</span>}
+          {/* A solo game says so in its text, so it gets no tag. */}
+          {!slice && (daily || multi) && (
+            <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Daily" : "Friends"}</span>
+          )}
           <span>
             {daily
               ? [

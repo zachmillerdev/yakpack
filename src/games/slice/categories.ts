@@ -2395,7 +2395,7 @@ const DATA: CategoryData[] = [
       { id: "b\u2212", label: "B−", value: 1.5, valueText: "1.5%", aliases: ["B-", "B negative", "B neg"] },
       { id: "ab\u2212", label: "AB−", value: 0.6, valueText: "0.6%", aliases: ["AB-", "AB negative", "AB neg"] },
     ],
-    note: "There are 8 blood types: name them all.",
+    note: "Share of Americans with each type.",
     source: { label: "Blood type distribution by country (Wikipedia)", url: "https://en.wikipedia.org/wiki/Blood_type_distribution_by_country" },
   },
   {
@@ -5486,7 +5486,7 @@ const DATA: CategoryData[] = [
       { id: "auronplay", label: "Auronplay", value: 17, valueText: "17.0 million", aliases: ["Auron", "Auron Play", "Raúl Álvarez"] },
       { id: "rubius", label: "Rubius", value: 16.5, valueText: "16.5 million", aliases: ["El Rubius", "ElRubius", "elrubiusOMG", "Rubén Doblas"] },
       { id: "xqc", label: "xQc", value: 12.5, valueText: "12.5 million", aliases: ["xQcOW", "Felix Lengyel", "Félix Lengyel"] },
-      { id: "easyliker", label: "EasyLiker / TheGrefg", value: 12.3, valueText: "12.3 million", aliases: ["EasyLiker", "Easy Liker", "TheGrefg", "Grefg", "The Grefg", "David Cánovas"] },
+      { id: "easyliker", label: "EasyLiker (TheGrefg)", value: 12.3, valueText: "12.3 million", aliases: ["EasyLiker", "Easy Liker", "TheGrefg", "Grefg", "The Grefg", "David Cánovas"] },
     ],
     note: "As of August 2026. Next: Juansguarnizo (11.7M), Tfue (11.5M) and Shroud (11.3M).",
     source: { label: "List of most-followed Twitch channels (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_most-followed_Twitch_channels" },

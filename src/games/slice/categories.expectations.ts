@@ -434,7 +434,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Ruy Lopez", "Pirc Defense", "London System", "King's Indian", "King's Gambit", "Vienna Game", "Nimzo-Indian", "Dutch Defense", "Queen's Gambit Declined", "King's Pawn Game"],
   },
   "twitch-followers": {
-    ok: { kaicenat: "KaiCenat", "kai cenat": "KaiCenat", ibai: "Ibai", ninja: "Ninja", "tyler blevins": "Ninja", auronplay: "Auronplay", "auron play": "Auronplay", rubius: "Rubius", elrubius: "Rubius", xqc: "xQc", easyliker: "EasyLiker / TheGrefg", thegrefg: "EasyLiker / TheGrefg", grefg: "EasyLiker / TheGrefg" },
+    ok: { kaicenat: "KaiCenat", "kai cenat": "KaiCenat", ibai: "Ibai", ninja: "Ninja", "tyler blevins": "Ninja", auronplay: "Auronplay", "auron play": "Auronplay", rubius: "Rubius", elrubius: "Rubius", xqc: "xQc", easyliker: "EasyLiker (TheGrefg)", thegrefg: "EasyLiker (TheGrefg)", grefg: "EasyLiker (TheGrefg)" },
     no: ["Tfue", "Shroud", "Pokimane", "Juansguarnizo", "IShowSpeed", "Jynxzi", "Summit1g", "TimTheTatman", "DrDisrespect"],
   },
   // ── Pop culture (November 2026) ──
