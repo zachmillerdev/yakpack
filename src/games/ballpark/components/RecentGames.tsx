@@ -29,7 +29,7 @@ export default function RecentGames({ gameType = "ballpark" }: { gameType?: stri
           </li>
         ))}
       </ul>
-      <Link className={styles.all} to={`/games/${gameType}/history`}>
+      <Link className={styles.all} to={`/${gameType}/history`}>
         See all →
       </Link>
     </section>

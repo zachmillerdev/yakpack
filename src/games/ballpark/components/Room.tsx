@@ -139,7 +139,7 @@ interface PhaseProps {
 
 function Lobby({ room, you, isHost, send }: PhaseProps) {
   const [copied, setCopied] = useState(false);
-  const link = `${location.origin}/games/ballpark?room=${room.code}`;
+  const link = `${location.origin}/ballpark?room=${room.code}`;
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
   const host = room.players.find((p) => p.isHost);
   const startTap = useTap(() => send({ type: "start" }));
@@ -390,7 +390,7 @@ function Final({ room, you, isHost, send }: PhaseProps) {
             <span className={ui.muted}>The host can start another game.</span>
           )}
           {room.gameId && (
-            <Link className={`${ui.btn} ${styles.results}`} to={`/games/ballpark/results/${room.gameId}`}>
+            <Link className={`${ui.btn} ${styles.results}`} to={`/ballpark/results/${room.gameId}`}>
               Game summary →
             </Link>
           )}

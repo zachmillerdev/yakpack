@@ -52,7 +52,7 @@ export default function Results() {
     }
   };
 
-  const back = { to: "/games/slice/history", label: "Your games" };
+  const back = { to: "/slice/history", label: "Your games" };
   if (error || !game) {
     return (
       <SliceShell back={back}>

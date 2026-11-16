@@ -72,19 +72,19 @@ async function inRoom(room: RoomView = view(), you = "p1"): Promise<FakeWebSocke
 describe("the home page", () => {
   it("creates a room and goes into it", async () => {
     api({ "POST /api/slice/rooms": { code: "KQTR" } });
-    const { user } = renderApp("/games/slice");
+    const { user } = renderApp("/slice");
     await user.click(screen.getByRole("button", { name: "Create a room" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
     await user.type(screen.getByLabelText("Your name"), "Ann");
     await user.click(screen.getByRole("button", { name: "Create a room" }));
     const ws = await inRoom();
     expect(ws.path).toBe("/api/slice/rooms/KQTR/ws");
-    expect(location.current).toBe("/games/slice?room=KQTR");
+    expect(location.current).toBe("/slice?room=KQTR");
   });
 
   it("says when rooms can't be created, and checks a code before joining", async () => {
     api({ "POST /api/slice/rooms": new Response("", { status: 500 }) });
-    const { user } = renderApp("/games/slice");
+    const { user } = renderApp("/slice");
     await user.type(screen.getByLabelText("Your name"), "Ann{Enter}");
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't create a room right now");
     await user.type(screen.getByLabelText("Or join with a code"), "AB");
@@ -96,7 +96,7 @@ describe("the home page", () => {
   });
 
   it("explains how to play", async () => {
-    const { user } = renderApp("/games/slice");
+    const { user } = renderApp("/slice");
     await user.click(screen.getByRole("button", { name: "How to play" }));
     const sheet = screen.getByRole("dialog");
     await user.click(within(sheet).getByRole("button"));
@@ -104,7 +104,7 @@ describe("the home page", () => {
   });
 
   it("offers to join a room from an invite link", async () => {
-    const { user } = renderApp("/games/slice?room=KQTR");
+    const { user } = renderApp("/slice?room=KQTR");
     await user.type(screen.getByLabelText("Your name"), "Cat");
     await user.click(screen.getByRole("button", { name: "Join room" }));
     expect((await inRoom(view(), "p2")).params.get("name")).toBe("Cat");
@@ -116,8 +116,8 @@ describe("the Daily pie card", () => {
 
   it("offers today's pie", async () => {
     api({ "GET /api/slice/daily": today });
-    renderApp("/games/slice");
-    expect(await screen.findByRole("link", { name: "Play" })).toHaveAttribute("href", "/games/slice/daily/2026-11-16");
+    renderApp("/slice");
+    expect(await screen.findByRole("link", { name: "Play" })).toHaveAttribute("href", "/slice/daily/2026-11-16");
     expect(screen.getByText(/52 played/)).toBeInTheDocument();
   });
 
@@ -134,7 +134,7 @@ describe("the Daily pie card", () => {
         gameId: null,
       },
     });
-    const { user } = renderApp("/games/slice");
+    const { user } = renderApp("/slice");
     expect(await screen.findByText("Daily pie #30 · Done")).toBeInTheDocument();
     expect(screen.getByText("Next pie in 1h 30m")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Share" }));
@@ -143,11 +143,11 @@ describe("the Daily pie card", () => {
 
   it("offers to keep playing, or says it can't load", async () => {
     api({ "GET /api/slice/daily": { ...today, play: { total: null, finished: false, top: null } } });
-    const first = renderApp("/games/slice");
+    const first = renderApp("/slice");
     expect(await screen.findByRole("link", { name: "Keep playing" })).toBeInTheDocument();
     first.unmount();
     api({ "GET /api/slice/daily": new Response("", { status: 500 }) });
-    renderApp("/games/slice");
+    renderApp("/slice");
     expect(await screen.findByText("Couldn't load today's pie. Try again in a moment.")).toBeInTheDocument();
   });
 });
@@ -155,7 +155,7 @@ describe("the Daily pie card", () => {
 describe("in a room", () => {
   it("shows the lobby, and lets the host pick settings, remove players and start", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/slice?room=KQTR");
+    const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom();
     expect(screen.getByText("Players (2/8)")).toBeInTheDocument();
     await user.click(within(screen.getByRole("group", { name: "Number of categories" })).getByRole("button", { name: "10" }));
@@ -174,7 +174,7 @@ describe("in a room", () => {
 
   it("says longer games are coming when there aren't enough categories", async () => {
     localStorage.setItem("ballpark:name", '"Bob"');
-    renderApp("/games/slice?room=KQTR");
+    renderApp("/slice?room=KQTR");
     await inRoom(view({ categoryCount: 8 }), "p2");
     expect(screen.getByText("8 categories so far, so longer games are coming soon.")).toBeInTheDocument();
     expect(screen.getByText("Waiting for Ann to start the game…")).toBeInTheDocument();
@@ -182,7 +182,7 @@ describe("in a room", () => {
 
   it("picks an answer from the list on your turn, refusing ones already taken or tried", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/slice?room=KQTR");
+    const { user } = renderApp("/slice?room=KQTR");
     const found = [answer(countries, 0, "p2")];
     const ws = await inRoom(view({ phase: "turns", category: category(countries, found), turn: "p1", wrongIds: ["FRA"], canSkip: true }));
     expect(screen.getByRole("heading", { name: countries.title })).toBeInTheDocument();
@@ -201,7 +201,7 @@ describe("in a room", () => {
 
   it("types an answer for a category without a list", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/slice?room=KQTR");
+    const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom(view({ phase: "turns", category: category(pixar, [answer(pixar, 0, "p2")]), turn: "p1" }));
     await user.click(screen.getByRole("button", { name: "Guess" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Type an answer first.");
@@ -214,7 +214,7 @@ describe("in a room", () => {
 
   it("shows whose turn it is, what just happened, and the server's notices", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    renderApp("/games/slice?room=KQTR");
+    renderApp("/slice?room=KQTR");
     const ws = await inRoom(
       view({
         phase: "turns",
@@ -261,7 +261,7 @@ describe("in a room", () => {
   it("reveals the whole pie, takes a vote, and the host moves on", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     api({ "GET /api/me/votes": {}, "POST /api/votes": { vote: "like" } });
-    const { user } = renderApp("/games/slice?room=KQTR");
+    const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom(
       view({
         phase: "reveal",
@@ -283,7 +283,7 @@ describe("in a room", () => {
 
   it("shows the winner, and lets the host play again", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/slice?room=KQTR");
+    const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom(
       view({
         phase: "finished",
@@ -295,7 +295,7 @@ describe("in a room", () => {
       }),
     );
     expect(screen.getByRole("heading", { name: "You won!" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Game summary →" })).toHaveAttribute("href", "/games/slice/results/g_s");
+    expect(screen.getByRole("link", { name: "Game summary →" })).toHaveAttribute("href", "/slice/results/g_s");
     await user.click(screen.getByRole("button", { name: "Play again" }));
     expect(ws.messages).toEqual([{ type: "playAgain" }]);
     ws.receive({
@@ -316,7 +316,7 @@ describe("in a room", () => {
 
   it("remembers the room you leave mid-game", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/slice?room=KQTR");
+    const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom(view({ phase: "turns", category: category(countries), turn: "p2" }));
     await user.click(screen.getByRole("button", { name: "Leave room" }));
     expect(ws.messages.at(-1)).toEqual({ type: "leave" });
@@ -325,7 +325,7 @@ describe("in a room", () => {
 
   it("goes back home when the name's taken, offering the room again", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    renderApp("/games/slice?room=KQTR");
+    renderApp("/slice?room=KQTR");
     await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
     FakeWebSocket.last().accept();
     FakeWebSocket.last().receive({ type: "error", error: "name_taken" });
@@ -348,7 +348,7 @@ describe("a daily pie room", () => {
 
   it("shows your points, no scoreboard, and saves at the end", async () => {
     api({ [`GET /api/slice/daily/${day}/results`]: { status: "in_progress", day, number: 30 } });
-    renderApp(`/games/slice/daily/${day}`);
+    renderApp(`/slice/daily/${day}`);
     const ws = await inRoom(dailyView({ phase: "turns", category: category(countries), turn: "p1", deadline: Date.now() + 30_000 }));
     expect(ws.path).toBe(`/api/slice/daily/${day}/ws`);
     expect(screen.getByText("Daily pie")).toBeInTheDocument();
@@ -367,7 +367,7 @@ describe("a daily pie room", () => {
 
 it("follows the game through every kind of change without errors (the sounds each one plays)", async () => {
   localStorage.setItem("ballpark:name", '"Ann"');
-  renderApp("/games/slice?room=KQTR");
+  renderApp("/slice?room=KQTR");
   const ws = await inRoom(view({ players: [ANN] }));
   const found = [answer(countries, 0, "p1")];
   const states: Partial<RoomView>[] = [

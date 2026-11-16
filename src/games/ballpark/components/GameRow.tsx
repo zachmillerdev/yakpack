@@ -21,7 +21,7 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
     <Link
       className={`${styles.row} ${compact ? styles.compact : ""}`}
       // A daily opens its results (Top % and curve); everything else, its game summary.
-      to={daily && settings.day ? `/games/${game.gameType}/daily/${settings.day}` : `/games/${game.gameType}/results/${game.id}`}
+      to={daily && settings.day ? `/${game.gameType}/daily/${settings.day}` : `/${game.gameType}/results/${game.id}`}
     >
       {/* Daily games get a calendar. Room games: a medal for the top 3, otherwise the place; nothing when solo. */}
       {daily ? (

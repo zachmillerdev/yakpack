@@ -13,6 +13,11 @@ function TrackLocation() {
   return null;
 }
 
+/** Pretend the page is on another site, like "http://zachmiller.localhost:8787" (setup.ts puts it back after each test). */
+export function setOrigin(origin: string): void {
+  (window as unknown as { happyDOM: { setURL(url: string): void } }).happyDOM.setURL(`${origin}/`);
+}
+
 /** The app at `path`, with a user to click and type. */
 export function renderApp(path: string): RenderResult & { user: ReturnType<typeof userEvent.setup> } {
   const user = userEvent.setup();

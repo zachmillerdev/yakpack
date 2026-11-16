@@ -47,7 +47,7 @@ async function inRoom(room: RoomView = view(), you = "p1"): Promise<FakeWebSocke
 
 describe("the home page", () => {
   it("asks for a name before creating a room", async () => {
-    const { user } = renderApp("/games/ballpark");
+    const { user } = renderApp("/ballpark");
     await user.click(screen.getByRole("button", { name: "Create a room" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
     expect(calls.some((c) => c.path === "/api/ballpark/rooms")).toBe(false);
@@ -55,11 +55,11 @@ describe("the home page", () => {
 
   it("creates a room and goes into it", async () => {
     api({ "POST /api/ballpark/rooms": { code: "KQTR" } });
-    const { user } = renderApp("/games/ballpark");
+    const { user } = renderApp("/ballpark");
     await user.type(screen.getByLabelText("Your name"), "Ann");
     await user.click(screen.getByRole("button", { name: "Create a room" }));
     const ws = await inRoom();
-    expect(location.current).toBe("/games/ballpark?room=KQTR");
+    expect(location.current).toBe("/ballpark?room=KQTR");
     expect(ws.path).toBe("/api/ballpark/rooms/KQTR/ws");
     expect(ws.params.get("name")).toBe("Ann");
     expect(localStorage.getItem("ballpark:name")).toBe('"Ann"');
@@ -67,13 +67,13 @@ describe("the home page", () => {
 
   it("says when rooms can't be created", async () => {
     api({ "POST /api/ballpark/rooms": new Response("", { status: 429 }) });
-    const { user } = renderApp("/games/ballpark");
+    const { user } = renderApp("/ballpark");
     await user.type(screen.getByLabelText("Your name"), "Ann{Enter}");
     expect(await screen.findByRole("alert")).toHaveTextContent("several rooms in the last minute");
   });
 
   it("joins a room by its code, and checks the code first", async () => {
-    const { user } = renderApp("/games/ballpark");
+    const { user } = renderApp("/ballpark");
     await user.type(screen.getByLabelText("Your name"), "Bob");
     await user.type(screen.getByLabelText("Or join with a code"), "kq");
     await user.click(screen.getByRole("button", { name: "Join" }));
@@ -86,7 +86,7 @@ describe("the home page", () => {
   });
 
   it("offers to join a room from an invite link, asking for a name", async () => {
-    const { user } = renderApp("/games/ballpark?room=kqtr");
+    const { user } = renderApp("/ballpark?room=kqtr");
     expect(screen.getByRole("heading", { name: "Join room KQTR" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Join room" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
@@ -97,12 +97,12 @@ describe("the home page", () => {
 
   it("goes straight into an invite link's room with a name saved from before, or can decline", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const first = renderApp("/games/ballpark?room=KQTR");
+    const first = renderApp("/ballpark?room=KQTR");
     expect((await inRoom()).params.get("name")).toBe("Ann");
     first.unmount();
 
     localStorage.removeItem("ballpark:name");
-    const { user } = renderApp("/games/ballpark?room=ABCD");
+    const { user } = renderApp("/ballpark?room=ABCD");
     await user.click(screen.getByRole("button", { name: "Create your own room instead" }));
     expect(screen.getByRole("heading", { name: "Play with friends" })).toBeInTheDocument();
   });
@@ -120,34 +120,34 @@ describe("the Daily card", () => {
 
   it("offers today's Daily", async () => {
     api({ "GET /api/ballpark/daily": today });
-    const { user } = renderApp("/games/ballpark");
+    const { user } = renderApp("/ballpark");
     const play = await screen.findByRole("link", { name: "Play" });
     expect(screen.getByText("Daily #12")).toBeInTheDocument();
     expect(screen.getByText("1,234 played")).toBeInTheDocument();
     await user.click(play);
-    expect(location.current).toBe("/games/ballpark/daily/2026-11-16");
+    expect(location.current).toBe("/ballpark/daily/2026-11-16");
   });
 
   it("shows your score, Top %, streak and the time to the next one once you've played", async () => {
     api({ "GET /api/ballpark/daily": { ...today, play: { total: 640, finished: true, top: 12 }, streak: 4 } });
-    renderApp("/games/ballpark");
+    renderApp("/ballpark");
     expect(await screen.findByText("640")).toBeInTheDocument();
     expect(screen.getByText("Daily #12 · Done")).toBeInTheDocument();
     expect(screen.getByText(/Top 12%/)).toBeInTheDocument();
     expect(screen.getByText(/🔥 4-day streak/)).toBeInTheDocument();
     expect(screen.getByText("Next Daily in 3h 5m")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See results" })).toHaveAttribute("href", "/games/ballpark/daily/2026-11-16");
+    expect(screen.getByRole("link", { name: "See results" })).toHaveAttribute("href", "/ballpark/daily/2026-11-16");
   });
 
   it("offers to keep playing a Daily you've started", async () => {
     api({ "GET /api/ballpark/daily": { ...today, play: { total: null, finished: false, top: null } } });
-    renderApp("/games/ballpark");
+    renderApp("/ballpark");
     expect(await screen.findByRole("link", { name: "Keep playing" })).toBeInTheDocument();
   });
 
   it("says when it can't load", async () => {
     api({ "GET /api/ballpark/daily": new Response("", { status: 500 }) });
-    renderApp("/games/ballpark");
+    renderApp("/ballpark");
     expect(await screen.findByText("Couldn't load today's Daily. Try again in a moment.")).toBeInTheDocument();
   });
 });
@@ -174,7 +174,7 @@ describe("recent games", () => {
         game(4),
       ],
     });
-    renderApp("/games/ballpark");
+    renderApp("/ballpark");
     const recent = (await screen.findByRole("heading", { name: "Recent games" })).closest("section")!;
     const rows = within(recent).getAllByRole("link").slice(0, 3);
     expect(rows.map((r) => r.textContent)).toEqual([
@@ -182,14 +182,14 @@ describe("recent games", () => {
       expect.stringMatching(/Daily#7 · Top 27%.*402/),
       expect.stringMatching(/Solo game.*403/),
     ]);
-    expect(rows[1]).toHaveAttribute("href", "/games/ballpark/daily/2026-11-14");
-    expect(rows[0]).toHaveAttribute("href", "/games/ballpark/results/g1");
-    expect(within(recent).getByRole("link", { name: "See all →" })).toHaveAttribute("href", "/games/ballpark/history");
+    expect(rows[1]).toHaveAttribute("href", "/ballpark/daily/2026-11-14");
+    expect(rows[0]).toHaveAttribute("href", "/ballpark/results/g1");
+    expect(within(recent).getByRole("link", { name: "See all →" })).toHaveAttribute("href", "/ballpark/history");
   });
 
   it("says games will show up there", async () => {
     api({ "GET /api/me/games": [] });
-    renderApp("/games/ballpark");
+    renderApp("/ballpark");
     expect(await screen.findByText("No games yet. Games you finish show up here.")).toBeInTheDocument();
   });
 });
@@ -197,10 +197,10 @@ describe("recent games", () => {
 describe("in a room", () => {
   it("shows the lobby, and lets the host pick settings and start", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const { user } = renderApp("/ballpark?room=KQTR");
     const ws = await inRoom();
     expect(screen.getByText("Players (2/8)")).toBeInTheDocument();
-    expect(screen.getByText(/\/games\/ballpark\?room=KQTR/)).toBeInTheDocument();
+    expect(screen.getByText(/\/ballpark\?room=KQTR/)).toBeInTheDocument();
     await user.click(within(screen.getByRole("group", { name: "Number of questions" })).getByRole("button", { name: "10" }));
     await user.click(screen.getByRole("button", { name: "60s" }));
     await user.click(screen.getByRole("button", { name: "Remove Bob" }));
@@ -215,7 +215,7 @@ describe("in a room", () => {
 
   it("shows other players who they're waiting for", async () => {
     localStorage.setItem("ballpark:name", '"Bob"');
-    renderApp("/games/ballpark?room=KQTR");
+    renderApp("/ballpark?room=KQTR");
     await inRoom(view(), "p2");
     expect(screen.getByText("Waiting for Ann to start the game…")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Start game" })).toBeNull();
@@ -224,7 +224,7 @@ describe("in a room", () => {
 
   it("takes a guess, checks it, and locks it in", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const { user } = renderApp("/ballpark?room=KQTR");
     const ws = await inRoom(view({ phase: "question", question: asQuestion() }));
     expect(screen.getByRole("heading", { name: alaska.prompt })).toBeInTheDocument();
     expect(screen.getByText(/Question/)).toHaveTextContent("Question 1 of 5");
@@ -251,7 +251,7 @@ describe("in a room", () => {
 
   it("picks from a list for a pick question", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const { user } = renderApp("/ballpark?room=KQTR");
     const ws = await inRoom(view({ phase: "question", question: asQuestion(country) }));
     const box = screen.getByRole("combobox");
     await user.type(box, "Atlantis{Enter}");
@@ -267,14 +267,14 @@ describe("in a room", () => {
 
   it("shows the countdown when there's a timer", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    renderApp("/games/ballpark?room=KQTR");
+    renderApp("/ballpark?room=KQTR");
     await inRoom(view({ phase: "question", question: asQuestion(), settings: { rounds: 5, timer: 30 }, deadline: Date.now() + 20_000 }));
     expect(screen.getByText(/s left/)).toHaveTextContent(/^(20|19)s left$/);
   });
 
   it("reveals the answer with everyone's guesses, and the host moves on", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const { user } = renderApp("/ballpark?room=KQTR");
     const ws = await inRoom(
       view({
         phase: "reveal",
@@ -308,7 +308,7 @@ describe("in a room", () => {
 
   it("shows the final score, and lets the host play again", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const { user } = renderApp("/ballpark?room=KQTR");
     const ws = await inRoom(
       view({
         phase: "finished",
@@ -320,7 +320,7 @@ describe("in a room", () => {
       }),
     );
     expect(screen.getByRole("heading", { name: "You win!" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Game summary →" })).toHaveAttribute("href", "/games/ballpark/results/g_1");
+    expect(screen.getByRole("link", { name: "Game summary →" })).toHaveAttribute("href", "/ballpark/results/g_1");
     await user.click(screen.getByRole("button", { name: "Play again" }));
     expect(ws.messages).toEqual([{ type: "playAgain" }]);
     ws.receive({
@@ -351,23 +351,23 @@ describe("in a room", () => {
 
   it("asks you to wait while it reconnects", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    renderApp("/games/ballpark?room=KQTR");
+    renderApp("/ballpark?room=KQTR");
     const ws = await inRoom();
     ws.drop();
     // Only after a moment: most drops are over in a second.
     expect(screen.queryByRole("alertdialog")).toBeNull();
     const dialog = await screen.findByRole("alertdialog", { name: "Reconnecting" }, { timeout: 3000 });
     await userEvent.click(within(dialog).getByRole("button"));
-    expect(location.current).toBe("/games/ballpark");
+    expect(location.current).toBe("/ballpark");
   });
 
   it("remembers the room you leave mid-game, to rejoin with one tap", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const { user } = renderApp("/ballpark?room=KQTR");
     const ws = await inRoom(view({ phase: "question", question: asQuestion() }));
     await user.click(screen.getByRole("button", { name: "Leave room" }));
     expect(ws.messages.at(-1)).toEqual({ type: "leave" });
-    expect(location.current).toBe("/games/ballpark");
+    expect(location.current).toBe("/ballpark");
     expect(screen.getByLabelText("Or join with a code")).toHaveValue("KQTR");
   });
 
@@ -377,7 +377,7 @@ describe("in a room", () => {
     ["no_room", "There's no room with that code", false],
   ])("goes back home when refused (%s), saying why", async (error, message, offersRoomAgain) => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    renderApp("/games/ballpark?room=KQTR");
+    renderApp("/ballpark?room=KQTR");
     await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
     const ws = FakeWebSocket.last();
     ws.accept();
@@ -388,16 +388,16 @@ describe("in a room", () => {
 
   it("copies the room's link", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const { user } = renderApp("/ballpark?room=KQTR");
     await inRoom();
     await user.click(screen.getByRole("button", { name: "Copy link" }));
-    expect(await navigator.clipboard.readText()).toMatch(/\/games\/ballpark\?room=KQTR$/);
+    expect(await navigator.clipboard.readText()).toMatch(/\/ballpark\?room=KQTR$/);
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
   });
 
   it("turns sound off and on", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const { user } = renderApp("/ballpark?room=KQTR");
     await inRoom();
     await user.click(screen.getByRole("button", { name: "Turn sound off" }));
     expect(screen.getByRole("button", { name: "Turn sound on" })).toHaveAttribute("aria-pressed", "false");
@@ -408,7 +408,7 @@ describe("in a room", () => {
 
 it("plays to the end of a game without errors as the server moves it on", async () => {
   localStorage.setItem("ballpark:name", '"Ann"');
-  renderApp("/games/ballpark?room=KQTR");
+  renderApp("/ballpark?room=KQTR");
   const ws = await inRoom();
   for (let round = 0; round < 5; round++) {
     act(() => ws.receive({ type: "state", you: "p1", room: view({ phase: "question", round, question: asQuestion() }) }));
@@ -440,14 +440,14 @@ describe("a Daily room", () => {
 
   it("shows the Daily's number, no scoreboard, and leaves without forgetting your place", async () => {
     api({ [`GET /api/ballpark/daily/${day}/results`]: { status: "in_progress", day, number: 4 } });
-    const { user } = renderApp(`/games/ballpark/daily/${day}`);
+    const { user } = renderApp(`/ballpark/daily/${day}`);
     const ws = await inRoom(dailyView({ phase: "question", question: asQuestion(), deadline: Date.now() + 30_000 }));
     expect(ws.path).toBe(`/api/ballpark/daily/${day}/ws`);
     expect(screen.getByText("#4")).toBeInTheDocument();
     expect(screen.queryByText("Scoreboard")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Leave" }));
     expect(ws.messages.at(-1)).toEqual({ type: "leave" });
-    expect(location.current).toBe("/games/ballpark");
+    expect(location.current).toBe("/ballpark");
     expect(JSON.parse(localStorage.getItem("ballpark:left") ?? "null")).toBeNull();
   });
 
@@ -464,7 +464,7 @@ describe("a Daily room", () => {
       api({
         [`GET /api/ballpark/daily/${day}/results`]: () => (status === "in_progress" ? { status, day, number: 4 } : { status: "not_found" }),
       });
-      const { user } = renderApp(`/games/ballpark/daily/${day}`);
+      const { user } = renderApp(`/ballpark/daily/${day}`);
       const ws = await inRoom(dailyView({ phase: "reveal", round: 9, question: asQuestion(), reveal: reveal(100) }));
       // The celebration waits for the ball to clear the fence.
       expect(screen.queryByText("Home run!")).toBeNull();
@@ -490,7 +490,7 @@ describe("a Daily room", () => {
 describe("while a game's going", () => {
   it("lets the longest-standing player run things while the host is away", async () => {
     localStorage.setItem("ballpark:name", '"Bob"');
-    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const { user } = renderApp("/ballpark?room=KQTR");
     const ws = await inRoom(
       view({
         players: [
@@ -506,7 +506,7 @@ describe("while a game's going", () => {
 
   it("tells other players the host will move on", async () => {
     localStorage.setItem("ballpark:name", '"Bob"');
-    renderApp("/games/ballpark?room=KQTR");
+    renderApp("/ballpark?room=KQTR");
     await inRoom(
       view({
         phase: "reveal",
@@ -521,7 +521,7 @@ describe("while a game's going", () => {
 
   it("plays sounds as the game moves on (when sound is on)", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    renderApp("/games/ballpark?room=KQTR");
+    renderApp("/ballpark?room=KQTR");
     const ws = await inRoom(view({ players: [ANN] }));
     const states: Partial<RoomView>[] = [
       { players: [ANN, BOB] },

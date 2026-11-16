@@ -92,7 +92,7 @@ export default function Results() {
 
   if (error || !game) {
     return (
-      <BallparkShell back={{ to: "/games/ballpark/history", label: "Your games" }}>
+      <BallparkShell back={{ to: "/ballpark/history", label: "Your games" }}>
         <section className={ui.panel}>
           <p className={error ? ui.error : ui.muted}>
             {error === "not_found"
@@ -112,7 +112,7 @@ export default function Results() {
   const winners = game.players.filter((p) => p.place === 1);
 
   return (
-    <BallparkShell back={{ to: "/games/ballpark/history", label: "Your games" }}>
+    <BallparkShell back={{ to: "/ballpark/history", label: "Your games" }}>
       <div className={ui.stack}>
         <section className={styles.summary}>
           <div className={styles.summaryHead}>

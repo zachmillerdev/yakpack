@@ -55,7 +55,7 @@ export function dailyApi(info: DailyInfo) {
         const top = topPercent(r.counts, r.total);
         const text = `${info.gameName} · ${info.name(r.number)}\n${r.total}/${info.max}${top != null ? ` · Top ${top}%` : ""}\n${squares}`;
         // The link goes inside the text: some apps only keep a shared `url` and drop the text.
-        const message = `${text}\n${location.origin}/games/${info.slug}`;
+        const message = `${text}\n${location.origin}/${info.slug}`;
         if (navigator.share) {
           try {
             await navigator.share({ text: message });

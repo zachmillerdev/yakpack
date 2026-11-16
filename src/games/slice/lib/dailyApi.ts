@@ -15,7 +15,7 @@ export const SLICE_DAILY_INFO: DailyInfo = {
   itemMax: 100,
   noun: "pie",
   itemWord: "category",
-  past: { label: "Old pies", path: "/games/slice/old-pies" },
+  past: { label: "Old pies", path: "/slice/old-pies" },
   evenCards: true,
 };
 

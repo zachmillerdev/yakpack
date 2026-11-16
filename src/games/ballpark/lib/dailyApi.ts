@@ -15,7 +15,7 @@ export const BALLPARK_DAILY_INFO: DailyInfo = {
   itemMax: 100,
   noun: "Daily",
   itemWord: "question",
-  past: { label: "Past dailies", path: "/games/ballpark/past-dailies" },
+  past: { label: "Past dailies", path: "/ballpark/past-dailies" },
   evenCards: false,
 };
 

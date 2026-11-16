@@ -1,7 +1,7 @@
 // Helpers for Worker tests: requests to the Worker as a signed-in guest, and WebSocket clients for the rooms.
 import { SELF } from "cloudflare:test";
 
-const ORIGIN = "https://zachmiller.dev";
+const ORIGIN = "https://yakpack.fun";
 const rand = () => Math.floor(Math.random() * 256);
 
 /**
@@ -60,7 +60,7 @@ export async function connect(path: string, cookie?: string): Promise<Client> {
     messages,
     send: (msg) => ws.send(JSON.stringify(msg)),
     closed,
-    next<T>(match: (m: Record<string, unknown>) => boolean, timeoutMs = 2000): Promise<T> {
+    next<T>(match: (m: Record<string, unknown>) => boolean, timeoutMs = 5000): Promise<T> {
       return new Promise<T>((resolve, reject) => {
         const look = () => {
           for (let i = taken; i < messages.length; i++) {

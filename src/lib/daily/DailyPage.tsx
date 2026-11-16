@@ -41,7 +41,7 @@ export function DailyPage({ info, Shell, Room }: PageProps) {
   const navigate = useNavigate();
   const api = useMemo(() => dailyApi(info), [info]);
   const isToday = day === dailyDay();
-  const home = `/games/${info.slug}`;
+  const home = `/${info.slug}`;
   const back = { to: home, label: info.gameName };
   const [results, setResults] = useState<DailyResults | null>(null);
   const [failed, setFailed] = useState(false);
@@ -159,7 +159,7 @@ function DailyResultsView({
               {shared ?? "Share"}
             </button>
             {r.gameId ? (
-              <Link className={`${ui.btn} ${styles.linkBtn}`} to={`/games/${info.slug}/results/${r.gameId}`}>
+              <Link className={`${ui.btn} ${styles.linkBtn}`} to={`/${info.slug}/results/${r.gameId}`}>
                 See answers
               </Link>
             ) : (
@@ -235,7 +235,7 @@ export function PastDailies({ info, Shell }: { info: DailyInfo; Shell: Shell }) 
   const plural = info.past.label.toLowerCase();
 
   return (
-    <Shell back={{ to: `/games/${info.slug}`, label: info.gameName }}>
+    <Shell back={{ to: `/${info.slug}`, label: info.gameName }}>
       <section className={`${ui.panel} ${styles.oldPies}`}>
         <h2 className={ui.panelTitle}>{info.past.label}</h2>
         <div className={`${ui.seg} ${styles.filters}`} role="group" aria-label="Show">
@@ -279,7 +279,7 @@ export function PastDailies({ info, Shell }: { info: DailyInfo; Shell: Shell }) 
                   </div>
                   <Link
                     className={`${ui.btn} ${styles.linkBtn} ${d.play?.finished ? "" : `${ui.primary} ${styles.onAmber}`} ${styles.small}`}
-                    to={`/games/${info.slug}/daily/${d.day}`}
+                    to={`/${info.slug}/daily/${d.day}`}
                   >
                     {d.play?.finished ? "Results" : d.play ? "Continue" : "Play"}
                   </Link>

@@ -2,8 +2,12 @@ name = "personal-site"
 main = "worker/index.ts"
 compatibility_date = "2026-10-01"
 
-# The site's own domains. The workers.dev address keeps working too.
+# The site's own domains: yakpack.fun for the games, and zachmiller.dev, the homepage, whose old /games/… addresses
+# redirect to yakpack.fun. Each domain must be added to this Cloudflare account first. The
+# workers.dev address keeps working too.
 routes = [
+  { pattern = "yakpack.fun", custom_domain = true },
+  { pattern = "www.yakpack.fun", custom_domain = true },
   { pattern = "zachmiller.dev", custom_domain = true },
   { pattern = "www.zachmiller.dev", custom_domain = true },
 ]
@@ -12,14 +16,26 @@ routes = [
 [build]
 command = "npm run build"
 
-# The built React app. Cloudflare serves these files directly. Any other address (like /games/ballpark)
+# The built React app. Cloudflare serves these files directly. Any other address (like /ballpark)
 # gets index.html so the app can show the right page. /api/* goes to the Worker first, and so do the app's pages,
-# so the Worker can put each page's link preview into its HTML (worker/previews.ts).
+# so the Worker can put each page's link preview into its HTML (worker/previews.ts), and redirect zachmiller.dev's old
+# game pages to yakpack.fun.
 [assets]
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/", "/games", "/games/*"]
+run_worker_first = [
+  "/api/*",
+  "/",
+  "/games",
+  "/games/*",
+  "/ballpark",
+  "/ballpark/*",
+  "/slice",
+  "/slice/*",
+  "/think-twice",
+  "/think-twice/*",
+]
 
 # Every night at 4:00 UTC (10 or 11 pm US Central), pick the coming week's Slice daily pies (worker/slice-daily.ts).
 [triggers]

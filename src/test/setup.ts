@@ -15,6 +15,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  // Back on the default site (see setOrigin in render.tsx).
+  (window as unknown as { happyDOM: { setURL(url: string): void } }).happyDOM.setURL("http://localhost:3000/");
   FakeWebSocket.all = [];
   resetApi();
   vi.unstubAllGlobals();

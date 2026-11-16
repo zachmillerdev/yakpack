@@ -23,8 +23,9 @@ const ASSETS = {
 async function page(
   path: string,
   method = "GET",
+  host = "yakpack.fun",
 ): Promise<{ title: string; description: string; tags: Record<string, string>; html: string }> {
-  const res = await worker.fetch(new Request(`http://zachmiller.dev${path}`, { method }), { ...env, ASSETS });
+  const res = await worker.fetch(new Request(`http://${host}${path}`, { method }), { ...env, ASSETS });
   const html = await res.text();
   const tags: Record<string, string> = {};
   for (const m of html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)) tags[m[1]] = m[2];
@@ -33,40 +34,40 @@ async function page(
 
 describe("link previews", () => {
   it("puts each page's preview in its HTML, in place of the defaults", async () => {
-    const p = await page("/games/ballpark");
+    const p = await page("/ballpark");
     expect(p.title).toBe("Ballpark");
     expect(p.description).toMatch(/^The closer you get/);
     expect(p.tags["og:title"]).toBe("Ballpark");
-    expect(p.tags["og:image"]).toBe("https://zachmiller.dev/og/ballpark.jpg");
-    expect(p.tags["og:url"]).toBe("https://zachmiller.dev/games/ballpark");
+    expect(p.tags["og:image"]).toBe("https://yakpack.fun/og/ballpark.jpg");
+    expect(p.tags["og:url"]).toBe("https://yakpack.fun/ballpark");
+    expect(p.tags["og:site_name"]).toBe("The Yak Pack");
     expect(p.tags["twitter:card"]).toBe("summary_large_image");
     expect(p.html.match(/og:title/g)).toHaveLength(1);
     expect(p.html).not.toContain('content="Default"');
   });
 
   it.each([
-    ["/", "Zach Miller"],
-    ["/games", "The Yak Pack"],
-    ["/games/slice/", "Slice"],
-    ["/games/think-twice", "Think Twice"],
-    ["/games/slice?room=kqtr", "Join my Slice game"],
-    ["/games/think-twice?room=KQTR", "Think Twice"],
-    ["/games/ballpark/history", "My Ballpark games"],
-    ["/games/slice/daily/2026-11-15", "Slice daily pie"],
-    ["/games/ballpark/daily/2026-11-15", "Ballpark Daily"],
-    ["/games/slice/old-pies", "Slice old pies"],
-    ["/games/ballpark/past-dailies", "Ballpark past dailies"],
-    ["/games/ballpark/results/g_missing", "Ballpark"],
+    ["/", "The Yak Pack"],
+    ["/slice/", "Slice"],
+    ["/think-twice", "Think Twice"],
+    ["/slice?room=kqtr", "Join my Slice game"],
+    ["/think-twice?room=KQTR", "Think Twice"],
+    ["/ballpark/history", "My Ballpark games"],
+    ["/slice/daily/2026-11-15", "Slice daily pie"],
+    ["/ballpark/daily/2026-11-15", "Ballpark Daily"],
+    ["/slice/old-pies", "Slice old pies"],
+    ["/ballpark/past-dailies", "Ballpark past dailies"],
+    ["/ballpark/results/g_missing", "Ballpark"],
   ])("titles %s as %s", async (path, title) => {
     expect((await page(path)).title).toBe(title);
   });
 
   it("names the day of a daily, and the room of an invite", async () => {
-    expect((await page("/games/slice/daily/2026-11-15")).description).toBe(
+    expect((await page("/slice/daily/2026-11-15")).description).toBe(
       "The daily pie for Sunday, November 15: 5 categories, the same for everyone.",
     );
-    expect((await page("/games/ballpark/daily/2026-11-15")).description).toMatch(/^The Daily for Sunday, November 15: 10 questions/);
-    expect((await page("/games/slice?room=KQTR")).description).toMatch(/^Room KQTR\./);
+    expect((await page("/ballpark/daily/2026-11-15")).description).toMatch(/^The Daily for Sunday, November 15: 10 questions/);
+    expect((await page("/slice?room=KQTR")).description).toMatch(/^Room KQTR\./);
   });
 
   it("escapes what it puts in the HTML", async () => {
@@ -78,7 +79,7 @@ describe("link previews", () => {
       finishedAt: 2,
       players: [{ userId: ann.id, name: 'A"<b>', score: 7 }],
     });
-    const p = await page(`/games/slice/results/${id}`);
+    const p = await page(`/slice/results/${id}`);
     expect(p.tags["og:title"]).toBe("A&quot;&lt;b&gt; scored 7 points in Slice");
   });
 
@@ -92,19 +93,25 @@ describe("link previews", () => {
         players: [a, b, c].slice(0, scores.length).map((g, i) => ({ userId: g.id, name: ["Ann", "Bob", "Cat"][i], score: scores[i] })),
         questions: [],
       });
-    const won = await page(`/games/ballpark/results/${await game([300, 200])}`);
+    const won = await page(`/ballpark/results/${await game([300, 200])}`);
     expect(won.title).toBe("Ann won Ballpark with 300 points");
     expect(won.description).toBe("2 players · 10 questions. See every answer and how everyone scored.");
-    expect((await page(`/games/ballpark/results/${await game([300, 300, 300])}`)).title).toBe(
+    expect((await page(`/ballpark/results/${await game([300, 300, 300])}`)).title).toBe(
       "Ann, Bob &amp; Cat tied in Ballpark, with 300 points",
     );
-    expect((await page(`/games/ballpark/results/${await game([5])}`)).description).toMatch(/^1 player · /);
+    expect((await page(`/ballpark/results/${await game([5])}`)).description).toMatch(/^1 player · /);
   });
 
   it("leaves anything that isn't a page alone", async () => {
-    const res = await worker.fetch(new Request("http://zachmiller.dev/games/og.png"), { ...env, ASSETS });
+    const res = await worker.fetch(new Request("http://yakpack.fun/og/ballpark.png"), { ...env, ASSETS });
     expect(await res.text()).toBe("png");
-    expect((await page("/games/ballpark", "HEAD")).tags["og:title"]).toBe("Default");
-    expect((await page("/games/unknown-game")).title).toBe("Zach Miller");
+    expect((await page("/ballpark", "HEAD")).tags["og:title"]).toBe("Default");
+    expect((await page("/unknown-game")).title).toBe("Zach Miller");
+  });
+
+  it("previews zachmiller.dev's homepage as the personal site", async () => {
+    const p = await page("/", "GET", "zachmiller.dev");
+    expect(p.title).toBe("Zach Miller");
+    expect(p.tags["og:site_name"]).toBe("Zach Miller");
   });
 });

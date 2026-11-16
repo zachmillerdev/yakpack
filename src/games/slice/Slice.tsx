@@ -81,7 +81,7 @@ export function SliceShell({
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
-            <Link className={styles.back} to={back?.to ?? "/games"}>
+            <Link className={styles.back} to={back?.to ?? "/"}>
               ← {back?.label ?? "The Yak Pack"}
             </Link>
             <button className={daily.helpBtn} type="button" aria-label="How to play" title="How to play" onClick={() => setHelp(true)}>

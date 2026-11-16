@@ -14,7 +14,7 @@ export default function History() {
   const paged = usePaged(games ?? []);
 
   return (
-    <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
+    <SliceShell back={{ to: "/slice", label: "Slice" }}>
       <section className={ui.panel}>
         <h2 className={ui.panelTitle}>Your games</h2>
         {failed ? (

@@ -24,7 +24,7 @@ const daily = (n: number) => game(n, { settings: { rounds: 10, timer: 30, mode: 
 describe("your games", () => {
   it("lists them, with filters once there are dailies and games with friends", async () => {
     api({ "GET /api/me/games": [game(1, { playerCount: 3, place: 2 }), daily(2), game(3, { gameType: "slice" })] });
-    const { user } = renderApp("/games/ballpark/history");
+    const { user } = renderApp("/ballpark/history");
     const list = await screen.findByRole("list");
     expect(within(list).getAllByRole("link")).toHaveLength(2);
     expect(within(list).getAllByRole("link")[0]).toHaveTextContent(/2nd of 3 · 10 questions/);
@@ -36,7 +36,7 @@ describe("your games", () => {
 
   it("says when a filter has nothing", async () => {
     api({ "GET /api/me/games": [game(1), daily(2)] });
-    const { user } = renderApp("/games/ballpark/history");
+    const { user } = renderApp("/ballpark/history");
     await screen.findByRole("list");
     await user.click(screen.getByRole("button", { name: "Friends" }));
     expect(screen.getByRole("link", { name: /Solo game/ })).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe("your games", () => {
 
   it("pages through many games", async () => {
     api({ "GET /api/me/games": Array.from({ length: 25 }, (_, i) => game(i + 1)) });
-    const { user } = renderApp("/games/ballpark/history");
+    const { user } = renderApp("/ballpark/history");
     await screen.findByRole("list");
     expect(screen.getAllByRole("link", { name: /Solo game/ })).toHaveLength(10);
     const [, next] = within(screen.getByRole("navigation", { name: "Pages" })).getAllByRole("button");
@@ -56,11 +56,11 @@ describe("your games", () => {
 
   it("says when there are none yet, or they can't be loaded", async () => {
     api({ "GET /api/me/games": [] });
-    const first = renderApp("/games/ballpark/history");
+    const first = renderApp("/ballpark/history");
     expect(await screen.findByText("No finished games yet.")).toBeInTheDocument();
     first.unmount();
     api({ "GET /api/me/games": new Response("", { status: 500 }) });
-    renderApp("/games/ballpark/history");
+    renderApp("/ballpark/history");
     expect(await screen.findByText("Couldn't load your games. Try again in a moment.")).toBeInTheDocument();
   });
 });
@@ -94,7 +94,7 @@ describe("a game's summary", () => {
 
   it("shows the standings and every question, with who guessed what", async () => {
     api({ "GET /api/games/g_1": result });
-    const { user } = renderApp("/games/ballpark/results/g_1");
+    const { user } = renderApp("/ballpark/results/g_1");
     expect(await screen.findByText("Ann won!")).toBeInTheDocument();
     expect(screen.getByText(/2 questions · Unlimited time/)).toBeInTheDocument();
     expect(screen.getByText(alaska.prompt)).toBeInTheDocument();
@@ -108,25 +108,25 @@ describe("a game's summary", () => {
 
   it("calls a tie, and names no winner for a solo game", async () => {
     api({ "GET /api/games/g_1": { ...result, players: result.players.map((p) => ({ ...p, place: 1 })) } });
-    const first = renderApp("/games/ballpark/results/g_1");
+    const first = renderApp("/ballpark/results/g_1");
     expect(await screen.findByText("It's a tie!")).toBeInTheDocument();
     first.unmount();
     api({ "GET /api/games/g_1": { ...result, players: [{ ...result.players[1], place: 1 }] } });
-    renderApp("/games/ballpark/results/g_1");
+    renderApp("/ballpark/results/g_1");
     expect((await screen.findAllByText("Bob")).length).toBeGreaterThan(0);
     expect(screen.queryByText(/won!/)).toBeNull();
   });
 
   it("has nothing for a missing game, or a Slice game", async () => {
-    const first = renderApp("/games/ballpark/results/nope");
+    const first = renderApp("/ballpark/results/nope");
     expect(await screen.findByText("There's no game at this link.")).toBeInTheDocument();
     first.unmount();
     api({ "GET /api/games/g_s": { id: "g_s", gameType: "slice" } });
-    const second = renderApp("/games/ballpark/results/g_s");
+    const second = renderApp("/ballpark/results/g_s");
     expect(await screen.findByText("There's no game at this link.")).toBeInTheDocument();
     second.unmount();
     api({ "GET /api/games/g_x": new Response("", { status: 500 }) });
-    renderApp("/games/ballpark/results/g_x");
+    renderApp("/ballpark/results/g_x");
     expect(await screen.findByText("Couldn't load this game. Try again in a moment.")).toBeInTheDocument();
   });
 });

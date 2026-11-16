@@ -85,7 +85,7 @@ export default function YakPack() {
 function GameCard({ game }: { game: Game }) {
   const progress = game.progress?.() ?? null;
   return (
-    <Link className={styles.card} to={`/games/${game.slug}`}>
+    <Link className={styles.card} to={`/${game.slug}`}>
       <GamePreview slug={game.slug} />
       <div className={styles.cardBody}>
         <h3 className={styles.cardTitle}>{game.title}</h3>

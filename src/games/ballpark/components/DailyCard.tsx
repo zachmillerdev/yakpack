@@ -75,7 +75,7 @@ export default function DailyCard() {
               </button>
             ) : done ? (
               <>
-                <Link className={`${ui.btn} ${ui.primary} ${daily.linkBtn} ${daily.onAmber}`} to={`/games/ballpark/daily/${today.day}`}>
+                <Link className={`${ui.btn} ${ui.primary} ${daily.linkBtn} ${daily.onAmber}`} to={`/ballpark/daily/${today.day}`}>
                   See results
                 </Link>
                 <button className={ui.btn} type="button" onClick={share}>
@@ -83,7 +83,7 @@ export default function DailyCard() {
                 </button>
               </>
             ) : (
-              <Link className={`${ui.btn} ${ui.primary} ${daily.linkBtn} ${daily.onAmber}`} to={`/games/ballpark/daily/${today.day}`}>
+              <Link className={`${ui.btn} ${ui.primary} ${daily.linkBtn} ${daily.onAmber}`} to={`/ballpark/daily/${today.day}`}>
                 {play ? "Keep playing" : "Play"}
               </Link>
             )}
@@ -96,7 +96,7 @@ export default function DailyCard() {
           {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
           {today ? `${today.players.toLocaleString()} played` : ""}
         </span>
-        <Link className={daily.textLink} to="/games/ballpark/past-dailies">
+        <Link className={daily.textLink} to="/ballpark/past-dailies">
           Past dailies →
         </Link>
       </div>

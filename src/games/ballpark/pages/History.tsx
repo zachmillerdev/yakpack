@@ -26,7 +26,7 @@ export default function History() {
   const paged = usePaged(shown ?? [], filter);
 
   return (
-    <BallparkShell back={{ to: "/games/ballpark", label: "Ballpark" }}>
+    <BallparkShell back={{ to: "/ballpark", label: "Ballpark" }}>
       <section className={ui.panel}>
         <div className={styles.historyHead}>
           <h2 className={ui.panelTitle}>Your games</h2>

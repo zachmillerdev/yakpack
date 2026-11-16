@@ -1,5 +1,5 @@
-import { Link } from "react-router";
 import { GAMES } from "../games";
+import { gamesOrigin } from "../lib/site";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import Yak from "./Yak";
 import styles from "./Home.module.css";
@@ -7,7 +7,8 @@ import styles from "./Home.module.css";
 /** Everything listed on the homepage, in order. To add a project or tool, add it here. */
 const PROJECTS = [
   {
-    to: "/games",
+    // Its own site (yakpack.fun), or yakpack.localhost when trying this out locally.
+    href: () => `${gamesOrigin(new URL(window.location.href))}/`,
     title: "The Yak Pack",
     description: "A herd of games for curious minds",
     meta: GAMES.map((g) => g.title).join(" · "),
@@ -33,8 +34,8 @@ export default function Home() {
           </h2>
           <ul className={styles.list}>
             {PROJECTS.map((p) => (
-              <li key={p.to}>
-                <Link className={styles.card} to={p.to}>
+              <li key={p.title}>
+                <a className={styles.card} href={p.href()}>
                   <span className={styles.iconWrap} aria-hidden="true">
                     {p.icon}
                   </span>
@@ -46,7 +47,7 @@ export default function Home() {
                   <span className={styles.arrow} aria-hidden="true">
                     →
                   </span>
-                </Link>
+                </a>
               </li>
             ))}
           </ul>

@@ -17,7 +17,7 @@ async function answer(user: ReturnType<typeof renderApp>["user"], text = "It's 1
 
 describe("answering a puzzle", () => {
   it("opens the first puzzle, and asks for an answer before grading", async () => {
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     expect(screen.getByRole("heading", { name: first.title })).toBeInTheDocument();
     expect(screen.getByText("Q01")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Submit answer" }));
@@ -26,7 +26,7 @@ describe("answering a puzzle", () => {
 
   it("sends the answer to be graded, shows the verdict and the answer, and saves it", async () => {
     api({ "POST /api/grade": { verdict: "correct", feedback: "Nicely reasoned." } });
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await answer(user);
     expect(await screen.findByText("Correct. Nicely reasoned.")).toBeInTheDocument();
     expect(calls.find((c) => c.path === "/api/grade")?.body).toEqual({ id: first.id, answer: "It's 17 because of reasons." });
@@ -42,7 +42,7 @@ describe("answering a puzzle", () => {
     [{ verdict: "incorrect", feedback: "Not quite." }, "Incorrect. Not quite."],
   ])("shows a partly right or wrong verdict", async (reply, shown) => {
     api({ "POST /api/grade": reply });
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await answer(user);
     expect(await screen.findByText(shown)).toBeInTheDocument();
   });
@@ -54,7 +54,7 @@ describe("answering a puzzle", () => {
     [{ verdict: "maybe" }, "Your answer couldn't be graded this time"],
   ])("lets you mark it yourself when it can't be graded", async (reply, message) => {
     api({ "POST /api/grade": reply });
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await answer(user);
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(screen.getByText(first.answer)).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe("answering a puzzle", () => {
 
   it("stops asking for grades once grading is off, until the page reloads", async () => {
     api({ "POST /api/grade": new Response("", { status: 404 }) });
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await answer(user);
     await user.click(await screen.findByRole("button", { name: "Incorrect" }));
     await user.click(screen.getByRole("button", { name: "Next puzzle →" }));
@@ -76,7 +76,7 @@ describe("answering a puzzle", () => {
   it("can cancel grading, or mark it yourself while waiting", async () => {
     let release!: (r: Response) => void;
     api({ "POST /api/grade": () => new Promise<Response>((r) => (release = r)) });
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await answer(user);
     expect(screen.getByRole("status")).toHaveTextContent("Grading your answer…");
     await user.click(screen.getByRole("button", { name: "Mark it myself" }));
@@ -87,7 +87,7 @@ describe("answering a puzzle", () => {
   });
 
   it("shows hints one at a time, and the answer if you give up", async () => {
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     for (let i = 0; i < first.hints.length; i++) await user.click(screen.getByRole("button", { name: "Show a hint" }));
     for (const h of first.hints) expect(screen.getByText(h)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "No more hints" })).toBeDisabled();
@@ -98,7 +98,7 @@ describe("answering a puzzle", () => {
 
   it("works from the keyboard: H for a hint, Ctrl+Enter to submit, N for the next one", async () => {
     api({ "POST /api/grade": { verdict: "correct", feedback: "" } });
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await user.keyboard("h");
     expect(screen.getByText(first.hints[0])).toBeInTheDocument();
     await user.type(screen.getByLabelText("Your answer"), "Because.");
@@ -109,7 +109,7 @@ describe("answering a puzzle", () => {
   });
 
   it("skips to the next puzzle", async () => {
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await user.click(screen.getByRole("button", { name: "Skip" }));
     expect(screen.getByRole("heading", { name: second.title })).toBeInTheDocument();
   });
@@ -118,7 +118,7 @@ describe("answering a puzzle", () => {
 describe("progress and the answer sheet", () => {
   it("picks up where you left off, and says how the last try went", async () => {
     localStorage.setItem("think-twice-v1", JSON.stringify({ results: { [first.id]: { right: true } } }));
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     expect(screen.getByRole("heading", { name: second.title })).toBeInTheDocument();
     expect(screen.getByText(/Answer sheet · 1 correct/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: `Question 1: ${first.title}, correct` }));
@@ -127,7 +127,7 @@ describe("progress and the answer sheet", () => {
 
   it("resets everything, after asking", async () => {
     localStorage.setItem("think-twice-v1", JSON.stringify({ results: { [first.id]: { status: "wrong" } } }));
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await user.click(screen.getByRole("button", { name: "Reset progress" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await user.click(screen.getByRole("button", { name: "Reset progress" }));
@@ -142,7 +142,7 @@ describe("filters", () => {
   const inCategory = PUZZLES.filter((p) => p.category === category);
 
   it("shows only puzzles in a category", async () => {
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await user.click(
       within(screen.getByRole("group", { name: "Category" })).getByRole("button", { name: new RegExp(`^${category} \\d+$`) }),
     );
@@ -152,7 +152,7 @@ describe("filters", () => {
   it("says when a set is done, and lets you retry the ones you missed", async () => {
     const results = Object.fromEntries(inCategory.map((p, i) => [p.id, { status: i === 0 ? "wrong" : "right" }]));
     localStorage.setItem("think-twice-v1", JSON.stringify({ results }));
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await user.click(
       within(screen.getByRole("group", { name: "Category" })).getByRole("button", { name: new RegExp(`^${category} \\d+$`) }),
     );
@@ -167,7 +167,7 @@ describe("filters", () => {
     );
     expect(empty).toBeDefined();
     const [c, d] = empty!;
-    const { user } = renderApp("/games/think-twice");
+    const { user } = renderApp("/think-twice");
     await user.click(within(screen.getByRole("group", { name: "Category" })).getByRole("button", { name: new RegExp(`^${c} \\d+$`) }));
     await user.click(within(screen.getByRole("group", { name: "Difficulty" })).getByRole("button", { name: new RegExp(`^${d} \\d+$`) }));
     expect(screen.getByText("No puzzles match this category and difficulty. Pick a different combination above.")).toBeInTheDocument();

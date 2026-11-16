@@ -82,7 +82,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
           </button>
         ) : done ? (
           <>
-            <Link className={`${ui.btn} ${ui.primary} ${styles.linkBtn} ${styles.onAmber}`} to={`/games/slice/daily/${today.day}`}>
+            <Link className={`${ui.btn} ${ui.primary} ${styles.linkBtn} ${styles.onAmber}`} to={`/slice/daily/${today.day}`}>
               See results
             </Link>
             <button className={ui.btn} type="button" onClick={share}>
@@ -90,7 +90,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
             </button>
           </>
         ) : (
-          <Link className={`${ui.btn} ${ui.primary} ${styles.linkBtn} ${styles.onAmber}`} to={`/games/slice/daily/${today.day}`}>
+          <Link className={`${ui.btn} ${ui.primary} ${styles.linkBtn} ${styles.onAmber}`} to={`/slice/daily/${today.day}`}>
             {play ? "Keep playing" : "Play"}
           </Link>
         )}
@@ -101,7 +101,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
           {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
           {today ? `${today.players.toLocaleString()} played` : ""}
         </span>
-        <Link className={styles.textLink} to="/games/slice/old-pies">
+        <Link className={styles.textLink} to="/slice/old-pies">
           Old pies →
         </Link>
       </div>

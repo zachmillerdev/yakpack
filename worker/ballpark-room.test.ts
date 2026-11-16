@@ -87,7 +87,10 @@ describe("playing", () => {
       view = await ann.state(phase("reveal"));
       const answer = resolveQuestion(q.id)!;
       expect(view.reveal!.answer).toBe(answer.answer);
-      if (!q.pick) expect(view.reveal!.results.find((r) => r.playerId === ann.id)!.points).toBe(scoreGuess(10, answer.answer, answer.unit));
+      if (!q.pick)
+        expect(view.reveal!.results.find((r) => r.playerId === ann.id)!.points).toBe(
+          scoreGuess(10, answer.answer, answer.unit, answer.spread),
+        );
       ann.send({ type: "next" });
       view = await ann.state((r) => r.phase === "question" || r.phase === "finished");
     }

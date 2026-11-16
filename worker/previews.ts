@@ -5,6 +5,7 @@
 //
 // The images are in public/og/, 1200×630 (the size every app crops to).
 import type { Env } from "./env";
+import { gamesPath, isHomeSite } from "../src/lib/site";
 
 interface Preview {
   title: string;
@@ -43,11 +44,15 @@ const GAMES: Record<string, Preview & { name: string }> = {
 
 const ROOM_CODE = /^[A-Z]{4}$/;
 
-/** The preview for a page of the site, or null to keep the default (the whole site's). */
+/**
+ * The preview for a page, or null to keep the default (the whole site's). On zachmiller.dev, / is the homepage; on
+ * yakpack.fun, it's The Yak Pack. Old addresses (/games/ballpark) get the same preview as the new ones (/ballpark).
+ */
 export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
-  const path = url.pathname.replace(/\/+$/, "") || "/";
-  if (path === "/") return SITE;
-  if (path === "/games") {
+  const trimmed = url.pathname.replace(/\/+$/, "") || "/";
+  if (trimmed === "/" && isHomeSite(url.hostname)) return SITE;
+  const path = gamesPath(trimmed);
+  if (path === "/") {
     return {
       title: "The Yak Pack",
       description: "A herd of games for curious minds: Slice, Ballpark and Think Twice.",
@@ -55,9 +60,9 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
     };
   }
 
-  // The daily pages: /games/slice/daily/2026-11-15, /games/slice/old-pies, and Ballpark's /games/ballpark/daily/…
-  // and /games/ballpark/past-dailies.
-  const daily = path.match(/^\/games\/(slice|ballpark)\/daily\/(\d{4}-\d{2}-\d{2})$/);
+  // The daily pages: /slice/daily/2026-11-15, /slice/old-pies, and Ballpark's /ballpark/daily/… and
+  // /ballpark/past-dailies.
+  const daily = path.match(/^\/(slice|ballpark)\/daily\/(\d{4}-\d{2}-\d{2})$/);
   if (daily) {
     const date = new Date(`${daily[2]}T12:00:00Z`);
     const day = Number.isNaN(date.getTime())
@@ -67,19 +72,19 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
       ? { ...GAMES.slice, title: "Slice daily pie", description: `The daily pie${day}: 5 categories, the same for everyone.` }
       : { ...GAMES.ballpark, title: "Ballpark Daily", description: `The Daily${day}: 10 questions, the same for everyone.` };
   }
-  if (path === "/games/slice/old-pies") {
+  if (path === "/slice/old-pies") {
     return { ...GAMES.slice, title: "Slice old pies", description: "Every daily pie so far. Play any you missed." };
   }
-  if (path === "/games/ballpark/past-dailies") {
+  if (path === "/ballpark/past-dailies") {
     return { ...GAMES.ballpark, title: "Ballpark past dailies", description: "Every Daily so far. Play any you missed." };
   }
 
-  const match = path.match(/^\/games\/([a-z-]+)(?:\/(history|results)(?:\/([A-Za-z0-9_-]+))?)?$/);
+  const match = path.match(/^\/([a-z-]+)(?:\/(history|results)(?:\/([A-Za-z0-9_-]+))?)?$/);
   const game = match && GAMES[match[1]];
   if (!game) return null;
   const [, , section, id] = match;
 
-  // A room invite: /games/slice?room=KQTR.
+  // A room invite: /slice?room=KQTR.
   const room = url.searchParams.get("room")?.toUpperCase();
   if (!section && room && ROOM_CODE.test(room) && match[1] !== "think-twice") {
     return { ...game, title: `Join my ${game.name} game`, description: `Room ${room}. Tap to join: just pick a name, no sign-up.` };
@@ -136,7 +141,7 @@ export async function servePage(request: Request, env: Env): Promise<Response> {
   const image = new URL(preview.image, url.origin).toString();
   const tags = [
     ["property", "og:type", "website"],
-    ["property", "og:site_name", "Zach Miller"],
+    ["property", "og:site_name", isHomeSite(url.hostname) ? "Zach Miller" : "The Yak Pack"],
     ["property", "og:title", preview.title],
     ["property", "og:description", preview.description],
     ["property", "og:url", url.toString()],

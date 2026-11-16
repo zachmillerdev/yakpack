@@ -5,7 +5,7 @@ import Yak from "./Yak";
 import styles from "./YakPack.module.css";
 
 export default function NotFound() {
-  useDocumentTitle("Page not found · Zach Miller");
+  useDocumentTitle("Page not found · The Yak Pack");
   return (
     <div className={styles.page}>
       <PrayerFlags />
@@ -14,7 +14,7 @@ export default function NotFound() {
         <h1>This yak wandered off</h1>
         <p>There's no page at this address.</p>
         <p>
-          <Link to="/">Go to the homepage</Link> or <Link to="/games">play a game</Link>.
+          <Link to="/">Play a game</Link> instead.
         </p>
       </main>
     </div>

@@ -161,7 +161,7 @@ const dot = (p: PublicPlayer | undefined) => (
 
 function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
   const [copied, setCopied] = useState(false);
-  const link = `${location.origin}/games/slice?room=${room.code}`;
+  const link = `${location.origin}/slice?room=${room.code}`;
   const host = room.players.find((p) => p.isHost);
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
   const startTap = useTap(() => send({ type: "start" }));
@@ -687,7 +687,7 @@ function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           <span className={ui.muted}>The host can start another game.</span>
         )}
         {room.gameId && (
-          <Link className={`${ui.btn} ${styles.results}`} to={`/games/slice/results/${room.gameId}`}>
+          <Link className={`${ui.btn} ${styles.results}`} to={`/slice/results/${room.gameId}`}>
             Game summary →
           </Link>
         )}

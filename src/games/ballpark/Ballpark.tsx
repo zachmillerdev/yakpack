@@ -67,7 +67,7 @@ interface ShellProps {
 }
 
 /** Ballpark's page frame and header, shared by the game, the history page and the results page. */
-export function BallparkShell({ children, back = { to: "/games", label: "The Yak Pack" }, banner = false, header = true }: ShellProps) {
+export function BallparkShell({ children, back = { to: "/", label: "The Yak Pack" }, banner = false, header = true }: ShellProps) {
   useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>
