@@ -8,6 +8,7 @@ The README is the main guide to this project (layout, how each game works, the d
 - Mobile matters as much as desktop. Check both widths for UI changes.
 - Keep text in the UI short. Avoid clutter.
 - Only commit or push when I ask. Pushing to `main` deploys the site (Cloudflare builds every push).
+- Keep commit messages very concise: one short line, no body.
 - Database migrations: I run `npm run db:migrate:remote` myself before pushing code that needs them. Say so when a change adds one.
 
 ## Before saying something is done

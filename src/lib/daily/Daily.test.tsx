@@ -1,0 +1,164 @@
+// The daily pages shared by Slice and Ballpark (DailyPage.tsx, api.ts): playing a day, its results, sharing them,
+// and the list of every day so far.
+import { screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { renderApp, location } from "../../test/render";
+import { api } from "../../test/api";
+import { FakeWebSocket } from "../../test/socket";
+import { addDays, dailyDay } from "./daily";
+import type { DailyLeftover, DailyResults } from "../apiTypes";
+
+const today = dailyDay();
+const past = addDays(today, -3);
+
+function finished(day: string, n: number): DailyResults {
+  return {
+    status: "finished",
+    day,
+    number: 9,
+    total: 640,
+    counts: [
+      [640, 1],
+      [300, 2],
+      [900, 1],
+    ],
+    items: Array.from({ length: n }, (_, i) => ({
+      id: `item-${i}`,
+      title: `Item ${i + 1}`,
+      score: i === 0 ? 100 : 40,
+      counts: [
+        [i === 0 ? 100 : 40, 1],
+        [60, 3],
+      ],
+    })),
+    gameId: "g_9",
+  };
+}
+
+describe.each([
+  ["ballpark", "Daily #9", 10, "Past dailies", "question"],
+  ["slice", "Daily pie #9", 5, "Old pies", "category"],
+] as const)("%s's Daily", (game, name, items, pastLabel, itemWord) => {
+  it("shows your results: score, Top %, and each item", async () => {
+    api({ [`GET /api/${game}/daily/${past}/results`]: finished(past, items) });
+    const { user } = renderApp(`/games/${game}/daily/${past}`);
+    expect(await screen.findByText(new RegExp(`^${name} · `))).toBeInTheDocument();
+    expect(screen.getByText("640")).toBeInTheDocument();
+    expect(screen.getByText("Top 33% of 4 players.")).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`^${itemWord} by ${itemWord}$`, "i"))).toBeInTheDocument();
+    const rows = screen.getAllByRole("button", { expanded: false });
+    expect(rows).toHaveLength(items);
+    await user.click(rows[0]);
+    expect(screen.getByText(`You scored 100 of 100: Top 1% on this ${itemWord}.`)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See answers" })).toHaveAttribute("href", `/games/${game}/results/g_9`);
+    expect(screen.getByRole("link", { name: `${pastLabel} →` })).toHaveAttribute(
+      "href",
+      `/games/${game}/${game === "slice" ? "old-pies" : "past-dailies"}`,
+    );
+  });
+
+  it("shares your results as text with a square for each item", async () => {
+    api({ [`GET /api/${game}/daily/${past}/results`]: finished(past, items) });
+    const { user } = renderApp(`/games/${game}/daily/${past}`);
+    await user.click(await screen.findByRole("button", { name: "Share" }));
+    expect(await screen.findByRole("button", { name: "Copied!" })).toBeInTheDocument();
+    const text = await navigator.clipboard.readText();
+    expect(text.split("\n")).toEqual([
+      `${game === "slice" ? "Slice" : "Ballpark"} · ${name}`,
+      `640/${game === "slice" ? 500 : 1000} · Top 33%`,
+      `🟩${"🟥".repeat(items - 1)}`,
+      `${window.location.origin}/games/${game}`,
+    ]);
+  });
+
+  it("uses the phone's share sheet where there is one", async () => {
+    const share = vi.fn<(data: ShareData) => Promise<void>>().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { share }));
+    api({ [`GET /api/${game}/daily/${past}/results`]: finished(past, items) });
+    const { user } = renderApp(`/games/${game}/daily/${past}`);
+    await user.click(await screen.findByRole("button", { name: "Share" }));
+    await waitFor(() => expect(share).toHaveBeenCalledWith({ text: expect.stringContaining(name) }));
+  });
+
+  it("says so when you're the first to play", async () => {
+    api({ [`GET /api/${game}/daily/${today}/results`]: { ...finished(today, items), counts: [[640, 1]] } });
+    renderApp(`/games/${game}/daily/${today}`);
+    expect(await screen.findByText(/You're the first to play this/)).toBeInTheDocument();
+  });
+
+  it("opens your own room to play a day you haven't finished, then shows the results", async () => {
+    let status: "not_played" | "finished" = "not_played";
+    api({
+      [`GET /api/${game}/daily/${today}/results`]: () =>
+        status === "finished" ? finished(today, items) : { status, day: today, number: 9 },
+    });
+    renderApp(`/games/${game}/daily/${today}`);
+    await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
+    const ws = FakeWebSocket.last();
+    expect(ws.path).toBe(`/api/${game}/daily/${today}/ws`);
+    ws.accept();
+    status = "finished";
+    ws.receive({ type: "error", error: "finished" });
+    expect(await screen.findByText("640")).toBeInTheDocument();
+  });
+
+  it("has nothing for a day that isn't out, or isn't a day", async () => {
+    api({ [`GET /api/${game}/daily/${addDays(today, 1)}/results`]: { status: "not_found" } });
+    renderApp(`/games/${game}/daily/${addDays(today, 1)}`);
+    expect(await screen.findByText(/^There's no .* for that day\.$/)).toBeInTheDocument();
+  });
+
+  it("says when results can't be loaded", async () => {
+    api({ [`GET /api/${game}/daily/${past}/results`]: new Response("", { status: 500 }) });
+    renderApp(`/games/${game}/daily/${past}`);
+    expect(await screen.findByText(/^Couldn't load this/)).toBeInTheDocument();
+  });
+
+  it("lists every day so far, with what you did and what's left to play", async () => {
+    const days: DailyLeftover[] = [
+      { day: today, number: 12, play: null },
+      { day: addDays(today, -1), number: 11, play: { total: null, finished: false, top: null } },
+      { day: addDays(today, -2), number: 10, play: { total: 420, finished: true, top: 33 } },
+      { day: addDays(today, -3), number: 9, play: null },
+    ];
+    api({ [`GET /api/${game}/daily/leftovers`]: days });
+    const { user } = renderApp(`/games/${game}/${game === "slice" ? "old-pies" : "past-dailies"}`);
+    const list = await screen.findByRole("list");
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringMatching(/Today · not played yetPlay$/),
+      expect.stringMatching(/ · startedContinue$/),
+      expect.stringMatching(/ · 420 · Top 33%Results$/),
+      expect.stringMatching(/ · missedPlay$/),
+    ]);
+    await user.click(screen.getByRole("button", { name: "Not played" }));
+    expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(3);
+    await user.click(screen.getByRole("button", { name: "Played" }));
+    await user.click(within(screen.getByRole("list")).getByRole("link", { name: "Results" }));
+    expect(location.current).toBe(`/games/${game}/daily/${addDays(today, -2)}`);
+  });
+
+  it("congratulates you when you've played every day", async () => {
+    api({ [`GET /api/${game}/daily/leftovers`]: [{ day: today, number: 1, play: { total: 5, finished: true, top: null } }] });
+    const { user } = renderApp(`/games/${game}/${game === "slice" ? "old-pies" : "past-dailies"}`);
+    await screen.findByRole("list");
+    await user.click(screen.getByRole("button", { name: "Not played" }));
+    expect(screen.getByText(/^You've played every .*\. Nice!$/)).toBeInTheDocument();
+  });
+
+  it("says when the list can't be loaded", async () => {
+    api({ [`GET /api/${game}/daily/leftovers`]: new Response("", { status: 500 }) });
+    renderApp(`/games/${game}/${game === "slice" ? "old-pies" : "past-dailies"}`);
+    expect(await screen.findByText(/^Couldn't load the/)).toBeInTheDocument();
+  });
+});
+
+it("pages through a long list", async () => {
+  const days: DailyLeftover[] = Array.from({ length: 45 }, (_, i) => ({ day: addDays(today, -i), number: 45 - i, play: null }));
+  api({ "GET /api/ballpark/daily/leftovers": days });
+  const { user } = renderApp("/games/ballpark/past-dailies");
+  const first = within(await screen.findByRole("list")).getAllByRole("listitem");
+  expect(first[0]).toHaveTextContent("Daily #45");
+  await user.click(screen.getByRole("button", { name: /Next|Older|→/ }));
+  expect(within(screen.getByRole("list")).getAllByRole("listitem")[0]).not.toHaveTextContent("Daily #45");
+});

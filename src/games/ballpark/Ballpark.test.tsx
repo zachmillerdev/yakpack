@@ -1,0 +1,552 @@
+// Ballpark's screens: the home page, creating and joining rooms, a game from the lobby to the final score, and what
+// happens when things go wrong. FakeWebSocket plays the room server; the API is faked too (src/test/).
+import { act, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { renderApp, location } from "../../test/render";
+import { api, calls } from "../../test/api";
+import { FakeWebSocket } from "../../test/socket";
+import type { PublicPlayer, RoomView } from "./protocol";
+import { resolveQuestion } from "./generated";
+import type { DailyToday, MyGame } from "../../lib/apiTypes";
+
+const ANN: PublicPlayer = { id: "p1", name: "Ann", isHost: true, connected: true, score: 0, answered: false };
+const BOB: PublicPlayer = { id: "p2", name: "Bob", isHost: false, connected: true, score: 0, answered: false };
+const alaska = resolveQuestion("alaska-population")!;
+const country = resolveQuestion("country-pop:50")!;
+
+function view(over: Partial<RoomView> = {}): RoomView {
+  return {
+    code: "KQTR",
+    phase: "lobby",
+    settings: { rounds: 5, timer: 0 },
+    players: [ANN, BOB],
+    round: 0,
+    totalRounds: 5,
+    question: null,
+    deadline: null,
+    yourGuess: null,
+    yourPick: null,
+    reveal: null,
+    gameId: null,
+    daily: null,
+    ...over,
+  };
+}
+const asQuestion = (q = alaska) => ({ id: q.id, prompt: q.prompt, unit: q.unit, countLabel: q.countLabel, pick: q.pick });
+
+/** The room's socket, once the app has opened it, accepted and welcomed as `you`. */
+async function inRoom(room: RoomView = view(), you = "p1"): Promise<FakeWebSocket> {
+  await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
+  const ws = FakeWebSocket.last();
+  ws.accept();
+  ws.receive({ type: "welcome", playerId: you, token: "tok" });
+  ws.receive({ type: "state", room, you });
+  return ws;
+}
+
+describe("the home page", () => {
+  it("asks for a name before creating a room", async () => {
+    const { user } = renderApp("/games/ballpark");
+    await user.click(screen.getByRole("button", { name: "Create a room" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
+    expect(calls.some((c) => c.path === "/api/ballpark/rooms")).toBe(false);
+  });
+
+  it("creates a room and goes into it", async () => {
+    api({ "POST /api/ballpark/rooms": { code: "KQTR" } });
+    const { user } = renderApp("/games/ballpark");
+    await user.type(screen.getByLabelText("Your name"), "Ann");
+    await user.click(screen.getByRole("button", { name: "Create a room" }));
+    const ws = await inRoom();
+    expect(location.current).toBe("/games/ballpark?room=KQTR");
+    expect(ws.path).toBe("/api/ballpark/rooms/KQTR/ws");
+    expect(ws.params.get("name")).toBe("Ann");
+    expect(localStorage.getItem("ballpark:name")).toBe('"Ann"');
+  });
+
+  it("says when rooms can't be created", async () => {
+    api({ "POST /api/ballpark/rooms": new Response("", { status: 429 }) });
+    const { user } = renderApp("/games/ballpark");
+    await user.type(screen.getByLabelText("Your name"), "Ann{Enter}");
+    expect(await screen.findByRole("alert")).toHaveTextContent("several rooms in the last minute");
+  });
+
+  it("joins a room by its code, and checks the code first", async () => {
+    const { user } = renderApp("/games/ballpark");
+    await user.type(screen.getByLabelText("Your name"), "Bob");
+    await user.type(screen.getByLabelText("Or join with a code"), "kq");
+    await user.click(screen.getByRole("button", { name: "Join" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Room codes are 4 letters");
+    await user.type(screen.getByLabelText("Or join with a code"), "tr");
+    expect(screen.getByLabelText("Or join with a code")).toHaveValue("KQTR");
+    await user.click(screen.getByRole("button", { name: "Join" }));
+    const ws = await inRoom(view(), "p2");
+    expect(ws.path).toBe("/api/ballpark/rooms/KQTR/ws");
+  });
+
+  it("offers to join a room from an invite link, asking for a name", async () => {
+    const { user } = renderApp("/games/ballpark?room=kqtr");
+    expect(screen.getByRole("heading", { name: "Join room KQTR" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Join room" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
+    await user.type(screen.getByLabelText("Your name"), "Cat");
+    await user.click(screen.getByRole("button", { name: "Join room" }));
+    expect((await inRoom(view(), "p2")).params.get("name")).toBe("Cat");
+  });
+
+  it("goes straight into an invite link's room with a name saved from before, or can decline", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const first = renderApp("/games/ballpark?room=KQTR");
+    expect((await inRoom()).params.get("name")).toBe("Ann");
+    first.unmount();
+
+    localStorage.removeItem("ballpark:name");
+    const { user } = renderApp("/games/ballpark?room=ABCD");
+    await user.click(screen.getByRole("button", { name: "Create your own room instead" }));
+    expect(screen.getByRole("heading", { name: "Play with friends" })).toBeInTheDocument();
+  });
+});
+
+describe("the Daily card", () => {
+  const today: DailyToday = {
+    day: "2026-11-16",
+    number: 12,
+    nextAt: Date.now() + 3 * 3600_000 + 5 * 60_000,
+    players: 1234,
+    play: null,
+    streak: 0,
+  };
+
+  it("offers today's Daily", async () => {
+    api({ "GET /api/ballpark/daily": today });
+    const { user } = renderApp("/games/ballpark");
+    const play = await screen.findByRole("link", { name: "Play" });
+    expect(screen.getByText("Daily #12")).toBeInTheDocument();
+    expect(screen.getByText("1,234 played")).toBeInTheDocument();
+    await user.click(play);
+    expect(location.current).toBe("/games/ballpark/daily/2026-11-16");
+  });
+
+  it("shows your score, Top %, streak and the time to the next one once you've played", async () => {
+    api({ "GET /api/ballpark/daily": { ...today, play: { total: 640, finished: true, top: 12 }, streak: 4 } });
+    renderApp("/games/ballpark");
+    expect(await screen.findByText("640")).toBeInTheDocument();
+    expect(screen.getByText("Daily #12 · Done")).toBeInTheDocument();
+    expect(screen.getByText(/Top 12%/)).toBeInTheDocument();
+    expect(screen.getByText(/🔥 4-day streak/)).toBeInTheDocument();
+    expect(screen.getByText("Next Daily in 3h 5m")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See results" })).toHaveAttribute("href", "/games/ballpark/daily/2026-11-16");
+  });
+
+  it("offers to keep playing a Daily you've started", async () => {
+    api({ "GET /api/ballpark/daily": { ...today, play: { total: null, finished: false, top: null } } });
+    renderApp("/games/ballpark");
+    expect(await screen.findByRole("link", { name: "Keep playing" })).toBeInTheDocument();
+  });
+
+  it("says when it can't load", async () => {
+    api({ "GET /api/ballpark/daily": new Response("", { status: 500 }) });
+    renderApp("/games/ballpark");
+    expect(await screen.findByText("Couldn't load today's Daily. Try again in a moment.")).toBeInTheDocument();
+  });
+});
+
+describe("recent games", () => {
+  const game = (n: number, over: Partial<MyGame> = {}): MyGame => ({
+    id: `g${n}`,
+    gameType: "ballpark",
+    settings: { rounds: 10, timer: 30 },
+    finishedAt: Date.now() - n * 86_400_000,
+    score: 400 + n,
+    place: 1,
+    playerCount: 1,
+    topPercent: null,
+    ...over,
+  });
+
+  it("lists your last few games, with a link to them all", async () => {
+    api({
+      "GET /api/me/games": [
+        game(1, { place: 2, playerCount: 4 }),
+        game(2, { settings: { rounds: 10, timer: 30, mode: "daily", day: "2026-11-14", number: 7 }, topPercent: 27 }),
+        game(3),
+        game(4),
+      ],
+    });
+    renderApp("/games/ballpark");
+    const recent = (await screen.findByRole("heading", { name: "Recent games" })).closest("section")!;
+    const rows = within(recent).getAllByRole("link").slice(0, 3);
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringMatching(/Friends2nd of 4.*401/),
+      expect.stringMatching(/Daily#7 · Top 27%.*402/),
+      expect.stringMatching(/Solo game.*403/),
+    ]);
+    expect(rows[1]).toHaveAttribute("href", "/games/ballpark/daily/2026-11-14");
+    expect(rows[0]).toHaveAttribute("href", "/games/ballpark/results/g1");
+    expect(within(recent).getByRole("link", { name: "See all 4 →" })).toHaveAttribute("href", "/games/ballpark/history");
+  });
+
+  it("says games will show up there", async () => {
+    api({ "GET /api/me/games": [] });
+    renderApp("/games/ballpark");
+    expect(await screen.findByText("No games yet. Games you finish show up here.")).toBeInTheDocument();
+  });
+});
+
+describe("in a room", () => {
+  it("shows the lobby, and lets the host pick settings and start", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const ws = await inRoom();
+    expect(screen.getByText("Players (2/8)")).toBeInTheDocument();
+    expect(screen.getByText(/\/games\/ballpark\?room=KQTR/)).toBeInTheDocument();
+    await user.click(within(screen.getByRole("group", { name: "Number of questions" })).getByRole("button", { name: "10" }));
+    await user.click(screen.getByRole("button", { name: "60s" }));
+    await user.click(screen.getByRole("button", { name: "Remove Bob" }));
+    await user.click(screen.getAllByRole("button", { name: "Start game" })[0]);
+    expect(ws.messages).toEqual([
+      { type: "settings", settings: { rounds: 10, timer: 0 } },
+      { type: "settings", settings: { rounds: 5, timer: 60 } },
+      { type: "kick", playerId: "p2" },
+      { type: "start" },
+    ]);
+  });
+
+  it("shows other players who they're waiting for", async () => {
+    localStorage.setItem("ballpark:name", '"Bob"');
+    renderApp("/games/ballpark?room=KQTR");
+    await inRoom(view(), "p2");
+    expect(screen.getByText("Waiting for Ann to start the game…")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Start game" })).toBeNull();
+    expect(screen.getByRole("button", { name: "10" })).toBeDisabled();
+  });
+
+  it("takes a guess, checks it, and locks it in", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const ws = await inRoom(view({ phase: "question", question: asQuestion() }));
+    expect(screen.getByRole("heading", { name: alaska.prompt })).toBeInTheDocument();
+    expect(screen.getByText(/Question/)).toHaveTextContent("Question 1 of 5");
+    await user.type(screen.getByLabelText("Your guess"), "lots");
+    await user.click(screen.getByRole("button", { name: "Lock it in" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Type a number");
+    await user.clear(screen.getByLabelText("Your guess"));
+    await user.type(screen.getByLabelText("Your guess"), "750");
+    await user.click(screen.getByRole("button", { name: "thousand" }));
+    expect(screen.getByText("= 750,000 people")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Lock it in" }));
+    expect(ws.messages).toEqual([{ type: "guess", value: 750_000 }]);
+
+    ws.receive({
+      type: "state",
+      you: "p1",
+      room: view({ phase: "question", question: asQuestion(), yourGuess: 750_000, players: [{ ...ANN, answered: true }, BOB] }),
+    });
+    expect(screen.getByText("750,000 people")).toBeInTheDocument();
+    expect(screen.getByText("Waiting for 1 more player…")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Reveal now" }));
+    expect(ws.messages.at(-1)).toEqual({ type: "reveal" });
+  });
+
+  it("picks from a list for a pick question", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const ws = await inRoom(view({ phase: "question", question: asQuestion(country) }));
+    const box = screen.getByRole("combobox");
+    await user.type(box, "Atlantis{Enter}");
+    expect(screen.getByRole("alert")).toHaveTextContent("Pick a country from the list.");
+    await user.clear(box);
+    await user.type(box, "Franc");
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    await user.keyboard("{Enter}");
+    expect(box).toHaveValue("France");
+    await user.keyboard("{Enter}");
+    expect(ws.messages).toEqual([{ type: "guess", pick: "FRA" }]);
+  });
+
+  it("shows the countdown when there's a timer", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    renderApp("/games/ballpark?room=KQTR");
+    await inRoom(view({ phase: "question", question: asQuestion(), settings: { rounds: 5, timer: 30 }, deadline: Date.now() + 20_000 }));
+    expect(screen.getByText(/s left/)).toHaveTextContent(/^(20|19)s left$/);
+  });
+
+  it("reveals the answer with everyone's guesses, and the host moves on", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const ws = await inRoom(
+      view({
+        phase: "reveal",
+        question: asQuestion(),
+        players: [
+          { ...ANN, score: 90 },
+          { ...BOB, score: 0 },
+        ],
+        reveal: {
+          answer: alaska.answer,
+          answerText: alaska.answerText,
+          explanation: alaska.explanation,
+          kind: alaska.kind,
+          source: alaska.source,
+          results: [
+            { playerId: "p1", guess: 750_000, points: 90 },
+            { playerId: "p2", guess: null, points: 0 },
+          ],
+        },
+      }),
+    );
+    expect(screen.getByText(alaska.answerText)).toBeInTheDocument();
+    expect(screen.getByText(alaska.explanation)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: alaska.source.label })).toHaveAttribute("href", alaska.source.url);
+    const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringMatching(/^1Ann \(you\)750,000 people\+9090\/100$/),
+      expect.stringMatching(/^2BobNo answer\+00\/100$/),
+    ]);
+    await user.click(screen.getAllByRole("button", { name: "Next question" })[0]);
+    expect(ws.messages).toEqual([{ type: "next" }]);
+    expect(screen.getAllByRole("button", { name: "Next question" })[0]).toBeDisabled();
+  });
+
+  it("shows the final score, and lets the host play again", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const ws = await inRoom(
+      view({
+        phase: "finished",
+        gameId: "g_1",
+        players: [
+          { ...ANN, score: 300 },
+          { ...BOB, score: 200 },
+        ],
+      }),
+    );
+    expect(screen.getByRole("heading", { name: "You win!" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Game summary →" })).toHaveAttribute("href", "/games/ballpark/results/g_1");
+    await user.click(screen.getByRole("button", { name: "Play again" }));
+    expect(ws.messages).toEqual([{ type: "playAgain" }]);
+    ws.receive({
+      type: "state",
+      you: "p1",
+      room: view({
+        phase: "finished",
+        players: [
+          { ...ANN, score: 300 },
+          { ...BOB, score: 300 },
+        ],
+      }),
+    });
+    expect(screen.getByRole("heading", { name: "It's a tie!" })).toBeInTheDocument();
+    ws.receive({
+      type: "state",
+      you: "p1",
+      room: view({
+        phase: "finished",
+        players: [
+          { ...ANN, score: 100 },
+          { ...BOB, score: 300 },
+        ],
+      }),
+    });
+    expect(screen.getByRole("heading", { name: "Bob wins!" })).toBeInTheDocument();
+  });
+
+  it("asks you to wait while it reconnects", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    renderApp("/games/ballpark?room=KQTR");
+    const ws = await inRoom();
+    ws.drop();
+    // Only after a moment: most drops are over in a second.
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    const dialog = await screen.findByRole("alertdialog", { name: "Reconnecting" }, { timeout: 3000 });
+    await userEvent.click(within(dialog).getByRole("button"));
+    expect(location.current).toBe("/games/ballpark");
+  });
+
+  it("remembers the room you leave mid-game, to rejoin with one tap", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const ws = await inRoom(view({ phase: "question", question: asQuestion() }));
+    await user.click(screen.getByRole("button", { name: "Leave room" }));
+    expect(ws.messages.at(-1)).toEqual({ type: "leave" });
+    expect(location.current).toBe("/games/ballpark");
+    expect(screen.getByLabelText("Or join with a code")).toHaveValue("KQTR");
+  });
+
+  it.each([
+    ["name_taken", "Someone in that room already has that name", true],
+    ["kicked", "The host removed you from the room.", false],
+    ["no_room", "There's no room with that code", false],
+  ])("goes back home when refused (%s), saying why", async (error, message, offersRoomAgain) => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    renderApp("/games/ballpark?room=KQTR");
+    await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
+    const ws = FakeWebSocket.last();
+    ws.accept();
+    ws.receive({ type: "error", error });
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(!!screen.queryByRole("heading", { name: "Join room KQTR" })).toBe(offersRoomAgain);
+  });
+
+  it("copies the room's link", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/games/ballpark?room=KQTR");
+    await inRoom();
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(await navigator.clipboard.readText()).toMatch(/\/games\/ballpark\?room=KQTR$/);
+    expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
+  });
+
+  it("turns sound off and on", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/games/ballpark?room=KQTR");
+    await inRoom();
+    await user.click(screen.getByRole("button", { name: "Turn sound off" }));
+    expect(screen.getByRole("button", { name: "Turn sound on" })).toHaveAttribute("aria-pressed", "false");
+    await user.click(screen.getByRole("button", { name: "Turn sound on" }));
+    expect(screen.getByRole("button", { name: "Turn sound off" })).toBeInTheDocument();
+  });
+});
+
+it("plays to the end of a game without errors as the server moves it on", async () => {
+  localStorage.setItem("ballpark:name", '"Ann"');
+  renderApp("/games/ballpark?room=KQTR");
+  const ws = await inRoom();
+  for (let round = 0; round < 5; round++) {
+    act(() => ws.receive({ type: "state", you: "p1", room: view({ phase: "question", round, question: asQuestion() }) }));
+    expect(screen.getByText(/Question/)).toHaveTextContent(`Question ${round + 1} of 5`);
+  }
+  ws.receive({ type: "state", you: "p1", room: view({ phase: "finished", players: [{ ...ANN, score: 450 }, BOB] }) });
+  expect(screen.getByText("Final standings")).toBeInTheDocument();
+});
+
+describe("a Daily room", () => {
+  const day = "2026-11-16";
+  const dailyView = (over: Partial<RoomView> = {}) =>
+    view({
+      code: "DAY",
+      players: [{ ...ANN, name: "You" }],
+      settings: { rounds: 10, timer: 30 },
+      totalRounds: 10,
+      daily: { day, number: 4, saved: false },
+      ...over,
+    });
+  const reveal = (points: number) => ({
+    answer: alaska.answer,
+    answerText: alaska.answerText,
+    explanation: alaska.explanation,
+    kind: alaska.kind,
+    source: alaska.source,
+    results: [{ playerId: "p1", guess: 737_000, points }],
+  });
+
+  it("shows the Daily's number, no scoreboard, and leaves without forgetting your place", async () => {
+    api({ [`GET /api/ballpark/daily/${day}/results`]: { status: "in_progress", day, number: 4 } });
+    const { user } = renderApp(`/games/ballpark/daily/${day}`);
+    const ws = await inRoom(dailyView({ phase: "question", question: asQuestion(), deadline: Date.now() + 30_000 }));
+    expect(ws.path).toBe(`/api/ballpark/daily/${day}/ws`);
+    expect(screen.getByText("#4")).toBeInTheDocument();
+    expect(screen.queryByText("Scoreboard")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Leave" }));
+    expect(ws.messages.at(-1)).toEqual({ type: "leave" });
+    expect(location.current).toBe("/games/ballpark");
+    expect(JSON.parse(localStorage.getItem("ballpark:left") ?? "null")).toBeNull();
+  });
+
+  it("celebrates a perfect answer, and ends with your results", async () => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    const drawn: string[] = [];
+    HTMLCanvasElement.prototype.getContext = (() =>
+      new Proxy(
+        {},
+        { get: (_, key: string) => (key === "globalAlpha" || key === "fillStyle" ? 1 : () => drawn.push(key)), set: () => true },
+      )) as never;
+    try {
+      let status = "in_progress";
+      api({
+        [`GET /api/ballpark/daily/${day}/results`]: () => (status === "in_progress" ? { status, day, number: 4 } : { status: "not_found" }),
+      });
+      const { user } = renderApp(`/games/ballpark/daily/${day}`);
+      const ws = await inRoom(dailyView({ phase: "reveal", round: 9, question: asQuestion(), reveal: reveal(100) }));
+      expect(screen.getByText("Home run!")).toBeInTheDocument();
+      await waitFor(() => expect(drawn).toContain("fillRect"));
+      await user.click(screen.getAllByRole("button", { name: "See your results" })[0]);
+      expect(ws.messages).toEqual([{ type: "next" }]);
+      ws.receive({ type: "state", you: "p1", room: dailyView({ phase: "finished" }) });
+      expect(screen.getByText(/Saving your Daily/)).toBeInTheDocument();
+      status = "not_found";
+      ws.receive({
+        type: "state",
+        you: "p1",
+        room: dailyView({ phase: "finished", daily: { day, number: 4, saved: true }, gameId: "g_d" }),
+      });
+      expect(await screen.findByText("There's no Daily for that day.")).toBeInTheDocument();
+    } finally {
+      HTMLCanvasElement.prototype.getContext = getContext;
+    }
+  });
+});
+
+describe("while a game's going", () => {
+  it("lets the longest-standing player run things while the host is away", async () => {
+    localStorage.setItem("ballpark:name", '"Bob"');
+    const { user } = renderApp("/games/ballpark?room=KQTR");
+    const ws = await inRoom(
+      view({
+        players: [
+          { ...ANN, isHost: false, connected: false },
+          { ...BOB, isHost: true },
+        ],
+      }),
+      "p2",
+    );
+    await user.click(screen.getAllByRole("button", { name: "Start game" })[0]);
+    expect(ws.messages).toEqual([{ type: "start" }]);
+  });
+
+  it("tells other players the host will move on", async () => {
+    localStorage.setItem("ballpark:name", '"Bob"');
+    renderApp("/games/ballpark?room=KQTR");
+    await inRoom(
+      view({
+        phase: "reveal",
+        question: asQuestion(),
+        reveal: { answer: 1, answerText: "One", explanation: "Because.", kind: alaska.kind, source: alaska.source, results: [] },
+      }),
+      "p2",
+    );
+    expect(screen.getByText("Waiting for Ann to continue…")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next question" })).toBeNull();
+  });
+
+  it("plays sounds as the game moves on (when sound is on)", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    renderApp("/games/ballpark?room=KQTR");
+    const ws = await inRoom(view({ players: [ANN] }));
+    const states: Partial<RoomView>[] = [
+      { players: [ANN, BOB] },
+      { phase: "question", question: asQuestion(), players: [ANN, BOB] },
+      { phase: "question", question: asQuestion(), yourGuess: 5, players: [ANN, BOB] },
+      ...[0, 50, 90].map((points) => ({
+        phase: "reveal" as const,
+        question: asQuestion(),
+        reveal: {
+          answer: 1,
+          answerText: "One",
+          explanation: "",
+          kind: alaska.kind,
+          source: alaska.source,
+          results: [{ playerId: "p1", guess: points ? 5 : null, points }],
+        },
+      })),
+      { phase: "question", round: 1, question: asQuestion() },
+      { phase: "finished", players: [{ ...ANN, score: 10 }, BOB] },
+    ];
+    for (const s of states) {
+      ws.receive({ type: "state", you: "p1", room: view(s) });
+      if (s.phase === "reveal") ws.receive({ type: "state", you: "p1", room: view({ phase: "question", question: asQuestion() }) });
+    }
+    expect(screen.getByText("Final standings")).toBeInTheDocument();
+  });
+});

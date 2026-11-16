@@ -1,0 +1,98 @@
+// Sound effects (sound.ts), with a stand-in for the browser's audio engine: nothing plays before a tap, every sound
+// can be played, muting is remembered, and the same sound twice at once plays once.
+import { beforeAll, describe, expect, it } from "vitest";
+import { FakeAudioContext } from "../test/audio";
+import { isMuted, play, rightLength, setMuted, type SoundName } from "./sound";
+
+const SOUNDS: SoundName[] = [
+  "join",
+  "start",
+  "next",
+  "tick",
+  "tickLast",
+  "timesUp",
+  "winner",
+  "gameOver",
+  "yourTurn",
+  "right",
+  "heartbreak",
+  "out",
+  "allFound",
+  "roundOver",
+  "skip",
+  "lockIn",
+  "homeRun",
+  "close",
+  "okay",
+  "wayOff",
+];
+
+const tap = () => window.dispatchEvent(new Event("click"));
+/** Let the 80ms "same sound twice" window pass. */
+const pause = () => new Promise((r) => setTimeout(r, 90));
+
+beforeAll(() => {
+  (window as unknown as { AudioContext: unknown }).AudioContext = FakeAudioContext;
+});
+
+describe("sound", () => {
+  it("plays nothing until the player has tapped something", () => {
+    play("join");
+    expect(FakeAudioContext.made).toEqual([]);
+    tap();
+    expect(FakeAudioContext.made).toContain("Gain");
+    expect(FakeAudioContext.made).toContain("DynamicsCompressor");
+  });
+
+  it.each(SOUNDS)("plays %s", (name) => {
+    tap();
+    const before = FakeAudioContext.made.length;
+    play(name, { volume: 0.5, delay: 0.1, points: 30 });
+    expect(FakeAudioContext.made.length).toBeGreaterThan(before);
+  });
+
+  it("plays the same sound twice at once only once", async () => {
+    tap();
+    await pause();
+    const before = FakeAudioContext.made.length;
+    play("tick");
+    const once = FakeAudioContext.made.length;
+    play("tick");
+    expect(FakeAudioContext.made.length).toBe(once);
+    expect(once).toBeGreaterThan(before);
+  });
+
+  it("stays quiet while muted, and remembers it", async () => {
+    tap();
+    await pause();
+    setMuted(true);
+    expect(isMuted()).toBe(true);
+    expect(localStorage.getItem("games:sound-muted")).toBe("1");
+    const before = FakeAudioContext.made.length;
+    play("winner");
+    expect(FakeAudioContext.made.length).toBe(before);
+    setMuted(false);
+    play("winner");
+    expect(FakeAudioContext.made.length).toBeGreaterThan(before);
+  });
+
+  it("asks for sound back when the phone paused it, skipping the sound", async () => {
+    tap();
+    await pause();
+    const [ctx] = FakeAudioContext.instances;
+    ctx.state = "suspended";
+    const resumed = ctx.resumed;
+    const before = FakeAudioContext.made.length;
+    play("join");
+    expect(ctx.resumed).toBe(resumed + 1);
+    expect(FakeAudioContext.made.length).toBe(before);
+    // Coming back to the page wakes it too.
+    ctx.state = "suspended";
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(ctx.resumed).toBe(resumed + 2);
+  });
+
+  it("gives a bigger slice a longer run of notes", () => {
+    expect(rightLength(40)).toBeGreaterThan(rightLength(5));
+  });
+});

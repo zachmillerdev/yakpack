@@ -20,8 +20,14 @@ export default defineConfig({
   },
   test: {
     projects: [
-      // The app and the game rules, in Node.
-      { extends: true, test: { name: "app", include: ["src/**/*.test.{ts,tsx}"] } },
+      // The game rules and other plain code, in Node.
+      { extends: true, test: { name: "app", include: ["src/**/*.test.ts"] } },
+      // The app's screens (React Testing Library), in a stand-in browser (happy-dom), with the API and WebSockets faked
+      // (src/test/).
+      {
+        extends: true,
+        test: { name: "ui", include: ["src/**/*.test.tsx"], environment: "happy-dom", setupFiles: ["./src/test/setup.ts"] },
+      },
       // The Worker (worker/), inside Cloudflare's Workers runtime, with its bindings from wrangler.toml: a local D1
       // database with every migration applied (worker/test/setup.ts), and real Durable Objects.
       {
@@ -41,7 +47,7 @@ export default defineConfig({
       // V8's own coverage doesn't work inside the Workers runtime.
       provider: "istanbul",
       include: ["src/**/*.{ts,tsx}", "worker/**/*.ts"],
-      exclude: ["**/*.test.{ts,tsx}", "**/*.expectations.ts", "**/*.d.ts", "worker/test/**"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.expectations.ts", "**/*.d.ts", "worker/test/**", "src/test/**"],
       reporter: ["text-summary", "json-summary"],
     },
   },

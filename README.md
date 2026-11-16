@@ -16,7 +16,7 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 
 | Path                             | What it is                                                                                                                                                                             |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/main.tsx`                   | Sets up the pages: `/` is the homepage, `/games` is The Yak Pack, each game gets `/games/<slug>`, anything else shows "not found".                                                     |
+| `src/main.tsx`, `src/App.tsx`    | `App.tsx` sets up the pages: `/` is the homepage, `/games` is The Yak Pack, each game gets `/games/<slug>`, anything else shows "not found". `main.tsx` puts it on the page.           |
 | `src/pages/`                     | The homepage (`Home.tsx`, with its list of projects), The Yak Pack page (`YakPack.tsx`), the not-found page and the yak mascot (`Yak.tsx`).                                            |
 | `src/games/index.ts`             | The list of games. The Yak Pack page and the routes are both built from it.                                                                                                            |
 | `src/games/think-twice/`         | Everything for Think Twice: `ThinkTwice.tsx`, its components, puzzles and helpers.                                                                                                     |
@@ -103,7 +103,11 @@ The images are in `public/og/` (1200×630). To add a game, add it to `GAMES` in 
 
 ## Tests
 
-`npm test` runs the tests (Vitest). Each test file sits next to the file it tests. There are two sets (`test.projects` in `vite.config.ts`): `app` runs `src/` tests in Node, and `worker` runs `worker/` tests inside Cloudflare's Workers runtime (`@cloudflare/vitest-plugin`). Run one set with `npx vitest run --project worker`.
+`npm test` runs the tests (Vitest). Each test file sits next to the file it tests. There are three sets (`test.projects` in `vite.config.ts`), run one with `npx vitest run --project ui`:
+
+- `app`: the game rules and data (`src/**/*.test.ts`), in Node.
+- `ui`: the screens (`src/**/*.test.tsx`), with React Testing Library in a stand-in browser (happy-dom).
+- `worker`: the Worker (`worker/**/*.test.ts`), inside Cloudflare's Workers runtime (`@cloudflare/vitest-plugin`).
 
 `npm run coverage` runs them and reports coverage: the share of lines the tests run, counting all the code (the app and the Worker), not just the files with tests. It's written to `coverage/` (not committed). It uses Istanbul, since V8's own coverage doesn't work inside the Workers runtime.
 
@@ -123,6 +127,16 @@ Ballpark, in `src/games/ballpark/`:
 - `questions.test.ts`: every fixed question's data: unique ids and prompts, a sensible answer for its unit, the unit named in the prompt, a source, and that typing the answer scores full marks.
 - `generated.test.ts`: every generated kind of question builds a valid question for hundreds of random setups, picked questions always have a good option to pick, and a game's questions are all different and mostly fixed ones.
 - `pickers.test.ts`: the country, president and language lists, and how they're searched and suggested.
+
+The screens. These render the real app (`src/test/render.tsx` puts `App` in a memory router at any address) and act like a player: typing, clicking and reading what's on screen. Nothing talks to a server: `src/test/api.ts` answers `fetch` from routes each test sets up (`api({ "GET /api/me/games": [...] })`), and `src/test/socket.ts` stands in for WebSockets, so a test plays the room server's part (`ws.receive({ type: "state", room })`, then checks `ws.messages`). `src/test/audio.ts` stands in for Web Audio. Storage is cleared between tests (`src/test/setup.ts`).
+
+- `src/pages/pages.test.tsx`: the homepage, The Yak Pack and the not-found page.
+- `src/games/ballpark/Ballpark.test.tsx` and `src/games/slice/Slice.test.tsx`: each game's home page (creating and joining rooms, invite links, the Daily card, recent games) and room (lobby settings, guessing or picking, reveals, final scores, refusals, leaving, reconnecting, a Daily's room).
+- `pages/pages.test.tsx` in each game: your games and a game's summary.
+- `src/games/think-twice/ThinkTwice.test.tsx`: answering, grading (and marking your own when it fails), hints, keyboard shortcuts, filters, the answer sheet and saved progress.
+- `src/lib/daily/Daily.test.tsx`: both games' daily results pages, sharing, playing a day, and the list of past days.
+- `src/lib/rooms/useRoomSocket.test.tsx`: the room connection: reconnecting with backoff, the heartbeat, taps made while offline, errors and leaving (with fake timers).
+- `src/lib/sound.test.tsx`, `src/lib/session.test.tsx`, `src/games/ballpark/lib/viewport.test.tsx`: sound effects, the guest session, and the phone keyboard fix.
 
 The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: a local D1 database with every migration applied (`test/setup.ts`), real Durable Objects, and the rate limits. Each test file starts with an empty database, shared by the tests in that file. `test/helpers.ts` makes guests (with session cookies) and WebSocket clients; `test/rooms.ts` joins rooms and reaches into a room's Durable Object (to move a clock into the past, then run its alarm). The Claude API key is a stand-in (`test-key`), so no test can call the real API; grading tests fake Claude's replies.
 
