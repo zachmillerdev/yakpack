@@ -101,13 +101,22 @@ The images are in `public/og/` (1200×630). To add a game, add it to `GAMES` in 
 
 ## Tests
 
-`npm test` runs the tests (Vitest). Each test file sits next to the file it tests, in `src/games/slice/`:
+`npm test` runs the tests (Vitest). Each test file sits next to the file it tests.
+
+Slice, in `src/games/slice/`:
 
 - `match.test.ts`: how typed guesses are matched, one kind of guess at a time (capitals and punctuation, a missing "the", typos by length, numbers, last-name shortcuts, names cut short, names marked as a different thing).
 - `categories.test.ts`: every category's data (5 to 8 answers, 100 points, pick-list ids that exist), and for every free-typing category, that each answer counts under its name and aliases, plus the guesses in `categories.expectations.ts`.
-- `categories.expectations.ts`: per category, guesses that must count (including what's right in context: "Sports" is Wii Sports among Wii games) and guesses that must not ("Zelda" when two Zelda games are on the list). **A new free-typing category needs an entry here**, or the tests fail.
+- `categories.expectations.ts`: per category, guesses that must count (including what's right in context: "Sports" is Wii Sports among Wii games) and guesses that must not ("Zelda" when two Zelda games are on the list). For pick-list categories (`PICK_EXPECTATIONS`), list options that must not count: the real answers just below the top 8 and common wrong guesses (at least 3), plus tied answers that must. **Every new category needs an entry here**, or the tests fail.
 
 When a guess that's right in context isn't accepted, add it to the answer's `aliases`. When the matching accepts a different thing with a similar name ("Disneyland Paris" for Disneyland, "The Fast and the Furious" for Fast & Furious), add it to the answer's `not`. Then add both to `categories.expectations.ts`.
+
+Ballpark, in `src/games/ballpark/`:
+
+- `scoring.test.ts`: scoring (exact, factor of 2, percentages near 0% and 100%, years, places in a sequence), reading typed guesses ("1.5k", "$142m", "2 billion"), the scale buttons, and how numbers are shown.
+- `questions.test.ts`: every fixed question's data: unique ids and prompts, a sensible answer for its unit, the unit named in the prompt, a source, and that typing the answer scores full marks.
+- `generated.test.ts`: every generated kind of question builds a valid question for hundreds of random setups, picked questions always have a good option to pick, and a game's questions are all different and mostly fixed ones.
+- `pickers.test.ts`: the country, president and language lists, and how they're searched and suggested.
 
 ## Formatting and linting
 

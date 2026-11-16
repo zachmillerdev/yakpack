@@ -1,0 +1,81 @@
+// Checks every fixed Ballpark question's data (questions.ts). Run with `npm test`.
+import { describe, expect, it } from "vitest";
+import { BY_ID, QUESTION_COUNT, QUESTIONS, type Question } from "./questions";
+import { formatValue, parseGuess, scoreGuess } from "./scoring";
+
+/** Words a prompt must use for its unit, so players know what to type ("in dollars", "in kilometers"). */
+const UNIT_WORDS: Partial<Record<Question["unit"], RegExp>> = {
+  dollars: /dollars|cents/i,
+  km: /kilomet|\bkm\b/i,
+  meters: /\bmeters?\b/i,
+  minutes: /\bminutes\b/i,
+  hours: /\bhours\b/i,
+  mph: /\bmph\b|miles per hour/i,
+  years: /\byears\b/i,
+  times: /\btimes\b/i,
+};
+
+const thisYear = new Date().getUTCFullYear();
+
+describe("the question list", () => {
+  it("has at least 300 questions, and counts them right", () => {
+    expect(QUESTIONS.length).toBeGreaterThanOrEqual(300);
+    expect(QUESTION_COUNT).toBe(QUESTIONS.length);
+    expect(BY_ID.size).toBe(QUESTIONS.length);
+  });
+
+  it("has unique ids, in lowercase-with-dashes", () => {
+    const ids = QUESTIONS.map((q) => q.id);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+    expect(ids.filter((id) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id))).toEqual([]);
+  });
+
+  it("has no repeated prompts", () => {
+    const prompts = QUESTIONS.map((q) => q.prompt.toLowerCase());
+    expect(prompts.filter((p, i) => prompts.indexOf(p) !== i)).toEqual([]);
+  });
+});
+
+describe.each(QUESTIONS.map((q) => [q.id, q] as const))("%s", (_, q) => {
+  it("has a prompt, an answer as shown, an explanation and a source", () => {
+    expect(q.prompt).toMatch(/[?.]$/);
+    expect(q.answerText.trim()).not.toBe("");
+    expect(q.explanation.trim().length).toBeGreaterThan(20);
+    expect(q.source.label.trim()).not.toBe("");
+    expect(q.source.url).toMatch(/^https:\/\/\S+$/);
+  });
+
+  it("has an answer that makes sense for its unit", () => {
+    expect(Number.isFinite(q.answer)).toBe(true);
+    expect(q.answer).toBeGreaterThan(0);
+    if (q.unit === "percent") expect(q.answer).toBeLessThan(100);
+    if (q.unit === "year") {
+      expect(Number.isInteger(q.answer)).toBe(true);
+      expect(q.answer).toBeLessThanOrEqual(thisYear);
+    }
+    if (q.unit === "ordinal") expect(Number.isInteger(q.answer)).toBe(true);
+  });
+
+  it("has a count label if, and only if, it's a count", () => {
+    expect(!!q.countLabel?.trim()).toBe(q.unit === "count");
+  });
+
+  it("says its unit in the prompt", () => {
+    // Percent, count, year and ordinal questions show the unit by the guess box instead.
+    expect(UNIT_WORDS[q.unit]?.test(q.prompt) ?? true, `"${q.prompt}" should say ${q.unit}`).toBe(true);
+  });
+
+  it("scores 100 for its own answer, and less for a guess twice as big", () => {
+    expect(scoreGuess(q.answer, q.answer, q.unit)).toBe(100);
+    if (q.unit !== "year" && q.unit !== "ordinal") expect(scoreGuess(q.answer * 2, q.answer, q.unit)).toBeLessThan(100);
+  });
+
+  it("scores near-perfect when the player types the answer the way the game shows numbers", () => {
+    // formatValue rounds to 3 significant figures, so allow a little off. Percentages are typed in full, since near
+    // 0% or 100% a rounded one ("99.9%" for 99.86%) is a real miss.
+    const typed = q.unit === "percent" ? `${q.answer}%` : formatValue(q.answer, q.unit);
+    const guess = parseGuess(typed);
+    expect(guess, typed).not.toBeNull();
+    expect(scoreGuess(guess!, q.answer, q.unit)).toBeGreaterThanOrEqual(95);
+  });
+});

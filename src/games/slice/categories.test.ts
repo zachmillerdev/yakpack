@@ -49,7 +49,17 @@ describe("pick-from-a-list categories", () => {
     expect(LISTS[c.list!].options.length).toBeGreaterThan(c.answers.length * 2);
   });
 
-  describe.each(picked.filter((c) => c.id in PICK_EXPECTATIONS).map((c) => [c.id, c] as const))("%s", (_, c) => {
+  it("each has expectations written for it, with at least 3 wrong picks", () => {
+    const missing = picked.filter((c) => (PICK_EXPECTATIONS[c.id]?.no.length ?? 0) < 3).map((c) => c.id);
+    expect(missing, "add these to PICK_EXPECTATIONS in categories.expectations.ts").toEqual([]);
+  });
+
+  it("no expectations are left over for categories that don't exist", () => {
+    const ids = new Set(picked.map((c) => c.id));
+    expect(Object.keys(PICK_EXPECTATIONS).filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  describe.each(picked.map((c) => [c.id, c] as const))("%s", (_, c) => {
     /** The answer picking this list option (by its name or another name for it) counts as (its label), or null. */
     const pick = (name: string): string | null => {
       const option = LISTS[c.list!].options.find((o) => o.name === name || o.aliases.includes(name));
@@ -57,7 +67,7 @@ describe("pick-from-a-list categories", () => {
       const a = c.answers.find((a) => a.id === option!.id || a.altIds?.includes(option!.id));
       return a?.label ?? null;
     };
-    const { ok, no } = PICK_EXPECTATIONS[c.id];
+    const { ok, no } = PICK_EXPECTATIONS[c.id] ?? { ok: {}, no: [] };
     it.each(Object.entries(ok))('picking "%s" counts as %s', (name, label) => expect(pick(name)).toBe(label));
     it.each(no)('picking "%s" is wrong', (name) => expect(pick(name)).toBeNull());
   });

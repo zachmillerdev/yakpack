@@ -648,9 +648,494 @@ export const ARTIST_SONGS_OUTSIDE_TOP_8: Record<string, string[]> = {
 
 /**
  * Pick-from-a-list categories: list options (by name, as the dropdown shows them) that must count as an answer, and
- * ones that must not. Mostly for the tied answers, where several options share one slice.
+ * ones that must not. Every pick-list category needs an entry, with at least 3 `no`: the real answers just below the
+ * top 8 and common wrong guesses. `ok` covers tied answers, where several options share one slice.
  */
 export const PICK_EXPECTATIONS: Record<string, Expectation> = {
+  "populous-countries": {
+    ok: {"India":"India","China":"China","United States":"United States"},
+    no: ["Russia","Mexico","Ethiopia","Japan","Philippines"],
+  },
+  "biggest-countries": {
+    ok: {"Russia":"Russia","Canada":"Canada","United States":"United States"},
+    no: ["Kazakhstan","Algeria","Mexico","Indonesia"],
+  },
+  "spoken-languages": {
+    ok: {"English":"English","Mandarin Chinese":"Mandarin Chinese","Hindi":"Hindi"},
+    no: ["Russian","Urdu","Indonesian","German","Japanese"],
+  },
+  "olympic-golds": {
+    ok: {"United States":"United States","Soviet Union":"Soviet Union","China":"China"},
+    no: ["Hungary","Australia","Sweden","Netherlands"],
+  },
+  "populous-states": {
+    ok: {"California":"California","Texas":"Texas","Florida":"Florida"},
+    no: ["North Carolina","Michigan","New Jersey","Virginia","Washington"],
+  },
+  "biggest-states": {
+    ok: {"Alaska":"Alaska","Texas":"Texas","California":"California"},
+    no: ["Wyoming","Oregon","Michigan","Minnesota","Utah"],
+  },
+  "visited-countries": {
+    ok: {"France":"France","Spain":"Spain","United States":"United States"},
+    no: ["Germany","China","Thailand","Austria","Canada"],
+  },
+  "least-populous-countries": {
+    ok: {"Vatican City":"Vatican City","Tuvalu":"Tuvalu","Nauru":"Nauru"},
+    no: ["Saint Kitts and Nevis","Andorra","Dominica","Malta"],
+  },
+  "smallest-countries": {
+    ok: {"Vatican City":"Vatican City","Monaco":"Monaco","Nauru":"Nauru"},
+    no: ["Malta","Maldives","Grenada","Singapore"],
+  },
+  "least-populous-states": {
+    ok: {"Wyoming":"Wyoming","Vermont":"Vermont","Alaska":"Alaska"},
+    no: ["Maine","New Hampshire","Hawaii","West Virginia","Idaho"],
+  },
+  "smallest-states": {
+    ok: {"Rhode Island":"Rhode Island","Delaware":"Delaware","Connecticut":"Connecticut"},
+    no: ["Maryland","West Virginia","Maine","Indiana","South Carolina"],
+  },
+  "world-cup-wins": {
+    ok: {"Brazil":"Brazil","Germany":"Germany","Italy":"Italy"},
+    no: ["Netherlands","Portugal","Croatia","Hungary"],
+  },
+  "largest-economies": {
+    ok: {"United States":"United States","China":"China","Germany":"Germany"},
+    no: ["Italy","Canada","Brazil","South Korea","Australia"],
+  },
+  "world-heritage-sites": {
+    ok: {"Italy":"Italy","China":"China","France":"France"},
+    no: ["Russia","Iran","Japan","United States","Brazil"],
+  },
+  "winter-golds": {
+    ok: {"Norway":"Norway","United States":"United States","Germany":"Germany"},
+    no: ["Netherlands","Italy","Finland","South Korea","France"],
+  },
+  "oil-producers": {
+    ok: {"United States":"United States","Saudi Arabia":"Saudi Arabia","Russia":"Russia"},
+    no: ["Iran","Kuwait","Kazakhstan","Mexico","Norway","Venezuela"],
+  },
+  "coffee-producers": {
+    ok: {"Brazil":"Brazil","Vietnam":"Vietnam","Colombia":"Colombia"},
+    no: ["Peru","Mexico","Guatemala","Nicaragua","Kenya"],
+  },
+  "highest-states": {
+    ok: {"Alaska":"Alaska","California":"California","Colorado":"Colorado"},
+    no: ["Nevada","Idaho","Montana","Arizona","Oregon"],
+  },
+  "crust-elements": {
+    ok: {"Oxygen":"Oxygen","Silicon":"Silicon","Aluminum":"Aluminum"},
+    no: ["Titanium","Hydrogen","Carbon","Phosphorus","Manganese"],
+  },
+  "densest-elements": {
+    ok: {"Osmium":"Osmium","Iridium":"Iridium","Platinum":"Platinum"},
+    no: ["Uranium","Lead","Mercury","Silver","Iron"],
+  },
+  "largest-moons": {
+    ok: {"Ganymede":"Ganymede","Titan":"Titan","Callisto":"Callisto"},
+    no: ["Rhea","Oberon","Iapetus","Charon","Enceladus"],
+  },
+  "oldest-presidents": {
+    ok: {"Joe Biden":"Joe Biden","Donald Trump":"Donald Trump","Ronald Reagan":"Ronald Reagan"},
+    no: ["Andrew Jackson","Gerald Ford","Barack Obama","John F. Kennedy"],
+  },
+  "youngest-presidents": {
+    ok: {"Theodore Roosevelt":"Theodore Roosevelt","John F. Kennedy":"John F. Kennedy","Bill Clinton":"Bill Clinton"},
+    no: ["James K. Polk","Millard Fillmore","John Tyler","Joe Biden"],
+  },
+  "best-selling-consoles": {
+    ok: {"PlayStation 2":"PlayStation 2","Nintendo Switch":"Nintendo Switch","Nintendo DS":"Nintendo DS"},
+    no: ["Game Boy Advance","Xbox 360","PlayStation 3","Nintendo 3DS"],
+  },
+  "world-series-titles": {
+    ok: {"New York Yankees":"New York Yankees","St. Louis Cardinals":"St. Louis Cardinals","Los Angeles Dodgers":"Los Angeles Dodgers"},
+    no: ["Detroit Tigers","Atlanta Braves","Chicago Cubs","Baltimore Orioles","Houston Astros"],
+  },
+  "career-home-runs": {
+    ok: {"Barry Bonds":"Barry Bonds","Hank Aaron":"Hank Aaron","Babe Ruth":"Babe Ruth"},
+    no: ["Sammy Sosa","Frank Robinson","Mark McGwire","Mickey Mantle"],
+  },
+  "grand-slam-titles": {
+    ok: {"Novak Djokovic":"Novak Djokovic","Rafael Nadal":"Rafael Nadal","Roger Federer":"Roger Federer"},
+    no: ["Andre Agassi","Jimmy Connors","Ivan Lendl","Ken Rosewall"],
+  },
+  "f1-race-wins": {
+    ok: {"Lewis Hamilton":"Lewis Hamilton","Michael Schumacher":"Michael Schumacher","Max Verstappen":"Max Verstappen"},
+    no: ["Jackie Stewart","Jim Clark","Niki Lauda","Nelson Piquet"],
+  },
+  "champions-league-titles": {
+    ok: {"Real Madrid":"Real Madrid","AC Milan":"AC Milan","Bayern Munich":"Bayern Munich"},
+    no: ["Juventus","Benfica","Chelsea","Porto"],
+  },
+  "wine-producers": {
+    ok: {"Italy":"Italy","France":"France","Spain":"Spain"},
+    no: ["Germany","Portugal","Russia","China","Brazil"],
+  },
+  "cocoa-producers": {
+    ok: {"Ivory Coast":"Ivory Coast","Indonesia":"Indonesia","Ghana":"Ghana"},
+    no: ["Colombia","Dominican Republic","Mexico","Venezuela"],
+  },
+  "mcdonalds-countries": {
+    ok: {"United States":"United States","China":"China","Japan":"Japan"},
+    no: ["Italy","Spain","Russia","India","Mexico"],
+  },
+  "longest-coastlines": {
+    ok: {"Canada":"Canada","Norway":"Norway","Indonesia":"Indonesia"},
+    no: ["New Zealand","China","Greece","United Kingdom","Brazil"],
+  },
+  "paris-2024-medals": {
+    ok: {"United States":"United States","China":"China","United Kingdom":"Great Britain"},
+    no: ["Germany","South Korea","Canada","Brazil","New Zealand"],
+  },
+  "nobel-countries": {
+    ok: {"United States":"United States","United Kingdom":"United Kingdom","Germany":"Germany"},
+    no: ["India","China","Israel","Italy","Spain"],
+  },
+  "presidential-vetoes": {
+    ok: {"Franklin D. Roosevelt":"Franklin D. Roosevelt","Grover Cleveland":"Grover Cleveland","Harry S. Truman":"Harry S. Truman"},
+    no: ["George H. W. Bush","Calvin Coolidge","Richard Nixon","Bill Clinton","Barack Obama"],
+  },
+  "national-park-visits": {
+    ok: {"Great Smoky Mountains":"Great Smoky Mountains","Zion":"Zion","Yellowstone":"Yellowstone"},
+    no: ["Olympic","Glacier","Joshua Tree","Arches","Bryce Canyon"],
+  },
+  "busiest-airports": {
+    ok: {"Atlanta":"Atlanta","Dubai":"Dubai","Tokyo":"Tokyo Haneda"},
+    no: ["Denver","Los Angeles","Delhi","Guangzhou","Paris"],
+  },
+  "populous-us-cities": {
+    ok: {"New York":"New York","Los Angeles":"Los Angeles","Chicago":"Chicago"},
+    no: ["Dallas","San Jose","Austin","Jacksonville","Fort Worth"],
+  },
+  "concert-tours": {
+    ok: {"Taylor Swift":"Taylor Swift","Coldplay":"Coldplay","The Weeknd":"The Weeknd"},
+    no: ["Madonna","Drake","Billy Joel","Garth Brooks"],
+  },
+  "us-home-languages": {
+    ok: {"Mandarin Chinese":"Chinese","Tagalog":"Tagalog","Vietnamese":"Vietnamese","Cantonese":"Chinese"},
+    no: ["German","Japanese","Italian","Polish"],
+  },
+  "highest-rent-cities": {
+    ok: {"New York":"New York","San Francisco":"San Francisco","Boston":"Boston"},
+    no: ["Washington, D.C.","Los Angeles","Seattle","San Diego","Oakland"],
+  },
+  "beer-per-person": {
+    ok: {"Czechia":"Czech Republic","Lithuania":"Lithuania","Austria":"Austria"},
+    no: ["Belgium","Netherlands","United States","Mexico"],
+  },
+  "wine-drinkers": {
+    ok: {"United States":"United States","France":"France","Italy":"Italy"},
+    no: ["China","Portugal","Australia","Canada","Japan"],
+  },
+  "billionaire-countries": {
+    ok: {"United States":"United States","China":"China","India":"India"},
+    no: ["United Kingdom","Switzerland","France","Japan"],
+  },
+  "gdp-per-person": {
+    ok: {"Liechtenstein":"Liechtenstein","Luxembourg":"Luxembourg","Ireland":"Ireland"},
+    no: ["Qatar","Denmark","Australia","Netherlands","Sweden"],
+  },
+  "life-expectancy": {
+    ok: {"Japan":"Japan","South Korea":"South Korea","Andorra":"Andorra"},
+    no: ["France","Norway","Sweden","Canada","Israel"],
+  },
+  "richest-states": {
+    ok: {"Massachusetts":"Massachusetts","New Jersey":"New Jersey","Maryland":"Maryland"},
+    no: ["Connecticut","Colorado","Virginia","Alaska","Minnesota"],
+  },
+  "home-prices": {
+    ok: {"Hawaii":"Hawaii","California":"California","Massachusetts":"Massachusetts"},
+    no: ["Oregon","Rhode Island","Connecticut","Maryland","Arizona"],
+  },
+  "spotify-artists": {
+    ok: {"Drake":"Drake","Taylor Swift":"Taylor Swift","Bad Bunny":"Bad Bunny"},
+    no: ["Ed Sheeran","Coldplay","Rihanna","Eminem"],
+  },
+  "spotify-listeners": {
+    ok: {"Bruno Mars":"Bruno Mars","The Weeknd":"The Weeknd","Rihanna":"Rihanna"},
+    no: ["Ed Sheeran","Coldplay","Bad Bunny","Eminem"],
+  },
+  "riaa-artists": {
+    ok: {"Garth Brooks":"Garth Brooks","The Beatles":"The Beatles","Elvis Presley":"Elvis Presley"},
+    no: ["Elton John","Madonna","Metallica","Bruce Springsteen"],
+  },
+  "hot-100-top-10s": {
+    ok: {"Drake":"Drake","Taylor Swift":"Taylor Swift","Madonna":"Madonna"},
+    no: ["Bruno Mars","Lady Gaga","Ariana Grande","Kanye West"],
+  },
+  "halftime-shows": {
+    ok: {"Kendrick Lamar":"Kendrick Lamar","Michael Jackson":"Michael Jackson","Usher":"Usher"},
+    no: ["The Weeknd","Bruno Mars","Madonna","Justin Timberlake"],
+  },
+  "most-cattle": {
+    ok: {"Brazil":"Brazil","India":"India","United States":"United States"},
+    no: ["Mexico","Australia","Colombia","Russia"],
+  },
+  "most-sheep": {
+    ok: {"China":"China","India":"India","Australia":"Australia"},
+    no: ["Sudan","United Kingdom","New Zealand","Pakistan","Russia"],
+  },
+  "most-goats": {
+    ok: {"India":"India","China":"China","Nigeria":"Nigeria"},
+    no: ["Bangladesh","Sudan","Niger","Mongolia","Somalia"],
+  },
+  "most-poultry": {
+    ok: {"China":"China","Indonesia":"Indonesia","Pakistan":"Pakistan"},
+    no: ["Russia","Turkey","Bangladesh","Vietnam","Egypt"],
+  },
+  "honey-producers": {
+    ok: {"China":"China","Türkiye":"Turkey","Iran":"Iran"},
+    no: ["United States","Brazil","Canada","Spain"],
+  },
+  "mammal-species": {
+    ok: {"Indonesia":"Indonesia","Brazil":"Brazil","China":"China"},
+    no: ["Australia","India","Ecuador","Tanzania"],
+  },
+  "largest-cities-world": {
+    ok: {"Jakarta":"Jakarta","Dhaka":"Dhaka","Tokyo":"Tokyo"},
+    no: ["Mumbai","São Paulo","Beijing","Kolkata","Karachi"],
+  },
+  "most-visited-cities": {
+    ok: {"Bangkok":"Bangkok","Hong Kong":"Hong Kong","London":"London"},
+    no: ["Rome","Barcelona","Amsterdam","Prague"],
+  },
+  "us-metro-areas": {
+    ok: {"New York":"New York","Los Angeles":"Los Angeles","Chicago":"Chicago","Fort Worth":"Dallas–Fort Worth"},
+    no: ["Philadelphia","Phoenix","Boston","San Francisco","Seattle"],
+  },
+  "most-counties": {
+    ok: {"Texas":"Texas","Georgia":"Georgia","Kentucky":"Kentucky"},
+    no: ["Virginia","Tennessee","Nebraska","Indiana","California"],
+  },
+  "biggest-exporters": {
+    ok: {"China":"China","United States":"United States","Germany":"Germany"},
+    no: ["South Korea","Italy","India","Canada"],
+  },
+  "tea-producers": {
+    ok: {"China":"China","India":"India","Kenya":"Kenya"},
+    no: ["Argentina","Japan","Iran","Uganda"],
+  },
+  "rice-producers": {
+    ok: {"India":"India","China":"China","Bangladesh":"Bangladesh"},
+    no: ["Pakistan","Brazil","Japan","Cambodia","Nigeria"],
+  },
+  "cheese-producers": {
+    ok: {"United States":"United States","Germany":"Germany","France":"France"},
+    no: ["United Kingdom","Canada","Argentina","Denmark"],
+  },
+  "banana-producers": {
+    ok: {"India":"India","China":"China","Indonesia":"Indonesia"},
+    no: ["Costa Rica","Honduras","Colombia","Vietnam"],
+  },
+  "most-electoral-votes": {
+    ok: {"Ronald Reagan":"Ronald Reagan","Franklin D. Roosevelt":"Franklin D. Roosevelt","Richard Nixon":"Richard Nixon"},
+    no: ["Bill Clinton","Calvin Coolidge","Barack Obama","Donald Trump","John F. Kennedy"],
+  },
+  "busiest-ports": {
+    ok: {"Shanghai":"Shanghai","Singapore":"Singapore","Ningbo":"Ningbo-Zhoushan"},
+    no: ["Rotterdam","Hong Kong","Port Klang","Antwerp","Xiamen"],
+  },
+  "car-producers": {
+    ok: {"China":"China","United States":"United States","Japan":"Japan"},
+    no: ["Spain","Thailand","Canada","France","Turkey"],
+  },
+  "potato-producers": {
+    ok: {"China":"China","India":"India","Ukraine":"Ukraine"},
+    no: ["Poland","Netherlands","Peru","Canada"],
+  },
+  "wheat-producers": {
+    ok: {"China":"China","India":"India","Russia":"Russia"},
+    no: ["Ukraine","Argentina","Turkey","Germany","Iran"],
+  },
+  "largest-national-parks": {
+    ok: {"Wrangell–St. Elias":"Wrangell–St. Elias","Gates of the Arctic":"Gates of the Arctic","Denali":"Denali"},
+    no: ["Grand Canyon","Everglades","Kobuk Valley","Glacier","Olympic"],
+  },
+  "busiest-us-airports": {
+    ok: {"Atlanta":"Atlanta","Dallas":"Dallas/Fort Worth","Chicago":"Chicago O'Hare","Fort Worth":"Dallas/Fort Worth"},
+    no: ["Seattle","Charlotte","Miami","San Francisco","Phoenix"],
+  },
+  "soybean-producers": {
+    ok: {"Brazil":"Brazil","United States":"United States","Argentina":"Argentina"},
+    no: ["Bolivia","Ukraine","Uruguay","Indonesia"],
+  },
+  "populous-african-countries": {
+    ok: {"Nigeria":"Nigeria","Ethiopia":"Ethiopia","Egypt":"Egypt"},
+    no: ["Uganda","Algeria","Morocco","Angola","Ghana"],
+  },
+  "populous-eu-countries": {
+    ok: {"Germany":"Germany","France":"France","Italy":"Italy"},
+    no: ["Czech Republic","Sweden","Portugal","Greece","Hungary"],
+  },
+  "largest-african-countries": {
+    ok: {"Algeria":"Algeria","DR Congo":"DR Congo","Sudan":"Sudan"},
+    no: ["Ethiopia","South Africa","Mauritania","Egypt","Tanzania"],
+  },
+  "populous-americas": {
+    ok: {"United States":"United States","Brazil":"Brazil","Mexico":"Mexico"},
+    no: ["Chile","Guatemala","Ecuador","Bolivia","Cuba"],
+  },
+  "dense-states": {
+    ok: {"New Jersey":"New Jersey","Rhode Island":"Rhode Island","Massachusetts":"Massachusetts"},
+    no: ["Pennsylvania","Ohio","California","Illinois","Hawaii"],
+  },
+  "largest-state-capitals": {
+    ok: {"Phoenix":"Phoenix","Austin":"Austin","Columbus":"Columbus"},
+    no: ["Sacramento","Raleigh","Honolulu","Atlanta"],
+  },
+  "largest-cities-1900": {
+    ok: {"New York":"New York","Chicago":"Chicago","Philadelphia":"Philadelphia"},
+    no: ["San Francisco","Cincinnati","Pittsburgh","New Orleans","Detroit"],
+  },
+  "highest-capitals": {
+    ok: {"La Paz":"La Paz","Quito":"Quito","Sucre":"Sucre"},
+    no: ["Mexico City","Kabul","Nairobi","Tehran"],
+  },
+  "native-speakers": {
+    ok: {"Mandarin Chinese":"Mandarin Chinese","Spanish":"Spanish","English":"English"},
+    no: ["German","French","Urdu","Korean","Vietnamese"],
+  },
+  "beer-producers": {
+    ok: {"China":"China","United States":"United States","Brazil":"Brazil"},
+    no: ["United Kingdom","Poland","South Africa","Netherlands"],
+  },
+  "sugarcane-producers": {
+    ok: {"Brazil":"Brazil","India":"India","China":"China"},
+    no: ["Indonesia","Philippines","Guatemala","Egypt","United States"],
+  },
+  "starbucks-countries": {
+    ok: {"United States":"United States","China":"China","South Korea":"South Korea"},
+    no: ["Indonesia","Philippines","Thailand","Germany","India"],
+  },
+  "nba-career-points": {
+    ok: {"LeBron James":"LeBron James","Kareem Abdul-Jabbar":"Kareem Abdul-Jabbar","Karl Malone":"Karl Malone"},
+    no: ["Shaquille O'Neal","Carmelo Anthony","Allen Iverson","Tim Duncan"],
+  },
+  "nfl-passing-yards": {
+    ok: {"Tom Brady":"Tom Brady","Drew Brees":"Drew Brees","Peyton Manning":"Peyton Manning"},
+    no: ["Dan Marino","Eli Manning","Matt Ryan","John Elway","Patrick Mahomes"],
+  },
+  "nhl-career-goals": {
+    ok: {"Alexander Ovechkin":"Alexander Ovechkin","Wayne Gretzky":"Wayne Gretzky","Gordie Howe":"Gordie Howe"},
+    no: ["Steve Yzerman","Mario Lemieux","Mark Messier","Sidney Crosby","Teemu Selanne"],
+  },
+  "milan-cortina-2026-medals": {
+    ok: {"Norway":"Norway","United States":"United States","Italy":"Italy"},
+    no: ["Netherlands","Austria","Sweden","China","South Korea"],
+  },
+  "valuable-soccer-clubs": {
+    ok: {"Real Madrid":"Real Madrid","Barcelona":"Barcelona","Manchester United":"Manchester United"},
+    no: ["Juventus","Chelsea","Tottenham Hotspur","Atlético Madrid"],
+  },
+  "valuable-nfl-teams": {
+    ok: {"Dallas Cowboys":"Dallas Cowboys","Los Angeles Rams":"Los Angeles Rams","New York Giants":"New York Giants"},
+    no: ["Philadelphia Eagles","Washington Commanders","Chicago Bears","Houston Texans","Green Bay Packers"],
+  },
+  "mlb-strikeouts": {
+    ok: {"Nolan Ryan":"Nolan Ryan","Randy Johnson":"Randy Johnson","Roger Clemens":"Roger Clemens"},
+    no: ["Walter Johnson","Greg Maddux","Phil Niekro","Clayton Kershaw"],
+  },
+  "longest-lived-presidents": {
+    ok: {"Jimmy Carter":"Jimmy Carter","George H. W. Bush":"George H. W. Bush","Gerald Ford":"Gerald Ford"},
+    no: ["Thomas Jefferson","Richard Nixon","John Quincy Adams","Dwight D. Eisenhower"],
+  },
+  "womens-grand-slam-titles": {
+    ok: {"Margaret Court":"Margaret Court","Serena Williams":"Serena Williams","Steffi Graf":"Steffi Graf","Monica Seles":"Maureen Connolly / Monica Seles"},
+    no: ["Venus Williams","Justine Henin","Martina Hingis","Evonne Goolagong"],
+  },
+  "most-volcanoes": {
+    ok: {"United States":"United States","Japan":"Japan","Indonesia":"Indonesia","Mexico":"Ecuador / Mexico","Ecuador":"Ecuador / Mexico"},
+    no: ["Italy","Iceland","Philippines","Guatemala","New Zealand"],
+  },
+  "most-islands": {
+    ok: {"Sweden":"Sweden","Norway":"Norway","Finland":"Finland"},
+    no: ["Philippines","United Kingdom","Greece","Croatia"],
+  },
+  "most-forest": {
+    ok: {"Russia":"Russia","Brazil":"Brazil","Canada":"Canada"},
+    no: ["Peru","India","Angola","Colombia","Bolivia"],
+  },
+  "populous-european-cities": {
+    ok: {"Istanbul":"Istanbul","Moscow":"Moscow","London":"London"},
+    no: ["Paris","Bucharest","Minsk","Vienna","Hamburg"],
+  },
+  "busiest-metros": {
+    ok: {"Shanghai":"Shanghai Metro","Beijing":"Beijing Subway","Guangzhou":"Guangzhou Metro"},
+    no: ["Paris","Mexico City","London","New York","Hong Kong"],
+  },
+  "us-cities-overseas-visitors": {
+    ok: {"New York":"New York","Miami":"Miami","Orlando":"Orlando"},
+    no: ["Washington, D.C.","Chicago","Seattle","Atlanta"],
+  },
+  "gold-reserves": {
+    ok: {"United States":"United States","Germany":"Germany","Italy":"Italy"},
+    no: ["Japan","Netherlands","Turkey","Portugal"],
+  },
+  "natural-gas-producers": {
+    ok: {"United States":"United States","Russia":"Russia","Iran":"Iran"},
+    no: ["Saudi Arabia","Algeria","Turkmenistan","Malaysia","Egypt"],
+  },
+  "nuclear-power": {
+    ok: {"United States":"United States","China":"China","France":"France"},
+    no: ["Sweden","United Kingdom","Germany","Finland","Belgium"],
+  },
+  "milk-producers": {
+    ok: {"India":"India","United States":"United States","Pakistan":"Pakistan"},
+    no: ["New Zealand","Turkey","United Kingdom","Poland","Uzbekistan"],
+  },
+  "avocado-producers": {
+    ok: {"Mexico":"Mexico","Colombia":"Colombia","Dominican Republic":"Dominican Republic"},
+    no: ["Chile","Israel","Spain","Guatemala","South Africa"],
+  },
+  "cotton-producers": {
+    ok: {"China":"China","India":"India","United States":"United States"},
+    no: ["Argentina","Mali","Egypt","Greece","Burkina Faso"],
+  },
+  "gold-mining": {
+    ok: {"China":"China","Russia":"Russia","Australia":"Australia"},
+    no: ["Peru","Uzbekistan","Indonesia","South Africa","Brazil"],
+  },
+  "silver-mining": {
+    ok: {"Mexico":"Mexico","China":"China","Peru":"Peru"},
+    no: ["Argentina","Kazakhstan","Australia","India","Canada"],
+  },
+  "highest-average-elevation": {
+    ok: {"Bhutan":"Bhutan","Nepal":"Nepal","Tajikistan":"Tajikistan"},
+    no: ["Armenia","Bolivia","Ethiopia","Mongolia","Switzerland"],
+  },
+  "oldest-populations": {
+    ok: {"Monaco":"Monaco","Japan":"Japan","Andorra":"Andorra"},
+    no: ["Croatia","Bulgaria","Slovenia","Austria","Latvia"],
+  },
+  "state-gdp": {
+    ok: {"California":"California","Texas":"Texas","New York":"New York"},
+    no: ["Washington","New Jersey","North Carolina","Massachusetts","Virginia"],
+  },
+  "electoral-votes": {
+    ok: {"California":"California","Texas":"Texas","Florida":"Florida","North Carolina":"Georgia / North Carolina","Georgia":"Georgia / North Carolina"},
+    no: ["Michigan","New Jersey","Virginia","Washington","Arizona"],
+  },
+  "executive-orders": {
+    ok: {"Franklin D. Roosevelt":"Franklin D. Roosevelt","Woodrow Wilson":"Woodrow Wilson","Calvin Coolidge":"Calvin Coolidge"},
+    no: ["Barack Obama","Joe Biden","Ronald Reagan","Lyndon B. Johnson","Bill Clinton"],
+  },
+  "super-bowl-wins": {
+    ok: {"New England Patriots":"New England Patriots","Pittsburgh Steelers":"Pittsburgh Steelers","San Francisco 49ers":"San Francisco 49ers","Denver Broncos":"Broncos / Raiders / Commanders","Las Vegas Raiders":"Broncos / Raiders / Commanders","Washington Commanders":"Broncos / Raiders / Commanders"},
+    no: ["Seattle Seahawks","Baltimore Ravens","Philadelphia Eagles","Miami Dolphins","Indianapolis Colts"],
+  },
+  "mlb-career-hits": {
+    ok: {"Pete Rose":"Pete Rose","Ty Cobb":"Ty Cobb","Hank Aaron":"Hank Aaron"},
+    no: ["Carl Yastrzemski","Paul Molitor","Eddie Collins","Willie Mays"],
+  },
+  "valuable-nba-teams": {
+    ok: {"Golden State Warriors":"Golden State Warriors","Los Angeles Lakers":"Los Angeles Lakers","New York Knicks":"New York Knicks"},
+    no: ["Dallas Mavericks","Philadelphia 76ers","Toronto Raptors","Brooklyn Nets","Phoenix Suns"],
+  },
+  "valuable-mlb-teams": {
+    ok: {"New York Yankees":"New York Yankees","Los Angeles Dodgers":"Los Angeles Dodgers","Boston Red Sox":"Boston Red Sox"},
+    no: ["Los Angeles Angels","Houston Astros","Texas Rangers","St. Louis Cardinals","Seattle Mariners"],
+  },
   "florida-cities": {
     ok: { Jacksonville: "Jacksonville", Miami: "Miami", Tampa: "Tampa", Orlando: "Orlando", "Port St. Lucie": "Port St. Lucie", "St. Petersburg": "St. Petersburg", "Cape Coral": "Cape Coral", Hialeah: "Hialeah" },
     no: ["Tallahassee", "Fort Lauderdale", "Gainesville", "Key West", "Pensacola"],

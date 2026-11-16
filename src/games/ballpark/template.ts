@@ -61,7 +61,10 @@ export function normalCdf(z: number): number {
   return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
 }
 
-/** A percentage for display: whole numbers from 10% up, one decimal below that. */
+/**
+ * A percentage for display: whole numbers between 10% and 90%, one decimal nearer 0% or 100%, so 99.6% doesn't
+ * become "100%" (or 0.4% become "0%").
+ */
 export function roundPercent(p: number): number {
-  return p >= 10 ? Math.round(p) : Math.round(p * 10) / 10;
+  return p >= 10 && p <= 90 ? Math.round(p) : Math.round(p * 10) / 10;
 }

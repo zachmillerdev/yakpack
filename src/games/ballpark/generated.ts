@@ -187,7 +187,8 @@ const RELEASE: Template = {
 /** Formula questions each come up about as often as any one fixed question. */
 const FORMULA_SHARE = 1 / (QUESTIONS.length + FORMULA_TEMPLATES.length);
 
-const TEMPLATES: Template[] = [
+/** Every kind of generated question. Exported for the tests. */
+export const TEMPLATES: Template[] = [
   COUNTRY,
   PRESIDENT,
   LANGUAGE,
