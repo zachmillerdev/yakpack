@@ -76,7 +76,7 @@ export default function YakPack() {
       </main>
 
       <footer className={styles.footer}>
-        Made with a fair amount of yak shaving · <Link to="/">zachmiller.dev</Link>
+        Made with a fair amount of yak shaving · <a href="https://zachmiller.dev">zachmiller.dev</a>
       </footer>
     </div>
   );

@@ -100,7 +100,7 @@ describe("grading (Think Twice)", () => {
 
   const grade = (body: unknown, headers: Record<string, string> = {}) =>
     worker.fetch(
-      new Request("https://zachmiller.dev/api/grade", {
+      new Request("https://yakpack.fun/api/grade", {
         method: "POST",
         headers: { "cf-connecting-ip": `10.9.${Math.floor(Math.random() * 256)}.1`, ...headers },
         body: typeof body === "string" ? body : JSON.stringify(body),
@@ -157,12 +157,12 @@ describe("grading (Think Twice)", () => {
     expect((await grade("not json")).status).toBe(400);
     expect((await grade({ id: "bridge", answer: "17" }, { "content-length": "50000" })).status).toBe(413);
     expect(fetch).not.toHaveBeenCalled();
-    const get = await worker.fetch(new Request("https://zachmiller.dev/api/grade"), env);
+    const get = await worker.fetch(new Request("https://yakpack.fun/api/grade"), env);
     expect(get.status).toBe(405);
   });
 
   it("says when there's no API key", async () => {
-    const res = await worker.fetch(new Request("https://zachmiller.dev/api/grade", { method: "POST", body: "{}" }), {
+    const res = await worker.fetch(new Request("https://yakpack.fun/api/grade", { method: "POST", body: "{}" }), {
       ...env,
       ANTHROPIC_API_KEY: undefined,
     });

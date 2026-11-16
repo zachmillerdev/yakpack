@@ -1,8 +1,5 @@
 // Every page of the site, by address. main.tsx renders it in the browser's router; tests render it in a memory router.
-// On yakpack.fun the games are at the top level (/ballpark); on zachmiller.dev, / is the homepage (see src/lib/site.ts).
 import { Navigate, Route, Routes, useLocation } from "react-router";
-import { gamesPath, isHomeSite } from "./lib/site";
-import Home from "./pages/Home";
 import YakPack from "./pages/YakPack";
 import BallparkHistory from "./games/ballpark/pages/History";
 import BallparkResults from "./games/ballpark/pages/Results";
@@ -21,7 +18,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={isHomeSite(window.location.hostname) ? <Home /> : <YakPack />} />
+        <Route path="/" element={<YakPack />} />
         {GAMES.map(({ slug, Component }) => (
           <Route key={slug} path={`/${slug}`} element={<Component />} />
         ))}
@@ -33,7 +30,7 @@ export default function App() {
         <Route path="/slice/results/:id" element={<SliceResults />} />
         <Route path="/slice/daily/:day" element={<SliceDaily />} />
         <Route path="/slice/old-pies" element={<SliceOldPies />} />
-        {/* The old addresses (the Worker redirects them; this covers the app on its own, as in `npm run dev`). */}
+        {/* The games' old addresses, from when they lived at zachmiller.dev/games/…. */}
         <Route path="/games/*" element={<OldAddress />} />
         <Route path="/games" element={<OldAddress />} />
         <Route path="*" element={<NotFound />} />
@@ -42,8 +39,8 @@ export default function App() {
   );
 }
 
-/** An old /games/… address: the same page at its new address. */
+/** An old /games/… address: the same page at its new address ("/games/ballpark/history" → "/ballpark/history"). */
 function OldAddress() {
   const { pathname, search, hash } = useLocation();
-  return <Navigate replace to={`${gamesPath(pathname)}${search}${hash}`} />;
+  return <Navigate replace to={`${pathname.replace(/^\/games(?=\/|$)/, "") || "/"}${search}${hash}`} />;
 }

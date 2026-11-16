@@ -5,7 +5,6 @@
 //
 // The images are in public/og/, 1200×630 (the size every app crops to).
 import type { Env } from "./env";
-import { gamesPath, isHomeSite } from "../src/lib/site";
 
 interface Preview {
   title: string;
@@ -13,12 +12,6 @@ interface Preview {
   /** Path of the image, under public/. */
   image: string;
 }
-
-const SITE: Preview = {
-  title: "Zach Miller",
-  description: "I make small games and tools, mostly for fun.",
-  image: "/og/site.png",
-};
 
 /** The games, as their links are previewed. Titles and taglines match src/games/index.ts. */
 const GAMES: Record<string, Preview & { name: string }> = {
@@ -44,14 +37,9 @@ const GAMES: Record<string, Preview & { name: string }> = {
 
 const ROOM_CODE = /^[A-Z]{4}$/;
 
-/**
- * The preview for a page, or null to keep the default (the whole site's). On zachmiller.dev, / is the homepage; on
- * yakpack.fun, it's The Yak Pack. Old addresses (/games/ballpark) get the same preview as the new ones (/ballpark).
- */
+/** The preview for a page, or null to keep the default (the whole site's, in index.html). */
 export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
-  const trimmed = url.pathname.replace(/\/+$/, "") || "/";
-  if (trimmed === "/" && isHomeSite(url.hostname)) return SITE;
-  const path = gamesPath(trimmed);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/") {
     return {
       title: "The Yak Pack",
@@ -141,7 +129,7 @@ export async function servePage(request: Request, env: Env): Promise<Response> {
   const image = new URL(preview.image, url.origin).toString();
   const tags = [
     ["property", "og:type", "website"],
-    ["property", "og:site_name", isHomeSite(url.hostname) ? "Zach Miller" : "The Yak Pack"],
+    ["property", "og:site_name", "The Yak Pack"],
     ["property", "og:title", preview.title],
     ["property", "og:description", preview.description],
     ["property", "og:url", url.toString()],

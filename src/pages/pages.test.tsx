@@ -1,20 +1,8 @@
-// The site's own pages: the homepage, The Yak Pack and the not-found page.
+// The site's own pages: The Yak Pack (the home page) and the not-found page.
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { renderApp, location, setOrigin } from "../test/render";
+import { renderApp, location } from "../test/render";
 import { PUZZLES } from "../games/think-twice/puzzles";
-
-describe("the homepage (zachmiller.dev)", () => {
-  it("links to The Yak Pack on its own site, listing its games", () => {
-    setOrigin("http://zachmiller.localhost:8787");
-    renderApp("/");
-    expect(document.title).toBe("Zach Miller");
-    expect(screen.getByRole("heading", { level: 1, name: "Zach Miller" })).toBeInTheDocument();
-    const card = screen.getByRole("link", { name: /The Yak Pack/ });
-    expect(card).toHaveTextContent("Slice · Ballpark · Think Twice");
-    expect(card).toHaveAttribute("href", "http://yakpack.localhost:8787/");
-  });
-});
 
 it("sends the old /games/… addresses to the new ones", () => {
   renderApp("/games/ballpark/history?x=1");

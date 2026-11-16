@@ -2,7 +2,7 @@
 
 [![Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/zachmillerdev/c97456d1cee2e31852300fc6a8403fb9/raw/coverage.json)](https://github.com/zachmillerdev/yakpack/actions/workflows/test.yml)
 
-The Yak Pack, a herd of games for curious minds, live at [yakpack.fun](https://yakpack.fun). Each game lives at `/<slug>`. The same Worker also serves [zachmiller.dev](https://zachmiller.dev), Zach Miller's homepage, which links here; the games used to live there under `/games`, which now redirects here (see "Moving to yakpack.fun" below).
+The Yak Pack, a herd of games for curious minds, live at [yakpack.fun](https://yakpack.fun). Each game lives at `/<slug>`. The games used to live at zachmiller.dev/games (see "Moving to yakpack.fun" below).
 
 | Game                                                                                            | Address        |
 | ----------------------------------------------------------------------------------------------- | -------------- |
@@ -16,7 +16,7 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 
 | Path                             | What it is                                                                                                                                                                             |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/main.tsx`, `src/App.tsx`    | `App.tsx` sets up the pages: `/` is The Yak Pack (on zachmiller.dev, the homepage), each game gets `/<slug>`, anything else shows "not found". `main.tsx` puts it on the page.         |
+| `src/main.tsx`, `src/App.tsx`    | `App.tsx` sets up the pages: `/` is The Yak Pack, each game gets `/<slug>`, anything else shows "not found". `main.tsx` puts it on the page.                                           |
 | `src/pages/`                     | The homepage (`Home.tsx`, with its list of projects), The Yak Pack page (`YakPack.tsx`), the not-found page and the yak mascot (`Yak.tsx`).                                            |
 | `src/games/index.ts`             | The list of games. The Yak Pack page and the routes are both built from it.                                                                                                            |
 | `src/games/think-twice/`         | Everything for Think Twice: `ThinkTwice.tsx`, its components, puzzles and helpers.                                                                                                     |
@@ -42,7 +42,7 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 2. Add an entry to `GAMES` in `src/games/index.ts`: its `slug` (the address), title, tagline, facts and component.
 3. Optionally, add a small preview picture for its card in `GamePreview` in `src/pages/YakPack.tsx`.
 
-That's all: the card on The Yak Pack page and the `/my-game` address appear automatically. Also add the address to `run_worker_first` in `wrangler.toml` and to `isGamesPath` in `src/lib/site.ts`.
+That's all: the card on The Yak Pack page and the `/my-game` address appear automatically. Also add the address to `run_worker_first` in `wrangler.toml`, so its link previews work.
 
 ## Editing Ballpark questions
 
@@ -97,7 +97,7 @@ How a game runs (`worker/slice-room.ts`, using the same room setup as Ballpark):
 
 When a link to the site is shared (iMessage, WhatsApp, Slack, Discord…), the card comes from tags in the page's HTML: these apps don't run the site's JavaScript. `index.html` has the whole site's preview, and for the app's pages the Worker swaps in each page's own (`worker/previews.ts`, which is why `run_worker_first` in `wrangler.toml` includes the pages):
 
-- `/` and each game's page: its title, tagline and image (on zachmiller.dev, `/` is the homepage's own).
+- `/` and each game's page: its title, tagline and image.
 - A room invite (`/slice?room=KQTR`): "Join my Slice game", with the room code.
 - A game's results (`/slice/results/…`): who won and with how many points, read from the database.
 
@@ -133,7 +133,7 @@ Ballpark, in `src/games/ballpark/`:
 
 The screens. These render the real app (`src/test/render.tsx` puts `App` in a memory router at any address) and act like a player: typing, clicking and reading what's on screen. Nothing talks to a server: `src/test/api.ts` answers `fetch` from routes each test sets up (`api({ "GET /api/me/games": [...] })`), and `src/test/socket.ts` stands in for WebSockets, so a test plays the room server's part (`ws.receive({ type: "state", room })`, then checks `ws.messages`). `src/test/audio.ts` stands in for Web Audio. Storage is cleared between tests (`src/test/setup.ts`).
 
-- `src/pages/pages.test.tsx`: the homepage, The Yak Pack and the not-found page.
+- `src/pages/pages.test.tsx`: The Yak Pack (the home page) and the not-found page.
 - `src/games/ballpark/Ballpark.test.tsx` and `src/games/slice/Slice.test.tsx`: each game's home page (creating and joining rooms, invite links, the Daily card, recent games) and room (lobby settings, guessing or picking, reveals, final scores, refusals, leaving, reconnecting, a Daily's room).
 - `pages/pages.test.tsx` in each game: your games and a game's summary.
 - `src/games/ballpark/components/AtBatSounds.test.tsx`: which sounds the reveal plays, and when (the bat's crack at take-off, the rest on landing).
@@ -149,7 +149,7 @@ The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: 
 - `api.test.ts`: votes, history lists, creating and joining rooms, grading (with Claude's replies faked), the nightly run, unknown addresses.
 - `daily.test.ts`: picking days (numbering, no repeats within 21 days, Ballpark's generated questions), plays counted once, streaks, Top %, leftovers and results, and who can open a day's room.
 - `history.test.ts`: saving Ballpark and Slice games (shared places for ties, no user ids in results, all or nothing) and reading them back.
-- `sites.test.ts`: zachmiller.dev's old game addresses redirect to yakpack.fun, and `www.` addresses drop the `www.`.
+- `sites.test.ts`: www.yakpack.fun redirects to yakpack.fun.
 - `previews.test.ts`: each page's link preview, with a stand-in for the built `index.html` (so no build is needed).
 - `ballpark-room.test.ts` and `slice-room.test.ts`: whole games over WebSockets between players: joining, host controls, guesses, timers, leaving and coming back, kicking, cleanup, saving, and each game's Daily.
 
@@ -265,13 +265,13 @@ The API key must be saved in the Cloudflare dashboard as a **Secret** named `ANT
 
 To change the grading model or the rate limit, edit `MODEL` or `[ratelimits.simple]` in `wrangler.toml`.
 
-Routing: any address that isn't a built file, like `/think-twice`, is served the app's `index.html` (the `single-page-application` setting in `wrangler.toml`), and the app shows the right page. `/api/*` and the pages listed in `run_worker_first` reach the Worker first (for link previews, and redirecting zachmiller.dev's old addresses).
+Routing: any address that isn't a built file, like `/think-twice`, is served the app's `index.html` (the `single-page-application` setting in `wrangler.toml`), and the app shows the right page. `/api/*` and the pages listed in `run_worker_first` reach the Worker first (for link previews).
 
-Domains: `wrangler.toml` lists yakpack.fun and zachmiller.dev (and their `www.`, which the Worker redirects to the bare domain). A domain must be added to the same Cloudflare account (and active) before a deploy that lists it, or the deploy fails.
+Domains: `wrangler.toml` lists yakpack.fun and www.yakpack.fun (which the Worker redirects to the bare domain). A domain must be added to the same Cloudflare account (and active) before a deploy that lists it, or the deploy fails. The Worker is called `yakpack` in Cloudflare; `name` in `wrangler.toml` must match it, or a deploy creates a new Worker.
 
 ## Moving to yakpack.fun
 
-The games used to live at zachmiller.dev/games/…. Those addresses now redirect for good (301) to the same page on yakpack.fun (zachmiller.dev/games/ballpark?room=KQTR → yakpack.fun/ballpark?room=KQTR), so old links and bookmarks keep working. Accounts didn't move: browsers are signed in per domain, so everyone starts as a new guest on yakpack.fun. zachmiller.dev's homepage (`/`) is still served by this Worker, and links to yakpack.fun. `src/lib/site.ts` says which site is which; locally, zachmiller.localhost stands in for zachmiller.dev.
+The games used to live at zachmiller.dev/games/…. zachmiller.dev is now its own small site ([zachmillerdev/personal-website](https://github.com/zachmillerdev/personal-website)), which redirects those addresses for good (301) to the same page here (zachmiller.dev/games/ballpark?room=KQTR → yakpack.fun/ballpark?room=KQTR), so old links and bookmarks keep working. The app also sends any `/games/…` address it's opened at to the new one. Accounts didn't move: browsers are signed in per domain, so everyone started as a new guest on yakpack.fun.
 
 ## How Think Twice grading works
 

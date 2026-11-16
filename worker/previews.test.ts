@@ -7,7 +7,7 @@ import { saveBallparkGame, saveGameSummary } from "./history";
 import { newGuest } from "./test/helpers";
 
 const INDEX = `<!doctype html><html><head>
-<title>Zach Miller</title>
+<title>The Yak Pack</title>
 <meta name="description" content="Default" />
 <meta property="og:title" content="Default" />
 <meta name="twitter:title" content="Default" />
@@ -23,9 +23,8 @@ const ASSETS = {
 async function page(
   path: string,
   method = "GET",
-  host = "yakpack.fun",
 ): Promise<{ title: string; description: string; tags: Record<string, string>; html: string }> {
-  const res = await worker.fetch(new Request(`http://${host}${path}`, { method }), { ...env, ASSETS });
+  const res = await worker.fetch(new Request(`http://yakpack.fun${path}`, { method }), { ...env, ASSETS });
   const html = await res.text();
   const tags: Record<string, string> = {};
   for (const m of html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)) tags[m[1]] = m[2];
@@ -106,12 +105,6 @@ describe("link previews", () => {
     const res = await worker.fetch(new Request("http://yakpack.fun/og/ballpark.png"), { ...env, ASSETS });
     expect(await res.text()).toBe("png");
     expect((await page("/ballpark", "HEAD")).tags["og:title"]).toBe("Default");
-    expect((await page("/unknown-game")).title).toBe("Zach Miller");
-  });
-
-  it("previews zachmiller.dev's homepage as the personal site", async () => {
-    const p = await page("/", "GET", "zachmiller.dev");
-    expect(p.title).toBe("Zach Miller");
-    expect(p.tags["og:site_name"]).toBe("Zach Miller");
+    expect((await page("/unknown-game")).title).toBe("The Yak Pack");
   });
 });

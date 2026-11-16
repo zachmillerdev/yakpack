@@ -1,6 +1,5 @@
-// The Yak Pack server, for yakpack.fun (the games) and zachmiller.dev (the homepage, whose old /games/… addresses
-// redirect to yakpack.fun: see src/lib/site.ts). Cloudflare serves the built React app (dist/) directly; this Worker
-// handles /api/*, the pages' link previews, and those redirects:
+// The Yak Pack server, at yakpack.fun. Cloudflare serves the built React app (dist/) directly; this Worker handles
+// /api/* and the pages' link previews:
 //   POST /api/grade                       Think Twice: grades an answer with the Claude API
 //   POST /api/ballpark/rooms              Ballpark: creates a multiplayer room and returns its code
 //   GET  /api/ballpark/rooms/:code/ws     Ballpark: joins a room (WebSocket), handled by the BallparkRoom Durable Object
@@ -38,7 +37,6 @@ import {
 import { SLICE_DAILY } from "./slice-daily";
 import { BALLPARK_DAILY } from "./ballpark-daily";
 import { DAY_PATTERN, dailyDay } from "../src/lib/daily/daily";
-import { gamesOrigin, gamesPath, isGamesPath, isHomeSite } from "../src/lib/site";
 
 export { BallparkRoom } from "./ballpark-room";
 export { SliceRoom } from "./slice-room";
@@ -259,14 +257,10 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
 
-    // One address per page: www.yakpack.fun → yakpack.fun (and the same for zachmiller.dev).
+    // One address per page: www.yakpack.fun → yakpack.fun.
     if (url.hostname.startsWith("www.")) {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 301);
-    }
-    // zachmiller.dev: its old game pages are on yakpack.fun now (zachmiller.dev/games/ballpark → yakpack.fun/ballpark).
-    if (isHomeSite(url.hostname) && isGamesPath(pathname)) {
-      return Response.redirect(`${gamesOrigin(url)}${gamesPath(pathname)}${url.search}`, 301);
     }
 
     const daily = pathname.match(/^\/api\/(ballpark|slice)\/daily(\/.*)?$/);
