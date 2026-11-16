@@ -16,6 +16,7 @@ export const BALLPARK_DAILY_INFO: DailyInfo = {
   noun: "Daily",
   itemWord: "question",
   past: { label: "Past dailies", path: "/games/ballpark/past-dailies" },
+  evenCards: false,
 };
 
 export const { fetchToday, fetchLeftovers, fetchResults, shareResults } = dailyApi(BALLPARK_DAILY_INFO);

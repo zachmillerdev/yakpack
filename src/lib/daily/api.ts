@@ -22,6 +22,11 @@ export interface DailyInfo {
   itemWord: string;
   /** The list of every day's daily: its title and address. */
   past: { label: string; path: string };
+  /**
+   * On the results page, side by side: stretch the summary card to the height of the item list. Right for a short
+   * list (Slice's 5 categories); a long one (Ballpark's 10 questions) would leave the summary mostly empty.
+   */
+  evenCards: boolean;
 }
 
 async function get<T>(path: string): Promise<T> {

@@ -16,6 +16,7 @@ export const SLICE_DAILY_INFO: DailyInfo = {
   noun: "pie",
   itemWord: "category",
   past: { label: "Old pies", path: "/games/slice/old-pies" },
+  evenCards: true,
 };
 
 export const { fetchToday, fetchLeftovers, fetchResults, shareResults } = dailyApi(SLICE_DAILY_INFO);

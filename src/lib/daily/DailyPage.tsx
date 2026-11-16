@@ -133,7 +133,7 @@ function DailyResultsView({
 
   return (
     <>
-      <div className={`${styles.resultsGrid} ${open == null ? styles.even : ""}`}>
+      <div className={`${styles.resultsGrid} ${info.evenCards && open == null ? styles.even : ""}`}>
         <section className={`${ui.panel} ${styles.summary}`}>
           <div>
             <span className={styles.kicker}>

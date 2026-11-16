@@ -162,7 +162,8 @@
   align-items: start;
 }
 
-/* Side by side (desktop), the two cards match heights while no category is open; the buttons sit at the bottom. */
+/* Side by side (desktop), the two cards match heights while no item is open, for games that ask for it (evenCards);
+   the buttons sit at the bottom. */
 .resultsGrid.even {
   align-items: stretch;
 }
