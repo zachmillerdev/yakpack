@@ -64,6 +64,9 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
 
   return (
     <div className={styles.grid}>
+      <div className={styles.daily}>
+        <DailyCard />
+      </div>
       {invite ? (
         <InvitePanel
           code={invite}
@@ -136,9 +139,6 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
           </div>
         </section>
       )}
-      <div className={styles.daily}>
-        <DailyCard />
-      </div>
       <div className={styles.recent}>
         <RecentGames />
       </div>

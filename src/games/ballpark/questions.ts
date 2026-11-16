@@ -1722,17 +1722,6 @@ export const QUESTIONS: Question[] = [
     source: { label: "World Inequality Lab (2021)", url: "https://wid.world/news-article/climate-change-the-global-inequality-of-carbon-emissions/" },
   },
   {
-    id: "births-boys",
-    kind: "Everyday stats",
-    prompt: "What percent of babies born are boys?",
-    unit: "percent",
-    answer: 51.2,
-    answerText: "About 51%",
-    explanation:
-      "About 105 boys are born for every 100 girls. Boys are a little more likely to die young, so by middle age the numbers even out, and women outnumber men in old age.",
-    source: { label: "Wikipedia, Human sex ratio", url: "https://en.wikipedia.org/wiki/Human_sex_ratio" },
-  },
-  {
     id: "heartbeats-lifetime",
     kind: "Everyday stats",
     prompt: "How many times does the average person's heart beat in a lifetime?",
