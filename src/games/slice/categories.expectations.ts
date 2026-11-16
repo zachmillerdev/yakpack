@@ -314,6 +314,14 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { messi: "Lionel Messi", "lionel mesi": "Lionel Messi", ronaldo: "Cristiano Ronaldo", cr7: "Cristiano Ronaldo", "christiano ronaldo": "Cristiano Ronaldo", cruyff: "Johan Cruyff", "johann cruyff": "Johan Cruyff", platini: "Michel Platini", "van basten": "Marco van Basten", "marco van basten": "Marco van Basten", beckenbauer: "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", "di stefano": "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", r9: "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", "ronaldo nazario": "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", "kevin keegan": "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário" },
     no: ["Pelé", "Maradona", "Zidane", "Ronaldinho", "Modric", "Dembélé", "Kaka"],
   },
+  "nfl-receiving-yards": {
+    ok: { "jerry rice": "Jerry Rice", rice: "Jerry Rice", "larry fitzgerald": "Larry Fitzgerald", "larry fitzgerlad": "Larry Fitzgerald", "terrell owens": "Terrell Owens", "T.O.": "Terrell Owens", "randy moss": "Randy Moss", "isaac bruce": "Isaac Bruce", "tony gonzalez": "Tony Gonzalez", "tony gonzales": "Tony Gonzalez", "tim brown": "Tim Brown", "steve smith": "Steve Smith Sr." },
+    no: ["Antonio Brown", "Brown", "Smith", "Marvin Harrison", "Reggie Wayne", "Calvin Johnson", "Travis Kelce", "Emmitt Smith"],
+  },
+  "ncaa-basketball-titles": {
+    ok: { ucla: "UCLA", kentucky: "Kentucky", "north carolina": "North Carolina", unc: "North Carolina", uconn: "UConn", connecticut: "UConn", duke: "Duke", indiana: "Indiana", kansas: "Kansas", florida: "Florida / Villanova", villanova: "Florida / Villanova" },
+    no: ["Michigan", "Michigan State", "Louisville", "NC State", "Kansas State", "Florida State", "Gonzaga", "Syracuse", "Arizona"],
+  },
   "nfl-rushing-yards": {
     ok: { "emmitt smith": "Emmitt Smith", "emmit smith": "Emmitt Smith", "walter payton": "Walter Payton", "walter peyton": "Walter Payton", "frank gore": "Frank Gore", "barry sanders": "Barry Sanders", "adrian peterson": "Adrian Peterson", "curtis martin": "Curtis Martin", "derrick henry": "Derrick Henry", "derek henry": "Derrick Henry", "ladanian tomlinson": "LaDainian Tomlinson", tomlinson: "LaDainian Tomlinson", smith: "Emmitt Smith" },
     no: ["Jim Brown", "Eric Dickerson", "Marshawn Lynch", "Jerome Bettis", "Tony Dorsett", "Saquon Barkley"],
@@ -433,6 +441,18 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { sicilian: "Sicilian Defense", "sicilian defence": "Sicilian Defense", "1.e4 c5": "Sicilian Defense", french: "French Defense", "french defence": "French Defense", scandinavian: "Scandinavian Defense", "center counter": "Scandinavian Defense", "caro kann": "Caro-Kann Defense", "caro-kann": "Caro-Kann Defense", "queens gambit": "Queen's Gambit", "queen's gambit": "Queen's Gambit", italian: "Italian Game", "giuoco piano": "Italian Game", english: "English Opening", "english opening": "English Opening", horwitz: "Horwitz Defense" },
     no: ["Ruy Lopez", "Pirc Defense", "London System", "King's Indian", "King's Gambit", "Vienna Game", "Nimzo-Indian", "Dutch Defense", "Queen's Gambit Declined", "King's Pawn Game"],
   },
+  "india-cities": {
+    ok: { mumbai: "Mumbai", bombay: "Mumbai", delhi: "Delhi", "new delhi": "Delhi", bangalore: "Bengaluru", bengaluru: "Bengaluru", hyderabad: "Hyderabad", hyderbad: "Hyderabad", chennai: "Chennai", madras: "Chennai", ahmedabad: "Ahmedabad", kolkata: "Kolkata", calcutta: "Kolkata", surat: "Surat" },
+    no: ["Pune", "Jaipur", "Lucknow", "Kanpur", "Nagpur", "Goa", "Agra"],
+  },
+  "china-cities": {
+    ok: { shanghai: "Shanghai", beijing: "Beijing", peking: "Beijing", shenzen: "Shenzhen", guangzhou: "Guangzhou", canton: "Guangzhou", chengdu: "Chengdu", tianjin: "Tianjin", wuhan: "Wuhan", dongguan: "Dongguan" },
+    no: ["Chongqing", "Hong Kong", "Xi'an", "Hangzhou", "Shenyang", "Nanjing", "Taipei", "Macau"],
+  },
+  "us-causes-of-death": {
+    ok: { "heart disease": "Heart disease", "heart attack": "Heart disease", cancer: "Cancer", accidents: "Accidents", "unintentional injuries": "Accidents", stroke: "Stroke", copd: "Chronic lower respiratory disease", "lung disease": "Chronic lower respiratory disease", alzheimers: "Alzheimer's disease", "alzheimer's disease": "Alzheimer's disease", diabetes: "Diabetes", "kidney disease": "Kidney disease", "kidney failure": "Kidney disease" },
+    no: ["Suicide", "Liver disease", "Flu", "Pneumonia", "COVID-19", "Homicide", "Old age", "Overdoses", "Car crashes", "Dementia"],
+  },
   "twitch-followers": {
     ok: { kaicenat: "KaiCenat", "kai cenat": "KaiCenat", ibai: "Ibai", ninja: "Ninja", "tyler blevins": "Ninja", auronplay: "Auronplay", "auron play": "Auronplay", rubius: "Rubius", elrubius: "Rubius", xqc: "xQc", easyliker: "EasyLiker (TheGrefg)", thegrefg: "EasyLiker (TheGrefg)", grefg: "EasyLiker (TheGrefg)" },
     no: ["Tfue", "Shroud", "Pokimane", "Juansguarnizo", "IShowSpeed", "Jynxzi", "Summit1g", "TimTheTatman", "DrDisrespect"],
@@ -483,6 +503,18 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Pirate", "Mummy", "Werewolf", "Frankenstein", "Devil", "Clown", "Cat"],
   },
   // ── Actors' highest-grossing films ──
+  "scarlett-johansson-box-office": {
+    ok: { endgame: "Avengers: Endgame", "infinity war": "Avengers: Infinity War", avengers: "The Avengers", "age of ultron": "Avengers: Age of Ultron", "civil war": "Captain America: Civil War", "jungle book": "The Jungle Book", "jurassic world rebirth": "Jurassic World Rebirth", "winter soldier": "Captain America: The Winter Soldier", "avengers infinty war": "Avengers: Infinity War" },
+    no: ["Sing", "Iron Man 2", "Lucy", "Black Widow", "Captain Marvel", "Jurassic World", "Her"],
+  },
+  "zendaya-box-office": {
+    ok: { "brand new day": "Spider-Man: Brand New Day", "no way home": "Spider-Man: No Way Home", "the odyssey": "The Odyssey", "far from home": "Spider-Man: Far From Home", homecoming: "Spider-Man: Homecoming", "dune part two": "Dune: Part Two", "dune 2": "Dune: Part Two", dune: "Dune", "greatest showman": "The Greatest Showman" },
+    no: ["Smallfoot", "Challengers", "Space Jam: A New Legacy", "Spider-Man", "Dune: Part Three", "Euphoria"],
+  },
+  "ryan-reynolds-box-office": {
+    ok: { "deadpool and wolverine": "Deadpool & Wolverine", "deadpool 3": "Deadpool & Wolverine", "deadpool 2": "Deadpool 2", deadpool: "Deadpool", croods: "The Croods", "detective pikachu": "Detective Pikachu", "x-men origins: wolverine": "X-Men Origins: Wolverine", "x men origins": "X-Men Origins: Wolverine", "free guy": "Free Guy", "the proposal": "The Proposal" },
+    no: ["Wolverine", "Turbo", "Green Lantern", "The Croods: A New Age", "Red Notice", "IF", "Deadpool 4"],
+  },
   "tom-hanks-box-office": {
     ok: { "toy story 3": "Toy Story 3", "da vinci code": "The Da Vinci Code", "forest gump": "Forrest Gump", "angels and demons": "Angels & Demons", "saving private ryan": "Saving Private Ryan", "Toy Story 5": "Toy Story 5", "Toy Story 4": "Toy Story 4", "Toy Story 3": "Toy Story 3", "The Da Vinci Code": "The Da Vinci Code", "Forrest Gump": "Forrest Gump", "Toy Story 2": "Toy Story 2", "Angels & Demons": "Angels & Demons", "Saving Private Ryan": "Saving Private Ryan" },
     no: ["Toy Story", "Cast Away", "Big", "Apollo 13", "Toy Story 6", "Inferno"],
@@ -607,6 +639,10 @@ export const ARTIST_SONGS_OUTSIDE_TOP_8: Record<string, string[]> = {
   "spotify-arctic-monkeys": ["Arabella", "I Bet You Look Good on the Dancefloor", "Knee Socks", "When the Sun Goes Down", "Mardy Bum"],
   "spotify-bad-bunny": ["Callaita", "BAILE INoLVIDABLE", "Efecto", "Yonaguni", "Safaera"],
   "spotify-sza": ["Saturn", "Love Galore", "Open Arms", "Broken Clocks", "The Weekend"],
+  "spotify-ed-sheeran": ["Galway Girl", "Happier", "The A Team", "I See Fire", "Beautiful People"],
+  "spotify-lana-del-rey": ["Born to Die", "Diet Mountain Dew", "Doin' Time", "Radio", "Ultraviolence"],
+  "spotify-shakira": ["La Tortura", "Te Felicito", "Girl Like Me", "She Wolf", "Loca"],
+  "spotify-metallica": ["Fade to Black", "Fuel", "Seek & Destroy", "Wherever I May Roam", "The Unforgiven II"],
   "spotify-justin-timberlake": ["4 Minutes", "Give It To Me", "Ayo Technology", "Love Never Felt So Good", "Suit & Tie"],
 };
 
@@ -615,6 +651,22 @@ export const ARTIST_SONGS_OUTSIDE_TOP_8: Record<string, string[]> = {
  * ones that must not. Mostly for the tied answers, where several options share one slice.
  */
 export const PICK_EXPECTATIONS: Record<string, Expectation> = {
+  "florida-cities": {
+    ok: { Jacksonville: "Jacksonville", Miami: "Miami", Tampa: "Tampa", Orlando: "Orlando", "Port St. Lucie": "Port St. Lucie", "St. Petersburg": "St. Petersburg", "Cape Coral": "Cape Coral", Hialeah: "Hialeah" },
+    no: ["Tallahassee", "Fort Lauderdale", "Gainesville", "Key West", "Pensacola"],
+  },
+  "us-cities-1950": {
+    ok: { "New York": "New York", Chicago: "Chicago", Detroit: "Detroit", Baltimore: "Baltimore", Cleveland: "Cleveland", "St. Louis": "St. Louis" },
+    no: ["Washington, D.C.", "Boston", "Houston", "San Francisco", "Pittsburgh", "Milwaukee"],
+  },
+  "largest-armies": {
+    ok: { China: "China", India: "India", "United States": "United States", "North Korea": "North Korea", Russia: "Russia", Ukraine: "Ukraine", Pakistan: "Pakistan", Iran: "Iran" },
+    no: ["South Korea", "Ethiopia", "Vietnam", "Egypt", "Turkey", "Israel"],
+  },
+  "nba-three-pointers": {
+    ok: { "Stephen Curry": "Stephen Curry", "James Harden": "James Harden", "Ray Allen": "Ray Allen", "Klay Thompson": "Klay Thompson", "Reggie Miller": "Reggie Miller", "Paul George": "Paul George" },
+    no: ["Kyle Korver", "Kevin Durant", "Vince Carter", "Dirk Nowitzki", "Larry Bird"],
+  },
   "nba-championships": {
     ok: { "Boston Celtics": "Boston Celtics", "Los Angeles Lakers": "Los Angeles Lakers", "Detroit Pistons": "76ers / Pistons / Heat / Knicks", "Miami Heat": "76ers / Pistons / Heat / Knicks", "New York Knicks": "76ers / Pistons / Heat / Knicks", "Philadelphia 76ers": "76ers / Pistons / Heat / Knicks" },
     no: ["Houston Rockets", "Milwaukee Bucks", "Denver Nuggets", "Oklahoma City Thunder"],
