@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { AtBat } from "../atBat";
+import { play } from "../../../lib/sound";
 import styles from "./AtBatField.module.css";
 
 /** Where each at-bat's ball starts and lands (in the field's 640×150 drawing), how high it flies, and for how long. */
@@ -39,6 +40,8 @@ export default function AtBatField({ result, onLanded }: Props) {
       shadow.current?.setAttribute("cx", String(Math.min(x, 596)));
       shadow.current?.setAttribute("rx", String(3 + 6 * t));
     };
+    // The crack of the bat as the ball takes off, or for a strikeout, the pitch into the mitt (timed to the catch).
+    play(result === "K" ? "strike" : "batCrack");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       place(1);
       onLanded();

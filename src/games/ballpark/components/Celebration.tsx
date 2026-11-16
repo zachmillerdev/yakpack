@@ -17,8 +17,8 @@ interface Piece {
 }
 
 /**
- * A perfect score: "Home run!" pops up and confetti bursts from the bottom of the screen, to the crack of a bat
- * and a cheering crowd (the "homeRun" sound is timed to this: see src/lib/sound.ts).
+ * A perfect score, once the ball has cleared the fence: "Home run!" pops up and confetti bursts from the bottom of the
+ * screen, to a cheering crowd and the ballpark organ (the "homeRun" sound is timed to this: see src/lib/sound.ts).
  * With reduced motion turned on, only the banner shows, without movement.
  */
 export default function Celebration() {

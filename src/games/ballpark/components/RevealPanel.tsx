@@ -73,13 +73,13 @@ export default function RevealPanel(props: Props) {
   const [landed, setLanded] = useState(!result);
   const land = useCallback(() => setLanded(true), []);
 
-  // How you did, as the ball lands. A home run's sound comes with its celebration.
+  // How close you were, as a hit lands (the bat's crack played as it took off: see AtBatField). A home run's fanfare
+  // comes with its celebration; a strikeout's sound is the pitch into the mitt.
   const yourGuess = you?.guess ?? null;
   const yourPoints = you?.points ?? 0;
   useEffect(() => {
-    if (!landed || !you) return;
-    if (yourGuess == null) play("timesUp");
-    else if (yourPoints < 100) play(yourPoints >= 80 ? "close" : yourPoints >= 40 ? "okay" : "wayOff");
+    if (!landed || !you || yourGuess == null || yourPoints >= 100) return;
+    play(yourPoints >= 80 ? "close" : yourPoints >= 40 ? "okay" : "wayOff");
   }, [landed, you, yourGuess, yourPoints]);
 
   return (

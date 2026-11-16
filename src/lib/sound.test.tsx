@@ -21,6 +21,8 @@ const SOUNDS: SoundName[] = [
   "roundOver",
   "skip",
   "lockIn",
+  "batCrack",
+  "strike",
   "homeRun",
   "close",
   "okay",

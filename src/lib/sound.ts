@@ -25,6 +25,8 @@ export type SoundName =
   | "skip"
   // Ballpark
   | "lockIn"
+  | "batCrack"
+  | "strike"
   | "homeRun"
   | "close"
   | "okay"
@@ -440,25 +442,36 @@ const SOUNDS: Record<SoundName, (v: Voice) => void> = {
     part(v, { f: 233, to: 117, d: 0.1, g: 0.4 });
   },
   /**
-   * 100 points: a home run. The bat cracks as the "Home run!" banner pops, the crowd roars while the confetti
-   * flies (2.2s), and the ballpark organ plays a run up to a held chord.
+   * The ball leaving the bat, as your at-bat's ball takes off (AtBatField.tsx): it rings out across the ballpark and
+   * bounces back off the far side twice.
    */
-  homeRun: (v) => {
-    // The crack of the bat, heard from the stands: it rings out, and bounces back off the far side twice.
+  batCrack: (v) => {
     hit(v, { g: 1.25, echo: true });
     hit(v, { t: 0.19, g: 0.28, lowpass: 2000 });
     hit(v, { t: 0.37, g: 0.11, lowpass: 1300 });
+  },
+  /** A strikeout: the pitch whooshes past and pops into the catcher's mitt as the ball reaches it (0.45s in). */
+  strike: (v) => {
+    noise(v, { d: 0.42, g: 0.22, freq: 500, to: 2400, q: 1.4, swell: 0.3 });
+    noise(v, { t: 0.43, d: 0.05, g: 0.9, freq: 900, q: 0.8 });
+    part(v, { f: 140, to: 70, t: 0.43, d: 0.12, g: 0.7 });
+  },
+  /**
+   * 100 points: a home run, once the ball has cleared the fence (the bat's crack plays as it's hit). The crowd roars
+   * while the confetti flies (2.2s), and the ballpark organ plays a run up to a held chord.
+   */
+  homeRun: (v) => {
     // The crowd.
-    noise(v, { t: 0.12, d: 2.3, g: 0.34, freq: 1100, q: 0.5, swell: 0.45 });
-    noise(v, { t: 0.2, d: 2.1, g: 0.1, freq: 3200, kind: "highpass", swell: 0.5 });
+    noise(v, { d: 2.3, g: 0.34, freq: 1100, q: 0.5, swell: 0.4 });
+    noise(v, { t: 0.08, d: 2.1, g: 0.1, freq: 3200, kind: "highpass", swell: 0.45 });
     // The organ.
-    [72, 76, 79].forEach((n, i) => organ(v, midi(n), 0.32 + i * 0.11, 0.1, 0.1));
+    [72, 76, 79].forEach((n, i) => organ(v, midi(n), 0.2 + i * 0.11, 0.1, 0.1));
     for (const [n, g] of [
       [84, 0.11],
       [79, 0.07],
       [76, 0.07],
     ])
-      organ(v, midi(n), 0.65, 0.7, g);
+      organ(v, midi(n), 0.53, 0.7, g);
   },
   /** A close guess (80 points or more). */
   close: (v) => run(v, [72, 79], 0.1, 0.22),
