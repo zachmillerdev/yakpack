@@ -5,7 +5,7 @@ import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { loadName } from "../../../lib/rooms/tickets";
 import { DAY_PATTERN, dailyDay, longDate, playerCount, topPercent } from "../../../lib/daily/daily";
 import { fetchResults, pieName, shareResults } from "../lib/dailyApi";
-import { DAILY_CATEGORIES, DAILY_LIVES, DAILY_MAX, DAILY_TIMER } from "../dailySettings";
+import { DAILY_MAX } from "../dailySettings";
 import ui from "../../ballpark/components/ui.module.css";
 import DailyCurve from "../../../lib/daily/DailyCurve";
 import Room from "../components/Room";
@@ -27,7 +27,6 @@ export default function Daily() {
   useDocumentTitle(`Daily pie · Slice`, "/icons/slice.svg");
   const [results, setResults] = useState<DailyResults | null>(null);
   const [failed, setFailed] = useState(false);
-  const [started, setStarted] = useState(false);
   const valid = DAY_PATTERN.test(day);
 
   const load = useCallback(async () => {
@@ -79,26 +78,7 @@ export default function Daily() {
 
   if (results.status === "finished") return <ResultsView r={results} isToday={isToday} />;
 
-  // Not started: wait for a tap, since the first turn's clock starts as soon as the pie opens.
-  if (results.status === "not_played" && !started) {
-    return (
-      <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
-        <section className={ui.panel}>
-          <span className={styles.kicker}>
-            {pieName(results.number)} · {longDate(results.day)}
-          </span>
-          <p className={ui.muted}>
-            {DAILY_CATEGORIES} categories, {DAILY_TIMER} seconds a guess, {DAILY_LIVES} hearts each. The clock starts when you do.
-          </p>
-          <button className={`${ui.btn} ${ui.primary}`} type="button" autoFocus onClick={() => setStarted(true)}>
-            Start
-          </button>
-        </section>
-      </SliceShell>
-    );
-  }
-
-  // Started, or not finished: play (or carry on).
+  // Not played yet, or not finished: play (or carry on).
   return (
     <SliceShell header={false}>
       <Room key={day} code="" name={loadName() || "You"} daily={day} onExit={exit} onFinished={finished} />
