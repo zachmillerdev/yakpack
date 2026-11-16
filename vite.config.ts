@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 // @ts-ignore: Node's types aren't installed (the app runs in browsers); this file runs in Node when building.
 import { readFileSync } from "node:fs";
@@ -16,5 +16,15 @@ export default defineConfig({
     // `npm run dev` runs the app on 5173 and the Worker (wrangler dev) on 8787; send /api requests (including
     // Ballpark's WebSockets) there.
     proxy: { "/api": { target: "http://localhost:8787", ws: true } },
+  },
+  test: {
+    coverage: {
+      // `npm run coverage`. Counts all the code, the app and the Worker, whether or not any test loads it; only the
+      // tests themselves (and their test data) and type declarations are left out.
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}", "worker/**/*.ts"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.expectations.ts", "**/*.d.ts"],
+      reporter: ["text-summary", "json-summary"],
+    },
   },
 });

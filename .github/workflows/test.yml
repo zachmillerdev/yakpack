@@ -1,0 +1,41 @@
+# Checks every push the way CLAUDE.md asks before calling something done: types, lint, formatting and tests. On main,
+# it also posts the test coverage (the share of lines the tests run) to a Gist that the README's badge reads.
+# Setup: a public Gist holding a file named coverage.json, its id in the COVERAGE_GIST_ID repository variable, and a
+# token allowed to edit Gists in the GIST_TOKEN secret.
+name: Test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run coverage
+
+      - name: Read the coverage
+        id: coverage
+        run: echo "lines=$(node -p "require('./coverage/coverage-summary.json').total.lines.pct.toFixed(0)")" >> "$GITHUB_OUTPUT"
+
+      - name: Update the coverage badge
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: schneegans/dynamic-badges-action@v1.7.0
+        with:
+          auth: ${{ secrets.GIST_TOKEN }}
+          gistID: ${{ vars.COVERAGE_GIST_ID }}
+          filename: coverage.json
+          label: coverage
+          message: ${{ steps.coverage.outputs.lines }}%
+          valColorRange: ${{ steps.coverage.outputs.lines }}
+          minColorRange: 0
+          maxColorRange: 100

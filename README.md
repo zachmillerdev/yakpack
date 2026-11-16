@@ -1,5 +1,7 @@
 # The Yak Pack
 
+[![Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/zachmillerdev/c97456d1cee2e31852300fc6a8403fb9/raw/coverage.json)](https://github.com/zachmillerdev/personal-site/actions/workflows/test.yml)
+
 Zach Miller's personal site, live at [zachmiller.dev](https://zachmiller.dev). The homepage (`/`) links to each project. The first is The Yak Pack, a herd of games for curious minds, at `/games`; each game lives at `/games/<slug>`.
 
 | Game                                                                                            | Address              |
@@ -102,6 +104,10 @@ The images are in `public/og/` (1200×630). To add a game, add it to `GAMES` in 
 ## Tests
 
 `npm test` runs the tests (Vitest). Each test file sits next to the file it tests.
+
+`npm run coverage` runs them and reports coverage: the share of lines the tests run, counting all the code (the app and the Worker), not just the files with tests. It's written to `coverage/` (not committed).
+
+GitHub Actions (`.github/workflows/test.yml`) runs the type check, lint, format check and tests with coverage on every push. On `main`, it also posts the coverage to a Gist that the badge at the top reads. That needs a public Gist with a file named `coverage.json`, its id saved as the repository variable `COVERAGE_GIST_ID`, and a GitHub token that can edit Gists saved as the secret `GIST_TOKEN` (repo → Settings → Secrets and variables → Actions). A failing check doesn't stop Cloudflare from deploying.
 
 Slice, in `src/games/slice/`:
 
