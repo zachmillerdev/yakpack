@@ -43,9 +43,7 @@ export default function Standings({ players, you, outOf, title = "Scoreboard", s
               {p.id === you && <span className={styles.tag}>You</span>}
               {!p.connected && <span className={styles.tag}>Away</span>}
             </span>
-            {showAnswered && (
-              <span className={p.answered ? styles.answered : styles.waiting}>{p.answered ? "✓ In" : "Thinking…"}</span>
-            )}
+            {showAnswered && <span className={p.answered ? styles.answered : styles.waiting}>{p.answered ? "✓ In" : "Thinking…"}</span>}
             {!lobby && (
               <span className={`${styles.score} ${ui.digits}`}>
                 {p.score}

@@ -51,12 +51,7 @@ export default function Slice() {
   return (
     <SliceShell banner={screen.kind === "home"} header={screen.kind !== "room"}>
       {screen.kind === "home" && (
-        <Home
-          key={screen.message ?? screen.invite ?? "home"}
-          invite={screen.invite}
-          message={screen.message}
-          onEnterRoom={enterRoom}
-        />
+        <Home key={screen.message ?? screen.invite ?? "home"} invite={screen.invite} message={screen.message} onEnterRoom={enterRoom} />
       )}
       {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} onExit={goHome} />}
     </SliceShell>

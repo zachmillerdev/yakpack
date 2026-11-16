@@ -226,12 +226,7 @@ export default function PuzzleSheet({ puzzle, number, previous, graderOff, onRec
             <button className={`${styles.btn} ${styles.primary}`} type="button" onClick={() => void submit()}>
               Submit answer
             </button>
-            <button
-              className={styles.btn}
-              type="button"
-              disabled={hintsShown >= puzzle.hints.length}
-              onClick={showHint}
-            >
+            <button className={styles.btn} type="button" disabled={hintsShown >= puzzle.hints.length} onClick={showHint}>
               {hintsShown >= puzzle.hints.length ? "No more hints" : "Show a hint"}
             </button>
             <button className={styles.btn} type="button" onClick={showAnswer}>

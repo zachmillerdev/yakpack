@@ -48,7 +48,11 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return SITE;
   if (path === "/games") {
-    return { title: "The Yak Pack", description: "A herd of games for curious minds: Slice, Ballpark and Think Twice.", image: "/og/games.png" };
+    return {
+      title: "The Yak Pack",
+      description: "A herd of games for curious minds: Slice, Ballpark and Think Twice.",
+      image: "/og/games.png",
+    };
   }
 
   const match = path.match(/^\/games\/([a-z-]+)(?:\/(history|results)(?:\/([A-Za-z0-9_-]+))?)?$/);
@@ -128,27 +132,29 @@ export async function servePage(request: Request, env: Env): Promise<Response> {
     .map(([attr, key, value]) => `<meta ${attr}="${key}" content="${escape(value)}" />`)
     .join("\n    ");
 
-  return new HTMLRewriter()
-    // The defaults in index.html (the whole site's preview) make way for this page's.
-    .on('meta[property^="og:"], meta[name^="twitter:"]', {
-      element(el) {
-        el.remove();
-      },
-    })
-    .on('meta[name="description"]', {
-      element(el) {
-        el.setAttribute("content", preview.description);
-      },
-    })
-    .on("title", {
-      element(el) {
-        el.setInnerContent(preview.title);
-      },
-    })
-    .on("head", {
-      element(el) {
-        el.append(tags, { html: true });
-      },
-    })
-    .transform(page);
+  return (
+    new HTMLRewriter()
+      // The defaults in index.html (the whole site's preview) make way for this page's.
+      .on('meta[property^="og:"], meta[name^="twitter:"]', {
+        element(el) {
+          el.remove();
+        },
+      })
+      .on('meta[name="description"]', {
+        element(el) {
+          el.setAttribute("content", preview.description);
+        },
+      })
+      .on("title", {
+        element(el) {
+          el.setInnerContent(preview.title);
+        },
+      })
+      .on("head", {
+        element(el) {
+          el.append(tags, { html: true });
+        },
+      })
+      .transform(page)
+  );
 }

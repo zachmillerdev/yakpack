@@ -13,10 +13,7 @@ export default function Yak({ className }: { className?: string }) {
       {/* Shaggy chin */}
       <path d="M38 94 L44 108 L51 98 L60 111 L69 98 L76 108 L82 94 Z" fill="#4a3324" />
       {/* Fringe over the eyes */}
-      <path
-        d="M33 35 Q60 20 87 35 L86 51 L80 45 L74 53 L67 46 L60 54 L53 46 L46 53 L40 45 L34 51 Z"
-        fill="#3b281c"
-      />
+      <path d="M33 35 Q60 20 87 35 L86 51 L80 45 L74 53 L67 46 L60 54 L53 46 L46 53 L40 45 L34 51 Z" fill="#3b281c" />
       {/* Eyes */}
       <circle cx="47" cy="60" r="3.4" fill="#1b120c" />
       <circle cx="73" cy="60" r="3.4" fill="#1b120c" />

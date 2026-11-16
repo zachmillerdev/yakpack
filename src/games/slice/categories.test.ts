@@ -77,7 +77,9 @@ describe("free-typing categories", () => {
   describe.each(typed.map((c) => [c.id, c] as const))("%s", (_, c) => {
     it("every answer counts under its name and each of its other names", () => {
       const wrong = c.answers.flatMap((a) =>
-        [a.label, ...(a.aliases ?? [])].filter((name) => guess(c, name) !== a.label).map((name) => `${name} → ${guess(c, name)} (should be ${a.label})`),
+        [a.label, ...(a.aliases ?? [])]
+          .filter((name) => guess(c, name) !== a.label)
+          .map((name) => `${name} → ${guess(c, name)} (should be ${a.label})`),
       );
       expect(wrong).toEqual([]);
     });
@@ -98,7 +100,10 @@ describe("free-typing categories", () => {
     const expectation = EXPECTATIONS[c.id];
     if (expectation) {
       it.each(Object.entries(expectation.ok))('"%s" counts as %s', (text, label) => {
-        expect(c.answers.map((a) => a.label), "the expectation names an answer that isn't in the category").toContain(label);
+        expect(
+          c.answers.map((a) => a.label),
+          "the expectation names an answer that isn't in the category",
+        ).toContain(label);
         expect(guess(c, text)).toBe(label);
       });
       it.each(expectation.no)('"%s" is wrong', (text) => {

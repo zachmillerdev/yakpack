@@ -39,7 +39,13 @@ const COUNTRY: Template = {
   prefix: "country-pop:",
   share: 1 / 80,
   // In millions.
-  random: (rand) => String(niceTarget(COUNTRIES.filter((c) => c.population >= MIN_POP && c.population <= MAX_POP).map((c) => c.population / 1e6), rand)),
+  random: (rand) =>
+    String(
+      niceTarget(
+        COUNTRIES.filter((c) => c.population >= MIN_POP && c.population <= MAX_POP).map((c) => c.population / 1e6),
+        rand,
+      ),
+    ),
   build: (param, id) => {
     const millions = positiveInt(param);
     if (!millions) return undefined;
@@ -55,7 +61,10 @@ const COUNTRY: Template = {
       pick: "country",
       answer: target,
       answerText: show(best[0].code),
-      explanation: `Also close: ${best.slice(1, 4).map((c) => show(c.code)).join(", ")}.`,
+      explanation: `Also close: ${best
+        .slice(1, 4)
+        .map((c) => show(c.code))
+        .join(", ")}.`,
       source: POPULATION_SOURCE,
     };
   },
@@ -90,7 +99,13 @@ const LANGUAGE: Template = {
   prefix: "language:",
   share: 1 / 80,
   // In millions. Above about 150 million there are only a few giant languages, so leave those out.
-  random: (rand) => String(niceTarget(LANGUAGES.map((l) => l.millions).filter((m) => m <= 150), rand)),
+  random: (rand) =>
+    String(
+      niceTarget(
+        LANGUAGES.map((l) => l.millions).filter((m) => m <= 150),
+        rand,
+      ),
+    ),
   build: (param, id) => {
     const millions = positiveInt(param);
     if (!millions) return undefined;
@@ -106,7 +121,10 @@ const LANGUAGE: Template = {
       pick: "language",
       answer: target,
       answerText: show(best[0].id),
-      explanation: `Also close: ${best.slice(1, 4).map((l) => show(l.id)).join(", ")}.`,
+      explanation: `Also close: ${best
+        .slice(1, 4)
+        .map((l) => show(l.id))
+        .join(", ")}.`,
       source: LANGUAGES_SOURCE,
     };
   },
@@ -155,7 +173,8 @@ const RELEASE: Template = {
     return {
       id,
       kind: "History",
-      prompt: r.kind === "movie" ? `In what year did the movie "${r.title}" come out?` : `In what year did "${r.title}" by ${r.by} come out?`,
+      prompt:
+        r.kind === "movie" ? `In what year did the movie "${r.title}" come out?` : `In what year did "${r.title}" by ${r.by} come out?`,
       unit: "year",
       answer: r.year,
       answerText: String(r.year),
@@ -168,7 +187,14 @@ const RELEASE: Template = {
 /** Formula questions each come up about as often as any one fixed question. */
 const FORMULA_SHARE = 1 / (QUESTIONS.length + FORMULA_TEMPLATES.length);
 
-const TEMPLATES: Template[] = [COUNTRY, PRESIDENT, LANGUAGE, ANIMAL, RELEASE, ...FORMULA_TEMPLATES.map((t) => ({ ...t, share: FORMULA_SHARE }))];
+const TEMPLATES: Template[] = [
+  COUNTRY,
+  PRESIDENT,
+  LANGUAGE,
+  ANIMAL,
+  RELEASE,
+  ...FORMULA_TEMPLATES.map((t) => ({ ...t, share: FORMULA_SHARE })),
+];
 
 /**
  * The question ids for one game. Each question independently has a `share` chance of being each generated
@@ -188,7 +214,7 @@ export function pickQuestionIds(count: number, rand: () => number = Math.random)
     const t = TEMPLATES.find((t) => (roll -= t.share) < 0);
     let id: string | undefined;
     // Don't repeat a question within one game.
-    for (let tries = 0; t && tries < 20 && (!id || ids.includes(id)); tries++) id = `${t.prefix}${t.random(rand)}`;
+    if (t) for (let tries = 0; tries < 20 && (!id || ids.includes(id)); tries++) id = `${t.prefix}${t.random(rand)}`;
     ids.push(id && !ids.includes(id) ? id : fixed.pop()!);
   }
   return ids;

@@ -35,7 +35,8 @@ export default function QuestionCard(props: Props) {
   const scales = hasScales(question.unit);
   const value = guessWithScale(text, scales ? scale : null);
   // Spell out big guesses so a missing or extra zero is easy to spot.
-  const preview = text.trim() && value != null && (value >= 10_000 || (scales && scale)) ? formatValue(value, question.unit, question.countLabel) : null;
+  const preview =
+    text.trim() && value != null && (value >= 10_000 || (scales && scale)) ? formatValue(value, question.unit, question.countLabel) : null;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

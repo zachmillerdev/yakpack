@@ -116,8 +116,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
         <span className={ui.label}>Room code</span>
         <p className={`${styles.bigCode} ${ui.digits}`}>{room.code}</p>
         <p className={ui.muted}>
-          Friends can join from the Ballpark page with this code, or with this link:{" "}
-          <span className={styles.link}>{link}</span>{" "}
+          Friends can join from the Ballpark page with this code, or with this link: <span className={styles.link}>{link}</span>{" "}
           <button className={`${ui.btn} ${styles.copy}`} type="button" onClick={copy}>
             {copied ? "Copied" : "Copy link"}
           </button>
@@ -281,7 +280,15 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
         rows={room.players.map((p) => {
           // Everyone in the room gets a row, so the table is the full scoreboard.
           const r = reveal.results.find((x) => x.playerId === p.id);
-          return { id: p.id, name: p.name, guess: r?.guess ?? null, pick: r?.pick, points: r?.points ?? 0, total: p.score, isYou: p.id === you };
+          return {
+            id: p.id,
+            name: p.name,
+            guess: r?.guess ?? null,
+            pick: r?.pick,
+            points: r?.points ?? 0,
+            total: p.score,
+            isYou: p.id === you,
+          };
         })}
         actions={
           isHost ? (

@@ -42,7 +42,22 @@ interface Props {
 
 /** The answer, how close everyone was, and why. */
 export default function RevealPanel(props: Props) {
-  const { prompt, unit, countLabel, answer, answerText, explanation, source, rows, actions, celebrate, pickKind, round, totalRounds, outOf } = props;
+  const {
+    prompt,
+    unit,
+    countLabel,
+    answer,
+    answerText,
+    explanation,
+    source,
+    rows,
+    actions,
+    celebrate,
+    pickKind,
+    round,
+    totalRounds,
+    outOf,
+  } = props;
   const withTotals = rows.length > 0 && rows.every((r) => r.total != null);
   // With totals: ranked by game total (the scoreboard). Without: by this question's points.
   const sorted = [...rows].sort((a, b) => (withTotals ? b.total! - a.total! : 0) || b.points - a.points || a.name.localeCompare(b.name));
@@ -115,12 +130,7 @@ export default function RevealPanel(props: Props) {
 }
 
 /** "Sweden (10.6 million)" or "Abraham Lincoln (16th)" for a pick, otherwise just the number. */
-export function describeGuess(
-  r: { guess: number | null; pick?: string },
-  unit: Unit,
-  countLabel?: string,
-  pickKind?: PickKind,
-): string {
+export function describeGuess(r: { guess: number | null; pick?: string }, unit: Unit, countLabel?: string, pickKind?: PickKind): string {
   if (r.guess == null) return "No answer";
   if (r.pick && pickKind) return PICKERS[pickKind].describe(r.pick);
   return formatValue(r.guess, unit, countLabel);

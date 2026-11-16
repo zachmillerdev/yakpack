@@ -23,7 +23,9 @@ const iq: FormulaTemplate = {
     const z = (x - 100) / 15;
     const answer = roundPercent(100 * (above ? 1 - normalCdf(z) : normalCdf(z)));
     const sds = Math.abs(z);
-    const sdText = Number.isInteger(sds) ? `${sds} standard deviation${sds === 1 ? "" : "s"}` : `about ${sds.toFixed(1)} standard deviations`;
+    const sdText = Number.isInteger(sds)
+      ? `${sds} standard deviation${sds === 1 ? "" : "s"}`
+      : `about ${sds.toFixed(1)} standard deviations`;
     return {
       id,
       kind: "Bell curve",

@@ -17,7 +17,15 @@ export default function VoteButtons({ categoryId }: { categoryId: string }) {
           type="button"
           className={`${styles.thumb} ${mine === v ? styles.chosen : ""}`}
           aria-label={v === "like" ? "Like this category" : "Dislike this category"}
-          title={mine === v ? (v === "like" ? "You liked this category" : "You didn't like this category") : v === "like" ? "Like this category" : "Dislike this category"}
+          title={
+            mine === v
+              ? v === "like"
+                ? "You liked this category"
+                : "You didn't like this category"
+              : v === "like"
+                ? "Like this category"
+                : "Dislike this category"
+          }
           aria-pressed={mine === v}
           disabled={loading || !!mine}
           hidden={!!mine && mine !== v}
@@ -37,7 +45,18 @@ export default function VoteButtons({ categoryId }: { categoryId: string }) {
 
 function Thumb({ down }: { down?: boolean }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={down ? { transform: "rotate(180deg)" } : undefined}>
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={down ? { transform: "rotate(180deg)" } : undefined}
+    >
       <path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3z" />
       <path d="M7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7" />
     </svg>

@@ -72,7 +72,8 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
   const statements: D1PreparedStatement[] = [];
   for (const day of missing) {
     const recent = new Set<string>();
-    for (const [d, row] of known) if (d !== day && Math.abs(daysBetween(day, d)) <= REPEAT_WINDOW_DAYS) row.itemIds.forEach((id) => recent.add(id));
+    for (const [d, row] of known)
+      if (d !== day && Math.abs(daysBetween(day, d)) <= REPEAT_WINDOW_DAYS) row.itemIds.forEach((id) => recent.add(id));
     const itemIds = pickDailyItems(ids, recent, g.perDay);
     const number = first ? first.number + daysBetween(first.day, day) : 1 + daysBetween(missing[0], day);
     known.set(day, { day, number, itemIds });
@@ -94,7 +95,8 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
 export async function getDay(env: Env, g: DailyGame, day: string): Promise<DailyRow | null> {
   const today = dailyDay();
   if (day > today) return null;
-  const read = () => env.DB.prepare("SELECT day, number, item_ids FROM daily WHERE game = ? AND day = ?").bind(g.game, day).first<DailyDbRow>();
+  const read = () =>
+    env.DB.prepare("SELECT day, number, item_ids FROM daily WHERE game = ? AND day = ?").bind(g.game, day).first<DailyDbRow>();
   let row = await read();
   if (!row && day === today) {
     await ensureDays(env, g, today, 1);
@@ -172,7 +174,9 @@ interface PlayRow {
 
 async function myPlay(env: Env, game: string, day: string, user: User | null): Promise<PlayRow | null> {
   if (!user) return null;
-  return env.DB.prepare("SELECT day, started_at, finished_at, total, scores, game_id FROM daily_plays WHERE game = ? AND day = ? AND user_id = ?")
+  return env.DB.prepare(
+    "SELECT day, started_at, finished_at, total, scores, game_id FROM daily_plays WHERE game = ? AND day = ? AND user_id = ?",
+  )
     .bind(game, day, user.id)
     .first<PlayRow>();
 }

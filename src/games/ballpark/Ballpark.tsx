@@ -9,9 +9,7 @@ import { useFixScrollAfterKeyboard } from "./lib/viewport";
 import styles from "./Ballpark.module.css";
 
 /** On the home screen, `invite` is a room code to offer joining (from a ?room= link, or after a failed join). */
-type Screen =
-  | { kind: "home"; message?: string; invite?: string }
-  | { kind: "room"; code: string; name: string };
+type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string };
 
 /**
  * Ballpark: guess the answer, scored on how close you get. Play in a room of up to 8.
@@ -51,15 +49,10 @@ export default function Ballpark() {
 
   return (
     <BallparkShell banner={screen.kind === "home"} header={screen.kind !== "room"}>
-        {screen.kind === "home" && (
-          <Home
-            key={screen.message ?? screen.invite ?? "home"}
-            invite={screen.invite}
-            message={screen.message}
-            onEnterRoom={enterRoom}
-          />
-        )}
-        {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} onExit={goHome} />}
+      {screen.kind === "home" && (
+        <Home key={screen.message ?? screen.invite ?? "home"} invite={screen.invite} message={screen.message} onEnterRoom={enterRoom} />
+      )}
+      {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} onExit={goHome} />}
     </BallparkShell>
   );
 }

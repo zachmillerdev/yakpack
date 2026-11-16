@@ -212,7 +212,12 @@ function run(v: Voice, notes: number[], step: number, d: number, g = 0.3, t = 0)
 /** A held, organ-like note (for the ballpark organ). */
 function organ(v: Voice, f: number, t: number, d: number, g: number): void {
   const t0 = v.at + t;
-  for (const [m, level] of [[1, 1], [2, 0.5], [3, 0.25], [4, 0.12]]) {
+  for (const [m, level] of [
+    [1, 1],
+    [2, 0.5],
+    [3, 0.25],
+    [4, 0.12],
+  ]) {
     const osc = v.c.createOscillator();
     const gain = v.c.createGain();
     osc.frequency.value = f * m;
@@ -282,7 +287,14 @@ function bat(c: AudioContext): AudioBuffer {
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // The bat's main ringing pitches: [Hz, loudness, seconds to die away]...
-  const modes = [[175, 0.55, 0.045], [560, 0.75, 0.03], [1180, 1, 0.022], [1750, 0.7, 0.016], [2600, 0.5, 0.01], [3900, 0.3, 0.006]];
+  const modes = [
+    [175, 0.55, 0.045],
+    [560, 0.75, 0.03],
+    [1180, 1, 0.022],
+    [1750, 0.7, 0.016],
+    [2600, 0.5, 0.01],
+    [3900, 0.3, 0.006],
+  ];
   // ...plus a cloud of faint ones, which is what makes it sound like wood.
   for (let i = 0; i < 34; i++) modes.push([700 + random() * 4300, 0.1 + random() * 0.22, 0.004 + random() * 0.012]);
   for (const [f, amp, tau] of modes) {
@@ -441,7 +453,12 @@ const SOUNDS: Record<SoundName, (v: Voice) => void> = {
     noise(v, { t: 0.2, d: 2.1, g: 0.1, freq: 3200, kind: "highpass", swell: 0.5 });
     // The organ.
     [72, 76, 79].forEach((n, i) => organ(v, midi(n), 0.32 + i * 0.11, 0.1, 0.1));
-    for (const [n, g] of [[84, 0.11], [79, 0.07], [76, 0.07]]) organ(v, midi(n), 0.65, 0.7, g);
+    for (const [n, g] of [
+      [84, 0.11],
+      [79, 0.07],
+      [76, 0.07],
+    ])
+      organ(v, midi(n), 0.65, 0.7, g);
   },
   /** A close guess (80 points or more). */
   close: (v) => run(v, [72, 79], 0.1, 0.22),

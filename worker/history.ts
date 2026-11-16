@@ -34,42 +34,25 @@ export async function saveBallparkGame(env: Env, game: FinishedBallparkGame): Pr
   const saved = new Set(game.players.map((p) => p.userId));
 
   const statements: D1PreparedStatement[] = [
-    db.prepare("INSERT INTO games (id, game_type, settings, started_at, finished_at) VALUES (?, 'ballpark', ?, ?, ?)").bind(
-      id,
-      JSON.stringify(game.settings),
-      game.startedAt,
-      game.finishedAt,
-    ),
+    db
+      .prepare("INSERT INTO games (id, game_type, settings, started_at, finished_at) VALUES (?, 'ballpark', ?, ?, ?)")
+      .bind(id, JSON.stringify(game.settings), game.startedAt, game.finishedAt),
     ...game.players.flatMap((p, i) => [
-      db.prepare("INSERT INTO game_players (game_id, user_id, display_name, score, place) VALUES (?, ?, ?, ?, ?)").bind(
-        id,
-        p.userId,
-        p.name,
-        p.score,
-        place[i],
-      ),
+      db
+        .prepare("INSERT INTO game_players (game_id, user_id, display_name, score, place) VALUES (?, ?, ?, ?, ?)")
+        .bind(id, p.userId, p.name, p.score, place[i]),
       db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId),
     ]),
     ...game.questions.flatMap((q, position) => [
-      db.prepare("INSERT INTO ballpark_questions (game_id, position, question_id, prompt, unit, answer) VALUES (?, ?, ?, ?, ?, ?)").bind(
-        id,
-        position,
-        q.questionId,
-        q.prompt,
-        q.unit,
-        q.answer,
-      ),
+      db
+        .prepare("INSERT INTO ballpark_questions (game_id, position, question_id, prompt, unit, answer) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(id, position, q.questionId, q.prompt, q.unit, q.answer),
       ...q.guesses
         .filter((g) => saved.has(g.userId))
         .map((g) =>
-          db.prepare("INSERT INTO ballpark_guesses (game_id, position, user_id, guess, pick, points) VALUES (?, ?, ?, ?, ?, ?)").bind(
-            id,
-            position,
-            g.userId,
-            g.guess,
-            g.pick ?? null,
-            g.points,
-          ),
+          db
+            .prepare("INSERT INTO ballpark_guesses (game_id, position, user_id, guess, pick, points) VALUES (?, ?, ?, ?, ?, ?)")
+            .bind(id, position, g.userId, g.guess, g.pick ?? null, g.points),
         ),
     ]),
   ];
@@ -100,21 +83,13 @@ export async function saveGameSummary(
   const id = newId("g", 9);
   const place = places(game.players.map((p) => p.score));
   await db.batch([
-    db.prepare("INSERT INTO games (id, game_type, settings, started_at, finished_at) VALUES (?, ?, ?, ?, ?)").bind(
-      id,
-      game.gameType,
-      JSON.stringify(game.settings),
-      game.startedAt,
-      game.finishedAt,
-    ),
+    db
+      .prepare("INSERT INTO games (id, game_type, settings, started_at, finished_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(id, game.gameType, JSON.stringify(game.settings), game.startedAt, game.finishedAt),
     ...game.players.flatMap((p, i) => [
-      db.prepare("INSERT INTO game_players (game_id, user_id, display_name, score, place) VALUES (?, ?, ?, ?, ?)").bind(
-        id,
-        p.userId,
-        p.name,
-        p.score,
-        place[i],
-      ),
+      db
+        .prepare("INSERT INTO game_players (game_id, user_id, display_name, score, place) VALUES (?, ?, ?, ?, ?)")
+        .bind(id, p.userId, p.name, p.score, place[i]),
       ...(game.keepDisplayNames ? [] : [db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId)]),
     ]),
     ...extra(id),
@@ -212,7 +187,9 @@ export async function ballparkGame(env: Env, id: string, viewer: User | null): P
   // These three queries don't depend on each other, so send them together.
   const [players, questions, guesses] = await env.DB.batch([
     env.DB.prepare("SELECT user_id, display_name, score, place FROM game_players WHERE game_id = ? ORDER BY place, display_name").bind(id),
-    env.DB.prepare("SELECT position, question_id, prompt, unit, answer FROM ballpark_questions WHERE game_id = ? ORDER BY position").bind(id),
+    env.DB.prepare("SELECT position, question_id, prompt, unit, answer FROM ballpark_questions WHERE game_id = ? ORDER BY position").bind(
+      id,
+    ),
     env.DB.prepare("SELECT position, user_id, guess, pick, points FROM ballpark_guesses WHERE game_id = ?").bind(id),
   ]);
 
@@ -233,16 +210,18 @@ export async function ballparkGame(env: Env, id: string, viewer: User | null): P
       place: p.place,
       isYou: p.user_id === viewer?.id,
     })),
-    questions: (questions.results as { position: number; question_id: string; prompt: string; unit: string; answer: number }[]).map((q) => ({
-      position: q.position,
-      questionId: q.question_id,
-      prompt: q.prompt,
-      unit: q.unit,
-      answer: q.answer,
-      guesses: guessRows
-        .filter((g) => g.position === q.position)
-        .map((g) => ({ player: index.get(g.user_id) ?? -1, guess: g.guess, pick: g.pick ?? undefined, points: g.points })),
-    })),
+    questions: (questions.results as { position: number; question_id: string; prompt: string; unit: string; answer: number }[]).map(
+      (q) => ({
+        position: q.position,
+        questionId: q.question_id,
+        prompt: q.prompt,
+        unit: q.unit,
+        answer: q.answer,
+        guesses: guessRows
+          .filter((g) => g.position === q.position)
+          .map((g) => ({ player: index.get(g.user_id) ?? -1, guess: g.guess, pick: g.pick ?? undefined, points: g.points })),
+      }),
+    ),
   };
 }
 
@@ -284,7 +263,13 @@ export async function sliceGame(env: Env, id: string, viewer: User | null): Prom
         measure: c.measure,
         people: !!c.people,
         source: c.source,
-        answers: c.answers.map((a, i) => ({ id: a.id, label: a.label, valueText: a.valueText, points: a.points, foundBy: played.foundBy[i] ?? null })),
+        answers: c.answers.map((a, i) => ({
+          id: a.id,
+          label: a.label,
+          valueText: a.valueText,
+          points: a.points,
+          foundBy: played.foundBy[i] ?? null,
+        })),
       },
     ];
   });
@@ -305,7 +290,13 @@ export async function sliceGame(env: Env, id: string, viewer: User | null): Prom
     settings: { rounds: settings.rounds, timer: settings.timer, lives: settings.lives },
     startedAt: game.started_at,
     finishedAt: game.finished_at,
-    players: playerRows.map((p, i) => ({ player: i, name: p.display_name, score: p.score, place: p.place, isYou: p.user_id === viewer?.id })),
+    players: playerRows.map((p, i) => ({
+      player: i,
+      name: p.display_name,
+      score: p.score,
+      place: p.place,
+      isYou: p.user_id === viewer?.id,
+    })),
     colors,
     categories,
   };

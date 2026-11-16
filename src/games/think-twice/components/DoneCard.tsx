@@ -17,8 +17,7 @@ interface Props {
 export default function DoneCard({ category, difficulty, puzzles, progress, onRetryMissed }: Props) {
   const total = puzzles.length;
   const correct = puzzles.filter((p) => progress[p.id]?.status === "right").length;
-  const setName =
-    [difficulty !== "Any" ? difficulty : "", category !== "All" ? category : ""].filter(Boolean).join(" · ") || "Full deck";
+  const setName = [difficulty !== "Any" ? difficulty : "", category !== "All" ? category : ""].filter(Boolean).join(" · ") || "Full deck";
 
   return (
     <Sheet>
@@ -32,8 +31,8 @@ export default function DoneCard({ category, difficulty, puzzles, progress, onRe
             {correct} / {total}
           </p>
           <p className={styles.text}>
-            You've answered every puzzle in this set. Pick any square on the answer sheet below to retry it, or try
-            another category or difficulty.
+            You've answered every puzzle in this set. Pick any square on the answer sheet below to retry it, or try another category or
+            difficulty.
           </p>
           <button className={styles.btn} type="button" disabled={correct === total} onClick={onRetryMissed}>
             Retry the ones I didn't get

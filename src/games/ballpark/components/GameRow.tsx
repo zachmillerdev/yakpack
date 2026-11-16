@@ -31,7 +31,11 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
       ) : (
         multi && (
           <span className={styles.medal}>
-            {game.place! <= 3 ? <Medal place={game.place as 1 | 2 | 3} size={compact ? 22 : 26} /> : <span className={ui.digits}>{game.place}</span>}
+            {game.place! <= 3 ? (
+              <Medal place={game.place as 1 | 2 | 3} size={compact ? 22 : 26} />
+            ) : (
+              <span className={ui.digits}>{game.place}</span>
+            )}
           </span>
         )
       )}
@@ -39,8 +43,16 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
         <span className={styles.line}>
           {!slice && <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Daily" : "Friends"}</span>}
           <span>
-            {daily ? [slice ? `Daily pie #${settings.number ?? ""}` : settings.day ? `#${settings.day}` : null, game.topPercent ? `Top ${game.topPercent}%` : null].filter(Boolean).join(" · ") || "Today"
-              : multi ? `${ordinal(game.place!)} of ${game.playerCount}` : "Solo game"}
+            {daily
+              ? [
+                  slice ? `Daily pie #${settings.number ?? ""}` : settings.day ? `#${settings.day}` : null,
+                  game.topPercent ? `Top ${game.topPercent}%` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "Today"
+              : multi
+                ? `${ordinal(game.place!)} of ${game.playerCount}`
+                : "Solo game"}
             {!compact && count != null && (
               <span className={`${ui.muted} ${styles.rounds}`}>
                 {" "}
@@ -58,7 +70,17 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
 
 function CalendarIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
       <path d="M3.5 10h17M8 3v4M16 3v4" />
     </svg>

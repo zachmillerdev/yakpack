@@ -199,6 +199,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       socket.current = null;
     };
     // path, tickets and screenKey never change for a game, so they are left out here.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [code, name]);
 
   const send = useCallback((msg: Client) => {
@@ -210,6 +211,8 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     // Not connected right now: keep it, and send it once we're back (see flush).
     const r = latest.current;
     queue.current = [...queue.current, { msg, screen: r ? screenKey(r) : undefined, at: Date.now() }].slice(-5);
+    // screenKey never changes for a game.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const leave = useCallback(() => {
@@ -219,6 +222,8 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "leave" }));
     tickets.forget(code);
     ws?.close();
+    // tickets never changes for a game.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
   return { room, you, status, error, notice, send, leave };

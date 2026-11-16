@@ -47,7 +47,7 @@ describe('"the"', () => {
     expect(match("under bridge", songs)).toBe("Under the Bridge");
   });
   it("can be left out along with a typo", () => expect(match("love way you lye", songs)).toBe("Love the Way You Lie"));
-  it("a name that is only \"the\" still works", () => expect(match("the the", names("The The", "The Who"))).toBe("The The"));
+  it('a name that is only "the" still works', () => expect(match("the the", names("The The", "The Who"))).toBe("The The"));
 });
 
 describe("common respellings", () => {
@@ -191,7 +191,11 @@ describe("names marked as a different thing (`not`)", () => {
 });
 
 describe("blood types", () => {
-  const types: Matchable[] = [{ label: "O+", aliases: ["O positive"] }, { label: "O−", aliases: ["O-", "O negative"] }, { label: "AB+", aliases: ["AB positive"] }];
+  const types: Matchable[] = [
+    { label: "O+", aliases: ["O positive"] },
+    { label: "O−", aliases: ["O-", "O negative"] },
+    { label: "AB+", aliases: ["AB positive"] },
+  ];
 
   it("keep their sign", () => {
     expect(match("o+", types, false)).toBe("O+");

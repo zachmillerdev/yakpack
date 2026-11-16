@@ -16,7 +16,8 @@ export function useBallparkSounds(room: RoomView | null, you: string | null): vo
     } else if (room.phase === "question") {
       if (before.phase === "lobby") play("start");
       else if (before.phase === "reveal") play("next");
-      else if (room.round === before.round && (room.yourGuess ?? room.yourPick) != null && (before.yourGuess ?? before.yourPick) == null) play("lockIn");
+      else if (room.round === before.round && (room.yourGuess ?? room.yourPick) != null && (before.yourGuess ?? before.yourPick) == null)
+        play("lockIn");
     } else if (room.phase === "reveal") {
       if (before.phase !== "question") return;
       // How you did. 100 points is a home run: the celebration plays its own sound (Celebration.tsx).

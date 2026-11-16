@@ -105,45 +105,38 @@ export default function ThinkTwice() {
 
   return (
     <div className={styles.page}>
-    <div className={styles.wrap}>
-      <Header solved={solved} total={PUZZLES.length} />
-      <Filters
-        puzzles={PUZZLES}
-        category={category}
-        difficulty={difficulty}
-        matches={matches}
-        onCategory={changeCategory}
-        onDifficulty={changeDifficulty}
-      />
-      {puzzle ? (
-        <PuzzleSheet
-          key={attempt}
-          puzzle={puzzle}
-          number={current! + 1}
-          previous={progress[puzzle.id]}
-          graderOff={graderOff}
-          onRecord={record}
-          onNext={goNext}
-          onSkip={skip}
-        />
-      ) : (
-        <DoneCard
+      <div className={styles.wrap}>
+        <Header solved={solved} total={PUZZLES.length} />
+        <Filters
+          puzzles={PUZZLES}
           category={category}
           difficulty={difficulty}
-          puzzles={PUZZLES.filter((p) => matches(p))}
-          progress={progress}
-          onRetryMissed={retryMissed}
+          matches={matches}
+          onCategory={changeCategory}
+          onDifficulty={changeDifficulty}
         />
-      )}
-      <AnswerSheet
-        puzzles={PUZZLES}
-        progress={progress}
-        current={current}
-        matches={matches}
-        onOpen={open}
-        onReset={reset}
-      />
-    </div>
+        {puzzle ? (
+          <PuzzleSheet
+            key={attempt}
+            puzzle={puzzle}
+            number={current! + 1}
+            previous={progress[puzzle.id]}
+            graderOff={graderOff}
+            onRecord={record}
+            onNext={goNext}
+            onSkip={skip}
+          />
+        ) : (
+          <DoneCard
+            category={category}
+            difficulty={difficulty}
+            puzzles={PUZZLES.filter((p) => matches(p))}
+            progress={progress}
+            onRetryMissed={retryMissed}
+          />
+        )}
+        <AnswerSheet puzzles={PUZZLES} progress={progress} current={current} matches={matches} onOpen={open} onReset={reset} />
+      </div>
     </div>
   );
 }

@@ -69,7 +69,9 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
   if (!room || !you) {
     return (
       <section className={ui.panel}>
-        <p className={ui.muted}>{status === "closed" ? "Couldn't connect to the room." : daily ? "Warming up the pie…" : `Joining room ${code}…`}</p>
+        <p className={ui.muted}>
+          {status === "closed" ? "Couldn't connect to the room." : daily ? "Warming up the pie…" : `Joining room ${code}…`}
+        </p>
         {status === "closed" && (
           <button className={ui.btn} type="button" onClick={() => onExit()}>
             Back
@@ -103,7 +105,9 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
       {room.phase === "finished" &&
         (room.daily ? (
           <section className={ui.panel}>
-            <p className={ui.muted}>{room.daily.saved ? "Opening your results…" : "Saving your pie… If this takes a while, reload the page."}</p>
+            <p className={ui.muted}>
+              {room.daily.saved ? "Opening your results…" : "Saving your pie… If this takes a while, reload the page."}
+            </p>
           </section>
         ) : (
           <Final room={room} you={you} isHost={isHost} send={send} />
@@ -218,16 +222,20 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
               ))}
             </div>
             {ROUND_OPTIONS.some((r) => r > room.categoryCount) && (
-              <p className={styles.hint}>
-                {room.categoryCount} categories so far, so longer games are coming soon.
-              </p>
+              <p className={styles.hint}>{room.categoryCount} categories so far, so longer games are coming soon.</p>
             )}
           </div>
           <div>
             <span className={ui.label}>Lives per category</span>
             <div className={ui.seg} role="group" aria-label="Lives per category">
               {LIVES_OPTIONS.map((n) => (
-                <button key={n} type="button" aria-pressed={room.settings.lives === n} disabled={!isHost} onClick={() => setSettings({ lives: n })}>
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={room.settings.lives === n}
+                  disabled={!isHost}
+                  onClick={() => setSettings({ lives: n })}
+                >
                   {n}
                 </button>
               ))}
@@ -237,7 +245,13 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             <span className={ui.label}>Time per turn</span>
             <div className={ui.seg} role="group" aria-label="Time per turn">
               {TIMER_OPTIONS.map((t) => (
-                <button key={t} type="button" aria-pressed={room.settings.timer === t} disabled={!isHost} onClick={() => setSettings({ timer: t })}>
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={room.settings.timer === t}
+                  disabled={!isHost}
+                  onClick={() => setSettings({ timer: t })}
+                >
                   {t ? `${t}s` : "Unlimited"}
                 </button>
               ))}
@@ -413,7 +427,8 @@ function Turns({
                   check={(id) => {
                     const name = list.options.find((o) => o.id === id)?.name;
                     if (foundIds.has(id)) return `${name} is already taken. Try another.`;
-                    if (wrongIds.has(id)) return `${name} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
+                    if (wrongIds.has(id))
+                      return `${name} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
                     return null;
                   }}
                   onPick={(pick) => guess({ type: "guess", pick })}
@@ -425,7 +440,8 @@ function Turns({
                     const key = compactText(text);
                     if (!key) return "Type an answer first.";
                     if (category.answers.some((a) => compactText(a.label) === key)) return `${text.trim()} is already taken. Try another.`;
-                    if (wrongIds.has(key)) return `${text.trim()} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
+                    if (wrongIds.has(key))
+                      return `${text.trim()} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
                     return null;
                   }}
                   onGuess={(text) => guess({ type: "guess", text })}
@@ -597,23 +613,23 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
           </p>
         </section>
       ) : (
-      <section className={ui.panel}>
-        <div className={styles.boardHead}>
-          <h3 className={styles.panelLabel}>Scoreboard</h3>
-          <span className={styles.panelLabel}>Points</span>
-        </div>
-        <ol className={styles.players}>
-          {ranked.map((p) => (
-            <li key={p.id} className={`${styles.player} ${p.id === you ? styles.you : ""}`}>
-              <span className={styles.rank}>{1 + ranked.filter((o) => o.score > p.score).length}</span>
-              {dot(p)}
-              <span className={styles.playerName}>{p.name}</span>
-              <span className={styles.roundPts}>{room.roundPoints[p.id] ? `+${room.roundPoints[p.id]}` : ""}</span>
-              <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <section className={ui.panel}>
+          <div className={styles.boardHead}>
+            <h3 className={styles.panelLabel}>Scoreboard</h3>
+            <span className={styles.panelLabel}>Points</span>
+          </div>
+          <ol className={styles.players}>
+            {ranked.map((p) => (
+              <li key={p.id} className={`${styles.player} ${p.id === you ? styles.you : ""}`}>
+                <span className={styles.rank}>{1 + ranked.filter((o) => o.score > p.score).length}</span>
+                {dot(p)}
+                <span className={styles.playerName}>{p.name}</span>
+                <span className={styles.roundPts}>{room.roundPoints[p.id] ? `+${room.roundPoints[p.id]}` : ""}</span>
+                <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
       {isHost && <ActionBar>{nextButton}</ActionBar>}
     </>
@@ -640,7 +656,11 @@ function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         {sorted.map((p, i) => (
           <li key={p.id} className={`${styles.player} ${p.id === you ? styles.you : ""}`}>
             <span className={styles.medalSlot}>
-              {ranked && places[i] ? <Medal place={places[i]!} size={30} /> : <span className={ui.digits}>{1 + sorted.filter((o) => o.score > p.score).length}</span>}
+              {ranked && places[i] ? (
+                <Medal place={places[i]!} size={30} />
+              ) : (
+                <span className={ui.digits}>{1 + sorted.filter((o) => o.score > p.score).length}</span>
+              )}
             </span>
             {dot(p)}
             <span className={styles.playerName}>{p.name}</span>

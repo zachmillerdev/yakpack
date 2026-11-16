@@ -1,0 +1,10 @@
+# Category and puzzle data: one answer per line reads better than Prettier's wrapping.
+src/games/slice/categories.ts
+src/games/slice/categories.expectations.ts
+src/games/slice/lists.ts
+src/games/ballpark/questions.ts
+src/games/ballpark/countries.ts
+src/games/ballpark/animals.ts
+src/games/think-twice/puzzles/
+package-lock.json
+migrations/

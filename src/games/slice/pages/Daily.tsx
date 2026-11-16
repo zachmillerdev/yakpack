@@ -3,13 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import type { DailyResults } from "../../../lib/apiTypes";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { loadName } from "../../../lib/rooms/tickets";
-import {
-  DAY_PATTERN,
-  dailyDay,
-  longDate,
-  playerCount,
-  topPercent,
-} from "../../../lib/daily/daily";
+import { DAY_PATTERN, dailyDay, longDate, playerCount, topPercent } from "../../../lib/daily/daily";
 import { fetchResults, pieName, shareResults } from "../lib/dailyApi";
 import { DAILY_MAX } from "../dailySettings";
 import ui from "../../ballpark/components/ui.module.css";
@@ -62,9 +56,7 @@ export default function Daily() {
       <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
         <section className={ui.panel}>
           <p className={failed ? ui.error : ui.muted}>
-            {failed
-              ? "Couldn't load this pie. Try again in a moment."
-              : "There's no pie for that day."}
+            {failed ? "Couldn't load this pie. Try again in a moment." : "There's no pie for that day."}
           </p>
           <Link className={styles.textLink} to="/games/slice/old-pies">
             See old pies →
@@ -84,20 +76,12 @@ export default function Daily() {
     );
   }
 
-  if (results.status === "finished")
-    return <ResultsView r={results} isToday={isToday} />;
+  if (results.status === "finished") return <ResultsView r={results} isToday={isToday} />;
 
   // Not played yet, or not finished: play (or carry on).
   return (
     <SliceShell header={false}>
-      <Room
-        key={day}
-        code=""
-        name={loadName() || "You"}
-        daily={day}
-        onExit={exit}
-        onFinished={finished}
-      />
+      <Room key={day} code="" name={loadName() || "You"} daily={day} onExit={exit} onFinished={finished} />
     </SliceShell>
   );
 }
@@ -109,21 +93,13 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
   const top = topPercent(r.counts, r.total);
   const share = async () => {
     const result = await shareResults(r.day);
-    setShared(
-      result === "copied"
-        ? "Copied!"
-        : result === "failed"
-          ? "Couldn't share"
-          : null,
-    );
+    setShared(result === "copied" ? "Copied!" : result === "failed" ? "Couldn't share" : null);
     setTimeout(() => setShared(null), 2000);
   };
 
   return (
     <SliceShell back={{ to: "/games/slice", label: "Slice" }}>
-      <div
-        className={`${styles.resultsGrid} ${open == null ? styles.even : ""}`}
-      >
+      <div className={`${styles.resultsGrid} ${open == null ? styles.even : ""}`}>
         <section className={`${ui.panel} ${styles.summary}`}>
           <div>
             <span className={styles.kicker}>
@@ -144,18 +120,11 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
             </p>
           </div>
           <div className={styles.buttons}>
-            <button
-              className={`${ui.btn} ${ui.primary}`}
-              type="button"
-              onClick={share}
-            >
+            <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={share}>
               {shared ?? "Share"}
             </button>
             {r.gameId ? (
-              <Link
-                className={`${ui.btn} ${styles.linkBtn}`}
-                to={`/games/slice/results/${r.gameId}`}
-              >
+              <Link className={`${ui.btn} ${styles.linkBtn}`} to={`/games/slice/results/${r.gameId}`}>
                 See answers
               </Link>
             ) : (
@@ -174,12 +143,7 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
               const isOpen = open === i;
               return (
                 <li key={c.id} className={styles.cat}>
-                  <button
-                    className={styles.catBtn}
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpen(isOpen ? null : i)}
-                  >
+                  <button className={styles.catBtn} type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
                     <span className={styles.catTitle}>{c.title}</span>
                     <span className={styles.catScore}>{c.score}</span>
                     <TopPill top={catTop} />
@@ -189,18 +153,10 @@ function ResultsView({ r, isToday }: { r: Finished; isToday: boolean }) {
                   </button>
                   {isOpen && (
                     <div className={styles.catOpen}>
-                      <DailyCurve
-                        counts={c.counts}
-                        score={c.score}
-                        max={100}
-                        height={96}
-                      />
+                      <DailyCurve counts={c.counts} score={c.score} max={100} height={96} />
                       <p className={styles.curveNote}>
                         You scored {c.score} of 100
-                        {catTop != null
-                          ? `: Top ${catTop}% in this category`
-                          : ""}
-                        .
+                        {catTop != null ? `: Top ${catTop}% in this category` : ""}.
                       </p>
                     </div>
                   )}

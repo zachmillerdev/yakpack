@@ -139,4 +139,5 @@ export function suggestIn(options: PickOption[], text: string, limit = 6, alphab
 }
 
 export const findOption = (kind: PickKind, text: string) => findIn(PICKERS[kind].options, text);
-export const suggestOptions = (kind: PickKind, text: string, limit = 6) => suggestIn(PICKERS[kind].options, text, limit, kind === "country");
+export const suggestOptions = (kind: PickKind, text: string, limit = 6) =>
+  suggestIn(PICKERS[kind].options, text, limit, kind === "country");

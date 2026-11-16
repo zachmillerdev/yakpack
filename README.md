@@ -2,36 +2,36 @@
 
 Zach Miller's personal site, live at [zachmiller.dev](https://zachmiller.dev). The homepage (`/`) links to each project. The first is The Yak Pack, a herd of games for curious minds, at `/games`; each game lives at `/games/<slug>`.
 
-| Game | Address |
-|---|---|
-| Think Twice: classic interview brain teasers, graded by Claude | `/games/think-twice` |
-| Ballpark: guess the answer, scored on how close you get. Rooms of up to 8 players | `/games/ballpark` |
+| Game                                                                              | Address              |
+| --------------------------------------------------------------------------------- | -------------------- |
+| Think Twice: classic interview brain teasers, graded by Claude                    | `/games/think-twice` |
+| Ballpark: guess the answer, scored on how close you get. Rooms of up to 8 players | `/games/ballpark`    |
 
 Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every push to `main` deploys automatically.
 
 ## Project layout
 
-| Path | What it is |
-|---|---|
-| `src/main.tsx` | Sets up the pages: `/` is the homepage, `/games` is The Yak Pack, each game gets `/games/<slug>`, anything else shows "not found". |
-| `src/pages/` | The homepage (`Home.tsx`, with its list of projects), The Yak Pack page (`YakPack.tsx`), the not-found page and the yak mascot (`Yak.tsx`). |
-| `src/games/index.ts` | The list of games. The Yak Pack page and the routes are both built from it. |
-| `src/games/think-twice/` | Everything for Think Twice: `ThinkTwice.tsx`, its components, puzzles and helpers. |
-| `src/games/think-twice/puzzles/` | One file per puzzle, plus `index.ts`, which sets the question order. Most edits happen here. |
-| `src/styles/global.css` | Site-wide basics only. Each page sets its own colours and fonts in its own `*.module.css`. |
-| `src/lib/` | Small helpers shared by every page. |
-| `src/games/ballpark/` | Everything for Ballpark. `questions.ts` holds every question and answer; `scoring.ts` the scoring. |
-| `src/games/slice/` | Everything for Slice. `categories.ts` holds every category and its answers (usually 8); `lists.ts` the lists players pick answers from. |
-| `src/lib/rooms/` | The browser side of multiplayer rooms, shared by Ballpark and Slice: the WebSocket connection that survives phone drops (`useRoomSocket.ts`) and the reconnect secrets (`tickets.ts`). |
-| `worker/index.ts` | The server's routes: Think Twice grading (`POST /api/grade`) and creating Ballpark and Slice rooms. |
-| `worker/ballpark-room.ts` | One Ballpark multiplayer room (a Cloudflare Durable Object): players, host controls, timer. Saves each finished game to the database. |
-| `worker/slice-room.ts` | One Slice room: turn order, right and wrong answers, turn timers. Saves each finished game's standings. |
-| `worker/session.ts` | Guest users and session cookies. |
-| `worker/history.ts` | Saving finished games, and reading them back for the history and results pages. |
-| `migrations/` | The database's tables, as numbered SQL files. |
-| `src/lib/apiTypes.ts` | The shapes of API responses, shared by the Worker and the pages. |
-| `wrangler.toml` | Cloudflare settings: the model, the rate limit, and how addresses are routed. |
-| `index.html` | The page shell Vite builds from. |
+| Path                             | What it is                                                                                                                                                                             |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.tsx`                   | Sets up the pages: `/` is the homepage, `/games` is The Yak Pack, each game gets `/games/<slug>`, anything else shows "not found".                                                     |
+| `src/pages/`                     | The homepage (`Home.tsx`, with its list of projects), The Yak Pack page (`YakPack.tsx`), the not-found page and the yak mascot (`Yak.tsx`).                                            |
+| `src/games/index.ts`             | The list of games. The Yak Pack page and the routes are both built from it.                                                                                                            |
+| `src/games/think-twice/`         | Everything for Think Twice: `ThinkTwice.tsx`, its components, puzzles and helpers.                                                                                                     |
+| `src/games/think-twice/puzzles/` | One file per puzzle, plus `index.ts`, which sets the question order. Most edits happen here.                                                                                           |
+| `src/styles/global.css`          | Site-wide basics only. Each page sets its own colours and fonts in its own `*.module.css`.                                                                                             |
+| `src/lib/`                       | Small helpers shared by every page.                                                                                                                                                    |
+| `src/games/ballpark/`            | Everything for Ballpark. `questions.ts` holds every question and answer; `scoring.ts` the scoring.                                                                                     |
+| `src/games/slice/`               | Everything for Slice. `categories.ts` holds every category and its answers (usually 8); `lists.ts` the lists players pick answers from.                                                |
+| `src/lib/rooms/`                 | The browser side of multiplayer rooms, shared by Ballpark and Slice: the WebSocket connection that survives phone drops (`useRoomSocket.ts`) and the reconnect secrets (`tickets.ts`). |
+| `worker/index.ts`                | The server's routes: Think Twice grading (`POST /api/grade`) and creating Ballpark and Slice rooms.                                                                                    |
+| `worker/ballpark-room.ts`        | One Ballpark multiplayer room (a Cloudflare Durable Object): players, host controls, timer. Saves each finished game to the database.                                                  |
+| `worker/slice-room.ts`           | One Slice room: turn order, right and wrong answers, turn timers. Saves each finished game's standings.                                                                                |
+| `worker/session.ts`              | Guest users and session cookies.                                                                                                                                                       |
+| `worker/history.ts`              | Saving finished games, and reading them back for the history and results pages.                                                                                                        |
+| `migrations/`                    | The database's tables, as numbered SQL files.                                                                                                                                          |
+| `src/lib/apiTypes.ts`            | The shapes of API responses, shared by the Worker and the pages.                                                                                                                       |
+| `wrangler.toml`                  | Cloudflare settings: the model, the rate limit, and how addresses are routed.                                                                                                          |
+| `index.html`                     | The page shell Vite builds from.                                                                                                                                                       |
 
 ## Adding a game
 
@@ -107,6 +107,13 @@ The images are in `public/og/` (1200×630). To add a game, add it to `GAMES` in 
 - `categories.expectations.ts`: per category, guesses that must count (including what's right in context: "Sports" is Wii Sports among Wii games) and guesses that must not ("Zelda" when two Zelda games are on the list). **A new free-typing category needs an entry here**, or the tests fail.
 
 When a guess that's right in context isn't accepted, add it to the answer's `aliases`. When the matching accepts a different thing with a similar name ("Disneyland Paris" for Disneyland, "The Fast and the Furious" for Fast & Furious), add it to the answer's `not`. Then add both to `categories.expectations.ts`.
+
+## Formatting and linting
+
+- `npm run format` formats everything with Prettier (`.prettierrc.json`: 140 characters a line). `npm run format:check` only checks. The category, puzzle and country data is left as it is (`.prettierignore`), one answer to a line.
+- `npm run lint` runs Oxlint (`.oxlintrc.json`): likely bugs, plus React's hook rules (hooks called in the same order every render, and effects listing what they use). It's used instead of ESLint because `typescript-eslint` doesn't support TypeScript 7 yet.
+
+When a rule is wrong for one line, turn it off there with a reason: `// oxlint-disable-next-line react-hooks/exhaustive-deps`, as in `useRoomSocket.ts`.
 
 ## Sound effects
 

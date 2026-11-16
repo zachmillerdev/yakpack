@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ui from "./ui.module.css";
 import styles from "./Pager.module.css";
 
@@ -11,8 +11,13 @@ export const PAGE_SIZE = 10;
  */
 export function usePaged<T>(items: T[], resetKey: unknown = null, size = PAGE_SIZE) {
   const [page, setPage] = useState(0);
+  // A new resetKey: back to page 1, straight away (set during render, so there's no extra render with the old page).
+  const [key, setKey] = useState(resetKey);
+  if (key !== resetKey) {
+    setKey(resetKey);
+    setPage(0);
+  }
   const pages = Math.max(1, Math.ceil(items.length / size));
-  useEffect(() => setPage(0), [resetKey]);
   const current = Math.min(page, pages - 1);
   return { page: current, pages, setPage, items: items.slice(current * size, current * size + size) };
 }

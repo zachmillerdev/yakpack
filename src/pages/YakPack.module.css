@@ -393,9 +393,7 @@
   min-height: 132px;
   padding: 18px 22px;
   color: #f1f5ee;
-  background:
-    radial-gradient(ellipse 90% 70% at 50% -20%, rgba(255, 244, 214, 0.16), transparent 70%),
-    #07130e;
+  background: radial-gradient(ellipse 90% 70% at 50% -20%, rgba(255, 244, 214, 0.16), transparent 70%), #07130e;
   border-bottom: 1px solid var(--line);
 }
 
@@ -506,7 +504,11 @@
 
 .bakeryLabel {
   margin-bottom: 2px;
-  font: 600 1rem "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  font:
+    600 1rem "Fredoka",
+    "Trebuchet MS",
+    system-ui,
+    sans-serif;
   color: #e2552f;
 }
 

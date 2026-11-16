@@ -57,30 +57,77 @@ describe("picking a day's items (Slice's categories here)", () => {
 
 describe("Top %", () => {
   it("the best score alone is Top 1%", () => {
-    const counts: [number, number][] = [[900, 1], [500, 99]];
+    const counts: [number, number][] = [
+      [900, 1],
+      [500, 99],
+    ];
     expect(topPercent(counts, 900)).toBe(1);
   });
 
   it("counts a tie as a win", () => {
     // 100 players: 10 ahead of a 30-way tie, 60 behind. You beat the 60 and tie the 29 others: 89 of 99, Top 10%.
-    const counts: [number, number][] = [[100, 10], [80, 30], [20, 60]];
+    const counts: [number, number][] = [
+      [100, 10],
+      [80, 30],
+      [20, 60],
+    ];
     expect(topPercent(counts, 80)).toBe(10);
   });
 
   it("gives everyone tied for the best score Top 1%", () => {
     // 4 players, 3 of them on a perfect 100.
-    expect(topPercent([[100, 3], [40, 1]], 100)).toBe(1);
-    expect(topPercent([[100, 3], [40, 1]], 40)).toBe(100);
+    expect(
+      topPercent(
+        [
+          [100, 3],
+          [40, 1],
+        ],
+        100,
+      ),
+    ).toBe(1);
+    expect(
+      topPercent(
+        [
+          [100, 3],
+          [40, 1],
+        ],
+        40,
+      ),
+    ).toBe(100);
   });
 
   it("compares you with the others only (two players: win, tie, lose)", () => {
-    expect(topPercent([[90, 1], [50, 1]], 90)).toBe(1);
+    expect(
+      topPercent(
+        [
+          [90, 1],
+          [50, 1],
+        ],
+        90,
+      ),
+    ).toBe(1);
     expect(topPercent([[70, 2]], 70)).toBe(1);
-    expect(topPercent([[90, 1], [50, 1]], 50)).toBe(100);
+    expect(
+      topPercent(
+        [
+          [90, 1],
+          [50, 1],
+        ],
+        50,
+      ),
+    ).toBe(100);
   });
 
   it("the worst score is Top 100%", () => {
-    expect(topPercent([[900, 9], [10, 1]], 10)).toBe(100);
+    expect(
+      topPercent(
+        [
+          [900, 9],
+          [10, 1],
+        ],
+        10,
+      ),
+    ).toBe(100);
   });
 
   it("is null for the only player, with nobody to compare against yet", () => {
@@ -97,21 +144,49 @@ describe("Top %", () => {
 
 describe("the curve", () => {
   it("shows two players far apart as two humps with a real dip between them", () => {
-    const curve = scoreCurve([[380, 1], [473, 1]], 1000);
+    const curve = scoreCurve(
+      [
+        [380, 1],
+        [473, 1],
+      ],
+      1000,
+    );
     const at = (x: number) => curve.reduce((best, p) => (Math.abs(p[0] - x) < Math.abs(best[0] - x) ? p : best))[1];
     expect(at(426)).toBeLessThan(0.5 * Math.min(at(380), at(473)));
   });
 
   it("smooths more for spread-out scores and less as players pile up, within 2–6% of the top score", () => {
-    const few = curveBandwidth([[200, 1], [800, 1]], 1000);
-    const many = curveBandwidth([[450, 400], [500, 500], [550, 400]], 1000);
+    const few = curveBandwidth(
+      [
+        [200, 1],
+        [800, 1],
+      ],
+      1000,
+    );
+    const many = curveBandwidth(
+      [
+        [450, 400],
+        [500, 500],
+        [550, 400],
+      ],
+      1000,
+    );
     expect(few).toBeLessThanOrEqual(60);
     expect(many).toBeGreaterThanOrEqual(20);
     expect(many).toBeLessThan(few);
   });
 
   it("peaks at 1 where most scores are", () => {
-    const curve = scoreCurve([[300, 1], [600, 50], [900, 2]], 1000, 40, 100);
+    const curve = scoreCurve(
+      [
+        [300, 1],
+        [600, 50],
+        [900, 2],
+      ],
+      1000,
+      40,
+      100,
+    );
     const peak = curve.reduce((best, p) => (p[1] > best[1] ? p : best));
     expect(peak[1]).toBe(1);
     expect(peak[0]).toBe(600);

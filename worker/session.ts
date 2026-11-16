@@ -19,7 +19,10 @@ export interface User {
 export function newId(prefix: string, bytes = 12): string {
   const raw = crypto.getRandomValues(new Uint8Array(bytes));
   // base64url: letters, digits, - and _, safe in URLs and cookies.
-  const text = btoa(String.fromCharCode(...raw)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const text = btoa(String.fromCharCode(...raw))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
   return `${prefix}_${text}`;
 }
 
@@ -64,7 +67,9 @@ export async function currentUser(request: Request, env: Env): Promise<User | nu
 
   // Keep active visitors signed in: push the expiry back once it's within 30 days.
   if (session.expires_at - now < 30 * DAY_MS) {
-    await env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?").bind(now + SESSION_DAYS * DAY_MS, hash).run();
+    await env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?")
+      .bind(now + SESSION_DAYS * DAY_MS, hash)
+      .run();
   }
 
   // A guest that was merged into another account follows the merge (at most a few hops).

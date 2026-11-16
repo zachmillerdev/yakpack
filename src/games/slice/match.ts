@@ -58,9 +58,40 @@ const allowedMistakes = (length: number) => (length < 5 ? 0 : length < 9 ? 1 : 2
 
 /** Words too generic to identify an answer by themselves ("Lake", "River"). */
 const GENERIC = new Set([
-  "lake", "river", "sea", "mount", "mountain", "city", "airport", "international", "national", "park", "tour", "inc",
-  "group", "company", "county", "stadium", "island", "islands", "desert", "empire", "dynasty", "caliphate", "state",
-  "states", "united", "new", "great", "south", "north", "west", "east", "movie", "show", "game",
+  "lake",
+  "river",
+  "sea",
+  "mount",
+  "mountain",
+  "city",
+  "airport",
+  "international",
+  "national",
+  "park",
+  "tour",
+  "inc",
+  "group",
+  "company",
+  "county",
+  "stadium",
+  "island",
+  "islands",
+  "desert",
+  "empire",
+  "dynasty",
+  "caliphate",
+  "state",
+  "states",
+  "united",
+  "new",
+  "great",
+  "south",
+  "north",
+  "west",
+  "east",
+  "movie",
+  "show",
+  "game",
 ]);
 
 export interface Matchable {
@@ -179,7 +210,13 @@ export function matchAnswer(text: string, answers: Matchable[], shortcuts = true
   return matchWith(plainWords, text, open, shortcuts, typos) ?? matchWith(wordsWithoutThe, text, open, shortcuts, typos);
 }
 
-function matchWith(wordsOf: (s: string) => string[], text: string, answers: Matchable[], shortcuts: boolean, typos: boolean): number | null {
+function matchWith(
+  wordsOf: (s: string) => string[],
+  text: string,
+  answers: Matchable[],
+  shortcuts: boolean,
+  typos: boolean,
+): number | null {
   const typed = wordsOf(text).join("");
   if (!typed) return null;
   const typedNumbers = numbersIn(text);

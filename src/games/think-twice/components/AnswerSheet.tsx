@@ -29,8 +29,8 @@ export default function AnswerSheet({ puzzles, progress, current, matches, onOpe
     <section>
       <h4 className={styles.heading}>
         <span>
-          Answer sheet · {count("right")} correct · {count("partial")} partly correct · {count("wrong")} incorrect ·{" "}
-          {count("shown")} revealed · {puzzles.length - results.length} open
+          Answer sheet · {count("right")} correct · {count("partial")} partly correct · {count("wrong")} incorrect · {count("shown")}{" "}
+          revealed · {puzzles.length - results.length} open
         </span>
         {confirming ? (
           <span className={styles.confirm}>
@@ -58,9 +58,7 @@ export default function AnswerSheet({ puzzles, progress, current, matches, onOpe
       <div className={styles.grid}>
         {puzzles.map((p, i) => {
           const s = progress[p.id]?.status;
-          const cls = [styles.cell, s && styles[s], i === current && styles.current, !matches(p) && styles.off]
-            .filter(Boolean)
-            .join(" ");
+          const cls = [styles.cell, s && styles[s], i === current && styles.current, !matches(p) && styles.off].filter(Boolean).join(" ");
           return (
             <button
               key={p.id}

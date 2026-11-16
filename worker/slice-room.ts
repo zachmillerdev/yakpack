@@ -252,7 +252,16 @@ export class SliceRoom extends DurableObject<Env> {
       return this.join(name, owner.token, userId);
     }
     // First visit: the one player, and straight into the first category.
-    const player: Player = { id: crypto.randomUUID(), name: name || "You", token: crypto.randomUUID(), joinedAt: Date.now(), score: 0, connected: true, color: 0, userId };
+    const player: Player = {
+      id: crypto.randomUUID(),
+      name: name || "You",
+      token: crypto.randomUUID(),
+      joinedAt: Date.now(),
+      score: 0,
+      connected: true,
+      color: 0,
+      userId,
+    };
     room.players.push(player);
     room.hostId = player.id;
     this.startGame();
@@ -331,7 +340,7 @@ export class SliceRoom extends DurableObject<Env> {
     // Joining mid-category: they go last in this category's turn order, with a full set of lives.
     if (room.phase === "turns") {
       room.order.push(player.id);
-      room.lives = { ...(room.lives ?? {}), [player.id]: room.settings.lives ?? DEFAULT_LIVES };
+      room.lives = { ...room.lives, [player.id]: room.settings.lives ?? DEFAULT_LIVES };
     }
     return { player };
   }
@@ -389,12 +398,22 @@ export class SliceRoom extends DurableObject<Env> {
         }
         if (index >= 0 && room.foundBy[index]) {
           // Already found: not a miss, and it's still their turn.
-          ws.send(JSON.stringify({ type: "notice", message: `${category.answers[index].label} is already taken. Try another.` } satisfies ServerMessage));
+          ws.send(
+            JSON.stringify({
+              type: "notice",
+              message: `${category.answers[index].label} is already taken. Try another.`,
+            } satisfies ServerMessage),
+          );
           return;
         }
         if (index < 0 && room.wrongIds.includes(key)) {
           // Someone already tried it: tell them, and let them pick again.
-          ws.send(JSON.stringify({ type: "notice", message: `${named} was already guessed, and ${people ? "they're" : "it's"} not on the list. Try another.` } satisfies ServerMessage));
+          ws.send(
+            JSON.stringify({
+              type: "notice",
+              message: `${named} was already guessed, and ${people ? "they're" : "it's"} not on the list. Try another.`,
+            } satisfies ServerMessage),
+          );
           return;
         }
         if (index >= 0) {
@@ -657,7 +676,7 @@ export class SliceRoom extends DurableObject<Env> {
 
   private loseLife(id: string): void {
     const room = this.room!;
-    room.lives = { ...(room.lives ?? {}), [id]: Math.max(0, this.livesLeft(id) - 1) };
+    room.lives = { ...room.lives, [id]: Math.max(0, this.livesLeft(id) - 1) };
   }
 
   /** Players still in this category (with lives left) who are connected. */
@@ -822,7 +841,15 @@ export class SliceRoom extends DurableObject<Env> {
           keepDisplayNames: true,
         },
         (gameId) =>
-          finishPlayStatements(this.env, { game: DAILY_GAME, day: daily.day, userId: player.userId!, total: player.score, scores, gameId, finishedAt }),
+          finishPlayStatements(this.env, {
+            game: DAILY_GAME,
+            day: daily.day,
+            userId: player.userId!,
+            total: player.score,
+            scores,
+            gameId,
+            finishedAt,
+          }),
       );
     } catch (err) {
       console.error("Couldn't save a daily pie", err);

@@ -43,7 +43,10 @@
 
 .small {
   margin-top: 6px;
-  font: 500 0.85rem "IBM Plex Mono", ui-monospace, monospace;
+  font:
+    500 0.85rem "IBM Plex Mono",
+    ui-monospace,
+    monospace;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: #f1f5ee;

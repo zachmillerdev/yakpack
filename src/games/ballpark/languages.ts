@@ -107,7 +107,10 @@ const list: [string, number, string[]?][] = [
 ];
 
 export const LANGUAGES: Language[] = list.map(([name, millions, aliases]) => ({
-  id: name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, ""),
+  id: name
+    .toLowerCase()
+    .replace(/[^a-z]+/g, "-")
+    .replace(/^-|-$/g, ""),
   name,
   aliases: aliases ?? [],
   millions,

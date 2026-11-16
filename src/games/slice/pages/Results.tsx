@@ -58,7 +58,11 @@ export default function Results() {
       <SliceShell back={back}>
         <section className={ui.panel}>
           <p className={error ? ui.error : ui.muted}>
-            {error === "not_found" ? "There's no game at this link." : error ? "Couldn't load this game. Try again in a moment." : "Loading…"}
+            {error === "not_found"
+              ? "There's no game at this link."
+              : error
+                ? "Couldn't load this game. Try again in a moment."
+                : "Loading…"}
           </p>
         </section>
       </SliceShell>
@@ -98,7 +102,9 @@ export default function Results() {
             {game.settings.lives ? ` · ${game.settings.lives} ${game.settings.lives === 1 ? "life" : "lives"}` : ""}
           </p>
           {ranked && (
-            <p className={pages.winner}>{winners.length > 1 ? "It's a tie!" : winners[0]?.isYou ? "You won!" : `${winners[0]?.name} won!`}</p>
+            <p className={pages.winner}>
+              {winners.length > 1 ? "It's a tie!" : winners[0]?.isYou ? "You won!" : `${winners[0]?.name} won!`}
+            </p>
           )}
           <ol className={pages.standings}>
             {game.players.map((p) => (
@@ -133,7 +139,10 @@ export default function Results() {
             <div className={styles.roundScores}>
               <span className={ui.label}>Points this category</span>
               <ul>
-                {roundScores(c, game.players.map((p) => p.name)).map(({ name, points }) => (
+                {roundScores(
+                  c,
+                  game.players.map((p) => p.name),
+                ).map(({ name, points }) => (
                   <li key={name}>
                     <span className={styles.dot} style={{ background: colorOf(name) }} aria-hidden="true" />
                     <span>{name}</span>

@@ -121,7 +121,9 @@ async function grade(request: Request, env: Env): Promise<Response> {
     return json({ error: "bad_request" }, 400);
   }
   const puzzle = BY_ID.get(String(body.id));
-  const answer = String(body.answer ?? "").trim().slice(0, MAX_ANSWER_CHARS);
+  const answer = String(body.answer ?? "")
+    .trim()
+    .slice(0, MAX_ANSWER_CHARS);
   if (!puzzle || !answer) return json({ error: "bad_request" }, 400);
 
   const upstream = await fetch("https://api.anthropic.com/v1/messages", {
@@ -154,7 +156,10 @@ async function grade(request: Request, env: Env): Promise<Response> {
   }
 
   const data = (await upstream.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string };
-  const text = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
+  const text = (data.content ?? [])
+    .filter((b) => b.type === "text")
+    .map((b) => b.text ?? "")
+    .join("");
   const result = parseVerdict(text);
   if (!result) {
     console.error("Unparseable grader reply", data.stop_reason, text);

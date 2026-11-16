@@ -141,15 +141,7 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
   );
 }
 
-export function RoundPicker({
-  value,
-  onChange,
-  disabled,
-}: {
-  value: RoundCount;
-  onChange: (r: RoundCount) => void;
-  disabled?: boolean;
-}) {
+export function RoundPicker({ value, onChange, disabled }: { value: RoundCount; onChange: (r: RoundCount) => void; disabled?: boolean }) {
   return (
     <div className={ui.seg} role="group" aria-label="Number of questions">
       {ROUND_OPTIONS.map((r) => (
