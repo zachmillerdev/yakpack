@@ -1,4 +1,4 @@
-/* The Yak Pack: high-plateau colours at night. Glacier sky, yak-wool browns, yak-butter gold,
+/* Yak Pack: high-plateau colours at night. Glacier sky, yak-wool browns, yak-butter gold,
    and a string of prayer flags across the top. Dark only, whatever the device's setting. */
 .page {
   --sky: #141c26;
@@ -373,8 +373,8 @@
   font-weight: 600;
 }
 
-/* Ballpark preview: an at-bat, like its answer reveal. The field fills the space, anchored to the ground (it can be
-   taller than its drawing when another card's preview sets the row's height); the call sits on top. */
+/* Ballpark preview: an at-bat, like its answer reveal. The field keeps its proportions, standing on the bottom edge, with
+   the ground running on to either side (the card is clipped), so the ball's arc never reaches the call above it. */
 .atBat {
   position: relative;
   min-height: 132px;
@@ -388,6 +388,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
 .atBatCall,

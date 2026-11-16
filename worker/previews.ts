@@ -42,7 +42,7 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/") {
     return {
-      title: "The Yak Pack",
+      title: "Yak Pack",
       description: "A herd of games for curious minds: Slice, Ballpark and Think Twice.",
       image: "/og/games.png",
     };
@@ -129,7 +129,7 @@ export async function servePage(request: Request, env: Env): Promise<Response> {
   const image = new URL(preview.image, url.origin).toString();
   const tags = [
     ["property", "og:type", "website"],
-    ["property", "og:site_name", "The Yak Pack"],
+    ["property", "og:site_name", "Yak Pack"],
     ["property", "og:title", preview.title],
     ["property", "og:description", preview.description],
     ["property", "og:url", url.toString()],

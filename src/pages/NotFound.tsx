@@ -5,7 +5,7 @@ import Yak from "./Yak";
 import styles from "./YakPack.module.css";
 
 export default function NotFound() {
-  useDocumentTitle("Page not found · The Yak Pack");
+  useDocumentTitle("Page not found · Yak Pack");
   return (
     <div className={styles.page}>
       <PrayerFlags />

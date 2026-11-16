@@ -21,7 +21,7 @@ export interface Game {
   Component: ComponentType;
 }
 
-/** Every game on the site, in the order they appear in The Yak Pack (/games). To add a game, add it here. */
+/** Every game on the site, in the order they appear on Yak Pack (the home page). To add a game, add it here. */
 export const GAMES: Game[] = [
   {
     slug: "slice",

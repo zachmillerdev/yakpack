@@ -20,7 +20,7 @@ type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "roo
  * room straight away if this browser has a name saved from before; otherwise it asks for a name first.
  */
 export default function Slice() {
-  useDocumentTitle("Slice · The Yak Pack", "/icons/slice.svg");
+  useDocumentTitle("Slice · Yak Pack", "/icons/slice.svg");
   const [params, setParams] = useSearchParams();
   const linkedCode = (params.get("room") ?? "").toUpperCase();
 
@@ -60,7 +60,7 @@ export default function Slice() {
 
 /**
  * Slice's page frame and header. Only the home screen (`banner`) shows the big title. `back` replaces
- * the link back to The Yak Pack.
+ * the link back to Yak Pack.
  */
 export function SliceShell({
   children,
@@ -82,7 +82,7 @@ export function SliceShell({
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
             <Link className={styles.back} to={back?.to ?? "/"}>
-              ← {back?.label ?? "The Yak Pack"}
+              ← {back?.label ?? "Yak Pack"}
             </Link>
             <button className={daily.helpBtn} type="button" aria-label="How to play" title="How to play" onClick={() => setHelp(true)}>
               ?

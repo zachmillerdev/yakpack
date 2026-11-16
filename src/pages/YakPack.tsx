@@ -46,9 +46,9 @@ const SLICE_SAMPLE: PublicAnswer[] = [
   { id: "USA", label: "United States", valueText: "", points: 8, foundBy: "c" },
 ];
 
-/** The Yak Pack, at /games: every game on the site. */
+/** Yak Pack, at /: every game on the site. */
 export default function YakPack() {
-  useDocumentTitle("The Yak Pack");
+  useDocumentTitle("Yak Pack");
 
   return (
     <div className={styles.page}>
@@ -57,7 +57,7 @@ export default function YakPack() {
         <div className={styles.heroInner}>
           <Yak className={styles.yak} />
           <div>
-            <h1 className={styles.title}>The Yak Pack</h1>
+            <h1 className={styles.title}>Yak Pack</h1>
             <p className={styles.tagline}>A herd of games for curious minds</p>
           </div>
         </div>
@@ -129,17 +129,17 @@ function GamePreview({ slug }: { slug: string }) {
     // A small version of Ballpark's answer reveal (AtBatField.tsx): the ball's arc out to the outfield, and the call.
     return (
       <div className={styles.atBat} aria-hidden="true">
-        <svg className={styles.atBatField} viewBox="0 0 376 132" preserveAspectRatio="xMidYMax slice">
-          <rect width="376" height="132" fill="#0b2018" />
-          <rect y="104" width="376" height="28" fill="#16402c" />
+        {/* Drawn at its own proportions, on the ground; the dirt, grass and bleachers run on past the edges to fill a wider card. */}
+        <svg className={styles.atBatField} viewBox="0 0 376 132" preserveAspectRatio="xMidYMax meet">
+          <rect x="-1000" y="104" width="2376" height="28" fill="#16402c" />
           {[0, 80, 160, 240].map((x) => (
             <rect key={x} x={x} y="104" width="40" height="28" fill="#1a4a33" />
           ))}
-          <rect y="104" width="90" height="28" fill="#6b4a2e" />
+          <rect x="-1000" y="104" width="1090" height="28" fill="#6b4a2e" />
           <path d="M26 104 l7 -4 l7 4 z" fill="#f1f5ee" />
           <rect x="306" y="62" width="10" height="70" fill="#0e271d" stroke="#24503d" />
           <rect x="306" y="58" width="10" height="4" fill="#ffb935" />
-          <path d="M316 94 H326 V82 H336 V70 H376 V132 H316 Z" fill="#163a24" />
+          <path d="M316 94 H326 V82 H336 V70 H1376 V132 H316 Z" fill="#163a24" />
           <path d="M36 98 Q 140 30 236 100" fill="none" stroke="#f1f5ee" strokeWidth="1.5" strokeDasharray="3 5" opacity="0.7" />
           <circle cx="236" cy="99" r="5" fill="#fbf6ea" stroke="#c9c2b0" />
         </svg>

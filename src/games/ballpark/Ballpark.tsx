@@ -18,7 +18,7 @@ type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "roo
  * otherwise it asks for a name first.
  */
 export default function Ballpark() {
-  useDocumentTitle("Ballpark · The Yak Pack", "/icons/ballpark.svg");
+  useDocumentTitle("Ballpark · Yak Pack", "/icons/ballpark.svg");
   const [params, setParams] = useSearchParams();
   const linkedCode = (params.get("room") ?? "").toUpperCase();
 
@@ -67,7 +67,7 @@ interface ShellProps {
 }
 
 /** Ballpark's page frame and header, shared by the game, the history page and the results page. */
-export function BallparkShell({ children, back = { to: "/", label: "The Yak Pack" }, banner = false, header = true }: ShellProps) {
+export function BallparkShell({ children, back = { to: "/", label: "Yak Pack" }, banner = false, header = true }: ShellProps) {
   useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>

@@ -1,4 +1,4 @@
-// The site's own pages: The Yak Pack (the home page) and the not-found page.
+// The site's own pages: Yak Pack (the home page) and the not-found page.
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp, location } from "../test/render";
@@ -9,10 +9,10 @@ it("sends the old /games/… addresses to the new ones", () => {
   expect(location.current).toBe("/ballpark/history?x=1");
 });
 
-describe("The Yak Pack", () => {
+describe("Yak Pack", () => {
   it("shows a card for each game, linking to it", async () => {
     const { user } = renderApp("/");
-    expect(document.title).toBe("The Yak Pack");
+    expect(document.title).toBe("Yak Pack");
     const cards = screen.getAllByRole("link", { name: /Play →/ });
     expect(cards.map((c) => within(c).getByRole("heading").textContent)).toEqual(["Slice", "Ballpark", "Think Twice"]);
     expect(cards[1]).toHaveTextContent(/Up to 8 players/);
@@ -30,6 +30,6 @@ describe("The Yak Pack", () => {
 it("says when there's no page at an address", () => {
   renderApp("/nowhere");
   expect(screen.getByRole("heading", { name: "This yak wandered off" })).toBeInTheDocument();
-  expect(document.title).toBe("Page not found · The Yak Pack");
+  expect(document.title).toBe("Page not found · Yak Pack");
   expect(screen.getByRole("link", { name: "Play a game" })).toHaveAttribute("href", "/");
 });

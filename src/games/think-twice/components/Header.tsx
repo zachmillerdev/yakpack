@@ -11,7 +11,7 @@ export default function Header({ solved, total }: Props) {
     <header className={styles.top}>
       <div>
         <Link className={styles.back} to="/">
-          ← The Yak Pack
+          ← Yak Pack
         </Link>
         <h1 className={styles.title}>
           Think <span className={styles.twice}>Twice</span>

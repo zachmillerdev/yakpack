@@ -1,8 +1,8 @@
-# The Yak Pack
+# Yak Pack
 
 [![Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/zachmillerdev/c97456d1cee2e31852300fc6a8403fb9/raw/coverage.json)](https://github.com/zachmillerdev/yakpack/actions/workflows/test.yml)
 
-The Yak Pack, a herd of games for curious minds, live at [yakpack.fun](https://yakpack.fun). Each game lives at `/<slug>`. The games used to live at zachmiller.dev/games (see "Moving to yakpack.fun" below).
+Yak Pack, a herd of games for curious minds, live at [yakpack.fun](https://yakpack.fun). Each game lives at `/<slug>`. The games used to live at zachmiller.dev/games (see "Moving to yakpack.fun" below).
 
 | Game                                                                                            | Address        |
 | ----------------------------------------------------------------------------------------------- | -------------- |
@@ -16,8 +16,8 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 
 | Path                             | What it is                                                                                                                                                                             |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/main.tsx`, `src/App.tsx`    | `App.tsx` sets up the pages: `/` is The Yak Pack, each game gets `/<slug>`, anything else shows "not found". `main.tsx` puts it on the page.                                           |
-| `src/pages/`                     | The homepage (`Home.tsx`, with its list of projects), The Yak Pack page (`YakPack.tsx`), the not-found page and the yak mascot (`Yak.tsx`).                                            |
+| `src/main.tsx`, `src/App.tsx`    | `App.tsx` sets up the pages: `/` is Yak Pack, each game gets `/<slug>`, anything else shows "not found". `main.tsx` puts it on the page.                                               |
+| `src/pages/`                     | The Yak Pack home page (`YakPack.tsx`), the not-found page and the yak mascot (`Yak.tsx`).                                                                                             |
 | `src/games/index.ts`             | The list of games. The Yak Pack page and the routes are both built from it.                                                                                                            |
 | `src/games/think-twice/`         | Everything for Think Twice: `ThinkTwice.tsx`, its components, puzzles and helpers.                                                                                                     |
 | `src/games/think-twice/puzzles/` | One file per puzzle, plus `index.ts`, which sets the question order. Most edits happen here.                                                                                           |
@@ -38,11 +38,11 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 
 ## Adding a game
 
-1. Make a folder in `src/games/` with a component for the game, e.g. `src/games/my-game/MyGame.tsx`. Give its outer element its own colour tokens (see `ThinkTwice.module.css`), and call `useDocumentTitle("My Game · The Yak Pack")`.
+1. Make a folder in `src/games/` with a component for the game, e.g. `src/games/my-game/MyGame.tsx`. Give its outer element its own colour tokens (see `ThinkTwice.module.css`), and call `useDocumentTitle("My Game · Yak Pack")`.
 2. Add an entry to `GAMES` in `src/games/index.ts`: its `slug` (the address), title, tagline, facts and component.
 3. Optionally, add a small preview picture for its card in `GamePreview` in `src/pages/YakPack.tsx`.
 
-That's all: the card on The Yak Pack page and the `/my-game` address appear automatically. Also add the address to `run_worker_first` in `wrangler.toml`, so its link previews work.
+That's all: the card on the Yak Pack page and the `/my-game` address appear automatically. Also add the address to `run_worker_first` in `wrangler.toml`, so its link previews work.
 
 ## Editing Ballpark questions
 
@@ -133,7 +133,7 @@ Ballpark, in `src/games/ballpark/`:
 
 The screens. These render the real app (`src/test/render.tsx` puts `App` in a memory router at any address) and act like a player: typing, clicking and reading what's on screen. Nothing talks to a server: `src/test/api.ts` answers `fetch` from routes each test sets up (`api({ "GET /api/me/games": [...] })`), and `src/test/socket.ts` stands in for WebSockets, so a test plays the room server's part (`ws.receive({ type: "state", room })`, then checks `ws.messages`). `src/test/audio.ts` stands in for Web Audio. Storage is cleared between tests (`src/test/setup.ts`).
 
-- `src/pages/pages.test.tsx`: The Yak Pack (the home page) and the not-found page.
+- `src/pages/pages.test.tsx`: Yak Pack (the home page) and the not-found page.
 - `src/games/ballpark/Ballpark.test.tsx` and `src/games/slice/Slice.test.tsx`: each game's home page (creating and joining rooms, invite links, the Daily card, recent games) and room (lobby settings, guessing or picking, reveals, final scores, refusals, leaving, reconnecting, a Daily's room).
 - `pages/pages.test.tsx` in each game: your games and a game's summary.
 - `src/games/ballpark/components/AtBatSounds.test.tsx`: which sounds the reveal plays, and when (the bat's crack at take-off, the rest on landing).

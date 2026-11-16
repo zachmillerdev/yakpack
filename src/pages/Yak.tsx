@@ -1,4 +1,4 @@
-/** The Yak Pack mascot: a shaggy yak, face on. Decorative, so hidden from screen readers. */
+/** Yak Pack mascot: a shaggy yak, face on. Decorative, so hidden from screen readers. */
 export default function Yak({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 120 112" aria-hidden="true" focusable="false">

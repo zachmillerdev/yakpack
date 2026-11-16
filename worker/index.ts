@@ -1,4 +1,4 @@
-// The Yak Pack server, at yakpack.fun. Cloudflare serves the built React app (dist/) directly; this Worker handles
+// Yak Pack server, at yakpack.fun. Cloudflare serves the built React app (dist/) directly; this Worker handles
 // /api/* and the pages' link previews:
 //   POST /api/grade                       Think Twice: grades an answer with the Claude API
 //   POST /api/ballpark/rooms              Ballpark: creates a multiplayer room and returns its code

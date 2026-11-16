@@ -7,7 +7,7 @@ import { saveBallparkGame, saveGameSummary } from "./history";
 import { newGuest } from "./test/helpers";
 
 const INDEX = `<!doctype html><html><head>
-<title>The Yak Pack</title>
+<title>Yak Pack</title>
 <meta name="description" content="Default" />
 <meta property="og:title" content="Default" />
 <meta name="twitter:title" content="Default" />
@@ -39,14 +39,14 @@ describe("link previews", () => {
     expect(p.tags["og:title"]).toBe("Ballpark");
     expect(p.tags["og:image"]).toBe("https://yakpack.fun/og/ballpark.jpg");
     expect(p.tags["og:url"]).toBe("https://yakpack.fun/ballpark");
-    expect(p.tags["og:site_name"]).toBe("The Yak Pack");
+    expect(p.tags["og:site_name"]).toBe("Yak Pack");
     expect(p.tags["twitter:card"]).toBe("summary_large_image");
     expect(p.html.match(/og:title/g)).toHaveLength(1);
     expect(p.html).not.toContain('content="Default"');
   });
 
   it.each([
-    ["/", "The Yak Pack"],
+    ["/", "Yak Pack"],
     ["/slice/", "Slice"],
     ["/think-twice", "Think Twice"],
     ["/slice?room=kqtr", "Join my Slice game"],
@@ -105,6 +105,6 @@ describe("link previews", () => {
     const res = await worker.fetch(new Request("http://yakpack.fun/og/ballpark.png"), { ...env, ASSETS });
     expect(await res.text()).toBe("png");
     expect((await page("/ballpark", "HEAD")).tags["og:title"]).toBe("Default");
-    expect((await page("/unknown-game")).title).toBe("The Yak Pack");
+    expect((await page("/unknown-game")).title).toBe("Yak Pack");
   });
 });
