@@ -1,6 +1,6 @@
 # The Yak Pack
 
-[![Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/zachmillerdev/c97456d1cee2e31852300fc6a8403fb9/raw/coverage.json)](https://github.com/zachmillerdev/personal-site/actions/workflows/test.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/zachmillerdev/c97456d1cee2e31852300fc6a8403fb9/raw/coverage.json)](https://github.com/zachmillerdev/yakpack/actions/workflows/test.yml)
 
 The Yak Pack, a herd of games for curious minds, live at [yakpack.fun](https://yakpack.fun). Each game lives at `/<slug>`. The same Worker also serves [zachmiller.dev](https://zachmiller.dev), Zach Miller's homepage, which links here; the games used to live there under `/games`, which now redirects here (see "Moving to yakpack.fun" below).
 
