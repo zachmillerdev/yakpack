@@ -14,7 +14,6 @@ import Reconnecting from "./Reconnecting";
 import SoundToggle from "./SoundToggle";
 import ui from "./ui.module.css";
 import { useTap } from "../lib/useTap";
-import LeaveButton from "../../../lib/rooms/LeaveButton";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import styles from "./Room.module.css";
@@ -89,7 +88,9 @@ export default function Room({ code, name, onExit }: Props) {
           Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
         </span>
         <SoundToggle />
-        <LeaveButton className={`${ui.btn} ${styles.leave}`} label="Leave room" confirm={midGame} onLeave={exit} />
+        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
+          Leave room
+        </button>
       </div>
     </div>
   );

@@ -25,7 +25,6 @@ import Pie, { AnswerChips, AnswerList, MissChips } from "./Pie";
 import VoteButtons from "./VoteButtons";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
-import LeaveButton from "../../../lib/rooms/LeaveButton";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import ui from "../../ballpark/components/ui.module.css";
@@ -136,14 +135,14 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
           </span>
         )}
         <SoundToggle />
-        <LeaveButton
+        <button
           className={`${ui.btn} ${styles.leave}`}
-          label={room.daily ? "Leave" : "Leave room"}
-          // In a daily pie, only leaving in the middle of a category costs anything (a heart).
-          confirm={room.daily ? room.phase === "turns" : midGame}
-          onLeave={exit}
+          type="button"
+          onClick={exit}
           title={room.daily ? "Come back any time to finish this pie. Leaving in the middle of a category costs a heart." : undefined}
-        />
+        >
+          {room.daily ? "Leave" : "Leave room"}
+        </button>
       </div>
     </div>
   );
