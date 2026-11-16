@@ -159,7 +159,9 @@
   max-width: 100%;
   padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  /* Rounded like a pill on one line, and still tidy when a long label (a tie, like "76ers / Pistons / Heat /
+     Knicks") wraps onto a second. */
+  border-radius: 14px;
   background: #fff;
   font-size: 0.88rem;
   font-weight: 600;
@@ -172,10 +174,10 @@
   border-radius: 3px;
 }
 
+/* Long labels wrap rather than push the chip (and the page) wider than the screen. */
 .chipLabel {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .chipPts {
