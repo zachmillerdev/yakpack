@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 // @ts-ignore: Node's types aren't installed (the app runs in browsers); this file runs in Node when building.
 import { readFileSync } from "node:fs";
 
@@ -18,12 +19,29 @@ export default defineConfig({
     proxy: { "/api": { target: "http://localhost:8787", ws: true } },
   },
   test: {
+    projects: [
+      // The app and the game rules, in Node.
+      { extends: true, test: { name: "app", include: ["src/**/*.test.{ts,tsx}"] } },
+      // The Worker (worker/), inside Cloudflare's Workers runtime, with its bindings from wrangler.toml: a local D1
+      // database with every migration applied (worker/test/setup.ts), and real Durable Objects.
+      {
+        plugins: [
+          cloudflareTest(async () => ({
+            wrangler: { configPath: "./wrangler.toml" },
+            // A stand-in API key, so no test can reach the real Claude API with the one in .dev.vars.
+            miniflare: { bindings: { ANTHROPIC_API_KEY: "test-key", TEST_MIGRATIONS: await readD1Migrations("./migrations") } },
+          })),
+        ],
+        test: { name: "worker", include: ["worker/**/*.test.ts"], setupFiles: ["./worker/test/setup.ts"] },
+      },
+    ],
     coverage: {
       // `npm run coverage`. Counts all the code, the app and the Worker, whether or not any test loads it; only the
-      // tests themselves (and their test data) and type declarations are left out.
-      provider: "v8",
+      // tests themselves (and their test data and helpers) and type declarations are left out. Istanbul, because
+      // V8's own coverage doesn't work inside the Workers runtime.
+      provider: "istanbul",
       include: ["src/**/*.{ts,tsx}", "worker/**/*.ts"],
-      exclude: ["**/*.test.{ts,tsx}", "**/*.expectations.ts", "**/*.d.ts"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.expectations.ts", "**/*.d.ts", "worker/test/**"],
       reporter: ["text-summary", "json-summary"],
     },
   },

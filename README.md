@@ -103,9 +103,9 @@ The images are in `public/og/` (1200×630). To add a game, add it to `GAMES` in 
 
 ## Tests
 
-`npm test` runs the tests (Vitest). Each test file sits next to the file it tests.
+`npm test` runs the tests (Vitest). Each test file sits next to the file it tests. There are two sets (`test.projects` in `vite.config.ts`): `app` runs `src/` tests in Node, and `worker` runs `worker/` tests inside Cloudflare's Workers runtime (`@cloudflare/vitest-plugin`). Run one set with `npx vitest run --project worker`.
 
-`npm run coverage` runs them and reports coverage: the share of lines the tests run, counting all the code (the app and the Worker), not just the files with tests. It's written to `coverage/` (not committed).
+`npm run coverage` runs them and reports coverage: the share of lines the tests run, counting all the code (the app and the Worker), not just the files with tests. It's written to `coverage/` (not committed). It uses Istanbul, since V8's own coverage doesn't work inside the Workers runtime.
 
 GitHub Actions (`.github/workflows/test.yml`) runs the type check, lint, format check and tests with coverage on every push. On `main`, it also posts the coverage to a Gist that the badge at the top reads. That needs a public Gist with a file named `coverage.json`, its id saved as the repository variable `COVERAGE_GIST_ID`, and a GitHub token that can edit Gists saved as the secret `GIST_TOKEN` (repo → Settings → Secrets and variables → Actions). A failing check doesn't stop Cloudflare from deploying.
 
@@ -123,6 +123,15 @@ Ballpark, in `src/games/ballpark/`:
 - `questions.test.ts`: every fixed question's data: unique ids and prompts, a sensible answer for its unit, the unit named in the prompt, a source, and that typing the answer scores full marks.
 - `generated.test.ts`: every generated kind of question builds a valid question for hundreds of random setups, picked questions always have a good option to pick, and a game's questions are all different and mostly fixed ones.
 - `pickers.test.ts`: the country, president and language lists, and how they're searched and suggested.
+
+The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: a local D1 database with every migration applied (`test/setup.ts`), real Durable Objects, and the rate limits. Each test file starts with an empty database, shared by the tests in that file. `test/helpers.ts` makes guests (with session cookies) and WebSocket clients; `test/rooms.ts` joins rooms and reaches into a room's Durable Object (to move a clock into the past, then run its alarm). The Claude API key is a stand-in (`test-key`), so no test can call the real API; grading tests fake Claude's replies.
+
+- `session.test.ts`: guest users and session cookies (only a hash stored, expiry pushed back, merged guests, the rate limit).
+- `api.test.ts`: votes, history lists, creating and joining rooms, grading (with Claude's replies faked), the nightly run, unknown addresses.
+- `daily.test.ts`: picking days (numbering, no repeats within 21 days, Ballpark's generated questions), plays counted once, streaks, Top %, leftovers and results, and who can open a day's room.
+- `history.test.ts`: saving Ballpark and Slice games (shared places for ties, no user ids in results, all or nothing) and reading them back.
+- `previews.test.ts`: each page's link preview, with a stand-in for the built `index.html` (so no build is needed).
+- `ballpark-room.test.ts` and `slice-room.test.ts`: whole games over WebSockets between players: joining, host controls, guesses, timers, leaving and coming back, kicking, cleanup, saving, and each game's Daily.
 
 ## Formatting and linting
 
