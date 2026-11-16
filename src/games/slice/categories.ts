@@ -288,7 +288,7 @@ const DATA: CategoryData[] = [
       { id: "MA", label: "Massachusetts", value: 10554, valueText: "10,554 sq mi" },
       { id: "HI", label: "Hawaii", value: 10932, valueText: "10,932 sq mi" },
     ],
-    note: "Total area, land and water. The smaller the state, the bigger the slice.",
+    note: "The smaller the state, the bigger the slice.",
     source: { label: "US Census Bureau, state area measurements", url: "https://www.census.gov/geographies/reference-files/2010/geo/state-area.html" },
   },
   {
@@ -342,7 +342,7 @@ const DATA: CategoryData[] = [
       { id: "MEX", label: "Mexico", value: 36, valueText: "36" },
       { id: "GBR", label: "United Kingdom", value: 35, valueText: "35" },
     ],
-    note: "As of 2026. Sites shared across borders count for each country.",
+    note: "As of 2026, with sites shared across borders counting for each country.",
     source: { label: "Business Today, September 2026", url: "https://www.businesstoday.in/india/story/from-italy-to-india-here-are-the-countries-with-the-most-unesco-world-heritage-sites-in-2026-555309-2026-09-14" },
   },
   {
@@ -432,7 +432,7 @@ const DATA: CategoryData[] = [
       { id: "Mg", label: "Magnesium", value: 2.33, valueText: "2.33%" },
       { id: "K", label: "Potassium", value: 2.09, valueText: "2.09%" },
     ],
-    note: "By mass. You can type an element's name or its symbol.",
+    note: "By mass; you can type an element's name or its symbol.",
     source: { label: "CRC Handbook of Chemistry and Physics, via Wikipedia", url: "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust" },
   },
   {
@@ -455,7 +455,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-moons",
-    title: "Largest moons in the Solar System",
+    title: "Largest moons in the Solar System by diameter",
     measure: "Diameter",
     list: "moon",
     answers: [
@@ -504,7 +504,7 @@ const DATA: CategoryData[] = [
       { id: "p14", label: "Franklin Pierce", value: 17633, valueText: "48 years, 101 days" },
       { id: "p20", label: "James A. Garfield", value: 18002, valueText: "49 years, 105 days" },
     ],
-    note: "Age when they first became president. The younger, the bigger the slice.",
+    note: "Age when they first took office; the younger, the bigger the slice.",
     source: { label: "List of presidents of the United States by age (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age" },
   },
   {
@@ -540,7 +540,7 @@ const DATA: CategoryData[] = [
       { id: "big-hero-6", label: "Big Hero 6", value: 657.8, valueText: "$658 million", aliases: ["Big Hero Six", "Big Hero"] },
       { id: "moana", label: "Moana", value: 643.3, valueText: "$643 million" },
     ],
-    note: "Walt Disney Animation Studios films only: not Pixar, and not the live-action remakes. Worldwide box office.",
+    note: "Walt Disney Animation Studios only, not Pixar or the live-action remakes.",
     source: { label: "List of Walt Disney Animation Studios films (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_Walt_Disney_Animation_Studios_films" },
   },
   {
@@ -612,7 +612,7 @@ const DATA: CategoryData[] = [
       { id: "cincinnati-reds", label: "Cincinnati Reds", value: 5, valueText: "5" },
       { id: "pittsburgh-pirates", label: "Pittsburgh Pirates", value: 5, valueText: "5" },
     ],
-    note: "All-time, through 2026. Titles count for the team wherever it was based.",
+    note: "Through 2026, counting titles won in a team's old city.",
     source: { label: "List of World Series champions (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_World_Series_champions" },
   },
   {
@@ -792,7 +792,7 @@ const DATA: CategoryData[] = [
       { id: "RUS", label: "Russia", value: 30, valueText: "30" },
       { id: "CAN", label: "Canada", value: 30, valueText: "30" },
     ],
-    note: "As the Nobel committee lists them. Russia and the Soviet Union count together.",
+    note: "Counted the way the Nobel committee lists them.",
     source: { label: "List of Nobel laureates by country (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_by_country" },
   },
   {
@@ -832,7 +832,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-lakes",
-    title: "Largest lakes",
+    title: "Largest lakes by area",
     measure: "Surface area",
     answers: [
       { id: "caspian-sea", label: "Caspian Sea", value: 389000, valueText: "389,000 km²", aliases: ["Caspian"] },
@@ -844,7 +844,6 @@ const DATA: CategoryData[] = [
       { id: "lake-baikal", label: "Lake Baikal", value: 31722, valueText: "31,722 km²", aliases: ["Baikal"] },
       { id: "great-bear-lake", label: "Great Bear Lake", value: 31153, valueText: "31,153 km²", aliases: ["Great Bear"] },
     ],
-    note: "By surface area.",
     source: { label: "List of lakes by area (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_lakes_by_area" },
   },
   {
@@ -897,7 +896,7 @@ const DATA: CategoryData[] = [
       { id: "london", label: "London Heathrow", value: 84.5, valueText: "84.5 million", aliases: ["Heathrow", "LHR", "London"] },
       { id: "istanbul", label: "Istanbul", value: 84.4, valueText: "84.4 million", aliases: ["IST", "Istanbul Airport"] },
     ],
-    note: "Passengers in 2025. You can type the city, the airport or its code.",
+    note: "Passengers in 2025; type the city, the airport or its code.",
     source: { label: "ACI World, via Wikipedia", url: "https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic" },
   },
   {
@@ -988,7 +987,7 @@ const DATA: CategoryData[] = [
       { id: "rembrandt", label: "Rembrandt", value: 198, valueText: "$198 million (The Standard Bearer, 2022)", aliases: ["Rembrandt van Rijn", "The Standard Bearer"] },
       { id: "andy-warhol", label: "Andy Warhol", value: 195, valueText: "$195 million (Shot Sage Blue Marilyn, 2022)", aliases: ["Warhol", "Shot Sage Blue Marilyn"] },
     ],
-    note: "Each artist's priciest sale, in dollars at the time. Some private sales are estimates.",
+    note: "Each artist's priciest sale, in dollars at the time.",
     source: { label: "List of most expensive paintings (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_most_expensive_paintings" },
   },
   {
@@ -1023,7 +1022,7 @@ const DATA: CategoryData[] = [
       { id: "elijah", label: "Elijah", value: 11111, valueText: "11,111 babies" },
       { id: "mateo", label: "Mateo", value: 11045, valueText: "11,045 babies" },
     ],
-    note: "Babies born in the US in 2025. Spelling counts.",
+    note: "Babies born in the US in 2025, and spelling counts.",
     source: { label: "Social Security Administration, via Stacker", url: "https://stacker.com/stories/parenting-family/20-most-popular-names-babies-last-year" },
   },
   {
@@ -1041,7 +1040,7 @@ const DATA: CategoryData[] = [
       { id: "isabella", label: "Isabella", value: 10666, valueText: "10,666 babies" },
       { id: "evelyn", label: "Evelyn", value: 9123, valueText: "9,123 babies" },
     ],
-    note: "Babies born in the US in 2025. Spelling counts.",
+    note: "Babies born in the US in 2025, and spelling counts.",
     source: { label: "Social Security Administration, via Stacker", url: "https://stacker.com/stories/parenting-family/20-most-popular-names-babies-last-year" },
   },
   {
@@ -1059,7 +1058,7 @@ const DATA: CategoryData[] = [
       { id: "richard", label: "Richard", value: 2365369, valueText: "2.37 million" },
       { id: "joseph", label: "Joseph", value: 2246662, valueText: "2.25 million" },
     ],
-    note: "Babies born in the US, 1926 to 2025. Spelling counts.",
+    note: "Babies born in the US from 1926 to 2025, and spelling counts.",
     source: { label: "Social Security Administration", url: "https://www.ssa.gov/oact/babynames/decades/century.html" },
   },
   {
@@ -1077,7 +1076,7 @@ const DATA: CategoryData[] = [
       { id: "susan", label: "Susan", value: 1099802, valueText: "1.10 million" },
       { id: "jessica", label: "Jessica", value: 1049169, valueText: "1.05 million" },
     ],
-    note: "Babies born in the US, 1926 to 2025. Spelling counts.",
+    note: "Babies born in the US from 1926 to 2025, and spelling counts.",
     source: { label: "Social Security Administration", url: "https://www.ssa.gov/oact/babynames/decades/century.html" },
   },
   {
@@ -1112,7 +1111,7 @@ const DATA: CategoryData[] = [
       { id: "kia", label: "Kia", value: 852155, valueText: "852,000" },
       { id: "gmc", label: "GMC", value: 652394, valueText: "652,000" },
     ],
-    note: "New vehicles sold in the US in 2025, by brand (Lexus doesn't count as Toyota, for example).",
+    note: "New vehicles sold in the US in 2025, with luxury brands counted on their own.",
     source: { label: "CarPro, full-year 2025 US auto sales", url: "https://www.carpro.com/blog/full-year-2025-u.s.-auto-sales-report" },
   },
   {
@@ -1292,7 +1291,7 @@ const DATA: CategoryData[] = [
       { id: "WA", label: "Washington", value: 94605, valueText: "$94,605" },
       { id: "UT", label: "Utah", value: 93421, valueText: "$93,421" },
     ],
-    note: "Median household income in 2023. Only the 50 states count, not DC.",
+    note: "Median household income in 2023, for the 50 states (not DC).",
     source: { label: "US Census Bureau American Community Survey, via Wikipedia", url: "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_income" },
   },
   {
@@ -1310,7 +1309,7 @@ const DATA: CategoryData[] = [
       { id: "UT", label: "Utah", value: 545331, valueText: "$545,331" },
       { id: "NH", label: "New Hampshire", value: 516457, valueText: "$516,457" },
     ],
-    note: "Typical home value in March 2026. Only the 50 states count, not DC.",
+    note: "Typical home value in March 2026, for the 50 states (not DC).",
     source: { label: "Zillow Home Value Index, via Experian", url: "https://www.experian.com/blogs/ask-experian/research/median-home-values-by-state/" },
   },
   {
@@ -1327,7 +1326,7 @@ const DATA: CategoryData[] = [
       { id: "sunflower", label: "Sunflower", value: 4553.8, valueText: "4.55 billion streams (Post Malone and Swae Lee)", aliases: ["Sunflower (Spider-Man: Into the Spider-Verse)"] },
       { id: "someone-you-loved", label: "Someone You Loved", value: 4494.9, valueText: "4.49 billion streams (Lewis Capaldi)" },
     ],
-    note: "Name the song. All-time Spotify streams, as of November 2026.",
+    note: "Name the song; all-time streams as of November 2026.",
     source: { label: "Kworb, Spotify most-streamed songs", url: "https://kworb.net/spotify/songs.html" },
   },
   {
@@ -1382,7 +1381,7 @@ const DATA: CategoryData[] = [
       { id: "dame-tu-cosita", label: "Dame Tu Cosita", value: 5.54, valueText: "5.54 billion views (El Chombo ft. Cutty Ranks)" },
       { id: "waka-waka", label: "Waka Waka", value: 4.64, valueText: "4.64 billion views (Shakira)", aliases: ["Waka Waka (This Time for Africa)", "This Time for Africa"] },
     ],
-    note: "Name the song. All-time YouTube views, as of July 2026.",
+    note: "Name the song; all-time views as of July 2026.",
     source: { label: "RouteNote, most-viewed music videos on YouTube", url: "https://routenote.com/blog/most-viewed-music-videos/" },
   },
   {
@@ -1420,7 +1419,7 @@ const DATA: CategoryData[] = [
       { id: "michael-jackson", label: "Michael Jackson", value: 30, valueText: "30", aliases: ["MJ"] },
       { id: "elton-john", label: "Elton John", value: 29, valueText: "29", aliases: ["Elton"] },
     ],
-    note: "Songs that reached the top 10, as of mid-2026 (Elvis's count includes hits from before the Hot 100 began).",
+    note: "Songs that reached the top 10, as of mid-2026.",
     source: { label: "List of Billboard Hot 100 chart achievements (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_chart_achievements_and_milestones" },
   },
   {
@@ -1475,7 +1474,7 @@ const DATA: CategoryData[] = [
       { id: "lady-gaga", label: "Lady Gaga", value: 117.5, valueText: "117.5 million (2017)" },
       { id: "coldplay", label: "Coldplay", value: 115.5, valueText: "115.5 million (2016)" },
     ],
-    note: "Name the headliner. US viewers of the halftime show, through Super Bowl LX (2026).",
+    note: "Name the headliner; US viewers through Super Bowl LX (2026).",
     source: { label: "Billboard and Front Office Sports", url: "https://ca.billboard.com/music/music-news/bad-bunny-super-bowl-halftime-show-fourth-biggest-ever-1236177940/" },
   },
   {
@@ -1606,7 +1605,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-islands",
-    title: "Largest islands",
+    title: "Largest islands by area",
     measure: "Area",
     answers: [
       { id: "greenland", label: "Greenland", value: 2130800, valueText: "2,130,800 km²", aliases: ["Greenland main island"] },
@@ -1623,7 +1622,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-deserts",
-    title: "Largest deserts",
+    title: "Largest deserts by area",
     measure: "Area",
     answers: [
       { id: "antarctic-desert", label: "Antarctic Desert", value: 14.2, valueText: "14.2 million km²", aliases: ["Antarctica", "Antarctic"] },
@@ -1693,7 +1692,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "planets",
-    title: "Largest planets in the Solar System",
+    title: "Largest planets in the Solar System by diameter",
     measure: "Diameter",
     answers: [
       { id: "jupiter", label: "Jupiter", value: 139820, valueText: "139,820 km across" },
@@ -1721,7 +1720,7 @@ const DATA: CategoryData[] = [
       { id: "rigel", label: "Rigel", value: 0.8872, valueText: "magnitude 0.13" },
       { id: "procyon", label: "Procyon", value: 0.7311, valueText: "magnitude 0.34" },
     ],
-    note: "Not counting the Sun. The brighter the star, the bigger the slice.",
+    note: "Not counting the Sun; the brighter the star, the bigger the slice.",
     source: { label: "List of brightest stars (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
   },
   {
@@ -1743,7 +1742,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-us-banks",
-    title: "Largest US banks",
+    title: "Largest US banks by assets",
     measure: "Total assets, June 2026",
     answers: [
       { id: "jpmorgan-chase", label: "JPMorgan Chase", value: 5015, valueText: "$5,015 billion", aliases: ["JPMorgan", "JP Morgan", "Chase", "JPM"] },
@@ -2138,7 +2137,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-national-parks",
-    title: "Largest US national parks",
+    title: "Largest US national parks by area",
     measure: "Area",
     list: "nationalpark",
     answers: [
@@ -2242,7 +2241,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-us-lakes",
-    title: "Largest lakes in the US",
+    title: "Largest lakes in the US by area",
     measure: "Area",
     noShortcuts: true,
     answers: [
@@ -2260,7 +2259,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-african-countries",
-    title: "Largest countries in Africa",
+    title: "Largest countries in Africa by area",
     measure: "Area",
     list: "country",
     answers: [
@@ -2313,7 +2312,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-state-capitals",
-    title: "Largest US state capitals",
+    title: "Most populous US state capitals",
     measure: "City population, 2020",
     list: "statecapital",
     answers: [
@@ -2331,7 +2330,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-cities-1900",
-    title: "Largest US cities in 1900",
+    title: "Most populous US cities in 1900",
     measure: "Population, 1900 census",
     list: "uscity",
     answers: [
@@ -2377,7 +2376,7 @@ const DATA: CategoryData[] = [
       { id: "asmara", label: "Asmara", value: 2325, valueText: "2,325 m above sea level" },
       { id: "sanaa", label: "Sanaa", value: 2250, valueText: "2,250 m above sea level", aliases: ["Sana'a"] },
     ],
-    note: "Capitals of countries. Bolivia has two, and both count.",
+    note: "Capitals of countries.",
     source: { label: "List of capital cities by elevation (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_capital_cities_by_elevation" },
   },
   {
@@ -2596,7 +2595,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-empires",
-    title: "Largest empires in history",
+    title: "Largest empires in history by area",
     measure: "Largest area",
     noShortcuts: true,
     answers: [
@@ -2816,7 +2815,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "largest-stadiums",
-    title: "Largest stadiums in the world",
+    title: "Largest stadiums in the world by capacity",
     measure: "Capacity",
     noShortcuts: true,
     answers: [
@@ -2881,7 +2880,7 @@ const DATA: CategoryData[] = [
       { id: "r2-d2", label: "R2-D2", value: 36.5, valueText: "36 min 30 sec", aliases: ["R2D2", "Artoo", "Artoo-Detoo", "R2"] },
       { id: "obi-wan-kenobi", label: "Obi-Wan Kenobi", value: 20.25, valueText: "20 min 15 sec", aliases: ["Obi-Wan", "Obi Wan", "Ben Kenobi", "Kenobi"] },
     ],
-    note: "A New Hope, The Empire Strikes Back and Return of the Jedi combined. Fan-measured, to the nearest 15 seconds.",
+    note: "A New Hope, The Empire Strikes Back and Return of the Jedi combined.",
     source: { label: "Sporcle, Star Wars screen time by trilogy", url: "https://www.sporcle.com/blog/star-wars-screen-time-by-trilogy-source-data/" },
   },
   {
@@ -3074,7 +3073,7 @@ const DATA: CategoryData[] = [
       { id: "delhi", label: "Delhi Metro", value: 2358, valueText: "2.36 billion", aliases: ["Delhi", "New Delhi"] },
       { id: "moscow", label: "Moscow Metro", value: 2288.5, valueText: "2.29 billion", aliases: ["Moscow"] },
     ],
-    note: "Latest yearly ridership. Systems count transfers differently.",
+    note: "Latest yearly ridership, which systems count differently.",
     source: { label: "List of metro systems (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_metro_systems" },
   },
   {
@@ -3092,7 +3091,7 @@ const DATA: CategoryData[] = [
       { id: "honolulu", label: "Honolulu", value: 5.7, valueText: "5.7%" },
       { id: "boston", label: "Boston", value: 3.7, valueText: "3.7%" },
     ],
-    note: "Visitors from overseas, not Canada or Mexico. Many visit more than one city.",
+    note: "Visitors from overseas, not Canada or Mexico.",
     source: { label: "National Travel and Tourism Office, via GOBankingRates", url: "https://www.inkl.com/news/50-american-cities-with-the-most-international-visitors" },
   },
   {
@@ -3472,7 +3471,6 @@ const DATA: CategoryData[] = [
       { id: "fast-five", label: "Fast Five", value: 626.1, valueText: "$626 million", aliases: ["Fast 5", "Fast & Furious 5", "Fast and Furious 5"] },
       { id: "fast-and-furious", label: "Fast & Furious", value: 360.4, valueText: "$360 million", aliases: ["Fast and Furious", "Fast & Furious 4", "Fast 4", "Fast and Furious 4", "Fast and Furious 2009"], not: ["The Fast and the Furious", "Fast and the Furious"] },
     ],
-    note: "Fast & Furious is the fourth film (2009). Hobbs & Shaw counts.",
     source: { label: "Fast & Furious (Wikipedia)", url: "https://en.wikipedia.org/wiki/Fast_%26_Furious" },
   },
   {
@@ -3573,7 +3571,6 @@ const DATA: CategoryData[] = [
       { id: "spider-man-2", label: "Spider-Man 2", value: 784.6, valueText: "$785 million", aliases: ["Spiderman 2"] },
       { id: "the-amazing-spider-man", label: "The Amazing Spider-Man", value: 758.7, valueText: "$759 million", aliases: ["Amazing Spider-Man", "The Amazing Spiderman", "Amazing Spiderman", "Amazing Spider-Man 1"] },
     ],
-    note: "Live-action and animated films starring Spider-Man.",
     source: { label: "Spider-Man in film (Wikipedia)", url: "https://en.wikipedia.org/wiki/Spider-Man_in_film" },
   },
   {
@@ -3627,7 +3624,7 @@ const DATA: CategoryData[] = [
       { id: "pokemon-sun-and-moon", label: "Pokémon Sun and Moon", value: 16.33, valueText: "16.33 million", aliases: ["Pokemon Sun", "Pokemon Moon", "Sun and Moon", "Pokemon Sun and Moon", "Sun", "Moon", "Sun Moon", "Pokemon Sun Moon"] },
       { id: "pokemon-ruby-and-sapphire", label: "Pokémon Ruby and Sapphire", value: 16.22, valueText: "16.22 million", aliases: ["Pokemon Ruby", "Pokemon Sapphire", "Ruby and Sapphire", "Pokemon Ruby and Sapphire", "Ruby", "Sapphire", "Ruby Sapphire", "Pokemon Ruby Sapphire"] },
     ],
-    note: "Paired versions count together. Main series only.",
+    note: "Main series only, with paired versions counted together.",
     source: { label: "Pokémon (video game series) (Wikipedia)", url: "https://en.wikipedia.org/wiki/Pok%C3%A9mon_(video_game_series)" },
   },
   {
@@ -3669,7 +3666,7 @@ const DATA: CategoryData[] = [
         aliases: ["Enderman", "Endermen", "Hoglin", "Zoglin", "Tamed wolf", "Wolf"],
       },
     ],
-    note: "Max health in Java Edition, in health points (2 per heart). Players have 20.",
+    note: "Max health in Java Edition, where a player has 20.",
     source: { label: "Sportskeeda, Minecraft mobs and their health", url: "https://sportskeeda.com/minecraft/full-list-minecraft-mobs-health" },
   },
   {
@@ -3686,7 +3683,7 @@ const DATA: CategoryData[] = [
       { id: "boat", label: "Boat", value: 6, valueText: "6 items", aliases: ["Boats", "Raft", "Bamboo raft", "Oak boat", "Spruce boat", "Birch boat", "Jungle boat", "Acacia boat", "Dark oak boat", "Mangrove boat", "Cherry boat", "Pale oak boat"] },
       { id: "chest-boat", label: "Boat with chest", value: 6, valueText: "6 items", aliases: ["Chest boat", "Raft with chest", "Chest raft", "Bamboo raft with chest", "Oak boat with chest", "Oak chest boat", "Spruce boat with chest", "Spruce chest boat", "Birch boat with chest", "Birch chest boat", "Jungle boat with chest", "Jungle chest boat", "Acacia boat with chest", "Acacia chest boat", "Dark oak boat with chest", "Dark oak chest boat", "Mangrove boat with chest", "Mangrove chest boat", "Cherry boat with chest", "Cherry chest boat", "Pale oak boat with chest", "Pale oak chest boat"], not: ["Chest"] },
     ],
-    note: "Items smelted per piece of fuel. Any wood type of boat counts.",
+    note: "Items smelted per piece of fuel.",
     source: { label: "Wikily, Minecraft fuel chart", url: "https://wikily.gg/minecraft/charts/fuel" },
   },
   {
@@ -3807,7 +3804,7 @@ const DATA: CategoryData[] = [
       { id: "stay", label: "Stay", value: 2094388392, valueText: "2.09 billion" },
       { id: "diamonds", label: "Diamonds", value: 2088221450, valueText: "2.09 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/5pKCCKE2ajJHZ9KAiaK11H_songs.html" },
   },
   {
@@ -3825,7 +3822,7 @@ const DATA: CategoryData[] = [
       { id: "shake-it-off", label: "Shake It Off", value: 2041571790, valueText: "2.04 billion" },
       { id: "style", label: "Style", value: 1953590733, valueText: "1.95 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/06HL4z0CvFAxyc27GXpf02_songs.html" },
   },
   {
@@ -3843,7 +3840,7 @@ const DATA: CategoryData[] = [
       { id: "perfect-duet", label: "Perfect Duet", value: 867466895, valueText: "867 million", aliases: ["Perfect"] },
       { id: "love-on-top", label: "Love on Top", value: 834101026, valueText: "834 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/6vWDO969PvNqNYHIOW5v0m_songs.html" },
   },
   {
@@ -3861,7 +3858,7 @@ const DATA: CategoryData[] = [
       { id: "love-me", label: "Love Me", value: 1609770161, valueText: "1.61 billion" },
       { id: "in-my-feelings", label: "In My Feelings", value: 1559492208, valueText: "1.56 billion", aliases: ["Kiki"] },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/3TVXtAsR1Inumwj472S9r4_songs.html" },
   },
   {
@@ -3879,7 +3876,7 @@ const DATA: CategoryData[] = [
       { id: "call-out-my-name", label: "Call Out My Name", value: 2549017207, valueText: "2.55 billion" },
       { id: "i-feel-it-coming", label: "I Feel It Coming", value: 2351886354, valueText: "2.35 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/1Xyo4u8uXC1ZmMpatF05PJ_songs.html" },
   },
   {
@@ -3897,7 +3894,7 @@ const DATA: CategoryData[] = [
       { id: "apt", label: "APT.", value: 2706547623, valueText: "2.71 billion", aliases: ["APT", "Apartment", "Apateu"] },
       { id: "talking-to-the-moon", label: "Talking to the Moon", value: 2310583057, valueText: "2.31 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/0du5cEVh5yTK9QJze8zA0C_songs.html" },
   },
   {
@@ -3915,7 +3912,7 @@ const DATA: CategoryData[] = [
       { id: "skyfall", label: "Skyfall", value: 1493407869, valueText: "1.49 billion", aliases: ["Sky Fall"] },
       { id: "make-you-feel-my-love", label: "Make You Feel My Love", value: 1434297958, valueText: "1.43 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/4dpARuHxo51G3z768sgnrY_songs.html" },
   },
   {
@@ -3933,7 +3930,7 @@ const DATA: CategoryData[] = [
       { id: "chicago", label: "Chicago", value: 980026348, valueText: "980 million" },
       { id: "the-way-you-make-me-feel", label: "The Way You Make Me Feel", value: 909395350, valueText: "909 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/3fMbdgg4jU18AjLCKBhRSm_songs.html" },
   },
   {
@@ -3951,7 +3948,7 @@ const DATA: CategoryData[] = [
       { id: "somebody-to-love", label: "Somebody to Love", value: 1191408973, valueText: "1.19 billion" },
       { id: "killer-queen", label: "Killer Queen", value: 1155541975, valueText: "1.16 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/1dfeR4HaWDbWqFHLkxsg1d_songs.html" },
   },
   {
@@ -3969,7 +3966,7 @@ const DATA: CategoryData[] = [
       { id: "twist-and-shout", label: "Twist and Shout", value: 717262191, valueText: "717 million", aliases: ["Twist n Shout", "Twist Shout"] },
       { id: "in-my-life", label: "In My Life", value: 667779062, valueText: "668 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/3WrFJ7ztbogyGnTHbHJFl2_songs.html" },
   },
   {
@@ -3987,7 +3984,7 @@ const DATA: CategoryData[] = [
       { id: "godzilla", label: "Godzilla", value: 1964369815, valueText: "1.96 billion" },
       { id: "smack-that", label: "Smack That", value: 1833952354, valueText: "1.83 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/7dGJo4pcD2V6oG8kP0tJRR_songs.html" },
   },
   {
@@ -4005,7 +4002,7 @@ const DATA: CategoryData[] = [
       { id: "fix-you", label: "Fix You", value: 2254184635, valueText: "2.25 billion" },
       { id: "hymn-for-the-weekend", label: "Hymn for the Weekend", value: 2079338430, valueText: "2.08 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/4gzpq5DPGxSnKTe4SA8HAU_songs.html" },
   },
   {
@@ -4023,7 +4020,7 @@ const DATA: CategoryData[] = [
       { id: "everything-i-wanted", label: "Everything I Wanted", value: 2198735968, valueText: "2.20 billion" },
       { id: "happier-than-ever", label: "Happier Than Ever", value: 1957552680, valueText: "1.96 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/6qqNVTkY8uBg9cP3Jd7DAH_songs.html" },
   },
   {
@@ -4041,7 +4038,7 @@ const DATA: CategoryData[] = [
       { id: "on-my-way", label: "On My Way", value: 952348958, valueText: "952 million" },
       { id: "bed-chem", label: "Bed Chem", value: 904361053, valueText: "904 million", aliases: ["Bed Chemistry"] },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/74KM79TiuVKeVCqs8QtB0B_songs.html" },
   },
   {
@@ -4059,7 +4056,7 @@ const DATA: CategoryData[] = [
       { id: "judas", label: "Judas", value: 1322981373, valueText: "1.32 billion" },
       { id: "rain-on-me", label: "Rain on Me", value: 1287735754, valueText: "1.29 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/1HY2Jd0NmPuamShAr6KMms_songs.html" },
   },
   {
@@ -4077,7 +4074,7 @@ const DATA: CategoryData[] = [
       { id: "runnin", label: "Runnin", value: 963134928, valueText: "963 million", aliases: ["Running", "Runnin'"] },
       { id: "ball-w-o-you", label: "Ball w/o You", value: 946606829, valueText: "947 million", aliases: ["Ball Without You", "Ball wo You"] },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/1URnnhqYAYcrqrcwql10ft_songs.html" },
   },
   {
@@ -4095,7 +4092,7 @@ const DATA: CategoryData[] = [
       { id: "dani-california", label: "Dani California", value: 1123027768, valueText: "1.12 billion", aliases: ["Danny California"] },
       { id: "by-the-way", label: "By the Way", value: 814580640, valueText: "815 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/0L8ExT028jH3ddEcZwqJJ5_songs.html" },
   },
   {
@@ -4113,7 +4110,7 @@ const DATA: CategoryData[] = [
       { id: "you-right", label: "You Right", value: 1184497213, valueText: "1.18 billion", aliases: ["You're Right"] },
       { id: "boss-bitch", label: "Boss Bitch", value: 1100046566, valueText: "1.10 billion", aliases: ["Boss B*tch"] },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/5cj0lLjcoR7YOSnhnX0Po5_songs.html" },
   },
   {
@@ -4131,7 +4128,7 @@ const DATA: CategoryData[] = [
       { id: "side-to-side", label: "Side to Side", value: 2033764325, valueText: "2.03 billion" },
       { id: "positions", label: "Positions", value: 1815858725, valueText: "1.82 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/66CXWjxzNUsdJxJ2JdwvnR_songs.html" },
   },
   {
@@ -4149,7 +4146,7 @@ const DATA: CategoryData[] = [
       { id: "i-dont-care", label: "I Don't Care", value: 2262401499, valueText: "2.26 billion" },
       { id: "what-do-you-mean", label: "What Do You Mean?", value: 2259939675, valueText: "2.26 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/1uNFoZAHBGtllmzznpCI3s_songs.html" },
   },
   {
@@ -4167,7 +4164,7 @@ const DATA: CategoryData[] = [
       { id: "idgaf", label: "IDGAF", value: 1921572710, valueText: "1.92 billion", aliases: ["I Don't Give a Fuck", "I Dont Give a F"] },
       { id: "break-my-heart", label: "Break My Heart", value: 1573216021, valueText: "1.57 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/6M2wZ9GZgrQXHCFfjv46we_songs.html" },
   },
   {
@@ -4185,7 +4182,7 @@ const DATA: CategoryData[] = [
       { id: "golden", label: "Golden", value: 1106812691, valueText: "1.11 billion" },
       { id: "matilda", label: "Matilda", value: 866765667, valueText: "867 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/6KImCVD70vtIoJWnq6nGn3_songs.html" },
   },
   {
@@ -4203,7 +4200,7 @@ const DATA: CategoryData[] = [
       { id: "favorite-crime", label: "Favorite Crime", value: 1647777637, valueText: "1.65 billion", aliases: ["Favourite Crime"] },
       { id: "jealousy-jealousy", label: "Jealousy, Jealousy", value: 1336608551, valueText: "1.34 billion", aliases: ["Jealousy"] },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/1McMsnEElThX1knmY4oliG_songs.html" },
   },
   {
@@ -4221,7 +4218,7 @@ const DATA: CategoryData[] = [
       { id: "feels", label: "Feels", value: 1477355522, valueText: "1.48 billion" },
       { id: "california-gurls", label: "California Gurls", value: 1463631009, valueText: "1.46 billion", aliases: ["California Girls"] },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/6jJ0s89eD6GaHleKKya26X_songs.html" },
   },
   {
@@ -4239,7 +4236,7 @@ const DATA: CategoryData[] = [
       { id: "the-climb", label: "The Climb", value: 932699402, valueText: "933 million", aliases: ["Climb"] },
       { id: "malibu", label: "Malibu", value: 932594849, valueText: "933 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/5YGY8feqx7naU7z4HrwZM6_songs.html" },
   },
   {
@@ -4257,7 +4254,7 @@ const DATA: CategoryData[] = [
       { id: "dna", label: "DNA.", value: 1520155608, valueText: "1.52 billion", aliases: ["DNA"] },
       { id: "swimming-pools-drank", label: "Swimming Pools (Drank)", value: 1257751130, valueText: "1.26 billion", aliases: ["Swimming Pools", "Drank"] },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/2YZyLoL8N0Wb9xBt1NhZWg_songs.html" },
   },
   {
@@ -4275,7 +4272,7 @@ const DATA: CategoryData[] = [
       { id: "bound-2", label: "Bound 2", value: 1453874566, valueText: "1.45 billion", aliases: ["Bound"] },
       { id: "fourfiveseconds", label: "FourFiveSeconds", value: 1411227860, valueText: "1.41 billion", aliases: ["Four Five Seconds", "4 5 Seconds"] },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/5K4W6rqBFWDnAN6FQUkS6x_songs.html" },
   },
   {
@@ -4293,7 +4290,7 @@ const DATA: CategoryData[] = [
       { id: "trance", label: "Trance", value: 1199232991, valueText: "1.20 billion" },
       { id: "fair-trade", label: "Fair Trade", value: 1198688648, valueText: "1.20 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/0Y5tJX1MQlPlqiwlOH1tJY_songs.html" },
   },
   {
@@ -4311,7 +4308,7 @@ const DATA: CategoryData[] = [
       { id: "i-fall-apart", label: "I Fall Apart", value: 1856044120, valueText: "1.86 billion" },
       { id: "psycho", label: "Psycho", value: 1746439814, valueText: "1.75 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/246dkjvS1zLTtiykXe5h60_songs.html" },
   },
   {
@@ -4329,7 +4326,7 @@ const DATA: CategoryData[] = [
       { id: "super-bass", label: "Super Bass", value: 1222044005, valueText: "1.22 billion", aliases: ["Superbass"] },
       { id: "hey-mama", label: "Hey Mama", value: 1044566013, valueText: "1.04 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/0hCNtLu0JehylgoiP8L4Gh_songs.html" },
   },
   {
@@ -4347,7 +4344,7 @@ const DATA: CategoryData[] = [
       { id: "drunk-in-love", label: "Drunk in Love", value: 779141140, valueText: "779 million" },
       { id: "no-church-in-the-wild", label: "No Church in the Wild", value: 656199569, valueText: "656 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/3nFkdlSjzX9mRTtwJOzDYB_songs.html" },
   },
   {
@@ -4365,7 +4362,7 @@ const DATA: CategoryData[] = [
       { id: "please-me", label: "Please Me", value: 937233156, valueText: "937 million" },
       { id: "south-of-the-border", label: "South of the Border", value: 904646438, valueText: "905 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/4kYSro6naA4h99UJvo89HB_songs.html" },
   },
   {
@@ -4383,7 +4380,7 @@ const DATA: CategoryData[] = [
       { id: "something-in-the-way", label: "Something in the Way", value: 679855736, valueText: "680 million" },
       { id: "in-bloom", label: "In Bloom", value: 541793362, valueText: "542 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/6olE6TJLqED3rqDCT0FyPh_songs.html" },
   },
   {
@@ -4401,7 +4398,7 @@ const DATA: CategoryData[] = [
       { id: "somewhere-i-belong", label: "Somewhere I Belong", value: 1268997419, valueText: "1.27 billion" },
       { id: "crawling", label: "Crawling", value: 1060080803, valueText: "1.06 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/6XyY86QOPPrYVGvF9ch6wz_songs.html" },
   },
   {
@@ -4419,7 +4416,7 @@ const DATA: CategoryData[] = [
       { id: "shoot-to-thrill", label: "Shoot to Thrill", value: 586859539, valueText: "587 million" },
       { id: "dirty-deeds-done-dirt-cheap", label: "Dirty Deeds Done Dirt Cheap", value: 526353014, valueText: "526 million", aliases: ["Dirty Deeds"] },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/711MCceyCBcFnzjGY4Q7Un_songs.html" },
   },
   {
@@ -4437,7 +4434,7 @@ const DATA: CategoryData[] = [
       { id: "rhiannon", label: "Rhiannon", value: 704287593, valueText: "704 million" },
       { id: "dont-stop", label: "Don't Stop", value: 591533314, valueText: "592 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/08GQAI4eElDnROBrJRGE0X_songs.html" },
   },
   {
@@ -4455,7 +4452,7 @@ const DATA: CategoryData[] = [
       { id: "whatever-it-takes", label: "Whatever It Takes", value: 1785389389, valueText: "1.79 billion" },
       { id: "natural", label: "Natural", value: 1635363043, valueText: "1.64 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/53XhwfbYqKCa1cC15pYq2q_songs.html" },
   },
   {
@@ -4473,7 +4470,7 @@ const DATA: CategoryData[] = [
       { id: "no-1-party-anthem", label: "No. 1 Party Anthem", value: 1112038599, valueText: "1.11 billion", aliases: ["No 1 Party Anthem", "Number 1 Party Anthem", "Number One Party Anthem"] },
       { id: "snap-out-of-it", label: "Snap Out of It", value: 892557887, valueText: "893 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/7Ln80lUS6He07XvHI8qqHH_songs.html" },
   },
   {
@@ -4489,7 +4486,7 @@ const DATA: CategoryData[] = [
       { id: "san-antonio-spurs", label: "San Antonio Spurs", value: 5, valueText: "5" },
       { id: "philadelphia-76ers", label: "76ers / Pistons / Heat / Knicks", value: 3, valueText: "3", altIds: ["detroit-pistons", "miami-heat", "new-york-knicks"] },
     ],
-    note: "Through the 2026 Finals (the Knicks won). Titles won under old names count: the Minneapolis Lakers, Philadelphia Warriors and Syracuse Nationals (now the 76ers).",
+    note: "Through the 2026 Finals, counting titles won under a team's old name.",
     source: { label: "NBA champions (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_NBA_champions" },
   },
   {
@@ -4507,7 +4504,7 @@ const DATA: CategoryData[] = [
       { id: "pittsburgh-penguins", label: "Pittsburgh Penguins", value: 5, valueText: "5", aliases: ["Penguins", "Pittsburgh", "Pens"] },
       { id: "rangers", label: "Rangers / Islanders / Senators", value: 4, valueText: "4", aliases: ["Rangers", "New York Rangers", "NY Rangers", "Islanders", "New York Islanders", "NY Islanders", "Isles", "New York", "Senators", "Ottawa Senators", "Ottawa"] },
     ],
-    note: "Through 2026 (Carolina won). The 4 for the Senators are the original Ottawa team's, from the 1920s.",
+    note: "Through 2026, including teams that no longer exist.",
     source: { label: "Stanley Cup champions (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_Stanley_Cup_champions" },
   },
   {
@@ -4525,7 +4522,7 @@ const DATA: CategoryData[] = [
       { id: "tom-watson", label: "Tom Watson", value: 8, valueText: "8", aliases: ["Watson"] },
       { id: "arnold-palmer", label: "Palmer / Snead / Sarazen / Jones / Vardon", value: 7, valueText: "7", aliases: ["Arnold Palmer", "Palmer", "Arnie", "Sam Snead", "Snead", "Gene Sarazen", "Sarazen", "Bobby Jones", "Jones", "Harry Vardon", "Vardon"] },
     ],
-    note: "Men's majors: the Masters, PGA Championship, U.S. Open and the Open Championship, with Bobby Jones's wins as an amateur counted, as is usual.",
+    note: "The four men's majors, with wins as an amateur counted.",
     source: { label: "Golfers with the most major championship wins (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_men%27s_major_championships_winning_golfers" },
   },
   {
@@ -4558,7 +4555,7 @@ const DATA: CategoryData[] = [
       { id: "marco-van-basten", label: "Marco van Basten", value: 3, valueText: "3", aliases: ["van Basten", "Van Basten"] },
       { id: "alfredo-di-stefano", label: "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", value: 2, valueText: "2", aliases: ["Alfredo Di Stéfano", "Alfredo Di Stefano", "Di Stefano", "Di Stéfano", "Franz Beckenbauer", "Beckenbauer", "Kevin Keegan", "Keegan", "Karl-Heinz Rummenigge", "Rummenigge", "Ronaldo Nazario", "Ronaldo Nazário", "R9", "Brazilian Ronaldo", "Ronaldo (Brazil)"] },
     ],
-    note: "The men's award, through 2025 (Ousmane Dembélé won). 'Ronaldo' means Cristiano; the Brazilian Ronaldo is 'Ronaldo Nazário' or 'R9'.",
+    note: "The men's award, through 2025.",
     source: { label: "Sports Illustrated, Ballon d'Or winners", url: "https://www.si.com/soccer/ballon-dor-all-time-most-wins" },
   },
   {
@@ -4576,7 +4573,7 @@ const DATA: CategoryData[] = [
       { id: "derrick-henry", label: "Derrick Henry", value: 13_707, valueText: "13,707 (still playing)", aliases: ["Henry", "King Henry", "Derek Henry"] },
       { id: "ladainian-tomlinson", label: "LaDainian Tomlinson", value: 13_684, valueText: "13,684", aliases: ["Tomlinson", "LT", "Ladainian Tomlinson"] },
     ],
-    note: "Regular season, as of early November 2026. Derrick Henry is still adding to his.",
+    note: "Regular season, as of early November 2026.",
     source: { label: "TSN, November 2026; CBS Sports", url: "https://www.tsn.ca/nfl/article/ravens-henry-moves-into-7th-place-on-nfl-all-time-rushing-list-n1-50395212/" },
   },
   {
@@ -4594,7 +4591,7 @@ const DATA: CategoryData[] = [
       { id: "mark-jackson", label: "Mark Jackson", value: 10_334, valueText: "10,334" },
       { id: "magic-johnson", label: "Magic Johnson", value: 10_141, valueText: "10,141" },
     ],
-    note: "Regular season, as of November 14, 2026. LeBron James is still playing, 10 behind Jason Kidd.",
+    note: "Regular season, as of November 14, 2026.",
     source: { label: "Land of Basketball, all-time assists", url: "https://landofbasketball.com/all_time_leaders/assists_total_career_season.htm" },
   },
   {
@@ -4630,7 +4627,7 @@ const DATA: CategoryData[] = [
       { id: "the-english-patient", label: "The English Patient", value: 9, valueText: "9", aliases: ["English Patient"] },
       { id: "gone-with-the-wind", label: "Gone with the Wind / Amadeus / Gandhi / Cabaret / …", value: 8, valueText: "8", aliases: ["Gone with the Wind", "From Here to Eternity", "On the Waterfront", "My Fair Lady", "Cabaret", "Gandhi", "Amadeus", "Slumdog Millionaire", "Slumdog"] },
     ],
-    note: "Competitive Oscars, through the 2026 ceremony. Eight films won 8: Gone with the Wind, From Here to Eternity, On the Waterfront, My Fair Lady, Cabaret, Gandhi, Amadeus and Slumdog Millionaire.",
+    note: "Competitive Oscars, through the 2026 ceremony.",
     source: { label: "Academy Awards records (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_Academy_Award%E2%80%93winning_films" },
   },
   {
@@ -4701,7 +4698,7 @@ const DATA: CategoryData[] = [
       { id: "michael-jackson", label: "Michael Jackson", value: 13, valueText: "13" },
       { id: "the-supremes", label: "The Supremes / Madonna", value: 12, valueText: "12", altIds: ["madonna"] },
     ],
-    note: "Billboard's count, which includes Elvis Presley's #1s from just before the Hot 100 began in 1958.",
+    note: "Billboard's count, as of 2026.",
     source: { label: "Artists with the most Hot 100 #1s (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_artists_with_the_most_Billboard_Hot_100_number-one_songs" },
   },
   {
@@ -4737,7 +4734,7 @@ const DATA: CategoryData[] = [
       { id: "chevrolet-equinox", label: "Chevrolet Equinox", value: 332_301, valueText: "332,301", aliases: ["Chevy Equinox", "Equinox"] },
       { id: "toyota-camry", label: "Toyota Camry", value: 316_185, valueText: "316,185", aliases: ["Camry"] },
     ],
-    note: "Models, not brands. A pickup's light and heavy-duty versions count together.",
+    note: "Models, not brands, with light and heavy-duty pickups counted together.",
     source: { label: "Best-Selling-Cars.com, US 2025", url: "https://www.best-selling-cars.com/usa/2025-full-year-usa-top-10-best-selling-vehicle-models" },
   },
   {
@@ -4755,7 +4752,7 @@ const DATA: CategoryData[] = [
       { id: "ford-fiesta", label: "Ford Fiesta", value: 22_000_000, valueText: "22 million", aliases: ["Fiesta"] },
       { id: "volkswagen-beetle", label: "Volkswagen Beetle", value: 21_500_000, valueText: "21.5 million", aliases: ["VW Beetle", "Beetle", "Bug", "VW Bug", "Volkswagen Bug"] },
     ],
-    note: "Every generation of a model counted together. Figures are rough: carmakers count differently.",
+    note: "Every generation of a model counted together.",
     source: { label: "Best-selling automobiles (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_best-selling_automobiles" },
   },
   {
@@ -4772,7 +4769,7 @@ const DATA: CategoryData[] = [
       { id: "reddit", label: "Reddit", value: 4_200_000_000, valueText: "4.2 billion", aliases: ["reddit.com"] },
       { id: "bing", label: "Bing / TikTok", value: 3_800_000_000, valueText: "3.8 billion", aliases: ["Bing", "Microsoft Bing", "bing.com", "TikTok", "Tik Tok", "tiktok.com"] },
     ],
-    note: "Visits from web browsers (not apps), August 2026, by Similarweb. Google, left out, had 86.6 billion.",
+    note: "Browser visits in August 2026, by Similarweb.",
     source: { label: "Hostinger, citing Similarweb, August 2026", url: "https://www.hostinger.com/in/tutorials/the-most-visited-website-in-every-country" },
   },
   {
@@ -4787,7 +4784,7 @@ const DATA: CategoryData[] = [
       { id: "python", label: "Python", value: 57.9, valueText: "58%" },
       { id: "bash-shell", label: "Bash/Shell", value: 48.7, valueText: "49%", aliases: ["Bash", "Shell", "Shell script", "Shell scripting", "Bash script", "Zsh", "PowerShell"] },
     ],
-    note: "Share of developers who said they used each in the past year, in Stack Overflow's 2025 survey. TypeScript was next, at 44%.",
+    note: "Developers who used each in the past year, in Stack Overflow's 2025 survey.",
     source: { label: "Stack Overflow Developer Survey 2025", url: "https://survey.stackoverflow.co/2025/" },
   },
   {
@@ -4837,7 +4834,7 @@ const DATA: CategoryData[] = [
       { id: "fort-worth", label: "Fort Worth", value: 1_028_117, valueText: "1.03 million" },
       { id: "austin", label: "Austin", value: 1_002_632, valueText: "1.00 million" },
     ],
-    note: "City limits, not metro areas. El Paso is next, at about 680,000.",
+    note: "City limits, not metro areas.",
     source: { label: "US Census Bureau, Vintage 2025 estimates", url: "https://www.census.gov/newsroom/press-releases/2026/vintage-2025-city-town-pop-estimates.html" },
   },
   {
@@ -4872,7 +4869,7 @@ const DATA: CategoryData[] = [
       { id: "CAN", label: "Canada", value: 6, valueText: "6" },
       { id: "DNK", label: "Denmark / New Zealand", value: 5, valueText: "5", altIds: ["NZL"] },
     ],
-    note: "Overseas territories count (France's islands, Britain's territories, Greenland for Denmark), but claims in Antarctica don't.",
+    note: "Overseas territories count, but claims in Antarctica don't.",
     source: { label: "timeanddate.com", url: "https://www.timeanddate.com/time/country-with-the-most-time-zones.html" },
   },
   {
@@ -4906,7 +4903,7 @@ const DATA: CategoryData[] = [
       { id: "colorado", label: "Colorado", value: 1_450, valueText: "1,450 miles", aliases: ["Colorado River"] },
       { id: "atchafalaya", label: "Atchafalaya", value: 1_420, valueText: "1,420 miles", aliases: ["Atchafalaya River"] },
     ],
-    note: "Source to mouth (USGS). The Yukon and St. Lawrence run partly through Canada.",
+    note: "Source to mouth, including rivers that run partly through Canada.",
     source: { label: "USGS, largest rivers in the United States", url: "https://pubs.usgs.gov/of/1987/ofr87-242" },
   },
   {
@@ -4959,7 +4956,7 @@ const DATA: CategoryData[] = [
       { id: "i-like-it", label: "I Like It", value: 1_989_448_010, valueText: "1.99 billion" },
       { id: "no-me-conoce", label: "No Me Conoce", value: 1_946_226_523, valueText: "1.95 billion", aliases: ["No Me Conoce (Remix)", "No Me Conoce Remix"] },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/4q3ewBCX7sLwd24euuV69X_songs.html" },
   },
   {
@@ -4977,7 +4974,7 @@ const DATA: CategoryData[] = [
       { id: "what-lovers-do", label: "What Lovers Do", value: 1_478_724_869, valueText: "1.48 billion" },
       { id: "nobody-gets-me", label: "Nobody Gets Me", value: 1_372_096_506, valueText: "1.37 billion" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/7tYKF4w9nC0nq9CsPZTHyP_songs.html" },
   },
   {
@@ -4995,7 +4992,7 @@ const DATA: CategoryData[] = [
       { id: "what-goes-around-comes-around", label: "What Goes Around... Comes Around", value: 695_656_715, valueText: "696 million", aliases: ["What Goes Around Comes Around", "What Goes Around"] },
       { id: "say-something", label: "Say Something", value: 586_027_372, valueText: "586 million" },
     ],
-    note: "Any song they're credited on, features included. Streams as of November 2026.",
+    note: "Songs they're credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/31TPClRtHm23RisEBtV3X7_songs.html" },
   },
   // ── Chicago ──
@@ -5014,7 +5011,7 @@ const DATA: CategoryData[] = [
       { id: "logan-square", label: "Logan Square", value: 71_192, valueText: "71,192" },
       { id: "south-lawndale", label: "South Lawndale", value: 69_884, valueText: "69,884" },
     ],
-    note: "Chicago's 77 official community areas. Neighborhoods like Wicker Park or the Gold Coast are part of one (search by name to find it).",
+    note: "Chicago's 77 official community areas, not neighborhoods (search a neighborhood to find its area).",
     source: { label: "Community areas of Chicago (Wikipedia), 2024 figures", url: "https://en.wikipedia.org/wiki/Community_areas_of_Chicago" },
   },
   {
@@ -5032,7 +5029,7 @@ const DATA: CategoryData[] = [
       { id: "new-city", label: "New City", value: 4.83, valueText: "4.8 sq mi" },
       { id: "roseland", label: "Roseland", value: 4.82, valueText: "4.8 sq mi" },
     ],
-    note: "O'Hare is mostly the airport, which the city annexed by a thin strip of land in the 1950s.",
+    note: "Chicago's 77 official community areas, by land area.",
     source: { label: "Community areas of Chicago (Wikipedia)", url: "https://en.wikipedia.org/wiki/Community_areas_of_Chicago" },
   },
   {
@@ -5050,7 +5047,7 @@ const DATA: CategoryData[] = [
       { id: "near-north-side", label: "Near North Side", value: 124_208, valueText: "$124,208" },
       { id: "loop", label: "Loop", value: 119_471, valueText: "$119,471" },
     ],
-    note: "Census estimates for 2020–2024. Next were the Near South Side ($118,170) and Mount Greenwood ($115,423).",
+    note: "Median household income, Census estimates for 2020–2024.",
     source: { label: "Civic Data Atlas, from the Census Bureau's American Community Survey", url: "https://civicdataatlas.org/chicago/heatmap-neighborhoods/median-household-income/" },
   },
   {
@@ -5065,7 +5062,7 @@ const DATA: CategoryData[] = [
       { id: "asian", label: "Asian", value: 6.91, valueText: "6.9%", aliases: ["Asian American", "Asians", "Asian-American"] },
       { id: "two-or-more-races", label: "Two or more races", value: 2.56, valueText: "2.6%", aliases: ["Multiracial", "Mixed", "Mixed race", "Biracial", "Two or more", "Multiple races", "Multi-racial"] },
     ],
-    note: "2020 Census. Hispanic or Latino people can be of any race; the other groups count only people who aren't Hispanic or Latino.",
+    note: "2020 Census, with each person counted in one group.",
     source: { label: "Demographics of Chicago (Wikipedia), from the 2020 Census", url: "https://en.wikipedia.org/wiki/Demographics_of_Chicago" },
   },
   {
@@ -5082,7 +5079,7 @@ const DATA: CategoryData[] = [
       { id: "gujarati", label: "Gujarati", value: 45_687, valueText: "45,687", aliases: ["Gujrati"] },
       { id: "russian", label: "Russian", value: 43_859, valueText: "43,859" },
     ],
-    note: "The whole Chicago metro area, 2025 estimates. Spanish had 1.6 million speakers. The Census groups some languages together (like 'other Slavic languages', with Ukrainian), and those groups aren't counted here.",
+    note: "The whole Chicago metro area, 2025 estimates, not counting languages the Census groups together.",
     source: { label: "Stacker, from Census Bureau data", url: "https://stacker.com/illinois/chicago/most-common-languages-spoken-home-greater-chicago-and-surrounding-regions" },
   },
   {
@@ -5100,7 +5097,7 @@ const DATA: CategoryData[] = [
       { id: "two-prudential-plaza", label: "Two Prudential Plaza", value: 995, valueText: "995 ft", aliases: ["Two Pru", "2 Prudential Plaza", "Two Prudential", "Prudential Plaza"] },
       { id: "one-chicago-east-tower", label: "One Chicago East Tower", value: 973, valueText: "973 ft", aliases: ["One Chicago", "One Chicago Square"] },
     ],
-    note: "Completed buildings, to the top of the structure (not antennas). Next: 311 South Wacker (961 ft) and NEMA Chicago (896 ft).",
+    note: "Completed buildings, to the top of the structure, not antennas.",
     source: { label: "List of tallest buildings in Chicago (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago" },
   },
   {
@@ -5118,7 +5115,7 @@ const DATA: CategoryData[] = [
       { id: "washington-blue-line", label: "Washington (Blue Line)", value: 2_531_556, valueText: "2.53 million", aliases: ["Washington", "Washington/Dearborn", "Washington and Dearborn", "Washington Blue"] },
       { id: "belmont-red-line", label: "Belmont (Red Line)", value: 2_463_546, valueText: "2.46 million", aliases: ["Belmont", "Belmont Red"] },
     ],
-    note: "People entering each station in 2025, as first reported by the CTA (which revised its 2025 counts in 2026). Next were Roosevelt and Grand.",
+    note: "People entering each station in 2025.",
     source: { label: "CTA monthly ridership report, December 2025", url: "https://www.transitchicago.com/assets/1/6/Monthly_Ridership_2025-12.pdf" },
   },
   {
@@ -5135,7 +5132,7 @@ const DATA: CategoryData[] = [
       { id: "sky", label: "Sky", value: 1, valueText: "1", aliases: ["Chicago Sky"] },
       { id: "fire", label: "Fire", value: 1, valueText: "1", aliases: ["Chicago Fire", "Chicago Fire FC", "Fire FC"] },
     ],
-    note: "Titles in the NFL (8 before the Super Bowl, plus Super Bowl XX), NHL, NBA, MLB, WNBA and MLS. The Cardinals' two NFL titles don't count: they moved away in 1960.",
+    note: "Titles in the NFL, NHL, NBA, MLB, WNBA and MLS, including NFL titles from before the Super Bowl.",
     source: { label: "Sports in Chicago (Wikipedia)", url: "https://en.wikipedia.org/wiki/Sports_in_Chicago" },
   },
   {
@@ -5152,7 +5149,7 @@ const DATA: CategoryData[] = [
       { id: "carter-harrison-sr", label: "Carter Harrison Sr.", value: 8.5, valueText: "8½ years", aliases: ["Carter Harrison III", "Harrison Sr", "Carter Harrison Senior"] },
       { id: "rahm-emanuel", label: "Emanuel / Kennelly", value: 8, valueText: "8 years", aliases: ["Rahm Emanuel", "Rahm", "Emanuel", "Martin Kennelly", "Kennelly", "Martin H. Kennelly"] },
     ],
-    note: "All terms added up. The two Daleys and the two Carter Harrisons were fathers and sons, so say which one (Sr. or Jr.).",
+    note: "All terms added up; say Sr. or Jr. where two share a name.",
     source: { label: "Chicago Public Library, mayors of Chicago", url: "https://www.chipublib.org/chicago-mayors/" },
   },
   {
@@ -5189,7 +5186,7 @@ const DATA: CategoryData[] = [
       { id: "s", label: "S", value: 6.3, valueText: "6.3%", aliases: ["letter S"] },
       { id: "h", label: "H", value: 6.1, valueText: "6.1%", aliases: ["letter H"] },
     ],
-    note: "How often each letter turns up in ordinary English text. R was next, at 6.0%.",
+    note: "How often each letter turns up in ordinary English text.",
     source: { label: "Letter frequency (Wikipedia), from Robert Lewand's Cryptological Mathematics", url: "https://en.wikipedia.org/wiki/Letter_frequency" },
   },
   {
@@ -5207,7 +5204,7 @@ const DATA: CategoryData[] = [
       { id: "for", label: "for", value: 5_933_321_709, valueText: "5.9 billion" },
       { id: "is", label: "is", value: 4_705_743_816, valueText: "4.7 billion" },
     ],
-    note: "Counted across a trillion words of English web pages (Google's web corpus). Next were on, that, by and this.",
+    note: "Counted across a trillion words of English web pages.",
     source: { label: "Peter Norvig, word counts from Google's Web Trillion Word Corpus", url: "https://www.norvig.com/ngrams/" },
   },
   {
@@ -5224,7 +5221,6 @@ const DATA: CategoryData[] = [
       { id: "radius", label: "Radius", value: 10.4, valueText: "10.4 in" },
       { id: "rib", label: "Rib", value: 9.5, valueText: "9.5 in", aliases: ["Ribs", "7th rib", "Seventh rib", "Ribcage", "Rib cage"] },
     ],
-    note: "The longest rib is the 7th. Next after the ribs: the hip bone and the sternum.",
     source: { label: "TheTopTens, average bone lengths", url: "https://www.thetoptens.com/longest-bones-human-body/" },
   },
   {
@@ -5242,7 +5238,7 @@ const DATA: CategoryData[] = [
       { id: "spleen", label: "Spleen", value: 0.15, valueText: "150 g" },
       { id: "pancreas", label: "Pancreas", value: 0.08, valueText: "80 g" },
     ],
-    note: "Bones and muscles aren't counted. Paired organs (lungs, kidneys) are weighed together. Estimates for skin vary a lot; this uses the lower one.",
+    note: "Bones and muscles aren't counted.",
     source: { label: "Live Science, the heaviest organs in the human body", url: "https://www.livescience.com/health/anatomy/what-are-the-heaviest-organs-in-the-human-body" },
   },
   {
@@ -5258,7 +5254,7 @@ const DATA: CategoryData[] = [
       { id: "american-goldfinch", label: "American goldfinch", value: 3, valueText: "3", aliases: ["Goldfinch", "Eastern goldfinch", "Willow goldfinch"] },
       { id: "bluebird", label: "Bluebird / chickadee / chicken", value: 2, valueText: "2", aliases: ["Bluebird", "Eastern bluebird", "Mountain bluebird", "Chickadee", "Black-capped chickadee", "Chicken", "Blue Hen", "Blue Hen chicken", "Rhode Island Red", "Hen"] },
     ],
-    note: "Of the 50 states. Two each: the eastern bluebird, the mountain bluebird, the chickadee (Maine and Massachusetts) and the chicken (Delaware's Blue Hen and Rhode Island's Red).",
+    note: "Of the 50 states.",
     source: { label: "List of U.S. state birds (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_U.S._state_birds" },
   },
   {
@@ -5276,7 +5272,7 @@ const DATA: CategoryData[] = [
       { id: "aa123456", label: "Aa123456", value: 2_520_728, valueText: "2.5 million" },
       { id: "1234567890", label: "1234567890", value: 1_418_939, valueText: "1.4 million" },
     ],
-    note: "NordPass's 2025 count, from passwords exposed in data breaches. Next were Pass@123 and admin123.",
+    note: "NordPass's 2025 count, from data breaches.",
     source: { label: "NordPass, via Wikipedia's list of the most common passwords", url: "https://en.wikipedia.org/wiki/List_of_the_most_common_passwords" },
   },
   {
@@ -5294,7 +5290,7 @@ const DATA: CategoryData[] = [
       { id: "ISR", label: "Israel", value: 4, valueText: "4" },
       { id: "AUT", label: "Austria / Denmark / Italy / Norway / Switzerland / Ukraine", value: 3, valueText: "3", altIds: ["DNK", "ITA", "NOR", "CHE", "UKR"] },
     ],
-    note: "Through 2026 (Bulgaria's first win). In 1969 four countries tied for first, and each counts it as a win.",
+    note: "Through 2026, and ties count as wins.",
     source: { label: "List of Eurovision Song Contest winners (Wikipedia)", url: "https://en.wikipedia.org/wiki/Eurovision_winners" },
   },
   {
@@ -5310,7 +5306,7 @@ const DATA: CategoryData[] = [
       { id: "philippines", label: "Philippines", value: 4, valueText: "4", aliases: ["The Philippines", "Phillipines"] },
       { id: "india", label: "India / South Africa / Sweden", value: 3, valueText: "3", aliases: ["India", "South Africa", "Sweden"] },
     ],
-    note: "Through 2025 (Fátima Bosch of Mexico). Puerto Rico competes separately from the US.",
+    note: "Through 2025.",
     source: { label: "WION, countries with the most Miss Universe winners", url: "https://www.wionews.com/photos/miss-universe-2025-us-india-philippines-top-7-countries-with-the-most-miss-universe-winners-1763703630534" },
   },
   {
@@ -5346,7 +5342,7 @@ const DATA: CategoryData[] = [
       { id: "FL", label: "Florida", value: 22, valueText: "22" },
       { id: "PA", label: "Pennsylvania", value: 20, valueText: "20" },
     ],
-    note: "The 2026 Fortune 500. Texas passed California for the first time. Minnesota was next, with 18.",
+    note: "The 2026 Fortune 500.",
     source: { label: "USA Symbol, from the 2026 Fortune 500", url: "https://usasymbol.com/rankings/economy/fortune-500-companies-by-state" },
   },
   {
@@ -5364,7 +5360,7 @@ const DATA: CategoryData[] = [
       { id: "GBR", label: "United Kingdom", value: 198, valueText: "198" },
       { id: "CHN", label: "China", value: 138, valueText: "138" },
     ],
-    note: "2026 guides. China counts the mainland only (Hong Kong and Macau have their own guide).",
+    note: "2026 guides, with Hong Kong and Macau counted on their own.",
     source: { label: "Étoile, Michelin star statistics 2026", url: "https://dinewithetoile.com/explore/stats" },
   },
   {
@@ -5382,7 +5378,7 @@ const DATA: CategoryData[] = [
       { id: "university-of-siena", label: "University of Siena", value: 786, valueText: "Founded 1240", aliases: ["Siena", "Siena University"] },
       { id: "coimbra", label: "Coimbra / Macerata", value: 736, valueText: "Founded 1290", aliases: ["Coimbra", "University of Coimbra", "Macerata", "University of Macerata"] },
     ],
-    note: "Universities still running today, by the usual (European) definition. Al-Qarawiyyin and al-Azhar are older schools, but only became universities in the 20th century. Paris was split up in 1970.",
+    note: "Universities still running today, by the usual European definition.",
     source: { label: "List of oldest universities in continuous operation (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_oldest_universities" },
   },
   {
@@ -5400,7 +5396,7 @@ const DATA: CategoryData[] = [
       { id: "COG", label: "Republic of the Congo", value: 29.1, valueText: "Since 1997" },
       { id: "DJI", label: "Djibouti", value: 27.5, valueText: "Since 1999" },
     ],
-    note: "Presidents and other leaders, not kings, sultans or emirs. Obiang (Equatorial Guinea), Biya (Cameroon), Museveni (Uganda), Afwerki (Eritrea), Rahmon (Tajikistan), Lukashenko (Belarus), Sassou Nguesso (Congo, since his return in 1997) and Guelleh (Djibouti). Putin (Russia, since 1999) was just behind.",
+    note: "Presidents and other leaders, not monarchs.",
     source: { label: "Wikipedia, current state leaders by date of taking office; African Exponent, 2026", url: "https://www.africanexponent.com/top-10-longest-serving-presidents-in-africa-in-2026/" },
   },
   // ── Past 300 ──
@@ -5417,7 +5413,7 @@ const DATA: CategoryData[] = [
       { id: "silver", label: "Silver", value: 7, valueText: "7%" },
       { id: "blue", label: "Blue", value: 6, valueText: "6%" },
     ],
-    note: "Worldwide. Green, brown, beige and other colors made up the rest.",
+    note: "New cars made worldwide in 2025.",
     source: { label: "Axalta's 2025 Global Automotive Color Popularity Report", url: "https://www.european-coatings.com/news/axaltas-global-automotive-colour-report-white-remains-top-choice/" },
   },
   {
@@ -5435,7 +5431,7 @@ const DATA: CategoryData[] = [
       { id: "cyberpunk-2077", label: "Cyberpunk 2077", value: 1_054_388, valueText: "1.05 million", aliases: ["Cyberpunk"] },
       { id: "elden-ring", label: "Elden Ring", value: 953_426, valueText: "953,426" },
     ],
-    note: "All-time peaks on Steam, as of November 2026. Next: Baldur's Gate 3 (875,343) and Phantom Blade Zero (833,921).",
+    note: "All-time peaks, as of November 2026.",
     source: { label: "SteamDB charts", url: "https://steamdb.info/charts/?tagid=0" },
   },
   {
@@ -5453,7 +5449,7 @@ const DATA: CategoryData[] = [
       { id: "GBR", label: "United Kingdom", value: 22, valueText: "22" },
       { id: "SWE", label: "Sweden", value: 20, valueText: "20" },
     ],
-    note: "Full-size stores, by World Population Review's count. Stores open and close often, so these move a little. Canada was next, with 15.",
+    note: "Full-size stores, by World Population Review's count.",
     source: { label: "Visual Capitalist, citing World Population Review", url: "https://www.visualcapitalist.com/charted-number-of-ikea-stores-by-country/" },
   },
   {
@@ -5471,7 +5467,7 @@ const DATA: CategoryData[] = [
       { id: "english-opening", label: "English Opening", value: 101.5, valueText: "102 million", aliases: ["English", "1.c4", "c4"] },
       { id: "horwitz-defense", label: "Horwitz Defense", value: 62.9, valueText: "63 million", aliases: ["Horwitz", "Horwitz Defence", "1.d4 e6", "d4 e6"] },
     ],
-    note: "Games reaching each opening's starting position (players rated 1600–2500). Names for just a first move or two (King's Pawn Game, Queen's Pawn Game, King's Knight Opening, Indian Defense, Zukertort Opening) aren't counted. Next were the Pirc and the Ruy Lopez.",
+    note: "Online games reaching each opening's position, not counting names for just a first move or two.",
     source: { label: "Chess Codex, from the Lichess opening explorer", url: "https://chesscodex.org/popular-openings" },
   },
   {
@@ -5488,7 +5484,7 @@ const DATA: CategoryData[] = [
       { id: "xqc", label: "xQc", value: 12.5, valueText: "12.5 million", aliases: ["xQcOW", "Felix Lengyel", "Félix Lengyel"] },
       { id: "easyliker", label: "EasyLiker (TheGrefg)", value: 12.3, valueText: "12.3 million", aliases: ["EasyLiker", "Easy Liker", "TheGrefg", "Grefg", "The Grefg", "David Cánovas"] },
     ],
-    note: "As of August 2026. Next: Juansguarnizo (11.7M), Tfue (11.5M) and Shroud (11.3M).",
+    note: "As of August 2026.",
     source: { label: "List of most-followed Twitch channels (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_most-followed_Twitch_channels" },
   },
   // ── Pop culture (November 2026) ──
@@ -5506,7 +5502,7 @@ const DATA: CategoryData[] = [
       { id: "jaws", label: "Jaws", value: 490.7, valueText: "$491 million" },
       { id: "saving-private-ryan", label: "Saving Private Ryan", value: 482.4, valueText: "$482 million", aliases: ["Private Ryan"] },
     ],
-    note: "Films he directed. Next: Indiana Jones and the Last Crusade ($474 million).",
+    note: "Films he directed.",
     source: { label: "Steven Spielberg filmography (Wikipedia)", url: "https://en.wikipedia.org/wiki/Steven_Spielberg_filmography" },
   },
   {
@@ -5524,7 +5520,6 @@ const DATA: CategoryData[] = [
       { id: "mi-dead-reckoning", label: "Mission: Impossible – Dead Reckoning Part One", value: 571.1, valueText: "$571 million", aliases: ["Dead Reckoning", "Dead Reckoning Part 1", "Mission Impossible Dead Reckoning", "Mission Impossible 7", "MI7", "MI 7"], not: ["Mission Impossible"] },
       { id: "mi-2", label: "Mission: Impossible 2", value: 546.4, valueText: "$546 million", aliases: ["Mission Impossible II", "M:I-2", "MI2", "MI 2"] },
     ],
-    note: "Next: the first Mission: Impossible ($458 million).",
     source: { label: "Mission: Impossible film series (Wikipedia)", url: "https://en.wikipedia.org/wiki/Mission:_Impossible_(film_series)" },
   },
   {
@@ -5541,7 +5536,7 @@ const DATA: CategoryData[] = [
       { id: "first-slam-dunk", label: "The First Slam Dunk", value: 279, valueText: "$279 million", aliases: ["Slam Dunk"] },
       { id: "one-piece-red", label: "One Piece Film: Red", value: 246.5, valueText: "$247 million", aliases: ["One Piece Red", "Film Red", "One Piece"] },
     ],
-    note: "Films from Japanese studios. Next: Howl's Moving Castle ($238 million).",
+    note: "Films from Japanese studios.",
     source: { label: "List of highest-grossing anime films (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_highest-grossing_anime_films" },
   },
   {
@@ -5559,7 +5554,7 @@ const DATA: CategoryData[] = [
       { id: "kevin", label: "Kevin", value: 1566, valueText: "1,566", aliases: ["Kevin Malone"] },
       { id: "erin", label: "Erin", value: 1450, valueText: "1,450", aliases: ["Erin Hannon"] },
     ],
-    note: "The US version. Next: Oscar (1,373), then Ryan and Darryl (1,198 and 1,197).",
+    note: "The US version.",
     source: { label: "The Office (US): Number of Character Lines (JetPunk)", url: "https://www.jetpunk.com/user-quizzes/193731/the-office-us-number-of-character-lines" },
   },
   {
@@ -5578,7 +5573,6 @@ const DATA: CategoryData[] = [
       { id: "jaime", label: "Jaime", value: 392, valueText: "392 min", aliases: ["Jaime Lannister", "Jamie", "Jamie Lannister", "Kingslayer", "The Kingslayer"] },
       { id: "jorah", label: "Jorah", value: 328, valueText: "328 min", aliases: ["Jorah Mormont", "Ser Jorah"] },
     ],
-    note: "Next: Davos (296 min) and Varys (267 min).",
     source: { label: "ComicBook.com, Game of Thrones characters ranked by screen time", url: "https://comicbook.com/tv-shows/news/game-of-thrones-characters-ranked-by-screentime/" },
   },
   {
@@ -5595,7 +5589,7 @@ const DATA: CategoryData[] = [
       { id: "science", label: "r/science", value: 27.8, valueText: "27.8 million", aliases: ["science"] },
       { id: "worldnews", label: "r/worldnews", value: 27.6, valueText: "27.6 million", aliases: ["worldnews", "world news"], not: ["news"] },
     ],
-    note: "Not counting r/announcements, which every new account used to join automatically. Next: r/videos (26.6 million).",
+    note: "Not counting r/announcements, which every new account used to join.",
     source: { label: "OneUp, the biggest subreddits (2026)", url: "https://www.oneupapp.io/blog/biggest-subreddits" },
   },
   {
@@ -5612,7 +5606,7 @@ const DATA: CategoryData[] = [
       { id: "demon-slayer", label: "Demon Slayer", value: 220, valueText: "220 million", aliases: ["Kimetsu no Yaiba"] },
       { id: "slam-dunk", label: "Slam Dunk", value: 185, valueText: "185 million" },
     ],
-    note: "Copies printed, digital included for some. Next: KochiKame (157 million) and Jujutsu Kaisen (150 million).",
+    note: "Copies printed, digital included for some.",
     source: { label: "List of best-selling manga (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_best-selling_manga" },
   },
   {
@@ -5629,7 +5623,7 @@ const DATA: CategoryData[] = [
       { id: "hobbit", label: "The Hobbit", value: 100, valueText: "100 million" },
       { id: "alice", label: "Alice's Adventures in Wonderland", value: 100, valueText: "100 million", aliases: ["Alice in Wonderland"] },
     ],
-    note: "Single books, not series. Sales figures are rough estimates. Next: She (83 million) and The Da Vinci Code (80 million).",
+    note: "Single books, not series, with rough sales estimates.",
     source: { label: "List of best-selling books (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_best-selling_books" },
   },
   {
@@ -5692,7 +5686,7 @@ const DATA: CategoryData[] = [
       { id: "angels-demons", label: "Angels & Demons", value: 490.9, valueText: "$491 million" },
       { id: "saving-private-ryan", label: "Saving Private Ryan", value: 485, valueText: "$485 million", aliases: ["Private Ryan"] },
     ],
-    note: "Voice roles count (he's Woody). Next: Cast Away ($430 million), then the first Toy Story ($376 million).",
+    note: "Voice roles count.",
     source: { label: "Box Office Watch, Tom Hanks", url: "https://boxofficewatch.com/people/tom-hanks" },
   },
   {
@@ -5710,7 +5704,6 @@ const DATA: CategoryData[] = [
       { id: "i-am-legend", label: "I Am Legend", value: 585, valueText: "$585 million" },
       { id: "men-in-black-ii", label: "Men in Black II", value: 441.8, valueText: "$442 million", aliases: ["Men in Black 2", "MIB 2"], not: ["Men in Black"] },
     ],
-    note: "Next: Bad Boys for Life ($425 million).",
     source: { label: "Box Office Watch, Will Smith", url: "https://boxofficewatch.com/people/will-smith" },
   },
   {
@@ -5728,7 +5721,6 @@ const DATA: CategoryData[] = [
       { id: "oceans-twelve", label: "Ocean's Twelve", value: 363, valueText: "$363 million", aliases: ["Ocean's 12"], not: ["Ocean's"] },
       { id: "the-curious-case-of-benjamin-button", label: "The Curious Case of Benjamin Button", value: 336, valueText: "$336 million", aliases: ["Benjamin Button"] },
     ],
-    note: "Next: Se7en ($330 million).",
     source: { label: "Box Office Watch, Brad Pitt", url: "https://boxofficewatch.com/people/brad-pitt" },
   },
   {
@@ -5746,7 +5738,6 @@ const DATA: CategoryData[] = [
       { id: "jason-bourne", label: "Jason Bourne", value: 416.2, valueText: "$416 million", not: ["Bourne"] },
       { id: "oceans-twelve", label: "Ocean's Twelve", value: 363, valueText: "$363 million", aliases: ["Ocean's 12"], not: ["Ocean's"] },
     ],
-    note: "Next: The Great Wall ($335 million).",
     source: { label: "Box Office Watch, Matt Damon", url: "https://boxofficewatch.com/people/matt-damon" },
   },
   {
@@ -5764,7 +5755,7 @@ const DATA: CategoryData[] = [
       { id: "john-wick-chapter-3-parabellum", label: "John Wick: Chapter 3 – Parabellum", value: 326.7, valueText: "$327 million", aliases: ["John Wick 3", "Parabellum"], not: ["John Wick"] },
       { id: "speed", label: "Speed", value: 283.2, valueText: "$283 million" },
     ],
-    note: "Voice roles count (Duke Caboom, Shadow). Next: Something's Gotta Give ($265 million).",
+    note: "Voice roles count.",
     source: { label: "Box Office Watch, Keanu Reeves", url: "https://boxofficewatch.com/people/keanu-reeves" },
   },
   {
@@ -5782,7 +5773,6 @@ const DATA: CategoryData[] = [
       { id: "hook", label: "Hook", value: 300.9, valueText: "$301 million" },
       { id: "my-best-friends-wedding", label: "My Best Friend's Wedding", value: 298.9, valueText: "$299 million", aliases: ["Best Friend's Wedding"] },
     ],
-    note: "Next: Valentine's Day ($216 million).",
     source: { label: "Box Office Watch, Julia Roberts", url: "https://boxofficewatch.com/people/julia-roberts" },
   },
   {
@@ -5800,7 +5790,6 @@ const DATA: CategoryData[] = [
       { id: "a-christmas-carol", label: "A Christmas Carol", value: 325, valueText: "$325 million" },
       { id: "liar-liar", label: "Liar Liar", value: 302.7, valueText: "$303 million" },
     ],
-    note: "Next: the first Sonic the Hedgehog ($303 million).",
     source: { label: "Box Office Watch, Jim Carrey", url: "https://boxofficewatch.com/people/jim-carrey" },
   },
   {
@@ -5818,7 +5807,6 @@ const DATA: CategoryData[] = [
       { id: "batman-robin", label: "Batman & Robin", value: 238.3, valueText: "$238 million" },
       { id: "eraser", label: "Eraser", value: 234.4, valueText: "$234 million" },
     ],
-    note: "Next: Twins ($217 million).",
     source: { label: "Box Office Watch, Arnold Schwarzenegger", url: "https://boxofficewatch.com/people/arnold-schwarzenegger" },
   },
   {
@@ -5836,7 +5824,7 @@ const DATA: CategoryData[] = [
       { id: "hobbs-shaw", label: "Hobbs & Shaw", value: 760.7, valueText: "$761 million", aliases: ["Fast & Furious Presents: Hobbs & Shaw"] },
       { id: "moana", label: "Moana", value: 684.4, valueText: "$684 million", aliases: ["Moana 1"] },
     ],
-    note: "Voice roles count (he's Maui). Next: San Andreas ($475 million).",
+    note: "Voice roles count.",
     source: { label: "Box Office Watch, Dwayne Johnson", url: "https://boxofficewatch.com/people/dwayne-johnson" },
   },
   {
@@ -5854,7 +5842,6 @@ const DATA: CategoryData[] = [
       { id: "the-equalizer-3", label: "The Equalizer 3", value: 191.1, valueText: "$191 million", not: ["Equalizer"] },
       { id: "the-equalizer-2", label: "The Equalizer 2", value: 190.4, valueText: "$190 million", not: ["Equalizer"] },
     ],
-    note: "Next: The Pelican Brief ($188 million).",
     source: { label: "Box Office Watch, Denzel Washington", url: "https://boxofficewatch.com/people/denzel-washington" },
   },
   {
@@ -5872,7 +5859,7 @@ const DATA: CategoryData[] = [
       { id: "into-the-woods", label: "Into the Woods", value: 212.4, valueText: "$212 million" },
       { id: "a-series-of-unfortunate-events", label: "A Series of Unfortunate Events", value: 211, valueText: "$211 million", aliases: ["Lemony Snicket's A Series of Unfortunate Events", "Lemony Snicket"] },
     ],
-    note: "Not counting her short appearance in Mamma Mia! Here We Go Again. Next: The Post ($180 million).",
+    note: "Short cameos don't count.",
     source: { label: "Box Office Watch, Meryl Streep", url: "https://boxofficewatch.com/people/meryl-streep" },
   },
   {
@@ -5890,7 +5877,7 @@ const DATA: CategoryData[] = [
       { id: "click", label: "Click", value: 241, valueText: "$241 million" },
       { id: "big-daddy", label: "Big Daddy", value: 228.6, valueText: "$229 million" },
     ],
-    note: "Voice roles count (he's Dracula). Next: Just Go with It ($215 million).",
+    note: "Voice roles count.",
     source: { label: "Box Office Watch, Adam Sandler", url: "https://boxofficewatch.com/people/adam-sandler" },
   },
   {
@@ -5908,7 +5895,7 @@ const DATA: CategoryData[] = [
       { id: "the-expendables-2", label: "The Expendables 2", value: 312, valueText: "$312 million", not: ["Expendables"] },
       { id: "a-good-day-to-die-hard", label: "A Good Day to Die Hard", value: 304.2, valueText: "$304 million", aliases: ["Die Hard 5"], not: ["Die Hard"] },
     ],
-    note: "Voice roles count (he's RJ in Over the Hedge). Next: Look Who's Talking ($297 million).",
+    note: "Voice roles count.",
     source: { label: "Box Office Watch, Bruce Willis", url: "https://boxofficewatch.com/people/bruce-willis" },
   },
   {
@@ -5926,7 +5913,6 @@ const DATA: CategoryData[] = [
       { id: "the-great-gatsby", label: "The Great Gatsby", value: 354, valueText: "$354 million", aliases: ["Gatsby"] },
       { id: "catch-me-if-you-can", label: "Catch Me If You Can", value: 352, valueText: "$352 million" },
     ],
-    note: "Next: Shutter Island ($295 million).",
     source: { label: "Box Office Watch, Leonardo DiCaprio", url: "https://boxofficewatch.com/people/leonardo-dicaprio" },
   },
   {
@@ -5944,7 +5930,7 @@ const DATA: CategoryData[] = [
       { id: "the-secret-life-of-pets-2", label: "The Secret Life of Pets 2", value: 446.4, valueText: "$446 million", aliases: ["Pets 2"], not: ["Secret Life of Pets"] },
       { id: "captain-america-brave-new-world", label: "Captain America: Brave New World", value: 415.1, valueText: "$415 million", aliases: ["Brave New World", "Captain America 4"], not: ["Captain America"] },
     ],
-    note: "Voice roles count (Rooster in The Secret Life of Pets 2). Next: Indiana Jones and the Dial of Destiny ($384 million).",
+    note: "Voice roles count.",
     source: { label: "Box Office Watch, Harrison Ford", url: "https://boxofficewatch.com/people/harrison-ford" },
   },
   {
@@ -5962,7 +5948,7 @@ const DATA: CategoryData[] = [
       { id: "the-heat", label: "The Heat", value: 230, valueText: "$230 million" },
       { id: "the-prince-of-egypt", label: "The Prince of Egypt", value: 218.6, valueText: "$219 million" },
     ],
-    note: "Voice roles count (Scarlet Overkill in Minions). Next: Miss Congeniality ($213 million).",
+    note: "Voice roles count.",
     source: { label: "Box Office Watch, Sandra Bullock", url: "https://boxofficewatch.com/people/sandra-bullock" },
   },
   {
@@ -5980,7 +5966,7 @@ const DATA: CategoryData[] = [
       { id: "wuthering-heights", label: "Wuthering Heights", value: 241.8, valueText: "$242 million" },
       { id: "birds-of-prey", label: "Birds of Prey", value: 205.4, valueText: "$205 million" },
     ],
-    note: "Voice roles count (Flopsy in Peter Rabbit). Next: The Suicide Squad ($169 million).",
+    note: "Voice roles count.",
     source: { label: "Box Office Watch, Margot Robbie", url: "https://boxofficewatch.com/people/margot-robbie" },
   },
   {
@@ -5998,7 +5984,6 @@ const DATA: CategoryData[] = [
       { id: "pirates-of-the-caribbean-the-curse-of-the-black-pearl", label: "Pirates of the Caribbean: The Curse of the Black Pearl", value: 654.3, valueText: "$654 million", aliases: ["Curse of the Black Pearl", "Black Pearl", "Pirates 1", "Pirates of the Caribbean 1"], not: ["Pirates of the Caribbean"] },
       { id: "charlie-and-the-chocolate-factory", label: "Charlie and the Chocolate Factory", value: 475, valueText: "$475 million" },
     ],
-    note: "Next: Murder on the Orient Express ($352 million).",
     source: { label: "Box Office Watch, Johnny Depp", url: "https://boxofficewatch.com/people/johnny-depp" },
   },
   {
@@ -6016,7 +6001,6 @@ const DATA: CategoryData[] = [
       { id: "x-men-first-class", label: "X-Men: First Class", value: 353.6, valueText: "$354 million", aliases: ["First Class"], not: ["X-Men"] },
       { id: "passengers", label: "Passengers", value: 303.1, valueText: "$303 million" },
     ],
-    note: "Next: Dark Phoenix ($252 million).",
     source: { label: "Koimoi, Jennifer Lawrence's highest-grossing movies", url: "https://koimoi.com/box-office/top-10-jennifer-lawrences-box-office-blockbusters-from-the-hunger-games-catching-fire-earning-865-million-worldwide-to-x-men-days-of-future-past-jlaws-highest-grossers-ranked" },
   },  // ── November 2026, second batch ──
   {
@@ -6033,7 +6017,7 @@ const DATA: CategoryData[] = [
       { id: "kolkata", label: "Kolkata", value: 4_496_694, valueText: "4.50 million", aliases: ["Calcutta"] },
       { id: "surat", label: "Surat", value: 4_467_797, valueText: "4.47 million" },
     ],
-    note: "City limits (municipal corporations), from India's latest census, 2011. Next: Pune (3.1 million).",
+    note: "City limits, from India's latest census (2011).",
     source: { label: "List of cities in India by population (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_cities_in_India_by_population" },
   },
   {
@@ -6050,7 +6034,7 @@ const DATA: CategoryData[] = [
       { id: "wuhan", label: "Wuhan", value: 10_494_879, valueText: "10.5 million" },
       { id: "dongguan", label: "Dongguan", value: 9_644_871, valueText: "9.64 million" },
     ],
-    note: "Urban population, not whole municipalities. Chongqing's municipality is the size of Austria, but its urban area is next, at 9.6 million.",
+    note: "Urban population, not whole municipalities.",
     source: { label: "List of cities in China by population (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_cities_in_China_by_population" },
   },
   {
@@ -6068,12 +6052,12 @@ const DATA: CategoryData[] = [
       { id: "cape-coral", label: "Cape Coral", value: 236_264, valueText: "236,264" },
       { id: "hialeah", label: "Hialeah", value: 230_968, valueText: "230,968" },
     ],
-    note: "City limits, not metro areas. Tallahassee is next, at about 205,000.",
+    note: "City limits, not metro areas.",
     source: { label: "US Census Bureau, Vintage 2025 estimates", url: "https://www.census.gov/newsroom/press-releases/2026/vintage-2025-city-town-pop-estimates.html" },
   },
   {
     id: "us-cities-1950",
-    title: "Largest US cities in 1950",
+    title: "Most populous US cities in 1950",
     measure: "Population, 1950 census",
     list: "uscity",
     answers: [
@@ -6086,12 +6070,12 @@ const DATA: CategoryData[] = [
       { id: "cleveland", label: "Cleveland", value: 914_808, valueText: "914,808" },
       { id: "st-louis", label: "St. Louis", value: 856_796, valueText: "856,796" },
     ],
-    note: "City limits. Washington, D.C. was next, then Boston.",
+    note: "City limits.",
     source: { label: "1950 United States census (Wikipedia)", url: "https://en.wikipedia.org/wiki/1950_United_States_census" },
   },
   {
     id: "largest-armies",
-    title: "Countries with the largest armed forces",
+    title: "Countries with the most active troops",
     measure: "Active troops",
     list: "country",
     answers: [
@@ -6104,7 +6088,7 @@ const DATA: CategoryData[] = [
       { id: "PAK", label: "Pakistan", value: 660_000, valueText: "660,000" },
       { id: "IRN", label: "Iran", value: 610_000, valueText: "610,000" },
     ],
-    note: "Active-duty troops, not reserves or paramilitary forces. Next: Ethiopia (503,000).",
+    note: "Active-duty troops, not reserves or paramilitary forces.",
     source: {
       label: "IISS, The Military Balance (via Wikipedia)",
       url: "https://en.wikipedia.org/wiki/List_of_countries_by_number_of_military_and_paramilitary_personnel",
@@ -6125,7 +6109,6 @@ const DATA: CategoryData[] = [
       { id: "diabetes", label: "Diabetes", value: 94_445, valueText: "94,445" },
       { id: "kidney-disease", label: "Kidney disease", value: 55_081, valueText: "55,081", aliases: ["Kidney failure", "Nephritis", "Kidney diseases"] },
     ],
-    note: "Accidents include overdoses, car crashes and falls. Next: liver disease, then suicide.",
     source: { label: "CDC, Mortality in the United States, 2024", url: "https://www.cdc.gov/nchs/fastats/leading-causes-of-death.htm" },
   },
   {
@@ -6143,7 +6126,7 @@ const DATA: CategoryData[] = [
       { id: "jurassic-world-rebirth", label: "Jurassic World Rebirth", value: 869.1, valueText: "$869 million", aliases: ["Jurassic World: Rebirth", "Rebirth"], not: ["Jurassic World", "Jurassic Park"] },
       { id: "captain-america-the-winter-soldier", label: "Captain America: The Winter Soldier", value: 714.4, valueText: "$714 million", aliases: ["The Winter Soldier", "Winter Soldier", "Captain America 2"] },
     ],
-    note: "Voice roles count (she's Kaa in The Jungle Book). Next: Sing ($634 million).",
+    note: "Voice roles count.",
     source: { label: "Box Office Mojo", url: "https://www.boxofficemojo.com/title/tt31036941/" },
   },
   {
@@ -6161,7 +6144,7 @@ const DATA: CategoryData[] = [
       { id: "the-greatest-showman", label: "The Greatest Showman", value: 472.1, valueText: "$472 million", aliases: ["Greatest Showman"] },
       { id: "dune", label: "Dune", value: 410.7, valueText: "$411 million", aliases: ["Dune: Part One", "Dune Part One", "Dune 1", "Dune 2021"] },
     ],
-    note: "Spider-Man: Brand New Day is still in theaters (November 2026). Next: Smallfoot, a voice role.",
+    note: "Voice roles count, as of November 2026.",
     source: { label: "Box Office Mojo; 2026 in film (Wikipedia)", url: "https://en.wikipedia.org/wiki/2026_in_film" },
   },
   {
@@ -6179,7 +6162,7 @@ const DATA: CategoryData[] = [
       { id: "free-guy", label: "Free Guy", value: 331.5, valueText: "$332 million" },
       { id: "the-proposal", label: "The Proposal", value: 317.4, valueText: "$317 million", aliases: ["Proposal"] },
     ],
-    note: "Voice roles count (he's Guy in The Croods and Detective Pikachu). Next: Turbo, another voice role.",
+    note: "Voice roles count.",
     source: { label: "Box Office Mojo", url: "https://www.boxofficemojo.com/title/tt6263850/" },
   },
   {
@@ -6197,7 +6180,7 @@ const DATA: CategoryData[] = [
       { id: "shivers", label: "Shivers", value: 2168405436, valueText: "2.17 billion" },
       { id: "castle-on-the-hill", label: "Castle on the Hill", value: 1665869784, valueText: "1.67 billion" },
     ],
-    note: "Any song he's credited on, features included. Streams as of November 2026.",
+    note: "Songs he's credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/6eUKZXaKkcviH0Ku9w2n3V_songs.html" },
   },
   {
@@ -6215,7 +6198,7 @@ const DATA: CategoryData[] = [
       { id: "brooklyn-baby", label: "Brooklyn Baby", value: 1293694588, valueText: "1.29 billion" },
       { id: "say-yes-to-heaven", label: "Say Yes to Heaven", value: 1248542023, valueText: "1.25 billion" },
     ],
-    note: "Any song she's credited on, features included (Stargirl Interlude is The Weeknd's). Streams as of November 2026.",
+    note: "Songs she's credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/00FQb4jTyendYWaN8pK0wa_songs.html" },
   },
   {
@@ -6233,7 +6216,7 @@ const DATA: CategoryData[] = [
       { id: "whenever-wherever", label: "Whenever, Wherever", value: 952375517, valueText: "952 million" },
       { id: "cant-remember-to-forget-you", label: "Can't Remember to Forget You", value: 908024998, valueText: "908 million" },
     ],
-    note: "Any song she's credited on, features included. Streams as of November 2026.",
+    note: "Songs she's credited on, features included, as of November 2026.",
     source: { label: "Kworb, Spotify streams by song", url: "https://kworb.net/spotify/artist/0EmeFodog0BfCgMzAIvKQp_songs.html" },
   },
   {
@@ -6269,7 +6252,7 @@ const DATA: CategoryData[] = [
       { id: "tim-brown", label: "Tim Brown", value: 14_934, valueText: "14,934", not: ["Antonio Brown", "Brown"] },
       { id: "steve-smith", label: "Steve Smith Sr.", value: 14_731, valueText: "14,731", aliases: ["Steve Smith"], not: ["Smith"] },
     ],
-    note: "Regular season. Next: Marvin Harrison (14,580).",
+    note: "Regular season.",
     source: { label: "List of NFL career receiving yards leaders (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_National_Football_League_career_receiving_yards_leaders" },
   },
   {
@@ -6287,7 +6270,7 @@ const DATA: CategoryData[] = [
       { id: "reggie-miller", label: "Reggie Miller", value: 2560, valueText: "2,560" },
       { id: "paul-george", label: "Paul George", value: 2486, valueText: "2,486 (still playing)" },
     ],
-    note: "Regular season, as of November 15, 2026. Next: Kyle Korver (2,450).",
+    note: "Regular season, as of November 15, 2026.",
     source: { label: "Basketball Reference", url: "https://www.basketball-reference.com/leaders/fg3_career.html" },
   },
   {
@@ -6305,7 +6288,7 @@ const DATA: CategoryData[] = [
       { id: "kansas", label: "Kansas", value: 4, valueText: "4", aliases: ["Kansas Jayhawks", "Jayhawks", "KU"], not: ["Kansas State"] },
       { id: "florida-villanova", label: "Florida / Villanova", value: 3, valueText: "3", aliases: ["Florida", "Villanova", "Florida Gators", "Gators", "Nova"], not: ["Florida State"] },
     ],
-    note: "Through 2026 (Michigan won its second). Florida and Villanova tie for 8th with 3 each.",
+    note: "Through 2026.",
     source: { label: "NCAA Division I men's basketball tournament (Wikipedia)", url: "https://en.wikipedia.org/wiki/NCAA_Division_I_men%27s_basketball_tournament" },
   },
 ];

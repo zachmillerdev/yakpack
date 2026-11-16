@@ -25,6 +25,19 @@ describe("every category", () => {
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 
+  it.each(CATEGORIES.filter((c) => c.note).map((c) => [c.id, c] as const))("%s: a note of one sentence that names no answer", (_, c) => {
+    // The note shows while the category is played, so it mustn't give anything away.
+    const note = c.note!;
+    expect(note.split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/), "one sentence").toHaveLength(1);
+    const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const names = c.answers.flatMap((a) => {
+      const option = c.list ? LISTS[c.list].options.find((o) => o.id === a.id) : undefined;
+      return [a.label, ...(a.aliases ?? []), ...(option ? [option.name] : [])];
+    });
+    const named = names.filter((n) => n.length >= 3 && new RegExp(`(^|[^\\p{L}])${esc(n)}($|[^\\p{L}])`, "iu").test(note));
+    expect(named, "answers named in the note").toEqual([]);
+  });
+
   it.each(CATEGORIES.map((c) => [c.id, c] as const))("%s: 5 to 8 answers, worth 100 points in total, biggest first", (_, c) => {
     expect(c.answers.length).toBeGreaterThanOrEqual(MIN_ANSWERS);
     expect(c.answers.length).toBeLessThanOrEqual(MAX_ANSWERS);

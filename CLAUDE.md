@@ -25,6 +25,7 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 
 - Use a pick list (dropdown) when it doesn't make the category too easy. Otherwise free typing.
 - Every new category needs tests in `categories.expectations.ts`: guesses that must count (aliases, nicknames, typos, slightly wrong wording) and guesses that must not (real things not on the list, names too vague to pick one answer). Pick-list categories need at least 3 wrong picks, like the next answers below the top 8.
+- A category's note shows while it's played: one sentence at most, and it must never name or hint at an answer. Titles say what's measured when it isn't obvious ("by area", "by diameter").
 - Avoid lopsided categories, where one answer takes most of the pie (roughly over 45%).
 - A tie for the last place becomes one combined answer.
 - Companies count under their stock ticker too.
