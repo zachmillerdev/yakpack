@@ -45,6 +45,19 @@
   fill: var(--amber);
 }
 
+/* The bleachers behind the fence: rows of seats, a crowd in the dark. */
+.rowLight {
+  fill: #163a24;
+}
+
+.rowDark {
+  fill: #13331f;
+}
+
+.seat {
+  fill: #24503d;
+}
+
 .mitt {
   fill: #7a5230;
 }

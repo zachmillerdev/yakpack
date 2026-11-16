@@ -3,16 +3,32 @@ import type { AtBat } from "../atBat";
 import { play } from "../../../lib/sound";
 import styles from "./AtBatField.module.css";
 
-/** Where each at-bat's ball starts and lands (in the field's 640×150 drawing), how high it flies, and for how long. */
-const FLIGHTS: Record<AtBat, { from: [number, number]; to: [number, number]; peak: number; ms: number }> = {
+/** The outfield fence's left edge, in the field's 640×150 drawing. The bleachers are behind it. */
+const FENCE = 520;
+
+interface Flight {
+  from: [number, number];
+  to: [number, number];
+  /** How high the ball flies above the straight line between `from` and `to`. */
+  peak: number;
+  ms: number;
+  /** After landing, a small hop: how far across, how high, and for how long. */
+  hop?: { dx: number; dy: number; peak: number; ms: number };
+}
+
+/** Where each at-bat's ball starts and lands, how high it flies, and for how long. */
+const FLIGHTS: Record<AtBat, Flight> = {
   // A pitch from the mound straight into the catcher's mitt.
-  K: { from: [600, 96], to: [56, 104], peak: 6, ms: 450 },
-  "1B": { from: [44, 108], to: [250, 114], peak: 40, ms: 650 },
-  "2B": { from: [44, 108], to: [390, 114], peak: 62, ms: 850 },
-  "3B": { from: [44, 108], to: [532, 114], peak: 78, ms: 1050 },
-  // Over the fence and out of sight.
-  HR: { from: [44, 108], to: [700, 30], peak: 100, ms: 1250 },
+  K: { from: [480, 96], to: [56, 104], peak: 6, ms: 450 },
+  "1B": { from: [44, 108], to: [217, 114], peak: 40, ms: 650 },
+  "2B": { from: [44, 108], to: [338, 114], peak: 62, ms: 850 },
+  "3B": { from: [44, 108], to: [461, 114], peak: 78, ms: 1050 },
+  // Over the fence and into the bleachers, where it hops up a row and stays.
+  HR: { from: [44, 108], to: [590, 82], peak: 100, ms: 1250, hop: { dx: 18, dy: -12, peak: 10, ms: 320 } },
 };
+
+/** The bleachers: four rows of seats rising behind the fence. */
+const ROWS = [0, 1, 2, 3].map((r) => ({ x: FENCE + 14 + r * 14, y: 118 - r * 14 }));
 
 interface Props {
   result: AtBat;
@@ -21,37 +37,52 @@ interface Props {
 }
 
 /**
- * Your at-bat, for the answer reveal: a side view of the field with home plate on the left and the fence on the right.
- * The ball flies as far as the hit (a single, double, triple, or over the fence), or a strikeout's pitch goes into the
- * catcher's mitt.
+ * Your at-bat, for the answer reveal: a side view of the field with home plate on the left, the fence on the right and
+ * the bleachers behind it. The ball flies as far as the hit (a single, double, triple, or over the fence into the
+ * stands, where it stays), or a strikeout's pitch goes into the catcher's mitt.
  */
 export default function AtBatField({ result, onLanded }: Props) {
   const ball = useRef<SVGGElement>(null);
   const shadow = useRef<SVGEllipseElement>(null);
 
   useEffect(() => {
-    const { from, to, peak, ms } = FLIGHTS[result];
-    const place = (t: number) => {
-      const x = from[0] + (to[0] - from[0]) * t;
-      const y = from[1] + (to[1] - from[1]) * t - 4 * peak * t * (1 - t);
-      // Bigger at the top of its flight, as if coming towards you.
-      const size = 1 + 0.45 * Math.sin(Math.PI * t) * (result === "K" ? 0 : 1);
+    const { from, to, peak, ms, hop } = FLIGHTS[result];
+    const total = ms + (hop?.ms ?? 0);
+    /** The ball `elapsed` milliseconds after it's hit (or pitched). */
+    const place = (elapsed: number) => {
+      let x: number;
+      let y: number;
+      let size: number;
+      if (elapsed <= ms || !hop) {
+        const t = Math.min(1, elapsed / ms);
+        x = from[0] + (to[0] - from[0]) * t;
+        y = from[1] + (to[1] - from[1]) * t - 4 * peak * t * (1 - t);
+        // Bigger at the top of its flight, as if coming towards you, then smaller as it lands far away in the stands.
+        size = result === "K" ? 1 : 1 + 0.45 * Math.sin(Math.PI * t) - (hop ? 0.25 * t : 0);
+      } else {
+        const t = Math.min(1, (elapsed - ms) / hop.ms);
+        x = to[0] + hop.dx * t;
+        y = to[1] + hop.dy * t - 4 * hop.peak * t * (1 - t);
+        size = 0.75;
+      }
       ball.current?.setAttribute("transform", `translate(${x} ${y}) scale(${size})`);
-      shadow.current?.setAttribute("cx", String(Math.min(x, 596)));
-      shadow.current?.setAttribute("rx", String(3 + 6 * t));
+      // The shadow runs along the grass, and there's none once the ball is over the fence.
+      shadow.current?.setAttribute("cx", String(x));
+      shadow.current?.setAttribute("rx", String(3 + 6 * Math.min(1, elapsed / ms)));
+      shadow.current?.setAttribute("opacity", x > FENCE ? "0" : "0.4");
     };
     // The crack of the bat as the ball takes off, or for a strikeout, the pitch into the mitt (timed to the catch).
     play(result === "K" ? "strike" : "batCrack");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      place(1);
+      place(total);
       onLanded();
       return;
     }
     const start = performance.now();
     let frame = requestAnimationFrame(function tick(now) {
-      const t = Math.min(1, (now - start) / ms);
-      place(t);
-      if (t < 1) frame = requestAnimationFrame(tick);
+      const elapsed = Math.min(total, now - start);
+      place(elapsed);
+      if (elapsed < total) frame = requestAnimationFrame(tick);
       else onLanded();
     });
     return () => cancelAnimationFrame(frame);
@@ -60,17 +91,25 @@ export default function AtBatField({ result, onLanded }: Props) {
   return (
     <svg className={styles.field} viewBox="0 0 640 150" aria-hidden="true" data-result={result}>
       <rect className={styles.sky} width="640" height="150" rx="10" />
-      <rect className={styles.grass} y="118" width="640" height="32" />
-      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-        <rect key={i} className={styles.stripe} x={i * 80} y="118" width="40" height="32" />
+      <rect className={styles.grass} y="118" width={FENCE} height="32" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <rect key={i} className={styles.stripe} x={i * 80} y="118" width={Math.min(40, FENCE - i * 80)} height="32" />
+      ))}
+      {ROWS.map((row, r) => (
+        <g key={r}>
+          <rect className={r % 2 ? styles.rowDark : styles.rowLight} x={row.x} y={row.y} width={640 - row.x} height={150 - row.y} />
+          {Array.from({ length: Math.floor((632 - row.x - 6) / 11) + 1 }, (_, i) => (
+            <circle key={i} className={styles.seat} cx={row.x + 6 + i * 11} cy={row.y - 6} r="3.2" />
+          ))}
+        </g>
       ))}
       <path className={styles.dirt} d="M0 118 H150 V150 H0 Z" />
       <path className={styles.plate} d="M36 118 l8 -5 l8 5 z" />
       {(
         [
-          ["1B", 250],
-          ["2B", 390],
-          ["3B", 532],
+          ["1B", FLIGHTS["1B"].to[0]],
+          ["2B", FLIGHTS["2B"].to[0]],
+          ["3B", FLIGHTS["3B"].to[0]],
         ] as const
       ).map(([label, x]) => (
         <g key={label}>
@@ -80,9 +119,9 @@ export default function AtBatField({ result, onLanded }: Props) {
           </text>
         </g>
       ))}
-      <rect className={styles.fence} x="600" y="70" width="14" height="48" />
-      <rect className={styles.fenceTop} x="600" y="66" width="14" height="5" />
-      <text className={styles.label} x="607" y="60" textAnchor="middle">
+      <rect className={styles.fence} x={FENCE} y="70" width="14" height="80" />
+      <rect className={styles.fenceTop} x={FENCE} y="66" width="14" height="5" />
+      <text className={styles.label} x={FENCE + 7} y="60" textAnchor="middle">
         HR
       </text>
       {result === "K" && <circle className={`${styles.mitt} ${styles.grow}`} cx="50" cy="108" r="11" />}
