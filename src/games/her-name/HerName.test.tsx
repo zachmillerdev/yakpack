@@ -70,8 +70,11 @@ describe("playing a roll call", () => {
       },
     });
     const { user } = renderApp(`/her-name/daily/${day}`);
-    expect(await screen.findByRole("heading", { name: "Scientists" })).toBeInTheDocument();
+    // The topic stays hidden until the clock starts.
+    expect(await screen.findByRole("heading", { name: "Ready?" })).toBeInTheDocument();
+    expect(screen.queryByText("Scientists")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start round 1" }));
+    expect(screen.getByRole("heading", { name: "Scientists" })).toBeInTheDocument();
 
     const box = screen.getByLabelText("Name a woman: Scientists");
     await user.type(box, "marie curie{Enter}");
@@ -97,8 +100,9 @@ describe("playing a roll call", () => {
     expect(screen.getByText("Rosalind Franklin")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start round 2" }));
 
-    expect(screen.getByRole("heading", { name: "Born in the 1800s" })).toBeInTheDocument();
+    expect(screen.queryByText("Born in the 1800s")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start round 2" }));
+    expect(screen.getByRole("heading", { name: "Born in the 1800s" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Name a woman: Born in the 1800s"), "Ada Lovelace{Enter}");
     act(() => void vi.advanceTimersByTime(181_000));
     expect(await screen.findByRole("button", { name: "See your results" })).toBeEnabled();
@@ -117,7 +121,7 @@ describe("playing a roll call", () => {
     );
     api({ [`GET /api/her-name/daily/${day}/results`]: { status: "in_progress", day, number: 12 } satisfies DailyResults });
     renderApp(`/her-name/daily/${day}`);
-    expect(await screen.findByRole("heading", { name: "Born in the 1800s" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Start round 2" })).toBeInTheDocument();
     expect(calls.some((c) => c.path.endsWith("/start"))).toBe(false);
   });
 });

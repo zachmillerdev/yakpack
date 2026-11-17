@@ -148,12 +148,12 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
       <div className={`${styles.wrap} ${styles.narrow} ${styles.full}`}>
         {top}
         <section className={`${ui.panel} ${styles.center}`}>
+          {/* The topic stays hidden until the clock starts, so nobody gets a head start thinking of names. */}
           <span className={styles.kicker}>
             Round {progress.round + 1} of {DAILY_ROUNDS}
           </span>
-          <h2 className={`${styles.prompt} ${styles.bigPrompt}`}>{category?.title}</h2>
-          {category?.note && <p className={styles.note}>{category.note}</p>}
-          <p className={ui.muted}>{ROUND_SECONDS / 60} minutes. Name as many as you can.</p>
+          <h2 className={`${styles.prompt} ${styles.bigPrompt}`}>Ready?</h2>
+          <p className={ui.muted}>The topic shows when the clock starts. {ROUND_SECONDS / 60} minutes to name as many as you can.</p>
         </section>
         <section className={ui.panel}>
           <span className={styles.kicker}>Points</span>
