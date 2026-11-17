@@ -55,6 +55,33 @@ describe("the home screen", () => {
     expect(screen.getByRole("link", { name: "See results" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Start your list" })).toBeInTheDocument();
   });
+
+  it("keeps the name tags blank, with the topics a mystery, until you've played", async () => {
+    api({ "GET /api/her-name/daily": todayInfo(), "GET /api/her-name/list": { named: [] } });
+    renderApp("/her-name");
+    expect(await screen.findByText("Topics: ?")).toBeInTheDocument();
+    expect(document.querySelectorAll('[class*="nameTag"] b')).toHaveLength(0);
+  });
+
+  it("fills the name tags in straight away with names remembered from the roll call", () => {
+    localStorage.setItem("her-name:card", JSON.stringify({ day, names: ["Cleopatra", "Jane Goodall", "Ada Lovelace"] }));
+    api({ "GET /api/her-name/daily": () => new Promise(() => {}), "GET /api/her-name/list": { named: [] } });
+    renderApp("/her-name");
+    const tags = [...document.querySelectorAll('[class*="nameTag"] b')].map((b) => b.textContent);
+    expect(tags).toEqual(["Ada Lovelace", "Jane Goodall", "Cleopatra"]);
+  });
+
+  it("looks up the names once if you played on another device, then remembers them", async () => {
+    api({
+      "GET /api/her-name/daily": todayInfo({ total: 3, finished: true, top: 12, gameId: "g_1" }),
+      "GET /api/her-name/list": { named: [] },
+      "GET /api/games/g_1": game(),
+    });
+    renderApp("/her-name");
+    // The least famous of the women named: Jane Goodall, Ada Lovelace, Marie Curie.
+    await waitFor(() => expect(document.querySelectorAll('[class*="nameTag"] b')).toHaveLength(3));
+    expect(JSON.parse(localStorage.getItem("her-name:card")!)).toEqual({ day, names: ["Jane Goodall", "Ada Lovelace", "Marie Curie"] });
+  });
 });
 
 describe("playing a roll call", () => {
@@ -117,6 +144,10 @@ describe("playing a roll call", () => {
         { points: 1, named: [99] },
       ],
     });
+    // The home card's name tags: the three least famous women named.
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem("her-name:card")!).names).toEqual(["Cleopatra", "Jane Goodall", "Ada Lovelace"]),
+    );
   });
 
   it("carries on where you were after a reload", async () => {

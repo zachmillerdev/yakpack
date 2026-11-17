@@ -167,13 +167,6 @@
   font: 700 1.45rem var(--f-display);
 }
 
-.today {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: #fff3f9;
-}
-
 .kicker {
   display: block;
   font: 700 0.72rem var(--f-body);
@@ -182,9 +175,116 @@
   color: var(--amber);
 }
 
-.date {
+/* The Daily roll call card: a stack of "Hello, my name is" tags beside the day's name or your score. */
+.rollCallCard {
+  position: relative;
+}
+
+.topicsChip {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff2f8;
+  color: var(--amber);
+  font: 700 0.75rem var(--f-body);
+}
+
+.rollCallHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rollCallScore {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 1.6rem/1.2 var(--f-display);
+}
+
+.rollCallScore small {
+  font: 600 0.9rem var(--f-body);
+  color: var(--muted);
+}
+
+.nameTags {
+  position: relative;
+  flex: none;
+  width: 100px;
+  height: 86px;
+}
+
+.nameTag {
+  position: absolute;
+  width: 90px;
+  height: 52px;
+  overflow: hidden;
+  border: 2px solid var(--title);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 2px 0 var(--line);
+}
+
+/* The tag's coloured band. */
+.nameTag::before {
+  content: "HELLO";
   display: block;
-  font: 700 1.4rem/1.2 var(--f-display);
+  padding: 2px 0;
+  background: var(--title);
+  color: #fff;
+  font: 700 0.5rem var(--f-display);
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+.nameTag i {
+  display: block;
+  height: 3px;
+  margin: 8px 9px 0;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+/* A name: up to two lines, so most fit whole ("Ruth Bader / Ginsburg"). */
+.nameTag b {
+  display: -webkit-box;
+  height: 35px;
+  margin-top: 1px;
+  padding: 0 4px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  align-content: center;
+  font: 600 0.7rem/1.2 var(--f-display);
+  color: var(--chalk);
+  text-align: center;
+}
+
+.nameTag0 {
+  top: 32px;
+  left: 0;
+  transform: rotate(-8deg);
+}
+
+.nameTag1 {
+  top: 17px;
+  left: 8px;
+  transform: rotate(3deg);
+  border-color: var(--lilac);
+}
+
+.nameTag1::before {
+  background: var(--lilac);
+}
+
+.nameTag2 {
+  top: 0;
+  left: 12px;
+  transform: rotate(-2deg);
 }
 
 .foot {

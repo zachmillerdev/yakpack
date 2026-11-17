@@ -4,6 +4,7 @@ import { getCategory, promptLead } from "../categories";
 import { DAILY_ROUNDS, ROUND_SECONDS, TIERS } from "../settings";
 import { loadWomen, type Woman, type Women } from "../women";
 import { finishRollCall, startRollCall } from "../lib/dailyApi";
+import { pickTagNames, saveTagNames } from "../lib/cardNames";
 import NamingBox, { NamedList, TierBadge, lifespan } from "./NamingBox";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../HerName.module.css";
@@ -102,7 +103,11 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
     (p: Progress, w: Women) => {
       const rounds = p.named.map((ids) => ({ points: pointsOf(womenOf(w, ids)), named: ids }));
       return finishRollCall(day, rounds).then(
-        () => setSaving("saved"),
+        () => {
+          // For the home card's name tags.
+          saveTagNames(day, pickTagNames(w, p.named.flat()));
+          setSaving("saved");
+        },
         () => setSaving("failed"),
       );
     },
