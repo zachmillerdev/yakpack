@@ -122,7 +122,7 @@ describe("the Daily card", () => {
     api({ "GET /api/ballpark/daily": today });
     const { user } = renderApp("/ballpark");
     const play = await screen.findByRole("link", { name: "Play" });
-    expect(screen.getByText("Daily lineup #12")).toBeInTheDocument();
+    expect(screen.getByText("Lineup #12")).toBeInTheDocument();
     expect(screen.getByText("1,234 played")).toBeInTheDocument();
     await user.click(play);
     expect(location.current).toBe("/ballpark/daily/2026-11-16");
@@ -132,7 +132,7 @@ describe("the Daily card", () => {
     api({ "GET /api/ballpark/daily": { ...today, play: { total: 640, finished: true, top: 12 }, streak: 4 } });
     renderApp("/ballpark");
     expect(await screen.findByText("640")).toBeInTheDocument();
-    expect(screen.getByText("Daily lineup #12 · Done")).toBeInTheDocument();
+    expect(screen.getByText("Lineup #12 · Done")).toBeInTheDocument();
     expect(screen.getByText(/Top 12%/)).toBeInTheDocument();
     expect(screen.getByText(/🔥 4-day streak/)).toBeInTheDocument();
     expect(screen.getByText("Next lineup in 3h 5m")).toBeInTheDocument();

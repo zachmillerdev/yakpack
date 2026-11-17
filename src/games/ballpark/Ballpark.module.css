@@ -13,6 +13,10 @@
   --good-soft: rgba(99, 217, 143, 0.14);
   --bad: #ff7a66;
   --bad-soft: rgba(255, 122, 102, 0.14);
+  --mid: #ffcf5a; /* Top % badges: the middle band */
+  --on-good: #07130e; /* text on the solid Top % badges */
+  --on-mid: #07130e;
+  --on-bad: #07130e;
 
   --f-display: "Oswald", "Arial Narrow", "Helvetica Neue", sans-serif;
   --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;

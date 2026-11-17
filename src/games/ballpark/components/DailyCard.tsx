@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
 import { DAILY_MAX, DAILY_QUESTIONS, DAILY_TIMER } from "../dailySettings";
 import { longDate } from "../../../lib/daily/daily";
-import { dailyName, fetchToday, shareResults } from "../lib/dailyApi";
+import { fetchToday, shareResults } from "../lib/dailyApi";
 import TopPill from "../../../lib/daily/TopPill";
 import ui from "./ui.module.css";
 import daily from "../../../lib/daily/DailyPages.module.css";
@@ -55,7 +55,7 @@ export default function DailyCard() {
       ) : (
         <>
           <div className={styles.today}>
-            <span className={ui.label}>{!today ? "Today" : done ? `${dailyName(today.number)} · Done` : dailyName(today.number)}</span>
+            <span className={ui.label}>{!today ? "Today" : done ? `Lineup #${today.number} · Done` : `Lineup #${today.number}`}</span>
             {done && play?.total != null ? (
               <span className={styles.score}>
                 <span className={ui.digits}>{play.total}</span>

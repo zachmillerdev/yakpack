@@ -1,5 +1,5 @@
 /* Daily modes' shared pieces: the scores curve and the "Top N%" pills. Colors come from the game page's own
-   variables (--amber, --crust, --dough, --good, --bad…), which every game defines. */
+   variables (--amber, --crust, --dough, --good, --bad, --mid, --on-good…), which every game defines. */
 .curve {
   display: block;
   width: 100%;
@@ -17,19 +17,20 @@
   white-space: nowrap;
 }
 
+/* Solid, like a scoreboard light. Each game can set the yellow and the text on each colour. */
 .high {
-  background: var(--good-soft);
-  color: var(--good);
+  background: var(--good);
+  color: var(--on-good, #fff);
 }
 
 .middle {
-  background: rgba(242, 178, 0, 0.16);
-  color: #8a5f00;
+  background: var(--mid, #e8a400);
+  color: var(--on-mid, #2b1d12);
 }
 
 .low {
-  background: var(--bad-soft);
-  color: var(--bad);
+  background: var(--bad);
+  color: var(--on-bad, #fff);
 }
 
 .bigPill {
