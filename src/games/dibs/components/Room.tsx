@@ -93,7 +93,7 @@ export default function Room({ code, name, onExit }: Props) {
   };
 
   return (
-    <div className={styles.roomColumn}>
+    <div className={`${styles.roomColumn} ${room.phase === "playing" ? styles.playScreen : ""}`}>
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "playing" && <Round room={room} you={you} send={send} toast={toast} showToast={showToast} />}

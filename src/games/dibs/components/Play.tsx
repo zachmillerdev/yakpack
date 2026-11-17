@@ -62,18 +62,24 @@ export default function Play({ grid, kicker, deadline, scores, words, toast, onW
           </span>
         </div>
       </div>
-      {scores}
-      <Grid letters={grid.letters} size={grid.size} onWord={send} onCurrent={setCurrent} />
-      <div key={missed ? sent?.at : "current"} className={`${styles.current} ${missed ? styles.notWord : ""}`} aria-live="polite">
-        {shown}
+      {/* Messages ("Too slow!", "Dibs!") in one place under the clock, with room kept for them. */}
+      <div className={styles.messageStrip} role="status">
+        {toast && (
+          <span key={toast} className={styles.message}>
+            {toast}
+          </span>
+        )}
       </div>
-      <p className={styles.typeHint}>Drag across letters, or type and press Enter.</p>
-      {words && <Words words={words} label="Your words" />}
-      {toast && (
-        <div className={styles.toast} role="status">
-          {toast}
+      {scores}
+      {/* The word being traced and the grid, in the middle of the screen. */}
+      <div className={styles.playMiddle}>
+        <div key={missed ? sent?.at : "current"} className={`${styles.current} ${missed ? styles.notWord : ""}`} aria-live="polite">
+          {shown}
         </div>
-      )}
+        <Grid letters={grid.letters} size={grid.size} onWord={send} onCurrent={setCurrent} />
+        <p className={styles.typeHint}>Drag across letters, or type and press Enter.</p>
+        {words && <Words words={words} label="Your words" />}
+      </div>
     </div>
   );
 }

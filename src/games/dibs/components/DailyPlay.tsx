@@ -133,7 +133,7 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
   }));
   const total = words.reduce((s, w) => s + w.points, 0);
   return (
-    <div className={styles.roomColumn}>
+    <div className={`${styles.roomColumn} ${styles.playScreen}`}>
       <Play
         grid={grid}
         kicker={`Daily #${number}`}
