@@ -6,6 +6,7 @@ import { getTheme } from "../themes";
 import { useRoom } from "../lib/useRoom";
 import { play } from "../../../lib/sound";
 import Reconnecting from "../../ballpark/components/Reconnecting";
+import SoundToggle from "../../ballpark/components/SoundToggle";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import type { Verdict } from "./Grid";
@@ -91,6 +92,7 @@ export default function Room({ code, name, onExit }: Props) {
         <span>
           Room <span className={styles.code}>{room.code}</span>
         </span>
+        <SoundToggle />
         <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
           Leave room
         </button>

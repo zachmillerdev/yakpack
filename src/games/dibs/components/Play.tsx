@@ -4,7 +4,6 @@ import { getTheme } from "../themes";
 import { useNow } from "../lib/useRoom";
 import Grid, { type Verdict } from "./Grid";
 import Words, { clock, type ChipWord } from "./Words";
-import SoundToggle from "../../ballpark/components/SoundToggle";
 import { play } from "../../../lib/sound";
 import styles from "../Dibs.module.css";
 
@@ -21,12 +20,10 @@ interface Props {
   words: ChipWord[];
   toast: string | null;
   onWord: (word: string) => Verdict;
-  /** The Daily: stop early. */
-  onDone?: () => void;
 }
 
 /** One round in play: the theme and clock, the grid, the word being traced, and the words found so far. */
-export default function Play({ grid, kicker, deadline, scores, feed, words, toast, onWord, onDone }: Props) {
+export default function Play({ grid, kicker, deadline, scores, feed, words, toast, onWord }: Props) {
   const now = useNow(true);
   const [current, setCurrent] = useState("");
   // The word just sent, kept on screen for a moment: in red, shaking, if it isn't a word.
@@ -62,12 +59,6 @@ export default function Play({ grid, kicker, deadline, scores, feed, words, toas
           </div>
         </div>
         <div className={styles.timerBox}>
-          <SoundToggle className={styles.sound} />
-          {onDone && (
-            <button className={styles.linkBtn} type="button" onClick={onDone}>
-              Done
-            </button>
-          )}
           <span className={`${styles.timer} ${left < 15_000 ? styles.low : ""}`} role="timer" aria-label="Time left">
             {clock(left)}
           </span>

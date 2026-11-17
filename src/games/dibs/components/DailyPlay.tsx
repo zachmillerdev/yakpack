@@ -5,13 +5,14 @@ import type { PublicGrid } from "../protocol";
 import { finishDaily, loadProgress, saveProgress, startDaily } from "../lib/api";
 import type { Verdict } from "./Grid";
 import Play from "./Play";
+import SoundToggle from "../../ballpark/components/SoundToggle";
 import { useToast } from "./Words";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 
 /**
  * Playing one day's Daily, in the browser: one 5×5 grid, 2 minutes. Every word you find is yours. The clock starts on
- * the first visit and keeps running (a reload carries on where you were). When it runs out, or you're done, the words
+ * the first visit and keeps running (a reload carries on where you were). When it runs out, the words
  * are saved and the server works out the points.
  */
 export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
@@ -132,21 +133,32 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
   }));
   const total = words.reduce((s, w) => s + w.points, 0);
   return (
-    <Play
-      grid={grid}
-      kicker={`Daily #${number}`}
-      scores={
-        <div className={styles.scores}>
-          <span className={styles.score}>
-            {total} {total === 1 ? "point" : "points"} · {found.length} {found.length === 1 ? "word" : "words"}
-          </span>
-        </div>
-      }
-      deadline={deadline}
-      words={words}
-      toast={toast}
-      onWord={onWord}
-      onDone={() => void finish(found)}
-    />
+    <div className={styles.roomColumn}>
+      <Play
+        grid={grid}
+        kicker={`Daily #${number}`}
+        scores={
+          <div className={styles.scores}>
+            <span className={styles.score}>
+              {total} {total === 1 ? "point" : "points"} · {found.length} {found.length === 1 ? "word" : "words"}
+            </span>
+          </div>
+        }
+        deadline={deadline}
+        words={words}
+        toast={toast}
+        onWord={onWord}
+      />
+      {/* The Daily's number, sound on or off, and Leave, at the bottom like a room's. */}
+      <div className={styles.roomFooter}>
+        <span>
+          Daily <span className={styles.code}>#{number}</span>
+        </span>
+        <SoundToggle />
+        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={onExit} title="The clock keeps running while you're away.">
+          Leave
+        </button>
+      </div>
+    </div>
   );
 }

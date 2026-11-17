@@ -471,6 +471,12 @@
 .roomFooter > :first-child {
   flex: 1;
 }
+/* The footer's buttons (speaker, Leave) small and the same height. */
+.page .roomFooter button[class*="btn"] {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  min-height: 34px;
+}
 .leave {
   padding: 6px 12px !important;
   font-size: 0.8rem !important;
@@ -485,15 +491,6 @@
 .small {
   padding: 6px 12px !important;
   font-size: 0.8rem !important;
-}
-.linkBtn {
-  white-space: nowrap;
-  background: none;
-  border: 0;
-  padding: 4px 0;
-  font: 700 0.9rem var(--f-display);
-  color: var(--amber);
-  cursor: pointer;
 }
 
 /* ── Playing ──────────────────────────────────────────────────────────── */
@@ -519,10 +516,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.page button.sound {
-  padding: 6px 8px;
-  color: var(--muted);
 }
 .timerBox {
   display: flex;

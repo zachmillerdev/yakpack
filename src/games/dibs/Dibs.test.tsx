@@ -174,7 +174,8 @@ describe("the home screen", () => {
 });
 
 describe("playing the Daily", () => {
-  it("checks typed words, keeps score, and saves your words when you're done", async () => {
+  it("checks typed words, keeps score, and saves your words when time's up", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     let saved: unknown = null;
     let finished = false;
     api({
@@ -213,6 +214,10 @@ describe("playing the Daily", () => {
     const { user } = renderApp(`/dibs/daily/${day}`);
     expect(await screen.findByText("Animals")).toBeInTheDocument();
     expect(screen.getByRole("timer")).toHaveTextContent("2:00");
+    // At the bottom, like a room: the Daily's number, the speaker and Leave.
+    expect(screen.getByText("#12")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Turn sound (on|off)/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Leave" })).toBeInTheDocument();
 
     sounds();
     await user.keyboard("cat{Enter}");
@@ -239,7 +244,8 @@ describe("playing the Daily", () => {
     // Kept in the browser, so a reload carries on.
     expect(JSON.parse(localStorage.getItem(`dibs:daily:${day}`)!).found).toEqual(["cast", "dogs", "cat"]);
 
-    await user.click(screen.getByRole("button", { name: "Done" }));
+    // Time's up: the words are saved, and the results open.
+    act(() => void vi.advanceTimersByTime(121_000));
     expect(await screen.findByText("You found the hidden word", { exact: false })).toBeInTheDocument();
     expect(saved).toEqual({ words: ["cast", "dogs", "cat"] });
     expect(localStorage.getItem(`dibs:daily:${day}`)).toBeNull();
@@ -311,6 +317,7 @@ describe("a room with friends", () => {
     const playing = view({ phase: "playing", grid: GRID, deadline: Date.now() + 60_000 });
     const ws = await inRoom(playing);
     expect(screen.getByText("Animals")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Turn sound (on|off)/ })).toBeInTheDocument();
 
     await user.keyboard("cats{Enter}");
     expect(ws.messages.at(-1)).toEqual({ type: "claim", word: "cats" });
