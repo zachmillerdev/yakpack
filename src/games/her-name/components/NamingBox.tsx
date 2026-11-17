@@ -28,8 +28,6 @@ interface Props {
   named: Set<number>;
   /** Who counts: ranks in the round's category, or everyone (Name them all). */
   allowed?: Set<number>;
-  /** What counts, for "isn't on the … list": the round's title. */
-  listName?: string;
   onName: (woman: Woman) => void;
   disabled?: boolean;
   /** The box's label, for screen readers. */
@@ -41,7 +39,7 @@ interface Props {
  * The name box: type a name, press Enter. A woman who counts is added (onName); otherwise a short note says why
  * (not on the list, not in this round's category, already named). Never suggests names.
  */
-export default function NamingBox({ women, named, allowed, listName, onName, disabled, label, children }: Props) {
+export default function NamingBox({ women, named, allowed, onName, disabled, label, children }: Props) {
   const [text, setText] = useState("");
   const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -58,7 +56,7 @@ export default function NamingBox({ women, named, allowed, listName, onName, dis
     if (!woman)
       return setMessage({ text: `No one on our list goes by “${typed}”.${typed.includes(" ") ? "" : " Try her full name."}`, bad: true });
     if (allowed && !allowed.has(woman.rank) && !named.has(woman.id))
-      return setMessage({ text: `${woman.name} isn't on the ${listName?.toLowerCase() ?? "round's"} list.`, bad: true });
+      return setMessage({ text: `${woman.name} isn't on the list.`, bad: true });
     if (named.has(woman.id)) setMessage({ text: `${woman.name} is already on your list 💕` });
     else {
       onName(woman);

@@ -81,7 +81,7 @@ describe("playing a roll call", () => {
     await user.type(box, "Jane Goodal{Enter}");
     expect(screen.getByRole("list")).toHaveTextContent(/Jane Goodall.*Marie Curie/);
     await user.type(box, "Frida Kahlo{Enter}");
-    expect(screen.getByRole("status")).toHaveTextContent("Frida Kahlo isn't on the scientists list.");
+    expect(screen.getByRole("status")).toHaveTextContent("Frida Kahlo isn't on the list.");
     // A wrong guess stays in the box, to fix.
     expect(box).toHaveValue("Frida Kahlo");
     await user.clear(box);
@@ -98,9 +98,7 @@ describe("playing a roll call", () => {
     // The best-known scientists you didn't name.
     expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
     expect(screen.getByText("Rosalind Franklin")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Start round 2" }));
-
-    expect(screen.queryByText("Born in the 1800s")).not.toBeInTheDocument();
+    // Round 2 starts straight away: the intro is only before round 1.
     await user.click(screen.getByRole("button", { name: "Start round 2" }));
     expect(screen.getByRole("heading", { name: "Born in the 1800s" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Name a woman: Born in the 1800s"), "Ada Lovelace{Enter}");
@@ -117,11 +115,18 @@ describe("playing a roll call", () => {
   it("carries on where you were after a reload", async () => {
     localStorage.setItem(
       `her-name-roll-call-${day}`,
-      JSON.stringify({ categories: ["scientists", "born-1800s"], round: 1, phase: "intro", endsAt: null, named: [[7186], []] }),
+      JSON.stringify({
+        categories: ["scientists", "born-1800s"],
+        round: 1,
+        phase: "play",
+        endsAt: Date.now() + 60_000,
+        named: [[7186], []],
+      }),
     );
     api({ [`GET /api/her-name/daily/${day}/results`]: { status: "in_progress", day, number: 12 } satisfies DailyResults });
     renderApp(`/her-name/daily/${day}`);
-    expect(await screen.findByRole("button", { name: "Start round 2" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Born in the 1800s" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^6[01] seconds left$/)).toBeInTheDocument();
     expect(calls.some((c) => c.path.endsWith("/start"))).toBe(false);
   });
 });

@@ -145,15 +145,15 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
 
   if (phase === "intro")
     return (
-      <div className={`${styles.wrap} ${styles.narrow} ${styles.full}`}>
+      <div className={`${styles.wrap} ${styles.full}`}>
         {top}
         <section className={`${ui.panel} ${styles.center}`}>
           {/* The topic stays hidden until the clock starts, so nobody gets a head start thinking of names. */}
-          <span className={styles.kicker}>
-            Round {progress.round + 1} of {DAILY_ROUNDS}
-          </span>
+          <span className={styles.kicker}>Daily roll call</span>
           <h2 className={`${styles.prompt} ${styles.bigPrompt}`}>Ready?</h2>
-          <p className={ui.muted}>The topic shows when the clock starts. {ROUND_SECONDS / 60} minutes to name as many as you can.</p>
+          <p className={ui.muted}>
+            {DAILY_ROUNDS} rounds, {ROUND_SECONDS / 60} minutes each. Name as many as you can.
+          </p>
         </section>
         <section className={ui.panel}>
           <span className={styles.kicker}>Points</span>
@@ -208,7 +208,6 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
               women={women}
               named={new Set(progress.named[progress.round])}
               allowed={allowed}
-              listName={category?.title}
               onName={add}
               label={`Name a woman: ${category?.title}`}
             >
@@ -247,7 +246,7 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
     .map((rank) => women.all[rank]);
   const deepest = named.reduce<Woman | null>((best, w) => (!best || w.rank > best.rank ? w : best), null);
   return (
-    <div className={`${styles.wrap} ${styles.narrow} ${styles.full}`}>
+    <div className={`${styles.wrap} ${styles.full}`}>
       {top}
       <section className={`${ui.panel} ${styles.center}`}>
         <span className={styles.kicker}>Time's up!</span>
@@ -303,7 +302,8 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
         <button
           className={`${ui.btn} ${ui.primary}`}
           type="button"
-          onClick={() => setProgress({ ...progress, round: progress.round + 1, phase: "intro", endsAt: null })}
+          // Straight into the next round: the intro (and its points guide) is only before the first.
+          onClick={() => setProgress({ ...progress, round: progress.round + 1, phase: "play", endsAt: Date.now() + ROUND_SECONDS * 1000 })}
         >
           Start round {progress.round + 2}
         </button>
