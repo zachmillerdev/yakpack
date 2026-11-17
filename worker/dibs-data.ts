@@ -67,13 +67,37 @@ export function publicGrid(grid: GridRecord): PublicGrid {
   return out;
 }
 
+/** What scoring needs to know about a grid: its theme words and hidden word. */
+export type ScoringGrid = Pick<PublicGrid, "letters" | "size" | "theme" | "themeWords" | "hidden">;
+
+const scored = new Map<string, ScoringGrid>();
+
+/**
+ * A grid's theme words and hidden word, found by searching only the theme's list (about 1,000 words) rather than the
+ * whole word list. Enough to score a finished game, and far quicker than publicGrid for a fresh Worker.
+ */
+export function scoringGrid(grid: GridRecord): ScoringGrid {
+  let out = scored.get(grid.id);
+  if (!out) {
+    out = {
+      letters: grid.letters,
+      size: grid.size,
+      theme: grid.theme,
+      themeWords: findWords(grid.letters, themeWords[grid.theme] ?? []),
+      hidden: grid.hidden,
+    };
+    scored.set(grid.id, out);
+  }
+  return out;
+}
+
 /** A word's points in this grid. */
-export function wordPoints(grid: PublicGrid, word: string): number {
+export function wordPoints(grid: ScoringGrid, word: string): number {
   return pointsFor(word, { theme: grid.themeWords.includes(word), hidden: word === grid.hidden });
 }
 
 /** The best `count` theme words not in `found`, most points first (theme words, so players will know them). */
-export function bestMissed(grid: PublicGrid, found: Set<string>, count = 3): { word: string; points: number; theme: boolean }[] {
+export function bestMissed(grid: ScoringGrid, found: Set<string>, count = 3): { word: string; points: number; theme: boolean }[] {
   return grid.themeWords
     .filter((w) => !found.has(w) && w !== grid.hidden)
     .map((word) => ({ word, points: wordPoints(grid, word), theme: true }))

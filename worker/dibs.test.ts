@@ -3,7 +3,7 @@ import { env, runDurableObjectAlarm } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { DIBS_DAILY } from "./dibs-daily";
 import { ensureDays } from "./daily";
-import { bestMissed, gridById, gridIds, publicGrid, randomGrid, wordPoints } from "./dibs-data";
+import { bestMissed, gridById, gridIds, publicGrid, randomGrid, scoringGrid, wordPoints } from "./dibs-data";
 import { dailyDay } from "../src/lib/daily/daily";
 import { pointsFor } from "../src/games/dibs/settings";
 import type { DailyToday, DibsGameResult } from "../src/lib/apiTypes";
@@ -40,6 +40,15 @@ describe("grids", () => {
     expect(missed).toHaveLength(3);
     expect(missed.every((m) => grid.themeWords.includes(m.word) && m.word !== grid.hidden)).toBe(true);
     expect(missed[0].points).toBeGreaterThanOrEqual(missed[2].points);
+  });
+});
+
+describe("scoring a finished game", () => {
+  it("finds the same theme words from the theme list alone as from the whole word list", () => {
+    for (const id of [...gridIds(5).filter((_, i) => i % 97 === 0), ...gridIds(6).filter((_, i) => i % 211 === 0)]) {
+      const record = gridById(id)!;
+      expect(scoringGrid(record).themeWords.sort(), id).toEqual([...publicGrid(record).themeWords].sort());
+    }
   });
 });
 

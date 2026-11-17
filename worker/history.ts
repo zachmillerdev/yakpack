@@ -3,7 +3,7 @@ import { getCategory } from "../src/games/slice/categories";
 import { getCategory as getHerNameCategory } from "../src/games/her-name/categories";
 import { GAME } from "../src/games/her-name/settings";
 import type { BallparkGameResult, DibsGameResult, GameResult, HerNameGameResult, MyGame, SliceGameResult } from "../src/lib/apiTypes";
-import { bestMissed, gridById, publicGrid, wordPoints } from "./dibs-data";
+import { bestMissed, gridById, scoringGrid, wordPoints } from "./dibs-data";
 import { DAILY_SECONDS } from "../src/games/dibs/settings";
 import type { Env } from "./env";
 import { newId, type User } from "./session";
@@ -177,13 +177,41 @@ export async function myGames(env: Env, user: User, gameType = "ballpark"): Prom
   }));
 }
 
-/** GET /api/games/:id: one finished game of any kind, or null if there's no such game. */
+/** A saved game's row, and its players' (best first). */
+interface GameRow {
+  id: string;
+  game_type: string;
+  settings: string;
+  started_at: number;
+  finished_at: number;
+}
+interface PlayerRow {
+  user_id: string;
+  display_name: string;
+  score: number;
+  place: number;
+}
+interface Loaded {
+  game: GameRow;
+  players: PlayerRow[];
+}
+
+/**
+ * GET /api/games/:id: one finished game of any kind, or null if there's no such game. The game and its players are
+ * read in one trip to the database (each trip is a wait); only Ballpark needs a second, for its questions.
+ */
 export async function gameResult(env: Env, id: string, viewer: User | null): Promise<GameResult | null> {
-  const type = await env.DB.prepare("SELECT game_type FROM games WHERE id = ?").bind(id).first<string>("game_type");
-  if (type === "ballpark") return ballparkGame(env, id, viewer);
-  if (type === "slice") return sliceGame(env, id, viewer);
-  if (type === GAME) return herNameGame(env, id, viewer);
-  if (type === "dibs") return dibsGame(env, id, viewer);
+  const [games, players] = await env.DB.batch([
+    env.DB.prepare("SELECT id, game_type, settings, started_at, finished_at FROM games WHERE id = ?").bind(id),
+    env.DB.prepare("SELECT user_id, display_name, score, place FROM game_players WHERE game_id = ? ORDER BY place, display_name").bind(id),
+  ]);
+  const game = (games.results as GameRow[])[0];
+  if (!game) return null;
+  const loaded: Loaded = { game, players: players.results as PlayerRow[] };
+  if (game.game_type === "ballpark") return ballparkGame(env, loaded, viewer);
+  if (game.game_type === "slice") return sliceGame(loaded, viewer);
+  if (game.game_type === GAME) return herNameGame(loaded, viewer);
+  if (game.game_type === "dibs") return dibsGame(loaded, viewer);
   return null;
 }
 
@@ -191,22 +219,16 @@ export async function gameResult(env: Env, id: string, viewer: User | null): Pro
  * Everything about one finished Ballpark game. Anyone with the link can see it, so it
  * doesn't reveal user ids: players are numbered, and `isYou` marks the visitor.
  */
-export async function ballparkGame(env: Env, id: string, viewer: User | null): Promise<BallparkGameResult | null> {
-  const game = await env.DB.prepare("SELECT id, game_type, settings, started_at, finished_at FROM games WHERE id = ?")
-    .bind(id)
-    .first<{ id: string; game_type: string; settings: string; started_at: number; finished_at: number }>();
-  if (!game || game.game_type !== "ballpark") return null;
-
-  // These three queries don't depend on each other, so send them together.
-  const [players, questions, guesses] = await env.DB.batch([
-    env.DB.prepare("SELECT user_id, display_name, score, place FROM game_players WHERE game_id = ? ORDER BY place, display_name").bind(id),
+async function ballparkGame(env: Env, { game, players: playerRows }: Loaded, viewer: User | null): Promise<BallparkGameResult> {
+  const id = game.id;
+  // These two queries don't depend on each other, so send them together.
+  const [questions, guesses] = await env.DB.batch([
     env.DB.prepare("SELECT position, question_id, prompt, unit, answer FROM ballpark_questions WHERE game_id = ? ORDER BY position").bind(
       id,
     ),
     env.DB.prepare("SELECT position, user_id, guess, pick, points FROM ballpark_guesses WHERE game_id = ?").bind(id),
   ]);
 
-  const playerRows = players.results as { user_id: string; display_name: string; score: number; place: number }[];
   const index = new Map(playerRows.map((p, i) => [p.user_id, i]));
   const guessRows = guesses.results as { position: number; user_id: string; guess: number | null; pick: string | null; points: number }[];
 
@@ -254,17 +276,7 @@ interface SavedSliceSettings {
  * One finished Slice game. The answers come from categories.ts rather than the database, so a category that's
  * since been removed is left out.
  */
-export async function sliceGame(env: Env, id: string, viewer: User | null): Promise<SliceGameResult | null> {
-  const game = await env.DB.prepare("SELECT id, game_type, settings, started_at, finished_at FROM games WHERE id = ?")
-    .bind(id)
-    .first<{ id: string; game_type: string; settings: string; started_at: number; finished_at: number }>();
-  if (!game || game.game_type !== "slice") return null;
-  const { results: playerRows } = await env.DB.prepare(
-    "SELECT user_id, display_name, score, place FROM game_players WHERE game_id = ? ORDER BY place, display_name",
-  )
-    .bind(id)
-    .all<{ user_id: string; display_name: string; score: number; place: number }>();
-
+function sliceGame({ game, players: playerRows }: Loaded, viewer: User | null): SliceGameResult {
   const settings = JSON.parse(game.settings) as SavedSliceSettings;
   const categories = settings.categories.flatMap((played) => {
     const c = getCategory(played.id);
@@ -316,13 +328,10 @@ export async function sliceGame(env: Env, id: string, viewer: User | null): Prom
 }
 
 /** One Her name roll call (anyone with the link can see it). */
-export async function herNameGame(env: Env, id: string, viewer: User | null): Promise<HerNameGameResult | null> {
-  const game = await env.DB.prepare(
-    "SELECT g.settings, g.finished_at, p.user_id, p.score FROM games g JOIN game_players p ON p.game_id = g.id WHERE g.id = ? AND g.game_type = ?",
-  )
-    .bind(id, GAME)
-    .first<{ settings: string; finished_at: number; user_id: string; score: number }>();
-  if (!game) return null;
+function herNameGame({ game, players }: Loaded, viewer: User | null): HerNameGameResult | null {
+  const player = players[0];
+  if (!player) return null;
+  const id = game.id;
   const settings = JSON.parse(game.settings) as {
     day: string;
     number: number;
@@ -333,9 +342,9 @@ export async function herNameGame(env: Env, id: string, viewer: User | null): Pr
     gameType: GAME,
     day: settings.day,
     number: settings.number,
-    total: game.score,
+    total: player.score,
     finishedAt: game.finished_at,
-    isYou: viewer?.id === game.user_id,
+    isYou: viewer?.id === player.user_id,
     rounds: settings.rounds.map((r) => ({ ...r, title: getHerNameCategory(r.category)?.title ?? "A retired category" })),
   };
 }
@@ -352,21 +361,14 @@ type SavedDibsSettings =
       colors: Record<string, number>;
     };
 
-/** One Dibs game (anyone with the link can see it). Points are worked out again from the grid. */
-export async function dibsGame(env: Env, id: string, viewer: User | null): Promise<DibsGameResult | null> {
-  const game = await env.DB.prepare("SELECT settings, finished_at FROM games WHERE id = ? AND game_type = 'dibs'")
-    .bind(id)
-    .first<{ settings: string; finished_at: number }>();
-  if (!game) return null;
+/** One Dibs game (anyone with the link can see it). Points are worked out again from the grid and theme. */
+function dibsGame({ game, players: playerRows }: Loaded, viewer: User | null): DibsGameResult | null {
+  const id = game.id;
   const settings = JSON.parse(game.settings) as SavedDibsSettings;
   const record = gridById(settings.grid);
   if (!record) return null;
-  const grid = publicGrid(record);
-  const { results: playerRows } = await env.DB.prepare(
-    "SELECT user_id, display_name, score, place FROM game_players WHERE game_id = ? ORDER BY place, display_name",
-  )
-    .bind(id)
-    .all<{ user_id: string; display_name: string; score: number; place: number }>();
+  // Only the theme words are needed here, not every word in the grid (see scoringGrid).
+  const grid = scoringGrid(record);
   const daily = settings.mode === "daily";
   const found = daily ? settings.found.map((word) => ({ word, by: playerRows[0]?.display_name ?? "" })) : settings.claims;
   const colors: Record<string, number> = daily ? {} : settings.colors;
