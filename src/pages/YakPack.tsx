@@ -117,6 +117,23 @@ function GameCard({ game }: { game: Game }) {
 
 /** A small picture of each game for its card. */
 function GamePreview({ slug }: { slug: string }) {
+  if (slug === "her-name") {
+    // A few names being typed in, the way the game shows them, each with its tier's hearts and points.
+    return (
+      <div className={styles.names} aria-hidden="true">
+        <span className={styles.nameRow}>
+          Ada Lovelace <b className={styles.nameT1}>🤍 +1</b>
+        </span>
+        <span className={styles.nameRow}>
+          Frida Kahlo <b className={styles.nameT2}>🩷 +2</b>
+        </span>
+        <span className={styles.nameRow}>
+          Sophie Germain <b className={styles.nameT4}>❤️‍🔥 +5</b>
+        </span>
+        <span className={styles.namesHeart}>💗</span>
+      </div>
+    );
+  }
   if (slug === "think-twice") {
     return (
       <div className={styles.paper} aria-hidden="true">

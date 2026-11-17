@@ -1,0 +1,80 @@
+// Checks on the real women list (data/women.json, built by scripts/her-name/build.mjs): famous women are findable
+// the ways people type them, lone surnames and men aren't, and every category is there and big enough. Rerun after
+// every rebuild: a change in how Wikidata stores names once dropped hundreds of women (Beyoncé among them).
+import { describe, expect, it } from "vitest";
+import file from "./data/women.json";
+import { parseWomen, type WomenFile } from "./women";
+import { CATEGORIES } from "./categories";
+
+const women = parseWomen(file as unknown as WomenFile);
+const find = (s: string) => women.find(s)?.name ?? null;
+
+/** Categories we chose to keep although they're small (US first ladies, say). */
+const SMALL_OK = new Set(["comedians", "us-first-ladies", "oscar-actresses"]);
+
+describe("the women list", () => {
+  it("has about 72,000 women, most read first", () => {
+    expect(women.all.length).toBeGreaterThan(65_000);
+    expect(women.all.slice(0, 1000).map((w) => w.name)).toEqual(expect.arrayContaining(["Taylor Swift", "Marie Curie"]));
+  });
+
+  it.each([
+    ["Beyonce", "Beyoncé"],
+    ["Beyoncé Knowles", "Beyoncé"],
+    ["Kamala Harris", "Kamala Harris"],
+    ["kamala haris", "Kamala Harris"],
+    ["Oprah Winfrey", "Oprah Winfrey"],
+    ["Oprah", "Oprah Winfrey"],
+    ["Cher", "Cher"],
+    ["Zendaya", "Zendaya"],
+    ["Rihanna", "Rihanna"],
+    ["Lady Gaga", "Lady Gaga"],
+    ["Madonna", "Madonna"],
+    ["Marie Curie", "Marie Curie"],
+    ["Serena Willams", "Serena Williams"],
+    ["Michele Obama", "Michelle Obama"],
+    ["Frida Kahlo", "Frida Kahlo"],
+    ["Cleopatra", "Cleopatra"],
+    ["Mother Teresa", "Mother Teresa"],
+    ["Malala Yousafzai", "Malala Yousafzai"],
+    ["Joan of Arc", "Joan of Arc"],
+    ["Rosa Parks", "Rosa Parks"],
+    ["Harriet Tubman", "Harriet Tubman"],
+    ["Amelia Earhart", "Amelia Earhart"],
+    ["Jane Austen", "Jane Austen"],
+    ["Ada Lovelace", "Ada Lovelace"],
+    ["Simone Biles", "Simone Biles"],
+    ["Angela Merkel", "Angela Merkel"],
+    ["Ruth Bader Ginsburg", "Ruth Bader Ginsburg"],
+    ["Greta Thunberg", "Greta Thunberg"],
+  ])("finds %j", (typed, name) => {
+    expect(find(typed)).toBe(name);
+  });
+
+  it.each(["Curie", "Williams", "Obama", "Kardashian", "Albert Einstein", "Elvis Presley", "Barack Obama", "Queen"])(
+    "doesn't count %j",
+    (typed) => {
+      expect(find(typed)).toBeNull();
+    },
+  );
+});
+
+describe("the categories", () => {
+  it.each(CATEGORIES.map((c) => [c.id]))("%s is in the list and big enough", (id) => {
+    const ranks = women.categories.get(id) ?? [];
+    expect(ranks.length).toBeGreaterThanOrEqual(SMALL_OK.has(id) ? 40 : 1000);
+  });
+
+  it.each([
+    ["scientists", "Marie Curie"],
+    ["politicians", "Angela Merkel"],
+    ["us-first-ladies", "Michelle Obama"],
+    ["oscar-actresses", "Meryl Streep"],
+    ["tennis", "Serena Williams"],
+    ["born-before-1500", "Cleopatra"],
+    ["american", "Kamala Harris"],
+  ])("%s includes %s", (id, name) => {
+    const w = women.find(name)!;
+    expect(women.categories.get(id)).toContain(w.rank);
+  });
+});

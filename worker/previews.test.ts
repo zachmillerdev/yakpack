@@ -57,6 +57,10 @@ describe("link previews", () => {
     ["/slice/old-pies", "Slice old pies"],
     ["/ballpark/past-lineups", "Ballpark past lineups"],
     ["/ballpark/results/g_missing", "Ballpark"],
+    ["/her-name", "Her name"],
+    ["/her-name/daily/2026-11-15", "Her name daily roll call"],
+    ["/her-name/past-roll-calls", "Her name past roll calls"],
+    ["/her-name/all", "Name them all · Her name"],
   ])("titles %s as %s", async (path, title) => {
     expect((await page(path)).title).toBe(title);
   });
@@ -106,5 +110,20 @@ describe("link previews", () => {
     expect(await res.text()).toBe("png");
     expect((await page("/ballpark", "HEAD")).tags["og:title"]).toBe("Default");
     expect((await page("/unknown-game")).title).toBe("Yak Pack");
+  });
+
+  it("gives a roll call's points, not a stand-in name", async () => {
+    const ann = await newGuest();
+    const id = await saveGameSummary(env, {
+      gameType: "her-name",
+      settings: { mode: "daily", day: "2026-11-15", number: 12, rounds: [] },
+      startedAt: 1,
+      finishedAt: 2,
+      players: [{ userId: ann.id, name: "You", score: 79 }],
+      keepDisplayNames: true,
+    });
+    const p = await page(`/her-name/results/${id}`);
+    expect(p.title).toBe("79 points in Her name roll call #12");
+    expect(p.tags["og:image"]).toBe("https://yakpack.fun/og/her-name.png");
   });
 });

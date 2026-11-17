@@ -27,6 +27,12 @@ const GAMES: Record<string, Preview & { name: string }> = {
     description: "Grab the biggest slices of the pie. A party game for up to 8 players.",
     image: "/og/slice.png?v=2",
   },
+  "her-name": {
+    name: "Her name",
+    title: "Her name",
+    description: "How many women can you name? A new roll call every day, and a list that keeps growing.",
+    image: "/og/her-name.png",
+  },
   "think-twice": {
     name: "Think Twice",
     title: "Think Twice",
@@ -43,25 +49,37 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   if (path === "/") {
     return {
       title: "Yak Pack",
-      description: "A herd of games for curious minds: Slice, Ballpark and Think Twice.",
+      description: "A herd of games for curious minds: Slice, Ballpark, Her name and Think Twice.",
       image: "/og/games.png?v=2",
     };
   }
 
   // The daily pages: /slice/daily/2026-11-15, /slice/old-pies, and Ballpark's /ballpark/daily/… and
   // /ballpark/past-lineups.
-  const daily = path.match(/^\/(slice|ballpark)\/daily\/(\d{4}-\d{2}-\d{2})$/);
+  const daily = path.match(/^\/(slice|ballpark|her-name)\/daily\/(\d{4}-\d{2}-\d{2})$/);
   if (daily) {
     const date = new Date(`${daily[2]}T12:00:00Z`);
     const day = Number.isNaN(date.getTime())
       ? ""
       : ` for ${date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}`;
+    if (daily[1] === "her-name")
+      return {
+        ...GAMES["her-name"],
+        title: "Her name daily roll call",
+        description: `The roll call${day}: 2 rounds, 3 minutes each, the same for everyone.`,
+      };
     return daily[1] === "slice"
       ? { ...GAMES.slice, title: "Slice daily pie", description: `The daily pie${day}: 5 categories, the same for everyone.` }
       : { ...GAMES.ballpark, title: "Ballpark daily lineup", description: `The daily lineup${day}: 10 questions, the same for everyone.` };
   }
   if (path === "/slice/old-pies") {
     return { ...GAMES.slice, title: "Slice old pies", description: "Every daily pie so far. Play any you missed." };
+  }
+  if (path === "/her-name/past-roll-calls") {
+    return { ...GAMES["her-name"], title: "Her name past roll calls", description: "Every roll call so far. Play any you missed." };
+  }
+  if (path === "/her-name/all") {
+    return { ...GAMES["her-name"], title: "Name them all · Her name", description: "No timer. How many women can you name?" };
   }
   if (path === "/ballpark/past-lineups") {
     return { ...GAMES.ballpark, title: "Ballpark past lineups", description: "Every daily lineup so far. Play any you missed." };
@@ -94,6 +112,14 @@ async function resultsPreview(env: Env, game: Preview & { name: string }, id: st
       .all<{ settings: string; name: string; score: number; place: number }>();
     const players = rows.results;
     if (!players.length) return null;
+    if (game.name === "Her name") {
+      const number = Number((JSON.parse(players[0].settings || "{}") as { number?: number }).number) || null;
+      return {
+        ...game,
+        title: `${players[0].score} points in Her name${number ? ` roll call #${number}` : ""}`,
+        description: "Every woman named, round by round. Can you beat it?",
+      };
+    }
     const winners = players.filter((p) => p.place === players[0].place);
     const names = winners.map((p) => p.name);
     const together = names.length > 1 ? `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}` : names[0];

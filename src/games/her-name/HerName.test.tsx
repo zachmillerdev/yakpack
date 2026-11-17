@@ -1,0 +1,195 @@
+// Her name's screens: the home cards, playing a Daily roll call (two timed rounds, then saving), Name them all, and a
+// roll call's full results. The women list is a small made-up one (test/fakeWomen.ts).
+import { act, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderApp } from "../../test/render";
+import { api, calls, type ApiCall } from "../../test/api";
+import { dailyDay } from "../../lib/daily/daily";
+import type { DailyResults, DailyToday, HerNameGameResult } from "../../lib/apiTypes";
+import { FAKE_WOMEN } from "./test/fakeWomen";
+
+vi.mock("./women", async (original) => {
+  const real = await original<typeof import("./women")>();
+  return { ...real, loadWomen: () => Promise.resolve(real.parseWomen(FAKE_WOMEN)) };
+});
+
+const day = dailyDay();
+const todayInfo = (play: DailyToday["play"] = null, streak = 0): DailyToday => ({
+  day,
+  number: 12,
+  nextAt: Date.now() + 3 * 3600_000,
+  players: 213,
+  play,
+  streak,
+});
+
+afterEach(() => {
+  localStorage.clear();
+});
+
+describe("the home screen", () => {
+  it("offers today's roll call and your list so far", async () => {
+    api({
+      "GET /api/her-name/daily": todayInfo(null, 4),
+      "GET /api/her-name/list": {
+        named: [
+          [7186, Date.now()],
+          [5588, 1],
+        ],
+      },
+    });
+    renderApp("/her-name");
+    expect(document.title).toBe("Her name · Yak Pack");
+    expect(await screen.findByText("Roll call #12")).toBeInTheDocument();
+    expect(screen.getByText(/4-day streak · 213 played/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", `/her-name/daily/${day}`);
+    expect(await screen.findByText("+1")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Keep going" })).toHaveAttribute("href", "/her-name/all");
+  });
+
+  it("shows your points and Top % once you've played", async () => {
+    api({ "GET /api/her-name/daily": todayInfo({ total: 79, finished: true, top: 12 }), "GET /api/her-name/list": { named: [] } });
+    renderApp("/her-name");
+    expect(await screen.findByText("Roll call #12 · Done")).toBeInTheDocument();
+    expect(screen.getByText("Top 12%")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See results" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Start your list" })).toBeInTheDocument();
+  });
+});
+
+describe("playing a roll call", () => {
+  it("runs two timed rounds, shows what you missed, and saves", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let saved: unknown = null;
+    api({
+      [`GET /api/her-name/daily/${day}/results`]: { status: "not_played", day, number: 12 } satisfies DailyResults,
+      [`POST /api/her-name/daily/${day}/start`]: { categories: ["scientists", "born-1800s"] },
+      [`POST /api/her-name/daily/${day}/finish`]: (c: ApiCall) => {
+        saved = c.body;
+        return { gameId: "g_1", total: 3 };
+      },
+    });
+    const { user } = renderApp(`/her-name/daily/${day}`);
+    expect(await screen.findByRole("heading", { name: "Scientists" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Start round 1" }));
+
+    const box = screen.getByLabelText("Name a woman: Scientists");
+    await user.type(box, "marie curie{Enter}");
+    await user.type(box, "Jane Goodal{Enter}");
+    expect(screen.getByRole("list")).toHaveTextContent(/Jane Goodall.*Marie Curie/);
+    await user.type(box, "Frida Kahlo{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("Frida Kahlo isn't on the scientists list.");
+    await user.type(box, "Taylor Swift{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent(/^No one on our list goes by “Taylor Swift”\.$/);
+    await user.type(box, "Marie Curie{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("Marie Curie is already on your list");
+    expect(screen.getByText("points").previousSibling).toHaveTextContent("2");
+
+    act(() => void vi.advanceTimersByTime(181_000));
+    expect(await screen.findByText("Time's up!")).toBeInTheDocument();
+    expect(screen.getByText("2 points")).toBeInTheDocument();
+    // The best-known scientists you didn't name.
+    expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
+    expect(screen.getByText("Rosalind Franklin")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Start round 2" }));
+
+    expect(screen.getByRole("heading", { name: "Born in the 1800s" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Start round 2" }));
+    await user.type(screen.getByLabelText("Name a woman: Born in the 1800s"), "Ada Lovelace{Enter}");
+    act(() => void vi.advanceTimersByTime(181_000));
+    expect(await screen.findByRole("button", { name: "See your results" })).toBeEnabled();
+    expect(saved).toEqual({
+      rounds: [
+        { points: 2, named: [7186, 5582] },
+        { points: 1, named: [7259] },
+      ],
+    });
+  });
+
+  it("carries on where you were after a reload", async () => {
+    localStorage.setItem(
+      `her-name-roll-call-${day}`,
+      JSON.stringify({ categories: ["scientists", "born-1800s"], round: 1, phase: "intro", endsAt: null, named: [[7186], []] }),
+    );
+    api({ [`GET /api/her-name/daily/${day}/results`]: { status: "in_progress", day, number: 12 } satisfies DailyResults });
+    renderApp(`/her-name/daily/${day}`);
+    expect(await screen.findByRole("heading", { name: "Born in the 1800s" })).toBeInTheDocument();
+    expect(calls.some((c) => c.path.endsWith("/start"))).toBe(false);
+  });
+});
+
+it("shares a roll call with hearts for each tier, and no topics", async () => {
+  api({
+    "GET /api/her-name/daily": todayInfo({ total: 3, finished: true, top: 1 }),
+    "GET /api/her-name/list": { named: [] },
+    [`GET /api/her-name/daily/${day}/results`]: {
+      status: "finished",
+      day,
+      number: 12,
+      total: 3,
+      counts: [[3, 1]],
+      items: [
+        { id: "scientists", title: "Scientists", score: 2, counts: [[2, 1]] },
+        { id: "born-1800s", title: "Born in the 1800s", score: 1, counts: [[1, 1]] },
+      ],
+      gameId: "g_1",
+    } satisfies DailyResults,
+    "GET /api/games/g_1": game(),
+  });
+  const { user } = renderApp("/her-name");
+  await user.click(await screen.findByRole("button", { name: "Share" }));
+  expect(await screen.findByRole("button", { name: "Copied!" })).toBeInTheDocument();
+  expect(await navigator.clipboard.readText()).toBe(
+    `Her name · Roll call #12\n3 points\nRound 1: 2 named · 🤍2 🩷0 ❤️0 ❤️‍🔥0\nRound 2: 1 named · 🤍1 🩷0 ❤️0 ❤️‍🔥0\n${window.location.origin}/her-name`,
+  );
+});
+
+function game(): HerNameGameResult {
+  return {
+    id: "g_1",
+    gameType: "her-name",
+    day,
+    number: 12,
+    total: 3,
+    finishedAt: 1,
+    isYou: true,
+    rounds: [
+      { category: "scientists", title: "Scientists", points: 2, named: [7186, 5582] },
+      { category: "born-1800s", title: "Born in the 1800s", points: 1, named: [7259] },
+    ],
+  };
+}
+
+it("shows a roll call in full: each round's names and best-known misses", async () => {
+  api({ "GET /api/games/g_1": game() });
+  renderApp("/her-name/results/g_1");
+  expect(await screen.findByText("3 points")).toBeInTheDocument();
+  const round1 = screen.getByText("Scientists").closest("section")!;
+  expect(within(round1).getByText("2 named")).toBeInTheDocument();
+  expect(
+    within(round1)
+      .getAllByRole("listitem")
+      .map((li) => li.firstChild?.textContent),
+  ).toEqual(["Marie Curie", "Jane Goodall"]);
+  expect(within(round1).getByText("Ada Lovelace")).toBeInTheDocument();
+});
+
+describe("Name them all", () => {
+  it("adds anyone, once, and saves them in a batch", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api({ "GET /api/her-name/list": { named: [[99, 1]] }, "POST /api/her-name/list": { ok: true } });
+    const { user } = renderApp("/her-name/all");
+    const box = await screen.findByLabelText("Name a woman");
+    expect(screen.getByText("Last added")).toBeInTheDocument();
+    // A save with nothing waiting yet (on opening) mustn't stop later ones.
+    act(() => void vi.advanceTimersByTime(3500));
+    await user.type(box, "Beyonce{Enter}");
+    await user.type(box, "Frida Kahlo{Enter}");
+    await user.type(box, "Cleopatra{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("Cleopatra is already on your list");
+    expect(screen.getByText("Just now")).toBeInTheDocument();
+    expect(screen.getByText("named").previousSibling).toHaveTextContent("3");
+    act(() => void vi.advanceTimersByTime(3500));
+    await waitFor(() => expect(calls.find((c) => c.method === "POST")?.body).toEqual({ ids: [36153, 5588] }));
+  });
+});

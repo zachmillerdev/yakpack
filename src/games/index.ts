@@ -7,6 +7,7 @@ import { MAX_PLAYERS } from "./ballpark/protocol";
 import { QUESTION_COUNT } from "./ballpark/questions";
 import Slice from "./slice/Slice";
 import { MAX_PLAYERS as SLICE_MAX_PLAYERS } from "./slice/protocol";
+import HerName from "./her-name/HerName";
 
 export interface Game {
   /** The game's address after /games/, like "think-twice" for /games/think-twice. */
@@ -36,6 +37,13 @@ export const GAMES: Game[] = [
     tagline: "The closer you get, the more you score.",
     facts: [`Up to ${MAX_PLAYERS} players`, `${QUESTION_COUNT} questions`],
     Component: Ballpark,
+  },
+  {
+    slug: "her-name",
+    title: "Her name",
+    tagline: "How many women can you name?",
+    facts: ["Single player", `${__HER_NAME_WOMEN__.toLocaleString("en-US")} women`],
+    Component: HerName,
   },
   {
     slug: "think-twice",

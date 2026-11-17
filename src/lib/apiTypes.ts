@@ -73,7 +73,19 @@ export interface SliceGameResult {
   }[];
 }
 
-export type GameResult = BallparkGameResult | SliceGameResult;
+/** One Her name roll call: each round's category, points and the women named (Wikidata numbers, in order named). */
+export interface HerNameGameResult {
+  id: string;
+  gameType: "her-name";
+  day: string;
+  number: number;
+  total: number;
+  finishedAt: number;
+  isYou: boolean;
+  rounds: { category: string; title: string; points: number; named: number[] }[];
+}
+
+export type GameResult = BallparkGameResult | SliceGameResult | HerNameGameResult;
 
 // ── Daily modes (Slice's Daily pie so far; see src/lib/daily) ──────────
 

@@ -63,6 +63,8 @@ export interface DailyGame {
   itemIds: () => string[];
   /** An item's title, for the results page. */
   title: (id: string) => string;
+  /** Items in the same group overlap a lot (Singers, Pop singers), so a day never gets two of them. */
+  group?: (id: string) => string | undefined;
   /**
    * For items that stand for many (Ballpark's generated questions, like "iq:"): `concrete` turns a picked one into a
    * specific item for that day (like "iq:130"), and `poolId` turns that back into the item it came from, so a recent
@@ -76,10 +78,17 @@ export interface DailyGame {
 
 /**
  * Pick `count` items (a game's categories or questions, by id) at random, leaving out any in `recent` (used in a
- * daily within REPEAT_WINDOW_DAYS). Only if there aren't enough fresh ones does it fall back to recent ones.
+ * daily within REPEAT_WINDOW_DAYS). Only if there aren't enough fresh ones does it fall back to recent ones. With
+ * `group`, it never picks two items from the same group (unless there's no other way to fill the day).
  * `random` returns [0, 1).
  */
-export function pickDailyItems(ids: string[], recent: Set<string>, count: number, random: () => number = Math.random): string[] {
+export function pickDailyItems(
+  ids: string[],
+  recent: Set<string>,
+  count: number,
+  random: () => number = Math.random,
+  group: (id: string) => string | undefined = () => undefined,
+): string[] {
   const shuffle = (items: string[]) => {
     const a = [...items];
     for (let i = a.length - 1; i > 0; i--) {
@@ -88,9 +97,19 @@ export function pickDailyItems(ids: string[], recent: Set<string>, count: number
     }
     return a;
   };
-  const fresh = shuffle(ids.filter((id) => !recent.has(id)));
-  const stale = shuffle(ids.filter((id) => recent.has(id)));
-  return [...fresh, ...stale].slice(0, count);
+  const order = [...shuffle(ids.filter((id) => !recent.has(id))), ...shuffle(ids.filter((id) => recent.has(id)))];
+  const picked: string[] = [];
+  const groups = new Set<string>();
+  for (const id of order) {
+    if (picked.length === count) break;
+    const g = group(id);
+    if (g && groups.has(g)) continue;
+    picked.push(id);
+    if (g) groups.add(g);
+  }
+  // Not enough without repeating a group: fill up anyway.
+  for (const id of order) if (picked.length < count && !picked.includes(id)) picked.push(id);
+  return picked;
 }
 
 // ── Percentiles and the curve ───────────────────────────────────────────

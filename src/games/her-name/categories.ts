@@ -1,0 +1,80 @@
+// Her name's categories: the topics for the Daily roll call's rounds. Which women belong to each is worked out from
+// Wikidata by scripts/her-name/build.mjs and shipped in data/women.json; this file only names them, so the Worker
+// can use it without the data. To add one: add it here and its query in scripts/her-name/queries.mjs, then rebuild.
+
+export interface Category {
+  id: string;
+  title: string;
+  /** Categories in the same group overlap a lot (Singers, Pop singers), so a day never has two of them. */
+  group?: string;
+  /** Shown under the title when it needs saying what counts. One short sentence; never names an answer. */
+  note?: string;
+}
+
+export const CATEGORIES: Category[] = [
+  // Jobs
+  { id: "politicians", title: "Politicians", group: "politics" },
+  { id: "actresses", title: "Actresses", group: "film" },
+  { id: "singers", title: "Singers", group: "music" },
+  { id: "pop-singers", title: "Pop singers", group: "music" },
+  { id: "writers", title: "Writers", group: "writing" },
+  { id: "poets", title: "Poets", group: "writing" },
+  { id: "screenwriters", title: "Screenwriters", group: "film" },
+  { id: "scientists", title: "Scientists", group: "science" },
+  { id: "medicine", title: "Doctors and nurses", group: "science" },
+  { id: "thinkers", title: "Thinkers", note: "Philosophers, economists, historians and psychologists." },
+  { id: "artists", title: "Artists", note: "Painters, sculptors, photographers and illustrators." },
+  { id: "film-directors", title: "Film directors", group: "film" },
+  { id: "journalists", title: "Journalists", group: "media" },
+  { id: "comedians", title: "Comedians" },
+  { id: "models", title: "Models" },
+  { id: "dancers", title: "Dancers" },
+  { id: "composers", title: "Composers", group: "music" },
+  { id: "instrumentalists", title: "Musicians who play an instrument", group: "music" },
+  { id: "broadcasters", title: "TV and radio hosts", group: "media" },
+  { id: "law", title: "Lawyers and judges", group: "politics" },
+  { id: "business", title: "Businesswomen" },
+  // Public life
+  { id: "activists", title: "Activists" },
+  { id: "royalty", title: "Royalty", group: "royals" },
+  {
+    id: "leaders-spouses",
+    title: "Married to a world leader",
+    group: "royals",
+    note: "Presidents' and prime ministers' wives, and queens consort.",
+  },
+  // Sports
+  { id: "athletes", title: "Athletes", group: "sport", note: "Any sport." },
+  { id: "tennis", title: "Tennis players", group: "sport" },
+  { id: "soccer", title: "Soccer players", group: "sport" },
+  { id: "swimmers", title: "Swimmers", group: "sport" },
+  { id: "track", title: "Track and field athletes", group: "sport" },
+  { id: "team-sports", title: "Team sport players", group: "sport", note: "Basketball, volleyball, hockey, rugby and more." },
+  { id: "winter-sports", title: "Winter sport athletes", group: "sport" },
+  { id: "gymnastics-skating", title: "Gymnasts and figure skaters", group: "sport" },
+  // Eras and lifespans
+  { id: "born-before-1500", title: "Born before 1500", group: "era" },
+  { id: "born-1500-1799", title: "Born 1500–1799", group: "era" },
+  { id: "born-1800s", title: "Born in the 1800s", group: "era" },
+  { id: "born-1900-1939", title: "Born 1900–1939", group: "era" },
+  { id: "born-1940-1969", title: "Born 1940–1969", group: "era" },
+  { id: "born-1990-later", title: "Born in 1990 or later", group: "era" },
+  { id: "died-before-40", title: "Died before 40", group: "lifespan" },
+  { id: "lived-to-90", title: "Lived to 90 or older", group: "lifespan" },
+  // Places
+  { id: "american", title: "American", group: "americas" },
+  { id: "british", title: "British", group: "europe" },
+  { id: "french", title: "French", group: "europe" },
+  { id: "indian", title: "Indian", group: "asia" },
+  { id: "japanese", title: "Japanese", group: "asia" },
+  { id: "russian", title: "Russian or Soviet", group: "europe" },
+  { id: "born-in-africa", title: "Born in Africa" },
+  { id: "born-in-south-america", title: "Born in South America", group: "americas" },
+  // Small lists
+  { id: "us-first-ladies", title: "US first ladies", group: "royals" },
+  { id: "oscar-actresses", title: "Oscar-winning actresses", group: "film", note: "Best Actress or Best Supporting Actress." },
+];
+
+export function getCategory(id: string): Category | undefined {
+  return CATEGORIES.find((c) => c.id === id);
+}

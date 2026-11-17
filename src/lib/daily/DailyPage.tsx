@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ComponentType, type Rea
 import { Link, useNavigate, useParams } from "react-router";
 import type { DailyLeftover, DailyResults } from "../apiTypes";
 import { DAY_PATTERN, dailyDay, longDate, playerCount, shortDate, topPercent } from "./daily";
-import { dailyApi, type DailyInfo } from "./api";
+import { dailyApi, scaleMax, type DailyInfo } from "./api";
 import DailyCurve from "./DailyCurve";
 import TopPill from "./TopPill";
 import Pager, { usePaged } from "../../games/ballpark/components/Pager";
@@ -142,12 +142,12 @@ function DailyResultsView({
             <div className={styles.resultsHead}>
               <div className={styles.score}>
                 <span className={ui.digits}>{r.total}</span>
-                <small> / {info.max}</small>
+                <small>{info.max == null ? " points" : ` / ${info.max}`}</small>
               </div>
               <TopPill top={top} big />
             </div>
             {/* A curve of one score says nothing, so the first player just gets the note. */}
-            {top != null && <DailyCurve counts={r.counts} score={r.total} max={info.max} />}
+            {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(info.max, r.counts)} />}
             <p className={styles.curveNote}>
               {top == null
                 ? `You're the first to play this ${info.noun}. Check back later to see how you compare.`
@@ -160,11 +160,11 @@ function DailyResultsView({
             </button>
             {r.gameId ? (
               <Link className={`${ui.btn} ${styles.linkBtn}`} to={`/${info.slug}/results/${r.gameId}`}>
-                See answers
+                {info.answersLabel ?? "See answers"}
               </Link>
             ) : (
               <button className={ui.btn} type="button" disabled>
-                See answers
+                {info.answersLabel ?? "See answers"}
               </button>
             )}
           </div>
@@ -178,6 +178,7 @@ function DailyResultsView({
             {r.items.map((c, i) => {
               const itemTop = topPercent(c.counts, c.score);
               const isOpen = open === i;
+              const itemMax = scaleMax(info.itemMax, c.counts);
               return (
                 <li key={`${i}-${c.id}`} className={styles.cat}>
                   <button className={styles.catBtn} type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
@@ -186,14 +187,15 @@ function DailyResultsView({
                     {/* "First to play" is already at the top; no need to repeat it on every item. */}
                     {itemTop != null && <TopPill top={itemTop} />}
                     <span className={styles.meter} aria-hidden="true">
-                      <i style={{ width: `${(100 * c.score) / info.itemMax}%` }} />
+                      <i style={{ width: `${Math.min(100, (100 * c.score) / itemMax)}%` }} />
                     </span>
                   </button>
                   {isOpen && (
                     <div className={styles.catOpen}>
-                      {itemTop != null && <DailyCurve counts={c.counts} score={c.score} max={info.itemMax} height={96} />}
+                      {itemTop != null && <DailyCurve counts={c.counts} score={c.score} max={itemMax} height={96} />}
                       <p className={styles.curveNote}>
-                        You scored {c.score} of {info.itemMax}
+                        You scored {c.score}
+                        {info.itemMax == null ? " points" : ` of ${info.itemMax}`}
                         {itemTop != null ? `: Top ${itemTop}% on this ${info.itemWord}` : ""}.
                       </p>
                     </div>

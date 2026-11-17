@@ -1,0 +1,153 @@
+// Builds Her name's data (src/games/her-name/data/women.json) from Wikidata and English Wikipedia:
+//   node scripts/her-name/build.mjs
+// Run it now and then (a few times a year) to pick up new women and fresh page views, then run the tests.
+// Downloads are cached in scripts/her-name/.cache (git-ignored), so a rerun only fetches what's missing; delete the
+// folder for a fresh pull. Takes about half an hour from scratch, mostly streaming last month's page views.
+//
+// Who's in: every woman (Wikidata: human, female) with a Wikipedia article in at least MIN_SITELINKS languages.
+// Fame: her English Wikipedia article's views on a typical day last month (the median day, from Wikimedia's monthly
+// file, so news spikes don't count for much); the list is sorted by it, most read first, so a woman's place in the
+// list is her fame rank (see TIERS in settings.ts).
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { QUERIES } from "./queries.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const CACHE = path.join(HERE, ".cache");
+const OUT = path.join(HERE, "../../src/games/her-name/data/women.json");
+const MIN_SITELINKS = 10;
+const SPARQL = "https://qlever.dev/api/wikidata";
+const AGENT = "yakpack-data-build/1.0 (https://yakpack.fun)";
+const PREFIXES = `PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX schema: <http://schema.org/> `;
+const WOMAN = `?p wdt:P31 wd:Q5 . ?p wdt:P21 wd:Q6581072 . ?p wikibase:sitelinks ?s . FILTER(?s >= ${MIN_SITELINKS}) `;
+
+fs.mkdirSync(CACHE, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function cached(name, fetcher) {
+  const file = path.join(CACHE, name);
+  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8"));
+  const value = await fetcher();
+  fs.writeFileSync(file, JSON.stringify(value));
+  return value;
+}
+
+async function sparql(query) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(`${SPARQL}?${new URLSearchParams({ query: PREFIXES + query })}`, {
+      headers: { Accept: "application/sparql-results+json", "User-Agent": AGENT },
+    });
+    if (res.ok) return (await res.json()).results.bindings;
+    if (attempt === 4) throw new Error(`Query failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+    await sleep(5000 * attempt);
+  }
+}
+
+const qid = (uri) => Number(uri.slice(uri.lastIndexOf("/Q") + 2));
+const year = (v) => (v ? Number(v.match(/^(-?\d+)/)?.[1]) : null);
+
+// ── 1. The women ───────────────────────────────────────────────────────
+console.log("Women…");
+const rows = await cached("women.json", () =>
+  sparql(`SELECT ?p ?s (SAMPLE(?en) AS ?enLabel) (SAMPLE(?mul) AS ?mulLabel)
+    (GROUP_CONCAT(DISTINCT ?alt; SEPARATOR="|") AS ?alts) (MIN(?b) AS ?born) (MIN(?d) AS ?died) (SAMPLE(?t) AS ?title)
+    WHERE { ${WOMAN}
+      OPTIONAL { ?p rdfs:label ?en . FILTER(LANG(?en) = "en") }
+      OPTIONAL { ?p rdfs:label ?mul . FILTER(LANG(?mul) = "mul") }
+      OPTIONAL { ?p skos:altLabel ?alt . FILTER(LANG(?alt) IN ("en", "mul")) }
+      OPTIONAL { ?p wdt:P569 ?b } OPTIONAL { ?p wdt:P570 ?d }
+      OPTIONAL { ?a schema:about ?p ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t . }
+    } GROUP BY ?p ?s`),
+);
+const women = [];
+for (const r of rows) {
+  // Shown as her English Wikipedia article's title (carefully kept, unlike labels, which are sometimes vandalized),
+  // without notes like "(musician)"; the Wikidata names all count too.
+  const label = r.enLabel?.value ?? r.mulLabel?.value;
+  const title = r.title?.value.replace(/\s*\(.*\)$/, "");
+  const name = title || label;
+  if (!name || /^Q\d+$/.test(name)) continue; // No usable name: nobody could type her.
+  const aliases = new Set([label, r.mulLabel?.value, ...(r.alts?.value ?? "").split("|")].filter(Boolean));
+  aliases.delete(name);
+  women.push({
+    id: qid(r.p.value),
+    name,
+    aliases: [...aliases],
+    born: year(r.born?.value),
+    died: year(r.died?.value),
+    sitelinks: Number(r.s.value),
+    title: r.title?.value ?? null,
+  });
+}
+console.log(`  ${women.length} women`);
+
+// ── 2. Page views ──────────────────────────────────────────────────────
+// From Wikimedia's monthly page view file for last month (human readers only), streamed and filtered on the way in:
+// one ~6 GB download, but no rate limits (the API allows too few requests to fetch 72,000 articles in reasonable time).
+const lastMonth = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 1));
+const month = `${lastMonth.getUTCFullYear()}-${String(lastMonth.getUTCMonth() + 1).padStart(2, "0")}`;
+console.log(`Page views (English Wikipedia, ${month})… this takes a while`);
+const views = await cached(`views-median-${month}.json`, async () => {
+  const wanted = new Set(women.map((w) => w.title?.replace(/ /g, "_")).filter(Boolean));
+  const url = `https://dumps.wikimedia.org/other/pageview_complete/monthly/${month.slice(0, 4)}/${month}/pageviews-${month.replace("-", "")}-user.bz2`;
+  // The file is sorted by wiki, so grep keeps just English Wikipedia's lines; bzip2 does the heavy lifting.
+  const child = spawn("bash", ["-o", "pipefail", "-c", `curl -sfL -A '${AGENT}' '${url}' | bzip2 -dc | LC_ALL=C grep '^en\\.wikipedia '`]);
+  // Each article's views per day of the month (desktop, mobile web and app added up).
+  const days = {};
+  let lines = 0;
+  for await (const line of createInterface({ input: child.stdout })) {
+    // "en.wikipedia Marie_Curie 20408 desktop 123456 A1B2…": wiki, title, page id, how it was read, the month's total,
+    // and each day's views (a letter for the day, A = the 1st, then the count).
+    const parts = line.split(" ");
+    if (++lines % 5_000_000 === 0) console.log(`  ${(lines / 1e6).toFixed(0)}M English lines`);
+    if (!wanted.has(parts[1])) continue;
+    const perDay = (days[parts[1]] ??= Array.from({ length: 31 }, () => 0));
+    for (const [, day, n] of (parts[5] ?? "").matchAll(/([A-Z[\\\]^_])(\d+)/g)) perDay[day.charCodeAt(0) - 65] += Number(n);
+  }
+  // Her typical day: the median, so a few days in the news don't make her a household name.
+  const daysInMonth = new Date(Date.UTC(lastMonth.getUTCFullYear(), lastMonth.getUTCMonth() + 1, 0)).getUTCDate();
+  const out = {};
+  for (const [title, perDay] of Object.entries(days)) {
+    const sorted = perDay.slice(0, daysInMonth).sort((a, b) => a - b);
+    out[title] = sorted[Math.floor(daysInMonth / 2)];
+  }
+  const code = await new Promise((resolve) => (child.exitCode != null ? resolve(child.exitCode) : child.on("close", resolve)));
+  // grep exits 1 when it matched nothing, which would mean the file was wrong.
+  if (code !== 0) throw new Error(`Couldn't read the page views file (exit ${code}): ${url}`);
+  console.log(`  ${Object.keys(out).length} of ${wanted.size} articles read`);
+  return out;
+});
+const viewsOf = (w) => (w.title ? (views[w.title.replace(/ /g, "_")] ?? 0) : 0);
+
+// Most read first; ties (and women without an English article) by how many languages cover her.
+women.sort((a, b) => viewsOf(b) - viewsOf(a) || b.sitelinks - a.sitelinks || a.id - b.id);
+const rankOf = new Map(women.map((w, i) => [w.id, i]));
+
+// ── 3. Categories ──────────────────────────────────────────────────────
+console.log("Categories…");
+const categories = {};
+for (const [id, pattern] of Object.entries(QUERIES)) {
+  const found = await cached(`category-${id}.json`, async () =>
+    (await sparql(`SELECT DISTINCT ?p WHERE { ${WOMAN} ${pattern} }`)).map((b) => qid(b.p.value)),
+  );
+  const ranks = [...new Set(found.map((q) => rankOf.get(q)).filter((r) => r !== undefined))].sort((a, b) => a - b);
+  // Stored as gaps between ranks (smaller numbers, a much smaller file).
+  categories[id] = ranks.map((r, i) => (i ? r - ranks[i - 1] : r));
+  console.log(`  ${id.padEnd(24)} ${ranks.length}`);
+}
+
+// ── 4. Write ───────────────────────────────────────────────────────────
+const data = {
+  built: new Date().toISOString().slice(0, 10),
+  // [Wikidata number, name, other names, born, died], most read first.
+  women: women.map((w) => [w.id, w.name, w.aliases, w.born, w.died]),
+  categories,
+};
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, JSON.stringify(data));
+console.log(`Wrote ${path.relative(process.cwd(), OUT)} (${(fs.statSync(OUT).size / 1e6).toFixed(1)} MB)`);

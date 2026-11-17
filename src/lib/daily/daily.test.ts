@@ -64,6 +64,15 @@ describe("picking a day's items (Slice's categories here)", () => {
     expect(picked.slice(0, 2).sort()).toEqual(["c", "d"]);
     expect(["a", "b"]).toContain(picked[2]);
   });
+
+  it("never picks two from the same group, unless there's no other way", () => {
+    const group = (id: string) => ({ a1: "a", a2: "a", a3: "a", b: "b" })[id];
+    for (let i = 0; i < 50; i++) {
+      const picked = pickDailyItems(["a1", "a2", "a3", "b", "c"], new Set(), 3, Math.random, group);
+      expect(picked.filter((id) => group(id) === "a")).toHaveLength(1);
+    }
+    expect(pickDailyItems(["a1", "a2"], new Set(), 2, Math.random, group).sort()).toEqual(["a1", "a2"]);
+  });
 });
 
 describe("Top %", () => {

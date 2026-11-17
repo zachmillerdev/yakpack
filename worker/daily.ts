@@ -65,7 +65,7 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
     const recent = new Set<string>();
     for (const [d, row] of known)
       if (d !== day && Math.abs(daysBetween(day, d)) <= REPEAT_WINDOW_DAYS) row.itemIds.forEach((id) => recent.add(g.poolId?.(id) ?? id));
-    const itemIds = pickDailyItems(ids, recent, g.perDay).map((id) => g.concrete?.(id) ?? id);
+    const itemIds = pickDailyItems(ids, recent, g.perDay, Math.random, g.group).map((id) => g.concrete?.(id) ?? id);
     const number = first ? first.number + daysBetween(first.day, day) : 1 + daysBetween(missing[0], day);
     known.set(day, { day, number, itemIds });
     // OR IGNORE: if another request picked this day a moment ago, theirs stands (both get the same pie).

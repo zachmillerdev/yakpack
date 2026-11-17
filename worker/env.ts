@@ -10,6 +10,7 @@ export interface Env {
   GRADE_LIMITER?: RateLimit;
   ROOM_LIMITER?: RateLimit;
   USER_LIMITER?: RateLimit;
+  HER_NAME_LIMITER?: RateLimit;
   BALLPARK_ROOMS: DurableObjectNamespace;
   SLICE_ROOMS: DurableObjectNamespace;
   /** The built React app (dist/), for serving its pages with their link previews (see previews.ts). */

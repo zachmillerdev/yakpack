@@ -5,15 +5,16 @@
 //   GET  /api/ballpark/rooms/:code/ws     Ballpark: joins a room (WebSocket), handled by the BallparkRoom Durable Object
 //   POST /api/slice/rooms                 Slice: creates a room
 //   GET  /api/slice/rooms/:code/ws        Slice: joins a room (WebSocket), handled by the SliceRoom Durable Object
-//   GET  /api/:game/daily                 Slice or Ballpark: today's daily, your play of it, and your streak
+//   GET  /api/:game/daily                 Slice, Ballpark or Her name: today's daily, your play of it, and your streak
 //   GET  /api/:game/daily/leftovers       Every earlier daily, newest first, with your plays
 //   GET  /api/:game/daily/:day/results    Your result for one day's daily, with everyone's score counts
-//   GET  /api/:game/daily/:day/ws         Play one day's daily (WebSocket): your own one-player room
+//   GET  /api/:game/daily/:day/ws         Play one day's daily (WebSocket): your own one-player room (not Her name)
+//   POST /api/her-name/…                  Her name's roll call and "Name them all" list (her-name.ts)
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
 //   GET  /api/auth/google                 Sign in with Google (auth.ts); /api/auth/google/callback is Google's way back
 //   POST /api/auth/signout                Sign out: this browser is a fresh guest from then on
 //   GET  /api/me/games?type=ballpark      Your finished games of one kind, newest first
-//   GET  /api/games/:id                   One finished game's full results, Ballpark or Slice (the shareable results page)
+//   GET  /api/games/:id                   One finished game's full results (the shareable results page)
 //   GET  /api/me/votes?type=slice         Your likes and dislikes on one game's categories
 //   POST /api/votes                       Like or dislike a category, once: {type, categoryId, vote}
 // The API key lives in the ANTHROPIC_API_KEY secret and never reaches the browser.
@@ -39,6 +40,8 @@ import {
 } from "./daily";
 import { SLICE_DAILY } from "./slice-daily";
 import { BALLPARK_DAILY } from "./ballpark-daily";
+import { HER_NAME_DAILY } from "./her-name-daily";
+import { herNameRoutes } from "./her-name";
 import { DAY_PATTERN, dailyDay } from "../src/lib/daily/daily";
 
 export { BallparkRoom } from "./ballpark-room";
@@ -207,11 +210,16 @@ async function createRoom(request: Request, env: Env, rooms: DurableObjectNamesp
   return json({ error: "no_code_available" }, 503);
 }
 
-/** Every game with a daily mode, by its address (/api/slice/daily…), with the rooms its dailies are played in. */
-const DAILY_GAMES: Record<RoomGame, { daily: DailyGame; rooms: (env: Env) => DurableObjectNamespace }> = {
+/**
+ * Every game with a daily mode, by its address (/api/slice/daily…), with the rooms its dailies are played in. Her name
+ * has none: its roll call runs in the browser and is saved through her-name.ts.
+ */
+const DAILY_GAMES: Record<DailyGameName, { daily: DailyGame; rooms?: (env: Env) => DurableObjectNamespace }> = {
   slice: { daily: SLICE_DAILY, rooms: ROOM_GAMES.slice },
   ballpark: { daily: BALLPARK_DAILY, rooms: ROOM_GAMES.ballpark },
+  "her-name": { daily: HER_NAME_DAILY },
 };
+type DailyGameName = RoomGame | "her-name";
 
 /** Answer a WebSocket request with an error the browser can read (it can't read a refused handshake), then close. */
 function refuseSocket(error: "no_room" | "finished"): Response {
@@ -224,7 +232,7 @@ function refuseSocket(error: "no_room" | "finished"): Response {
 }
 
 /** A game's dailies: GET /api/:game/daily… (see the list at the top). Null if the address isn't one of them. */
-async function dailyRoutes(request: Request, env: Env, game: RoomGame, rest: string): Promise<Response | null> {
+async function dailyRoutes(request: Request, env: Env, game: DailyGameName, rest: string): Promise<Response | null> {
   const { daily, rooms } = DAILY_GAMES[game];
   if (rest === "") {
     const body = await dailyToday(env, daily, await currentUser(request, env));
@@ -239,6 +247,7 @@ async function dailyRoutes(request: Request, env: Env, game: RoomGame, rest: str
   if (match[2] === "results") return json(await dailyResults(env, daily, day, user));
 
   // Playing: your own room for this day, set up on the first visit with the day's items.
+  if (!rooms) return null;
   if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return json({ error: "expected_websocket" }, 426);
   const row = user ? await getDay(env, daily, day) : null;
   if (!user || !row) return refuseSocket("no_room");
@@ -271,10 +280,21 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    const daily = pathname.match(/^\/api\/(ballpark|slice)\/daily(\/.*)?$/);
+    if (pathname.startsWith("/api/her-name/")) {
+      try {
+        const response = await herNameRoutes(request, env, pathname);
+        if (response) return response;
+      } catch (err) {
+        // Most likely the her_name_named table is missing: run npm run db:migrate:remote.
+        console.error("Her name error", err);
+        return json({ error: "server_error" }, 500);
+      }
+    }
+
+    const daily = pathname.match(/^\/api\/(ballpark|slice|her-name)\/daily(\/.*)?$/);
     if (daily) {
       try {
-        const response = await dailyRoutes(request, env, daily[1] as RoomGame, daily[2] ?? "");
+        const response = await dailyRoutes(request, env, daily[1] as DailyGameName, daily[2] ?? "");
         if (response) return response;
       } catch (err) {
         // Most likely the daily tables are missing: run npm run db:migrate:remote.

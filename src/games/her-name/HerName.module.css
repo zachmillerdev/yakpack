@@ -1,0 +1,532 @@
+/* Her name's look: bubblegum. Pink-to-lilac paper, plum text, one hot-pink accent, rounded everything.
+   Like Slice, it reuses Ballpark's components (ui.module.css, the shared daily pages), which read these variable
+   names (from Ballpark's night-game theme, even though the colours here are light). */
+.page {
+  --night: #fff2f8; /* page background */
+  --field: #ffffff; /* panels */
+  --field-2: #fffafd;
+  --line: #ffd6ea;
+  --chalk: #5a1e45; /* text */
+  --muted: #a8789a;
+  --amber: #e8388f; /* hot pink: buttons, highlights, numbers (dark enough for white button text) */
+  --amber-soft: rgba(232, 56, 143, 0.1);
+  --on-amber: #ffffff;
+  --title: #ff4fa3;
+  --lilac: #b06cff;
+  --good: #2f9e57;
+  --good-soft: rgba(47, 158, 87, 0.12);
+  --bad: #d13a2a;
+  --bad-soft: rgba(209, 58, 42, 0.1);
+  /* The four tiers' badges: household name, well known, known, deep cut. */
+  --t1: #ffe0ef;
+  --t1-ink: #c22f78;
+  --t2: #f1e4ff;
+  --t2-ink: #7b3fd4;
+  --t3: #d8f3ff;
+  --t3-ink: #11779f;
+
+  --f-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Quicksand", "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  color-scheme: light;
+  color: var(--chalk);
+  font-family: var(--f-body);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.5;
+  background: linear-gradient(180deg, #ffe3f1 0, #fff2f8 360px, #fffafd 100%);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Rounder panels and buttons than the shared ones. */
+.page section,
+.page [class*="panel"] {
+  border-radius: 24px;
+}
+.page button[class*="btn"],
+.page a[class*="btn"] {
+  border-radius: 999px;
+}
+.page a {
+  color: var(--amber);
+}
+
+.page button[class*="primary"],
+.page a[class*="primary"] {
+  background: linear-gradient(90deg, #ff4fa3, #c062ff);
+  border-color: transparent;
+  color: #fff;
+  text-decoration: none;
+}
+
+.page a[class*="btn"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+:global(html):has(.page) {
+  background: #fff2f8;
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.narrow {
+  max-width: 640px;
+}
+
+.top {
+  position: relative;
+}
+
+.back {
+  display: inline-block;
+  margin: -10px -12px 0;
+  padding: 10px 12px;
+  position: relative;
+  z-index: 1;
+  font: 500 0.75rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted) !important;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--amber) !important;
+}
+
+.titleRow {
+  margin-top: 6px;
+}
+
+.title {
+  margin: 0;
+  font: 700 clamp(2.6rem, 9vw, 3.4rem) / 1 var(--f-display);
+  color: var(--title);
+  letter-spacing: -0.01em;
+}
+
+.title span {
+  color: var(--lilac);
+}
+
+.tagline {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sparkle {
+  position: absolute;
+  right: 4px;
+  top: 34px;
+  font-size: 1.4rem;
+}
+
+.compact .titleRow,
+.compact .sparkle {
+  display: none;
+}
+
+/* The home screen: the roll call card, then Name them all. */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 800px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.cardTitle {
+  margin: 0;
+  font: 700 1.45rem var(--f-display);
+}
+
+.today {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #fff3f9;
+}
+
+.kicker {
+  display: block;
+  font: 700 0.72rem var(--f-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.date {
+  display: block;
+  font: 700 1.4rem/1.2 var(--f-display);
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 0.82rem;
+}
+
+.textLink {
+  font: 700 0.9rem var(--f-display);
+  text-decoration: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.stat {
+  background: #fff3f9;
+  border-radius: 16px;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.stat b {
+  display: block;
+  font: 700 1.35rem/1.2 var(--f-display);
+}
+
+.stat span {
+  font: 700 0.66rem var(--f-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.actions > * {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+/* ── Playing ─────────────────────────────────────────────────────────── */
+
+.playGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .playGrid {
+    grid-template-columns: 400px 1fr;
+    gap: 22px;
+  }
+}
+
+.roundHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.prompt {
+  margin: 2px 0 0;
+  font: 700 clamp(1.7rem, 6vw, 2.2rem) / 1.1 var(--f-display);
+}
+
+.note {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.timer {
+  flex: none;
+  font: 700 1.7rem/1.2 var(--f-display);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: var(--title);
+  border-radius: 999px;
+  padding: 2px 14px;
+}
+
+.timer.low {
+  background: var(--bad);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer.low {
+    animation: none;
+  }
+}
+
+.bar {
+  height: 6px;
+  margin-top: 12px;
+  border-radius: 9px;
+  background: var(--t1);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #ff4fa3, #c062ff);
+  transition: width 1s linear;
+}
+
+.guess {
+  width: 100%;
+  margin-top: 12px;
+  border: 2.5px solid #ff9fcd;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font: 600 1.05rem var(--f-body);
+  color: var(--chalk);
+  background: #fff8fc;
+  outline: none;
+}
+
+.guess:focus {
+  border-color: var(--title);
+  box-shadow: 0 0 0 4px rgba(255, 79, 163, 0.15);
+}
+
+.message {
+  min-height: 1.4em;
+  margin: 8px 4px 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.message.bad {
+  color: var(--bad);
+}
+
+.listHead {
+  margin: 0 4px 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+
+@media (min-width: 900px) {
+  .names.two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.name {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  background: #fff;
+  border-radius: 16px;
+  padding: 9px 12px 9px 14px;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(176, 108, 255, 0.1);
+}
+
+.name > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name.fresh {
+  outline: 2.5px solid #ffb3d6;
+  animation: pop 0.35s ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name.fresh {
+    animation: none;
+  }
+}
+
+.badge {
+  flex: none;
+  font: 700 0.75rem var(--f-display);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.t0 {
+  background: var(--t1);
+  color: var(--t1-ink);
+}
+.t1 {
+  background: var(--t2);
+  color: var(--t2-ink);
+}
+.t2 {
+  background: var(--t3);
+  color: var(--t3-ink);
+}
+.t3 {
+  background: linear-gradient(90deg, #ff4fa3, #b06cff);
+  color: #fff;
+}
+
+/* ── Between rounds, and results ────────────────────────────────────── */
+
+.center {
+  text-align: center;
+}
+
+.bigScore {
+  margin: 4px 0 0;
+  font: 700 clamp(2.4rem, 10vw, 3.2rem) / 1.05 var(--f-display);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.chip {
+  display: inline-block;
+  background: #fff;
+  border: 2px solid #ffd0e6;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.chip.miss {
+  border-style: dashed;
+  border-color: #ffb3d6;
+  color: #a2537d;
+}
+
+button.chip {
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+}
+
+button.chip[aria-pressed="true"] {
+  background: var(--title);
+  border-color: var(--title);
+  color: #fff;
+}
+
+.tiers {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tiers div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.loading {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.full {
+  width: 100%;
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.backBtn {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.bigPrompt {
+  font-size: clamp(2.2rem, 9vw, 3rem);
+}
+
+.deepest {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.deepest b {
+  font: 700 1.2rem var(--f-display);
+}
+
+.gap {
+  margin-top: 14px;
+}

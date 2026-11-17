@@ -10,9 +10,13 @@ import { readFileSync } from "node:fs";
 const categoriesSource: string = readFileSync(new URL("./src/games/slice/categories.ts", import.meta.url), "utf8");
 const sliceCategoryCount = (categoriesSource.match(/^    title: "/gm) ?? []).length;
 
+// How many women Her name knows, for the Yak Pack card, without the card having to load the whole list.
+const herNameWomen: number = JSON.parse(readFileSync(new URL("./src/games/her-name/data/women.json", import.meta.url), "utf8")).women
+  .length;
+
 export default defineConfig({
   plugins: [react()],
-  define: { __SLICE_CATEGORY_COUNT__: JSON.stringify(sliceCategoryCount) },
+  define: { __SLICE_CATEGORY_COUNT__: JSON.stringify(sliceCategoryCount), __HER_NAME_WOMEN__: JSON.stringify(herNameWomen) },
   server: {
     // `npm run dev` runs the app on 5173 and the Worker (wrangler dev) on 8787; send /api requests (including
     // Ballpark's WebSockets) there.

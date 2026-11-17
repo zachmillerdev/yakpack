@@ -7,15 +7,15 @@ import { topBand, topPercent } from "./daily";
 /** What the shared daily pages need to know about a game. */
 export interface DailyInfo {
   /** The game's address: /api/<slug>/daily, /games/<slug>. */
-  slug: "slice" | "ballpark";
+  slug: "slice" | "ballpark" | "her-name";
   /** "Slice" */
   gameName: string;
   /** "Daily pie #142" */
   name: (number: number) => string;
-  /** The best possible total. */
-  max: number;
-  /** The best possible score for one item (a category or a question). */
-  itemMax: number;
+  /** The best possible total, or null when there's no limit (Her name: the more names, the more points). */
+  max: number | null;
+  /** The best possible score for one item (a category or a question), or null when there's no limit. */
+  itemMax: number | null;
   /** What one day's daily is called in sentences: "pie", "lineup". */
   noun: string;
   /** What each item is: "category", "question". */
@@ -27,6 +27,18 @@ export interface DailyInfo {
    * list (Slice's 5 categories); a long one (Ballpark's 10 questions) would leave the summary mostly empty.
    */
   evenCards: boolean;
+  /** The results page's button to the full game ("See answers"). */
+  answersLabel?: string;
+  /** The share text's lines under the total, one per item, in place of Top % squares. */
+  shareLines?: (r: Extract<DailyResults, { status: "finished" }>) => Promise<string[]>;
+}
+
+/** The top of a score scale: the most possible, or with no limit, a little above the best score anyone's got. */
+export function scaleMax(max: number | null, counts: [number, number][]): number {
+  if (max != null) return max;
+  const best = Math.max(10, ...counts.map(([s]) => s));
+  const step = best <= 50 ? 10 : best <= 200 ? 25 : 50;
+  return Math.ceil((best * 1.1) / step) * step;
 }
 
 async function get<T>(path: string): Promise<T> {
@@ -51,9 +63,12 @@ export function dailyApi(info: DailyInfo) {
       try {
         const r = await fetchResults(day);
         if (r.status !== "finished") return "failed";
-        const squares = r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("");
+        const lines = info.shareLines
+          ? await info.shareLines(r)
+          : [r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("")];
         const top = topPercent(r.counts, r.total);
-        const text = `${info.gameName} · ${info.name(r.number)}\n${r.total}/${info.max}${top != null ? ` · Top ${top}%` : ""}\n${squares}`;
+        const score = info.max == null ? `${r.total} points` : `${r.total}/${info.max}`;
+        const text = [`${info.gameName} · ${info.name(r.number)}`, `${score}${top != null ? ` · Top ${top}%` : ""}`, ...lines].join("\n");
         // The link goes inside the text: some apps only keep a shared `url` and drop the text.
         const message = `${text}\n${location.origin}/${info.slug}`;
         if (navigator.share) {

@@ -541,3 +541,69 @@
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: #d04622;
 }
+
+/* Her name's card: names stacking up, in the game's bubblegum colours. */
+.names {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 132px;
+  padding: 16px 22px;
+  background: linear-gradient(135deg, #ffe3f1, #f3e6ff);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.nameRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: min(250px, 78%);
+  padding: 6px 10px 6px 14px;
+  border-radius: 14px;
+  background: #fff;
+  color: #5a1e45;
+  font:
+    700 0.85rem "Quicksand",
+    var(--f-body);
+  box-shadow: 0 3px 10px rgba(176, 108, 255, 0.14);
+}
+
+.nameRow:nth-child(2) {
+  margin-left: 16px;
+}
+
+.nameRow:nth-child(3) {
+  margin-left: 32px;
+}
+
+.nameRow b {
+  border-radius: 999px;
+  padding: 1px 8px;
+  font:
+    700 0.72rem "Fredoka",
+    var(--f-body);
+}
+
+.nameT1 {
+  background: #ffe0ef;
+  color: #c22f78;
+}
+
+.nameT2 {
+  background: #f1e4ff;
+  color: #7b3fd4;
+}
+
+.nameT4 {
+  background: linear-gradient(90deg, #ff4fa3, #b06cff);
+  color: #fff;
+}
+
+.namesHeart {
+  position: absolute;
+  right: 22px;
+  top: 16px;
+  font-size: 1.6rem;
+}

@@ -200,7 +200,7 @@ async function signIn(request: Request, env: Env, claims: GoogleClaims): Promise
 }
 
 /**
- * Move everything one user has (`from`, a guest) to another (`to`): games, Daily plays, votes and Think Twice progress.
+ * Move everything one user has (`from`, a guest) to another (`to`): games, Daily plays, votes, Think Twice progress and Her name lists.
  * Where both have the same thing (the same day's Daily, say), `to`'s stays. `from` then points to `to`
  * (users.merged_into), so its old sessions sign in as `to`. Foreign keys are checked at the end of the transaction,
  * since a game's players and guesses move one table at a time.
@@ -218,6 +218,7 @@ export function mergeStatements(env: Env, from: string, to: string): D1PreparedS
     ...move("daily_plays"),
     ...move("category_votes"),
     ...move("think_twice_progress"),
+    ...move("her_name_named"),
     db.prepare("UPDATE users SET merged_into = ? WHERE id = ?").bind(to, from),
   ];
 }

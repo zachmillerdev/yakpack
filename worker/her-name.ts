@@ -1,0 +1,104 @@
+// Her name's routes (see the list at the top of index.ts). The game runs in the browser, which holds the women list
+// and scores names; these save what it reports. Nothing here can check a name is real (the list isn't on the server),
+// only that the request has the right shape, which is all the trust the game needs.
+//   POST /api/her-name/daily/:day/start    Starting a day's roll call (counts toward your streak; once only)
+//   POST /api/her-name/daily/:day/finish   Your points and the women you named, per round
+//   GET  /api/her-name/list                Every woman you've named in "Name them all"
+//   POST /api/her-name/list                Add women to it: { ids: [36153, …] }
+import type { Env } from "./env";
+import { currentUser, type User } from "./session";
+import { finishPlayStatements, getDay, hasFinished, startPlay } from "./daily";
+import { saveGameSummary } from "./history";
+import { HER_NAME_DAILY } from "./her-name-daily";
+import { DAILY_ROUNDS, GAME, MAX_ROUND_POINTS } from "../src/games/her-name/settings";
+import { DAY_PATTERN } from "../src/lib/daily/daily";
+
+const json = (body: unknown, status = 200) => Response.json(body, { status });
+
+/** The most women one request can add, and the most one round can name. */
+export const MAX_IDS = 200;
+export const MAX_NAMED_PER_ROUND = 500;
+
+const isWomanId = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) < 1e10;
+
+async function limited(env: Env, user: User): Promise<boolean> {
+  if (!env.HER_NAME_LIMITER) return false;
+  return !(await env.HER_NAME_LIMITER.limit({ key: user.id })).success;
+}
+
+/** A Her name address, or null if it isn't one. */
+export async function herNameRoutes(request: Request, env: Env, pathname: string): Promise<Response | null> {
+  if (pathname === "/api/her-name/list") return list(request, env);
+  const m = pathname.match(/^\/api\/her-name\/daily\/([0-9-]+)\/(start|finish)$/);
+  if (!m || !DAY_PATTERN.test(m[1])) return null;
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "no_session" }, 401);
+  const day = m[1];
+  const row = await getDay(env, HER_NAME_DAILY, day);
+  if (!row) return json({ error: "not_found" }, 404);
+  if (await hasFinished(env, GAME, day, user)) return json({ error: "finished" }, 409);
+  if (m[2] === "start") {
+    await startPlay(env, GAME, day, user.id);
+    return json({ categories: row.itemIds });
+  }
+  if (await limited(env, user)) return json({ error: "rate_limited" }, 429);
+  const rounds = parseRounds(await request.json().catch(() => null));
+  if (!rounds) return json({ error: "bad_request" }, 400);
+  // Finishing without starting (a lost request): start now, so the play exists to finish.
+  await startPlay(env, GAME, day, user.id);
+  const total = rounds.reduce((sum, r) => sum + r.points, 0);
+  const finishedAt = Date.now();
+  const gameId = await saveGameSummary(
+    env,
+    {
+      gameType: GAME,
+      settings: { mode: "daily", day, number: row.number, rounds: rounds.map((r, i) => ({ category: row.itemIds[i], ...r })) },
+      startedAt: finishedAt,
+      finishedAt,
+      players: [{ userId: user.id, name: user.displayName || "You", score: total }],
+      keepDisplayNames: true,
+    },
+    (id) =>
+      finishPlayStatements(env, { game: GAME, day, userId: user.id, total, scores: rounds.map((r) => r.points), gameId: id, finishedAt }),
+  );
+  return json({ gameId, total });
+}
+
+/** `{ rounds: [{ points, named: [ids] }, …] }`, one per round of the day, or null if it isn't that. */
+function parseRounds(body: unknown): { points: number; named: number[] }[] | null {
+  const rounds = (body as { rounds?: unknown } | null)?.rounds;
+  if (!Array.isArray(rounds) || rounds.length !== DAILY_ROUNDS) return null;
+  const out = [];
+  for (const r of rounds as { points?: unknown; named?: unknown }[]) {
+    const { points, named } = r ?? {};
+    if (!Number.isInteger(points) || (points as number) < 0 || (points as number) > MAX_ROUND_POINTS) return null;
+    if (!Array.isArray(named) || named.length > MAX_NAMED_PER_ROUND || !named.every(isWomanId)) return null;
+    out.push({ points: points as number, named: [...new Set(named as number[])] });
+  }
+  return out;
+}
+
+async function list(request: Request, env: Env): Promise<Response> {
+  const user = await currentUser(request, env);
+  if (request.method === "GET") {
+    if (!user) return json({ named: [] });
+    const { results } = await env.DB.prepare("SELECT woman_id, named_at FROM her_name_named WHERE user_id = ? ORDER BY named_at, woman_id")
+      .bind(user.id)
+      .all<{ woman_id: number; named_at: number }>();
+    return json({ named: results.map((r) => [r.woman_id, r.named_at]) });
+  }
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!user) return json({ error: "no_session" }, 401);
+  if (await limited(env, user)) return json({ error: "rate_limited" }, 429);
+  const ids = ((await request.json().catch(() => null)) as { ids?: unknown } | null)?.ids;
+  if (!Array.isArray(ids) || !ids.length || ids.length > MAX_IDS || !ids.every(isWomanId)) return json({ error: "bad_request" }, 400);
+  const now = Date.now();
+  // Already named: OR IGNORE keeps the first time.
+  await env.DB.batch(
+    [...new Set(ids as number[])].map((id) =>
+      env.DB.prepare("INSERT OR IGNORE INTO her_name_named (user_id, woman_id, named_at) VALUES (?, ?, ?)").bind(user.id, id, now),
+    ),
+  );
+  return json({ ok: true });
+}

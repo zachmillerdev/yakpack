@@ -9,6 +9,7 @@ Yak Pack, a herd of games for curious minds, live at [yakpack.fun](https://yakpa
 | Think Twice: classic interview brain teasers, graded by Claude                                  | `/think-twice` |
 | Ballpark: guess the answer, scored on how close you get, plus a Daily. Rooms of up to 8 players | `/ballpark`    |
 | Slice: name the biggest slices of the pie, plus a Daily pie. Rooms of up to 8 players           | `/slice`       |
+| Her name: how many women can you name? A Daily roll call, and a list that keeps growing         | `/her-name`    |
 
 Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every push to `main` deploys automatically.
 
@@ -25,6 +26,8 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 | `src/lib/`                       | Small helpers shared by every page.                                                                                                                                                    |
 | `src/games/ballpark/`            | Everything for Ballpark. `questions.ts` holds every question and answer; `scoring.ts` the scoring.                                                                                     |
 | `src/games/slice/`               | Everything for Slice. `categories.ts` holds every category and its answers (usually 8); `lists.ts` the lists players pick answers from.                                                |
+| `src/games/her-name/`            | Everything for Her name. `categories.ts` names the roll call's categories; `women.ts` loads the women list and matches typed names.                                                    |
+| `scripts/her-name/`              | Builds Her name's women list from Wikidata and Wikipedia (`build.mjs`, with each category's query in `queries.mjs`).                                                                   |
 | `src/lib/rooms/`                 | The browser side of multiplayer rooms, shared by Ballpark and Slice: the WebSocket connection that survives phone drops (`useRoomSocket.ts`) and the reconnect secrets (`tickets.ts`). |
 | `worker/index.ts`                | The server's routes: Think Twice grading (`POST /api/grade`) and creating Ballpark and Slice rooms.                                                                                    |
 | `worker/ballpark-room.ts`        | One Ballpark multiplayer room (a Cloudflare Durable Object): players, host controls, timer. Saves each finished game to the database.                                                  |
@@ -93,6 +96,18 @@ How a game runs (`worker/slice-room.ts`, using the same room setup as Ballpark):
 - Disconnected players keep their place and lives and are skipped. With unlimited time, if someone drops out on their turn, they're skipped after 20 seconds (that doesn't cost a life). If the only players with lives left have dropped out, the others wait 20 seconds for them, then the category ends. If everyone drops out, the game pauses, with no clock running, until someone comes back.
 - A game is saved as soon as its last category ends (before the host taps "See final results"), to `games` and `game_players` with `game_type = 'slice'`; the categories, who found each answer (by name) and each player's slice color are in the `settings` JSON. The results page rebuilds the answers from `categories.ts`, so a category that's later removed drops out of old results.
 
+## Her name
+
+Type as many women as you can. The women are everyone Wikidata lists as a woman with a Wikipedia article in at least 10 languages (about 72,000), in `src/games/her-name/data/women.json`. It's big (several MB), so the browser fetches it only when the game opens, and matches names itself: accents, punctuation and small typos are fine, other names count ("Queen Bey"), and so does first plus last name of a longer one ("Ruth Ginsburg"), but a lone surname never does. The Worker never loads the list.
+
+- **Fame:** the list is sorted by her English Wikipedia article's views on a typical day last month (the median day, so a short news spike counts for little; a whole month in the news still does), so a woman's place in it is her fame rank. Displayed names are the English Wikipedia article titles. The tiers (`TIERS` in `settings.ts`): the top 1,000 are household names (+1), the next 4,000 well known (+2), the next 15,000 known (+3), the rest deep cuts (+5). Shared results show each tier's count with 🤍 🩷 ❤️ ❤️‍🔥.
+- **Daily roll call:** 2 rounds a day, 3 minutes each, each a category from `categories.ts`. Categories in the same `group` (Singers, Pop singers) never share a day. It's a daily like the others (the same tables, Top %, streaks), but there's no room: the browser runs the rounds, then `POST /api/her-name/daily/:day/finish` saves each round's points and the women named (`worker/her-name.ts`). A round in progress is kept in the browser, so a reload carries on. After each round: the best-known women in the category you didn't name.
+- **Name them all:** no timer, 1 point each. Your list is the `her_name_named` table (one row per woman), saved in batches as you type and moved to your account when you sign in.
+
+**Updating the list:** run `node scripts/her-name/build.mjs` (about half an hour from scratch: it streams last month's page views file from Wikimedia, about 6 GB). Downloads are cached in `scripts/her-name/.cache/` (git-ignored); delete it for a fresh pull. Then run the tests, which check the real list (`data.test.ts`).
+
+**Adding a category:** add it to `categories.ts` and its Wikidata query to `scripts/her-name/queries.mjs`, rebuild, and check its count is sensible (over 1,000 where possible).
+
 ## Link previews
 
 When a link to the site is shared (iMessage, WhatsApp, Slack, Discord…), the card comes from tags in the page's HTML: these apps don't run the site's JavaScript. `index.html` has the whole site's preview, and for the app's pages the Worker swaps in each page's own (`worker/previews.ts`, which is why `run_worker_first` in `wrangler.toml` includes the pages):
@@ -142,11 +157,13 @@ The screens. These render the real app (`src/test/render.tsx` puts `App` in a me
 - `src/lib/daily/Daily.test.tsx`: both games' daily results pages, sharing, playing a day, and the list of past days.
 - `src/lib/rooms/useRoomSocket.test.tsx`: the room connection: reconnecting with backoff, the heartbeat, taps made while offline, errors and leaving (with fake timers).
 - `src/lib/sound.test.tsx`, `src/lib/session.test.tsx`, `src/games/ballpark/lib/viewport.test.tsx`: sound effects, the guest session, and the phone keyboard fix.
+- `src/games/her-name/HerName.test.tsx`, `women.test.ts`, `data.test.ts`: Her name's screens (a whole roll call with the clock faked, sharing, results, Name them all) on a small made-up list; name matching; and checks on the real list (famous names that must match, categories that must be big enough).
 - `src/pages/AccountButton.test.tsx`: the sign-in button, the failed message, the account menu and signing out.
 
 The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: a local D1 database with every migration applied (`test/setup.ts`), real Durable Objects, and the rate limits. Each test file starts with an empty database, shared by the tests in that file. `test/helpers.ts` makes guests (with session cookies) and WebSocket clients; `test/rooms.ts` joins rooms and reaches into a room's Durable Object (to move a clock into the past, then run its alarm). The Claude API key is a stand-in (`test-key`), so no test can call the real API; grading tests fake Claude's replies.
 
 - `session.test.ts`: guest users and session cookies (only a hash stored, expiry pushed back, merged guests, the rate limit).
+- `her-name.test.ts`: Her name's roll call (two rounds a day, never the same group; starting, finishing once, Top % and streaks; bad saves refused) and the Name them all list (once each, moved on sign-in).
 - `auth.test.ts`: signing in with Google (Google's token endpoint faked): a guest becomes the account, a new browser joins it bringing its guest games, cancelled or tampered sign-ins change nothing, safe return pages, signing out.
 - `api.test.ts`: votes, history lists, creating and joining rooms, grading (with Claude's replies faked), the nightly run, unknown addresses.
 - `daily.test.ts`: picking days (numbering, no repeats within 21 days, Ballpark's generated questions), plays counted once, streaks, Top %, leftovers and results, and who can open a day's room.
@@ -186,7 +203,7 @@ Styles use CSS Modules: each component imports its own `Name.module.css`, and cl
 
 Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
-### Dailies: Slice's Daily pie and Ballpark's Daily lineup
+### Dailies: Slice's Daily pie, Ballpark's Daily lineup and Her name's Daily roll call
 
 Everyone gets the same puzzle each day, one try each:
 
@@ -216,6 +233,7 @@ The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to t
 - `ballpark_questions` and `ballpark_guesses`: Ballpark's details for each game, saved by the room when the host finishes the game, in one transaction.
 - `think_twice_progress`: not used yet.
 - `daily`, `daily_plays` and `daily_counts`: daily modes, for any game (a `game` column says whose; Slice's Daily pie so far, see above).
+- `her_name_named`: every woman each player has named in Her name's Name them all, once each (by Wikidata number). No row id, so each row is stored once.
 - `category_votes`: likes and dislikes on Slice categories. Players can rate a category (optional) while it's being played or after it's revealed, once per category ever: the primary key (user, game, category) stops a second vote, so the first one stands. `GET /api/me/votes?type=slice` returns yours; `POST /api/votes` casts one.
 
 To see how each category is rated:

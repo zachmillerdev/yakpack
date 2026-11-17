@@ -34,6 +34,13 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 - Use real, sourced numbers. If good data can't be found, drop the category and tell me rather than estimating.
 - When I ask for new ideas, check them against the existing categories for repeats, and give a numbered list I can pick from.
 
+## Her name
+
+- Categories should have over 1,000 women. Kept smaller on purpose: Comedians, US first ladies, Oscar-winning actresses.
+- Categories that overlap a lot share a `group`, so a roll call never has two of them on one day.
+- Points are by fame tier (English Wikipedia page views): 1/2/3/5. Share text shows each tier's count with 🤍 🩷 ❤️ ❤️‍🔥 and never names the round's topic.
+- The women list is built by `scripts/her-name/build.mjs`, never edited by hand. After a rebuild, run the tests: `data.test.ts` checks famous names still match.
+
 ## The Daily pie (Slice's daily mode)
 
 - 5 categories, 30 seconds per guess, 3 lives. Days follow Chicago time.

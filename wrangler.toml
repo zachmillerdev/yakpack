@@ -28,6 +28,8 @@ run_worker_first = [
   "/ballpark/*",
   "/slice",
   "/slice/*",
+  "/her-name",
+  "/her-name/*",
   "/think-twice",
   "/think-twice/*",
 ]
@@ -64,6 +66,15 @@ namespace_id = "1002"
   period = 60
 
 # Each visitor can create at most 20 guest users per minute (normally they need just 1).
+[[ratelimits]]
+name = "HER_NAME_LIMITER"
+namespace_id = "1004"
+
+  # Saving Her name lists and roll calls, per player: generous, since names are saved every few seconds while typing.
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
 [[ratelimits]]
 name = "USER_LIMITER"
 namespace_id = "1003"

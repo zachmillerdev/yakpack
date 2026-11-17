@@ -1,6 +1,8 @@
 // Finished games: saving them, and reading them back for the history and results pages.
 import { getCategory } from "../src/games/slice/categories";
-import type { BallparkGameResult, GameResult, MyGame, SliceGameResult } from "../src/lib/apiTypes";
+import { getCategory as getHerNameCategory } from "../src/games/her-name/categories";
+import { GAME } from "../src/games/her-name/settings";
+import type { BallparkGameResult, GameResult, HerNameGameResult, MyGame, SliceGameResult } from "../src/lib/apiTypes";
 import type { Env } from "./env";
 import { newId, type User } from "./session";
 import { topPercent } from "../src/lib/daily/daily";
@@ -178,6 +180,7 @@ export async function gameResult(env: Env, id: string, viewer: User | null): Pro
   const type = await env.DB.prepare("SELECT game_type FROM games WHERE id = ?").bind(id).first<string>("game_type");
   if (type === "ballpark") return ballparkGame(env, id, viewer);
   if (type === "slice") return sliceGame(env, id, viewer);
+  if (type === GAME) return herNameGame(env, id, viewer);
   return null;
 }
 
@@ -306,5 +309,30 @@ export async function sliceGame(env: Env, id: string, viewer: User | null): Prom
     })),
     colors,
     categories,
+  };
+}
+
+/** One Her name roll call (anyone with the link can see it). */
+export async function herNameGame(env: Env, id: string, viewer: User | null): Promise<HerNameGameResult | null> {
+  const game = await env.DB.prepare(
+    "SELECT g.settings, g.finished_at, p.user_id, p.score FROM games g JOIN game_players p ON p.game_id = g.id WHERE g.id = ? AND g.game_type = ?",
+  )
+    .bind(id, GAME)
+    .first<{ settings: string; finished_at: number; user_id: string; score: number }>();
+  if (!game) return null;
+  const settings = JSON.parse(game.settings) as {
+    day: string;
+    number: number;
+    rounds: { category: string; points: number; named: number[] }[];
+  };
+  return {
+    id,
+    gameType: GAME,
+    day: settings.day,
+    number: settings.number,
+    total: game.score,
+    finishedAt: game.finished_at,
+    isYou: viewer?.id === game.user_id,
+    rounds: settings.rounds.map((r) => ({ ...r, title: getHerNameCategory(r.category)?.title ?? "A retired category" })),
   };
 }

@@ -1,0 +1,148 @@
+// Her name's women list (data/women.json, built by scripts/her-name/build.mjs) and finding a woman from a typed name.
+// The list is big (several MB), so the browser fetches it only when the game opens (loadWomen); the Worker never uses
+// it. Matching is lenient about capitals, accents, punctuation and small typos, but a lone surname never counts.
+import { tierOf, type TierIndex } from "./settings";
+
+/** The file as built: women most read first, and each category's members as gaps between their ranks. */
+export interface WomenFile {
+  built: string;
+  women: [id: number, name: string, aliases: string[], born: number | null, died: number | null][];
+  categories: Record<string, number[]>;
+}
+
+export interface Woman {
+  /** Her Wikidata number (36153 for Q36153). */
+  id: number;
+  /** Her place in the list, most read first: her fame rank. */
+  rank: number;
+  name: string;
+  born: number | null;
+  died: number | null;
+  tier: TierIndex;
+}
+
+export interface Women {
+  built: string;
+  /** Most read first, so `all[rank]` is the woman at that rank. */
+  all: Woman[];
+  byId: Map<number, Woman>;
+  /** Each category's women, by rank, most read first. */
+  categories: Map<string, number[]>;
+  /** The woman a typed name means, or null. */
+  find: (typed: string) => Woman | null;
+}
+
+/** "Beyoncé  Knowles-Carter!" → "beyonce knowles carter". */
+export function normalizeName(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/\(.*?\)/g, " ")
+    .replace(/['’.]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** How many typos a name of this length can have: none for short names, 1 for medium, 2 for long. */
+const allowedTypos = (length: number) => (length < 6 ? 0 : length < 12 ? 1 : 2);
+
+/** Whether a and b are at most `max` edits apart (a swap of two neighbouring letters is one edit). */
+function within(a: string, b: string, max: number): boolean {
+  if (Math.abs(a.length - b.length) > max) return false;
+  let before = Array.from({ length: b.length + 1 }, (_, j) => j);
+  let prev = before;
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      let d = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, before[j - 2] + 1);
+      row[j] = d;
+      best = Math.min(best, d);
+    }
+    if (best > max) return false;
+    before = prev;
+    prev = row;
+  }
+  return prev[b.length] <= max;
+}
+
+/** Turn the file into the list, with its name index. */
+export function parseWomen(file: WomenFile): Women {
+  const all: Woman[] = file.women.map(([id, name, , born, died], rank) => ({ id, rank, name, born, died, tier: tierOf(rank) }));
+
+  // Every name a woman goes by → the most read woman with it. Her own name always counts. Other names count too, but
+  // a one-word one ("Oprah") only if no other woman goes by it ("Victoria", "Queen" are too vague), and never when
+  // it's just her surname ("Curie").
+  const exact = new Map<string, number>();
+  const byLength = new Map<number, [string, number][]>();
+  const add = (key: string, rank: number) => {
+    if (key.length < 2 || exact.has(key)) return;
+    exact.set(key, rank);
+    let bucket = byLength.get(key.length);
+    if (!bucket) byLength.set(key.length, (bucket = []));
+    bucket.push([key, rank]);
+  };
+  const names = file.women.map(([, name, aliases]) => {
+    const main = normalizeName(name);
+    const last = main.split(" ").at(-1);
+    const others = aliases.map(normalizeName).filter((n) => n && n !== main && !(main.includes(" ") && n === last));
+    return { main, others };
+  });
+  const oneWordOwners = new Map<string, number>();
+  for (const { others } of names)
+    for (const n of new Set(others)) if (!n.includes(" ")) oneWordOwners.set(n, (oneWordOwners.get(n) ?? 0) + 1);
+  // Real names first, so a woman's own name beats someone else's nickname.
+  names.forEach(({ main }, rank) => add(main, rank));
+  names.forEach(({ main, others }, rank) => {
+    for (const n of others) if (n.includes(" ") || oneWordOwners.get(n) === 1) add(n, rank);
+    // "Ruth Ginsburg" for "Ruth Bader Ginsburg": first and last word of a longer name.
+    const words = main.split(" ");
+    if (words.length > 2) add(`${words[0]} ${words[words.length - 1]}`, rank);
+  });
+
+  const find = (typed: string): Woman | null => {
+    const key = normalizeName(typed);
+    if (!key) return null;
+    const hit = exact.get(key);
+    if (hit !== undefined) return all[hit];
+    // Typos: only for names of two or more words (a lone word must be exact), with the first letter right.
+    if (!key.includes(" ")) return null;
+    const max = allowedTypos(key.length);
+    if (!max) return null;
+    let best: number | null = null;
+    for (let len = key.length - max; len <= key.length + max; len++)
+      for (const [k, rank] of byLength.get(len) ?? [])
+        if (k[0] === key[0] && (best === null || rank < best) && k.includes(" ") && within(key, k, max)) best = rank;
+    return best === null ? null : all[best];
+  };
+
+  const categories = new Map<string, number[]>();
+  for (const [id, gaps] of Object.entries(file.categories)) {
+    let rank = 0;
+    categories.set(
+      id,
+      gaps.map((g, i) => (rank = i ? rank + g : g)),
+    );
+  }
+  return { built: file.built, all, byId: new Map(all.map((w) => [w.id, w])), categories, find };
+}
+
+let loading: Promise<Women> | null = null;
+
+/** Fetch and index the list (once per page load; later calls share it). */
+export function loadWomen(): Promise<Women> {
+  loading ??= import("./data/women.json?url")
+    .then(({ default: url }) => fetch(url))
+    .then((res) => {
+      if (!res.ok) throw new Error(`Couldn't load the list (${res.status})`);
+      return res.json() as Promise<WomenFile>;
+    })
+    .then(parseWomen)
+    .catch((err) => {
+      loading = null; // Try again next time.
+      throw err;
+    });
+  return loading;
+}
