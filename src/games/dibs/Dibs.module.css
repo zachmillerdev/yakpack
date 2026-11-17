@@ -79,6 +79,9 @@
 .page a[class*="btn"]:not([class*="primary"]) {
   color: var(--amber);
 }
+.page button[class*="danger"] {
+  color: var(--bad);
+}
 .page button[class*="primary"],
 .page a[class*="primary"] {
   background: var(--amber);
@@ -249,90 +252,121 @@
   font-weight: 700 !important;
 }
 
-/* ── Room: lobby ──────────────────────────────────────────────────────── */
+/* ── Room: lobby (laid out like Slice's) ─────────────────────────────── */
 
-.roomHead {
+/* Not ".panels": the panel styles above match any class with "panel" in it. */
+.roomColumn {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
+  gap: 16px;
 }
-.roomTitle {
-  margin: 2px 0 0;
-  font: 800 clamp(1.5rem, 6.6vw, 1.9rem) / 1.1 var(--f-display);
+.bigCode {
+  margin: 0 0 8px;
+  font: 800 clamp(3rem, 14vw, 4.5rem) / 1 var(--f-display);
+  letter-spacing: 0.2em;
   color: var(--amber);
 }
-.linkBtn {
-  white-space: nowrap;
-  background: none;
-  border: 0;
-  padding: 4px 0;
-  font: 700 0.9rem var(--f-display);
-  color: var(--amber);
-  cursor: pointer;
+.flush {
+  margin: 0;
 }
-.setting + .setting {
-  margin-top: 14px;
-}
-.segs {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-}
-.segs button {
-  flex: 1;
-  border: 0;
-  border-radius: 10px;
-  padding: 9px 6px;
-  font: 700 0.95rem var(--f-display);
-  background: var(--night);
-  color: var(--muted);
-  cursor: pointer;
-}
-.segs button[aria-pressed="true"] {
-  background: var(--amber);
-  color: #fff;
-}
-.segs button:disabled {
-  cursor: default;
-}
-.note {
-  margin: 10px 0 0;
-  color: var(--muted);
+.linkText {
   font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  color: var(--chalk);
+}
+.panelLabel {
+  margin: 0 0 8px;
+  font: 700 0.7rem var(--f-display);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
 }
 .players {
   list-style: none;
-  margin: 6px 0 0;
+  margin: 0;
   padding: 0;
 }
-.players li {
+.player {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 2px;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 2px dotted var(--line);
+  border-radius: 8px;
   font-weight: 600;
 }
-.players li + li {
-  border-top: 2px dotted var(--line);
+.player:last-child {
+  border-bottom: 0;
 }
-.players .away {
-  opacity: 0.5;
+.you {
+  background: var(--amber-soft);
+}
+.away {
+  opacity: 0.55;
+}
+.playerName {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tag {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--night);
+  font: 700 0.62rem var(--f-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  vertical-align: 2px;
 }
 .dot {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   flex: none;
 }
-.kick {
-  margin-left: auto;
-  background: none;
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+@media (max-width: 420px) {
+  .settings {
+    gap: 14px 12px;
+  }
+  .page [class*="seg"] button {
+    padding: 8px 9px;
+  }
+}
+/* The shared segmented buttons, as rounded tiles. */
+.page [class*="seg"] {
   border: 0;
+  border-radius: 12px;
+  background: var(--night);
+  padding: 3px;
+  gap: 3px;
+}
+.page [class*="seg"] button {
+  border: 0 !important;
+  border-radius: 9px;
+  font: 700 0.9rem var(--f-display);
+}
+.page [class*="seg"] button[aria-pressed="true"] {
+  background: var(--amber);
+  color: #fff;
+}
+.note {
+  margin: 14px 0 0;
   color: var(--muted);
-  font-size: 1.1rem;
-  cursor: pointer;
-  padding: 0 4px;
+  font-size: 0.85rem;
+}
+.startRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
 }
 .waiting {
   text-align: center;
@@ -342,12 +376,24 @@
 }
 .roomFooter {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
   color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font: 700 0.75rem var(--f-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.roomFooter > :first-child {
+  flex: 1;
+}
+.leave {
+  padding: 6px 12px !important;
+  font-size: 0.8rem !important;
+  text-transform: none;
+  letter-spacing: 0;
 }
 .code {
   letter-spacing: 0.15em;
@@ -355,8 +401,17 @@
   font-weight: 800;
 }
 .small {
-  padding: 8px 14px !important;
-  font-size: 0.85rem !important;
+  padding: 6px 12px !important;
+  font-size: 0.8rem !important;
+}
+.linkBtn {
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: 700 0.9rem var(--f-display);
+  color: var(--amber);
+  cursor: pointer;
 }
 
 /* ── Playing ──────────────────────────────────────────────────────────── */
@@ -510,6 +565,14 @@
   font-size: 0.75rem;
   color: var(--muted);
   margin-left: 3px;
+}
+.chipDot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: 1px;
 }
 .chip.theme {
   background: var(--gold-soft);

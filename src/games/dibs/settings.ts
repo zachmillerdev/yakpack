@@ -12,12 +12,11 @@ export const ROUND_SECONDS = [60, 120, 180] as const;
 export const MAX_PLAYERS = 8;
 /** The shortest word that counts. */
 export const MIN_WORD = 3;
-/** Finding the grid's hidden long word is worth this much on top of its own points. */
-export const HIDDEN_BONUS = 20;
+/** The grid's hidden long word is worth this much, whatever its length. */
+export const HIDDEN_POINTS = 20;
 
-/** A word's points: by length, doubled for a theme word, plus the bonus for the hidden word. */
+/** A word's points: 1 for 3 letters, 2 for 4, 3 for 5 and so on, doubled for a theme word. The hidden word is 20. */
 export function pointsFor(word: string, opts: { theme?: boolean; hidden?: boolean } = {}): number {
-  const n = word.length;
-  const base = n <= 4 ? 1 : n === 5 ? 2 : n === 6 ? 3 : 5;
-  return base * (opts.theme ? 2 : 1) + (opts.hidden ? HIDDEN_BONUS : 0);
+  if (opts.hidden) return HIDDEN_POINTS;
+  return Math.max(1, word.length - 2) * (opts.theme ? 2 : 1);
 }

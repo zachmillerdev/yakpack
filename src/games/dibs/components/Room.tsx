@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { PLAYER_COLORS, type ClaimResult, type JoinError, type PublicPlayer, type RoomView, type Settings } from "../protocol";
-import { HIDDEN_BONUS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES, pointsFor } from "../settings";
+import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES, pointsFor } from "../settings";
 import { getTheme } from "../themes";
 import { useRoom } from "../lib/useRoom";
 import Reconnecting from "../../ballpark/components/Reconnecting";
@@ -78,7 +78,7 @@ export default function Room({ code, name, onExit }: Props) {
   };
 
   return (
-    <>
+    <div className={styles.roomColumn}>
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "playing" && <Round room={room} you={you} send={send} toast={toast} showToast={showToast} />}
@@ -87,11 +87,11 @@ export default function Room({ code, name, onExit }: Props) {
         <span>
           Room <span className={styles.code}>{room.code}</span>
         </span>
-        <button className={`${ui.btn} ${styles.small}`} type="button" onClick={exit}>
+        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
           Leave room
         </button>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -106,16 +106,9 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   const link = `${location.origin}/dibs?room=${room.code}`;
   const host = room.players.find((p) => p.isHost);
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
+  const start = () => send({ type: "start" });
 
-  const invite = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({ text: `Play Dibs with me: ${link}` });
-        return;
-      }
-    } catch (err) {
-      if ((err as Error).name === "AbortError") return;
-    }
+  const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);
@@ -126,68 +119,39 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   };
 
   return (
-    <div className={styles.column}>
-      <div className={styles.roomHead}>
-        <div>
-          <span className={styles.kicker}>Room {room.code}</span>
-          <h2 className={styles.roomTitle}>Waiting for friends</h2>
-        </div>
-        <button className={styles.linkBtn} type="button" onClick={invite}>
-          {copied ? "Link copied" : "Invite ↗"}
-        </button>
-      </div>
-
+    <>
       <section className={ui.panel}>
-        <div className={styles.setting}>
-          <span className={styles.kicker}>Grid</span>
-          <div className={styles.segs} role="group" aria-label="Grid size">
-            {SIZES.map((size) => (
-              <button key={size} type="button" disabled={!isHost} aria-pressed={room.settings.size === size} onClick={() => set({ size })}>
-                {size}×{size}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className={styles.setting}>
-          <span className={styles.kicker}>Time</span>
-          <div className={styles.segs} role="group" aria-label="Time">
-            {ROUND_SECONDS.map((seconds) => (
-              <button
-                key={seconds}
-                type="button"
-                disabled={!isHost}
-                aria-pressed={room.settings.seconds === seconds}
-                onClick={() => set({ seconds })}
-              >
-                {seconds / 60} min
-              </button>
-            ))}
-          </div>
-        </div>
-        <p className={styles.note}>Each game gets a surprise theme. Theme words score double.</p>
+        <span className={ui.label}>Room code</span>
+        <p className={styles.bigCode}>{room.code}</p>
+        <p className={`${ui.muted} ${styles.flush}`}>
+          Friends can join from the Dibs page with this code, or with this link: <span className={styles.linkText}>{link}</span>{" "}
+          <button className={`${ui.btn} ${styles.small}`} type="button" onClick={copy}>
+            {copied ? "Copied" : "Copy link"}
+          </button>
+        </p>
       </section>
 
       <section className={ui.panel}>
-        <span className={styles.kicker}>
-          Players · {room.players.length}/{MAX_PLAYERS}
-        </span>
+        <h3 className={styles.panelLabel}>
+          Players ({room.players.length}/{MAX_PLAYERS})
+        </h3>
         <ul className={styles.players}>
           {room.players.map((p) => (
-            <li key={p.id} className={p.connected ? "" : styles.away}>
+            <li key={p.id} className={`${styles.player} ${p.id === you ? styles.you : ""} ${p.connected ? "" : styles.away}`}>
               {dot(p)}
-              <span>
+              <span className={styles.playerName}>
                 {p.name}
-                {p.id === you && " (you)"}
-                {p.isHost && " · host"}
+                {p.isHost && <span className={styles.tag}>Host</span>}
+                {p.id === you && <span className={styles.tag}>You</span>}
+                {!p.connected && <span className={styles.tag}>Away</span>}
               </span>
               {isHost && p.id !== you && (
                 <button
-                  className={styles.kick}
+                  className={`${ui.btn} ${ui.danger} ${styles.small}`}
                   type="button"
-                  aria-label={`Remove ${p.name}`}
                   onClick={() => send({ type: "kick", playerId: p.id })}
                 >
-                  ×
+                  Remove
                 </button>
               )}
             </li>
@@ -195,14 +159,63 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         </ul>
       </section>
 
-      {isHost ? (
-        <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
-          Start game
-        </button>
-      ) : (
-        <p className={styles.waiting}>Waiting for {host?.name ?? "the host"} to start…</p>
+      <section className={ui.panel}>
+        <div className={styles.settings}>
+          <div>
+            <span className={ui.label}>Grid</span>
+            <div className={ui.seg} role="group" aria-label="Grid size">
+              {SIZES.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  disabled={!isHost}
+                  aria-pressed={room.settings.size === size}
+                  onClick={() => set({ size })}
+                >
+                  {size}×{size}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <span className={ui.label}>Time</span>
+            <div className={ui.seg} role="group" aria-label="Time">
+              {ROUND_SECONDS.map((seconds) => (
+                <button
+                  key={seconds}
+                  type="button"
+                  disabled={!isHost}
+                  aria-pressed={room.settings.seconds === seconds}
+                  onClick={() => set({ seconds })}
+                >
+                  {seconds / 60} min
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p className={styles.note}>Each game gets a surprise theme. Theme words score double.</p>
+        <div className={styles.startRow}>
+          {isHost ? (
+            <>
+              <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" onClick={start}>
+                Start game
+              </button>
+              {room.players.length < 2 && <span className={ui.muted}>Start solo or wait for friends.</span>}
+            </>
+          ) : (
+            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>
+          )}
+        </div>
+      </section>
+      {isHost && (
+        <div className={ui.actionBar}>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={start}>
+            Start game
+          </button>
+        </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -327,7 +340,7 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
             <div className={styles.star}>
               ⭐ {finder ? <>{finder.id === you ? "You" : finder.name} found the hidden word</> : "Nobody found the hidden word"}{" "}
               <b>{grid.hidden}</b>
-              {finder && ` · +${HIDDEN_BONUS}`}
+              {finder && ` · +${HIDDEN_POINTS}`}
             </div>
           )}
         </div>

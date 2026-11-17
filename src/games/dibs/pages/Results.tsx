@@ -3,7 +3,7 @@ import { useParams } from "react-router";
 import type { DibsGameResult } from "../../../lib/apiTypes";
 import { longDate } from "../../../lib/daily/daily";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
-import { HIDDEN_BONUS } from "../settings";
+import { HIDDEN_POINTS } from "../settings";
 import { getTheme } from "../themes";
 import { fetchGame } from "../lib/api";
 import Grid from "../components/Grid";
@@ -85,7 +85,7 @@ export default function Results() {
                 ? "The hidden word was"
                 : "Nobody found the hidden word"}{" "}
             <b>{game.hidden}</b>
-            {game.hiddenBy && ` · +${HIDDEN_BONUS}`}
+            {game.hiddenBy && ` · +${HIDDEN_POINTS}`}
           </div>
           <section className={ui.panel}>
             <span className={styles.kicker}>

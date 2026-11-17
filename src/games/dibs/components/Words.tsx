@@ -11,24 +11,23 @@ export interface ChipWord {
   color?: number;
 }
 
-/** Words as chips, with their points. Theme words are amber, the hidden word dark; with a colour, the player's. */
+/**
+ * Words as chips, with their points. Theme words are always highlighted in amber and the hidden word is dark; with a
+ * colour (vs friends), a dot in the colour of the player who found it.
+ */
 export default function Words({ words, label }: { words: ChipWord[]; label?: string }) {
   return (
     <ul className={styles.chips} aria-label={label}>
-      {words.map((w) => {
-        const color = w.color != null && !w.hidden ? PLAYER_COLORS[w.color % PLAYER_COLORS.length] : null;
-        return (
-          <li
-            key={w.word}
-            className={`${styles.chip} ${w.hidden ? styles.hidden : w.theme && color == null ? styles.theme : ""}`}
-            style={color ? { background: `${color}26`, boxShadow: `0 2px 0 ${color}66` } : undefined}
-          >
-            {w.hidden && "⭐ "}
-            {w.word}
-            <b>+{w.points}</b>
-          </li>
-        );
-      })}
+      {words.map((w) => (
+        <li key={w.word} className={`${styles.chip} ${w.hidden ? styles.hidden : w.theme ? styles.theme : ""}`}>
+          {w.color != null && (
+            <span className={styles.chipDot} style={{ background: PLAYER_COLORS[w.color % PLAYER_COLORS.length] }} aria-hidden="true" />
+          )}
+          {w.hidden && "⭐ "}
+          {w.word}
+          <b>+{w.points}</b>
+        </li>
+      ))}
     </ul>
   );
 }

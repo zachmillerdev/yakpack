@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { DibsGameResult } from "../../../lib/apiTypes";
 import type { Finished } from "../../../lib/daily/DailyPage";
-import { HIDDEN_BONUS } from "../settings";
+import { HIDDEN_POINTS } from "../settings";
 import { getTheme } from "../themes";
 import { fetchGame } from "../lib/api";
 import Words from "./Words";
@@ -38,7 +38,7 @@ export default function DailyDetail({ r }: { r: Finished }) {
       </section>
       <div className={styles.star}>
         ⭐ {game.hiddenBy ? "You found the hidden word" : "The hidden word was"} <b>{game.hidden}</b>
-        {game.hiddenBy && ` · +${HIDDEN_BONUS}`}
+        {game.hiddenBy && ` · +${HIDDEN_POINTS}`}
       </div>
       {game.missed.length > 0 && (
         <section className={ui.panel}>

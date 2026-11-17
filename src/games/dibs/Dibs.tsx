@@ -16,7 +16,7 @@ type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "roo
 /**
  * Dibs: find words by tracing neighbouring letters in a grid. The Daily (one 5×5 grid for everyone, 2 minutes) and
  * Vs friends (rooms of up to 8, where the first to find a word calls dibs on it). Each grid has a theme, whose words
- * score double, and a hidden long word worth +20. The address is /dibs, or /dibs?room=CODE while you're in a room.
+ * score double, and a hidden long word worth 20. The address is /dibs, or /dibs?room=CODE while you're in a room.
  */
 export default function Dibs() {
   useDocumentTitle("Dibs · Yak Pack", "/icons/dibs.svg");

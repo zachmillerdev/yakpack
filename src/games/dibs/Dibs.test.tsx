@@ -96,13 +96,13 @@ describe("playing the Daily", () => {
     api({
       [`GET /api/dibs/daily/${day}/results`]: () =>
         finished
-          ? ({ status: "finished", day, number: 12, total: 25, counts: [[25, 1]], items: [], gameId: "g_1" } satisfies DailyResults)
+          ? ({ status: "finished", day, number: 12, total: 24, counts: [[24, 1]], items: [], gameId: "g_1" } satisfies DailyResults)
           : ({ status: "not_played", day, number: 12 } satisfies DailyResults),
       [`POST /api/dibs/daily/${day}/start`]: { grid: GRID, number: 12 },
       [`POST /api/dibs/daily/${day}/finish`]: (c: ApiCall) => {
         saved = c.body;
         finished = true;
-        return { gameId: "g_1", total: 25 };
+        return { gameId: "g_1", total: 24 };
       },
       "GET /api/games/g_1": {
         id: "g_1",
@@ -116,14 +116,14 @@ describe("playing the Daily", () => {
         letters: GRID.letters,
         theme: "animals",
         hidden: "dogs",
-        players: [{ player: 0, name: "Zach", score: 25, place: 1, isYou: true, color: 0 }],
+        players: [{ player: 0, name: "Zach", score: 24, place: 1, isYou: true, color: 0 }],
         words: [
           { word: "cat", points: 2, theme: true, hidden: false, by: "Zach" },
-          { word: "dogs", points: 22, theme: true, hidden: true, by: "Zach" },
-          { word: "cast", points: 1, theme: false, hidden: false, by: "Zach" },
+          { word: "dogs", points: 20, theme: true, hidden: true, by: "Zach" },
+          { word: "cast", points: 2, theme: false, hidden: false, by: "Zach" },
         ],
         hiddenBy: "Zach",
-        missed: [{ word: "goat", points: 2, theme: true }],
+        missed: [{ word: "goat", points: 4, theme: true }],
       } satisfies DibsGameResult,
     });
     const { user } = renderApp(`/dibs/daily/${day}`);
@@ -139,9 +139,9 @@ describe("playing the Daily", () => {
     await user.keyboard("ca{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("3+ letters");
     await user.keyboard("dogs{Enter}");
-    expect(screen.getByRole("status")).toHaveTextContent("⭐ The hidden word! +22");
+    expect(screen.getByRole("status")).toHaveTextContent("⭐ The hidden word! +20");
     await user.keyboard("cast{Enter}");
-    expect(screen.getByText("25 points · 3 words")).toBeInTheDocument();
+    expect(screen.getByText("24 points · 3 words")).toBeInTheDocument();
     // Kept in the browser, so a reload carries on.
     expect(JSON.parse(localStorage.getItem(`dibs:daily:${day}`)!).found).toEqual(["cast", "dogs", "cat"]);
 
@@ -198,10 +198,12 @@ describe("a room with friends", () => {
     localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
     const { user } = renderApp("/dibs?room=KQTR");
     const ws = await inRoom(view());
-    expect(screen.getByRole("heading", { name: "Waiting for friends" })).toBeInTheDocument();
+    expect(screen.getByText("KQTR", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByText("Players (2/8)")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Start game" })).toHaveLength(2);
     await user.click(screen.getByRole("button", { name: "6×6" }));
     await user.click(screen.getByRole("button", { name: "3 min" }));
-    await user.click(screen.getByRole("button", { name: "Start game" }));
+    await user.click(screen.getAllByRole("button", { name: "Start game" })[0]);
     expect(ws.messages).toEqual([
       { type: "settings", settings: { size: 6, seconds: 120 } },
       { type: "settings", settings: { size: 5, seconds: 180 } },
