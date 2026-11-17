@@ -1,0 +1,260 @@
+// Dibs: the Daily (dibs.ts, played in the browser and checked here) and vs friends rooms (dibs-room.ts).
+import { env, runDurableObjectAlarm } from "cloudflare:test";
+import { describe, expect, it } from "vitest";
+import { DIBS_DAILY } from "./dibs-daily";
+import { ensureDays } from "./daily";
+import { bestMissed, gridById, gridIds, publicGrid, randomGrid, wordPoints } from "./dibs-data";
+import { dailyDay } from "../src/lib/daily/daily";
+import { pointsFor } from "../src/games/dibs/settings";
+import type { DailyToday, DibsGameResult } from "../src/lib/apiTypes";
+import type { PublicGrid, RoomView, ServerMessage } from "../src/games/dibs/protocol";
+import { call, getJson, newGuest } from "./test/helpers";
+import { createRoom, drop, editRoom, join as joinRoom, readRoom, refused, roomStub, type Player } from "./test/rooms";
+
+type P = Player<RoomView>;
+const join = (code: string, name: string, opts?: { cookie?: string; token?: string }) => joinRoom<RoomView>("dibs", code, name, opts);
+const post = (path: string, cookie: string, body?: unknown) =>
+  call(path, {
+    method: "POST",
+    cookie,
+    headers: { "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+const day = dailyDay();
+
+describe("grids", () => {
+  it("has 200 grids per theme in each size", () => {
+    expect(gridIds(5)).toHaveLength(12 * 200);
+    expect(gridIds(6)).toHaveLength(12 * 200);
+    expect(gridById("5-food-0")).toMatchObject({ size: 5, theme: "food" });
+    expect(gridById("5-nope-0")).toBeNull();
+  });
+
+  it("works out a grid's words, theme words and points", () => {
+    const grid = publicGrid(randomGrid(6));
+    expect(grid.letters).toHaveLength(36);
+    expect(grid.words).toContain(grid.hidden);
+    expect(grid.themeWords.length).toBeGreaterThanOrEqual(8);
+    expect(wordPoints(grid, grid.hidden)).toBe(pointsFor(grid.hidden, { theme: grid.themeWords.includes(grid.hidden), hidden: true }));
+    const missed = bestMissed(grid, new Set());
+    expect(missed).toHaveLength(3);
+    expect(missed.every((m) => grid.themeWords.includes(m.word) && m.word !== grid.hidden)).toBe(true);
+    expect(missed[0].points).toBeGreaterThanOrEqual(missed[2].points);
+  });
+});
+
+describe("the Daily", () => {
+  it("picks a 5×5 grid a day, never repeating a theme within 10 days", async () => {
+    await ensureDays(env, DIBS_DAILY, "2027-01-01", 40);
+    const { results } = await env.DB.prepare("SELECT item_ids FROM daily WHERE game = 'dibs' AND day >= '2027-01-01' ORDER BY day").all<{
+      item_ids: string;
+    }>();
+    expect(results).toHaveLength(40);
+    const grids = results.map((r) => gridById((JSON.parse(r.item_ids) as string[])[0])!);
+    expect(grids.every((g) => g?.size === 5)).toBe(true);
+    for (let i = 0; i < grids.length; i++)
+      for (let j = i + 1; j <= i + 10 && j < grids.length; j++) expect(grids[j].theme).not.toBe(grids[i].theme);
+  });
+
+  it("starts, checks the words found, saves once, and counts toward streaks", async () => {
+    const [ann, bob] = [await newGuest(), await newGuest()];
+    const start = await post(`/api/dibs/daily/${day}/start`, ann.cookie);
+    expect(start.status).toBe(200);
+    const { grid } = (await start.json()) as { grid: PublicGrid; number: number };
+    expect(grid.size).toBe(5);
+
+    // Real words count once each, in any case; made-up words and words not in this grid don't.
+    const real = grid.words.slice(0, 3);
+    const finish = await post(`/api/dibs/daily/${day}/finish`, ann.cookie, {
+      words: [...real, real[0].toUpperCase(), "qqqq", grid.words.includes("zyzzyva") ? "" : "zyzzyva", grid.hidden],
+    });
+    expect(finish.status).toBe(200);
+    const { gameId, total } = (await finish.json()) as { gameId: string; total: number };
+    const expected = [...real, grid.hidden].reduce((s, w) => s + wordPoints(grid, w), 0);
+    expect(total).toBe(expected);
+    expect((await post(`/api/dibs/daily/${day}/finish`, ann.cookie, { words: real })).status).toBe(409);
+    expect((await post(`/api/dibs/daily/${day}/start`, ann.cookie)).status).toBe(409);
+    expect((await post(`/api/dibs/daily/${day}/finish`, bob.cookie, { words: "pear" })).status).toBe(400);
+    await post(`/api/dibs/daily/${day}/finish`, bob.cookie, { words: [] });
+
+    const today = await getJson<DailyToday>("/api/dibs/daily", ann.cookie);
+    expect(today.play).toMatchObject({ finished: true, total: expected, top: 1 });
+    expect(today.streak).toBe(1);
+
+    const game = await getJson<DibsGameResult>(`/api/games/${gameId}`, ann.cookie);
+    expect(game).toMatchObject({ gameType: "dibs", mode: "daily", size: 5, letters: grid.letters, hidden: grid.hidden });
+    expect(game.words.map((w) => w.word)).toEqual([...real, grid.hidden]);
+    expect(game.hiddenBy).toBe(game.players[0].name);
+    expect(game.players[0]).toMatchObject({ score: expected, isYou: true });
+    expect((await getJson<DibsGameResult>(`/api/games/${gameId}`)).players[0].isYou).toBe(false);
+  });
+
+  it("needs a session and a real day", async () => {
+    expect((await call(`/api/dibs/daily/${day}/start`, { method: "POST" })).status).toBe(401);
+    const guest = await newGuest();
+    expect((await post("/api/dibs/daily/1999-01-01/start", guest.cookie)).status).toBe(404);
+  });
+});
+
+async function lobby(...names: string[]): Promise<{ code: string; players: P[]; cookies: string[] }> {
+  const code = await createRoom("dibs");
+  const players: P[] = [];
+  const cookies: string[] = [];
+  for (const name of names) {
+    const guest = await newGuest();
+    cookies.push(guest.cookie);
+    players.push(await join(code, name, { cookie: guest.cookie }));
+  }
+  return { code, players, cookies };
+}
+
+/** The next reply to a claim. */
+const claimed = async (p: P) => (await p.next<Extract<ServerMessage, { type: "claimed" }>>((m) => m.type === "claimed")).claim;
+
+describe("vs friends", () => {
+  it("gives each player a colour, and refuses bad names, names in use and a ninth player", async () => {
+    const { code, players } = await lobby("Ann", "Bob", "Cat", "Dee", "Eve", "Fay", "Gus", "Hal");
+    const view = await players[0].state((r) => r.players.length === 8);
+    expect(view.players.map((p) => p.color)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(view.players[0].isHost).toBe(true);
+    expect(view.settings).toEqual({ size: 5, seconds: 120 });
+    expect(view.grid).toBeNull();
+    expect(await refused("dibs", code, "")).toBe("bad_name");
+    expect(await refused("dibs", code, "ANN")).toBe("name_taken");
+    expect(await refused("dibs", code, "Ivy")).toBe("room_full");
+  });
+
+  it("lets only the host change settings, to allowed sizes and times", async () => {
+    const { players } = await lobby("Ann", "Bob");
+    players[1].send({ type: "settings", settings: { size: 6, seconds: 60 } });
+    players[0].send({ type: "settings", settings: { size: 7, seconds: 60 } });
+    players[0].send({ type: "settings", settings: { size: 6, seconds: 180 } });
+    const view = await players[0].state((r) => r.settings.size === 6);
+    expect(view.settings).toEqual({ size: 6, seconds: 180 });
+  });
+
+  it("gives a word to whoever calls dibs first, and nobody else", async () => {
+    const { code, players, cookies } = await lobby("Ann", "Bob");
+    players[0].send({ type: "start" });
+    let view = await players[0].state((r) => r.phase === "playing");
+    const grid = view.grid!;
+    expect(grid.size).toBe(5);
+    expect(view.deadline).toBeGreaterThan(Date.now());
+    const [first, second] = grid.words.filter((w) => w !== grid.hidden);
+
+    players[0].send({ type: "claim", word: first });
+    expect(await claimed(players[0])).toEqual({ word: first, result: "yours" });
+    players[1].send({ type: "claim", word: first.toUpperCase() });
+    expect(await claimed(players[1])).toEqual({ word: first, result: "taken", by: players[0].id });
+    players[1].send({ type: "claim", word: "qqqq" });
+    expect((await claimed(players[1])).result).toBe("not_in_grid");
+    players[1].send({ type: "claim", word: second });
+    expect((await claimed(players[1])).result).toBe("yours");
+    players[1].send({ type: "claim", word: grid.hidden });
+    expect((await claimed(players[1])).result).toBe("yours");
+
+    view = await players[0].state((r) => r.claims.length === 3);
+    expect(view.claims.map((c) => [c.word, c.by])).toEqual([
+      [grid.hidden, players[1].id],
+      [second, players[1].id],
+      [first, players[0].id],
+    ]);
+    expect(view.players.map((p) => p.score)).toEqual([wordPoints(grid, first), wordPoints(grid, second) + wordPoints(grid, grid.hidden)]);
+    expect(view.missed).toEqual([]);
+
+    // Time's up: the round ends, and the game is saved.
+    await editRoom<{ deadline: number }>("dibs", code, (r) => (r.deadline = Date.now() - 1));
+    await runDurableObjectAlarm(roomStub("dibs", code));
+    view = await players[0].state((r) => r.phase === "over");
+    expect(view.hiddenBy).toBe(players[1].id);
+    expect(view.missed).toHaveLength(3);
+    expect(view.gameId).toMatch(/^g_/);
+    players[0].send({ type: "claim", word: grid.words.at(-1)! });
+
+    const game = await getJson<DibsGameResult>(`/api/games/${view.gameId}`, cookies[1]);
+    expect(game).toMatchObject({ mode: "friends", size: 5, seconds: 120, hiddenBy: "Bob", letters: grid.letters });
+    expect(game.words.map((w) => [w.word, w.by, w.color])).toEqual([
+      [first, "Ann", 0],
+      [second, "Bob", 1],
+      [grid.hidden, "Bob", 1],
+    ]);
+    expect(game.players.map((p) => [p.name, p.place, p.isYou, p.color])).toEqual([
+      ["Bob", 1, true, 1],
+      ["Ann", 2, false, 0],
+    ]);
+
+    // Play again: a new grid with a new theme, scores back to 0.
+    players[0].send({ type: "playAgain" });
+    view = await players[0].state((r) => r.phase === "playing");
+    expect(view.grid!.theme).not.toBe(grid.theme);
+    expect(view.claims).toEqual([]);
+    expect(view.players.map((p) => p.score)).toEqual([0, 0]);
+  });
+
+  it("goes back to the lobby when the host wants to change settings", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    players[0].send({ type: "start" });
+    await players[0].state((r) => r.phase === "playing");
+    players[0].send({ type: "lobby" });
+    await editRoom<{ deadline: number }>("dibs", code, (r) => (r.deadline = Date.now() - 1));
+    await runDurableObjectAlarm(roomStub("dibs", code));
+    await players[0].state((r) => r.phase === "over");
+    players[1].send({ type: "lobby" });
+    players[0].send({ type: "lobby" });
+    const view = await players[1].state((r) => r.phase === "lobby");
+    expect(view.grid).toBeNull();
+  });
+
+  it("saves two players from one browser once", async () => {
+    const code = await createRoom("dibs");
+    const guest = await newGuest();
+    const ann = await join(code, "Ann", { cookie: guest.cookie });
+    await join(code, "Bob", { cookie: guest.cookie });
+    ann.send({ type: "start" });
+    await ann.state((r) => r.phase === "playing");
+    await editRoom<{ deadline: number }>("dibs", code, (r) => (r.deadline = Date.now() - 1));
+    await runDurableObjectAlarm(roomStub("dibs", code));
+    const view = await ann.state((r) => r.phase === "over");
+    expect(view.gameId).toMatch(/^g_/);
+    expect((await getJson<DibsGameResult>(`/api/games/${view.gameId}`)).players.map((p) => p.name)).toEqual(["Ann"]);
+  });
+
+  it("ignores claims outside a round", async () => {
+    const { players } = await lobby("Ann");
+    players[0].send({ type: "claim", word: "tide" });
+    players[0].send({ type: "settings", settings: { size: 6, seconds: 60 } });
+    const view = await players[0].state((r) => r.settings.size === 6);
+    expect(view.claims).toEqual([]);
+  });
+
+  it("lets a player back in with their token, keeping their score", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    players[0].send({ type: "start" });
+    const view = await players[0].state((r) => r.phase === "playing");
+    const word = view.grid!.words[0];
+    players[1].send({ type: "claim", word });
+    await claimed(players[1]);
+    await drop("dibs", code, players[1]);
+    const back = await join(code, "", { token: players[1].token });
+    const again = await back.state((r) => r.players[1].connected);
+    expect(again.players[1].score).toBe(wordPoints(view.grid!, word));
+  });
+
+  it("kicks a player, and passes on the host when they leave", async () => {
+    const { code, players } = await lobby("Ann", "Bob", "Cat");
+    players[0].send({ type: "kick", playerId: players[2].id });
+    let view = await players[1].state((r) => r.players.length === 2);
+    players[0].send({ type: "leave" });
+    view = await players[1].state((r) => r.players.length === 1);
+    expect(view.players[0]).toMatchObject({ name: "Bob", isHost: true });
+    expect(await readRoom("dibs", code)).not.toBeNull();
+  });
+
+  it("deletes a room that's been empty for half an hour", async () => {
+    const { code, players } = await lobby("Ann");
+    await drop("dibs", code, players[0]);
+    await editRoom<{ emptySince: number }>("dibs", code, (r) => (r.emptySince = Date.now() - 31 * 60 * 1000));
+    await runDurableObjectAlarm(roomStub("dibs", code));
+    expect(await readRoom("dibs", code)).toBeNull();
+  });
+});

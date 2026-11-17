@@ -115,6 +115,10 @@ function GameCard({ game }: { game: Game }) {
   );
 }
 
+/** Dibs' card: a corner of a grid, with TIDE traced through it. */
+const DIBS_SAMPLE = [..."STEARORIDP"];
+const DIBS_TRACE = [1, 7, 8, 2];
+
 /** A small picture of each game for its card. */
 function GamePreview({ slug }: { slug: string }) {
   if (slug === "her-name") {
@@ -141,6 +145,23 @@ function GamePreview({ slug }: { slug: string }) {
           </b>
         </span>
         <span className={styles.namesHeart}>💗</span>
+      </div>
+    );
+  }
+  if (slug === "dibs") {
+    // A corner of a grid with a word traced through it, and someone calling dibs on it first.
+    return (
+      <div className={styles.tiles} aria-hidden="true">
+        <div className={styles.tileGrid}>
+          {DIBS_SAMPLE.map((ch, i) => (
+            <span key={i} className={DIBS_TRACE.includes(i) ? styles.tileOn : ""}>
+              {ch}
+            </span>
+          ))}
+        </div>
+        <span className={styles.tileCall}>
+          <b>Ann</b> called dibs on <b>TIDE</b>
+        </span>
       </div>
     );
   }

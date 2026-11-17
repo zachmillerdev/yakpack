@@ -1,0 +1,395 @@
+// One Dibs room (vs friends). Each room code maps to one instance of this Durable Object, which holds the room's state
+// and every player's WebSocket. Like the other rooms it uses WebSocket hibernation: state is saved to storage and
+// reloaded when the room wakes, so an idle room costs nothing.
+//
+// The rules: everyone sees the same grid at once and races to find words. The first to send a word calls dibs on it:
+// it's theirs, and nobody else can score it. The round ends when the clock runs out. Then: standings, who found the
+// hidden word (if anyone), and the best theme words nobody claimed.
+import { DurableObject } from "cloudflare:workers";
+import {
+  PING,
+  PONG,
+  cleanName,
+  type Claim,
+  type ClaimResult,
+  type ClientMessage,
+  type JoinError,
+  type Phase,
+  type RoomView,
+  type ServerMessage,
+  type Settings,
+} from "../src/games/dibs/protocol";
+import { GAME, MAX_PLAYERS, ROUND_SECONDS, SIZES } from "../src/games/dibs/settings";
+import type { Env } from "./env";
+import { saveGameSummary } from "./history";
+import { bestMissed, gridById, publicGrid, randomGrid, wordPoints } from "./dibs-data";
+import { USER_HEADER } from "./session";
+
+interface Player {
+  id: string;
+  name: string;
+  /** Secret the player's browser keeps so it can reconnect as the same player. */
+  token: string;
+  joinedAt: number;
+  score: number;
+  connected: boolean;
+  color: number;
+  userId?: string;
+  left?: boolean;
+}
+
+interface RoomState {
+  code: string;
+  createdAt: number;
+  phase: Phase;
+  hostId: string | null;
+  players: Player[];
+  settings: Settings;
+  /** The round's grid, by id (see dibs-data.ts). */
+  gridId: string | null;
+  /** Themes played in this room, so the next round tries a different one. */
+  themes: string[];
+  claims: Claim[];
+  deadline: number | null;
+  emptySince: number | null;
+  startedAt?: number;
+  gameId: string | null;
+}
+
+const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
+const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
+
+export class DibsRoom extends DurableObject<Env> {
+  private room: RoomState | null = null;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+    ctx.blockConcurrencyWhile(async () => {
+      this.room = (await ctx.storage.get<RoomState>("room")) ?? null;
+    });
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith("/init") && request.method === "POST") {
+      if (this.room) return new Response("taken", { status: 409 });
+      this.room = {
+        code: url.searchParams.get("code") ?? "",
+        createdAt: Date.now(),
+        phase: "lobby",
+        hostId: null,
+        players: [],
+        settings: { size: 5, seconds: 120 },
+        gridId: null,
+        themes: [],
+        claims: [],
+        deadline: null,
+        emptySince: Date.now(),
+        gameId: null,
+      };
+      await this.save(UNUSED_ROOM_TTL_MS);
+      return new Response("ok");
+    }
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("Expected a WebSocket", { status: 426 });
+
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    const result = this.join(
+      cleanName(url.searchParams.get("name") ?? ""),
+      url.searchParams.get("token") ?? "",
+      request.headers.get(USER_HEADER) ?? undefined,
+    );
+    if ("error" in result) {
+      server.accept();
+      server.send(JSON.stringify({ type: "error", error: result.error } satisfies ServerMessage));
+      server.close(4000, result.error);
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    const player = result.player;
+    for (const ws of this.ctx.getWebSockets(player.id)) ws.close(4001, "replaced");
+    this.ctx.acceptWebSocket(server, [player.id]);
+    server.send(JSON.stringify({ type: "welcome", playerId: player.id, token: player.token } satisfies ServerMessage));
+    await this.save();
+    this.broadcast();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  private join(name: string, token: string, userId?: string): { player: Player } | { error: JoinError } {
+    const room = this.room;
+    if (!room) return { error: "no_room" };
+    const returning = token ? room.players.find((p) => p.token === token) : undefined;
+    if (returning) {
+      returning.connected = true;
+      returning.left = false;
+      returning.userId ??= userId;
+      room.emptySince = null;
+      return { player: returning };
+    }
+    if (!name) return { error: "bad_name" };
+    const sameName = room.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    if (sameName && ((userId && sameName.userId === userId) || !sameName.connected)) {
+      // The same person again (another tab, a lost ticket), or someone who dropped out coming back: their spot back.
+      sameName.connected = true;
+      sameName.left = false;
+      sameName.userId = userId ?? sameName.userId;
+      room.emptySince = null;
+      return { player: sameName };
+    }
+    if (sameName) return { error: "name_taken" };
+    if (room.players.filter((p) => !p.left).length >= MAX_PLAYERS) return { error: "room_full" };
+    const taken = new Set(room.players.map((p) => p.color));
+    const player: Player = {
+      id: crypto.randomUUID(),
+      name,
+      token: crypto.randomUUID(),
+      joinedAt: Date.now(),
+      score: 0,
+      connected: true,
+      color: [0, 1, 2, 3, 4, 5, 6, 7].find((c) => !taken.has(c)) ?? 0,
+      userId,
+    };
+    room.players.push(player);
+    room.hostId ??= player.id;
+    room.emptySince = null;
+    return { player };
+  }
+
+  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
+    const room = this.room;
+    if (!room || typeof raw !== "string") return;
+    const playerId = this.ctx.getTags(ws)[0];
+    const player = room.players.find((p) => p.id === playerId);
+    if (!player) return;
+    let msg: ClientMessage;
+    try {
+      msg = JSON.parse(raw) as ClientMessage;
+    } catch {
+      return;
+    }
+    const isHost = this.effectiveHostId() === player.id;
+
+    switch (msg.type) {
+      case "settings": {
+        if (!isHost || room.phase === "playing") return;
+        const size = SIZES.find((s) => s === msg.settings?.size);
+        const seconds = ROUND_SECONDS.find((s) => s === msg.settings?.seconds);
+        if (size && seconds) room.settings = { size, seconds };
+        break;
+      }
+      case "start":
+      case "playAgain": {
+        if (!isHost || room.phase === "playing") return;
+        this.startRound();
+        break;
+      }
+      case "claim": {
+        if (room.phase !== "playing" || !room.deadline || Date.now() > room.deadline) return;
+        const word = String(msg.word ?? "")
+          .toLowerCase()
+          .replace(/[^a-z]/g, "");
+        const grid = this.grid();
+        if (!grid) return;
+        const reply = (claim: ClaimResult) => ws.send(JSON.stringify({ type: "claimed", claim } satisfies ServerMessage));
+        if (!grid.words.includes(word)) {
+          reply({ word, result: "not_in_grid" });
+          return;
+        }
+        // The room handles one message at a time, so whoever's message arrives first gets the word.
+        const already = room.claims.find((c) => c.word === word);
+        if (already) {
+          reply({ word, result: already.by === player.id ? "yours" : "taken", by: already.by });
+          return;
+        }
+        const points = wordPoints(grid, word);
+        room.claims.unshift({ word, by: player.id, points, theme: grid.themeWords.includes(word), hidden: word === grid.hidden });
+        player.score += points;
+        reply({ word, result: "yours" });
+        break;
+      }
+      case "lobby": {
+        if (!isHost || room.phase !== "over") return;
+        room.phase = "lobby";
+        room.players = room.players.filter((p) => !p.left);
+        break;
+      }
+      case "kick": {
+        if (!isHost || msg.playerId === player.id) return;
+        const target = room.players.find((p) => p.id === msg.playerId);
+        if (!target) return;
+        for (const s of this.ctx.getWebSockets(target.id)) {
+          s.send(JSON.stringify({ type: "error", error: "kicked" } satisfies ServerMessage));
+          s.close(4002, "kicked");
+        }
+        room.players = room.players.filter((p) => p.id !== target.id);
+        if (room.hostId === target.id) room.hostId = this.effectiveHostId();
+        break;
+      }
+      case "leave": {
+        player.connected = false;
+        player.left = true;
+        if (room.phase === "lobby") room.players = room.players.filter((p) => p.id !== player.id);
+        if (room.hostId === player.id) room.hostId = this.effectiveHostId();
+        ws.close(1000, "left");
+        if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+        break;
+      }
+      default:
+        return;
+    }
+    await this.save();
+    this.broadcast();
+  }
+
+  async webSocketClose(ws: WebSocket): Promise<void> {
+    await this.handleDisconnect(ws);
+  }
+
+  async webSocketError(ws: WebSocket): Promise<void> {
+    await this.handleDisconnect(ws);
+  }
+
+  private async handleDisconnect(ws: WebSocket): Promise<void> {
+    const room = this.room;
+    if (!room) return;
+    const playerId = this.ctx.getTags(ws)[0];
+    const player = room.players.find((p) => p.id === playerId);
+    if (!player || this.ctx.getWebSockets(player.id).some((s) => s !== ws && s.readyState === WebSocket.OPEN)) return;
+    player.connected = false;
+    if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+    await this.save();
+    this.broadcast();
+  }
+
+  /** The clock ran out, or the room has been empty long enough to delete. */
+  async alarm(): Promise<void> {
+    const room = this.room;
+    if (!room) return;
+    if (room.phase === "playing" && room.deadline && Date.now() >= room.deadline) {
+      await this.endRound();
+      await this.save();
+      this.broadcast();
+      return;
+    }
+    if (room.emptySince && Date.now() - room.emptySince >= (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS) - 1000) {
+      await this.destroy();
+      return;
+    }
+    await this.save();
+  }
+
+  private grid(): ReturnType<typeof publicGrid> | null {
+    const record = this.room?.gridId ? gridById(this.room.gridId) : null;
+    return record ? publicGrid(record) : null;
+  }
+
+  private startRound(): void {
+    const room = this.room!;
+    const record = randomGrid(room.settings.size, room.themes.slice(-6));
+    room.gridId = record.id;
+    room.themes.push(record.theme);
+    room.claims = [];
+    room.gameId = null;
+    room.players = room.players.filter((p) => !p.left);
+    for (const p of room.players) p.score = 0;
+    room.phase = "playing";
+    room.startedAt = Date.now();
+    room.deadline = Date.now() + room.settings.seconds * 1000;
+  }
+
+  private async endRound(): Promise<void> {
+    const room = this.room!;
+    room.phase = "over";
+    room.deadline = null;
+    const grid = this.grid();
+    const players = room.players.filter((p) => !p.left && (p.score > 0 || p.connected));
+    // One row per user: two players in the same browser (two tabs) share one, so only the first is saved.
+    const seen = new Set<string>();
+    const saved = players.filter((p) => p.userId && !seen.has(p.userId) && seen.add(p.userId));
+    if (!grid || !saved.length) return;
+    try {
+      room.gameId = await saveGameSummary(this.env, {
+        gameType: GAME,
+        settings: {
+          mode: "friends",
+          size: room.settings.size,
+          seconds: room.settings.seconds,
+          grid: room.gridId,
+          // Oldest first, so the results page can replay them in order.
+          claims: Array.from({ length: room.claims.length }, (_, i) => room.claims[room.claims.length - 1 - i]).map((c) => ({
+            word: c.word,
+            by: room.players.find((p) => p.id === c.by)?.name ?? "",
+          })),
+          colors: Object.fromEntries(room.players.map((p) => [p.name, p.color])),
+        },
+        startedAt: room.startedAt ?? Date.now(),
+        finishedAt: Date.now(),
+        players: saved.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
+      });
+    } catch (err) {
+      console.error("Couldn't save a Dibs game", err);
+    }
+  }
+
+  private effectiveHostId(): string | null {
+    const room = this.room!;
+    const host = room.players.find((p) => p.id === room.hostId);
+    if (host?.connected) return host.id;
+    const stand = room.players.filter((p) => p.connected).sort((a, b) => a.joinedAt - b.joinedAt)[0];
+    return stand?.id ?? room.hostId;
+  }
+
+  private async destroy(): Promise<void> {
+    this.room = null;
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+  }
+
+  private async save(extraTtl?: number): Promise<void> {
+    const room = this.room;
+    if (!room) return;
+    await this.ctx.storage.put("room", room);
+    const times: number[] = [];
+    if (room.phase === "playing" && room.deadline) times.push(room.deadline);
+    if (room.emptySince) times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
+    if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
+    else await this.ctx.storage.deleteAlarm();
+  }
+
+  private broadcast(): void {
+    const room = this.room;
+    if (!room) return;
+    const view = this.view();
+    for (const ws of this.ctx.getWebSockets()) {
+      const playerId = this.ctx.getTags(ws)[0];
+      if (!room.players.some((p) => p.id === playerId)) continue;
+      try {
+        ws.send(JSON.stringify({ type: "state", room: view, you: playerId } satisfies ServerMessage));
+      } catch {
+        // Closing; its close handler tidies up.
+      }
+    }
+  }
+
+  private view(): RoomView {
+    const room = this.room!;
+    const hostId = this.effectiveHostId();
+    const grid = room.phase !== "lobby" ? this.grid() : null;
+    const over = room.phase === "over";
+    const claimed = new Set(room.claims.map((c) => c.word));
+    return {
+      code: room.code,
+      phase: room.phase,
+      settings: room.settings,
+      players: room.players
+        .filter((p) => !p.left)
+        .map((p) => ({ id: p.id, name: p.name, isHost: p.id === hostId, connected: p.connected, score: p.score, color: p.color })),
+      grid,
+      claims: room.claims,
+      deadline: room.phase === "playing" ? room.deadline : null,
+      hiddenBy: over && grid ? (room.claims.find((c) => c.word === grid.hidden)?.by ?? null) : null,
+      missed: over && grid ? bestMissed(grid, claimed) : [],
+      gameId: over ? room.gameId : null,
+    };
+  }
+}

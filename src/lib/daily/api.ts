@@ -7,7 +7,7 @@ import { topBand, topPercent } from "./daily";
 /** What the shared daily pages need to know about a game. */
 export interface DailyInfo {
   /** The game's address: /api/<slug>/daily, /games/<slug>. */
-  slug: "slice" | "ballpark" | "her-name";
+  slug: "slice" | "ballpark" | "her-name" | "dibs";
   /** "Slice" */
   gameName: string;
   /** "Daily pie #142" */

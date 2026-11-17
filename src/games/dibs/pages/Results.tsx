@@ -1,0 +1,110 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router";
+import type { DibsGameResult } from "../../../lib/apiTypes";
+import { longDate } from "../../../lib/daily/daily";
+import { useDocumentTitle } from "../../../lib/useDocumentTitle";
+import { HIDDEN_BONUS } from "../settings";
+import { getTheme } from "../themes";
+import { fetchGame } from "../lib/api";
+import Grid from "../components/Grid";
+import Words from "../components/Words";
+import { DibsShell } from "../Dibs";
+import ui from "../../ballpark/components/ui.module.css";
+import styles from "../Dibs.module.css";
+
+const MEDALS = ["🥇", "🥈", "🥉"];
+
+/** /dibs/results/:id: one finished game, Daily or vs friends. The grid, who found what, and the best words nobody found. */
+export default function Results() {
+  useDocumentTitle("Results · Dibs", "/icons/dibs.svg");
+  const { id = "" } = useParams();
+  const [game, setGame] = useState<DibsGameResult | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    fetchGame(id).then(setGame, () => setFailed(true));
+  }, [id]);
+
+  const back = { to: "/dibs", label: "Dibs" };
+  if (!game) {
+    return (
+      <DibsShell back={back}>
+        <section className={ui.panel}>
+          <p className={failed ? ui.error : ui.muted}>{failed ? "Couldn't find that game." : "Loading…"}</p>
+        </section>
+      </DibsShell>
+    );
+  }
+
+  const theme = getTheme(game.theme);
+  const daily = game.mode === "daily";
+  const you = game.players.find((p) => p.isYou);
+  const winner = game.players[0];
+  const title = daily
+    ? `${you ? "You" : (winner?.name ?? "They")} scored ${winner?.score ?? 0}`
+    : game.players.length > 1 && game.players[1].score === winner?.score
+      ? "It's a tie!"
+      : `${winner?.isYou ? "You" : winner?.name} won`;
+
+  return (
+    <DibsShell back={back}>
+      <div>
+        <span className={styles.kicker}>
+          {daily ? `Daily #${game.number} · ${longDate(game.day!)}` : `Vs friends · ${game.size}×${game.size}`} ·{" "}
+          {theme?.title ?? game.theme}
+        </span>
+        <h2 className={styles.overTitle}>{title}</h2>
+      </div>
+      <div className={styles.overGrid}>
+        <div className={styles.column}>
+          <section className={ui.panel}>
+            <Grid letters={game.letters} size={game.size} still className={styles.mini} />
+          </section>
+          {!daily && (
+            <section className={ui.panel}>
+              <ol className={styles.standings}>
+                {game.players.map((p) => (
+                  <li key={p.player}>
+                    <span aria-hidden="true">{MEDALS[p.place - 1] ?? "·"}</span>
+                    <span>
+                      {p.name}
+                      {p.isYou && " (you)"}
+                    </span>
+                    <span className={styles.pts}>{p.score}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
+        <div className={styles.column}>
+          <div className={styles.star}>
+            ⭐{" "}
+            {game.hiddenBy
+              ? `${daily ? (you ? "You" : game.hiddenBy) : game.hiddenBy} found the hidden word`
+              : daily
+                ? "The hidden word was"
+                : "Nobody found the hidden word"}{" "}
+            <b>{game.hidden}</b>
+            {game.hiddenBy && ` · +${HIDDEN_BONUS}`}
+          </div>
+          <section className={ui.panel}>
+            <span className={styles.kicker}>
+              {game.words.length} {game.words.length === 1 ? "word" : "words"} found
+            </span>
+            <div style={{ marginTop: 8 }}>
+              <Words words={game.words} />
+            </div>
+          </section>
+          {game.missed.length > 0 && (
+            <section className={ui.panel}>
+              <span className={styles.kicker}>{daily ? "Best words missed" : "Nobody called dibs on"}</span>
+              <div style={{ marginTop: 8 }}>
+                <Words words={game.missed} />
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+    </DibsShell>
+  );
+}

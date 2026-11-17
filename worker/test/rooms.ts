@@ -2,7 +2,7 @@
 import { env, runInDurableObject } from "cloudflare:test";
 import { call, connect, type Client } from "./helpers";
 
-export type Game = "ballpark" | "slice";
+export type Game = "ballpark" | "slice" | "dibs";
 
 /** A state message, as either room sends it. */
 export interface StateMsg<View> {
@@ -58,7 +58,7 @@ export async function refused(game: Game, code: string, name: string, opts: { co
 
 /** The Durable Object for a room code (or a daily's name, "daily:<day>:<user id>"). */
 export function roomStub(game: Game, name: string): DurableObjectStub {
-  const ns = game === "ballpark" ? env.BALLPARK_ROOMS : env.SLICE_ROOMS;
+  const ns = { ballpark: env.BALLPARK_ROOMS, slice: env.SLICE_ROOMS, dibs: env.DIBS_ROOMS }[game];
   return ns.get(ns.idFromName(name));
 }
 

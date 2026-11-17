@@ -13,6 +13,9 @@ import HerNameDaily from "./games/her-name/pages/Daily";
 import HerNamePastRollCalls from "./games/her-name/pages/PastRollCalls";
 import HerNameResults from "./games/her-name/pages/Results";
 import HerNameAll from "./games/her-name/pages/NameThemAll";
+import DibsDaily from "./games/dibs/pages/Daily";
+import DibsPastDailies from "./games/dibs/pages/PastDailies";
+import DibsResults from "./games/dibs/pages/Results";
 import NotFound from "./pages/NotFound";
 import Privacy from "./pages/Privacy";
 import ScrollToTop from "./lib/ScrollToTop";
@@ -40,6 +43,9 @@ export default function App() {
         <Route path="/her-name/past-roll-calls" element={<HerNamePastRollCalls />} />
         <Route path="/her-name/results/:id" element={<HerNameResults />} />
         <Route path="/her-name/all" element={<HerNameAll />} />
+        <Route path="/dibs/daily/:day" element={<DibsDaily />} />
+        <Route path="/dibs/past-dailies" element={<DibsPastDailies />} />
+        <Route path="/dibs/results/:id" element={<DibsResults />} />
         {/* The games' old addresses, from when they lived at zachmiller.dev/games/…. */}
         <Route path="/games/*" element={<OldAddress />} />
         <Route path="/games" element={<OldAddress />} />

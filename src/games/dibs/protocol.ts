@@ -1,0 +1,84 @@
+// Messages between a Dibs player's browser and the room server (vs friends), over a WebSocket. Shared by both sides.
+export { PING, PONG } from "../../lib/rooms/heartbeat";
+export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
+import type { SIZES, ROUND_SECONDS } from "./settings";
+
+export type GridSize = (typeof SIZES)[number];
+export type RoundSeconds = (typeof ROUND_SECONDS)[number];
+
+export interface Settings {
+  size: GridSize;
+  seconds: RoundSeconds;
+}
+
+/** lobby → playing (everyone finds words at once) → over. */
+export type Phase = "lobby" | "playing" | "over";
+
+export interface PublicPlayer {
+  id: string;
+  name: string;
+  isHost: boolean;
+  connected: boolean;
+  score: number;
+  /** Their colour, 0–7, for the words they call dibs on. */
+  color: number;
+}
+
+/** A word someone called dibs on. */
+export interface Claim {
+  word: string;
+  by: string;
+  points: number;
+  theme: boolean;
+  hidden: boolean;
+}
+
+/** The round's grid. `words` (every word in it) and `hidden` are sent so the browser can check guesses at once. */
+export interface PublicGrid {
+  letters: string;
+  size: number;
+  theme: string;
+  themeWords: string[];
+  words: string[];
+  hidden: string;
+}
+
+export interface RoomView {
+  code: string;
+  phase: Phase;
+  settings: Settings;
+  players: PublicPlayer[];
+  grid: PublicGrid | null;
+  /** Newest first. */
+  claims: Claim[];
+  deadline: number | null;
+  /** Once the round is over: who found the hidden word (if anyone), and the 3 best words nobody claimed. */
+  hiddenBy: string | null;
+  missed: { word: string; points: number; theme: boolean }[];
+  gameId: string | null;
+}
+
+export type ClientMessage =
+  | { type: "settings"; settings: Settings }
+  | { type: "start" }
+  | { type: "claim"; word: string }
+  | { type: "playAgain" }
+  /** Back to the lobby (to change the settings). */
+  | { type: "lobby" }
+  | { type: "kick"; playerId: string }
+  | { type: "leave" };
+
+export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked";
+
+/** How a claim went: yours, someone else's first, not a word in this grid. */
+export type ClaimResult = { word: string; result: "yours" | "taken" | "not_in_grid"; by?: string };
+
+export type ServerMessage =
+  | { type: "welcome"; playerId: string; token: string }
+  | { type: "state"; room: RoomView; you: string }
+  | { type: "claimed"; claim: ClaimResult }
+  | { type: "error"; error: JoinError }
+  | { type: "notice"; message: string };
+
+/** Up to 8 players' colours, in the Game tiles palette. Index = PublicPlayer.color. */
+export const PLAYER_COLORS = ["#f2a33a", "#6a7cf0", "#e8657f", "#2fb39a", "#b26ae0", "#e0b92f", "#4fa3e0", "#8a8f99"];

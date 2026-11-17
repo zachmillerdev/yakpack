@@ -1,0 +1,56 @@
+// Dibs' Daily routes (see the list at the top of index.ts). The browser plays the grid; the server hands it out and,
+// when the play is saved, checks every word is really in the grid and works out the points itself.
+//   POST /api/dibs/daily/:day/start    Start a day's Daily: its grid and every word in it (counts toward your streak)
+//   POST /api/dibs/daily/:day/finish   The words you found: { words: ["pear", …] }
+import type { Env } from "./env";
+import { currentUser } from "./session";
+import { finishPlayStatements, getDay, hasFinished, startPlay } from "./daily";
+import { saveGameSummary } from "./history";
+import { DIBS_DAILY } from "./dibs-daily";
+import { gridById, publicGrid, wordPoints } from "./dibs-data";
+import { GAME } from "../src/games/dibs/settings";
+import { DAY_PATTERN } from "../src/lib/daily/daily";
+
+const json = (body: unknown, status = 200) => Response.json(body, { status });
+
+/** A Dibs address, or null if it isn't one. */
+export async function dibsRoutes(request: Request, env: Env, pathname: string): Promise<Response | null> {
+  const m = pathname.match(/^\/api\/dibs\/daily\/([0-9-]+)\/(start|finish)$/);
+  if (!m || !DAY_PATTERN.test(m[1])) return null;
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "no_session" }, 401);
+  const day = m[1];
+  const row = await getDay(env, DIBS_DAILY, day);
+  const record = row ? gridById(row.itemIds[0]) : null;
+  if (!row || !record) return json({ error: "not_found" }, 404);
+  if (await hasFinished(env, GAME, day, user)) return json({ error: "finished" }, 409);
+  const grid = publicGrid(record);
+  if (m[2] === "start") {
+    await startPlay(env, GAME, day, user.id);
+    return json({ grid, number: row.number });
+  }
+
+  const body = (await request.json().catch(() => null)) as { words?: unknown } | null;
+  if (!Array.isArray(body?.words) || body.words.length > 2000 || !body.words.every((w) => typeof w === "string"))
+    return json({ error: "bad_request" }, 400);
+  // Only words really in the grid count, once each; anything else is dropped.
+  const inGrid = new Set(grid.words);
+  const found = [...new Set((body.words as string[]).map((w) => w.toLowerCase()))].filter((w) => inGrid.has(w));
+  const total = found.reduce((sum, w) => sum + wordPoints(grid, w), 0);
+  await startPlay(env, GAME, day, user.id);
+  const finishedAt = Date.now();
+  const gameId = await saveGameSummary(
+    env,
+    {
+      gameType: GAME,
+      settings: { mode: "daily", day, number: row.number, grid: record.id, found },
+      startedAt: finishedAt,
+      finishedAt,
+      players: [{ userId: user.id, name: user.displayName || "You", score: total }],
+      keepDisplayNames: true,
+    },
+    (id) => finishPlayStatements(env, { game: GAME, day, userId: user.id, total, scores: [total], gameId: id, finishedAt }),
+  );
+  return json({ gameId, total });
+}

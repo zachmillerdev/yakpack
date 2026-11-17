@@ -1,0 +1,30 @@
+# Words Dibs never counts and never lets a grid contain: slurs, and words about sexual violence. Swear words are fine
+# and count like any other. One per line; the build also blocks their plurals and -ed/-ing forms.
+chink
+coon
+coons
+dyke
+fag
+fagg
+faggot
+faggots
+faggy
+gook
+gooks
+homo
+kike
+kikes
+kkk
+lesbo
+molest
+negro
+nigga
+nigger
+niggers
+queer
+rape
+raped
+rapist
+retard
+spic
+spics

@@ -2,7 +2,9 @@
 import { getCategory } from "../src/games/slice/categories";
 import { getCategory as getHerNameCategory } from "../src/games/her-name/categories";
 import { GAME } from "../src/games/her-name/settings";
-import type { BallparkGameResult, GameResult, HerNameGameResult, MyGame, SliceGameResult } from "../src/lib/apiTypes";
+import type { BallparkGameResult, DibsGameResult, GameResult, HerNameGameResult, MyGame, SliceGameResult } from "../src/lib/apiTypes";
+import { bestMissed, gridById, publicGrid, wordPoints } from "./dibs-data";
+import { DAILY_SECONDS } from "../src/games/dibs/settings";
 import type { Env } from "./env";
 import { newId, type User } from "./session";
 import { topPercent } from "../src/lib/daily/daily";
@@ -181,6 +183,7 @@ export async function gameResult(env: Env, id: string, viewer: User | null): Pro
   if (type === "ballpark") return ballparkGame(env, id, viewer);
   if (type === "slice") return sliceGame(env, id, viewer);
   if (type === GAME) return herNameGame(env, id, viewer);
+  if (type === "dibs") return dibsGame(env, id, viewer);
   return null;
 }
 
@@ -334,5 +337,69 @@ export async function herNameGame(env: Env, id: string, viewer: User | null): Pr
     finishedAt: game.finished_at,
     isYou: viewer?.id === game.user_id,
     rounds: settings.rounds.map((r) => ({ ...r, title: getHerNameCategory(r.category)?.title ?? "A retired category" })),
+  };
+}
+
+/** What a Dibs game saves in its settings JSON (see dibs.ts and dibs-room.ts). */
+type SavedDibsSettings =
+  | { mode: "daily"; day: string; number: number; grid: string; found: string[] }
+  | {
+      mode: "friends";
+      size: number;
+      seconds: number;
+      grid: string;
+      claims: { word: string; by: string }[];
+      colors: Record<string, number>;
+    };
+
+/** One Dibs game (anyone with the link can see it). Points are worked out again from the grid. */
+export async function dibsGame(env: Env, id: string, viewer: User | null): Promise<DibsGameResult | null> {
+  const game = await env.DB.prepare("SELECT settings, finished_at FROM games WHERE id = ? AND game_type = 'dibs'")
+    .bind(id)
+    .first<{ settings: string; finished_at: number }>();
+  if (!game) return null;
+  const settings = JSON.parse(game.settings) as SavedDibsSettings;
+  const record = gridById(settings.grid);
+  if (!record) return null;
+  const grid = publicGrid(record);
+  const { results: playerRows } = await env.DB.prepare(
+    "SELECT user_id, display_name, score, place FROM game_players WHERE game_id = ? ORDER BY place, display_name",
+  )
+    .bind(id)
+    .all<{ user_id: string; display_name: string; score: number; place: number }>();
+  const daily = settings.mode === "daily";
+  const found = daily ? settings.found.map((word) => ({ word, by: playerRows[0]?.display_name ?? "" })) : settings.claims;
+  const colors: Record<string, number> = daily ? {} : settings.colors;
+  const words = found.map(({ word, by }) => ({
+    word,
+    by,
+    points: wordPoints(grid, word),
+    theme: grid.themeWords.includes(word),
+    hidden: word === grid.hidden,
+    color: colors[by],
+  }));
+  return {
+    id,
+    gameType: "dibs",
+    mode: settings.mode,
+    day: daily ? settings.day : undefined,
+    number: daily ? settings.number : undefined,
+    size: record.size,
+    seconds: daily ? DAILY_SECONDS : settings.seconds,
+    finishedAt: game.finished_at,
+    letters: grid.letters,
+    theme: grid.theme,
+    hidden: grid.hidden,
+    players: playerRows.map((p, i) => ({
+      player: i,
+      name: p.display_name,
+      score: p.score,
+      place: p.place,
+      isYou: p.user_id === viewer?.id,
+      color: colors[p.display_name] ?? i,
+    })),
+    words,
+    hiddenBy: words.find((w) => w.hidden)?.by ?? null,
+    missed: bestMissed(grid, new Set(words.map((w) => w.word))),
   };
 }

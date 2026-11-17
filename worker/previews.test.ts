@@ -61,6 +61,10 @@ describe("link previews", () => {
     ["/her-name/daily/2026-11-15", "Her name daily roll call"],
     ["/her-name/past-roll-calls", "Her name past roll calls"],
     ["/her-name/all", "Name them all · Her name"],
+    ["/dibs", "Dibs"],
+    ["/dibs/daily/2026-11-15", "Dibs daily"],
+    ["/dibs/past-dailies", "Dibs past dailies"],
+    ["/dibs?room=KQTR", "Join my Dibs game"],
   ])("titles %s as %s", async (path, title) => {
     expect((await page(path)).title).toBe(title);
   });

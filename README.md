@@ -10,6 +10,7 @@ Yak Pack, a herd of games for curious minds, live at [yakpack.fun](https://yakpa
 | Ballpark: guess the answer, scored on how close you get, plus a Daily. Rooms of up to 8 players | `/ballpark`    |
 | Slice: name the biggest slices of the pie, plus a Daily pie. Rooms of up to 8 players           | `/slice`       |
 | Her name: how many women can you name? A Daily roll call, and a list that keeps growing         | `/her-name`    |
+| Dibs: find words in a letter grid, plus a Daily grid. Rooms of up to 8 players                  | `/dibs`        |
 
 Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every push to `main` deploys automatically.
 
@@ -28,9 +29,12 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 | `src/games/slice/`               | Everything for Slice. `categories.ts` holds every category and its answers (usually 8); `lists.ts` the lists players pick answers from.                                                |
 | `src/games/her-name/`            | Everything for Her name. `categories.ts` names the roll call's categories; `women.ts` loads the women list and matches typed names.                                                    |
 | `scripts/her-name/`              | Builds Her name's women list from Wikidata and Wikipedia (`build.mjs`, with each category's query in `queries.mjs`).                                                                   |
+| `src/games/dibs/`                | Everything for Dibs. `themes.ts` lists the themes; `solver.ts` finds every word in a grid; `data/` is built by `scripts/dibs/build.mjs`.                                               |
+| `scripts/dibs/`                  | Builds Dibs' word list, theme words and pre-made grids (`build.mjs`), leaving out `blocked.txt`.                                                                                       |
 | `src/lib/rooms/`                 | The browser side of multiplayer rooms, shared by Ballpark and Slice: the WebSocket connection that survives phone drops (`useRoomSocket.ts`) and the reconnect secrets (`tickets.ts`). |
 | `worker/index.ts`                | The server's routes: Think Twice grading (`POST /api/grade`) and creating Ballpark and Slice rooms.                                                                                    |
 | `worker/ballpark-room.ts`        | One Ballpark multiplayer room (a Cloudflare Durable Object): players, host controls, timer. Saves each finished game to the database.                                                  |
+| `worker/dibs-room.ts`            | One Dibs room: who called dibs on each word first, the round's clock. Saves each finished game. `dibs.ts` serves the Daily; `dibs-data.ts` holds the words and grids.                  |
 | `worker/slice-room.ts`           | One Slice room: turn order, right and wrong answers, turn timers. Saves each finished game's standings.                                                                                |
 | `worker/session.ts`              | Guest users and session cookies.                                                                                                                                                       |
 | `worker/history.ts`              | Saving finished games, and reading them back for the history and results pages.                                                                                                        |
@@ -108,6 +112,18 @@ Type as many women as you can. The women are everyone Wikidata records as a woma
 
 **Adding a category:** add it to `categories.ts` and its Wikidata query to `scripts/her-name/queries.mjs`, rebuild, and check its count is sensible (over 1,000 where possible).
 
+## Dibs
+
+Find words by tracing neighbouring letters (diagonals too) in a grid: drag across them, tap them one at a time (tap the last one again to send), or type on a keyboard and press Enter. Words need 3+ letters. Points: 1 for 3–4 letters, 2 for 5, 3 for 6, 5 for 7+ (`pointsFor` in `settings.ts`).
+
+- **Themes:** each grid has one of 12 themes (`themes.ts`); its words score double. Each grid also hides a common 8–9 letter word worth +20 more, revealed at the end with who found it.
+- **Daily:** one 5×5 grid for everyone, 2 minutes. A theme isn't used again within 10 days (`repeatWindow`), then one of its grids is picked (`worker/dibs-daily.ts`). There's no room: the browser plays it and keeps your words in `localStorage` (a reload carries on, with the clock still running), then `POST /api/dibs/daily/:day/finish` sends the words; the server keeps only words really in the grid and works out the points itself (`worker/dibs.ts`). Results show the hidden word and the 3 best theme words you missed. The share text is "Dibs #12 · 31 points · Top 18%", then the word count and whether you found the hidden word.
+- **Vs friends:** rooms of up to 8 (`DibsRoom`). The host picks 5×5 or 6×6 and 1, 2 or 3 minutes. Everyone plays the same grid at once; the first to send a word claims it ("calls dibs"), and nobody else can score it. The room handles one message at a time, so the first to arrive wins. At the end: standings, who found the hidden word, and the 3 best theme words nobody claimed. "Play again" deals a new grid with a theme not used in the room's last 6 games.
+- **Words:** ENABLE (a public-domain word list, about 168,000 words of 3–15 letters) minus `scripts/dibs/blocked.txt` (slurs and words about sexual violence; swear words count) and their plurals and endings. After editing it, `node scripts/dibs/build.mjs --words-only` rebuilds just the word list, keeping the grids. Only the Worker loads it (`data/words.ts`, about 1.8 MB); the browser gets each grid's word list from the server. The "missed" lists show theme words only, since ENABLE has many obscure words.
+- **Grids:** 200 pre-made per theme per size (4,800). Each hides its long word along a path, has a few short theme words laid in, and is filled with letters weighted toward the theme. A grid is kept only if no blocked word can be traced in it and it has enough words (5×5: 6+ theme words, 60+ words; 6×6: 8+ and 100+). Grids are stored as `"LETTERS:hidden"` and named by size, theme and index (`5-food-12`), which is what games save.
+
+**Rebuilding the data:** `node scripts/dibs/build.mjs`. It downloads ENABLE once, and asks Claude (`ANTHROPIC_API_KEY` from `.dev.vars`) for each theme's words and hidden words, keeping only real words in the list. Both are cached in `scripts/dibs/.cache/` (git-ignored), so a rerun is free; delete a theme's files there to ask again. The game never calls Claude. A rebuild makes new grids, so games saved before it would show different letters: keep old grids' indexes or don't rebuild once it's live.
+
 ## Link previews
 
 When a link to the site is shared (iMessage, WhatsApp, Slack, Discord…), the card comes from tags in the page's HTML: these apps don't run the site's JavaScript. `index.html` has the whole site's preview, and for the app's pages the Worker swaps in each page's own (`worker/previews.ts`, which is why `run_worker_first` in `wrangler.toml` includes the pages):
@@ -158,11 +174,13 @@ The screens. These render the real app (`src/test/render.tsx` puts `App` in a me
 - `src/lib/rooms/useRoomSocket.test.tsx`: the room connection: reconnecting with backoff, the heartbeat, taps made while offline, errors and leaving (with fake timers).
 - `src/lib/sound.test.tsx`, `src/lib/session.test.tsx`, `src/games/ballpark/lib/viewport.test.tsx`: sound effects, the guest session, and the phone keyboard fix.
 - `src/games/her-name/HerName.test.tsx`, `women.test.ts`, `data.test.ts`: Her name's screens (a whole roll call with the clock faked, sharing, results, Name them all) on a small made-up list; name matching; and checks on the real list (famous names that must match, categories that must be big enough).
+- `src/games/dibs/Dibs.test.tsx`, `solver.test.ts`, `data.test.ts`: Dibs' screens (the home cards, a Daily played to the end, a room's lobby, round and game over); finding words in a grid; and checks on the real data (every grid's hidden word can be traced, no blocked word can, enough theme words, themes catch the right words).
 - `src/pages/AccountButton.test.tsx`: the sign-in button, the failed message, the account menu and signing out.
 
 The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: a local D1 database with every migration applied (`test/setup.ts`), real Durable Objects, and the rate limits. Each test file starts with an empty database, shared by the tests in that file. `test/helpers.ts` makes guests (with session cookies) and WebSocket clients; `test/rooms.ts` joins rooms and reaches into a room's Durable Object (to move a clock into the past, then run its alarm). The Claude API key is a stand-in (`test-key`), so no test can call the real API; grading tests fake Claude's replies.
 
 - `session.test.ts`: guest users and session cookies (only a hash stored, expiry pushed back, merged guests, the rate limit).
+- `dibs.test.ts`: Dibs' grids and points, the Daily (themes not repeated within 10 days, only real words counted, saved once) and rooms (first to claim a word gets it, the clock, saving, play again, back to the lobby, kicking, cleanup).
 - `her-name.test.ts`: Her name's roll call (two rounds a day, never the same group; starting, finishing once, Top % and streaks; bad saves refused) and the Name them all list (once each, moved on sign-in).
 - `auth.test.ts`: signing in with Google (Google's token endpoint faked): a guest becomes the account, a new browser joins it bringing its guest games, cancelled or tampered sign-ins change nothing, safe return pages, signing out.
 - `api.test.ts`: votes, history lists, creating and joining rooms, grading (with Claude's replies faked), the nightly run, unknown addresses.
@@ -203,7 +221,7 @@ Styles use CSS Modules: each component imports its own `Name.module.css`, and cl
 
 Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
-### Dailies: Slice's Daily pie, Ballpark's Daily lineup and Her name's Daily roll call
+### Dailies: Slice's Daily pie, Ballpark's Daily lineup, Her name's Daily roll call and Dibs' Daily
 
 Everyone gets the same puzzle each day, one try each:
 

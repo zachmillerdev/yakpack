@@ -1,0 +1,295 @@
+// Builds Dibs' data, in src/games/dibs/data/:
+//   words.ts    every word that counts (ENABLE, a public-domain word list, minus scripts/dibs/blocked.txt)
+//   themes.json each theme's words (THEMES in src/games/dibs/themes.ts), worth double
+//   grids.json  the pre-made grids, 200 per theme per size: letters, plus the hidden long word
+//
+//   node scripts/dibs/build.mjs               everything (new grids, so only before any games are saved)
+//   node scripts/dibs/build.mjs --words-only  just words.ts (after changing blocked.txt), keeping the grids
+//
+// Theme words and hidden words are listed by Claude (Claude Opus 5.5, reading ANTHROPIC_API_KEY from .dev.vars),
+// then kept only if they're real words in the list. Claude's answers are cached in scripts/dibs/.cache (git-ignored),
+// so a rerun costs nothing unless you delete the cache or add a theme. The game itself never calls Claude.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import Anthropic from "@anthropic-ai/sdk";
+import { THEMES } from "../../src/games/dibs/themes.ts";
+import { SIZES } from "../../src/games/dibs/settings.ts";
+import { buildTrie, solve } from "../../src/games/dibs/solver.ts";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(HERE, "../..");
+const CACHE = path.join(HERE, ".cache");
+const OUT = path.join(ROOT, "src/games/dibs/data");
+const GRIDS_PER_THEME = 200;
+/** What a grid needs, by size: theme words findable in it, and words in all. */
+const NEED = { 5: { theme: 6, words: 60 }, 6: { theme: 8, words: 100 } };
+fs.mkdirSync(CACHE, { recursive: true });
+fs.mkdirSync(OUT, { recursive: true });
+
+// ── 1. The words ──────────────────────────────────────────────────────────
+const enableFile = path.join(CACHE, "enable1.txt");
+if (!fs.existsSync(enableFile)) {
+  console.log("Downloading ENABLE…");
+  const res = await fetch("https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt");
+  if (!res.ok) throw new Error(`Couldn't download ENABLE (${res.status})`);
+  fs.writeFileSync(enableFile, await res.text());
+}
+const blockedBase = fs
+  .readFileSync(path.join(HERE, "blocked.txt"), "utf8")
+  .split("\n")
+  .filter((l) => l && !l.startsWith("#"));
+const blocked = new Set(blockedBase.flatMap((w) => [w, `${w}s`, `${w}es`, `${w}ed`, `${w}ing`, `${w}er`, `${w}ers`]));
+const words = fs
+  .readFileSync(enableFile, "utf8")
+  .split(/\r?\n/)
+  .filter((w) => /^[a-z]{3,15}$/.test(w) && !blocked.has(w));
+const dictionary = new Set(words);
+// A TypeScript module (one long string), so the Worker and the tests can both import it. Only the Worker does: the
+// browser gets each grid's words from the server.
+fs.writeFileSync(
+  path.join(OUT, "words.ts"),
+  `// Built by scripts/dibs/build.mjs from ENABLE. Every word that counts, one per line.\nexport default ${JSON.stringify(words.join("\n"))};\n`,
+);
+console.log(`Words: ${words.length}`);
+if (process.argv.includes("--words-only")) process.exit(0);
+
+// ── 2. Theme words and hidden words, from Claude ─────────────────────────
+const env = Object.fromEntries(
+  fs
+    .readFileSync(path.join(ROOT, ".dev.vars"), "utf8")
+    .split("\n")
+    .map((l) => l.match(/^(\w+)\s*=\s*"?(.*?)"?\s*$/))
+    .filter(Boolean)
+    .map((m) => [m[1], m[2]]),
+);
+const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? env.ANTHROPIC_API_KEY });
+
+/** Ask Claude for a list of words, cached by `name`. */
+async function askWords(name, prompt) {
+  const file = path.join(CACHE, `${name}.json`);
+  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8"));
+  const response = await client.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    output_config: {
+      effort: "low",
+      format: {
+        type: "json_schema",
+        schema: {
+          type: "object",
+          properties: { words: { type: "array", items: { type: "string" } } },
+          required: ["words"],
+          additionalProperties: false,
+        },
+      },
+    },
+    messages: [{ role: "user", content: prompt }],
+  });
+  if (response.stop_reason === "refusal") throw new Error(`Claude declined "${name}"`);
+  const text = response.content.find((b) => b.type === "text")?.text ?? "{}";
+  const list = JSON.parse(text).words.map((w) => w.toLowerCase().trim());
+  fs.writeFileSync(file, JSON.stringify(list));
+  return list;
+}
+
+const RULES =
+  "Single words only: lowercase, letters a-z, no spaces, hyphens or proper nouns. Only words an ordinary adult player would recognize; nothing offensive.";
+
+/** Run tasks a few at a time. */
+async function pool(tasks, limit = 4) {
+  const out = [];
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: limit }, async () => {
+      while (i < tasks.length) {
+        const k = i++;
+        out[k] = await tasks[k]();
+      }
+    }),
+  );
+  return out;
+}
+
+console.log("Theme and hidden words (Claude, cached)…");
+const themeWords = {};
+const hiddenWords = {};
+await pool(
+  THEMES.map((t) => async () => {
+    const [short, long, hidden] = await Promise.all([
+      askWords(
+        `theme-${t.id}-short`,
+        `List about 250 common English words of 3 to 5 letters that clearly belong to the theme "${t.title}" (${t.describe}). Include everyday short words and their common plurals. ${RULES}`,
+      ),
+      askWords(
+        `theme-${t.id}-long`,
+        `List about 200 common English words of 6 to 9 letters that clearly belong to the theme "${t.title}" (${t.describe}). ${RULES}`,
+      ),
+      askWords(
+        `hidden-${t.id}`,
+        `List about 120 well-known English words of exactly 8 or 9 letters related to the theme "${t.title}" (${t.describe}). They'll be the hidden bonus word in a word-search game, so each must be a word most adults know instantly. ${RULES}`,
+      ),
+    ]);
+    const set = new Set();
+    for (const w of [...short, ...long]) {
+      if (!dictionary.has(w)) continue;
+      set.add(w);
+      // Plurals count too, when they're words.
+      // ("-es" only where English uses it: after ss, x, z, ch, sh; a word ending in one s is likely plural already. Otherwise "scar" would bring in "scares".)
+      const plural = /(ss|x|z|ch|sh)$/.test(w) ? `${w}es` : `${w}s`;
+      if (dictionary.has(plural)) set.add(plural);
+    }
+    themeWords[t.id] = [...set].sort();
+    hiddenWords[t.id] = [...new Set(hidden)].filter((w) => dictionary.has(w) && w.length >= 8 && w.length <= 9);
+    console.log(`  ${t.id.padEnd(9)} ${String(themeWords[t.id].length).padStart(4)} theme words, ${hiddenWords[t.id].length} hidden words`);
+  }),
+);
+fs.writeFileSync(path.join(OUT, "themes.json"), JSON.stringify(themeWords));
+
+// ── 3. Grids ──────────────────────────────────────────────────────────────
+// Letters for filling in: English letter frequencies, nudged toward the theme's own letters.
+const ENGLISH = {
+  e: 12,
+  t: 9,
+  a: 8,
+  o: 8,
+  i: 7,
+  n: 7,
+  s: 6,
+  r: 6,
+  h: 5,
+  d: 4,
+  l: 4,
+  u: 3,
+  c: 3,
+  m: 3,
+  f: 2,
+  y: 2,
+  w: 2,
+  g: 2,
+  p: 2,
+  b: 2,
+  v: 1,
+  k: 1,
+  x: 0.2,
+  j: 0.2,
+  q: 0.1,
+  z: 0.1,
+};
+const trie = buildTrie(words);
+const blockedTrie = buildTrie(blocked);
+const rand = (n) => Math.floor(Math.random() * n);
+
+function weightsFor(themeList) {
+  const w = { ...ENGLISH };
+  const counts = {};
+  let total = 0;
+  for (const word of themeList)
+    for (const ch of word) {
+      counts[ch] = (counts[ch] ?? 0) + 1;
+      total++;
+    }
+  for (const ch in counts) w[ch] = (w[ch] ?? 0) + (counts[ch] / total) * 60;
+  const entries = Object.entries(w);
+  const sum = entries.reduce((s, [, v]) => s + v, 0);
+  return () => {
+    let r = Math.random() * sum;
+    for (const [ch, v] of entries) if ((r -= v) <= 0) return ch;
+    return "e";
+  };
+}
+
+/** Lay `word` along a random path of free (or matching) cells; true if it fit. */
+function place(cells, size, word) {
+  const near = [];
+  for (let r = 0; r < size; r++)
+    for (let c = 0; c < size; c++) {
+      const list = [];
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          const rr = r + dr;
+          const cc = c + dc;
+          if ((dr || dc) && rr >= 0 && rr < size && cc >= 0 && cc < size) list.push(rr * size + cc);
+        }
+      near.push(list);
+    }
+  const shuffle = (a) => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = rand(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const used = new Set();
+  const pathCells = [];
+  const go = (cell, i) => {
+    if (used.has(cell) || (cells[cell] && cells[cell] !== word[i])) return false;
+    used.add(cell);
+    pathCells.push(cell);
+    if (i === word.length - 1) return true;
+    for (const n of shuffle([...near[cell]])) if (go(n, i + 1)) return true;
+    used.delete(cell);
+    pathCells.pop();
+    return false;
+  };
+  for (const start of shuffle([...cells.keys()])) {
+    if (go(start, 0)) {
+      for (const [k, cell] of pathCells.entries()) cells[cell] = word[k];
+      return true;
+    }
+  }
+  return false;
+}
+
+function makeGrid(size, themeId) {
+  const need = NEED[size];
+  const themeSet = new Set(themeWords[themeId]);
+  const short = themeWords[themeId].filter((w) => w.length >= 3 && w.length <= 5);
+  const hidden = hiddenWords[themeId];
+  const letter = weightsFor(themeWords[themeId]);
+  for (let attempt = 0; attempt < 2000; attempt++) {
+    const cells = Array.from({ length: size * size }, () => "");
+    const secret = hidden[rand(hidden.length)];
+    if (!place(cells, size, secret)) continue;
+    // A few theme words laid in on purpose, so the theme is always worth looking for.
+    for (let k = 0; k < size - 2; k++) place(cells, size, short[rand(short.length)]);
+    for (let i = 0; i < cells.length; i++) if (!cells[i]) cells[i] = letter();
+    const letters = cells.join("");
+    if (solve(letters, blockedTrie).size) continue;
+    const found = solve(letters, trie);
+    if (!found.has(secret) || found.size < need.words) continue;
+    const themed = [...found.keys()].filter((w) => themeSet.has(w));
+    if (themed.length < need.theme || !themed.some((w) => w.length >= 5)) continue;
+    return { letters: letters.toUpperCase(), hidden: secret, words: found.size, themed: themed.length };
+  }
+  return null;
+}
+
+console.log("Grids…");
+const grids = {};
+for (const size of SIZES) {
+  grids[size] = {};
+  for (const t of THEMES) {
+    const list = [];
+    const seen = new Set();
+    let misses = 0;
+    while (list.length < GRIDS_PER_THEME && misses < 50) {
+      const g = makeGrid(size, t.id);
+      if (!g || seen.has(g.letters)) {
+        misses++;
+        continue;
+      }
+      seen.add(g.letters);
+      list.push(g);
+    }
+    grids[size][t.id] = list.map((g) => `${g.letters}:${g.hidden}`);
+    const avg = (k) => (list.reduce((s, g) => s + g[k], 0) / Math.max(1, list.length)).toFixed(0);
+    console.log(
+      `  ${size}×${size} ${t.id.padEnd(9)} ${String(list.length).padStart(3)} grids · ~${avg("words")} words, ~${avg("themed")} theme words`,
+    );
+  }
+}
+fs.writeFileSync(path.join(OUT, "grids.json"), JSON.stringify(grids));
+for (const f of ["words.ts", "themes.json", "grids.json"]) {
+  console.log(`Wrote src/games/dibs/data/${f} (${(fs.statSync(path.join(OUT, f)).size / 1e3).toFixed(0)} KB)`);
+}

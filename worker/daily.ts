@@ -63,8 +63,9 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
   const statements: D1PreparedStatement[] = [];
   for (const day of missing) {
     const recent = new Set<string>();
+    const window = Math.min(g.repeatWindow ?? REPEAT_WINDOW_DAYS, REPEAT_WINDOW_DAYS);
     for (const [d, row] of known)
-      if (d !== day && Math.abs(daysBetween(day, d)) <= REPEAT_WINDOW_DAYS) row.itemIds.forEach((id) => recent.add(g.poolId?.(id) ?? id));
+      if (d !== day && Math.abs(daysBetween(day, d)) <= window) row.itemIds.forEach((id) => recent.add(g.poolId?.(id) ?? id));
     const itemIds = pickDailyItems(ids, recent, g.perDay, Math.random, g.group).map((id) => g.concrete?.(id) ?? id);
     const number = first ? first.number + daysBetween(first.day, day) : 1 + daysBetween(missing[0], day);
     known.set(day, { day, number, itemIds });

@@ -85,7 +85,33 @@ export interface HerNameGameResult {
   rounds: { category: string; title: string; points: number; named: number[] }[];
 }
 
-export type GameResult = BallparkGameResult | SliceGameResult | HerNameGameResult;
+/**
+ * One Dibs game, Daily or vs friends: the grid, every word found (with who found it, by name), and the best words
+ * nobody found. Players are numbered rather than identified.
+ */
+export interface DibsGameResult {
+  id: string;
+  gameType: "dibs";
+  mode: "daily" | "friends";
+  /** The Daily's day and number (Daily only). */
+  day?: string;
+  number?: number;
+  size: number;
+  seconds: number;
+  finishedAt: number;
+  letters: string;
+  theme: string;
+  hidden: string;
+  players: { player: number; name: string; score: number; place: number; isYou: boolean; color: number }[];
+  /** In the order found. */
+  /** `color`: the finder's colour, 0–7 (vs friends). */
+  words: { word: string; points: number; theme: boolean; hidden: boolean; by: string; color?: number }[];
+  /** Who found the hidden word (a name), or null. */
+  hiddenBy: string | null;
+  missed: { word: string; points: number; theme: boolean }[];
+}
+
+export type GameResult = BallparkGameResult | SliceGameResult | HerNameGameResult | DibsGameResult;
 
 // ── Daily modes (Slice's Daily pie so far; see src/lib/daily) ──────────
 

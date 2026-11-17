@@ -72,6 +72,8 @@ export interface DailyGame {
    */
   concrete?: (id: string) => string;
   poolId?: (id: string) => string;
+  /** Days before an item can come back, if not REPEAT_WINDOW_DAYS (for a game with only a few items, like Dibs' 12 themes). */
+  repeatWindow?: number;
 }
 
 // ── Picking a day's items ───────────────────────────────────────────────

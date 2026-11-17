@@ -47,3 +47,10 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 - The cron (04:00 UTC) picks pies a week ahead, for Ballpark's Daily lineup too. A category or question can't repeat within 21 days.
 - Top %: compared with the other players only, and a tie counts as a win, so a perfect score is always Top 1%.
 - Don't worry about cheating (seeing answers in old pies, replaying, and so on).
+
+## Dibs
+
+- Words come from ENABLE only (public domain). No licensed word lists. Swear words count; only slurs (and sexual violence) are blocked, in `scripts/dibs/blocked.txt`.
+- Theme and hidden words are listed by Claude at build time only (`scripts/dibs/build.mjs`); the game never calls Claude.
+- Saved games point at grids by index (`5-food-12`), so don't regenerate the grids once games are saved. Adding grids at the end of a theme's list is fine.
+- "Missed" lists show theme words only: ENABLE has too many obscure words to show the best-scoring ones.

@@ -13,6 +13,7 @@ export interface Env {
   HER_NAME_LIMITER?: RateLimit;
   BALLPARK_ROOMS: DurableObjectNamespace;
   SLICE_ROOMS: DurableObjectNamespace;
+  DIBS_ROOMS: DurableObjectNamespace;
   /** The built React app (dist/), for serving its pages with their link previews (see previews.ts). */
   ASSETS: Fetcher;
   /** The site's database (D1). See migrations/ for its tables. */

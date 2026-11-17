@@ -8,6 +8,8 @@ import { QUESTION_COUNT } from "./ballpark/questions";
 import Slice from "./slice/Slice";
 import { MAX_PLAYERS as SLICE_MAX_PLAYERS } from "./slice/protocol";
 import HerName from "./her-name/HerName";
+import Dibs from "./dibs/Dibs";
+import { MAX_PLAYERS as DIBS_MAX_PLAYERS } from "./dibs/settings";
 
 export interface Game {
   /** The game's address after /games/, like "think-twice" for /games/think-twice. */
@@ -44,6 +46,13 @@ export const GAMES: Game[] = [
     tagline: "How many women can you name?",
     facts: ["Single player", `${__HER_NAME_WOMEN__.toLocaleString("en-US")} women`],
     Component: HerName,
+  },
+  {
+    slug: "dibs",
+    title: "Dibs",
+    tagline: "How many words can you find? Call dibs before your friends do.",
+    facts: [`Up to ${DIBS_MAX_PLAYERS} players`, "Daily grid"],
+    Component: Dibs,
   },
   {
     slug: "think-twice",

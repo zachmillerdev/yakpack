@@ -618,3 +618,55 @@
   top: 16px;
   font-size: 1.6rem;
 }
+
+/* Dibs' card: chunky letter tiles on mint, one word traced in amber. */
+.tiles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 132px;
+  padding: 14px 16px;
+  background: #e8f4f1;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  font-family: "Rubik", system-ui, sans-serif;
+}
+
+.tileGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 30px);
+  gap: 5px;
+}
+
+.tileGrid span {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  border-radius: 7px;
+  background: #fffdf7;
+  box-shadow: 0 3px 0 #d8cbb0;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #173b36;
+}
+
+.tileGrid .tileOn {
+  background: #f2a33a;
+  box-shadow: 0 3px 0 #c47b17;
+  color: #fff;
+}
+
+.tileCall {
+  background: #173b36;
+  color: #fff;
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.tileCall b {
+  font-weight: 800;
+}

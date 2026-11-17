@@ -37,6 +37,8 @@ export interface RoomSocketOptions<View> {
    * room is still on the screen it was sent from, so a late tap can't skip ahead or answer the wrong question.
    */
   screenKey: (room: View) => string;
+  /** Any other message the game's server sends (Dibs' "claimed"). */
+  onMessage?: (msg: { type: string }) => void;
 }
 
 /**
@@ -68,6 +70,8 @@ interface Queued<C> {
  */
 export function useRoomSocket<View, Client, Err extends string>(options: RoomSocketOptions<View>): RoomConnection<View, Client, Err> {
   const { code, name, path, tickets, screenKey } = options;
+  const onMessage = useRef(options.onMessage);
+  onMessage.current = options.onMessage;
   const [room, setRoom] = useState<View | null>(null);
   const [you, setYou] = useState<string | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
@@ -122,6 +126,8 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
           setStatus("closed");
         } else if (msg.type === "notice") {
           setNotice({ message: msg.message, at: Date.now() });
+        } else {
+          onMessage.current?.(msg);
         }
       };
       ws.onclose = () => {

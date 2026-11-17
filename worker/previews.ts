@@ -34,6 +34,12 @@ const GAMES: Record<string, Preview & { name: string }> = {
     description: "How many women can you name? A new roll call every day, and a list that keeps growing.",
     image: "/og/her-name.png?v=2",
   },
+  dibs: {
+    name: "Dibs",
+    title: "Dibs",
+    description: "How many words can you find? A new grid every day, or call dibs on words before your friends do.",
+    image: "/og/dibs.png",
+  },
   "think-twice": {
     name: "Think Twice",
     title: "Think Twice",
@@ -50,14 +56,14 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   if (path === "/") {
     return {
       title: "Yak Pack",
-      description: "A herd of games for curious minds: Slice, Ballpark, Her name and Think Twice.",
+      description: "A herd of games for curious minds: Slice, Ballpark, Her name, Dibs and Think Twice.",
       image: "/og/games.png?v=2",
     };
   }
 
   // The daily pages: /slice/daily/2026-11-15, /slice/old-pies, and Ballpark's /ballpark/daily/… and
   // /ballpark/past-lineups.
-  const daily = path.match(/^\/(slice|ballpark|her-name)\/daily\/(\d{4}-\d{2}-\d{2})$/);
+  const daily = path.match(/^\/(slice|ballpark|her-name|dibs)\/daily\/(\d{4}-\d{2}-\d{2})$/);
   if (daily) {
     const date = new Date(`${daily[2]}T12:00:00Z`);
     const day = Number.isNaN(date.getTime())
@@ -69,6 +75,8 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
         title: "Her name daily roll call",
         description: `The roll call${day}: ${DAILY_ROUNDS} rounds, ${ROUND_SECONDS / 60} minutes each, the same for everyone.`,
       };
+    if (daily[1] === "dibs")
+      return { ...GAMES.dibs, title: "Dibs daily", description: `The daily grid${day}: 2 minutes, the same for everyone.` };
     return daily[1] === "slice"
       ? { ...GAMES.slice, title: "Slice daily pie", description: `The daily pie${day}: 5 categories, the same for everyone.` }
       : { ...GAMES.ballpark, title: "Ballpark daily lineup", description: `The daily lineup${day}: 10 questions, the same for everyone.` };
@@ -81,6 +89,9 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   }
   if (path === "/her-name/all") {
     return { ...GAMES["her-name"], title: "Name them all · Her name", description: "No timer. How many women can you name?" };
+  }
+  if (path === "/dibs/past-dailies") {
+    return { ...GAMES.dibs, title: "Dibs past dailies", description: "Every daily grid so far. Play any you missed." };
   }
   if (path === "/ballpark/past-lineups") {
     return { ...GAMES.ballpark, title: "Ballpark past lineups", description: "Every daily lineup so far. Play any you missed." };

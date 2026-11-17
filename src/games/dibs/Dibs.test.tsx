@@ -1,0 +1,239 @@
+// Dibs' screens: the home cards, playing a Daily (typing words, then saving), its results, and a vs friends room
+// (lobby, a round with someone else calling dibs first, game over). FakeWebSocket plays the room server.
+import { act, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderApp } from "../../test/render";
+import { api, calls, type ApiCall } from "../../test/api";
+import { FakeWebSocket } from "../../test/socket";
+import { dailyDay } from "../../lib/daily/daily";
+import type { DailyResults, DailyToday, DibsGameResult } from "../../lib/apiTypes";
+import type { PublicGrid, PublicPlayer, RoomView } from "./protocol";
+
+const day = dailyDay();
+// C A T S X / D O G E X / R A T S X / B I R D X / F I S H X
+const GRID: PublicGrid = {
+  letters: "CATSXDOGEXRATSXBIRDXFISHX",
+  size: 5,
+  theme: "animals",
+  words: ["cat", "cats", "dog", "dogs", "goat", "rat", "rats", "bird", "fish", "cast"],
+  themeWords: ["cat", "cats", "dog", "dogs", "goat", "rat", "rats", "bird", "fish"],
+  hidden: "dogs",
+};
+const todayInfo = (play: DailyToday["play"] = null, streak = 0): DailyToday => ({
+  day,
+  number: 12,
+  nextAt: Date.now() + 3 * 3600_000,
+  players: 412,
+  play,
+  streak,
+});
+
+afterEach(() => {
+  localStorage.clear();
+  vi.useRealTimers();
+});
+
+describe("the home screen", () => {
+  it("offers today's Daily and a room with friends", async () => {
+    api({ "GET /api/dibs/daily": todayInfo(null, 3) });
+    renderApp("/dibs");
+    expect(document.title).toBe("Dibs · Yak Pack");
+    expect(await screen.findByText("Daily #12")).toBeInTheDocument();
+    expect(screen.getByText("🔥 3-day streak")).toBeInTheDocument();
+    expect(screen.getByText("412 played")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", `/dibs/daily/${day}`);
+    expect(screen.getByRole("button", { name: "Create a room" })).toBeInTheDocument();
+  });
+
+  it("shows your points and Top % once you've played", async () => {
+    api({ "GET /api/dibs/daily": todayInfo({ total: 31, finished: true, top: 18 }) });
+    renderApp("/dibs");
+    expect(await screen.findByText("Daily #12 · Done")).toBeInTheDocument();
+    expect(screen.getByText("Top 18%")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See results" })).toBeInTheDocument();
+  });
+
+  it("creates a room and asks for a name first", async () => {
+    api({ "GET /api/dibs/daily": todayInfo(), "POST /api/dibs/rooms": { code: "KQTR" } });
+    const { user } = renderApp("/dibs");
+    await user.click(await screen.findByRole("button", { name: "Create a room" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
+    await user.type(screen.getByPlaceholderText("Your name"), "Zach");
+    await user.click(screen.getByRole("button", { name: "Create a room" }));
+    await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
+    expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws");
+    expect(FakeWebSocket.last().params.get("name")).toBe("Zach");
+  });
+});
+
+describe("playing the Daily", () => {
+  it("checks typed words, keeps score, and saves your words when you're done", async () => {
+    let saved: unknown = null;
+    let finished = false;
+    api({
+      [`GET /api/dibs/daily/${day}/results`]: () =>
+        finished
+          ? ({ status: "finished", day, number: 12, total: 25, counts: [[25, 1]], items: [], gameId: "g_1" } satisfies DailyResults)
+          : ({ status: "not_played", day, number: 12 } satisfies DailyResults),
+      [`POST /api/dibs/daily/${day}/start`]: { grid: GRID, number: 12 },
+      [`POST /api/dibs/daily/${day}/finish`]: (c: ApiCall) => {
+        saved = c.body;
+        finished = true;
+        return { gameId: "g_1", total: 25 };
+      },
+      "GET /api/games/g_1": {
+        id: "g_1",
+        gameType: "dibs",
+        mode: "daily",
+        day,
+        number: 12,
+        size: 5,
+        seconds: 120,
+        finishedAt: Date.now(),
+        letters: GRID.letters,
+        theme: "animals",
+        hidden: "dogs",
+        players: [{ player: 0, name: "Zach", score: 25, place: 1, isYou: true, color: 0 }],
+        words: [
+          { word: "cat", points: 2, theme: true, hidden: false, by: "Zach" },
+          { word: "dogs", points: 22, theme: true, hidden: true, by: "Zach" },
+          { word: "cast", points: 1, theme: false, hidden: false, by: "Zach" },
+        ],
+        hiddenBy: "Zach",
+        missed: [{ word: "goat", points: 2, theme: true }],
+      } satisfies DibsGameResult,
+    });
+    const { user } = renderApp(`/dibs/daily/${day}`);
+    expect(await screen.findByText("Animals")).toBeInTheDocument();
+    expect(screen.getByRole("timer")).toHaveTextContent("2:00");
+
+    await user.keyboard("cat{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("Theme word! +2");
+    await user.keyboard("cat{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("Already found");
+    await user.keyboard("cxt{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("CXT isn't in our word list");
+    await user.keyboard("ca{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("3+ letters");
+    await user.keyboard("dogs{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("⭐ The hidden word! +22");
+    await user.keyboard("cast{Enter}");
+    expect(screen.getByText("25 points · 3 words")).toBeInTheDocument();
+    // Kept in the browser, so a reload carries on.
+    expect(JSON.parse(localStorage.getItem(`dibs:daily:${day}`)!).found).toEqual(["cast", "dogs", "cat"]);
+
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(await screen.findByText("You found the hidden word", { exact: false })).toBeInTheDocument();
+    expect(saved).toEqual({ words: ["cast", "dogs", "cat"] });
+    expect(localStorage.getItem(`dibs:daily:${day}`)).toBeNull();
+    expect(screen.getByText("Best words you missed")).toBeInTheDocument();
+    expect(screen.getByText("goat")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "All words" })).toHaveAttribute("href", "/dibs/results/g_1");
+  });
+
+  it("saves when the clock runs out", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api({
+      [`GET /api/dibs/daily/${day}/results`]: { status: "not_played", day, number: 12 } satisfies DailyResults,
+      [`POST /api/dibs/daily/${day}/start`]: { grid: GRID, number: 12 },
+      [`POST /api/dibs/daily/${day}/finish`]: { gameId: "g_1", total: 0 },
+    });
+    renderApp(`/dibs/daily/${day}`);
+    expect(await screen.findByText("Animals")).toBeInTheDocument();
+    act(() => void vi.advanceTimersByTime(121_000));
+    await waitFor(() => expect(calls.some((c) => c.path === `/api/dibs/daily/${day}/finish`)).toBe(true));
+  });
+});
+
+const ANN: PublicPlayer = { id: "p1", name: "Ann", isHost: true, connected: true, score: 0, color: 0 };
+const BOB: PublicPlayer = { id: "p2", name: "Bob", isHost: false, connected: true, score: 0, color: 1 };
+const view = (over: Partial<RoomView> = {}): RoomView => ({
+  code: "KQTR",
+  phase: "lobby",
+  settings: { size: 5, seconds: 120 },
+  players: [ANN, BOB],
+  grid: null,
+  claims: [],
+  deadline: null,
+  hiddenBy: null,
+  missed: [],
+  gameId: null,
+  ...over,
+});
+
+async function inRoom(room: RoomView, you = "p1"): Promise<FakeWebSocket> {
+  await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
+  const ws = FakeWebSocket.last();
+  ws.accept();
+  ws.receive({ type: "welcome", playerId: you, token: "tok" });
+  ws.receive({ type: "state", room, you });
+  return ws;
+}
+
+describe("a room with friends", () => {
+  it("lets the host pick the grid and time, and start", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/dibs?room=KQTR");
+    const ws = await inRoom(view());
+    expect(screen.getByRole("heading", { name: "Waiting for friends" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "6×6" }));
+    await user.click(screen.getByRole("button", { name: "3 min" }));
+    await user.click(screen.getByRole("button", { name: "Start game" }));
+    expect(ws.messages).toEqual([
+      { type: "settings", settings: { size: 6, seconds: 120 } },
+      { type: "settings", settings: { size: 5, seconds: 180 } },
+      { type: "start" },
+    ]);
+  });
+
+  it("calls dibs on words, says when someone was faster, and shows the standings", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/dibs?room=KQTR");
+    const playing = view({ phase: "playing", grid: GRID, deadline: Date.now() + 60_000 });
+    const ws = await inRoom(playing);
+    expect(screen.getByText("Animals")).toBeInTheDocument();
+
+    await user.keyboard("cats{Enter}");
+    expect(ws.messages.at(-1)).toEqual({ type: "claim", word: "cats" });
+    ws.receive({ type: "claimed", claim: { word: "cats", result: "taken", by: "p2" } });
+    expect(screen.getByRole("status")).toHaveTextContent("Too slow! Bob called dibs on CATS");
+
+    ws.receive({
+      type: "state",
+      you: "p1",
+      room: {
+        ...playing,
+        claims: [{ word: "cats", by: "p2", points: 2, theme: true, hidden: false }],
+        players: [ANN, { ...BOB, score: 2 }],
+      },
+    });
+    expect(screen.getByText("Bob", { selector: "b" })).toBeInTheDocument();
+    // Already claimed: the app says so without asking the server.
+    const sent = ws.messages.length;
+    await user.keyboard("cats{Enter}");
+    expect(ws.messages).toHaveLength(sent);
+    expect(screen.getByRole("status")).toHaveTextContent("Too slow! Bob called dibs on CATS");
+
+    ws.receive({
+      type: "state",
+      you: "p1",
+      room: view({
+        phase: "over",
+        grid: GRID,
+        players: [
+          { ...ANN, score: 22 },
+          { ...BOB, score: 2 },
+        ],
+        hiddenBy: "p1",
+        missed: [{ word: "goat", points: 2, theme: true }],
+        gameId: "g_2",
+      }),
+    });
+    expect(screen.getByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
+    expect(screen.getByText("You found the hidden word", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText("goat")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Change settings" }));
+    expect(ws.messages.at(-1)).toEqual({ type: "lobby" });
+    expect(screen.getByRole("link", { name: "All words →" })).toHaveAttribute("href", "/dibs/results/g_2");
+  });
+});

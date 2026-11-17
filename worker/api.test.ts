@@ -193,6 +193,7 @@ describe("the nightly run", () => {
     const { results } = await env.DB.prepare("SELECT game, COUNT(*) AS n, MIN(day) AS first FROM daily GROUP BY game ORDER BY game").all();
     expect(results).toEqual([
       { game: "ballpark", n: 8, first: dailyDay() },
+      { game: "dibs", n: 8, first: dailyDay() },
       { game: "her-name", n: 8, first: dailyDay() },
       { game: "slice", n: 8, first: dailyDay() },
     ]);
