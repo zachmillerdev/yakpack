@@ -33,19 +33,23 @@ describe("Dibs' data", () => {
     }
   });
 
-  it("hides a findable long word in every grid, with enough theme words and no blocked words", () => {
+  // 4,800 grids: the problems are collected and checked once, and it gets longer than the usual 5 seconds, since
+  // coverage (as CI runs it) slows the solver down a lot.
+  it("hides a findable long word in every grid, with enough theme words and no blocked words", { timeout: 60_000 }, () => {
     const blocked = buildTrie(blockedBase);
+    const problems: string[] = [];
     for (const size of SIZES)
       for (const [theme, list] of Object.entries(grids[size]))
         for (const entry of list) {
           const [letters, hidden] = entry.split(":");
-          expect(letters).toHaveLength(size * size);
-          expect(hidden.length).toBeGreaterThanOrEqual(8);
-          expect(words.has(hidden), hidden).toBe(true);
-          expect(findPath(letters, hidden), `${entry} hides ${hidden}`).not.toBeNull();
-          expect(findWords(letters, themeWords[theme]).length, entry).toBeGreaterThanOrEqual(NEED[size]);
-          expect(solve(letters, blocked).size, entry).toBe(0);
+          if (letters.length !== size * size) problems.push(`${entry}: ${letters.length} letters`);
+          if (hidden.length < 8 || !words.has(hidden)) problems.push(`${entry}: hidden word isn't a long real word`);
+          if (!findPath(letters, hidden)) problems.push(`${entry}: ${hidden} can't be traced`);
+          if (findWords(letters, themeWords[theme]).length < NEED[size]) problems.push(`${entry}: too few theme words`);
+          const bad = [...solve(letters, blocked).keys()];
+          if (bad.length) problems.push(`${entry}: blocked ${bad.join(", ")}`);
         }
+    expect(problems).toEqual([]);
   });
 
   it("puts the right words in each theme", () => {
