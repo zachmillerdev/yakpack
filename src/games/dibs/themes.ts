@@ -7,12 +7,21 @@ export interface Theme {
   emoji: string;
   /** What to ask for when building the theme's word list. */
   describe: string;
+  /** Other themes whose words count for this one too (Nature: every animal). */
+  includes?: string[];
 }
 
 export const THEMES: Theme[] = [
   { id: "food", title: "Food", emoji: "🍽️", describe: "food, dishes, ingredients, fruit, vegetables, snacks and drinks" },
   { id: "animals", title: "Animals", emoji: "🐾", describe: "animals of any kind: mammals, birds, fish, insects, reptiles" },
-  { id: "nature", title: "Nature", emoji: "🌿", describe: "the natural world: plants, trees, landscapes, rocks, water, weather" },
+  {
+    id: "nature",
+    title: "Nature",
+    emoji: "🌿",
+    describe:
+      "the natural world: plants, trees, landscapes, rocks, water, weather, wildlife and the lives of animals (nests, burrows, molting)",
+    includes: ["animals"],
+  },
   { id: "body", title: "Body", emoji: "💪", describe: "parts of the human body" },
   { id: "home", title: "Home", emoji: "🏠", describe: "things in and around a house: rooms, furniture, household objects" },
   { id: "clothing", title: "Clothing", emoji: "👕", describe: "clothes, shoes, hats, accessories and fabrics" },

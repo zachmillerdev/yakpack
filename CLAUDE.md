@@ -53,4 +53,5 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 - Words come from ENABLE only (public domain). No licensed word lists. Swear words count; only slurs (and sexual violence) are blocked, in `scripts/dibs/blocked.txt`.
 - Theme and hidden words are listed by Claude at build time only (`scripts/dibs/build.mjs`); the game never calls Claude.
 - Saved games point at grids by index (`5-food-12`), so don't regenerate the grids once games are saved. Adding grids at the end of a theme's list is fine.
+- Be generous with theme words: anything a player would reasonably connect with the theme counts, and a word can be in many themes (a lion is animals and nature).
 - "Missed" lists show theme words only: ENABLE has too many obscure words to show the best-scoring ones.

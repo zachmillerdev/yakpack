@@ -56,16 +56,18 @@ describe("Dibs' data", () => {
     const must: Record<string, string[]> = {
       food: ["bread", "apple", "pizza", "rice"],
       animals: ["cat", "dog", "horse", "otter"],
+      nature: ["newt", "nest", "molt", "lion", "giraffe", "fern"],
       body: ["arm", "knee", "elbow"],
       colors: ["red", "blue", "teal"],
       ocean: ["tide", "reef", "wave"],
       music: ["band", "drum", "tune"],
       garden: ["rose", "hoe", "seed"],
     };
+    // Generous on purpose (a lion is nature too), but not anything goes.
     const mustNot: Record<string, string[]> = {
-      food: ["table", "chair"],
-      colors: ["cat", "drum"],
-      body: ["tree", "wave"],
+      food: ["piano", "comet"],
+      colors: ["drum", "tuba"],
+      body: ["comet", "tractor"],
     };
     for (const [theme, list] of Object.entries(must)) for (const w of list) expect(themeWords[theme], `${theme}: ${w}`).toContain(w);
     for (const [theme, list] of Object.entries(mustNot)) for (const w of list) expect(themeWords[theme], `${theme}: ${w}`).not.toContain(w);

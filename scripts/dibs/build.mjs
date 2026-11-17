@@ -5,6 +5,7 @@
 //
 //   node scripts/dibs/build.mjs               everything (new grids, so only before any games are saved)
 //   node scripts/dibs/build.mjs --words-only  just words.ts (after changing blocked.txt), keeping the grids
+//   node scripts/dibs/build.mjs --themes-only words.ts and themes.json (after changing a theme), keeping the grids
 //
 // Theme words and hidden words are listed by Claude (Claude Opus 5.5, reading ANTHROPIC_API_KEY from .dev.vars),
 // then kept only if they're real words in the list. Claude's answers are cached in scripts/dibs/.cache (git-ignored),
@@ -116,7 +117,7 @@ const themeWords = {};
 const hiddenWords = {};
 await pool(
   THEMES.map((t) => async () => {
-    const [short, long, hidden] = await Promise.all([
+    const [short, long, hidden, more] = await Promise.all([
       askWords(
         `theme-${t.id}-short`,
         `List about 250 common English words of 3 to 5 letters that clearly belong to the theme "${t.title}" (${t.describe}). Include everyday short words and their common plurals. ${RULES}`,
@@ -129,9 +130,15 @@ await pool(
         `hidden-${t.id}`,
         `List about 120 well-known English words of exactly 8 or 9 letters related to the theme "${t.title}" (${t.describe}). They'll be the hidden bonus word in a word-search game, so each must be a word most adults know instantly. ${RULES}`,
       ),
+      // A generous second pass: in the game, a theme word scores double, and players expect any word they'd connect
+      // with the theme to count, even loosely (a lion is nature too).
+      askWords(
+        `theme-${t.id}-more`,
+        `In a word game, words that fit the theme "${t.title}" (${t.describe}) score double, and players expect any word they'd reasonably connect with the theme to count. Be generous: include things, actions, qualities, places and loosely related words, not just the obvious ones. List about 400 common English words of 3 to 9 letters that fit, with their common plurals. ${RULES}`,
+      ),
     ]);
     const set = new Set();
-    for (const w of [...short, ...long]) {
+    for (const w of [...short, ...long, ...more]) {
       if (!dictionary.has(w)) continue;
       set.add(w);
       // Plurals count too, when they're words.
@@ -144,7 +151,14 @@ await pool(
     console.log(`  ${t.id.padEnd(9)} ${String(themeWords[t.id].length).padStart(4)} theme words, ${hiddenWords[t.id].length} hidden words`);
   }),
 );
+// Themes that include others (Nature includes every animal).
+for (const t of THEMES)
+  for (const other of t.includes ?? []) themeWords[t.id] = [...new Set([...themeWords[t.id], ...themeWords[other]])].sort();
 fs.writeFileSync(path.join(OUT, "themes.json"), JSON.stringify(themeWords));
+if (process.argv.includes("--themes-only")) {
+  for (const t of THEMES) console.log(`  ${t.id.padEnd(9)} ${String(themeWords[t.id].length).padStart(4)} theme words in all`);
+  process.exit(0);
+}
 
 // ── 3. Grids ──────────────────────────────────────────────────────────────
 // Letters for filling in: English letter frequencies, nudged toward the theme's own letters.
