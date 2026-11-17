@@ -32,7 +32,7 @@ const GAMES: Record<string, Preview & { name: string }> = {
     name: "Her name",
     title: "Her name",
     description: "How many women can you name? A new roll call every day, and a list that keeps growing.",
-    image: "/og/her-name.png",
+    image: "/og/her-name.png?v=2",
   },
   "think-twice": {
     name: "Think Twice",

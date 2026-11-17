@@ -124,6 +124,6 @@ describe("link previews", () => {
     });
     const p = await page(`/her-name/results/${id}`);
     expect(p.title).toBe("79 points in Her name roll call #12");
-    expect(p.tags["og:image"]).toBe("https://yakpack.fun/og/her-name.png");
+    expect(p.tags["og:image"]).toBe("https://yakpack.fun/og/her-name.png?v=2");
   });
 });
