@@ -696,6 +696,8 @@
 }
 .still {
   gap: 5px;
+  /* Just for show (results, game over, the reveal): a finger on it scrolls the page like anywhere else. */
+  touch-action: auto;
 }
 .still .tile {
   position: relative;
