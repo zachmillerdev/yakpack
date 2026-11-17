@@ -188,8 +188,8 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
     return (
       <div className={`${styles.wrap} ${styles.full}`}>
         {top}
-        <div className={styles.playGrid}>
-          <section className={ui.panel}>
+        <section className={`${ui.panel} ${styles.topCard}`}>
+          <div className={styles.barTitle}>
             <div className={styles.roundHead}>
               <div>
                 <span className={styles.kicker}>Name women who are</span>
@@ -202,6 +202,8 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
             <div className={styles.bar} aria-hidden="true">
               <i style={{ width: `${(100 * left) / ROUND_SECONDS}%` }} />
             </div>
+          </div>
+          <div className={styles.barBox}>
             <NamingBox
               women={women}
               named={new Set(progress.named[progress.round])}
@@ -212,25 +214,25 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
             >
               {category?.note}
             </NamingBox>
-            <div className={styles.stats}>
-              <div className={styles.stat}>
-                <b>{pointsOf(named)}</b>
-                <span>points</span>
-              </div>
-              <div className={styles.stat}>
-                <b>{named.length}</b>
-                <span>named</span>
-              </div>
-              <div className={styles.stat}>
-                <b>{named.filter((w) => w.tier === 3).length}</b>
-                <span>deep cuts</span>
-              </div>
-            </div>
-          </section>
-          <div>
-            {named.length > 0 && <p className={styles.listHead}>Newest first</p>}
-            <NamedList women={named.map((_, i) => named[named.length - 1 - i])} two fresh renderBadge={(w) => <TierBadge woman={w} />} />
           </div>
+          <div className={`${styles.stats} ${styles.barStats}`}>
+            <div className={styles.stat}>
+              <b>{pointsOf(named)}</b>
+              <span>points</span>
+            </div>
+            <div className={styles.stat}>
+              <b>{named.length}</b>
+              <span>named</span>
+            </div>
+            <div className={styles.stat}>
+              <b>{named.filter((w) => w.tier === 3).length}</b>
+              <span>deep cuts</span>
+            </div>
+          </div>
+        </section>
+        <div>
+          {named.length > 0 && <p className={styles.listHead}>Newest first</p>}
+          <NamedList women={named.map((_, i) => named[named.length - 1 - i])} wide fresh renderBadge={(w) => <TierBadge woman={w} />} />
         </div>
       </div>
     );

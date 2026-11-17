@@ -240,20 +240,6 @@
 
 /* ── Playing ─────────────────────────────────────────────────────────── */
 
-.playGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-  align-items: start;
-}
-
-@media (min-width: 900px) {
-  .playGrid {
-    grid-template-columns: 400px 1fr;
-    gap: 22px;
-  }
-}
-
 .roundHead {
   display: flex;
   justify-content: space-between;
@@ -360,9 +346,15 @@
   gap: 7px;
 }
 
+@media (min-width: 640px) {
+  .names.wide {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (min-width: 900px) {
-  .names.two {
-    grid-template-columns: 1fr 1fr;
+  .names.wide {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
@@ -537,4 +529,59 @@ button.chip[aria-pressed="true"] {
   align-items: baseline;
   margin: 0 4px 2px;
   font-size: 0.82rem;
+}
+
+/* Playing (a round, or Name them all): the box, title and stats in a bar across the top, the names below. On a phone
+   the bar's parts stack in page order. */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .topCard {
+    display: grid;
+    grid-template-columns: minmax(220px, 330px) minmax(0, 1fr) 280px;
+    grid-template-areas: "title box stats";
+    align-items: center;
+    column-gap: 22px;
+  }
+
+  .barTitle {
+    grid-area: title;
+  }
+
+  .barTitle .prompt {
+    font-size: 1.6rem;
+  }
+
+  .barBox {
+    grid-area: box;
+  }
+
+  .barBox .guess {
+    margin-top: 0;
+  }
+
+  /* Under the box, in the card's bottom padding, so the bar stays one row. */
+  .barBox .message {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .barStats {
+    grid-area: stats;
+    margin-top: 0;
+  }
+}
+
+.barBox {
+  position: relative;
 }

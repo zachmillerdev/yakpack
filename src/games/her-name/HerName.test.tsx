@@ -79,8 +79,12 @@ describe("playing a roll call", () => {
     expect(screen.getByRole("list")).toHaveTextContent(/Jane Goodall.*Marie Curie/);
     await user.type(box, "Frida Kahlo{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("Frida Kahlo isn't on the scientists list.");
+    // A wrong guess stays in the box, to fix.
+    expect(box).toHaveValue("Frida Kahlo");
+    await user.clear(box);
     await user.type(box, "Taylor Swift{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent(/^No one on our list goes by “Taylor Swift”\.$/);
+    await user.clear(box);
     await user.type(box, "Marie Curie{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("Marie Curie is already on your list");
     expect(screen.getByText("points").previousSibling).toHaveTextContent("2");

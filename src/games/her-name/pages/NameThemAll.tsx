@@ -99,11 +99,13 @@ export default function NameThemAll() {
 
   return (
     <HerNameShell back={{ to: "/her-name", label: "Her name" }}>
-      <div className={styles.playGrid}>
-        <section className={ui.panel}>
-          <h2 className={styles.prompt}>Name them all</h2>
-          <p className={styles.note}>Any woman, any time. Your list keeps growing.</p>
-          <div className={styles.stats}>
+      <div className={styles.column}>
+        <section className={`${ui.panel} ${styles.topCard}`}>
+          <div className={styles.barTitle}>
+            <h2 className={styles.prompt}>Name them all</h2>
+            <p className={styles.note}>Any woman, any time. Your list keeps growing.</p>
+          </div>
+          <div className={`${styles.stats} ${styles.barStats}`}>
             <div className={styles.stat}>
               <b>{named.size.toLocaleString()}</b>
               <span>named</span>
@@ -117,7 +119,9 @@ export default function NameThemAll() {
               <span>deep cuts</span>
             </div>
           </div>
-          <NamingBox women={women} named={new Set(named.keys())} onName={add} label="Name a woman" />
+          <div className={styles.barBox}>
+            <NamingBox women={women} named={new Set(named.keys())} onName={add} label="Name a woman" />
+          </div>
         </section>
 
         {list.length > 0 && (
@@ -150,7 +154,7 @@ export default function NameThemAll() {
             <div className={styles.gap}>
               <NamedList
                 women={filtered.slice(0, shown)}
-                two
+                wide
                 fresh={lastAdded != null && filtered[0]?.id === lastAdded}
                 renderBadge={(w) => <span className={`${styles.badge} ${styles[`t${w.tier}`]}`}>#{numberOf.get(w.id)}</span>}
               />

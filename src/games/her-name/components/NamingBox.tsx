@@ -54,11 +54,12 @@ export default function NamingBox({ women, named, allowed, listName, onName, dis
     const typed = text.trim();
     if (!typed) return;
     const woman = women.find(typed);
+    // A wrong guess stays in the box, to fix a typo or finish a name; one that counts (or already did) clears it.
     if (!woman)
-      setMessage({ text: `No one on our list goes by “${typed}”.${typed.includes(" ") ? "" : " Try her full name."}`, bad: true });
-    else if (named.has(woman.id)) setMessage({ text: `${woman.name} is already on your list 💕` });
-    else if (allowed && !allowed.has(woman.rank))
-      setMessage({ text: `${woman.name} isn't on the ${listName?.toLowerCase() ?? "round's"} list.`, bad: true });
+      return setMessage({ text: `No one on our list goes by “${typed}”.${typed.includes(" ") ? "" : " Try her full name."}`, bad: true });
+    if (allowed && !allowed.has(woman.rank) && !named.has(woman.id))
+      return setMessage({ text: `${woman.name} isn't on the ${listName?.toLowerCase() ?? "round's"} list.`, bad: true });
+    if (named.has(woman.id)) setMessage({ text: `${woman.name} is already on your list 💕` });
     else {
       onName(woman);
       setMessage(null);
@@ -102,17 +103,18 @@ export default function NamingBox({ women, named, allowed, listName, onName, dis
 /** Named women; with `fresh`, the first (newest) is highlighted. `renderBadge` says what each shows (points, or her number). */
 export function NamedList({
   women,
-  two,
+  wide,
   fresh,
   renderBadge,
 }: {
   women: Woman[];
-  two?: boolean;
+  /** Up to four columns on a wide screen (one on a phone). */
+  wide?: boolean;
   fresh?: boolean;
   renderBadge: (w: Woman, i: number) => ReactNode;
 }) {
   return (
-    <ul className={`${styles.names} ${two ? styles.two : ""}`}>
+    <ul className={`${styles.names} ${wide ? styles.wide : ""}`}>
       {women.map((w, i) => (
         <li key={w.id} className={`${styles.name} ${fresh && i === 0 ? styles.fresh : ""}`}>
           <span>{w.name}</span>
