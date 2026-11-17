@@ -9,7 +9,7 @@ export function TierBadge({ woman }: { woman: Woman }) {
   const t = TIERS[woman.tier];
   return (
     <span className={`${styles.badge} ${styles[`t${woman.tier}`]}`} title={t.label}>
-      {t.heart} +{t.points}
+      <span className={styles.heart}>{t.heart}</span> +{t.points}
       {woman.tier === 3 ? " deep cut" : ""}
     </span>
   );

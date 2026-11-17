@@ -162,7 +162,7 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
               <div key={t.label}>
                 <span>{t.group}</span>
                 <span className={`${styles.badge} ${styles[`t${i}`]}`}>
-                  {t.heart} +{t.points}
+                  <span className={styles.heart}>{t.heart}</span> +{t.points}
                 </span>
               </div>
             ))}
