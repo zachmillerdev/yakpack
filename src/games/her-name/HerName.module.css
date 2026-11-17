@@ -591,8 +591,17 @@ button.chip[aria-pressed="true"] {
   position: relative;
 }
 
+/* The timer, with Give up right under it. */
+.clock {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
 .giveUp {
-  padding: 4px 2px;
+  padding: 2px 4px;
   border: 0;
   background: none;
   font: 700 0.85rem var(--f-display);

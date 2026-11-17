@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parseWomen, normalizeName, type WomenFile } from "./women";
 import { TIERS, tierOf } from "./settings";
 import { FAKE_WOMEN } from "./test/fakeWomen";
+import { getCategory, promptLead } from "./categories";
 
 const women = parseWomen(FAKE_WOMEN);
 const find = (s: string) => women.find(s)?.name ?? null;
@@ -73,5 +74,18 @@ describe("categories and tiers", () => {
       categories: {},
     };
     expect(parseWomen(big).all[20_000].tier).toBe(3);
+  });
+});
+
+describe("a round's prompt", () => {
+  it.each([
+    ["scientists", "Name women who are"],
+    ["american", "Name women who are"],
+    ["died-before-40", "Name women who"],
+    ["born-in-africa", "Name women who"],
+    ["leaders-spouses", "Name women who"],
+    ["lived-to-90", "Name women who"],
+  ])("%s reads %j", (id, lead) => {
+    expect(promptLead(getCategory(id)!)).toBe(lead);
   });
 });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
-import { getCategory } from "../categories";
+import { getCategory, promptLead } from "../categories";
 import { DAILY_ROUNDS, ROUND_SECONDS, TIERS } from "../settings";
 import { loadWomen, type Woman, type Women } from "../women";
 import { finishRollCall, startRollCall } from "../lib/dailyApi";
@@ -139,15 +139,6 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
       </button>
       <span className={ui.muted}>
         Round {progress.round + 1} of {progress.categories.length}
-        {phase === "play" && (
-          <>
-            {" · "}
-            {/* Out of names: end the round now instead of waiting out the clock. */}
-            <button className={styles.giveUp} type="button" onClick={() => setProgress({ ...progress, endsAt: Date.now() - 1000 })}>
-              Give up
-            </button>
-          </>
-        )}
       </span>
     </div>
   );
@@ -201,12 +192,18 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
           <div className={styles.barTitle}>
             <div className={styles.roundHead}>
               <div>
-                <span className={styles.kicker}>Name women who are</span>
+                <span className={styles.kicker}>{category ? promptLead(category) : "Name women who are"}</span>
                 <h2 className={styles.prompt}>{category?.title}</h2>
               </div>
-              <span className={`${styles.timer} ${left <= 15 ? styles.low : ""}`} aria-label={`${left} seconds left`}>
-                {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
-              </span>
+              <div className={styles.clock}>
+                <span className={`${styles.timer} ${left <= 15 ? styles.low : ""}`} aria-label={`${left} seconds left`}>
+                  {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+                </span>
+                {/* Out of names: end the round now instead of waiting out the clock. */}
+                <button className={styles.giveUp} type="button" onClick={() => setProgress({ ...progress, endsAt: Date.now() - 1000 })}>
+                  Give up
+                </button>
+              </div>
             </div>
             <div className={styles.bar} aria-hidden="true">
               <i style={{ width: `${(100 * left) / ROUND_SECONDS}%` }} />
