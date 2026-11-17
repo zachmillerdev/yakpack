@@ -35,6 +35,7 @@ describe("the Daily roll call", () => {
     for (const r of results) {
       const [a, b] = JSON.parse(r.item_ids) as string[];
       expect(getCategory(a)).toBeTruthy();
+      expect(getCategory(a)!.retired || getCategory(b)!.retired).toBeFalsy();
       const [ga, gb] = [getCategory(a)!.group, getCategory(b)!.group];
       if (ga) expect(gb).not.toBe(ga);
     }

@@ -65,7 +65,7 @@ describe("the women list", () => {
 });
 
 describe("the categories", () => {
-  it.each(CATEGORIES.map((c) => [c.id]))("%s is in the list and big enough", (id) => {
+  it.each(CATEGORIES.filter((c) => !c.retired).map((c) => [c.id]))("%s is in the list and big enough", (id) => {
     const ranks = women.categories.get(id) ?? [];
     expect(ranks.length).toBeGreaterThanOrEqual(SMALL_OK.has(id) ? 40 : 1000);
   });

@@ -8,7 +8,7 @@ import type { DailyGame } from "../src/lib/daily/daily";
 export const HER_NAME_DAILY: DailyGame = {
   game: GAME,
   perDay: DAILY_ROUNDS,
-  itemIds: () => CATEGORIES.map((c) => c.id),
+  itemIds: () => CATEGORIES.filter((c) => !c.retired).map((c) => c.id),
   title: (id) => getCategory(id)?.title ?? "A retired category",
   group: (id) => getCategory(id)?.group,
 };

@@ -14,6 +14,8 @@ export interface Category {
    * reliable, and a few broad ones keep the list of fields short (no Pop singers next to Singers).
    */
   field?: boolean;
+  /** No longer picked for a roll call (its data proved unreliable), but kept so days that already have it still work. */
+  retired?: boolean;
 }
 
 export const CATEGORIES: Category[] = [
@@ -34,7 +36,7 @@ export const CATEGORIES: Category[] = [
   { id: "comedians", title: "Comedians", field: true },
   { id: "models", title: "Models", field: true },
   { id: "dancers", title: "Dancers", field: true },
-  { id: "composers", title: "Composers", field: true, group: "music" },
+  { id: "composers", title: "Composers", group: "music", retired: true },
   { id: "instrumentalists", title: "Musicians who play an instrument", group: "music" },
   { id: "broadcasters", title: "TV and radio hosts", field: true, group: "media" },
   { id: "law", title: "Lawyers and judges", field: true, group: "politics" },

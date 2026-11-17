@@ -5,7 +5,6 @@ const occ = (...ids) => `?p wdt:P106 ?o . VALUES ?o { ${ids.map((i) => `wd:${i}`
 const born = (from, before) => `?p wdt:P569 ?b . FILTER(YEAR(?b) >= ${from} && YEAR(?b) < ${before})`;
 const citizen = (...ids) => `?p wdt:P27 ?c . VALUES ?c { ${ids.map((i) => `wd:${i}`).join(" ")} }`;
 const bornOn = (continent) => `?p wdt:P19/wdt:P17/wdt:P30 wd:${continent} .`;
-const sport = (...ids) => `?p wdt:P641 ?sp . VALUES ?sp { ${ids.map((i) => `wd:${i}`).join(" ")} }`;
 
 const ACTRESS = ["Q33999", "Q10800557", "Q10798782", "Q2405480", "Q2259451"];
 const SINGER = ["Q177220", "Q488205", "Q2252262", "Q753110"];
@@ -38,7 +37,9 @@ export const QUERIES = {
   comedians: occ("Q245068", "Q18545066"),
   models: occ("Q4610556"),
   dancers: occ("Q5716684", "Q805221"),
-  composers: occ("Q36834"),
+  // Composers who aren't also singers: Wikidata calls most singer-songwriters composers too, which made this a list
+  // of pop stars.
+  composers: `${occ("Q36834")} FILTER NOT EXISTS { ?p wdt:P106 ?sung . VALUES ?sung { ${SINGER.map((i) => `wd:${i}`).join(" ")} } }`,
   instrumentalists: "?p wdt:P1303 ?x .",
   broadcasters: occ("Q947873", "Q1371925", "Q2722764", "Q13590141"),
   law: occ("Q40348", "Q16533"),
@@ -52,14 +53,21 @@ export const QUERIES = {
   ),
   royalty: "?p wdt:P97 ?x .",
   "leaders-spouses": "?p wdt:P26 ?h . ?h wdt:P39 ?pos . ?pos wdt:P279* ?k . VALUES ?k { wd:Q48352 wd:Q2285706 }",
-  athletes: "?p wdt:P641 ?x .",
+  // By occupation: every kind of athlete (Wikidata's "sport" field is also filled in for people who just played one,
+  // like Agatha Christie). Chess players aside.
+  athletes: "?p wdt:P106 ?o . ?o wdt:P279* wd:Q2066131 . FILTER(?o != wd:Q10873124)",
   tennis: occ("Q10833314"),
   soccer: occ("Q937857"),
   swimmers: occ("Q10843402"),
-  track: occ("Q11513337"),
-  "team-sports": sport("Q2736", "Q5372", "Q1734", "Q8418", "Q5375", "Q41466", "Q5369", "Q41323", "Q7291"),
-  "winter-sports": sport("Q38108", "Q7718", "Q4543", "Q215184", "Q177275", "Q1622779", "Q186222", "Q44160"),
-  "gymnastics-skating": occ("Q16947675", "Q13381753", "Q13382576", "Q13219587"),
+  // Athletics competitor, sprinter, middle-distance, long-distance and marathon runner.
+  track: occ("Q11513337", "Q4009406", "Q13381753", "Q4439155", "Q13382460"),
+  // Football, basketball, volleyball, handball, field hockey, cricket, water polo and ice hockey players.
+  "team-sports": occ("Q937857", "Q3665646", "Q15117302", "Q12840545", "Q10843263", "Q12299841", "Q17524364", "Q11774891"),
+  // Alpine, cross-country and freestyle skiers, biathletes, figure, speed and short-track speed skaters, ski jumpers and
+  // ice hockey players.
+  "winter-sports": occ("Q4144610", "Q13382608", "Q18617021", "Q16029547", "Q13219587", "Q10866633", "Q18200514", "Q13382603", "Q11774891"),
+  // Gymnasts (artistic and rhythmic) and figure skaters.
+  "gymnastics-skating": occ("Q16947675", "Q13381572", "Q24037210", "Q13219587"),
   "born-before-1500": born(-5000, 1500),
   "born-1500-1799": born(1500, 1800),
   "born-1800s": born(1800, 1900),
