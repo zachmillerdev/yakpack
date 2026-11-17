@@ -56,7 +56,7 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   if (path === "/") {
     return {
       title: "Yak Pack",
-      description: "A herd of games for curious minds: Slice, Ballpark, Her name, Dibs and Think Twice.",
+      description: "A herd of games for curious minds: Slice, Ballpark, Dibs, Her name and more.",
       image: "/og/games.png?v=2",
     };
   }

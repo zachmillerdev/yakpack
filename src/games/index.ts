@@ -41,18 +41,18 @@ export const GAMES: Game[] = [
     Component: Ballpark,
   },
   {
+    slug: "dibs",
+    title: "Dibs",
+    tagline: "How many words can you find? Call dibs before your friends do.",
+    facts: [`Up to ${DIBS_MAX_PLAYERS} players`],
+    Component: Dibs,
+  },
+  {
     slug: "her-name",
     title: "Her name",
     tagline: "How many women can you name?",
     facts: ["Single player", `${__HER_NAME_WOMEN__.toLocaleString("en-US")} women`],
     Component: HerName,
-  },
-  {
-    slug: "dibs",
-    title: "Dibs",
-    tagline: "How many words can you find? Call dibs before your friends do.",
-    facts: [`Up to ${DIBS_MAX_PLAYERS} players`, "Daily grid"],
-    Component: Dibs,
   },
   {
     slug: "think-twice",
