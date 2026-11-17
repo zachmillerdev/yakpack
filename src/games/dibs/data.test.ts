@@ -35,8 +35,10 @@ describe("Dibs' data", () => {
 
   // 4,800 grids: the problems are collected and checked once, and it gets longer than the usual 5 seconds, since
   // coverage (as CI runs it) slows the solver down a lot.
-  it("hides a findable long word in every grid, with enough theme words and no blocked words", { timeout: 60_000 }, () => {
+  it("hides the longest word in every grid, with enough theme words and no blocked words", { timeout: 60_000 }, () => {
     const blocked = buildTrie(blockedBase);
+    // Every hidden word is 8+ letters, so only words that long could tie with or beat it.
+    const long = buildTrie([...words].filter((w) => w.length >= 8));
     const problems: string[] = [];
     for (const size of SIZES)
       for (const [theme, list] of Object.entries(grids[size]))
@@ -46,6 +48,8 @@ describe("Dibs' data", () => {
           if (hidden.length < 8 || !words.has(hidden)) problems.push(`${entry}: hidden word isn't a long real word`);
           if (!findPath(letters, hidden)) problems.push(`${entry}: ${hidden} can't be traced`);
           if (findWords(letters, themeWords[theme]).length < NEED[size]) problems.push(`${entry}: too few theme words`);
+          const rivals = [...solve(letters, long, hidden.length).keys()].filter((w) => w !== hidden);
+          if (rivals.length) problems.push(`${entry}: as long or longer than ${hidden}: ${rivals.join(", ")}`);
           const bad = [...solve(letters, blocked).keys()];
           if (bad.length) problems.push(`${entry}: blocked ${bad.join(", ")}`);
         }

@@ -6,6 +6,8 @@
 //   node scripts/dibs/build.mjs               everything (new grids, so only before any games are saved)
 //   node scripts/dibs/build.mjs --words-only  just words.ts (after changing blocked.txt), keeping the grids
 //   node scripts/dibs/build.mjs --themes-only words.ts and themes.json (after changing a theme), keeping the grids
+//   node scripts/dibs/build.mjs --fix-grids   rebuild only the grids that break a rule (each in its own place), keeping
+//                                             the rest, so saved games still point at the same letters
 //
 // Theme words and hidden words are listed by Claude (Claude Opus 5.5, reading ANTHROPIC_API_KEY from .dev.vars),
 // then kept only if they're real words in the list. Claude's answers are cached in scripts/dibs/.cache (git-ignored),
@@ -272,11 +274,50 @@ function makeGrid(size, themeId) {
     if (solve(letters, blockedTrie).size) continue;
     const found = solve(letters, trie);
     if (!found.has(secret) || found.size < need.words) continue;
+    // The hidden word is the longest word in the grid: nothing else as long, let alone longer.
+    if (!isLongest(found, secret)) continue;
     const themed = [...found.keys()].filter((w) => themeSet.has(w));
     if (themed.length < need.theme || !themed.some((w) => w.length >= 5)) continue;
     return { letters: letters.toUpperCase(), hidden: secret, words: found.size, themed: themed.length };
   }
   return null;
+}
+
+/** Whether `secret` is the longest word found, with nothing else as long. */
+function isLongest(found, secret) {
+  for (const w of found.keys()) if (w !== secret && w.length >= secret.length) return false;
+  return true;
+}
+
+// Rebuilding only the grids that break a rule: each is replaced in its own place (same id), and the rest are kept as
+// they are. KEEP lists grids never to touch, because they've been played (a Daily, say), even if they break a rule.
+if (process.argv.includes("--fix-grids")) {
+  const KEEP = new Set(["5-nature-199"]);
+  const grids = JSON.parse(fs.readFileSync(path.join(OUT, "grids.json"), "utf8"));
+  let fixed = 0;
+  let failed = 0;
+  for (const size of SIZES)
+    for (const t of THEMES) {
+      const list = grids[size][t.id];
+      const seen = new Set(list.map((e) => e.split(":")[0]));
+      for (const [i, entry] of list.entries()) {
+        const [letters, secret] = entry.split(":");
+        if (KEEP.has(`${size}-${t.id}-${i}`) || isLongest(solve(letters, trie), secret.toLowerCase())) continue;
+        let g = null;
+        for (let tries = 0; tries < 20 && (!g || seen.has(g.letters)); tries++) g = makeGrid(size, t.id);
+        if (!g) {
+          failed++;
+          continue;
+        }
+        seen.add(g.letters);
+        list[i] = `${g.letters}:${g.hidden}`;
+        fixed++;
+      }
+      console.log(`  ${size}×${size} ${t.id.padEnd(9)} done (${fixed} fixed so far, ${failed} couldn't be)`);
+    }
+  fs.writeFileSync(path.join(OUT, "grids.json"), JSON.stringify(grids));
+  console.log(`Fixed ${fixed} grids${failed ? `; ${failed} couldn't be (still breaking a rule)` : ""}.`);
+  process.exit(0);
 }
 
 console.log("Grids…");
