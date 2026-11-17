@@ -29,8 +29,8 @@ export interface DailyInfo {
   evenCards: boolean;
   /** The results page's button to the full game ("See answers"). */
   answersLabel?: string;
-  /** The share text's lines under the total, one per item, in place of Top % squares. */
-  shareLines?: (r: Extract<DailyResults, { status: "finished" }>) => Promise<string[]>;
+  /** The whole share text above the link, in place of the usual (name, score and Top %, a square per item). */
+  shareText?: (r: Extract<DailyResults, { status: "finished" }>, top: number | null) => Promise<string[]>;
 }
 
 /** The top of a score scale: the most possible, or with no limit, a little above the best score anyone's got. */
@@ -63,12 +63,13 @@ export function dailyApi(info: DailyInfo) {
       try {
         const r = await fetchResults(day);
         if (r.status !== "finished") return "failed";
-        const lines = info.shareLines
-          ? await info.shareLines(r)
-          : [r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("")];
         const top = topPercent(r.counts, r.total);
         const score = info.max == null ? `${r.total} points` : `${r.total}/${info.max}`;
-        const text = [`${info.gameName} · ${info.name(r.number)}`, `${score}${top != null ? ` · Top ${top}%` : ""}`, ...lines].join("\n");
+        const squares = r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("");
+        const lines = info.shareText
+          ? await info.shareText(r, top)
+          : [`${info.gameName} · ${info.name(r.number)}`, `${score}${top != null ? ` · Top ${top}%` : ""}`, squares];
+        const text = lines.join("\n");
         // The link goes inside the text: some apps only keep a shared `url` and drop the text.
         const message = `${text}\n${location.origin}/${info.slug}`;
         if (navigator.share) {

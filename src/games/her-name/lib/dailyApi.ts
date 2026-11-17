@@ -21,20 +21,18 @@ export const HER_NAME_DAILY_INFO: DailyInfo = {
   past: { label: "Past roll calls", path: "/her-name/past-roll-calls" },
   evenCards: true,
   answersLabel: "See your names",
-  // One line per round, with how many of each tier you named: "Round 1: 18 named · 🤍9 🩷5 ❤️2 ❤️‍🔥2". No topics:
-  // they'd spoil the surprise for friends who haven't played.
-  shareLines: async (r) => {
-    if (!r.gameId) return [];
+  // Two lines: "Her name #12 · 79 points · Top 12%", then how many of each tier you named in all: "🤍9 🩷5 ❤️2 ❤️‍🔥2".
+  // No topics: they'd spoil the surprise for friends who haven't played.
+  shareText: async (r, top) => {
+    const head = `Her name #${r.number} · ${r.total} points${top != null ? ` · Top ${top}%` : ""}`;
+    if (!r.gameId) return [head];
     const [game, women] = await Promise.all([fetchGame(r.gameId), loadWomen()]);
-    return game.rounds.map((round, i) => {
-      const counts = [0, 0, 0, 0];
-      for (const id of round.named) {
-        const w = women.byId.get(id);
-        if (w) counts[w.tier] += 1;
-      }
-      const hearts = TIERS.map((t, k) => `${t.heart}${counts[k]}`).join(" ");
-      return `Round ${i + 1}: ${round.named.length} named · ${hearts}`;
-    });
+    const counts = [0, 0, 0, 0];
+    for (const id of game.rounds.flatMap((round) => round.named)) {
+      const w = women.byId.get(id);
+      if (w) counts[w.tier] += 1;
+    }
+    return [head, TIERS.map((t, k) => `${t.heart}${counts[k]}`).join(" ")];
   },
 };
 

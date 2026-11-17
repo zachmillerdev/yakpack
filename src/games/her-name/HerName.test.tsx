@@ -158,9 +158,7 @@ it("shares a roll call with hearts for each tier, and no topics", async () => {
   const { user } = renderApp("/her-name");
   await user.click(await screen.findByRole("button", { name: "Share" }));
   expect(await screen.findByRole("button", { name: "Copied!" })).toBeInTheDocument();
-  expect(await navigator.clipboard.readText()).toBe(
-    `Her name · Roll call #12\n3 points\nRound 1: 2 named · 🤍2 🩷0 ❤️0 ❤️‍🔥0\nRound 2: 1 named · 🤍1 🩷0 ❤️0 ❤️‍🔥0\n${window.location.origin}/her-name`,
-  );
+  expect(await navigator.clipboard.readText()).toBe(`Her name #12 · 3 points\n🤍3 🩷0 ❤️0 ❤️‍🔥0\n${window.location.origin}/her-name`);
 });
 
 function game(): HerNameGameResult {
