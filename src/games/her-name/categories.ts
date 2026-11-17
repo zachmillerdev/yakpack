@@ -9,33 +9,38 @@ export interface Category {
   group?: string;
   /** Shown under the title when it needs saying what counts. One short sentence; never names an answer. */
   note?: string;
+  /**
+   * A broad occupation, used to sort your Name them all list into fields. Only occupations: Wikidata's are the most
+   * reliable, and a few broad ones keep the list of fields short (no Pop singers next to Singers).
+   */
+  field?: boolean;
 }
 
 export const CATEGORIES: Category[] = [
   // Jobs
-  { id: "politicians", title: "Politicians", group: "politics" },
-  { id: "actresses", title: "Actresses", group: "film" },
-  { id: "singers", title: "Singers", group: "music" },
+  { id: "politicians", title: "Politicians", field: true, group: "politics" },
+  { id: "actresses", title: "Actresses", field: true, group: "film" },
+  { id: "singers", title: "Singers", field: true, group: "music" },
   { id: "pop-singers", title: "Pop singers", group: "music" },
-  { id: "writers", title: "Writers", group: "writing" },
+  { id: "writers", title: "Writers", field: true, group: "writing" },
   { id: "poets", title: "Poets", group: "writing" },
   { id: "screenwriters", title: "Screenwriters", group: "film" },
-  { id: "scientists", title: "Scientists", group: "science" },
-  { id: "medicine", title: "Doctors and nurses", group: "science" },
-  { id: "thinkers", title: "Thinkers", note: "Philosophers, economists, historians and psychologists." },
-  { id: "artists", title: "Artists", note: "Painters, sculptors, photographers and illustrators." },
-  { id: "film-directors", title: "Film directors", group: "film" },
-  { id: "journalists", title: "Journalists", group: "media" },
-  { id: "comedians", title: "Comedians" },
-  { id: "models", title: "Models" },
-  { id: "dancers", title: "Dancers" },
-  { id: "composers", title: "Composers", group: "music" },
+  { id: "scientists", title: "Scientists", field: true, group: "science" },
+  { id: "medicine", title: "Doctors and nurses", field: true, group: "science" },
+  { id: "thinkers", title: "Thinkers", field: true, note: "Philosophers, economists, historians and psychologists." },
+  { id: "artists", title: "Artists", field: true, note: "Painters, sculptors, photographers and illustrators." },
+  { id: "film-directors", title: "Film directors", field: true, group: "film" },
+  { id: "journalists", title: "Journalists", field: true, group: "media" },
+  { id: "comedians", title: "Comedians", field: true },
+  { id: "models", title: "Models", field: true },
+  { id: "dancers", title: "Dancers", field: true },
+  { id: "composers", title: "Composers", field: true, group: "music" },
   { id: "instrumentalists", title: "Musicians who play an instrument", group: "music" },
-  { id: "broadcasters", title: "TV and radio hosts", group: "media" },
-  { id: "law", title: "Lawyers and judges", group: "politics" },
-  { id: "business", title: "Businesswomen" },
+  { id: "broadcasters", title: "TV and radio hosts", field: true, group: "media" },
+  { id: "law", title: "Lawyers and judges", field: true, group: "politics" },
+  { id: "business", title: "Businesswomen", field: true },
   // Public life
-  { id: "activists", title: "Activists" },
+  { id: "activists", title: "Activists", field: true },
   { id: "royalty", title: "Royalty", group: "royals" },
   {
     id: "leaders-spouses",
@@ -44,7 +49,7 @@ export const CATEGORIES: Category[] = [
     note: "Presidents' and prime ministers' wives, and queens consort.",
   },
   // Sports
-  { id: "athletes", title: "Athletes", group: "sport", note: "Any sport." },
+  { id: "athletes", title: "Athletes", field: true, group: "sport", note: "Any sport." },
   { id: "tennis", title: "Tennis players", group: "sport" },
   { id: "soccer", title: "Soccer players", group: "sport" },
   { id: "swimmers", title: "Swimmers", group: "sport" },

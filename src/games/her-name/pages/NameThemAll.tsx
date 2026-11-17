@@ -61,7 +61,8 @@ export default function NameThemAll() {
   const byCategory = useMemo(() => {
     if (!women) return [];
     const ranks = new Set(list.map((w) => w.rank));
-    return CATEGORIES.map((c) => ({ c, count: (women.categories.get(c.id) ?? []).filter((r) => ranks.has(r)).length }))
+    return CATEGORIES.filter((c) => c.field)
+      .map((c) => ({ c, count: (women.categories.get(c.id) ?? []).filter((r) => ranks.has(r)).length }))
       .filter((x) => x.count > 0)
       .sort((a, b) => b.count - a.count);
   }, [women, list]);
