@@ -8,3 +8,6 @@ src/games/ballpark/animals.ts
 src/games/think-twice/puzzles/
 package-lock.json
 migrations/
+
+# Her name's women list: built by scripts/her-name/build.mjs as one compact line.
+src/games/her-name/data/women.json
