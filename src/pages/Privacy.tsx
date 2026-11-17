@@ -20,10 +20,7 @@ export default function Privacy() {
         <h2>Signing in with Google</h2>
         <p>Optional. Google shares only your name, email and account ID, used to keep your games across devices.</p>
         <h2>Everything else</h2>
-        <p>
-          No ads or tracking. Think Twice answers are graded by Claude and not kept. To delete your account, use the contact on Google's
-          sign-in screen.
-        </p>
+        <p>No ads or tracking. Think Twice answers are graded by Claude and not kept.</p>
       </main>
     </div>
   );
