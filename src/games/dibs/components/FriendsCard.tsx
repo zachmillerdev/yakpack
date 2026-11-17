@@ -2,21 +2,23 @@ import { useState, type FormEvent } from "react";
 import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
 import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../protocol";
 import { MAX_PLAYERS } from "../settings";
+import InvitePanel from "../../ballpark/components/InvitePanel";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 
 interface Props {
-  /** A room to join from a ?room= link, or after a join failed over the name. */
+  /** A room to offer joining: from a ?room= link with no saved name, or after a join failed over the name. */
   invite?: string;
   message?: string | null;
   onEnterRoom: (code: string, name: string) => void;
 }
 
-/** The home screen's Vs friends card: your name, then create a room or join one with its code. */
-export default function FriendsCard({ invite, message, onEnterRoom }: Props) {
+/** The home screen's Vs friends card: your name, then create a room or join one with its code (like Slice's). With an invite, just a name to join. */
+export default function FriendsCard({ invite: invitedCode, message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
-  const [code, setCode] = useState(() => invite ?? loadLeftRoom("dibs:left"));
-  const [joining, setJoining] = useState(!!code);
+  // The room you just left mid-game, ready to rejoin with one tap on Join.
+  const [code, setCode] = useState(() => loadLeftRoom("dibs:left"));
+  const [invite, setInvite] = useState(invitedCode);
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
 
@@ -59,39 +61,58 @@ export default function FriendsCard({ invite, message, onEnterRoom }: Props) {
     onEnterRoom(c, n);
   };
 
+  if (invite) {
+    return (
+      <InvitePanel
+        code={invite}
+        message={message}
+        onJoin={(n) => onEnterRoom(invite, n)}
+        onDecline={() => {
+          setInvite(undefined);
+          setError(null);
+        }}
+      />
+    );
+  }
+
   return (
     <section className={ui.panel}>
-      <h2 className={styles.cardTitle}>{invite ? `Join room ${invite}` : "Vs friends"}</h2>
+      <h2 className={styles.cardTitle}>Vs friends</h2>
       <p className={ui.muted}>Call dibs on words before anyone else. Up to {MAX_PLAYERS} players.</p>
-      <form className={styles.stack} onSubmit={join}>
-        <label className={ui.srOnly} htmlFor="dibs-name">
-          Your name
-        </label>
-        <input
-          id="dibs-name"
-          className={`${ui.input} ${styles.full}`}
-          maxLength={NAME_MAX_LENGTH}
-          autoComplete="nickname"
-          placeholder="Your name"
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            setError(null);
-          }}
-        />
-        {!invite && (
+      <div className={styles.stack}>
+        <div>
+          <label className={ui.label} htmlFor="dibs-name">
+            Your name
+          </label>
+          <input
+            id="dibs-name"
+            className={`${ui.input} ${styles.full}`}
+            maxLength={NAME_MAX_LENGTH}
+            autoComplete="nickname"
+            placeholder="e.g. Zach"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setError(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !creating) void create();
+            }}
+          />
+        </div>
+        <div>
           <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={creating} onClick={create}>
             {creating ? "Creating…" : "Create a room"}
           </button>
-        )}
-        {joining ? (
-          <div className={styles.join}>
-            <label className={ui.srOnly} htmlFor="dibs-code">
-              Room code
+        </div>
+        <form className={styles.join} onSubmit={join}>
+          <div className={styles.joinField}>
+            <label className={ui.label} htmlFor="dibs-code">
+              Or join with a code
             </label>
             <input
               id="dibs-code"
-              className={ui.input}
+              className={`${ui.input} ${styles.full}`}
               maxLength={4}
               autoComplete="off"
               autoCapitalize="characters"
@@ -102,21 +123,17 @@ export default function FriendsCard({ invite, message, onEnterRoom }: Props) {
                 setError(null);
               }}
             />
-            <button className={`${ui.btn} ${invite ? ui.primary : ""}`} type="submit">
-              Join
-            </button>
           </div>
-        ) : (
-          <button className={ui.btn} type="button" onClick={() => setJoining(true)}>
-            Join with a code
+          <button className={ui.btn} type="submit">
+            Join
           </button>
-        )}
+        </form>
         {error && (
           <p className={ui.error} role="alert">
             {error}
           </p>
         )}
-      </form>
+      </div>
     </section>
   );
 }

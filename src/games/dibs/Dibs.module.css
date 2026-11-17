@@ -228,7 +228,7 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   margin-top: 12px;
 }
 .full {
@@ -236,10 +236,14 @@
 }
 .join {
   display: flex;
-  gap: 8px;
+  align-items: end;
+  gap: 10px;
 }
-.join input {
+.joinField {
   flex: 1;
+  min-width: 0;
+}
+.joinField input {
   text-transform: uppercase;
   letter-spacing: 0.2em;
   font-weight: 700 !important;
