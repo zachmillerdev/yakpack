@@ -10,18 +10,21 @@ import styles from "../HerName.module.css";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE = 60;
+/** Fields shown as chips before More. */
+const TOP_CHIPS = 3;
 
 /**
  * /her-name/all: Name them all. No timer and 1 point each: every woman you name joins your list for good (saved to
- * the server in batches, see lib/list.ts). Shows this visit's names, then your whole list by category.
+ * the server in batches, see lib/list.ts). Your list is underneath, newest first, with chips for your top fields.
  */
 export default function NameThemAll() {
   useDocumentTitle("Name them all · Her name", "/icons/her-name.svg");
   const [women, setWomen] = useState<Women | null>(null);
   const [named, setNamed] = useState<Named | null>(null);
   const [failed, setFailed] = useState(false);
-  /** This visit's names, newest first. */
-  const [justNow, setJustNow] = useState<number[]>([]);
+  /** The woman you named last on this visit, highlighted at the top of your list. */
+  const [lastAdded, setLastAdded] = useState<number | null>(null);
+  const [allChips, setAllChips] = useState(false);
   const [filter, setFilter] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
 
@@ -81,13 +84,18 @@ export default function NameThemAll() {
   const add = (w: Woman) => {
     queueNamed(w.id);
     setNamed(new Map(named).set(w.id, Date.now()));
-    setJustNow((j) => [w.id, ...j]);
+    setLastAdded(w.id);
   };
   const today = [...named.values()].filter((t) => Date.now() - t < DAY_MS).length;
-  const recent = justNow.length ? justNow.map((id) => women.byId.get(id)!) : list.slice(0, 5);
   const allowed = filter ? new Set(women.categories.get(filter) ?? []) : null;
   const filtered = allowed ? list.filter((w) => allowed.has(w.rank)) : list;
   const numberOf = new Map([...named.entries()].sort((a, b) => a[1] - b[1]).map(([id], i) => [id, i + 1]));
+  // A few chips: your top fields (and the one you're looking at), the rest behind More.
+  const chips = allChips ? byCategory : byCategory.filter((x, i) => i < TOP_CHIPS || x.c.id === filter);
+  const pick = (id: string | null) => {
+    setFilter(id);
+    setShown(PAGE);
+  };
 
   return (
     <HerNameShell back={{ to: "/her-name", label: "Her name" }}>
@@ -95,7 +103,6 @@ export default function NameThemAll() {
         <section className={ui.panel}>
           <h2 className={styles.prompt}>Name them all</h2>
           <p className={styles.note}>Any woman, any time. Your list keeps growing.</p>
-          <NamingBox women={women} named={new Set(named.keys())} onName={add} label="Name a woman" />
           <div className={styles.stats}>
             <div className={styles.stat}>
               <b>{named.size.toLocaleString()}</b>
@@ -110,55 +117,52 @@ export default function NameThemAll() {
               <span>deep cuts</span>
             </div>
           </div>
+          <NamingBox women={women} named={new Set(named.keys())} onName={add} label="Name a woman" />
         </section>
-        <div>
-          {recent.length > 0 && (
-            <>
-              <p className={styles.listHead}>{justNow.length ? "Just now" : "Last added"}</p>
-              <NamedList
-                women={recent.slice(0, 8)}
-                two
-                fresh={justNow.length > 0}
-                renderBadge={(w) => <span className={`${styles.badge} ${styles.t0}`}>#{numberOf.get(w.id)}</span>}
-              />
-            </>
-          )}
-        </div>
-      </div>
 
-      {list.length > 0 && (
-        <section className={ui.panel}>
-          <span className={styles.kicker}>Your list · {list.length.toLocaleString()}</span>
-          <div className={styles.chips}>
-            {byCategory.map(({ c, count }) => (
-              <button
-                key={c.id}
-                type="button"
-                className={styles.chip}
-                aria-pressed={filter === c.id}
-                onClick={() => {
-                  setFilter(filter === c.id ? null : c.id);
-                  setShown(PAGE);
-                }}
-              >
-                {c.title} {count}
+        {list.length > 0 && (
+          <div>
+            <div className={styles.listTop}>
+              <span className={styles.kicker}>Your list</span>
+              <span className={ui.muted}>newest first</span>
+            </div>
+            <div className={styles.chips}>
+              <button type="button" className={styles.chip} aria-pressed={filter === null} onClick={() => pick(null)}>
+                All {list.length.toLocaleString()}
               </button>
-            ))}
+              {chips.map(({ c, count }) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={styles.chip}
+                  aria-pressed={filter === c.id}
+                  onClick={() => pick(filter === c.id ? null : c.id)}
+                >
+                  {c.title} {count}
+                </button>
+              ))}
+              {byCategory.length > TOP_CHIPS && (
+                <button type="button" className={`${styles.chip} ${styles.miss}`} onClick={() => setAllChips(!allChips)}>
+                  {allChips ? "Fewer" : "More…"}
+                </button>
+              )}
+            </div>
+            <div className={styles.gap}>
+              <NamedList
+                women={filtered.slice(0, shown)}
+                two
+                fresh={lastAdded != null && filtered[0]?.id === lastAdded}
+                renderBadge={(w) => <span className={`${styles.badge} ${styles[`t${w.tier}`]}`}>#{numberOf.get(w.id)}</span>}
+              />
+            </div>
+            {filtered.length > shown && (
+              <button className={`${ui.btn} ${styles.gap}`} type="button" onClick={() => setShown(shown + PAGE)}>
+                Show more
+              </button>
+            )}
           </div>
-          <div className={styles.gap}>
-            <NamedList
-              women={filtered.slice(0, shown)}
-              two
-              renderBadge={(w) => <span className={`${styles.badge} ${styles[`t${w.tier}`]}`}>#{numberOf.get(w.id)}</span>}
-            />
-          </div>
-          {filtered.length > shown && (
-            <button className={`${ui.btn} ${styles.gap}`} type="button" onClick={() => setShown(shown + PAGE)}>
-              Show more
-            </button>
-          )}
-        </section>
-      )}
+        )}
+      </div>
     </HerNameShell>
   );
 }

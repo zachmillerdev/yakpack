@@ -530,3 +530,11 @@ button.chip[aria-pressed="true"] {
 .gap {
   margin-top: 14px;
 }
+
+.listTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 4px 2px;
+  font-size: 0.82rem;
+}

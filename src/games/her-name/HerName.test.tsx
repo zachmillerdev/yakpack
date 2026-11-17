@@ -180,14 +180,15 @@ describe("Name them all", () => {
     api({ "GET /api/her-name/list": { named: [[99, 1]] }, "POST /api/her-name/list": { ok: true } });
     const { user } = renderApp("/her-name/all");
     const box = await screen.findByLabelText("Name a woman");
-    expect(screen.getByText("Last added")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All 1" })).toHaveAttribute("aria-pressed", "true");
     // A save with nothing waiting yet (on opening) mustn't stop later ones.
     act(() => void vi.advanceTimersByTime(3500));
     await user.type(box, "Beyonce{Enter}");
     await user.type(box, "Frida Kahlo{Enter}");
     await user.type(box, "Cleopatra{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("Cleopatra is already on your list");
-    expect(screen.getByText("Just now")).toBeInTheDocument();
+    // Your list, newest first, with the one just named highlighted.
+    expect(screen.getAllByRole("listitem").map((li) => li.firstChild?.textContent)).toEqual(["Frida Kahlo", "Beyoncé", "Cleopatra"]);
     expect(screen.getByText("named").previousSibling).toHaveTextContent("3");
     act(() => void vi.advanceTimersByTime(3500));
     await waitFor(() => expect(calls.find((c) => c.method === "POST")?.body).toEqual({ ids: [36153, 5588] }));
