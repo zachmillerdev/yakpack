@@ -27,6 +27,12 @@ const SOUNDS: SoundName[] = [
   "close",
   "okay",
   "wayOff",
+  "letter",
+  "word",
+  "themeWord",
+  "hiddenWord",
+  "alreadyFound",
+  "notWord",
 ];
 
 const tap = () => window.dispatchEvent(new Event("click"));
@@ -62,6 +68,16 @@ describe("sound", () => {
     play("tick");
     expect(FakeAudioContext.made.length).toBe(once);
     expect(once).toBeGreaterThan(before);
+  });
+
+  it("plays every letter of a quick Dibs drag, however close together", async () => {
+    tap();
+    await pause();
+    const before = FakeAudioContext.made.length;
+    play("letter", { step: 0 });
+    const one = FakeAudioContext.made.length - before;
+    play("letter", { step: 1 });
+    expect(FakeAudioContext.made.length - before).toBe(one * 2);
   });
 
   it("stays quiet while muted, and remembers it", async () => {

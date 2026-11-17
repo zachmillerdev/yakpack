@@ -475,6 +475,10 @@
   align-items: center;
   gap: 6px;
 }
+.page button.sound {
+  padding: 6px 8px;
+  color: var(--muted);
+}
 .timerBox {
   display: flex;
   align-items: center;
@@ -541,6 +545,34 @@
   background: #2fb37a;
   color: #fff;
   border-color: #1f8358;
+}
+.tile.bad,
+.notWord {
+  animation: shake 0.32s ease-in-out;
+}
+.current.notWord {
+  color: var(--bad);
+}
+/* A small, quick shake: not a word. */
+@keyframes shake {
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile.bad,
+  .notWord {
+    animation: none;
+  }
 }
 .tile.bad {
   background: #e8657f;

@@ -4,6 +4,7 @@ import { PLAYER_COLORS, type ClaimResult, type JoinError, type PublicPlayer, typ
 import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES, pointsFor } from "../settings";
 import { getTheme } from "../themes";
 import { useRoom } from "../lib/useRoom";
+import { play } from "../../../lib/sound";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
@@ -31,13 +32,14 @@ interface Props {
   onExit: (message?: string, retry?: boolean) => void;
 }
 
-/** A vs friends room: the lobby, a round (everyone racing to call dibs on words), then the standings. */
+/** A room with friends: the lobby, a round (everyone racing to call dibs on words), then the standings. */
 export default function Room({ code, name, onExit }: Props) {
   const [toast, showToast] = useToast();
   const latest = useRef<RoomView | null>(null);
   const onClaimed = useCallback(
     (claim: ClaimResult) => {
       if (claim.result === "taken") {
+        play("alreadyFound");
         const by = latest.current?.players.find((p) => p.id === claim.by)?.name ?? "Someone";
         showToast(`Too slow! ${by} called dibs on ${claim.word.toUpperCase()}`);
       }

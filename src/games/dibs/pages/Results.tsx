@@ -15,7 +15,7 @@ import styles from "../Dibs.module.css";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
-/** /dibs/results/:id: one finished game, Daily or vs friends. The grid, who found what, and the best words nobody found. */
+/** /dibs/results/:id: one finished game, Daily or with friends. The grid, who found what, and the best words nobody found. */
 export default function Results() {
   useDocumentTitle("Results · Dibs", "/icons/dibs.svg");
   const { id = "" } = useParams();
@@ -50,7 +50,7 @@ export default function Results() {
     <DibsShell back={back}>
       <div>
         <span className={styles.kicker}>
-          {daily ? `Daily #${game.number} · ${longDate(game.day!)}` : `Vs friends · ${game.size}×${game.size}`} ·{" "}
+          {daily ? `Daily #${game.number} · ${longDate(game.day!)}` : `With friends · ${game.size}×${game.size}`} ·{" "}
           {theme?.title ?? game.theme}
         </span>
         <h2 className={styles.overTitle}>{title}</h2>

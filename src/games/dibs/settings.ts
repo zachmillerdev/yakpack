@@ -6,7 +6,7 @@ export const GAME = "dibs";
 /** The Daily: one 5×5 grid for everyone, 2 minutes. */
 export const DAILY_SIZE = 5;
 export const DAILY_SECONDS = 120;
-/** Vs friends: what the host can choose. */
+/** With friends: what the host can choose. */
 export const SIZES = [5, 6] as const;
 export const ROUND_SECONDS = [60, 120, 180] as const;
 export const MAX_PLAYERS = 8;

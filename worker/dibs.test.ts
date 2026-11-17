@@ -1,4 +1,4 @@
-// Dibs: the Daily (dibs.ts, played in the browser and checked here) and vs friends rooms (dibs-room.ts).
+// Dibs: the Daily (dibs.ts, played in the browser and checked here) and rooms with friends (dibs-room.ts).
 import { env, runDurableObjectAlarm } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { DIBS_DAILY } from "./dibs-daily";
@@ -120,7 +120,7 @@ async function lobby(...names: string[]): Promise<{ code: string; players: P[]; 
 /** The next reply to a claim. */
 const claimed = async (p: P) => (await p.next<Extract<ServerMessage, { type: "claimed" }>>((m) => m.type === "claimed")).claim;
 
-describe("vs friends", () => {
+describe("with friends", () => {
   it("gives each player a colour, and refuses bad names, names in use and a ninth player", async () => {
     const { code, players } = await lobby("Ann", "Bob", "Cat", "Dee", "Eve", "Fay", "Gus", "Hal");
     const view = await players[0].state((r) => r.players.length === 8);

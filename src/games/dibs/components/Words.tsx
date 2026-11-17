@@ -7,13 +7,13 @@ export interface ChipWord {
   points: number;
   theme?: boolean;
   hidden?: boolean;
-  /** Whose it is (vs friends): their colour, 0–7. */
+  /** Whose it is (with friends): their colour, 0–7. */
   color?: number;
 }
 
 /**
  * Words as chips, with their points. Theme words are always highlighted in amber and the hidden word is dark; with a
- * colour (vs friends), a dot in the colour of the player who found it.
+ * colour (with friends), a dot in the colour of the player who found it.
  */
 export default function Words({ words, label }: { words: ChipWord[]; label?: string }) {
   return (

@@ -1,4 +1,4 @@
-// Messages between a Dibs player's browser and the room server (vs friends), over a WebSocket. Shared by both sides.
+// Messages between a Dibs player's browser and the room server (with friends), over a WebSocket. Shared by both sides.
 export { PING, PONG } from "../../lib/rooms/heartbeat";
 export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
 import type { SIZES, ROUND_SECONDS } from "./settings";

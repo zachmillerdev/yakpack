@@ -1,9 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { PublicGrid } from "../protocol";
 import { getTheme } from "../themes";
 import { useNow } from "../lib/useRoom";
 import Grid, { type Verdict } from "./Grid";
 import Words, { clock, type ChipWord } from "./Words";
+import SoundToggle from "../../ballpark/components/SoundToggle";
+import { play } from "../../../lib/sound";
 import styles from "../Dibs.module.css";
 
 interface Props {
@@ -11,9 +13,9 @@ interface Props {
   /** Above the theme: "Daily #12", "Room KQTR". */
   kicker: string;
   deadline: number;
-  /** Vs friends: everyone's points. */
+  /** With friends: everyone's points. */
   scores?: ReactNode;
-  /** Vs friends: who just called dibs on what. */
+  /** With friends: who just called dibs on what. */
   feed?: ReactNode;
   /** The words found so far, newest first. */
   words: ChipWord[];
@@ -27,6 +29,27 @@ interface Props {
 export default function Play({ grid, kicker, deadline, scores, feed, words, toast, onWord, onDone }: Props) {
   const now = useNow(true);
   const [current, setCurrent] = useState("");
+  // The word just sent, kept on screen for a moment: in red, shaking, if it isn't a word.
+  const [sent, setSent] = useState<{ word: string; verdict: Verdict; at: number } | null>(null);
+  useEffect(() => {
+    if (!sent) return;
+    const id = setTimeout(() => setSent(null), 600);
+    return () => clearTimeout(id);
+  }, [sent]);
+  const send = useCallback(
+    (word: string): Verdict => {
+      const verdict = onWord(word);
+      setSent({ word, verdict, at: Date.now() });
+      if (verdict === "bad") play("notWord");
+      else if (verdict === "old") play("alreadyFound");
+      else if (word === grid.hidden) play("hiddenWord");
+      else play(grid.themeWords.includes(word) ? "themeWord" : "word", { step: word.length });
+      return verdict;
+    },
+    [onWord, grid],
+  );
+  const shown = current || sent?.word || "";
+  const missed = !current && sent?.verdict === "bad";
   const theme = getTheme(grid.theme);
   const left = deadline - now;
   return (
@@ -39,6 +62,7 @@ export default function Play({ grid, kicker, deadline, scores, feed, words, toas
           </div>
         </div>
         <div className={styles.timerBox}>
+          <SoundToggle className={styles.sound} />
           {onDone && (
             <button className={styles.linkBtn} type="button" onClick={onDone}>
               Done
@@ -50,9 +74,9 @@ export default function Play({ grid, kicker, deadline, scores, feed, words, toas
         </div>
       </div>
       {scores}
-      <Grid letters={grid.letters} size={grid.size} onWord={onWord} onCurrent={setCurrent} />
-      <div className={styles.current} aria-live="polite">
-        {current}
+      <Grid letters={grid.letters} size={grid.size} onWord={send} onCurrent={setCurrent} />
+      <div key={missed ? sent?.at : "current"} className={`${styles.current} ${missed ? styles.notWord : ""}`} aria-live="polite">
+        {shown}
       </div>
       <p className={styles.typeHint}>Drag across letters, or type and press Enter.</p>
       {feed}

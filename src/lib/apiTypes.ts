@@ -86,7 +86,7 @@ export interface HerNameGameResult {
 }
 
 /**
- * One Dibs game, Daily or vs friends: the grid, every word found (with who found it, by name), and the best words
+ * One Dibs game, Daily or with friends: the grid, every word found (with who found it, by name), and the best words
  * nobody found. Players are numbered rather than identified.
  */
 export interface DibsGameResult {
@@ -104,7 +104,7 @@ export interface DibsGameResult {
   hidden: string;
   players: { player: number; name: string; score: number; place: number; isYou: boolean; color: number }[];
   /** In the order found. */
-  /** `color`: the finder's colour, 0–7 (vs friends). */
+  /** `color`: the finder's colour, 0–7 (with friends). */
   words: { word: string; points: number; theme: boolean; hidden: boolean; by: string; color?: number }[];
   /** Who found the hidden word (a name), or null. */
   hiddenBy: string | null;

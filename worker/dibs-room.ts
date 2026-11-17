@@ -1,4 +1,4 @@
-// One Dibs room (vs friends). Each room code maps to one instance of this Durable Object, which holds the room's state
+// One Dibs room (with friends). Each room code maps to one instance of this Durable Object, which holds the room's state
 // and every player's WebSocket. Like the other rooms it uses WebSocket hibernation: state is saved to storage and
 // reloaded when the room wakes, so an idle room costs nothing.
 //

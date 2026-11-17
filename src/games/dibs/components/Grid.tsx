@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { findPath, neighbours } from "../solver";
+import { play } from "../../../lib/sound";
 import styles from "../Dibs.module.css";
 
 /** How a word went, for the tiles' flash: a new word, not one, or one already found. */
@@ -33,11 +34,15 @@ export default function Grid({ letters, size, onWord, onCurrent, still = false, 
   // The path, also kept in a ref so pointer events (which can come faster than renders) see the latest.
   const pathRef = useRef<number[]>([]);
   const setPath = useCallback((next: number[]) => {
+    // A knock for each letter added (or a new word started), a step higher each time. Not when backing up.
+    const prev = pathRef.current;
+    if (next.length && (next.length > prev.length || next[0] !== prev[0])) play("letter", { step: next.length - 1 });
     pathRef.current = next;
     setPathState(next);
   }, []);
   const typedRef = useRef("");
   const setTyped = useCallback((next: string) => {
+    if (next.length > typedRef.current.length) play("letter", { step: next.length - 1 });
     typedRef.current = next;
     setTypedState(next);
   }, []);

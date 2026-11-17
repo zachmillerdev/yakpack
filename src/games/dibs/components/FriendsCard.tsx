@@ -13,7 +13,7 @@ interface Props {
   onEnterRoom: (code: string, name: string) => void;
 }
 
-/** The home screen's Vs friends card: your name, then create a room or join one with its code (like Slice's). With an invite, just a name to join. */
+/** The home screen's Play with friends card: your name, then create a room or join one with its code (like Slice's). With an invite, just a name to join. */
 export default function FriendsCard({ invite: invitedCode, message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
   // The room you just left mid-game, ready to rejoin with one tap on Join.
@@ -77,7 +77,7 @@ export default function FriendsCard({ invite: invitedCode, message, onEnterRoom 
 
   return (
     <section className={ui.panel}>
-      <h2 className={styles.cardTitle}>Vs friends</h2>
+      <h2 className={styles.cardTitle}>Play with friends</h2>
       <p className={ui.muted}>Call dibs on words before anyone else. Up to {MAX_PLAYERS} players.</p>
       <div className={styles.stack}>
         <div>

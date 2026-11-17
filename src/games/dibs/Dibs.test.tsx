@@ -1,4 +1,4 @@
-// Dibs' screens: the home cards, playing a Daily (typing words, then saving), its results, and a vs friends room
+// Dibs' screens: the home cards, playing a Daily (typing words, then saving), its results, and a room with friends
 // (lobby, a round with someone else calling dibs first, game over). FakeWebSocket plays the room server.
 import { act, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +8,19 @@ import { FakeWebSocket } from "../../test/socket";
 import { dailyDay } from "../../lib/daily/daily";
 import type { DailyResults, DailyToday, DibsGameResult } from "../../lib/apiTypes";
 import type { PublicGrid, PublicPlayer, RoomView } from "./protocol";
+import { play } from "../../lib/sound";
+
+// Sounds: recorded rather than played.
+vi.mock("../../lib/sound", async (original) => ({
+  ...(await original<typeof import("../../lib/sound")>()),
+  play: vi.fn<typeof import("../../lib/sound").play>(),
+}));
+/** The sounds played since the last call, as "name" or "name:step". */
+function sounds(): string[] {
+  const calls = vi.mocked(play).mock.calls.map(([name, o]) => (o?.step != null ? `${name}:${o.step}` : name));
+  vi.mocked(play).mockClear();
+  return calls;
+}
 
 const day = dailyDay();
 // C A T S X / D O G E X / R A T S X / B I R D X / F I S H X
@@ -185,16 +198,26 @@ describe("playing the Daily", () => {
     expect(await screen.findByText("Animals")).toBeInTheDocument();
     expect(screen.getByRole("timer")).toHaveTextContent("2:00");
 
+    sounds();
     await user.keyboard("cat{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("Theme word! +2");
+    // A knock a step higher for each letter, then the theme word's run.
+    expect(sounds()).toEqual(["letter:0", "letter:1", "letter:2", "themeWord:3"]);
     await user.keyboard("cat{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("Already found");
+    expect(sounds().at(-1)).toBe("alreadyFound");
     await user.keyboard("cxt{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("CXT isn't in our word list");
+    // It stays on screen for a moment, marked as not a word (red, with a shake).
+    const sentWord = document.querySelector('[aria-live="polite"]')!;
+    expect(sentWord).toHaveTextContent("cxt");
+    expect(sentWord.className).toMatch(/notWord/);
+    expect(sounds().at(-1)).toBe("notWord");
     await user.keyboard("ca{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("3+ letters");
     await user.keyboard("dogs{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("⭐ The hidden word! +20");
+    expect(sounds().at(-1)).toBe("hiddenWord");
     await user.keyboard("cast{Enter}");
     expect(screen.getByText("24 points · 3 words")).toBeInTheDocument();
     // Kept in the browser, so a reload carries on.
@@ -277,6 +300,7 @@ describe("a room with friends", () => {
     expect(ws.messages.at(-1)).toEqual({ type: "claim", word: "cats" });
     ws.receive({ type: "claimed", claim: { word: "cats", result: "taken", by: "p2" } });
     expect(screen.getByRole("status")).toHaveTextContent("Too slow! Bob called dibs on CATS");
+    expect(sounds().at(-1)).toBe("alreadyFound");
 
     ws.receive({
       type: "state",

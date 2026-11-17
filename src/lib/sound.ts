@@ -30,7 +30,14 @@ export type SoundName =
   | "homeRun"
   | "close"
   | "okay"
-  | "wayOff";
+  | "wayOff"
+  // Dibs
+  | "letter"
+  | "word"
+  | "themeWord"
+  | "hiddenWord"
+  | "alreadyFound"
+  | "notWord";
 
 export interface PlayOptions {
   /** 0 to 1. Things that happen to other players are played quieter than your own. */
@@ -39,6 +46,9 @@ export interface PlayOptions {
   delay?: number;
   /** For "right": the points scored. A bigger slice gets a longer run of notes. */
   points?: number;
+  /** For Dibs' "letter": which letter of the word this is (0 for the first), so each one climbs a step higher. For
+   * "word" and "themeWord": the word's length, so a longer word gets a longer run. */
+  step?: number;
 }
 
 const MUTE_KEY = "games:sound-muted";
@@ -136,14 +146,15 @@ export function play(name: SoundName, options: PlayOptions = {}): void {
     void ctx.resume().catch(() => {});
     return;
   }
-  // The same sound twice at once (two things noticing the same event) plays once.
+  // The same sound twice at once (two things noticing the same event) plays once. Not Dibs' letters: a quick drag
+  // really does add letters that fast.
   const now = performance.now();
-  if (now - (lastPlayed.get(name) ?? -1000) < 80) return;
+  if (name !== "letter" && now - (lastPlayed.get(name) ?? -1000) < 80) return;
   lastPlayed.set(name, now);
   const out = ctx.createGain();
   out.gain.value = options.volume ?? 1;
   out.connect(master);
-  SOUNDS[name]({ c: ctx, out, at: ctx.currentTime + (options.delay ?? 0), points: options.points ?? 0 });
+  SOUNDS[name]({ c: ctx, out, at: ctx.currentTime + (options.delay ?? 0), points: options.points ?? 0, step: options.step ?? 0 });
 }
 
 /** How long the "right" sound runs for a slice worth `points`, so the next sound can wait for it. */
@@ -158,6 +169,7 @@ interface Voice {
   /** When the sound starts, in the audio clock's seconds. */
   at: number;
   points: number;
+  step: number;
 }
 
 interface PartOptions {
@@ -361,6 +373,11 @@ function crack(v: Voice, t = 0, g = 0.5): void {
   noise(v, { t: t + 0.05, d: 0.12, g: g * 0.5, freq: 1200, q: 2 });
 }
 
+/** Dibs: each letter of a word one step up this scale (pentatonic, so a long word never hits a wrong note). */
+const LETTER_SCALE = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84];
+/** Dibs: a found word's run of notes, 3 for a 3-letter word up to 6 for 6 letters or more. */
+const wordNotes = (length: number) => [72, 76, 79, 84, 88, 91].slice(0, Math.min(6, Math.max(3, length)));
+
 const RIGHT_STEP = 0.07;
 const RIGHT_SCALE = [72, 76, 79, 84, 88, 91];
 const rightNotes = (points: number) => RIGHT_SCALE.slice(0, Math.min(RIGHT_SCALE.length, 2 + Math.floor(points / 9)));
@@ -477,6 +494,32 @@ const SOUNDS: Record<SoundName, (v: Voice) => void> = {
   close: (v) => run(v, [72, 79], 0.1, 0.22),
   /** A middling guess. */
   okay: (v) => wood(v, { f: midi(69), d: 0.3, g: 0.26 }),
+
+  // Dibs
+  /** A letter added to the word being traced: a knock one step higher than the last. */
+  letter: (v) => wood(v, { f: midi(LETTER_SCALE[Math.min(v.step, LETTER_SCALE.length - 1)]), d: 0.12, g: 0.22 }),
+  /** A new word: a quick run of notes up, longer for a longer word. */
+  word: (v) => run(v, wordNotes(v.step), 0.06, 0.2, 0.28),
+  /** A theme word: the same, with a little sparkle on top. */
+  themeWord: (v) => {
+    const notes = wordNotes(v.step);
+    run(v, notes, 0.06, 0.2, 0.28);
+    run(v, [91, 96], 0.05, 0.12, 0.12, notes.length * 0.06 + 0.02);
+    noise(v, { t: notes.length * 0.06 + 0.02, d: 0.25, g: 0.08, freq: 7000, kind: "highpass" });
+  },
+  /** The hidden word: a short fanfare. */
+  hiddenWord: (v) => {
+    run(v, [72, 76, 79], 0.08, 0.2, 0.28);
+    run(v, [84, 84], 0.12, 0.25, 0.3, 0.26);
+    run(v, [88, 91, 96], 0.07, 0.45, 0.3, 0.55);
+  },
+  /** Already found (by you, or someone else first): two dull knocks, "nope-nope". */
+  alreadyFound: (v) => {
+    wood(v, { f: midi(55), d: 0.12, g: 0.3 });
+    wood(v, { f: midi(55), t: 0.11, d: 0.14, g: 0.26 });
+  },
+  /** Not a word: a short, soft buzz, with the red shake. */
+  notWord: (v) => part(v, { f: 110, d: 0.22, g: 0.35, type: "sawtooth", lowpass: 900 }),
   /** Way off: a slide-whistle drop. */
   wayOff: (v) => part(v, { f: 880, to: 196, d: 0.75, g: 0.34 }),
 };
