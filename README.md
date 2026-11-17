@@ -186,12 +186,12 @@ Styles use CSS Modules: each component imports its own `Name.module.css`, and cl
 
 Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
-### Dailies: Slice's Daily pie and Ballpark's Daily
+### Dailies: Slice's Daily pie and Ballpark's Daily lineup
 
 Everyone gets the same puzzle each day, one try each:
 
 - **Slice's Daily pie:** 5 categories (it was 10 before November 2026), 30 seconds per guess and 3 hearts a category. Settings in `src/games/slice/dailySettings.ts`.
-- **Ballpark's Daily:** 10 questions, 30 seconds each, scored out of 1,000. Settings in `src/games/ballpark/dailySettings.ts`. Questions come from every fixed question plus each kind of generated one (as likely as any one fixed question); a generated kind gets its own numbers for the day ("iq:" becomes "iq:130", see `concrete` in `worker/ballpark-daily.ts`).
+- **Ballpark's Daily lineup:** 10 questions, 30 seconds each, scored out of 1,000. Settings in `src/games/ballpark/dailySettings.ts`. Questions come from every fixed question plus each kind of generated one (as likely as any one fixed question); a generated kind gets its own numbers for the day ("iq:" becomes "iq:130", see `concrete` in `worker/ballpark-daily.ts`).
 
 The machinery is shared. In the browser, `src/lib/daily/`: the days, picking, percentile and curve code (`daily.ts`, tested in `daily.test.ts`), the API calls and share text (`api.ts`), the daily and past-dailies pages (`DailyPage.tsx`, each game passing its page frame, room and `DailyInfo`), their styles (`DailyPages.module.css`), and the curve and Top % pill. On the server, `worker/daily.ts` works for any game described by a `DailyGame` (`worker/slice-daily.ts`, `worker/ballpark-daily.ts`), and `worker/index.ts` serves `/api/<game>/daily…` for every game in `DAILY_GAMES`. The tables have a `game` column. Each game's room has a solo daily mode.
 
@@ -200,8 +200,8 @@ The machinery is shared. In the browser, `src/lib/daily/`: the days, picking, pe
 - **Playing** happens in your own one-player room (`SliceRoom` or `BallparkRoom`), named `daily:<day>:<user>`, so reloading picks up where you left off and a daily can't be restarted. You can leave and come back any time. In Slice, leaving in the middle of a category (the Leave button) costs a heart, like running out of time; closing the page instead leaves that turn's clock running. In Ballpark, the question you leave keeps its clock, and scores 0 if it runs out. Either way, nothing more happens until you come back. A finished daily can't be played again.
 - **Saving:** when the last category or question ends, the room saves the game (for its answers page), fills in your row in `daily_plays`, and adds one player at each of your scores in `daily_counts` (slot -1 is the total, 0, 1, 2… the items), all in one transaction. Results pages read only those counts, not every play, which keeps database reads small.
 - **Top %:** compares you with everyone else who played that day: 100 minus the share of them you beat or tied (`topPercent`), so everyone on the same score gets the same rank and a perfect score is always Top 1%. Losing to everyone is Top 100%. The first player has nobody to compare with, so they see "First to play". The curve is drawn in the browser from the counts.
-- **Past days** (Slice's Old pies, Ballpark's Past dailies): every day so far (today's included); earlier ones can be played any time and count toward that day's results, but streaks only count dailies started on their own day (`on_time`).
-- Pages: each game's home card, `/<game>/daily/<day>` (play, then your results), `/slice/old-pies` and `/ballpark/past-dailies`. The answers ("See answers") are the usual `/<game>/results/<id>` page.
+- **Past days** (Slice's Old pies, Ballpark's Past lineups): every day so far (today's included); earlier ones can be played any time and count toward that day's results, but streaks only count dailies started on their own day (`on_time`).
+- Pages: each game's home card, `/<game>/daily/<day>` (play, then your results), `/slice/old-pies` and `/ballpark/past-lineups`. The answers ("See answers") are the usual `/<game>/results/<id>` page.
 
 The browser never gets the categories' answers: the games page's category count is worked out at build time (`vite.config.ts`), and the game sends only what's been found.
 

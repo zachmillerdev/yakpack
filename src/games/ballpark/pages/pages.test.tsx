@@ -28,7 +28,7 @@ describe("your games", () => {
     const list = await screen.findByRole("list");
     expect(within(list).getAllByRole("link")).toHaveLength(2);
     expect(within(list).getAllByRole("link")[0]).toHaveTextContent(/2nd of 3 · 10 questions/);
-    await user.click(screen.getByRole("button", { name: "Daily" }));
+    await user.click(screen.getByRole("button", { name: "Lineup" }));
     expect(within(screen.getByRole("list")).getAllByRole("link")).toHaveLength(1);
     await user.click(screen.getByRole("button", { name: "Friends" }));
     expect(within(screen.getByRole("list")).getByRole("link")).toHaveTextContent("Friends");

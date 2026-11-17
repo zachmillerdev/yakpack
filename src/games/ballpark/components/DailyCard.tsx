@@ -11,7 +11,7 @@ import styles from "./DailyCard.module.css";
 
 /**
  * The home screen's Daily card: today's 10 questions, the same for everyone. Play it, keep going, or (once it's done)
- * your score, your Top % and a countdown to tomorrow's. Links to the past dailies.
+ * your score, your Top % and a countdown to tomorrow's. Links to the past lineups.
  */
 export default function DailyCard() {
   const [today, setToday] = useState<DailyToday | null>(null);
@@ -29,7 +29,7 @@ export default function DailyCard() {
     };
   }, []);
 
-  // A new day began while the page was open: load the new Daily.
+  // A new day began while the page was open: load the new lineup.
   useEffect(() => {
     if (today && now >= today.nextAt) fetchToday().then(setToday, () => {});
   }, [now, today]);
@@ -45,13 +45,13 @@ export default function DailyCard() {
 
   return (
     <section className={ui.panel} aria-busy={!today && !failed}>
-      <h2 className={ui.panelTitle}>Daily</h2>
+      <h2 className={ui.panelTitle}>Daily lineup</h2>
       <p className={ui.muted}>
         {DAILY_QUESTIONS} questions, {DAILY_TIMER}s each. One try a day.
       </p>
 
       {failed ? (
-        <p className={ui.error}>Couldn't load today's Daily. Try again in a moment.</p>
+        <p className={ui.error}>Couldn't load today's lineup. Try again in a moment.</p>
       ) : (
         <>
           <div className={styles.today}>
@@ -65,7 +65,7 @@ export default function DailyCard() {
             ) : (
               <span className={styles.date}>{today ? longDate(today.day) : " "}</span>
             )}
-            {done && today && <span className={ui.muted}>Next Daily in {countdown(today.nextAt - now)}</span>}
+            {done && today && <span className={ui.muted}>Next lineup in {countdown(today.nextAt - now)}</span>}
           </div>
 
           <div className={daily.cardActions}>
@@ -96,8 +96,8 @@ export default function DailyCard() {
           {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
           {today ? `${today.players.toLocaleString()} played` : ""}
         </span>
-        <Link className={daily.textLink} to="/ballpark/past-dailies">
-          Past dailies →
+        <Link className={daily.textLink} to="/ballpark/past-lineups">
+          Past lineups →
         </Link>
       </div>
     </section>

@@ -11,7 +11,7 @@ import styles from "./pages.module.css";
 type Filter = "all" | "daily" | "friends";
 const FILTERS: [Filter, string][] = [
   ["all", "All"],
-  ["daily", "Daily"],
+  ["daily", "Lineup"],
   ["friends", "Friends"],
 ];
 

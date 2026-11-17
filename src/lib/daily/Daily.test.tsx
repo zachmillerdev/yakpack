@@ -36,7 +36,7 @@ function finished(day: string, n: number): DailyResults {
 }
 
 describe.each([
-  ["ballpark", "Daily #9", 10, "Past dailies", "question"],
+  ["ballpark", "Daily lineup #9", 10, "Past lineups", "question"],
   ["slice", "Daily pie #9", 5, "Old pies", "category"],
 ] as const)("%s's Daily", (game, name, items, pastLabel, itemWord) => {
   it("shows your results: score, Top %, and each item", async () => {
@@ -53,7 +53,7 @@ describe.each([
     expect(screen.getByRole("link", { name: "See answers" })).toHaveAttribute("href", `/${game}/results/g_9`);
     expect(screen.getByRole("link", { name: `${pastLabel} →` })).toHaveAttribute(
       "href",
-      `/${game}/${game === "slice" ? "old-pies" : "past-dailies"}`,
+      `/${game}/${game === "slice" ? "old-pies" : "past-lineups"}`,
     );
   });
 
@@ -122,7 +122,7 @@ describe.each([
       { day: addDays(today, -3), number: 9, play: null },
     ];
     api({ [`GET /api/${game}/daily/leftovers`]: days });
-    const { user } = renderApp(`/${game}/${game === "slice" ? "old-pies" : "past-dailies"}`);
+    const { user } = renderApp(`/${game}/${game === "slice" ? "old-pies" : "past-lineups"}`);
     const list = await screen.findByRole("list");
     const rows = within(list).getAllByRole("listitem");
     expect(rows.map((r) => r.textContent)).toEqual([
@@ -140,7 +140,7 @@ describe.each([
 
   it("congratulates you when you've played every day", async () => {
     api({ [`GET /api/${game}/daily/leftovers`]: [{ day: today, number: 1, play: { total: 5, finished: true, top: null } }] });
-    const { user } = renderApp(`/${game}/${game === "slice" ? "old-pies" : "past-dailies"}`);
+    const { user } = renderApp(`/${game}/${game === "slice" ? "old-pies" : "past-lineups"}`);
     await screen.findByRole("list");
     await user.click(screen.getByRole("button", { name: "Not played" }));
     expect(screen.getByText(/^You've played every .*\. Nice!$/)).toBeInTheDocument();
@@ -148,7 +148,7 @@ describe.each([
 
   it("says when the list can't be loaded", async () => {
     api({ [`GET /api/${game}/daily/leftovers`]: new Response("", { status: 500 }) });
-    renderApp(`/${game}/${game === "slice" ? "old-pies" : "past-dailies"}`);
+    renderApp(`/${game}/${game === "slice" ? "old-pies" : "past-lineups"}`);
     expect(await screen.findByText(/^Couldn't load the/)).toBeInTheDocument();
   });
 });
@@ -156,9 +156,9 @@ describe.each([
 it("pages through a long list", async () => {
   const days: DailyLeftover[] = Array.from({ length: 45 }, (_, i) => ({ day: addDays(today, -i), number: 45 - i, play: null }));
   api({ "GET /api/ballpark/daily/leftovers": days });
-  const { user } = renderApp("/ballpark/past-dailies");
+  const { user } = renderApp("/ballpark/past-lineups");
   const first = within(await screen.findByRole("list")).getAllByRole("listitem");
-  expect(first[0]).toHaveTextContent("Daily #45");
+  expect(first[0]).toHaveTextContent("Daily lineup #45");
   await user.click(screen.getByRole("button", { name: /Next|Older|→/ }));
-  expect(within(screen.getByRole("list")).getAllByRole("listitem")[0]).not.toHaveTextContent("Daily #45");
+  expect(within(screen.getByRole("list")).getAllByRole("listitem")[0]).not.toHaveTextContent("Daily lineup #45");
 });

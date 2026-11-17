@@ -53,9 +53,9 @@ describe("link previews", () => {
     ["/think-twice?room=KQTR", "Think Twice"],
     ["/ballpark/history", "My Ballpark games"],
     ["/slice/daily/2026-11-15", "Slice daily pie"],
-    ["/ballpark/daily/2026-11-15", "Ballpark Daily"],
+    ["/ballpark/daily/2026-11-15", "Ballpark daily lineup"],
     ["/slice/old-pies", "Slice old pies"],
-    ["/ballpark/past-dailies", "Ballpark past dailies"],
+    ["/ballpark/past-lineups", "Ballpark past lineups"],
     ["/ballpark/results/g_missing", "Ballpark"],
   ])("titles %s as %s", async (path, title) => {
     expect((await page(path)).title).toBe(title);
@@ -65,7 +65,7 @@ describe("link previews", () => {
     expect((await page("/slice/daily/2026-11-15")).description).toBe(
       "The daily pie for Sunday, November 15: 5 categories, the same for everyone.",
     );
-    expect((await page("/ballpark/daily/2026-11-15")).description).toMatch(/^The Daily for Sunday, November 15: 10 questions/);
+    expect((await page("/ballpark/daily/2026-11-15")).description).toMatch(/^The daily lineup for Sunday, November 15: 10 questions/);
     expect((await page("/slice?room=KQTR")).description).toMatch(/^Room KQTR\./);
   });
 

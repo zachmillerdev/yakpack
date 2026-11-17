@@ -122,7 +122,7 @@ describe("the Daily card", () => {
     api({ "GET /api/ballpark/daily": today });
     const { user } = renderApp("/ballpark");
     const play = await screen.findByRole("link", { name: "Play" });
-    expect(screen.getByText("Daily #12")).toBeInTheDocument();
+    expect(screen.getByText("Daily lineup #12")).toBeInTheDocument();
     expect(screen.getByText("1,234 played")).toBeInTheDocument();
     await user.click(play);
     expect(location.current).toBe("/ballpark/daily/2026-11-16");
@@ -132,10 +132,10 @@ describe("the Daily card", () => {
     api({ "GET /api/ballpark/daily": { ...today, play: { total: 640, finished: true, top: 12 }, streak: 4 } });
     renderApp("/ballpark");
     expect(await screen.findByText("640")).toBeInTheDocument();
-    expect(screen.getByText("Daily #12 · Done")).toBeInTheDocument();
+    expect(screen.getByText("Daily lineup #12 · Done")).toBeInTheDocument();
     expect(screen.getByText(/Top 12%/)).toBeInTheDocument();
     expect(screen.getByText(/🔥 4-day streak/)).toBeInTheDocument();
-    expect(screen.getByText("Next Daily in 3h 5m")).toBeInTheDocument();
+    expect(screen.getByText("Next lineup in 3h 5m")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See results" })).toHaveAttribute("href", "/ballpark/daily/2026-11-16");
   });
 
@@ -148,7 +148,7 @@ describe("the Daily card", () => {
   it("says when it can't load", async () => {
     api({ "GET /api/ballpark/daily": new Response("", { status: 500 }) });
     renderApp("/ballpark");
-    expect(await screen.findByText("Couldn't load today's Daily. Try again in a moment.")).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't load today's lineup. Try again in a moment.")).toBeInTheDocument();
   });
 });
 
@@ -179,7 +179,7 @@ describe("recent games", () => {
     const rows = within(recent).getAllByRole("link").slice(0, 3);
     expect(rows.map((r) => r.textContent)).toEqual([
       expect.stringMatching(/Friends2nd of 4.*401/),
-      expect.stringMatching(/Daily#7 · Top 27%.*402/),
+      expect.stringMatching(/Lineup#7 · Top 27%.*402/),
       expect.stringMatching(/Solo game.*403/),
     ]);
     expect(rows[1]).toHaveAttribute("href", "/ballpark/daily/2026-11-14");
@@ -480,7 +480,7 @@ describe("a Daily room", () => {
         you: "p1",
         room: dailyView({ phase: "finished", daily: { day, number: 4, saved: true }, gameId: "g_d" }),
       });
-      expect(await screen.findByText("There's no Daily for that day.")).toBeInTheDocument();
+      expect(await screen.findByText("There's no lineup for that day.")).toBeInTheDocument();
     } finally {
       HTMLCanvasElement.prototype.getContext = getContext;
     }

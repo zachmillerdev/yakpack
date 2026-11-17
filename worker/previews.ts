@@ -49,7 +49,7 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   }
 
   // The daily pages: /slice/daily/2026-11-15, /slice/old-pies, and Ballpark's /ballpark/daily/… and
-  // /ballpark/past-dailies.
+  // /ballpark/past-lineups.
   const daily = path.match(/^\/(slice|ballpark)\/daily\/(\d{4}-\d{2}-\d{2})$/);
   if (daily) {
     const date = new Date(`${daily[2]}T12:00:00Z`);
@@ -58,13 +58,13 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
       : ` for ${date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}`;
     return daily[1] === "slice"
       ? { ...GAMES.slice, title: "Slice daily pie", description: `The daily pie${day}: 5 categories, the same for everyone.` }
-      : { ...GAMES.ballpark, title: "Ballpark Daily", description: `The Daily${day}: 10 questions, the same for everyone.` };
+      : { ...GAMES.ballpark, title: "Ballpark daily lineup", description: `The daily lineup${day}: 10 questions, the same for everyone.` };
   }
   if (path === "/slice/old-pies") {
     return { ...GAMES.slice, title: "Slice old pies", description: "Every daily pie so far. Play any you missed." };
   }
-  if (path === "/ballpark/past-dailies") {
-    return { ...GAMES.ballpark, title: "Ballpark past dailies", description: "Every Daily so far. Play any you missed." };
+  if (path === "/ballpark/past-lineups") {
+    return { ...GAMES.ballpark, title: "Ballpark past lineups", description: "Every daily lineup so far. Play any you missed." };
   }
 
   const match = path.match(/^\/([a-z-]+)(?:\/(history|results)(?:\/([A-Za-z0-9_-]+))?)?$/);

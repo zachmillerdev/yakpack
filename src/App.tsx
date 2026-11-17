@@ -27,7 +27,7 @@ export default function App() {
         <Route path="/ballpark/history" element={<BallparkHistory />} />
         <Route path="/ballpark/results/:id" element={<BallparkResults />} />
         <Route path="/ballpark/daily/:day" element={<BallparkDaily />} />
-        <Route path="/ballpark/past-dailies" element={<BallparkPastDailies />} />
+        <Route path="/ballpark/past-lineups" element={<BallparkPastDailies />} />
         <Route path="/slice/history" element={<SliceHistory />} />
         <Route path="/slice/results/:id" element={<SliceResults />} />
         <Route path="/slice/daily/:day" element={<SliceDaily />} />

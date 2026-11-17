@@ -6,7 +6,7 @@ import ui from "./ui.module.css";
 import styles from "./GameRow.module.css";
 
 /**
- * One finished game in a list, linking to its results. For Ballpark, a tag says what kind of game it was ("Daily"
+ * One finished game in a list, linking to its results. For Ballpark, a tag says what kind of game it was ("Lineup"
  * or "Friends"); then how you did ("#142 · Top 27%" or "1st of 4"), when, and your score. Also used for Slice,
  * whose games are always with friends, so it gets no tag.
  */
@@ -25,7 +25,7 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
     >
       {/* Daily games get a calendar. Room games: a medal for the top 3, otherwise the place; nothing when solo. */}
       {daily ? (
-        <span className={`${styles.medal} ${styles.daily}`} title="Daily">
+        <span className={`${styles.medal} ${styles.daily}`} title="Daily lineup">
           <CalendarIcon />
         </span>
       ) : (
@@ -43,7 +43,7 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
         <span className={styles.line}>
           {/* A solo game says so in its text, so it gets no tag. */}
           {!slice && (daily || multi) && (
-            <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Daily" : "Friends"}</span>
+            <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Lineup" : "Friends"}</span>
           )}
           <span>
             {daily

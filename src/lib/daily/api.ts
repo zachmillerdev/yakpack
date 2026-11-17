@@ -16,7 +16,7 @@ export interface DailyInfo {
   max: number;
   /** The best possible score for one item (a category or a question). */
   itemMax: number;
-  /** What one day's daily is called in sentences: "pie", "Daily". */
+  /** What one day's daily is called in sentences: "pie", "lineup". */
   noun: string;
   /** What each item is: "category", "question". */
   itemWord: string;

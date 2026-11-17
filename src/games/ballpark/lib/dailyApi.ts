@@ -1,10 +1,10 @@
-// Ballpark's Daily, through the shared daily API (src/lib/daily/api.ts).
+// Ballpark's Daily lineup, through the shared daily API (src/lib/daily/api.ts).
 import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
 import { DAILY_MAX } from "../dailySettings";
 
-/** "Daily #142" */
+/** "Daily lineup #142" */
 export function dailyName(number: number): string {
-  return `Daily #${number}`;
+  return `Daily lineup #${number}`;
 }
 
 export const BALLPARK_DAILY_INFO: DailyInfo = {
@@ -13,9 +13,9 @@ export const BALLPARK_DAILY_INFO: DailyInfo = {
   name: dailyName,
   max: DAILY_MAX,
   itemMax: 100,
-  noun: "Daily",
+  noun: "lineup",
   itemWord: "question",
-  past: { label: "Past dailies", path: "/ballpark/past-dailies" },
+  past: { label: "Past lineups", path: "/ballpark/past-lineups" },
   evenCards: false,
 };
 
