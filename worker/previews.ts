@@ -19,7 +19,7 @@ const GAMES: Record<string, Preview & { name: string }> = {
     name: "Ballpark",
     title: "Ballpark",
     description: "The closer you get, the more you score. A guessing game for up to 8 players.",
-    image: "/og/ballpark.jpg",
+    image: "/og/ballpark.jpg?v=2",
   },
   slice: {
     name: "Slice",
@@ -44,7 +44,7 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
     return {
       title: "Yak Pack",
       description: "A herd of games for curious minds: Slice, Ballpark and Think Twice.",
-      image: "/og/games.png",
+      image: "/og/games.png?v=2",
     };
   }
 

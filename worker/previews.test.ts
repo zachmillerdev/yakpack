@@ -37,7 +37,7 @@ describe("link previews", () => {
     expect(p.title).toBe("Ballpark");
     expect(p.description).toMatch(/^The closer you get/);
     expect(p.tags["og:title"]).toBe("Ballpark");
-    expect(p.tags["og:image"]).toBe("https://yakpack.fun/og/ballpark.jpg");
+    expect(p.tags["og:image"]).toBe("https://yakpack.fun/og/ballpark.jpg?v=2");
     expect(p.tags["og:url"]).toBe("https://yakpack.fun/ballpark");
     expect(p.tags["og:site_name"]).toBe("Yak Pack");
     expect(p.tags["twitter:card"]).toBe("summary_large_image");
