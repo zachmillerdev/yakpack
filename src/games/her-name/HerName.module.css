@@ -82,7 +82,7 @@
 }
 
 .wrap {
-  max-width: 1040px;
+  max-width: 860px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -347,9 +347,9 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .names.wide {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -536,55 +536,12 @@ button.chip[aria-pressed="true"] {
   font-size: 0.82rem;
 }
 
-/* Playing (a round, or Name them all): the box, title and stats in a bar across the top, the names below. On a phone
-   the bar's parts stack in page order. */
+/* Playing (a round, or Name them all): the title (and timer), the box and the stats stacked in one card, then the
+   names below, in up to three columns. Every screen is 860px wide at most. */
 .column {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-@media (min-width: 900px) {
-  .topCard {
-    display: grid;
-    grid-template-columns: minmax(220px, 330px) minmax(0, 1fr) 280px;
-    grid-template-areas: "title box stats";
-    align-items: center;
-    column-gap: 22px;
-  }
-
-  .barTitle {
-    grid-area: title;
-  }
-
-  .barTitle .prompt {
-    font-size: 1.6rem;
-  }
-
-  .barBox {
-    grid-area: box;
-  }
-
-  .barBox .guess {
-    margin-top: 0;
-  }
-
-  /* Under the box, in the card's bottom padding, so the bar stays one row. */
-  .barBox .message {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    margin-top: 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .barStats {
-    grid-area: stats;
-    margin-top: 0;
-  }
 }
 
 .barBox {
