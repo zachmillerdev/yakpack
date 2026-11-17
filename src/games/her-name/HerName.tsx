@@ -44,12 +44,12 @@ export function HerNameShell({
             <Link className={styles.back} to={back?.to ?? "/"}>
               ← {back?.label ?? "Yak Pack"}
             </Link>
-            <span className={styles.sparkle} aria-hidden="true">
-              💗
-            </span>
             <div className={styles.titleRow}>
               <h1 className={styles.title}>
                 Her <span>name</span>
+                <span className={styles.titleHeart} aria-hidden="true">
+                  💗
+                </span>
               </h1>
               <p className={styles.tagline}>How many women can you name?</p>
             </div>
