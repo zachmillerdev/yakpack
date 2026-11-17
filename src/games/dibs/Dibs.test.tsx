@@ -84,6 +84,30 @@ describe("the home screen", () => {
     expect(screen.getByText(/^1 word · next in/)).toBeInTheDocument();
   });
 
+  it("tries again when today's Daily gets no answer", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let asked = 0;
+    api({ "GET /api/dibs/daily": () => (++asked === 1 ? new Promise(() => {}) : todayInfo()) });
+    renderApp("/dibs");
+    expect(screen.getByRole("button", { name: "Loading…" })).toBeDisabled();
+    await waitFor(() => expect(asked).toBe(1));
+    act(() => void vi.advanceTimersByTime(10_000));
+    expect(await screen.findByRole("heading", { name: "Daily #12" })).toBeInTheDocument();
+    expect(asked).toBe(2);
+  });
+
+  it("says it couldn't load today's Daily after two tries with no answer", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let asked = 0;
+    api({ "GET /api/dibs/daily": () => (asked++, new Promise(() => {})) });
+    renderApp("/dibs");
+    await waitFor(() => expect(asked).toBe(1));
+    act(() => void vi.advanceTimersByTime(10_000));
+    await waitFor(() => expect(asked).toBe(2));
+    act(() => void vi.advanceTimersByTime(10_000));
+    expect(await screen.findByText("Couldn't load today's grid. Try again in a moment.")).toBeInTheDocument();
+  });
+
   it("creates a room and asks for a name first", async () => {
     api({ "GET /api/dibs/daily": todayInfo(), "POST /api/dibs/rooms": { code: "KQTR" } });
     const { user } = renderApp("/dibs");

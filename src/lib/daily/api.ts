@@ -2,6 +2,7 @@
 // Each game sets this up with its own DailyInfo (Slice's in src/games/slice/lib/dailyApi.ts).
 import type { DailyLeftover, DailyResults, DailyToday } from "../apiTypes";
 import { ensureSession } from "../session";
+import { withTimeout } from "../timeout";
 import { topBand, topPercent } from "./daily";
 
 /** What the shared daily pages need to know about a game. */
@@ -41,11 +42,23 @@ export function scaleMax(max: number | null, counts: [number, number][]): number
   return Math.ceil((best * 1.1) / step) * step;
 }
 
+/**
+ * GET some JSON. A request that fails, or gets no answer within REQUEST_TIMEOUT_MS (a connection dropped during a
+ * deploy, say), is tried once more before giving up, so a card never sits on "Loading…" for good.
+ */
 async function get<T>(path: string): Promise<T> {
   await ensureSession();
-  const res = await fetch(path, { credentials: "same-origin" });
-  if (!res.ok) throw new Error(`${path}: ${res.status}`);
-  return (await res.json()) as T;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await withTimeout(async (signal) => {
+        const res = await fetch(path, { credentials: "same-origin", signal });
+        if (!res.ok) throw new Error(`${path}: ${res.status}`);
+        return (await res.json()) as T;
+      });
+    } catch (err) {
+      if (attempt >= 2) throw err;
+    }
+  }
 }
 
 export function dailyApi(info: DailyInfo) {
