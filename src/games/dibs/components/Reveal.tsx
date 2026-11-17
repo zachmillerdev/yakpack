@@ -93,7 +93,7 @@ export default function Reveal({ room, onDone }: { room: RoomView; onDone: () =>
       <div className={styles.revealNow}>
         {intro ? (
           <span key="intro" className={styles.revealPop}>
-            ⭐ And the hidden word…
+            ⭐ And the best word…
           </span>
         ) : step ? (
           <span key={step.word} className={styles.revealPop}>

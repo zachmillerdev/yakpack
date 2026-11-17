@@ -24,7 +24,7 @@ export const DIBS_DAILY_INFO: DailyInfo = {
     const head = `Dibs #${r.number} · ${r.total} points${top != null ? ` · Top ${top}%` : ""}`;
     if (!r.gameId) return [head];
     const game = await fetchGame(r.gameId);
-    return [head, `${game.words.length} ${game.words.length === 1 ? "word" : "words"}${game.hiddenBy ? " · ⭐ hidden word" : ""}`];
+    return [head, `${game.words.length} ${game.words.length === 1 ? "word" : "words"}${game.hiddenBy ? " · ⭐ best word" : ""}`];
   },
 };
 

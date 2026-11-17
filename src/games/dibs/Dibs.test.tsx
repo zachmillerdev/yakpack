@@ -283,7 +283,7 @@ describe("playing the Daily", () => {
     await user.keyboard("ca{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("3+ letters");
     await user.keyboard("dogs{Enter}");
-    expect(screen.getByRole("status")).toHaveTextContent("⭐ The hidden word! +20");
+    expect(screen.getByRole("status")).toHaveTextContent("⭐ The best word! +20");
     expect(sounds().at(-1)).toBe("hiddenWord");
     await user.keyboard("cast{Enter}");
     expect(screen.getByText("24 points · 3 words")).toBeInTheDocument();
@@ -292,7 +292,7 @@ describe("playing the Daily", () => {
 
     // Time's up: the words are saved, and the results open.
     act(() => void vi.advanceTimersByTime(121_000));
-    expect(await screen.findByText("You found the hidden word", { exact: false })).toBeInTheDocument();
+    expect(await screen.findByText("You found the best word", { exact: false })).toBeInTheDocument();
     expect(saved).toEqual({ words: ["cast", "dogs", "cat"] });
     expect(localStorage.getItem(`dibs:daily:${day}`)).toBeNull();
     expect(screen.getByText("Best words you missed")).toBeInTheDocument();
@@ -410,7 +410,7 @@ describe("a room with friends", () => {
     // The theme as a badge at the top of the winner card, and the grid with the hidden word traced.
     expect(screen.getByText("Animals").closest("span")).toHaveTextContent("🐾 Animals");
     expect(screen.getByRole("img", { name: /with DOGS traced/ })).toBeInTheDocument();
-    expect(screen.getByText(/You found/)).toHaveTextContent("⭐ You found dogs · +20"); // shown in capitals
+    expect(screen.getByText(/You found/)).toHaveTextContent("⭐ You found the best word: dogs · +20"); // shown in capitals
     expect(screen.getByRole("button", { name: "Play again" })).toBeInTheDocument();
     expect(screen.getByText("goat")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Change settings" }));

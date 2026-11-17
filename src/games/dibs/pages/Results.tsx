@@ -87,10 +87,10 @@ export default function Results() {
           <div className={styles.star}>
             ⭐{" "}
             {game.hiddenBy
-              ? `${daily ? (you ? "You" : game.hiddenBy) : game.hiddenBy} found the hidden word`
+              ? `${daily ? (you ? "You" : game.hiddenBy) : game.hiddenBy} found the best word`
               : daily
-                ? "The hidden word was"
-                : "Nobody found the hidden word"}{" "}
+                ? "The best word was"
+                : "Nobody found the best word"}{" "}
             <b>{game.hidden}</b>
             {game.hiddenBy && ` · +${HIDDEN_POINTS}`}
           </div>

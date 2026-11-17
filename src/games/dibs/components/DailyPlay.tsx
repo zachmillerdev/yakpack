@@ -96,7 +96,7 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
       const hidden = word === grid.hidden;
       const theme = grid.themeWords.includes(word);
       const pts = pointsFor(word, { theme, hidden });
-      showToast(hidden ? `⭐ The hidden word! +${pts}` : theme ? `Theme word! +${pts}` : `+${pts}`);
+      showToast(hidden ? `⭐ The best word! +${pts}` : theme ? `Theme word! +${pts}` : `+${pts}`);
       return "good";
     },
     [grid, found, day, startedAt, showToast],

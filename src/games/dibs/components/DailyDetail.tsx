@@ -37,7 +37,7 @@ export default function DailyDetail({ r }: { r: Finished }) {
         </p>
       </section>
       <div className={styles.star}>
-        ⭐ {game.hiddenBy ? "You found the hidden word" : "The hidden word was"} <b>{game.hidden}</b>
+        ⭐ {game.hiddenBy ? "You found the best word" : "The best word was"} <b>{game.hidden}</b>
         {game.hiddenBy && ` · +${HIDDEN_POINTS}`}
       </div>
       {game.missed.length > 0 && (

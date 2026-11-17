@@ -295,7 +295,7 @@ function Round({
     const hidden = word === grid.hidden;
     const theme = grid.themeWords.includes(word);
     // No points until the reveal at the end: nobody knows the score while playing.
-    showToast(hidden ? "⭐ The hidden word!" : theme ? "Dibs! A theme word" : "Dibs!");
+    showToast(hidden ? "⭐ The best word!" : theme ? "Dibs! A theme word" : "Dibs!");
     return "good";
   };
 
@@ -377,7 +377,8 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
               className={styles.mini}
             />
             <p className={styles.hiddenCaption}>
-              ⭐ {finder ? <>{finder.id === you ? "You" : finder.name} found</> : "Nobody found"} <b>{grid.hidden}</b>
+              ⭐ {finder ? <>{finder.id === you ? "You" : finder.name} found the best word:</> : "Nobody found the best word:"}{" "}
+              <b>{grid.hidden}</b>
               {finder && ` · +${HIDDEN_POINTS}`}
             </p>
           </section>
