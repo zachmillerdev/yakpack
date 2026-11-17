@@ -20,7 +20,7 @@ export const HER_NAME_DAILY_INFO: DailyInfo = {
   itemWord: "round",
   past: { label: "Past roll calls", path: "/her-name/past-roll-calls" },
   evenCards: true,
-  answersLabel: "See everyone you named",
+  answersLabel: "See your names",
   // One line per round, with how many of each tier you named: "Round 1: 18 named · 🤍9 🩷5 ❤️2 ❤️‍🔥2". No topics:
   // they'd spoil the surprise for friends who haven't played.
   shareLines: async (r) => {

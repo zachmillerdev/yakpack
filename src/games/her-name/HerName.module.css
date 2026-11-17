@@ -50,6 +50,12 @@
   border-radius: 24px;
 }
 .page button[class*="btn"],
+/* Button labels stay on one line (a wrapped one makes a tall, heavy pill). */
+.page button[class*="btn"],
+.page a[class*="btn"] {
+  white-space: nowrap;
+}
+
 .page a[class*="btn"] {
   border-radius: 999px;
 }
