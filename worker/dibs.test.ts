@@ -267,3 +267,47 @@ describe("with friends", () => {
     expect(await readRoom("dibs", code)).toBeNull();
   });
 });
+
+describe("stats", () => {
+  /** Play a round in a fresh room: each player claims the words listed for them, then the clock runs out. */
+  async function round(claims: number[]): Promise<string[]> {
+    const names = claims.map((_, i) => ["Ann", "Bob", "Cat"][i]);
+    const { code, players, cookies } = await lobby(...names);
+    players[0].send({ type: "start" });
+    const view = await players[0].state((r) => r.phase === "playing");
+    const words = view.grid!.words.filter((w) => w !== view.grid!.hidden && w.length === 3);
+    let next = 0;
+    for (const [i, n] of claims.entries())
+      for (let k = 0; k < n; k++) {
+        players[i].send({ type: "claim", word: words[next++] });
+        await claimed(players[i]);
+      }
+    await editRoom<{ deadline: number }>("dibs", code, (r) => (r.deadline = Date.now() - 1));
+    await runDurableObjectAlarm(roomStub("dibs", code));
+    await players[0].state((r) => r.phase === "over");
+    return cookies;
+  }
+
+  it("counts games with friends and your places, not solo games or the Daily", async () => {
+    // Ann wins one (2 words to 1), loses one (0 to 1), ties one for first (1 each); then plays alone.
+    const won = await round([2, 1]);
+    const lost = await round([0, 1]);
+    const tied = await round([1, 1]);
+    await round([3]);
+    // A Daily doesn't count either.
+    expect((await post(`/api/dibs/daily/${day}/finish`, won[0], { words: [] })).status).toBe(200);
+    for (const [cookies, ann] of [
+      [won, { played: 1, first: 1, second: 0, third: 0 }],
+      [lost, { played: 1, first: 0, second: 1, third: 0 }],
+      [tied, { played: 1, first: 1, second: 0, third: 0 }],
+    ] as const)
+      expect(await getJson("/api/dibs/stats", cookies[0])).toEqual(ann);
+    expect(await getJson("/api/dibs/stats", won[1])).toEqual({ played: 1, first: 0, second: 1, third: 0 });
+  });
+
+  it("is all zeros for someone new, or with no session", async () => {
+    const guest = await newGuest();
+    expect(await getJson("/api/dibs/stats", guest.cookie)).toEqual({ played: 0, first: 0, second: 0, third: 0 });
+    expect(await getJson("/api/dibs/stats")).toEqual({ played: 0, first: 0, second: 0, third: 0 });
+  });
+});

@@ -159,16 +159,61 @@
 
 /* ── Home ─────────────────────────────────────────────────────────────── */
 
+/* Home: the Daily with your stats under it, and Play with friends beside them. On a phone: Daily, friends, stats. */
 .cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "daily friends"
+    "stats friends";
+  grid-template-rows: auto 1fr;
   gap: 16px;
   align-items: start;
+}
+.areaDaily {
+  grid-area: daily;
+}
+.areaStats {
+  grid-area: stats;
+}
+.areaFriends {
+  grid-area: friends;
 }
 @media (max-width: 720px) {
   .cards {
     grid-template-columns: 1fr;
+    grid-template-areas: "daily" "friends" "stats";
+    grid-template-rows: none;
   }
+}
+
+/* Your record with friends: four tiles, first place in amber. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: 10px 4px;
+  border: 1.5px solid var(--edge);
+  border-radius: 14px;
+}
+.stat dd {
+  margin: 0;
+  font: 800 1.6rem / 1.1 var(--f-display);
+}
+.stat dt {
+  font: 600 0.75rem var(--f-display);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.statFirst {
+  background: var(--gold-soft);
+  border-color: #eebd78;
 }
 .cardTitle {
   margin: 0;

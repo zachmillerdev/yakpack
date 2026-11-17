@@ -2,6 +2,7 @@
 // when the play is saved, checks every word is really in the grid and works out the points itself.
 //   POST /api/dibs/daily/:day/start    Start a day's Daily: its grid and every word in it (counts toward your streak)
 //   POST /api/dibs/daily/:day/finish   The words you found: { words: ["pear", …] }
+//   GET  /api/dibs/stats               Your games with friends: how many, and how often you came 1st, 2nd and 3rd
 import type { Env } from "./env";
 import { currentUser } from "./session";
 import { finishPlayStatements, getDay, hasFinished, startPlay } from "./daily";
@@ -10,11 +11,17 @@ import { DIBS_DAILY } from "./dibs-daily";
 import { gridById, publicGrid, wordPoints } from "./dibs-data";
 import { GAME } from "../src/games/dibs/settings";
 import { DAY_PATTERN } from "../src/lib/daily/daily";
+import type { DibsStats } from "../src/lib/apiTypes";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 /** A Dibs address, or null if it isn't one. */
 export async function dibsRoutes(request: Request, env: Env, pathname: string): Promise<Response | null> {
+  if (pathname === "/api/dibs/stats") {
+    if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+    const user = await currentUser(request, env);
+    return json(user ? await dibsStats(env, user.id) : NO_STATS);
+  }
   const m = pathname.match(/^\/api\/dibs\/daily\/([0-9-]+)\/(start|finish)$/);
   if (!m || !DAY_PATTERN.test(m[1])) return null;
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -53,4 +60,25 @@ export async function dibsRoutes(request: Request, env: Env, pathname: string): 
     (id) => finishPlayStatements(env, { game: GAME, day, userId: user.id, total, scores: [total], gameId: id, finishedAt }),
   );
   return json({ gameId, total });
+}
+
+const NO_STATS: DibsStats = { played: 0, first: 0, second: 0, third: 0 };
+
+/**
+ * Your games with friends (not Dailies): how many you've played, and how often you finished 1st, 2nd and 3rd (a tie
+ * counts as the shared place). Games where you were the only player are left out, so practice doesn't count as a win.
+ */
+export async function dibsStats(env: Env, userId: string): Promise<DibsStats> {
+  const row = await env.DB.prepare(
+    `SELECT COUNT(*) AS played,
+            COALESCE(SUM(p.place = 1), 0) AS first,
+            COALESCE(SUM(p.place = 2), 0) AS second,
+            COALESCE(SUM(p.place = 3), 0) AS third
+       FROM game_players p JOIN games g ON g.id = p.game_id
+      WHERE p.user_id = ? AND g.game_type = ? AND json_extract(g.settings, '$.mode') = 'friends'
+        AND (SELECT COUNT(*) FROM game_players o WHERE o.game_id = g.id) > 1`,
+  )
+    .bind(userId, GAME)
+    .first<DibsStats>();
+  return row ?? NO_STATS;
 }

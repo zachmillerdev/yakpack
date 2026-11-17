@@ -7,6 +7,7 @@ import { CODE_PATTERN } from "./protocol";
 import { tickets } from "./lib/useRoom";
 import DailyCard from "./components/DailyCard";
 import FriendsCard from "./components/FriendsCard";
+import StatsCard from "./components/StatsCard";
 import Room from "./components/Room";
 import styles from "./Dibs.module.css";
 
@@ -49,13 +50,18 @@ export default function Dibs() {
     <DibsShell banner={screen.kind === "home"} header={screen.kind !== "room"}>
       {screen.kind === "home" && (
         <div className={styles.cards}>
-          <DailyCard />
-          <FriendsCard
-            key={screen.message ?? screen.invite ?? "home"}
-            invite={screen.invite}
-            message={screen.message}
-            onEnterRoom={enterRoom}
-          />
+          <div className={styles.areaDaily}>
+            <DailyCard />
+          </div>
+          <StatsCard className={styles.areaStats} />
+          <div className={styles.areaFriends}>
+            <FriendsCard
+              key={screen.message ?? screen.invite ?? "home"}
+              invite={screen.invite}
+              message={screen.message}
+              onEnterRoom={enterRoom}
+            />
+          </div>
         </div>
       )}
       {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} onExit={goHome} />}

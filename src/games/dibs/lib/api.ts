@@ -1,7 +1,7 @@
 // Dibs' Daily, through the shared daily API (src/lib/daily/api.ts), plus starting and saving a day's play
 // (worker/dibs.ts), which the browser does itself since there's no room. And reading a finished game back.
 import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
-import type { DibsGameResult } from "../../../lib/apiTypes";
+import type { DibsGameResult, DibsStats } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
 import type { PublicGrid } from "../protocol";
 
@@ -82,4 +82,12 @@ export function saveProgress(day: string, progress: DailyProgress | null): void 
   } catch {
     // Blocked storage: a reload starts the clock again, that's all.
   }
+}
+
+/** Your games with friends, and how often you came 1st, 2nd and 3rd. */
+export async function fetchStats(): Promise<DibsStats> {
+  await ensureSession();
+  const res = await fetch("/api/dibs/stats", { credentials: "same-origin" });
+  if (!res.ok) throw new Error(`Couldn't load your stats (${res.status})`);
+  return (await res.json()) as DibsStats;
 }

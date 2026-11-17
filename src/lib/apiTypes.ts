@@ -111,6 +111,14 @@ export interface DibsGameResult {
   missed: { word: string; points: number; theme: boolean }[];
 }
 
+/** GET /api/dibs/stats: your Dibs games with friends (with at least one other player), and your 1st, 2nd and 3rd places. */
+export interface DibsStats {
+  played: number;
+  first: number;
+  second: number;
+  third: number;
+}
+
 export type GameResult = BallparkGameResult | SliceGameResult | HerNameGameResult | DibsGameResult;
 
 // ── Daily modes (Slice's Daily pie so far; see src/lib/daily) ──────────

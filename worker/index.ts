@@ -11,6 +11,7 @@
 //   GET  /api/:game/daily/:day/ws         Play one day's daily (WebSocket): your own one-player room (not Her name)
 //   POST /api/her-name/…                  Her name's roll call and "Name them all" list (her-name.ts)
 //   POST /api/dibs/daily/:day/…           Dibs' Daily: start it, then save the words you found (dibs.ts)
+//   GET  /api/dibs/stats                  Dibs: your games with friends, and how often you came 1st, 2nd and 3rd
 //   POST /api/dibs/rooms                  Dibs: creates a room (with friends)
 //   GET  /api/dibs/rooms/:code/ws         Dibs: joins a room (WebSocket), handled by the DibsRoom Durable Object
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
@@ -302,7 +303,7 @@ export default {
       }
     }
 
-    if (pathname.startsWith("/api/dibs/daily/")) {
+    if (pathname.startsWith("/api/dibs/daily/") || pathname === "/api/dibs/stats") {
       try {
         const response = await dibsRoutes(request, env, pathname);
         if (response) return response;

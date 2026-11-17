@@ -59,6 +59,22 @@ describe("the home screen", () => {
     expect(screen.getByRole("button", { name: "Create a room" })).toBeInTheDocument();
   });
 
+  it("shows your record with friends: games played and your 1st, 2nd and 3rd places", async () => {
+    api({ "GET /api/dibs/daily": todayInfo(), "GET /api/dibs/stats": { played: 24, first: 9, second: 7, third: 5 } });
+    renderApp("/dibs");
+    expect(await screen.findByRole("heading", { name: "Your games" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("Played").nextSibling).toHaveTextContent("24"));
+    expect(screen.getByText("🥇 1st").nextSibling).toHaveTextContent("9");
+    expect(screen.getByText("🥈 2nd").nextSibling).toHaveTextContent("7");
+    expect(screen.getByText("🥉 3rd").nextSibling).toHaveTextContent("5");
+  });
+
+  it("invites a new player to start a record", async () => {
+    api({ "GET /api/dibs/daily": todayInfo(), "GET /api/dibs/stats": { played: 0, first: 0, second: 0, third: 0 } });
+    renderApp("/dibs");
+    expect(await screen.findByText("Play with friends to start your record.")).toBeInTheDocument();
+  });
+
   it("turns the grid face up once you've played, with your points, Top % and the theme", async () => {
     api({
       "GET /api/dibs/daily": todayInfo({ total: 31, finished: true, top: 18 }),
