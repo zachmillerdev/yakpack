@@ -156,7 +156,8 @@ await pool(
 // Themes that include others (Nature includes every animal).
 for (const t of THEMES)
   for (const other of t.includes ?? []) themeWords[t.id] = [...new Set([...themeWords[t.id], ...themeWords[other]])].sort();
-fs.writeFileSync(path.join(OUT, "themes.json"), JSON.stringify(themeWords));
+// In the order of THEMES, not the order Claude's answers came back in, so a rebuild only changes the file if a word does.
+fs.writeFileSync(path.join(OUT, "themes.json"), JSON.stringify(Object.fromEntries(THEMES.map((t) => [t.id, themeWords[t.id]]))));
 if (process.argv.includes("--themes-only")) {
   for (const t of THEMES) console.log(`  ${t.id.padEnd(9)} ${String(themeWords[t.id].length).padStart(4)} theme words in all`);
   process.exit(0);
