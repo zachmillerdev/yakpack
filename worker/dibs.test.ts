@@ -44,8 +44,10 @@ describe("grids", () => {
 });
 
 describe("scoring a finished game", () => {
-  it("finds the same theme words from the theme list alone as from the whole word list", () => {
-    for (const id of [...gridIds(5).filter((_, i) => i % 97 === 0), ...gridIds(6).filter((_, i) => i % 211 === 0)]) {
+  // Searching the whole word list is slow (much slower under coverage, as CI runs it), so a few grids of each size,
+  // from different themes, and more time than the usual 5 seconds.
+  it("finds the same theme words from the theme list alone as from the whole word list", { timeout: 30_000 }, () => {
+    for (const id of [...gridIds(5).filter((_, i) => i % 800 === 7), ...gridIds(6).filter((_, i) => i % 800 === 13)]) {
       const record = gridById(id)!;
       expect(scoringGrid(record).themeWords.sort(), id).toEqual([...publicGrid(record).themeWords].sort());
     }

@@ -58,7 +58,8 @@ describe("the home screen", () => {
 });
 
 describe("playing a roll call", () => {
-  it("runs three timed rounds, shows what you missed, and saves", async () => {
+  // A whole roll call, three rounds: around 3 seconds under coverage, so more than the usual 5 seconds for slower CI machines.
+  it("runs three timed rounds, shows what you missed, and saves", { timeout: 20_000 }, async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     let saved: unknown = null;
     api({
