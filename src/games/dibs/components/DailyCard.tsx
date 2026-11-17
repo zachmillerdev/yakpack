@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyToday, DibsGameResult } from "../../../lib/apiTypes";
-import { shortDate } from "../../../lib/daily/daily";
+import { dailyDay, shortDate } from "../../../lib/daily/daily";
 import TopPill from "../../../lib/daily/TopPill";
 import { DAILY_SECONDS } from "../settings";
 import { findPath } from "../solver";
@@ -10,17 +10,45 @@ import { dailyName, fetchGame, fetchResults, fetchToday, shareResults } from "..
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 
+/** What the face-up card shows, kept in this browser so a return visit shows it straight away. */
+interface FaceUp {
+  day: string;
+  letters: string;
+  size: number;
+  hidden: string;
+  theme: string;
+  words: number;
+}
+const FACE_UP_KEY = "dibs:card";
+function loadFaceUp(): FaceUp | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FACE_UP_KEY) ?? "null") as FaceUp | null;
+    return saved?.day === dailyDay() ? saved : null;
+  } catch {
+    return null;
+  }
+}
+function saveFaceUp(faceUp: FaceUp | null): void {
+  try {
+    if (faceUp) localStorage.setItem(FACE_UP_KEY, JSON.stringify(faceUp));
+    else localStorage.removeItem(FACE_UP_KEY);
+  } catch {
+    // Blocked storage: the grid just turns over once the game has loaded.
+  }
+}
+
 /**
  * The home screen's Daily card: today's grid, face down (and its theme a mystery) until you play it. Once you're done,
- * it's face up with the hidden word traced, and shows your points, Top % and the theme.
+ * it's face up with the hidden word traced, and shows your points, Top % and the theme. While it loads it shows a
+ * plain grid, so it never shows face down and then turns over.
  */
 export default function DailyCard() {
   const [today, setToday] = useState<DailyToday | null>(null);
   const [failed, setFailed] = useState(false);
   const [shared, setShared] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  // Once you've played: today's game, for the face-up grid, the theme and your word count.
-  const [game, setGame] = useState<DibsGameResult | null>(null);
+  // Once you've played: today's grid face up, its theme and your word count (remembered from last time, if any).
+  const [faceUp, setFaceUp] = useState<FaceUp | null>(loadFaceUp);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,17 +71,29 @@ export default function DailyCard() {
   const play = today?.play;
   const done = !!play?.finished;
   const doneDay = done ? today?.day : undefined;
+  const gameId = play?.gameId;
   useEffect(() => {
     if (!doneDay) return;
     let cancelled = false;
-    fetchResults(doneDay)
-      .then((r) => (r.status === "finished" && r.gameId ? fetchGame(r.gameId) : null))
-      .then((g) => !cancelled && g && setGame(g))
+    const id = gameId ? Promise.resolve(gameId) : fetchResults(doneDay).then((r) => (r.status === "finished" ? r.gameId : null));
+    id.then((g) => (g ? fetchGame(g) : null))
+      .then((g: DibsGameResult | null) => {
+        if (cancelled || !g) return;
+        const next = { day: doneDay, letters: g.letters, size: g.size, hidden: g.hidden, theme: g.theme, words: g.words.length };
+        setFaceUp(next);
+        saveFaceUp(next);
+      })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [doneDay]);
+  }, [doneDay, gameId]);
+  // Not finished here after all (another account, say): forget the remembered card.
+  const notDone = !!today && !done;
+  useEffect(() => {
+    if (notDone) saveFaceUp(null);
+  }, [notDone]);
+  const shownUp = faceUp && (!today || done) ? faceUp : null;
 
   const share = async () => {
     if (!today) return;
@@ -61,7 +101,7 @@ export default function DailyCard() {
     setShared(result === "copied" ? "Copied!" : result === "failed" ? "Couldn't share" : null);
     setTimeout(() => setShared(null), 2000);
   };
-  const theme = game ? getTheme(game.theme) : undefined;
+  const theme = shownUp ? getTheme(shownUp.theme) : undefined;
 
   return (
     <section className={`${ui.panel} ${styles.dailyCard}`} aria-busy={!today && !failed}>
@@ -72,9 +112,11 @@ export default function DailyCard() {
         </>
       ) : (
         <>
-          <span className={styles.themeChip}>{done && game ? `${theme?.emoji ?? ""} ${theme?.title ?? game.theme}` : "Theme: ?"}</span>
+          <span className={`${styles.themeChip} ${!shownUp && !notDone ? styles.invisible : ""}`}>
+            {shownUp ? `${theme?.emoji ?? ""} ${theme?.title ?? shownUp.theme}` : "Theme: ?"}
+          </span>
           <div className={styles.dailyHead}>
-            <CardGrid game={done ? game : null} />
+            <CardGrid faceUp={shownUp} blank={!shownUp && !notDone} />
             <div>
               <span className={styles.kicker}>
                 {!today ? " " : done ? `${dailyName(today.number)} · Done` : `${shortDate(today.day)}${play ? " · In progress" : ""}`}
@@ -88,7 +130,7 @@ export default function DailyCard() {
               )}
               <span className={ui.muted}>
                 {done && today
-                  ? `${game ? `${game.words.length} ${game.words.length === 1 ? "word" : "words"} · ` : ""}next in ${countdown(today.nextAt - now)}`
+                  ? `${shownUp ? `${shownUp.words} ${shownUp.words === 1 ? "word" : "words"} · ` : ""}next in ${countdown(today.nextAt - now)}`
                   : play
                     ? "The clock's still running."
                     : `${DAILY_SECONDS / 60} minutes. Ready?`}
@@ -130,21 +172,28 @@ export default function DailyCard() {
   );
 }
 
-/** Today's grid as a little card: face down until you've played, then face up with the hidden word traced. */
-function CardGrid({ game }: { game: DibsGameResult | null }) {
-  if (!game) {
+/**
+ * Today's grid as a little card: face down until you've played, then face up with the hidden word traced. `blank`
+ * while it isn't known yet which (loading), so it never shows one and then turns over.
+ */
+function CardGrid({ faceUp, blank }: { faceUp: FaceUp | null; blank: boolean }) {
+  if (!faceUp) {
     return (
-      <div className={styles.faceDown} aria-hidden="true">
+      <div className={`${styles.faceDown} ${blank ? styles.blank : ""}`} aria-hidden="true">
         {Array.from({ length: 25 }, (_, i) => (
           <span key={i} />
         ))}
       </div>
     );
   }
-  const path = findPath(game.letters, game.hidden) ?? [];
+  const path = findPath(faceUp.letters, faceUp.hidden) ?? [];
   return (
-    <div className={`${styles.faceDown} ${styles.faceUp}`} style={{ gridTemplateColumns: `repeat(${game.size}, 1fr)` }} aria-hidden="true">
-      {[...game.letters].map((ch, i) => (
+    <div
+      className={`${styles.faceDown} ${styles.faceUp}`}
+      style={{ gridTemplateColumns: `repeat(${faceUp.size}, 1fr)` }}
+      aria-hidden="true"
+    >
+      {[...faceUp.letters].map((ch, i) => (
         <span key={i} className={path.includes(i) ? styles.traced : ""}>
           {ch}
         </span>

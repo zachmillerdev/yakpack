@@ -89,7 +89,8 @@ describe("the Daily", () => {
     await post(`/api/dibs/daily/${day}/finish`, bob.cookie, { words: [] });
 
     const today = await getJson<DailyToday>("/api/dibs/daily", ann.cookie);
-    expect(today.play).toMatchObject({ finished: true, total: expected, top: 1 });
+    // With the saved game, so the home card can show its grid straight away.
+    expect(today.play).toMatchObject({ finished: true, total: expected, top: 1, gameId });
     expect(today.streak).toBe(1);
 
     const game = await getJson<DibsGameResult>(`/api/games/${gameId}`, ann.cookie);

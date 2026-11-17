@@ -133,6 +133,8 @@ export interface DailyPlay {
   finished: boolean;
   /** Your "Top N%" among everyone who's finished that day's pie, once you've finished. */
   top: number | null;
+  /** The saved game, once you've finished (Dibs' home card shows its grid). */
+  gameId?: string | null;
 }
 
 /** GET /api/<game>/daily: today's daily, and how you're doing with it. */

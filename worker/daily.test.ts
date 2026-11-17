@@ -95,13 +95,18 @@ describe("GET /api/:game/daily", () => {
     const [me, a, b] = [await newGuest(), await newGuest(), await newGuest()];
     await ensureDays(env, SLICE_DAILY, today, 1);
     await startPlay(env, "slice", today, me.id);
-    expect((await getJson<DailyToday>("/api/slice/daily", me.cookie)).play).toEqual({ total: null, finished: false, top: null });
+    expect((await getJson<DailyToday>("/api/slice/daily", me.cookie)).play).toEqual({
+      total: null,
+      finished: false,
+      top: null,
+      gameId: null,
+    });
     await finish("slice", today, a.id, [100, 100, 100, 100, 100]);
     await finish("slice", today, b.id, [0, 0, 0, 0, 0]);
     await finish("slice", today, me.id, [50, 50, 50, 50, 50]);
     const body = await getJson<DailyToday>("/api/slice/daily", me.cookie);
     expect(body.players).toBe(3);
-    expect(body.play).toEqual({ total: 250, finished: true, top: 50 });
+    expect(body.play).toEqual({ total: 250, finished: true, top: 50, gameId: null });
     expect(body.streak).toBe(1);
   });
 
@@ -172,7 +177,11 @@ describe("leftovers and results", () => {
     await startPlay(env, "ballpark", today, me.id);
     const list = await getJson<DailyLeftover[]>("/api/ballpark/daily/leftovers", me.cookie);
     expect(list.map((d) => d.day)).toEqual([today, addDays(today, -1), addDays(today, -2)]);
-    expect(list.map((d) => d.play)).toEqual([{ total: null, finished: false, top: null }, { total: 170, finished: true, top: 1 }, null]);
+    expect(list.map((d) => d.play)).toEqual([
+      { total: null, finished: false, top: null, gameId: null },
+      { total: 170, finished: true, top: 1, gameId: null },
+      null,
+    ]);
     const anonymous = await getJson<DailyLeftover[]>("/api/ballpark/daily/leftovers");
     expect(anonymous.every((d) => d.play === null)).toBe(true);
   });

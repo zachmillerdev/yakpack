@@ -201,7 +201,12 @@ export async function today(env: Env, g: DailyGame, user: User | null): Promise<
 
 function toPlay(row: PlayRow, totals: ScoreCounts | null): DailyPlay {
   const finished = row.finished_at != null && row.total != null;
-  return { total: row.total, finished, top: finished && totals ? topPercent(totals, row.total!) : null };
+  return {
+    total: row.total,
+    finished,
+    top: finished && totals ? topPercent(totals, row.total!) : null,
+    gameId: finished ? row.game_id : null,
+  };
 }
 
 /** Days in a row, up to today (or yesterday, if today's isn't done yet), that you finished the daily on its day. */

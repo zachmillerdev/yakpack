@@ -276,6 +276,17 @@
   border-radius: 4px;
   background: #2b9384;
 }
+/* Loading: a plain grid, neither face down nor up yet. */
+.blank {
+  background: var(--night);
+  border-color: var(--line);
+}
+.blank span {
+  background: #fff;
+}
+.invisible {
+  visibility: hidden;
+}
 .faceUp {
   background: #fff;
   border-color: var(--edge);

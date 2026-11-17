@@ -137,6 +137,52 @@ describe("the home screen", () => {
     expect(await screen.findByText("Couldn't load today's grid. Try again in a moment.")).toBeInTheDocument();
   });
 
+  it("shows a played Daily's grid face up straight away on a return visit, never face down first", async () => {
+    localStorage.setItem("dibs:card", JSON.stringify({ day, letters: GRID.letters, size: 5, hidden: "dogs", theme: "animals", words: 7 }));
+    api({ "GET /api/dibs/daily": () => new Promise(() => {}) });
+    renderApp("/dibs");
+    // Before anything has loaded: face up, with the theme.
+    expect(document.querySelector('[class*="faceUp"]')).not.toBeNull();
+    expect(screen.getByText("🐾 Animals")).toBeInTheDocument();
+  });
+
+  it("fetches the played grid by its game, then remembers it", async () => {
+    api({
+      "GET /api/dibs/daily": todayInfo({ total: 31, finished: true, top: 18, gameId: "g_7" }),
+      "GET /api/games/g_7": {
+        id: "g_7",
+        gameType: "dibs",
+        mode: "daily",
+        day,
+        number: 12,
+        size: 5,
+        seconds: 120,
+        finishedAt: Date.now(),
+        letters: GRID.letters,
+        theme: "animals",
+        hidden: "dogs",
+        players: [{ player: 0, name: "Zach", score: 31, place: 1, isYou: true, color: 0 }],
+        words: [{ word: "cat", points: 2, theme: true, hidden: false, by: "Zach" }],
+        hiddenBy: null,
+        missed: [],
+      } satisfies DibsGameResult,
+    });
+    renderApp("/dibs");
+    // Not loaded yet: a plain grid, not face down.
+    expect(document.querySelector('[class*="blank"]')).not.toBeNull();
+    expect(await screen.findByText("🐾 Animals")).toBeInTheDocument();
+    expect(calls.some((c) => c.path.includes("/results"))).toBe(false);
+    expect(JSON.parse(localStorage.getItem("dibs:card")!)).toMatchObject({ day, hidden: "dogs", words: 1 });
+  });
+
+  it("forgets a remembered grid if today's Daily isn't played here", async () => {
+    localStorage.setItem("dibs:card", JSON.stringify({ day, letters: GRID.letters, size: 5, hidden: "dogs", theme: "animals", words: 7 }));
+    api({ "GET /api/dibs/daily": todayInfo() });
+    renderApp("/dibs");
+    expect(await screen.findByText("Theme: ?")).toBeVisible();
+    expect(localStorage.getItem("dibs:card")).toBeNull();
+  });
+
   it("creates a room and asks for a name first", async () => {
     api({ "GET /api/dibs/daily": todayInfo(), "POST /api/dibs/rooms": { code: "KQTR" } });
     const { user } = renderApp("/dibs");
