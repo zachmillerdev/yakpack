@@ -380,9 +380,10 @@ describe("a room with friends", () => {
         players: [ANN, { ...BOB, score: 2 }],
       },
     });
-    expect(screen.getByText("Bob", { selector: "b" })).toBeInTheDocument();
-    // No points while playing: no scores, and none on the words.
-    expect(screen.getByRole("list", { name: "Your words" })).toHaveTextContent(/^cats$/);
+    // Nothing about anyone's words or scores while playing: no points, no list, no "called dibs on" line.
+    // (The "Too slow!" message for a taken word still says who called dibs on it.)
+    expect(screen.getAllByText(/called dibs on/).every((el) => el.closest('[role="status"]'))).toBe(true);
+    expect(screen.queryByRole("list", { name: "Your words" })).not.toBeInTheDocument();
     expect(screen.queryByText(/Bob \d/)).not.toBeInTheDocument();
     // Already claimed: the app says so without asking the server.
     const sent = ws.messages.length;

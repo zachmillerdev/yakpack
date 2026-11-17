@@ -19,7 +19,7 @@ interface Step {
 
 /**
  * The end of a round with friends, before the standings: every word called, lowest points first, traced on the grid
- * in the colour of whoever called dibs on it, adding to their score. It starts slowly and speeds up; the hidden word
+ * in the colour of whoever called dibs on it, adding to their score. Every word gets the same time; the hidden word
  * comes last, after a pause. Skip jumps to the end. Nobody sees the points until now.
  */
 export default function Reveal({ room, onDone }: { room: RoomView; onDone: () => void }) {
@@ -45,8 +45,8 @@ export default function Reveal({ room, onDone }: { room: RoomView; onDone: () =>
     let cancelled = false;
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const plain = steps.filter((s) => !s.hidden).length;
-    // The time per word: about BUDGET_MS in all, from 1.5× the average down to half of it.
-    const average = Math.min(900, Math.max(220, BUDGET_MS / Math.max(1, plain)));
+    // The same time for every word: about BUDGET_MS in all, but no slower than 0.9s and no faster than 0.22s a word.
+    const perWord = Math.min(900, Math.max(220, BUDGET_MS / Math.max(1, plain)));
     void (async () => {
       await wait(500);
       for (const [i, step] of steps.entries()) {
@@ -58,7 +58,7 @@ export default function Reveal({ room, onDone }: { room: RoomView; onDone: () =>
           setIntro(false);
         }
         setIndex(i);
-        const gap = step.hidden ? 1400 : average * (1.5 - (plain > 1 ? i / (plain - 1) : 0));
+        const gap = step.hidden ? 1400 : perWord;
         const perTile = step.hidden ? 90 : Math.min(55, gap / (step.path.length + 2));
         for (let t = 1; t <= step.path.length; t++) {
           if (cancelled) return;

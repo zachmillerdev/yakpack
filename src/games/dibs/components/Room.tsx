@@ -299,28 +299,7 @@ function Round({
     return "good";
   };
 
-  const others = room.claims.filter((c) => c.by !== you).slice(0, 2);
-  return (
-    <Play
-      grid={grid}
-      deadline={room.deadline ?? Date.now()}
-      feed={
-        <p className={styles.feed} aria-live="polite">
-          {others.map((c, i) => (
-            <span key={c.word}>
-              {i > 0 && " · "}
-              <b>{byId.get(c.by)?.name}</b> called dibs on <b>{c.word.toUpperCase()}</b>
-            </span>
-          ))}
-        </p>
-      }
-      // The hidden word looks like any other until the reveal at the end, so it stays a surprise.
-      words={room.claims.map((c) => ({ ...c, hidden: false, color: byId.get(c.by)?.color }))}
-      toast={toast}
-      hidePoints
-      onWord={onWord}
-    />
-  );
+  return <Play grid={grid} deadline={room.deadline ?? Date.now()} toast={toast} onWord={onWord} />;
 }
 
 // ── Game over ─────────────────────────────────────────────────────────────

@@ -14,18 +14,14 @@ interface Props {
   deadline: number;
   /** With friends: everyone's points. */
   scores?: ReactNode;
-  /** With friends: who just called dibs on what. */
-  feed?: ReactNode;
-  /** The words found so far, newest first. */
-  words: ChipWord[];
+  /** The Daily: the words you've found so far, newest first. Left out with friends, where nobody sees them. */
+  words?: ChipWord[];
   toast: string | null;
-  /** With friends: no points on the words until the reveal at the end. */
-  hidePoints?: boolean;
   onWord: (word: string) => Verdict;
 }
 
 /** One round in play: the theme and clock, the grid, the word being traced, and the words found so far. */
-export default function Play({ grid, kicker, deadline, scores, feed, words, toast, onWord, hidePoints = false }: Props) {
+export default function Play({ grid, kicker, deadline, scores, words, toast, onWord }: Props) {
   const now = useNow(true);
   const [current, setCurrent] = useState("");
   // The word just sent, kept on screen for a moment: in red, shaking, if it isn't a word.
@@ -72,8 +68,7 @@ export default function Play({ grid, kicker, deadline, scores, feed, words, toas
         {shown}
       </div>
       <p className={styles.typeHint}>Drag across letters, or type and press Enter.</p>
-      {feed}
-      <Words words={words} label="Your words" points={!hidePoints} />
+      {words && <Words words={words} label="Your words" />}
       {toast && (
         <div className={styles.toast} role="status">
           {toast}

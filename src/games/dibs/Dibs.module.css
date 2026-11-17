@@ -590,6 +590,18 @@
   background: var(--gold);
   color: #fff;
   border-color: var(--gold-deep);
+  animation: tilePop 0.16s ease-out;
+}
+/* A quick pop as a letter is selected. */
+@keyframes tilePop {
+  50% {
+    transform: scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile.on {
+    animation: none;
+  }
 }
 .tile.good {
   background: #2fb37a;
@@ -664,16 +676,6 @@
   letter-spacing: 0.12em;
   color: var(--amber);
   text-transform: uppercase;
-}
-.feed {
-  margin: 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--muted);
-  min-height: 1.3em;
-}
-.feed b {
-  color: var(--chalk);
 }
 
 .chips {
