@@ -83,6 +83,8 @@ export const QUERIES = {
   indian: citizen("Q668"),
   japanese: citizen("Q17"),
   russian: citizen("Q159", "Q15180", "Q34266"),
+  german: citizen("Q183"),
+  korean: citizen("Q884", "Q423"),
   "born-in-africa": bornOn("Q15"),
   "born-in-south-america": bornOn("Q18"),
   "us-first-ladies": "?p wdt:P26 ?h . ?h wdt:P39 wd:Q11696 .",

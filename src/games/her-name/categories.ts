@@ -14,7 +14,7 @@ export interface Category {
    * reliable, and a few broad ones keep the list of fields short (no Pop singers next to Singers).
    */
   field?: boolean;
-  /** No longer picked for a roll call (its data proved unreliable), but kept so days that already have it still work. */
+  /** No longer picked for a roll call (unreliable data, or replaced), but kept so days that already have it still work. */
   retired?: boolean;
 }
 
@@ -26,10 +26,10 @@ export const CATEGORIES: Category[] = [
   { id: "pop-singers", title: "Pop singers", group: "music" },
   { id: "writers", title: "Writers", field: true, group: "writing" },
   { id: "poets", title: "Poets", group: "writing" },
-  { id: "screenwriters", title: "Screenwriters", group: "film" },
+  { id: "screenwriters", title: "Screenwriters", group: "film", retired: true },
   { id: "scientists", title: "Scientists", field: true, group: "science" },
   { id: "medicine", title: "Doctors and nurses", field: true, group: "science" },
-  { id: "thinkers", title: "Thinkers", field: true, note: "Philosophers, economists, historians and psychologists." },
+  { id: "thinkers", title: "Thinkers", retired: true, note: "Philosophers, economists, historians and psychologists." },
   { id: "artists", title: "Artists", field: true, note: "Painters, sculptors, photographers and illustrators." },
   { id: "film-directors", title: "Film directors", field: true, group: "film" },
   { id: "journalists", title: "Journalists", field: true, group: "media" },
@@ -75,12 +75,22 @@ export const CATEGORIES: Category[] = [
   { id: "indian", title: "Indian", group: "asia" },
   { id: "japanese", title: "Japanese", group: "asia" },
   { id: "russian", title: "Russian or Soviet", group: "europe" },
+  { id: "german", title: "German", group: "europe" },
+  { id: "korean", title: "Korean", group: "asia", note: "South or North Korean." },
   { id: "born-in-africa", title: "Born in Africa" },
   { id: "born-in-south-america", title: "Born in South America", group: "americas" },
   // Small lists
   { id: "us-first-ladies", title: "US first ladies", group: "royals" },
   { id: "oscar-actresses", title: "Oscar-winning actresses", group: "film", note: "Best Actress or Best Supporting Actress." },
 ];
+
+/**
+ * What goes before a category's title when it's played: "Name women who are" + "Scientists", but "Name women who" +
+ * "Died before 40" for titles that start with what they did.
+ */
+export function promptLead(c: Category): string {
+  return /^(Born|Died|Lived|Married)\b/.test(c.title) ? "Name women who" : "Name women who are";
+}
 
 export function getCategory(id: string): Category | undefined {
   return CATEGORIES.find((c) => c.id === id);
