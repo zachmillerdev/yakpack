@@ -188,7 +188,7 @@
 }
 
 /* Your record with friends: four tiles, first place in amber. */
-.stats {
+.statTiles {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
