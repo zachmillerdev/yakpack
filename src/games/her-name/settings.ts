@@ -4,9 +4,9 @@
 /** The game's name in the daily tables (the `game` column) and in `games.game_type`. */
 export const GAME = "her-name";
 /** Rounds in each day's roll call. */
-export const DAILY_ROUNDS = 2;
+export const DAILY_ROUNDS = 3;
 /** Seconds per round. */
-export const ROUND_SECONDS = 180;
+export const ROUND_SECONDS = 120;
 
 /**
  * Rarity tiers, by fame rank (English Wikipedia page views) across the whole list: the top 1,000 are household names,

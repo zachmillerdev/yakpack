@@ -58,12 +58,12 @@ describe("the home screen", () => {
 });
 
 describe("playing a roll call", () => {
-  it("runs two timed rounds, shows what you missed, and saves", async () => {
+  it("runs three timed rounds, shows what you missed, and saves", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     let saved: unknown = null;
     api({
       [`GET /api/her-name/daily/${day}/results`]: { status: "not_played", day, number: 12 } satisfies DailyResults,
-      [`POST /api/her-name/daily/${day}/start`]: { categories: ["scientists", "born-1800s"] },
+      [`POST /api/her-name/daily/${day}/start`]: { categories: ["scientists", "born-1800s", "born-before-1500"] },
       [`POST /api/her-name/daily/${day}/finish`]: (c: ApiCall) => {
         saved = c.body;
         return { gameId: "g_1", total: 3 };
@@ -92,7 +92,7 @@ describe("playing a roll call", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Marie Curie is already on your list");
     expect(screen.getByText("points").previousSibling).toHaveTextContent("2");
 
-    act(() => void vi.advanceTimersByTime(181_000));
+    act(() => void vi.advanceTimersByTime(121_000));
     expect(await screen.findByText("Time's up!")).toBeInTheDocument();
     expect(screen.getByText("2 points")).toBeInTheDocument();
     // The best-known scientists you didn't name.
@@ -102,12 +102,18 @@ describe("playing a roll call", () => {
     await user.click(screen.getByRole("button", { name: "Start round 2" }));
     expect(screen.getByRole("heading", { name: "Born in the 1800s" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Name a woman: Born in the 1800s"), "Ada Lovelace{Enter}");
-    act(() => void vi.advanceTimersByTime(181_000));
+    // Out of names: Give up ends the round without waiting for the clock.
+    await user.click(screen.getByRole("button", { name: "Give up" }));
+    expect(await screen.findByText("Time's up!")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Start round 3" }));
+    await user.type(screen.getByLabelText("Name a woman: Born before 1500"), "Cleopatra{Enter}");
+    act(() => void vi.advanceTimersByTime(121_000));
     expect(await screen.findByRole("button", { name: "See your results" })).toBeEnabled();
     expect(saved).toEqual({
       rounds: [
         { points: 2, named: [7186, 5582] },
         { points: 1, named: [7259] },
+        { points: 1, named: [99] },
       ],
     });
   });
@@ -116,11 +122,11 @@ describe("playing a roll call", () => {
     localStorage.setItem(
       `her-name-roll-call-${day}`,
       JSON.stringify({
-        categories: ["scientists", "born-1800s"],
+        categories: ["scientists", "born-1800s", "born-before-1500"],
         round: 1,
         phase: "play",
         endsAt: Date.now() + 60_000,
-        named: [[7186], []],
+        named: [[7186], [], []],
       }),
     );
     api({ [`GET /api/her-name/daily/${day}/results`]: { status: "in_progress", day, number: 12 } satisfies DailyResults });

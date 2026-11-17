@@ -1,4 +1,4 @@
-// Her name's Daily roll call, described for the shared daily code (daily.ts): 2 rounds a day, each a category from
+// Her name's Daily roll call, described for the shared daily code (daily.ts): 3 rounds a day, each a category from
 // categories.ts, never two from the same group. Unlike Slice and Ballpark, there's no room: the browser runs the
 // rounds and scores the names (the women list is too big for the Worker), then saves the result (her-name.ts).
 import { CATEGORIES, getCategory } from "../src/games/her-name/categories";

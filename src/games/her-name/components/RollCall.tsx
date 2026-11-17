@@ -53,7 +53,7 @@ function useNow(on: boolean): number {
 }
 
 /**
- * One day's Daily roll call, played in the browser (the "room" for the shared daily page): 2 rounds of 3 minutes,
+ * One day's Daily roll call, played in the browser (the "room" for the shared daily page): 3 rounds of 2 minutes,
  * each a category; name as many women in it as you can, scoring by how well known each is. After each round, the
  * most famous ones you missed. Once the last round ends, it's saved, and the page shows your results.
  */
@@ -139,6 +139,15 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
       </button>
       <span className={ui.muted}>
         Round {progress.round + 1} of {progress.categories.length}
+        {phase === "play" && (
+          <>
+            {" · "}
+            {/* Out of names: end the round now instead of waiting out the clock. */}
+            <button className={styles.giveUp} type="button" onClick={() => setProgress({ ...progress, endsAt: Date.now() - 1000 })}>
+              Give up
+            </button>
+          </>
+        )}
       </span>
     </div>
   );

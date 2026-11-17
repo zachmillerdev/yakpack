@@ -9,7 +9,7 @@ import ui from "../../ballpark/components/ui.module.css";
 import styles from "../HerName.module.css";
 
 /**
- * The home screen's Daily roll call card: today's 2 rounds, the same for everyone. Play it, or once it's done, your
+ * The home screen's Daily roll call card: today's 3 rounds, the same for everyone. Play it, or once it's done, your
  * points, your Top % and a countdown to tomorrow's. Links to the past roll calls.
  */
 export default function RollCallCard() {

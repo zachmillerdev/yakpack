@@ -5,6 +5,7 @@
 //
 // The images are in public/og/, 1200×630 (the size every app crops to).
 import type { Env } from "./env";
+import { DAILY_ROUNDS, ROUND_SECONDS } from "../src/games/her-name/settings";
 
 interface Preview {
   title: string;
@@ -66,7 +67,7 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
       return {
         ...GAMES["her-name"],
         title: "Her name daily roll call",
-        description: `The roll call${day}: 2 rounds, 3 minutes each, the same for everyone.`,
+        description: `The roll call${day}: ${DAILY_ROUNDS} rounds, ${ROUND_SECONDS / 60} minutes each, the same for everyone.`,
       };
     return daily[1] === "slice"
       ? { ...GAMES.slice, title: "Slice daily pie", description: `The daily pie${day}: 5 categories, the same for everyone.` }

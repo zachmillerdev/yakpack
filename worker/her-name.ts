@@ -10,7 +10,7 @@ import { currentUser, type User } from "./session";
 import { finishPlayStatements, getDay, hasFinished, startPlay } from "./daily";
 import { saveGameSummary } from "./history";
 import { HER_NAME_DAILY } from "./her-name-daily";
-import { DAILY_ROUNDS, GAME, MAX_ROUND_POINTS } from "../src/games/her-name/settings";
+import { GAME, MAX_ROUND_POINTS } from "../src/games/her-name/settings";
 import { DAY_PATTERN } from "../src/lib/daily/daily";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -43,7 +43,7 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
     return json({ categories: row.itemIds });
   }
   if (await limited(env, user)) return json({ error: "rate_limited" }, 429);
-  const rounds = parseRounds(await request.json().catch(() => null));
+  const rounds = parseRounds(await request.json().catch(() => null), row.itemIds.length);
   if (!rounds) return json({ error: "bad_request" }, 400);
   // Finishing without starting (a lost request): start now, so the play exists to finish.
   await startPlay(env, GAME, day, user.id);
@@ -65,10 +65,13 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
   return json({ gameId, total });
 }
 
-/** `{ rounds: [{ points, named: [ids] }, …] }`, one per round of the day, or null if it isn't that. */
-function parseRounds(body: unknown): { points: number; named: number[] }[] | null {
+/**
+ * `{ rounds: [{ points, named: [ids] }, …] }`, one per round of the day (`count`, which is DAILY_ROUNDS for days picked
+ * since it last changed), or null if it isn't that.
+ */
+function parseRounds(body: unknown, count: number): { points: number; named: number[] }[] | null {
   const rounds = (body as { rounds?: unknown } | null)?.rounds;
-  if (!Array.isArray(rounds) || rounds.length !== DAILY_ROUNDS) return null;
+  if (!Array.isArray(rounds) || rounds.length !== count) return null;
   const out = [];
   for (const r of rounds as { points?: unknown; named?: unknown }[]) {
     const { points, named } = r ?? {};

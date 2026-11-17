@@ -13,6 +13,7 @@ export const FAKE_WOMEN: WomenFile = {
     [99, "Cleopatra", [], -69, -30],
     [100, "Rosalind Franklin", [], 1920, 1958],
   ],
-  // Scientists: Curie (0), Lovelace (3), Goodall (5), Franklin (7). Born in the 1800s: Curie, Lovelace.
-  categories: { scientists: [0, 3, 2, 2], "born-1800s": [0, 3] },
+  // Scientists: Curie (0), Lovelace (3), Goodall (5), Franklin (7). Born in the 1800s: Curie, Lovelace. Born before
+  // 1500: Cleopatra (6).
+  categories: { scientists: [0, 3, 2, 2], "born-1800s": [0, 3], "born-before-1500": [6] },
 };

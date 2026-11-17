@@ -590,3 +590,16 @@ button.chip[aria-pressed="true"] {
 .barBox {
   position: relative;
 }
+
+.giveUp {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  font: 700 0.85rem var(--f-display);
+  color: var(--amber);
+  cursor: pointer;
+}
+
+.giveUp:hover {
+  text-decoration: underline;
+}

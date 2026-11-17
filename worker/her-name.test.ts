@@ -17,27 +17,29 @@ const post = (path: string, cookie: string, body?: unknown) =>
     headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-const rounds = (a: number, b: number) => ({
+/** A day's three rounds: the first names a couple of women (one twice, which is saved once). */
+const rounds = (a: number, b: number, c = 0) => ({
   rounds: [
     { points: a, named: [36153, 7186, 7186] },
     { points: b, named: [] },
+    { points: c, named: [] },
   ],
 });
 const day = dailyDay();
 
 describe("the Daily roll call", () => {
-  it("picks two rounds a day, never two from the same group", async () => {
+  it("picks three rounds a day, never two from the same group", async () => {
     await ensureDays(env, HER_NAME_DAILY, "2027-01-01", 30);
     const { results } = await env.DB.prepare("SELECT item_ids FROM daily WHERE game = 'her-name' AND day >= '2027-01-01'").all<{
       item_ids: string;
     }>();
     expect(results).toHaveLength(30);
     for (const r of results) {
-      const [a, b] = JSON.parse(r.item_ids) as string[];
-      expect(getCategory(a)).toBeTruthy();
-      expect(getCategory(a)!.retired || getCategory(b)!.retired).toBeFalsy();
-      const [ga, gb] = [getCategory(a)!.group, getCategory(b)!.group];
-      if (ga) expect(gb).not.toBe(ga);
+      const picked = (JSON.parse(r.item_ids) as string[]).map((id) => getCategory(id)!);
+      expect(picked).toHaveLength(3);
+      expect(picked.some((c) => !c || c.retired)).toBe(false);
+      const groups = picked.map((c) => c.group).filter(Boolean);
+      expect(new Set(groups).size).toBe(groups.length);
     }
   });
 
@@ -46,7 +48,7 @@ describe("the Daily roll call", () => {
     const start = await post(`/api/her-name/daily/${day}/start`, ann.cookie);
     expect(start.status).toBe(200);
     const { categories } = (await start.json()) as { categories: string[] };
-    expect(categories).toHaveLength(2);
+    expect(categories).toHaveLength(3);
 
     const finish = await post(`/api/her-name/daily/${day}/finish`, ann.cookie, rounds(41, 38));
     expect(finish.status).toBe(200);
@@ -62,7 +64,7 @@ describe("the Daily roll call", () => {
     expect(today.players).toBe(2);
 
     const results = await getJson<DailyResults & { items: { score: number }[] }>(`/api/her-name/daily/${day}/results`, ann.cookie);
-    expect(results.items.map((i) => i.score)).toEqual([41, 38]);
+    expect(results.items.map((i) => i.score)).toEqual([41, 38, 0]);
 
     const game = await getJson<HerNameGameResult>(`/api/games/${gameId}`, ann.cookie);
     expect(game).toMatchObject({ gameType: "her-name", total: 79, isYou: true });
@@ -70,9 +72,33 @@ describe("the Daily roll call", () => {
     expect((await getJson<HerNameGameResult>(`/api/games/${gameId}`)).isYou).toBe(false);
   });
 
+  it("saves a day picked when there were fewer rounds with that many", async () => {
+    await env.DB.prepare("INSERT INTO daily (game, day, number, item_ids, created_at) VALUES ('her-name', '2020-01-01', -1, ?, 0)")
+      .bind(JSON.stringify(["scientists", "tennis"]))
+      .run();
+    const guest = await newGuest();
+    const two = {
+      rounds: [
+        { points: 3, named: [7186] },
+        { points: 0, named: [] },
+      ],
+    };
+    expect((await post("/api/her-name/daily/2020-01-01/finish", guest.cookie, rounds(1, 1))).status).toBe(400);
+    expect((await post("/api/her-name/daily/2020-01-01/finish", guest.cookie, two)).status).toBe(200);
+  });
+
   it.each([
     ["no rounds", {}],
     ["one round", { rounds: [{ points: 1, named: [] }] }],
+    [
+      "two rounds",
+      {
+        rounds: [
+          { points: 1, named: [] },
+          { points: 1, named: [] },
+        ],
+      },
+    ],
     ["negative points", rounds(-1, 0)],
     ["impossible points", rounds(99_999, 0)],
     [
@@ -80,6 +106,7 @@ describe("the Daily roll call", () => {
       {
         rounds: [
           { points: 1, named: ["Q36153"] },
+          { points: 0, named: [] },
           { points: 0, named: [] },
         ],
       },

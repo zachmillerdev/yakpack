@@ -40,7 +40,8 @@ export const QUERIES = {
   // Composers who aren't also singers: Wikidata calls most singer-songwriters composers too, which made this a list
   // of pop stars.
   composers: `${occ("Q36834")} FILTER NOT EXISTS { ?p wdt:P106 ?sung . VALUES ?sung { ${SINGER.map((i) => `wd:${i}`).join(" ")} } }`,
-  instrumentalists: "?p wdt:P1303 ?x .",
+  // Any instrument but "voice", which Wikidata gives to nearly every singer (and so to many actresses).
+  instrumentalists: "?p wdt:P1303 ?x . FILTER(?x != wd:Q17172850)",
   broadcasters: occ("Q947873", "Q1371925", "Q2722764", "Q13590141"),
   law: occ("Q40348", "Q16533"),
   business: occ("Q43845", "Q131524"),
