@@ -10,6 +10,8 @@ import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import type { Verdict } from "./Grid";
 import Play from "./Play";
+import Grid from "./Grid";
+import { findPath } from "../solver";
 import Words, { useToast } from "./Words";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
@@ -300,6 +302,10 @@ function Round({
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
+/**
+ * The end of a round: a winner card (the theme, who won, the standings and what's next), then the grid with the hidden
+ * word traced, and the best words nobody called dibs on.
+ */
 function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
   const grid = room.grid;
   const ranked = [...room.players].sort((a, b) => b.score - a.score);
@@ -311,68 +317,74 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
   let place = 0;
   return (
     <div className={styles.column}>
-      <div>
-        <span className={styles.kicker}>
-          Room {room.code} · {theme?.title ?? grid?.theme} · {room.settings.size}×{room.settings.size}
-        </span>
+      <section className={`${ui.panel} ${styles.winnerCard}`}>
+        {grid && (
+          <span className={styles.themeBadge}>
+            <span aria-hidden="true">{theme?.emoji}</span> {theme?.title ?? grid.theme}
+          </span>
+        )}
         <h2 className={styles.overTitle}>
           {!top || top.score === 0 ? "Time!" : tie ? "It's a tie!" : top.id === you ? "You win! 🎉" : `${top.name} wins! 🎉`}
         </h2>
-      </div>
-      <div className={styles.overGrid}>
-        <div className={styles.column}>
+        <ol className={`${styles.standings} ${styles.winnerList}`}>
+          {ranked.map((p, i) => {
+            if (i === 0 || p.score !== ranked[i - 1].score) place = i;
+            return (
+              <li key={p.id} className={place === 0 && p.score > 0 ? styles.first : ""}>
+                <span aria-hidden="true">{MEDALS[place] ?? dot(p)}</span>
+                <span>
+                  {p.name}
+                  {p.id === you && " (you)"}
+                </span>
+                <span className={styles.pts}>{p.score}</span>
+              </li>
+            );
+          })}
+        </ol>
+        {isHost ? (
+          <div className={styles.winnerActions}>
+            <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "playAgain" })}>
+              Play again
+            </button>
+            <button className={ui.btn} type="button" onClick={() => send({ type: "lobby" })}>
+              Change settings
+            </button>
+          </div>
+        ) : (
+          <p className={styles.waiting}>Waiting for {host?.name ?? "the host"} to start the next game…</p>
+        )}
+      </section>
+      <div className={`${styles.overGrid} ${styles.even}`}>
+        {grid && (
           <section className={ui.panel}>
-            <ol className={styles.standings}>
-              {ranked.map((p, i) => {
-                if (i === 0 || p.score !== ranked[i - 1].score) place = i;
-                return (
-                  <li key={p.id}>
-                    <span aria-hidden="true">{MEDALS[place] ?? dot(p)}</span>
-                    <span>
-                      {p.name}
-                      {p.id === you && " (you)"}
-                    </span>
-                    <span className={styles.pts}>{p.score}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-          {grid && (
-            <div className={styles.star}>
-              ⭐ {finder ? <>{finder.id === you ? "You" : finder.name} found the hidden word</> : "Nobody found the hidden word"}{" "}
-              <b>{grid.hidden}</b>
+            <Grid
+              letters={grid.letters}
+              size={grid.size}
+              still
+              trace={{ word: grid.hidden, path: findPath(grid.letters, grid.hidden) ?? [] }}
+              className={styles.mini}
+            />
+            <p className={styles.hiddenCaption}>
+              ⭐ {finder ? <>{finder.id === you ? "You" : finder.name} found</> : "Nobody found"} <b>{grid.hidden}</b>
               {finder && ` · +${HIDDEN_POINTS}`}
-            </div>
-          )}
-        </div>
-        <div className={styles.column}>
+            </p>
+          </section>
+        )}
+        <section className={ui.panel}>
           {room.missed.length > 0 && (
-            <section className={ui.panel}>
+            <>
               <span className={styles.kicker}>Nobody called dibs on</span>
-              <div style={{ marginTop: 8 }}>
+              <div className={styles.missedChips}>
                 <Words words={room.missed} />
               </div>
-            </section>
-          )}
-          {isHost ? (
-            <div className={styles.buttons}>
-              <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "playAgain" })}>
-                Play again
-              </button>
-              <button className={ui.btn} type="button" onClick={() => send({ type: "lobby" })}>
-                Change settings
-              </button>
-            </div>
-          ) : (
-            <p className={styles.waiting}>Waiting for {host?.name ?? "the host"} to start the next game…</p>
+            </>
           )}
           {room.gameId && (
             <Link className={styles.textLink} to={`/dibs/results/${room.gameId}`}>
               All words →
             </Link>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

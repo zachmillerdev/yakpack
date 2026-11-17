@@ -350,7 +350,11 @@ describe("a room with friends", () => {
       }),
     });
     expect(screen.getByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
-    expect(screen.getByText("You found the hidden word", { exact: false })).toBeInTheDocument();
+    // The theme as a badge at the top of the winner card, and the grid with the hidden word traced.
+    expect(screen.getByText("Animals").closest("span")).toHaveTextContent("🐾 Animals");
+    expect(screen.getByRole("img", { name: /with DOGS traced/ })).toBeInTheDocument();
+    expect(screen.getByText(/You found/)).toHaveTextContent("⭐ You found dogs · +20"); // shown in capitals
+    expect(screen.getByRole("button", { name: "Play again" })).toBeInTheDocument();
     expect(screen.getByText("goat")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Change settings" }));
     expect(ws.messages.at(-1)).toEqual({ type: "lobby" });

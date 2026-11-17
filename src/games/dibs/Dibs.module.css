@@ -752,6 +752,64 @@
 
 /* ── Over and results ─────────────────────────────────────────────────── */
 
+/* Game over (with friends): the winner card, with the theme as a badge at the top. */
+.winnerCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.themeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 6px 16px;
+  border: 1.5px solid #eebd78;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  font: 800 1.05rem var(--f-display);
+  color: var(--chalk);
+}
+.winnerList {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 8px;
+  text-align: left;
+}
+.winnerList .first {
+  background: var(--gold-soft);
+  border-radius: 10px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.winnerActions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 10px;
+}
+.winnerActions > * {
+  flex: 1;
+}
+.hiddenCaption {
+  margin: 12px 0 0;
+  text-align: center;
+  font-weight: 600;
+}
+.hiddenCaption b {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+/* Two cards side by side at the same height. */
+.overGrid.even {
+  align-items: stretch;
+}
+.missedChips {
+  margin: 8px 0 14px;
+}
 .overTitle {
   margin: 2px 0 0;
   font: 800 2rem / 1.1 var(--f-display);
@@ -807,11 +865,6 @@
   .overGrid {
     grid-template-columns: 1fr;
   }
-}
-.buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 .mini {
   max-width: 260px;
