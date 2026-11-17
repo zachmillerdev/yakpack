@@ -38,19 +38,50 @@ describe("the home screen", () => {
     api({ "GET /api/dibs/daily": todayInfo(null, 3) });
     renderApp("/dibs");
     expect(document.title).toBe("Dibs · Yak Pack");
-    expect(await screen.findByText("Daily #12")).toBeInTheDocument();
-    expect(screen.getByText("🔥 3-day streak")).toBeInTheDocument();
-    expect(screen.getByText("412 played")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Daily #12" })).toBeInTheDocument();
+    // Face down: the theme is a surprise until you play.
+    expect(screen.getByText("Theme: ?")).toBeInTheDocument();
+    expect(screen.getByText("🔥 3-day streak · 412 played")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", `/dibs/daily/${day}`);
     expect(screen.getByRole("button", { name: "Create a room" })).toBeInTheDocument();
   });
 
-  it("shows your points and Top % once you've played", async () => {
-    api({ "GET /api/dibs/daily": todayInfo({ total: 31, finished: true, top: 18 }) });
+  it("turns the grid face up once you've played, with your points, Top % and the theme", async () => {
+    api({
+      "GET /api/dibs/daily": todayInfo({ total: 31, finished: true, top: 18 }),
+      [`GET /api/dibs/daily/${day}/results`]: {
+        status: "finished",
+        day,
+        number: 12,
+        total: 31,
+        counts: [[31, 1]],
+        items: [],
+        gameId: "g_1",
+      },
+      "GET /api/games/g_1": {
+        id: "g_1",
+        gameType: "dibs",
+        mode: "daily",
+        day,
+        number: 12,
+        size: 5,
+        seconds: 120,
+        finishedAt: Date.now(),
+        letters: GRID.letters,
+        theme: "animals",
+        hidden: "dogs",
+        players: [{ player: 0, name: "Zach", score: 31, place: 1, isYou: true, color: 0 }],
+        words: [{ word: "cat", points: 2, theme: true, hidden: false, by: "Zach" }],
+        hiddenBy: null,
+        missed: [],
+      } satisfies DibsGameResult,
+    });
     renderApp("/dibs");
     expect(await screen.findByText("Daily #12 · Done")).toBeInTheDocument();
     expect(screen.getByText("Top 18%")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See results" })).toBeInTheDocument();
+    expect(await screen.findByText("🐾 Animals")).toBeInTheDocument();
+    expect(screen.getByText(/^1 word · next in/)).toBeInTheDocument();
   });
 
   it("creates a room and asks for a name first", async () => {
