@@ -14,6 +14,8 @@ interface Props {
   onCurrent?: (word: string) => void;
   /** Just showing the letters (results pages): no tracing. */
   still?: boolean;
+  /** A word to show traced through the grid (results: the hidden word): its tiles, in order, amber and numbered. */
+  trace?: { word: string; path: number[] };
   className?: string;
 }
 
@@ -21,7 +23,7 @@ interface Props {
  * The letter grid. Trace a word by dragging across neighbouring tiles (diagonals too), or tap tiles one at a time and
  * tap the last one again to send it. On a keyboard, just type: the word lights up in the grid, and Enter sends it.
  */
-export default function Grid({ letters, size, onWord, onCurrent, still = false, className = "" }: Props) {
+export default function Grid({ letters, size, onWord, onCurrent, still = false, trace, className = "" }: Props) {
   const near = useMemo(() => neighbours(size), [size]);
   const box = useRef<HTMLDivElement>(null);
   const [path, setPathState] = useState<number[]>([]);
@@ -160,16 +162,20 @@ export default function Grid({ letters, size, onWord, onCurrent, still = false, 
       className={`${styles.grid} ${size >= 6 ? styles.six : ""} ${still ? styles.still : ""} ${className}`}
       style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}
       role={still ? "img" : "grid"}
-      aria-label={still ? `Letters: ${letters}` : "Letter grid. Trace or type a word."}
+      aria-label={
+        still ? `Letters: ${letters}${trace ? `, with ${trace.word.toUpperCase()} traced` : ""}` : "Letter grid. Trace or type a word."
+      }
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
     >
       {[...letters].map((ch, i) => {
-        const state = flash?.cells.includes(i) ? styles[flash.verdict] : shown.includes(i) ? styles.on : "";
+        const step = trace ? trace.path.indexOf(i) : -1;
+        const state = step >= 0 ? styles.on : flash?.cells.includes(i) ? styles[flash.verdict] : shown.includes(i) ? styles.on : "";
         return (
           <div key={i} className={`${styles.tile} ${state}`} aria-hidden={!still ? undefined : true}>
+            {step >= 0 && <i className={styles.step}>{step + 1}</i>}
             {ch}
           </div>
         );

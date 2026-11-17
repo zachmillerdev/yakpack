@@ -317,3 +317,37 @@ describe("a room with friends", () => {
     expect(screen.getByRole("link", { name: "All words →" })).toHaveAttribute("href", "/dibs/results/g_2");
   });
 });
+
+describe("a game's results", () => {
+  it("traces the hidden word through the grid, numbered in order", async () => {
+    api({
+      "GET /api/games/g_9": {
+        id: "g_9",
+        gameType: "dibs",
+        mode: "daily",
+        day,
+        number: 12,
+        size: 5,
+        seconds: 120,
+        finishedAt: Date.now(),
+        letters: GRID.letters,
+        theme: "animals",
+        hidden: "dogs",
+        players: [{ player: 0, name: "Zach", score: 2, place: 1, isYou: true, color: 0 }],
+        words: [{ word: "cat", points: 2, theme: true, hidden: false, by: "Zach" }],
+        hiddenBy: null,
+        missed: [],
+      } satisfies DibsGameResult,
+    });
+    renderApp("/dibs/results/g_9");
+    const grid = await screen.findByRole("img", { name: /with DOGS traced/ });
+    // D O G across the second row, then the S diagonally above the G.
+    const steps = [...grid.querySelectorAll("i")].map((n) => [n.textContent, n.parentElement!.textContent!.slice(-1)]);
+    expect(steps.sort()).toEqual([
+      ["1", "D"],
+      ["2", "O"],
+      ["3", "G"],
+      ["4", "S"],
+    ]);
+  });
+});

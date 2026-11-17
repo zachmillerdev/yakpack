@@ -647,7 +647,6 @@
   border-radius: 7px;
   background: #fffdf7;
   border: 1.5px solid #d8cbb0;
-  box-shadow: 0 3px 0 #d8cbb0;
   font-weight: 800;
   font-size: 0.95rem;
   color: #173b36;
@@ -656,7 +655,6 @@
 .tileGrid .tileOn {
   background: #f2a33a;
   border-color: #c47b17;
-  box-shadow: 0 3px 0 #c47b17;
   color: #fff;
 }
 

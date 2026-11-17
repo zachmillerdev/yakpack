@@ -7,6 +7,7 @@ import { HIDDEN_POINTS } from "../settings";
 import { getTheme } from "../themes";
 import { fetchGame } from "../lib/api";
 import Grid from "../components/Grid";
+import { findPath } from "../solver";
 import Words from "../components/Words";
 import { DibsShell } from "../Dibs";
 import ui from "../../ballpark/components/ui.module.css";
@@ -57,7 +58,13 @@ export default function Results() {
       <div className={styles.overGrid}>
         <div className={styles.column}>
           <section className={ui.panel}>
-            <Grid letters={game.letters} size={game.size} still className={styles.mini} />
+            <Grid
+              letters={game.letters}
+              size={game.size}
+              still
+              trace={{ word: game.hidden, path: findPath(game.letters, game.hidden) ?? [] }}
+              className={styles.mini}
+            />
           </section>
           {!daily && (
             <section className={ui.panel}>
