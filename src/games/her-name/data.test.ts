@@ -47,11 +47,16 @@ describe("the women list", () => {
     ["Angela Merkel", "Angela Merkel"],
     ["Ruth Bader Ginsburg", "Ruth Bader Ginsburg"],
     ["Greta Thunberg", "Greta Thunberg"],
+    // Recorded on Wikidata as trans women, or added by hand (scripts/her-name/people.mjs).
+    ["Laverne Cox", "Laverne Cox"],
+    ["Chelsea Manning", "Chelsea Manning"],
+    ["Miley Cyrus", "Miley Cyrus"],
+    ["Olivia Colman", "Olivia Colman"],
   ])("finds %j", (typed, name) => {
     expect(find(typed)).toBe(name);
   });
 
-  it.each(["Curie", "Williams", "Obama", "Kardashian", "Albert Einstein", "Elvis Presley", "Barack Obama", "Queen"])(
+  it.each(["Curie", "Williams", "Obama", "Kardashian", "Albert Einstein", "Elvis Presley", "Barack Obama", "Queen", "Joe Sacco"])(
     "doesn't count %j",
     (typed) => {
       expect(find(typed)).toBeNull();

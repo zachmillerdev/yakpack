@@ -4,7 +4,8 @@
 // Downloads are cached in scripts/her-name/.cache (git-ignored), so a rerun only fetches what's missing; delete the
 // folder for a fresh pull. Takes about half an hour from scratch, mostly streaming last month's page views.
 //
-// Who's in: every woman (Wikidata: human, female) with a Wikipedia article in at least MIN_SITELINKS languages.
+// Who's in: every woman (Wikidata: human, and female, a trans woman and the like; see people.mjs, which also lists
+// people added or left out by hand) with a Wikipedia article in at least MIN_SITELINKS languages.
 // Fame: her English Wikipedia article's views on a typical day last month (the median day, from Wikimedia's monthly
 // file, so news spikes don't count for much); the list is sorted by it, most read first, so a woman's place in the
 // list is her fame rank (see TIERS in settings.ts).
@@ -14,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { QUERIES } from "./queries.mjs";
+import { EXCLUDE, INCLUDE, WOMEN } from "./people.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(HERE, ".cache");
@@ -24,7 +26,12 @@ const AGENT = "yakpack-data-build/1.0 (https://yakpack.fun)";
 const PREFIXES = `PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX schema: <http://schema.org/> `;
-const WOMAN = `?p wdt:P31 wd:Q5 . ?p wdt:P21 wd:Q6581072 . ?p wikibase:sitelinks ?s . FILTER(?s >= ${MIN_SITELINKS}) `;
+const ids = (list) => list.map((q) => `wd:${q}`).join(" ");
+// A woman (see people.mjs for who counts), covered by enough Wikipedias.
+const WOMAN = `?p wdt:P31 wd:Q5 .
+  { ?p wdt:P21 ?gender . VALUES ?gender { ${ids(WOMEN)} } } UNION { VALUES ?p { ${ids(INCLUDE)} } }
+  FILTER(?p NOT IN (${EXCLUDE.map((q) => `wd:${q}`).join(", ")}))
+  ?p wikibase:sitelinks ?s . FILTER(?s >= ${MIN_SITELINKS}) `;
 
 fs.mkdirSync(CACHE, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -122,6 +129,42 @@ const views = await cached(`views-median-${month}.json`, async () => {
   console.log(`  ${Object.keys(out).length} of ${wanted.size} articles read`);
   return out;
 });
+// Women new since that file was read (the list grew, or the rules for who counts changed): their views from the API
+// instead, the median of its last 30 days. There are usually few, so its tight rate limit is fine.
+const missing = women.filter((w) => w.title && !(w.title.replace(/ /g, "_") in views)).map((w) => w.title.replace(/ /g, "_"));
+if (missing.length) {
+  console.log(`  ${missing.length} articles not in the cached file; asking the API`);
+  for (let i = 0; i < missing.length; i += 50) {
+    let params = {
+      action: "query",
+      format: "json",
+      formatversion: "2",
+      prop: "pageviews",
+      pvipdays: "30",
+      titles: missing.slice(i, i + 50).join("|"),
+    };
+    for (let page = 0; page < 20; page++) {
+      const res = await fetch(`https://en.wikipedia.org/w/api.php?${new URLSearchParams(params)}`, { headers: { "User-Agent": AGENT } });
+      if (res.status === 429) {
+        await sleep(1000 * (Number(res.headers.get("retry-after")) || 10));
+        continue;
+      }
+      if (!res.ok) throw new Error(`Page views failed (${res.status})`);
+      const data = await res.json();
+      for (const p of data.query?.pages ?? []) {
+        if (!p.pageviews) continue;
+        const days = Object.values(p.pageviews)
+          .map((v) => v ?? 0)
+          .sort((a, b) => a - b);
+        views[p.title.replace(/ /g, "_")] = days[Math.floor(days.length / 2)] ?? 0;
+      }
+      if (!data.continue) break;
+      params = { ...params, ...data.continue };
+      await sleep(1000);
+    }
+  }
+  fs.writeFileSync(path.join(CACHE, `views-median-${month}.json`), JSON.stringify(views));
+}
 const viewsOf = (w) => (w.title ? (views[w.title.replace(/ /g, "_")] ?? 0) : 0);
 
 // Most read first; ties (and women without an English article) by how many languages cover her.
