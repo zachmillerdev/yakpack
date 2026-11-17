@@ -9,8 +9,8 @@ import styles from "../Dibs.module.css";
 
 interface Props {
   grid: PublicGrid;
-  /** Above the theme: "Daily #12", "Room KQTR". */
-  kicker: string;
+  /** Above the theme, in the Daily: "Daily #12". Left out with friends (the room code is at the bottom). */
+  kicker?: string;
   deadline: number;
   /** With friends: everyone's points. */
   scores?: ReactNode;
@@ -19,11 +19,13 @@ interface Props {
   /** The words found so far, newest first. */
   words: ChipWord[];
   toast: string | null;
+  /** With friends: no points on the words until the reveal at the end. */
+  hidePoints?: boolean;
   onWord: (word: string) => Verdict;
 }
 
 /** One round in play: the theme and clock, the grid, the word being traced, and the words found so far. */
-export default function Play({ grid, kicker, deadline, scores, feed, words, toast, onWord }: Props) {
+export default function Play({ grid, kicker, deadline, scores, feed, words, toast, onWord, hidePoints = false }: Props) {
   const now = useNow(true);
   const [current, setCurrent] = useState("");
   // The word just sent, kept on screen for a moment: in red, shaking, if it isn't a word.
@@ -53,7 +55,7 @@ export default function Play({ grid, kicker, deadline, scores, feed, words, toas
     <div className={styles.play}>
       <div className={styles.playHead}>
         <div>
-          <span className={styles.kicker}>{kicker} · Theme</span>
+          {kicker && <span className={styles.kicker}>{kicker} · Theme</span>}
           <div className={styles.themeName}>
             <span aria-hidden="true">{theme?.emoji}</span> {theme?.title ?? grid.theme}
           </div>
@@ -71,7 +73,7 @@ export default function Play({ grid, kicker, deadline, scores, feed, words, toas
       </div>
       <p className={styles.typeHint}>Drag across letters, or type and press Enter.</p>
       {feed}
-      <Words words={words} label="Your words" />
+      <Words words={words} label="Your words" points={!hidePoints} />
       {toast && (
         <div className={styles.toast} role="status">
           {toast}

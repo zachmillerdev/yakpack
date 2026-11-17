@@ -335,6 +335,9 @@ describe("a room with friends", () => {
       },
     });
     expect(screen.getByText("Bob", { selector: "b" })).toBeInTheDocument();
+    // No points while playing: no scores, and none on the words.
+    expect(screen.getByRole("list", { name: "Your words" })).toHaveTextContent(/^cats$/);
+    expect(screen.queryByText(/Bob \d/)).not.toBeInTheDocument();
     // Already claimed: the app says so without asking the server.
     const sent = ws.messages.length;
     await user.keyboard("cats{Enter}");
@@ -400,5 +403,55 @@ describe("a game's results", () => {
       ["3", "G"],
       ["4", "S"],
     ]);
+  });
+});
+
+describe("the reveal at the end of a round with friends", () => {
+  const claims = [
+    { word: "dogs", by: "p2", points: 20, theme: true, hidden: true },
+    { word: "goat", by: "p1", points: 4, theme: true, hidden: false },
+    { word: "cat", by: "p2", points: 2, theme: true, hidden: false },
+  ];
+  const over = view({
+    phase: "over",
+    grid: GRID,
+    claims,
+    players: [
+      { ...ANN, score: 4 },
+      { ...BOB, score: 22 },
+    ],
+    hiddenBy: "p2",
+    gameId: "g_3",
+  });
+
+  it("traces each word, lowest points first, adding to its finder's score, then shows the standings", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    sessionStorage.clear();
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/dibs?room=KQTR");
+    await inRoom(over);
+    expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
+    const score = (name: string) => screen.getByText(name, { selector: "li > span" }).closest("li")!.querySelector("b")!.textContent;
+    expect([score("Ann"), score("Bob")]).toEqual(["0", "0"]);
+    // CAT (+2) first, then GOAT (+4)…
+    await act(() => vi.advanceTimersByTimeAsync(2_500));
+    expect([score("Ann"), score("Bob")]).toEqual(["4", "2"]);
+    // …then the hidden word, then the standings.
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(await screen.findByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+  });
+
+  it("skips to the standings, and doesn't play again after a reload", async () => {
+    sessionStorage.clear();
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user, unmount } = renderApp("/dibs?room=KQTR");
+    await inRoom(over);
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+    unmount();
+    renderApp("/dibs?room=KQTR");
+    await inRoom(over);
+    expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+    expect(screen.queryByText("Time's up! Here's who got what")).not.toBeInTheDocument();
   });
 });

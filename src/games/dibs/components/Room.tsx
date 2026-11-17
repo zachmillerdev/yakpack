@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { PLAYER_COLORS, type ClaimResult, type JoinError, type PublicPlayer, type RoomView, type Settings } from "../protocol";
-import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES, pointsFor } from "../settings";
+import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES } from "../settings";
 import { getTheme } from "../themes";
 import { useRoom } from "../lib/useRoom";
 import { play } from "../../../lib/sound";
@@ -11,6 +11,7 @@ import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import type { Verdict } from "./Grid";
 import Play from "./Play";
+import Reveal from "./Reveal";
 import Grid from "./Grid";
 import { findPath } from "../solver";
 import Words, { useToast } from "./Words";
@@ -54,6 +55,14 @@ export default function Room({ code, name, onExit }: Props) {
     latest.current = room;
   }, [room]);
   useScrollToTopOn(room ? room.phase : null);
+  // The end-of-round reveal plays once per round (a reload goes straight to the standings).
+  const revealKey = room?.phase === "over" && room.grid ? `${room.code}:${room.grid.letters}:${room.claims.length}` : null;
+  const [revealedKey, setRevealedKey] = useState<string | null>(null);
+  const markRevealed = useCallback(() => {
+    if (!revealKey) return;
+    rememberRevealed(revealKey);
+    setRevealedKey(revealKey);
+  }, [revealKey]);
   const inRoom = !!room;
   useEffect(() => {
     if (inRoom) forgetLeftRoom("dibs:left");
@@ -76,6 +85,7 @@ export default function Room({ code, name, onExit }: Props) {
   }
 
   const isHost = !!room.players.find((p) => p.id === you)?.isHost;
+  const revealed = revealKey != null && (revealedKey === revealKey || wasRevealed(revealKey));
   const exit = () => {
     if (room.phase === "playing") rememberLeftRoom("dibs:left", room.code);
     leave();
@@ -87,7 +97,12 @@ export default function Room({ code, name, onExit }: Props) {
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "playing" && <Round room={room} you={you} send={send} toast={toast} showToast={showToast} />}
-      {room.phase === "over" && <Over room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "over" &&
+        (revealKey && !revealed && room.claims.length ? (
+          <Reveal key={revealKey} room={room} onDone={markRevealed} />
+        ) : (
+          <Over room={room} you={you} isHost={isHost} send={send} />
+        ))}
       <div className={styles.roomFooter}>
         <span>
           Room <span className={styles.code}>{room.code}</span>
@@ -99,6 +114,24 @@ export default function Room({ code, name, onExit }: Props) {
       </div>
     </div>
   );
+}
+
+/** Rounds whose reveal has played in this tab, so a reload goes straight to the standings. */
+const REVEALED_KEY = "dibs:revealed";
+function wasRevealed(key: string): boolean {
+  try {
+    return (JSON.parse(sessionStorage.getItem(REVEALED_KEY) ?? "[]") as string[]).includes(key);
+  } catch {
+    return false;
+  }
+}
+function rememberRevealed(key: string): void {
+  try {
+    const seen = (JSON.parse(sessionStorage.getItem(REVEALED_KEY) ?? "[]") as string[]).slice(-9);
+    sessionStorage.setItem(REVEALED_KEY, JSON.stringify([...seen, key]));
+  } catch {
+    // Blocked storage: a reload just plays the reveal again.
+  }
 }
 
 const dot = (p: PublicPlayer | undefined) => (
@@ -261,8 +294,8 @@ function Round({
     send({ type: "claim", word });
     const hidden = word === grid.hidden;
     const theme = grid.themeWords.includes(word);
-    const pts = pointsFor(word, { theme, hidden });
-    showToast(hidden ? `⭐ The hidden word! +${pts}` : theme ? `Theme word! +${pts}` : `Dibs! +${pts}`);
+    // No points until the reveal at the end: nobody knows the score while playing.
+    showToast(hidden ? "⭐ The hidden word!" : theme ? "Dibs! A theme word" : "Dibs!");
     return "good";
   };
 
@@ -270,19 +303,7 @@ function Round({
   return (
     <Play
       grid={grid}
-      kicker={`Room ${room.code}`}
       deadline={room.deadline ?? Date.now()}
-      scores={
-        <div className={styles.scores}>
-          {[...room.players]
-            .sort((a, b) => (a.id === you ? -1 : b.id === you ? 1 : 0))
-            .map((p) => (
-              <span key={p.id} className={styles.score} style={{ color: PLAYER_COLORS[p.color % PLAYER_COLORS.length] }}>
-                {p.id === you ? "You" : p.name} {p.score}
-              </span>
-            ))}
-        </div>
-      }
       feed={
         <p className={styles.feed} aria-live="polite">
           {others.map((c, i) => (
@@ -293,8 +314,10 @@ function Round({
           ))}
         </p>
       }
-      words={room.claims.map((c) => ({ ...c, color: byId.get(c.by)?.color }))}
+      // The hidden word looks like any other until the reveal at the end, so it stays a surprise.
+      words={room.claims.map((c) => ({ ...c, hidden: false, color: byId.get(c.by)?.color }))}
       toast={toast}
+      hidePoints
       onWord={onWord}
     />
   );
@@ -326,7 +349,15 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
           </span>
         )}
         <h2 className={styles.overTitle}>
-          {!top || top.score === 0 ? "Time!" : tie ? "It's a tie!" : top.id === you ? "You win! 🎉" : `${top.name} wins! 🎉`}
+          {!top || top.score === 0 ? (
+            "Time!"
+          ) : tie ? (
+            <span className={styles.nowrap}>It's a tie! 🎉</span>
+          ) : (
+            <>
+              {top.id === you ? "You" : top.name} <span className={styles.nowrap}>{top.id === you ? "win" : "wins"}! 🎉</span>
+            </>
+          )}
         </h2>
         <ol className={`${styles.standings} ${styles.winnerList}`}>
           {ranked.map((p, i) => {

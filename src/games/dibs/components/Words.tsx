@@ -15,7 +15,7 @@ export interface ChipWord {
  * Words as chips, with their points. Theme words are always highlighted in amber and the hidden word is dark; with a
  * colour (with friends), a dot in the colour of the player who found it.
  */
-export default function Words({ words, label }: { words: ChipWord[]; label?: string }) {
+export default function Words({ words, label, points = true }: { words: ChipWord[]; label?: string; points?: boolean }) {
   return (
     <ul className={styles.chips} aria-label={label}>
       {words.map((w) => (
@@ -25,7 +25,7 @@ export default function Words({ words, label }: { words: ChipWord[]; label?: str
           )}
           {w.hidden && "⭐ "}
           {w.word}
-          <b>+{w.points}</b>
+          {points && <b>+{w.points}</b>}
         </li>
       ))}
     </ul>
