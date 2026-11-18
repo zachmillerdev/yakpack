@@ -25,27 +25,27 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   },
   "mcu-box-office": {
     ok: { endgame: "Avengers: Endgame", "avengers endgame": "Avengers: Endgame", "infinity war": "Avengers: Infinity War", avengers: "The Avengers", "the avengers": "The Avengers", "age of ultron": "Avengers: Age of Ultron", "no way home": "Spider-Man: No Way Home", deadpool: "Deadpool & Wolverine", "deadpool and wolverine": "Deadpool & Wolverine", "black panter": "Black Panther" },
-    no: ["Spider-Man", "Iron Man", "Avengers 5", "Wakanda Forever", "Captain Marvel"],
+    no: ["Spider-Man", "Iron Man", "Avengers 5", "Wakanda Forever", "Captain Marvel", "Avengers 4", "Avengers 3", "Avengers 2", "Deadpool 3"],
   },
   "star-wars-box-office": {
     ok: { "force awakens": "The Force Awakens", "episode 7": "The Force Awakens", "star wars the last jedi": "The Last Jedi", "rise of skywalker": "The Rise of Skywalker", "rogue 1": "Rogue One", "phantom menace": "The Phantom Menace", "revenge of sith": "Revenge of the Sith", "star wars": "Star Wars: A New Hope", "a new hope": "Star Wars: A New Hope", "new hope": "Star Wars: A New Hope", "episode ii": "Attack of the Clones" },
     no: ["Empire Strikes Back", "Return of the Jedi", "Solo", "Episode 5", "Episode VI"],
   },
   "highest-grossing-films": {
-    ok: { avatar: "Avatar", "avatar 2": "Avatar: The Way of Water", "way of water": "Avatar: The Way of Water", endgame: "Avengers: Endgame", titanic: "Titanic", "ne zha": "Ne Zha 2", "force awakens": "Star Wars: The Force Awakens", "infinity war": "Avengers: Infinity War", "brand new day": "Spider-Man: Brand New Day" },
-    no: ["Avengers", "Star Wars", "Spider-Man", "Avatar 3", "Jurassic World", "The Lion King"],
+    ok: { avatar: "Avatar", "way of water": "Avatar: The Way of Water", endgame: "Avengers: Endgame", titanic: "Titanic", "ne zha": "Ne Zha 2", "force awakens": "Star Wars: The Force Awakens", "infinity war": "Avengers: Infinity War", "brand new day": "Spider-Man: Brand New Day" },
+    no: ["Avengers", "Star Wars", "Spider-Man", "Avatar 3", "Jurassic World", "The Lion King", "Avengers 4", "Avatar 2", "Star Wars 7", "Avengers 3"],
   },
   "highest-grossing-animated": {
     ok: { "nezha 2": "Ne Zha 2", "zootopia 2": "Zootopia 2", "inside out 2": "Inside Out 2", "lion king": "The Lion King (2019)", "frozen 2": "Frozen II", frozen: "Frozen", "mario movie": "The Super Mario Bros. Movie", "super mario bros": "The Super Mario Bros. Movie", mario: "The Super Mario Bros. Movie", "incredibles 2": "Incredibles 2" },
     no: ["Zootopia", "Inside Out", "Incredibles", "Toy Story 4", "Minions"],
   },
   "horror-films": {
-    ok: { it: "It", "it chapter two": "It Chapter Two", "it 2": "It Chapter Two", "sixth sense": "The Sixth Sense", "i am legend": "I Am Legend", "world war z": "World War Z", "last rites": "The Conjuring: Last Rites", jaws: "Jaws" },
-    no: ["The Conjuring", "The Exorcist", "It Follows", "Jaws 2", "Get Out"],
+    ok: { it: "It", "it chapter two": "It Chapter Two", "sixth sense": "The Sixth Sense", "i am legend": "I Am Legend", "world war z": "World War Z", "last rites": "The Conjuring: Last Rites", jaws: "Jaws" },
+    no: ["The Conjuring", "The Exorcist", "It Follows", "Jaws 2", "Get Out", "The Conjuring 4", "Conjuring 4", "It 2"],
   },
   "harry-potter-films": {
-    ok: { "deathly hallows part 2": "Deathly Hallows – Part 2", "deathly hallows 2": "Deathly Hallows – Part 2", "sorcerers stone": "Philosopher's Stone", "harry potter and the philosopher's stone": "Philosopher's Stone", "harry potter 1": "Philosopher's Stone", "order of the phoenix": "Order of the Phoenix", phoenix: "Order of the Phoenix", "half blood prince": "Half-Blood Prince", goblet: "Goblet of Fire", "chamber of secrets": "Chamber of Secrets", azkaban: "Prisoner of Azkaban", "harry potter 3": "Prisoner of Azkaban", "harry potter and the goblet of fire": "Goblet of Fire" },
-    no: ["Harry Potter", "Deathly Hallows", "Fantastic Beasts", "Cursed Child", "Harry Potter 9"],
+    ok: { "deathly hallows part 2": "Deathly Hallows – Part 2", "deathly hallows 2": "Deathly Hallows – Part 2", "sorcerers stone": "Philosopher's Stone", "harry potter and the philosopher's stone": "Philosopher's Stone", "harry potter 1": "Philosopher's Stone", "order of the phoenix": "Order of the Phoenix", phoenix: "Order of the Phoenix", "half blood prince": "Half-Blood Prince", goblet: "Goblet of Fire", "chamber of secrets": "Chamber of Secrets", azkaban: "Prisoner of Azkaban", "harry potter and the goblet of fire": "Goblet of Fire" },
+    no: ["Harry Potter", "Deathly Hallows", "Fantastic Beasts", "Cursed Child", "Harry Potter 9", "Harry Potter 2", "Harry Potter 3", "Harry Potter 4", "Harry Potter 5", "Harry Potter 6", "HP2", "HP3", "HP4", "HP5", "HP6"],
   },
   "james-bond-films": {
     ok: { skyfall: "Skyfall", spectre: "Spectre", "no time to die": "No Time to Die", "casino royal": "Casino Royale", quantum: "Quantum of Solace", "world is not enough": "The World Is Not Enough", "golden eye": "GoldenEye", "die another day": "Die Another Day" },
@@ -56,12 +56,12 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Elf", "Die Hard", "Home Alone 3", "The Santa Clause", "Batman"],
   },
   "fast-furious-films": {
-    ok: { "furious 7": "Furious 7", "fast 7": "Furious 7", "fate of the furious": "The Fate of the Furious", "fast 8": "The Fate of the Furious", "fast and furious 6": "Fast & Furious 6", "hobbs and shaw": "Hobbs & Shaw", f9: "F9", "fast 9": "F9", "fast x": "Fast X", "fast 10": "Fast X", "fast five": "Fast Five", "fast 5": "Fast Five", "fast and furious": "Fast & Furious", "fast & furious 4": "Fast & Furious" },
-    no: ["The Fast and the Furious", "Fast and the Furious", "2 Fast 2 Furious", "Tokyo Drift", "Fast 3", "Fast 11"],
+    ok: { "furious 7": "Furious 7", "fast 7": "Furious 7", "fate of the furious": "The Fate of the Furious", "fast and furious 6": "Fast & Furious 6", "hobbs and shaw": "Hobbs & Shaw", f9: "F9", "fast x": "Fast X", "fast 10": "Fast X", "fast five": "Fast Five", "fast and furious": "Fast & Furious"},
+    no: ["The Fast and the Furious", "Fast and the Furious", "2 Fast 2 Furious", "Tokyo Drift", "Fast 3", "Fast 11", "Fast 8", "Fast & Furious 8", "Fast and Furious 8", "Fast 9", "Fast & Furious 9", "Fast and Furious 9", "Fast 5", "Fast & Furious 5", "Fast and Furious 5", "Fast & Furious 4", "Fast 4", "Fast and Furious 4", "F8"],
   },
   "nolan-films": {
     ok: { odyssey: "The Odyssey", "dark knight rises": "The Dark Knight Rises", "dark knight": "The Dark Knight", "the dark knight": "The Dark Knight", oppenheimer: "Oppenheimer", openheimer: "Oppenheimer", inception: "Inception", interstellar: "Interstellar", dunkirk: "Dunkirk", "batman begins": "Batman Begins" },
-    no: ["Tenet", "Memento", "The Prestige", "Batman", "Dark"],
+    no: ["Tenet", "Memento", "The Prestige", "Batman", "Dark", "Dark Knight 3"],
   },
   "dc-films": {
     ok: { aquaman: "Aquaman", "dark knight rises": "The Dark Knight Rises", joker: "Joker", "dark knight": "The Dark Knight", "batman vs superman": "Batman v Superman", "dawn of justice": "Batman v Superman", "wonder woman": "Wonder Woman", "the batman": "The Batman", batman: "The Batman", "suicide squad": "Suicide Squad" },
@@ -85,8 +85,8 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["The Amazing Spider-Man 2", "Into the Spider-Verse", "Venom", "Spider-Man 4", "Home"],
   },
   "dreamworks-films": {
-    ok: { "shrek 2": "Shrek 2", "shrek 3": "Shrek the Third", "shrek the third": "Shrek the Third", "shrek 4": "Shrek Forever After", "madagascar 3": "Madagascar 3", "kung fu panda 2": "Kung Fu Panda 2", "kung fu panda": "Kung Fu Panda", "how to train your dragon 2": "How to Train Your Dragon 2", "madagascar 2": "Madagascar: Escape 2 Africa" },
-    no: ["Shrek", "Madagascar", "How to Train Your Dragon", "Kung Fu Panda 3", "Puss in Boots"],
+    ok: { "shrek 2": "Shrek 2", "shrek the third": "Shrek the Third", "madagascar 3": "Madagascar 3", "kung fu panda 2": "Kung Fu Panda 2", "kung fu panda": "Kung Fu Panda", "how to train your dragon 2": "How to Train Your Dragon 2", "madagascar 2": "Madagascar: Escape 2 Africa" },
+    no: ["Shrek", "Madagascar", "How to Train Your Dragon", "Kung Fu Panda 3", "Puss in Boots", "Shrek 3", "Shrek 4"],
   },
   "netflix-movies": {
     ok: { "kpop demon hunters": "KPop Demon Hunters", "k-pop demon hunters": "KPop Demon Hunters", "red notice": "Red Notice", "carry on": "Carry-On", "dont look up": "Don't Look Up", "adam project": "The Adam Project", "bird box": "Bird Box", "back in action": "Back in Action", "leave the world behind": "Leave the World Behind", "leave world behind": "Leave the World Behind" },
@@ -460,12 +460,12 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   },
   // ── Pop culture (November 2026) ──
   "spielberg-box-office": {
-    ok: { "jurassic park": "Jurassic Park", et: "E.T. the Extra-Terrestrial", "e.t.": "E.T. the Extra-Terrestrial", "crystal skull": "Indiana Jones and the Kingdom of the Crystal Skull", "indiana jones 4": "Indiana Jones and the Kingdom of the Crystal Skull", "lost world": "The Lost World: Jurassic Park", "jurassic park 2": "The Lost World: Jurassic Park", "ready player one": "Ready Player One", "war of the worlds": "War of the Worlds", jaws: "Jaws", "saving private ryan": "Saving Private Ryan", "saving privat ryan": "Saving Private Ryan" },
-    no: ["Indiana Jones", "Last Crusade", "Raiders of the Lost Ark", "Schindler's List", "Jaws 2", "Jurassic World", "Hook", "Lincoln"],
+    ok: { "jurassic park": "Jurassic Park", et: "E.T. the Extra-Terrestrial", "e.t.": "E.T. the Extra-Terrestrial", "crystal skull": "Indiana Jones and the Kingdom of the Crystal Skull", "lost world": "The Lost World: Jurassic Park", "ready player one": "Ready Player One", "war of the worlds": "War of the Worlds", jaws: "Jaws", "saving private ryan": "Saving Private Ryan", "saving privat ryan": "Saving Private Ryan" },
+    no: ["Indiana Jones", "Last Crusade", "Raiders of the Lost Ark", "Schindler's List", "Jaws 2", "Jurassic World", "Hook", "Lincoln", "Indiana Jones 4", "Indy 4", "Jurassic Park 2"],
   },
   "tom-cruise-box-office": {
-    ok: { "top gun maverick": "Top Gun: Maverick", maverick: "Top Gun: Maverick", "top gun 2": "Top Gun: Maverick", fallout: "Mission: Impossible – Fallout", "mission impossible 6": "Mission: Impossible – Fallout", "rogue nation": "Mission: Impossible – Rogue Nation", "ghost protocol": "Mission: Impossible – Ghost Protocol", mi4: "Mission: Impossible – Ghost Protocol", "war of the worlds": "War of the Worlds", "final reckoning": "Mission: Impossible – The Final Reckoning", "dead reckoning": "Mission: Impossible – Dead Reckoning Part One", "mission impossible 2": "Mission: Impossible 2", "mission impossible ii": "Mission: Impossible 2" },
-    no: ["Top Gun", "Mission Impossible", "Mission Impossible 3", "The Last Samurai", "Jerry Maguire", "Rain Man", "Reckoning", "Edge of Tomorrow"],
+    ok: { "top gun maverick": "Top Gun: Maverick", maverick: "Top Gun: Maverick", fallout: "Mission: Impossible – Fallout", "rogue nation": "Mission: Impossible – Rogue Nation", "ghost protocol": "Mission: Impossible – Ghost Protocol", "war of the worlds": "War of the Worlds", "final reckoning": "Mission: Impossible – The Final Reckoning", "dead reckoning": "Mission: Impossible – Dead Reckoning Part One", "mission impossible 2": "Mission: Impossible 2", "mission impossible ii": "Mission: Impossible 2" },
+    no: ["Top Gun", "Mission Impossible", "Mission Impossible 3", "The Last Samurai", "Jerry Maguire", "Rain Man", "Reckoning", "Edge of Tomorrow", "Top Gun 2", "Mission Impossible 4", "MI 4", "Mission Impossible 5", "MI 5", "Mission Impossible 6", "MI 6", "Mission Impossible 7", "MI 7", "Mission Impossible 8", "MI 8", "MI4", "MI5", "MI6", "MI7", "MI8"],
   },
   "anime-box-office": {
     ok: { "infinity castle": "Demon Slayer: Infinity Castle", "demon slayer infinity castle": "Demon Slayer: Infinity Castle", "mugen train": "Demon Slayer: Mugen Train", "your name": "Your Name", "kimi no na wa": "Your Name", "spirited away": "Spirited Away", suzume: "Suzume", "boy and the heron": "The Boy and the Heron", "slam dunk": "The First Slam Dunk", "one piece red": "One Piece Film: Red", "one piece": "One Piece Film: Red" },
@@ -506,15 +506,15 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   // ── Actors' highest-grossing films ──
   "scarlett-johansson-box-office": {
     ok: { endgame: "Avengers: Endgame", "infinity war": "Avengers: Infinity War", avengers: "The Avengers", "age of ultron": "Avengers: Age of Ultron", "civil war": "Captain America: Civil War", "jungle book": "The Jungle Book", "jurassic world rebirth": "Jurassic World Rebirth", "winter soldier": "Captain America: The Winter Soldier", "avengers infinty war": "Avengers: Infinity War" },
-    no: ["Sing", "Iron Man 2", "Lucy", "Black Widow", "Captain Marvel", "Jurassic World", "Her"],
+    no: ["Sing", "Iron Man 2", "Lucy", "Black Widow", "Captain Marvel", "Jurassic World", "Her", "Avengers 4", "Avengers 3", "Avengers 2", "Captain America 3", "Captain America 2"],
   },
   "zendaya-box-office": {
     ok: { "brand new day": "Spider-Man: Brand New Day", "no way home": "Spider-Man: No Way Home", "the odyssey": "The Odyssey", "far from home": "Spider-Man: Far From Home", homecoming: "Spider-Man: Homecoming", "dune part two": "Dune: Part Two", "dune 2": "Dune: Part Two", dune: "Dune", "greatest showman": "The Greatest Showman" },
     no: ["Smallfoot", "Challengers", "Space Jam: A New Legacy", "Spider-Man", "Dune: Part Three", "Euphoria"],
   },
   "ryan-reynolds-box-office": {
-    ok: { "deadpool and wolverine": "Deadpool & Wolverine", "deadpool 3": "Deadpool & Wolverine", "deadpool 2": "Deadpool 2", deadpool: "Deadpool", croods: "The Croods", "detective pikachu": "Detective Pikachu", "x-men origins: wolverine": "X-Men Origins: Wolverine", "x men origins": "X-Men Origins: Wolverine", "free guy": "Free Guy", "the proposal": "The Proposal" },
-    no: ["Wolverine", "Turbo", "Green Lantern", "The Croods: A New Age", "Red Notice", "IF", "Deadpool 4"],
+    ok: { "deadpool and wolverine": "Deadpool & Wolverine", "deadpool 2": "Deadpool 2", deadpool: "Deadpool", croods: "The Croods", "detective pikachu": "Detective Pikachu", "x-men origins: wolverine": "X-Men Origins: Wolverine", "x men origins": "X-Men Origins: Wolverine", "free guy": "Free Guy", "the proposal": "The Proposal" },
+    no: ["Wolverine", "Turbo", "Green Lantern", "The Croods: A New Age", "Red Notice", "IF", "Deadpool 4", "Deadpool 3"],
   },
   "tom-hanks-box-office": {
     ok: { "toy story 3": "Toy Story 3", "da vinci code": "The Da Vinci Code", "forest gump": "Forrest Gump", "angels and demons": "Angels & Demons", "saving private ryan": "Saving Private Ryan", "Toy Story 5": "Toy Story 5", "Toy Story 4": "Toy Story 4", "Toy Story 3": "Toy Story 3", "The Da Vinci Code": "The Da Vinci Code", "Forrest Gump": "Forrest Gump", "Toy Story 2": "Toy Story 2", "Angels & Demons": "Angels & Demons", "Saving Private Ryan": "Saving Private Ryan" },
@@ -530,11 +530,11 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   },
   "matt-damon-box-office": {
     ok: { "odyssey": "The Odyssey", "martian": "The Martian", "bourne ultimatum": "The Bourne Ultimatum", "jason bourne": "Jason Bourne", "oceans eleven": "Ocean's Eleven", "intersteller": "Interstellar", "The Odyssey": "The Odyssey", "Oppenheimer": "Oppenheimer", "The Martian": "The Martian", "Interstellar": "Interstellar", "Ocean's Eleven": "Ocean's Eleven", "The Bourne Ultimatum": "The Bourne Ultimatum", "Jason Bourne": "Jason Bourne", "Ocean's Twelve": "Ocean's Twelve" },
-    no: ["Bourne", "The Bourne Identity", "Good Will Hunting", "Ocean's Thirteen", "The Departed", "The Great Wall"],
+    no: ["Bourne", "The Bourne Identity", "Good Will Hunting", "Ocean's Thirteen", "The Departed", "The Great Wall", "Bourne 3"],
   },
   "keanu-reeves-box-office": {
     ok: { "matrix reloaded": "The Matrix Reloaded", "matrix": "The Matrix", "matrix revolutions": "The Matrix Revolutions", "john wick 4": "John Wick: Chapter 4", "parabellum": "John Wick: Chapter 3 – Parabellum", "sonic 3": "Sonic the Hedgehog 3", "toy story 4": "Toy Story 4", "Toy Story 4": "Toy Story 4", "The Matrix Reloaded": "The Matrix Reloaded", "Sonic the Hedgehog 3": "Sonic the Hedgehog 3", "The Matrix": "The Matrix", "John Wick: Chapter 4": "John Wick: Chapter 4", "The Matrix Revolutions": "The Matrix Revolutions", "John Wick: Chapter 3 – Parabellum": "John Wick: Chapter 3 – Parabellum", "Speed": "Speed" },
-    no: ["John Wick", "Sonic", "The Matrix Resurrections", "Constantine", "Point Break", "Toy Story"],
+    no: ["John Wick", "Sonic", "The Matrix Resurrections", "Constantine", "Point Break", "Toy Story", "Matrix 2", "Matrix 3"],
   },
   "julia-roberts-box-office": {
     ok: { "pretty woman": "Pretty Woman", "nottinghill": "Notting Hill", "oceans 12": "Ocean's Twelve", "my best friends wedding": "My Best Friend's Wedding", "hook": "Hook", "Ocean's Eleven": "Ocean's Eleven", "Pretty Woman": "Pretty Woman", "Notting Hill": "Notting Hill", "Ocean's Twelve": "Ocean's Twelve", "Wonder": "Wonder", "Runaway Bride": "Runaway Bride", "Hook": "Hook", "My Best Friend's Wedding": "My Best Friend's Wedding" },
@@ -546,11 +546,11 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   },
   "arnold-schwarzenegger-box-office": {
     ok: { "t2": "Terminator 2: Judgment Day", "terminator 2": "Terminator 2: Judgment Day", "terminator 3": "Terminator 3: Rise of the Machines", "genisys": "Terminator Genisys", "dark fate": "Terminator: Dark Fate", "true lies": "True Lies", "batman and robin": "Batman & Robin", "Terminator 2: Judgment Day": "Terminator 2: Judgment Day", "Terminator 3: Rise of the Machines": "Terminator 3: Rise of the Machines", "Terminator Genisys": "Terminator Genisys", "True Lies": "True Lies", "Total Recall": "Total Recall", "Terminator: Dark Fate": "Terminator: Dark Fate", "Batman & Robin": "Batman & Robin", "Eraser": "Eraser" },
-    no: ["Terminator", "Predator", "Twins", "Kindergarten Cop", "Commando", "Terminator 4"],
+    no: ["Terminator", "Predator", "Twins", "Kindergarten Cop", "Commando", "Terminator 4", "Terminator 5", "Terminator 6"],
   },
   "dwayne-johnson-box-office": {
-    ok: { "furious 7": "Furious 7", "fate of the furious": "The Fate of the Furious", "fast 8": "The Fate of the Furious", "moana 2": "Moana 2", "moana": "Moana", "welcome to the jungle": "Jumanji: Welcome to the Jungle", "next level": "Jumanji: The Next Level", "fast and furious 6": "Fast & Furious 6", "hobbs and shaw": "Hobbs & Shaw", "Furious 7": "Furious 7", "The Fate of the Furious": "The Fate of the Furious", "Moana 2": "Moana 2", "Jumanji: Welcome to the Jungle": "Jumanji: Welcome to the Jungle", "Jumanji: The Next Level": "Jumanji: The Next Level", "Fast & Furious 6": "Fast & Furious 6", "Hobbs & Shaw": "Hobbs & Shaw", "Moana": "Moana" },
-    no: ["Fast & Furious", "Jumanji", "Fast Five", "San Andreas", "Rampage", "Black Adam"],
+    ok: { "furious 7": "Furious 7", "fate of the furious": "The Fate of the Furious", "moana 2": "Moana 2", "moana": "Moana", "welcome to the jungle": "Jumanji: Welcome to the Jungle", "next level": "Jumanji: The Next Level", "fast and furious 6": "Fast & Furious 6", "hobbs and shaw": "Hobbs & Shaw", "Furious 7": "Furious 7", "The Fate of the Furious": "The Fate of the Furious", "Moana 2": "Moana 2", "Jumanji: Welcome to the Jungle": "Jumanji: Welcome to the Jungle", "Jumanji: The Next Level": "Jumanji: The Next Level", "Fast & Furious 6": "Fast & Furious 6", "Hobbs & Shaw": "Hobbs & Shaw", "Moana": "Moana" },
+    no: ["Fast & Furious", "Jumanji", "Fast Five", "San Andreas", "Rampage", "Black Adam", "Fast 8", "Fast & Furious 8", "Jumanji 2", "F8"],
   },
   "denzel-washington-box-office": {
     ok: { "gladiator 2": "Gladiator II", "american gangster": "American Gangster", "equalizer": "The Equalizer", "equalizer 2": "The Equalizer 2", "equalizer 3": "The Equalizer 3", "magnificent 7": "The Magnificent Seven", "Gladiator II": "Gladiator II", "American Gangster": "American Gangster", "Safe House": "Safe House", "Philadelphia": "Philadelphia", "The Magnificent Seven": "The Magnificent Seven", "The Equalizer": "The Equalizer", "The Equalizer 3": "The Equalizer 3", "The Equalizer 2": "The Equalizer 2" },
@@ -565,8 +565,8 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Hotel Transylvania 4", "Happy Gilmore", "The Waterboy", "50 First Dates", "Grown Ups 3", "Just Go with It"],
   },
   "bruce-willis-box-office": {
-    ok: { "sixth sense": "The Sixth Sense", "armageddon": "Armageddon", "die hard 4": "Live Free or Die Hard", "die hard with a vengeance": "Die Hard with a Vengeance", "gi joe retaliation": "G.I. Joe: Retaliation", "expendables 2": "The Expendables 2", "good day to die hard": "A Good Day to Die Hard", "The Sixth Sense": "The Sixth Sense", "Armageddon": "Armageddon", "Live Free or Die Hard": "Live Free or Die Hard", "G.I. Joe: Retaliation": "G.I. Joe: Retaliation", "Die Hard with a Vengeance": "Die Hard with a Vengeance", "Over the Hedge": "Over the Hedge", "The Expendables 2": "The Expendables 2", "A Good Day to Die Hard": "A Good Day to Die Hard" },
-    no: ["Die Hard", "Die Hard 2", "GI Joe", "The Fifth Element", "Pulp Fiction", "Expendables"],
+    ok: { "sixth sense": "The Sixth Sense", "armageddon": "Armageddon", "die hard with a vengeance": "Die Hard with a Vengeance", "gi joe retaliation": "G.I. Joe: Retaliation", "expendables 2": "The Expendables 2", "good day to die hard": "A Good Day to Die Hard", "The Sixth Sense": "The Sixth Sense", "Armageddon": "Armageddon", "Live Free or Die Hard": "Live Free or Die Hard", "G.I. Joe: Retaliation": "G.I. Joe: Retaliation", "Die Hard with a Vengeance": "Die Hard with a Vengeance", "Over the Hedge": "Over the Hedge", "The Expendables 2": "The Expendables 2", "A Good Day to Die Hard": "A Good Day to Die Hard" },
+    no: ["Die Hard", "Die Hard 2", "GI Joe", "The Fifth Element", "Pulp Fiction", "Expendables", "Die Hard 4", "Die Hard 3", "Die Hard 5", "GI Joe 2"],
   },
   "leonardo-dicaprio-box-office": {
     ok: { "titanic": "Titanic", "inception": "Inception", "revenant": "The Revenant", "django": "Django Unchained", "wolf of wall street": "The Wolf of Wall Street", "great gatsby": "The Great Gatsby", "catch me if you can": "Catch Me If You Can", "Titanic": "Titanic", "Inception": "Inception", "The Revenant": "The Revenant", "Django Unchained": "Django Unchained", "The Wolf of Wall Street": "The Wolf of Wall Street", "Once Upon a Time in Hollywood": "Once Upon a Time in Hollywood", "The Great Gatsby": "The Great Gatsby", "Catch Me If You Can": "Catch Me If You Can" },
@@ -574,7 +574,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   },
   "harrison-ford-box-office": {
     ok: { "force awakens": "Star Wars: The Force Awakens", "star wars": "Star Wars: A New Hope", "a new hope": "Star Wars: A New Hope", "empire strikes back": "The Empire Strikes Back", "return of the jedi": "Return of the Jedi", "crystal skull": "Indiana Jones and the Kingdom of the Crystal Skull", "last crusade": "Indiana Jones and the Last Crusade", "secret life of pets 2": "The Secret Life of Pets 2", "brave new world": "Captain America: Brave New World", "Star Wars: The Force Awakens": "Star Wars: The Force Awakens", "Indiana Jones and the Kingdom of the Crystal Skull": "Indiana Jones and the Kingdom of the Crystal Skull", "Star Wars: A New Hope": "Star Wars: A New Hope", "The Empire Strikes Back": "The Empire Strikes Back", "Return of the Jedi": "Return of the Jedi", "Indiana Jones and the Last Crusade": "Indiana Jones and the Last Crusade", "The Secret Life of Pets 2": "The Secret Life of Pets 2", "Captain America: Brave New World": "Captain America: Brave New World" },
-    no: ["Indiana Jones", "Raiders of the Lost Ark", "The Fugitive", "Dial of Destiny", "Blade Runner", "Temple of Doom", "Captain America"],
+    no: ["Indiana Jones", "Raiders of the Lost Ark", "The Fugitive", "Dial of Destiny", "Blade Runner", "Temple of Doom", "Captain America", "Star Wars 7", "Star Wars 4", "Star Wars 5", "Star Wars 6", "Indiana Jones 4", "Indiana Jones 3", "Captain America 4"],
   },
   "sandra-bullock-box-office": {
     ok: { "minions": "Minions", "gravity": "Gravity", "the proposal": "The Proposal", "blind side": "The Blind Side", "oceans 8": "Ocean's 8", "speed": "Speed", "prince of egypt": "The Prince of Egypt", "Minions": "Minions", "Gravity": "Gravity", "The Proposal": "The Proposal", "The Blind Side": "The Blind Side", "Ocean's 8": "Ocean's 8", "Speed": "Speed", "The Heat": "The Heat", "The Prince of Egypt": "The Prince of Egypt" },
@@ -585,12 +585,12 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["The Suicide Squad 2", "Focus", "I, Tonya", "Peter Rabbit 2", "About Time"],
   },
   "johnny-depp-box-office": {
-    ok: { "dead man's chest": "Pirates of the Caribbean: Dead Man's Chest", "pirates 2": "Pirates of the Caribbean: Dead Man's Chest", "on stranger tides": "Pirates of the Caribbean: On Stranger Tides", "alice in wonderland": "Alice in Wonderland", "at worlds end": "Pirates of the Caribbean: At World's End", "dead men tell no tales": "Pirates of the Caribbean: Dead Men Tell No Tales", "curse of the black pearl": "Pirates of the Caribbean: The Curse of the Black Pearl", "crimes of grindelwald": "Fantastic Beasts: The Crimes of Grindelwald", "charlie and the chocolate factory": "Charlie and the Chocolate Factory", "Pirates of the Caribbean: Dead Man's Chest": "Pirates of the Caribbean: Dead Man's Chest", "Pirates of the Caribbean: On Stranger Tides": "Pirates of the Caribbean: On Stranger Tides", "Alice in Wonderland": "Alice in Wonderland", "Pirates of the Caribbean: At World's End": "Pirates of the Caribbean: At World's End", "Pirates of the Caribbean: Dead Men Tell No Tales": "Pirates of the Caribbean: Dead Men Tell No Tales", "Fantastic Beasts: The Crimes of Grindelwald": "Fantastic Beasts: The Crimes of Grindelwald", "Pirates of the Caribbean: The Curse of the Black Pearl": "Pirates of the Caribbean: The Curse of the Black Pearl", "Charlie and the Chocolate Factory": "Charlie and the Chocolate Factory" },
-    no: ["Pirates of the Caribbean", "Fantastic Beasts", "Edward Scissorhands", "Murder on the Orient Express", "Alice Through the Looking Glass"],
+    ok: { "dead man's chest": "Pirates of the Caribbean: Dead Man's Chest", "on stranger tides": "Pirates of the Caribbean: On Stranger Tides", "alice in wonderland": "Alice in Wonderland", "at worlds end": "Pirates of the Caribbean: At World's End", "dead men tell no tales": "Pirates of the Caribbean: Dead Men Tell No Tales", "curse of the black pearl": "Pirates of the Caribbean: The Curse of the Black Pearl", "crimes of grindelwald": "Fantastic Beasts: The Crimes of Grindelwald", "charlie and the chocolate factory": "Charlie and the Chocolate Factory", "Pirates of the Caribbean: Dead Man's Chest": "Pirates of the Caribbean: Dead Man's Chest", "Pirates of the Caribbean: On Stranger Tides": "Pirates of the Caribbean: On Stranger Tides", "Alice in Wonderland": "Alice in Wonderland", "Pirates of the Caribbean: At World's End": "Pirates of the Caribbean: At World's End", "Pirates of the Caribbean: Dead Men Tell No Tales": "Pirates of the Caribbean: Dead Men Tell No Tales", "Fantastic Beasts: The Crimes of Grindelwald": "Fantastic Beasts: The Crimes of Grindelwald", "Pirates of the Caribbean: The Curse of the Black Pearl": "Pirates of the Caribbean: The Curse of the Black Pearl", "Charlie and the Chocolate Factory": "Charlie and the Chocolate Factory" },
+    no: ["Pirates of the Caribbean", "Fantastic Beasts", "Edward Scissorhands", "Murder on the Orient Express", "Alice Through the Looking Glass", "Pirates 2", "Pirates of the Caribbean 2", "Pirates 3", "Pirates of the Caribbean 3", "Pirates 4", "Pirates of the Caribbean 4", "Pirates 5", "Pirates of the Caribbean 5", "Fantastic Beasts 2"],
   },
   "jennifer-lawrence-box-office": {
     ok: { "catching fire": "The Hunger Games: Catching Fire", "mockingjay part 1": "The Hunger Games: Mockingjay – Part 1", "mockingjay 2": "The Hunger Games: Mockingjay – Part 2", "hunger games": "The Hunger Games", "days of future past": "X-Men: Days of Future Past", "x-men apocalypse": "X-Men: Apocalypse", "first class": "X-Men: First Class", "passengers": "Passengers", "The Hunger Games: Catching Fire": "The Hunger Games: Catching Fire", "The Hunger Games: Mockingjay – Part 1": "The Hunger Games: Mockingjay – Part 1", "X-Men: Days of Future Past": "X-Men: Days of Future Past", "The Hunger Games": "The Hunger Games", "The Hunger Games: Mockingjay – Part 2": "The Hunger Games: Mockingjay – Part 2", "X-Men: Apocalypse": "X-Men: Apocalypse", "X-Men: First Class": "X-Men: First Class", "Passengers": "Passengers" },
-    no: ["Mockingjay", "X-Men", "Dark Phoenix", "Silver Linings Playbook", "Red Sparrow", "American Hustle"],
+    no: ["Mockingjay", "X-Men", "Dark Phoenix", "Silver Linings Playbook", "Red Sparrow", "American Hustle", "Hunger Games 2"],
   },
 };
 
