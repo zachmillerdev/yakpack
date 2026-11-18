@@ -110,20 +110,60 @@ export default function Play({ grid, deadline, toast, themeCount, onWord }: Prop
 }
 
 /**
- * While a round is on, the page doesn't scroll (or bounce), so a drag that misses the grid doesn't move everything.
- * The round's screen is made to fit the window (see .playScreen).
+ * While a round is on, the page stays put:
+ * - it doesn't scroll or bounce, so a drag that misses the grid doesn't move everything (the round's screen is made to
+ *   fit the window, see .playScreen);
+ * - a sideways swipe doesn't go back or forward a page: overscroll-behavior stops trackpad and overscroll swipes, and a
+ *   spare history entry catches a back swipe (or the back button), which just stays on the round.
+ * Leaving on purpose goes through leaveRound, which drops the spare entry first.
  */
 function usePageLocked() {
   useEffect(() => {
     const html = document.documentElement;
     const body = document.body;
-    const before = [html.style.overflow, body.style.overflow, html.style.overscrollBehavior];
+    const before = [html.style.overflow, body.style.overflow, html.style.overscrollBehavior, body.style.overscrollBehavior];
     window.scrollTo(0, 0);
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
     html.style.overscrollBehavior = "none";
+    body.style.overscrollBehavior = "none";
+
+    // The spare entry: the same page, marked, so we know it's ours.
+    const guard = () => history.pushState({ ...(history.state as object | null), dibsRound: true }, "");
+    const isGuard = () => !!(history.state as { dibsRound?: boolean } | null)?.dibsRound;
+    if (!isGuard()) guard();
+    // A back swipe took us off it: put it back, and stay (unless we're leaving on purpose, see leaveRound).
+    const onPop = () => {
+      if (!leaving && !isGuard()) guard();
+    };
+    window.addEventListener("popstate", onPop);
     return () => {
-      [html.style.overflow, body.style.overflow, html.style.overscrollBehavior] = before;
+      window.removeEventListener("popstate", onPop);
+      [html.style.overflow, body.style.overflow, html.style.overscrollBehavior, body.style.overscrollBehavior] = before;
+      // The round's over and we're still on the spare entry: step off it, so Back works as before.
+      if (isGuard()) history.back();
     };
   }, []);
+}
+
+/** Set while leaveRound is stepping off the spare history entry, so the round doesn't put it back. */
+let leaving = false;
+
+/**
+ * Leave a round on purpose (the Leave button): first step off the round's spare history entry (see usePageLocked),
+ * so Back afterwards goes where it did before the round, then `go`.
+ */
+export function leaveRound(go: () => void): void {
+  if (!(history.state as { dibsRound?: boolean } | null)?.dibsRound) {
+    go();
+    return;
+  }
+  leaving = true;
+  const done = () => {
+    window.removeEventListener("popstate", done);
+    leaving = false;
+    go();
+  };
+  window.addEventListener("popstate", done);
+  history.back();
 }

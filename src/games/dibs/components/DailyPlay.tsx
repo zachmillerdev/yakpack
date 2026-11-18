@@ -4,7 +4,7 @@ import { DAILY_SECONDS, MIN_WORD, pointsFor } from "../settings";
 import type { PublicGrid } from "../protocol";
 import { finishDaily, loadProgress, saveProgress, startDaily } from "../lib/api";
 import type { Verdict } from "./Grid";
-import Play from "./Play";
+import Play, { leaveRound } from "./Play";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import { useToast } from "./Words";
 import ui from "../../ballpark/components/ui.module.css";
@@ -144,7 +144,12 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
           Daily <span className={styles.code}>#{number}</span>
         </span>
         <SoundToggle />
-        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={onExit} title="The clock keeps running while you're away.">
+        <button
+          className={`${ui.btn} ${styles.leave}`}
+          type="button"
+          onClick={() => leaveRound(onExit)}
+          title="The clock keeps running while you're away."
+        >
           Leave
         </button>
       </div>

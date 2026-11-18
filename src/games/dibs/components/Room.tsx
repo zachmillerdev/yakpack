@@ -9,7 +9,7 @@ import SoundToggle from "../../ballpark/components/SoundToggle";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import type { Verdict } from "./Grid";
-import Play from "./Play";
+import Play, { leaveRound } from "./Play";
 import Reveal from "./Reveal";
 import Grid from "./Grid";
 import { findPath } from "../solver";
@@ -96,7 +96,7 @@ export default function Room({ code, name, onExit }: Props) {
   const exit = () => {
     if (room.phase === "playing") rememberLeftRoom("dibs:left", room.code);
     leave();
-    onExit();
+    leaveRound(onExit);
   };
 
   return (
