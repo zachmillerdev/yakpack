@@ -25,8 +25,8 @@ const ROOT = path.join(HERE, "../..");
 const CACHE = path.join(HERE, ".cache");
 const OUT = path.join(ROOT, "src/games/dibs/data");
 const GRIDS_PER_THEME = 200;
-/** What a grid needs, by size: theme words findable in it, and words in all. */
-const NEED = { 5: { theme: 6, words: 60 }, 6: { theme: 8, words: 100 } };
+/** What a grid needs, by size: theme words findable in it (not counting the hidden word), and words in all. */
+const NEED = { 5: { theme: 10, words: 60 }, 6: { theme: 14, words: 100 } };
 fs.mkdirSync(CACHE, { recursive: true });
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -259,7 +259,6 @@ function place(cells, size, word) {
 }
 
 function makeGrid(size, themeId) {
-  const need = NEED[size];
   const themeSet = new Set(themeWords[themeId]);
   const short = themeWords[themeId].filter((w) => w.length >= 3 && w.length <= 5);
   const hidden = hiddenWords[themeId];
@@ -272,16 +271,27 @@ function makeGrid(size, themeId) {
     for (let k = 0; k < size - 2; k++) place(cells, size, short[rand(short.length)]);
     for (let i = 0; i < cells.length; i++) if (!cells[i]) cells[i] = letter();
     const letters = cells.join("");
-    if (solve(letters, blockedTrie).size) continue;
-    const found = solve(letters, trie);
-    if (!found.has(secret) || found.size < need.words) continue;
-    // The hidden word is the longest word in the grid: nothing else as long, let alone longer.
-    if (!isLongest(found, secret)) continue;
-    const themed = [...found.keys()].filter((w) => themeSet.has(w));
-    if (themed.length < need.theme || !themed.some((w) => w.length >= 5)) continue;
-    return { letters: letters.toUpperCase(), hidden: secret, words: found.size, themed: themed.length };
+    const check = checkGrid(size, themeSet, letters, secret);
+    if (!check) continue;
+    return { letters: letters.toUpperCase(), hidden: secret, ...check };
   }
   return null;
+}
+
+/**
+ * Whether a grid keeps every rule: no blocked words, the hidden word in it and the longest word there, enough words,
+ * and enough theme words besides the hidden one (one of them 5+ letters). Its word and theme-word counts if so.
+ */
+function checkGrid(size, themeSet, letters, secret) {
+  const need = NEED[size];
+  if (solve(letters, blockedTrie).size) return null;
+  const found = solve(letters, trie);
+  if (!found.has(secret) || found.size < need.words) return null;
+  // The hidden word is the longest word in the grid: nothing else as long, let alone longer.
+  if (!isLongest(found, secret)) return null;
+  const themed = [...found.keys()].filter((w) => w !== secret && themeSet.has(w));
+  if (themed.length < need.theme || !themed.some((w) => w.length >= 5)) return null;
+  return { words: found.size, themed: themed.length };
 }
 
 /** Whether `secret` is the longest word found, with nothing else as long. */
@@ -293,7 +303,8 @@ function isLongest(found, secret) {
 // Rebuilding only the grids that break a rule: each is replaced in its own place (same id), and the rest are kept as
 // they are. KEEP lists grids never to touch, because they've been played (a Daily, say), even if they break a rule.
 if (process.argv.includes("--fix-grids")) {
-  const KEEP = new Set(["5-nature-199"]);
+  // The Dailies played so far (each day's grid is in the daily table): Daily #1 and #2.
+  const KEEP = new Set(["5-nature-199", "5-ocean-66"]);
   const grids = JSON.parse(fs.readFileSync(path.join(OUT, "grids.json"), "utf8"));
   let fixed = 0;
   let failed = 0;
@@ -303,7 +314,8 @@ if (process.argv.includes("--fix-grids")) {
       const seen = new Set(list.map((e) => e.split(":")[0]));
       for (const [i, entry] of list.entries()) {
         const [letters, secret] = entry.split(":");
-        if (KEEP.has(`${size}-${t.id}-${i}`) || isLongest(solve(letters, trie), secret.toLowerCase())) continue;
+        const themeSet = new Set(themeWords[t.id]);
+        if (KEEP.has(`${size}-${t.id}-${i}`) || checkGrid(size, themeSet, letters.toLowerCase(), secret.toLowerCase())) continue;
         let g = null;
         for (let tries = 0; tries < 20 && (!g || seen.has(g.letters)); tries++) g = makeGrid(size, t.id);
         if (!g) {
