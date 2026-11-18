@@ -38,13 +38,19 @@ export const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-/** A message that shows for a moment ("+4", "Too slow!"). */
-export function useToast(): [string | null, (message: string) => void] {
-  const [toast, setToast] = useState<{ message: string; at: number } | null>(null);
+/** A message that shows for a moment ("+4", "Too slow!"), maybe about a word: `{word}` in the text marks where it goes. */
+export interface Toast {
+  text: string;
+  word?: string;
+  at: number;
+}
+
+export function useToast(): [Toast | null, (text: string, word?: string) => void] {
+  const [toast, setToast] = useState<Toast | null>(null);
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 1600);
     return () => clearTimeout(id);
   }, [toast]);
-  return [toast?.message ?? null, useCallback((message: string) => setToast({ message, at: Date.now() }), [])];
+  return [toast, useCallback((text: string, word?: string) => setToast({ text, word, at: Date.now() }), [])];
 }

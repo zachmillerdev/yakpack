@@ -14,7 +14,7 @@ import Play from "./Play";
 import Reveal from "./Reveal";
 import Grid from "./Grid";
 import { findPath } from "../solver";
-import Words, { useToast } from "./Words";
+import Words, { useToast, type Toast } from "./Words";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 
@@ -45,7 +45,7 @@ export default function Room({ code, name, onExit }: Props) {
       if (claim.result === "taken") {
         play("alreadyFound");
         const by = latest.current?.players.find((p) => p.id === claim.by)?.name ?? "Someone";
-        showToast(`Too slow! ${by} called dibs on ${claim.word.toUpperCase()}`);
+        showToast(`Too slow! ${by} called dibs on {word}`, claim.word);
       }
     },
     [showToast],
@@ -270,8 +270,8 @@ function Round({
   room: RoomView;
   you: string;
   send: Send;
-  toast: string | null;
-  showToast: (message: string) => void;
+  toast: Toast | null;
+  showToast: (text: string, word?: string) => void;
 }) {
   const grid = room.grid!;
   const byId = new Map(room.players.map((p) => [p.id, p]));
@@ -281,13 +281,14 @@ function Round({
       return "bad";
     }
     if (!grid.words.includes(word)) {
-      showToast(`${word.toUpperCase()} isn't in our word list`);
+      showToast("{word} isn't in our word list", word);
       return "bad";
     }
     const claim = room.claims.find((c) => c.word === word);
     if (claim) {
       showToast(
-        claim.by === you ? "Already yours" : `Too slow! ${byId.get(claim.by)?.name ?? "Someone"} called dibs on ${word.toUpperCase()}`,
+        claim.by === you ? "{word} is already yours" : `Too slow! ${byId.get(claim.by)?.name ?? "Someone"} called dibs on {word}`,
+        word,
       );
       return "old";
     }
@@ -295,7 +296,7 @@ function Round({
     const hidden = word === grid.hidden;
     const theme = grid.themeWords.includes(word);
     // No points until the reveal at the end: nobody knows the score while playing.
-    showToast(hidden ? "⭐ The best word!" : theme ? "Dibs! A theme word" : "Dibs!");
+    showToast(hidden ? "⭐ {word} The best word!" : theme ? "{word} Dibs! A theme word" : "{word} Dibs!", word);
     return "good";
   };
 

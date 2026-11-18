@@ -267,11 +267,11 @@ describe("playing the Daily", () => {
 
     sounds();
     await user.keyboard("cat{Enter}");
-    expect(screen.getByRole("status")).toHaveTextContent("Theme word! +2");
+    expect(screen.getByRole("status")).toHaveTextContent("CAT Theme word! +2");
     // A knock a step higher for each letter, then the theme word's run.
     expect(sounds()).toEqual(["letter:0", "letter:1", "letter:2", "themeWord:3"]);
     await user.keyboard("cat{Enter}");
-    expect(screen.getByRole("status")).toHaveTextContent("Already found");
+    expect(screen.getByRole("status")).toHaveTextContent("CAT already found");
     expect(sounds().at(-1)).toBe("alreadyFound");
     await user.keyboard("cxt{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("CXT isn't in our word list");
@@ -283,7 +283,7 @@ describe("playing the Daily", () => {
     await user.keyboard("ca{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("3+ letters");
     await user.keyboard("dogs{Enter}");
-    expect(screen.getByRole("status")).toHaveTextContent("⭐ The best word! +20");
+    expect(screen.getByRole("status")).toHaveTextContent("⭐ DOGS The best word! +20");
     expect(sounds().at(-1)).toBe("hiddenWord");
     await user.keyboard("cast{Enter}");
     expect(screen.getByText("24 points · 3 words")).toBeInTheDocument();

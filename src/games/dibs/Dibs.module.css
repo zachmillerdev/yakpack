@@ -536,6 +536,17 @@
   text-align: center;
   animation: messageIn 0.15s ease-out;
 }
+/* The word a message is about, highlighted like a traced tile. */
+.messageWord {
+  display: inline-block;
+  margin: 0 0.15em;
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--gold);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
 @keyframes messageIn {
   from {
     opacity: 0;

@@ -83,11 +83,11 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
         return "bad";
       }
       if (found.includes(word)) {
-        showToast("Already found");
+        showToast("{word} already found", word);
         return "old";
       }
       if (!grid.words.includes(word)) {
-        showToast(`${word.toUpperCase()} isn't in our word list`);
+        showToast("{word} isn't in our word list", word);
         return "bad";
       }
       const next = [word, ...found];
@@ -96,7 +96,7 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
       const hidden = word === grid.hidden;
       const theme = grid.themeWords.includes(word);
       const pts = pointsFor(word, { theme, hidden });
-      showToast(hidden ? `⭐ The best word! +${pts}` : theme ? `Theme word! +${pts}` : `+${pts}`);
+      showToast(hidden ? `⭐ {word} The best word! +${pts}` : theme ? `{word} Theme word! +${pts}` : `{word} +${pts}`, word);
       return "good";
     },
     [grid, found, day, startedAt, showToast],

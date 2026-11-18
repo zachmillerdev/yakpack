@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
 import type { PublicGrid } from "../protocol";
 import { getTheme } from "../themes";
 import { useNow } from "../lib/useRoom";
 import Grid, { type Verdict } from "./Grid";
-import Words, { clock, type ChipWord } from "./Words";
+import Words, { clock, type ChipWord, type Toast } from "./Words";
 import { play } from "../../../lib/sound";
 import styles from "../Dibs.module.css";
 
@@ -16,7 +16,7 @@ interface Props {
   scores?: ReactNode;
   /** The Daily: the words you've found so far, newest first. Left out with friends, where nobody sees them. */
   words?: ChipWord[];
-  toast: string | null;
+  toast: Toast | null;
   onWord: (word: string) => Verdict;
 }
 
@@ -65,8 +65,13 @@ export default function Play({ grid, kicker, deadline, scores, words, toast, onW
       {/* Messages ("Too slow!", "Dibs!") in one place under the clock, with room kept for them. */}
       <div className={styles.messageStrip} role="status">
         {toast && (
-          <span key={toast} className={styles.message}>
-            {toast}
+          <span key={toast.at} className={styles.message}>
+            {toast.text.split("{word}").map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 && <b className={styles.messageWord}>{toast.word?.toUpperCase()}</b>}
+                {part}
+              </Fragment>
+            ))}
           </span>
         )}
       </div>
