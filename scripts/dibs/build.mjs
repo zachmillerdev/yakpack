@@ -146,6 +146,8 @@ async function pool(tasks, limit = 4) {
 console.log("Theme and hidden words (Claude, cached)…");
 const themeWords = {};
 const hiddenWords = {};
+/** Plurals added by rule, not listed by Claude: reviewed below. */
+const autoPlurals = {};
 await pool(
   THEMES.map((t) => async () => {
     const [short, long, hidden, more] = await Promise.all([
@@ -169,13 +171,18 @@ await pool(
       ),
     ]);
     const set = new Set();
-    for (const w of [...short, ...long, ...more]) {
+    const listed = new Set([...short, ...long, ...more]);
+    autoPlurals[t.id] = [];
+    for (const w of listed) {
       if (!dictionary.has(w)) continue;
       set.add(w);
-      // Plurals count too, when they're words.
+      // Plurals count too, when they're words (and fit: see the review below).
       // ("-es" only where English uses it: after ss, x, z, ch, sh; a word ending in one s is likely plural already. Otherwise "scar" would bring in "scares".)
       const plural = /(ss|x|z|ch|sh)$/.test(w) ? `${w}es` : `${w}s`;
-      if (dictionary.has(plural)) set.add(plural);
+      if (dictionary.has(plural) && !set.has(plural)) {
+        set.add(plural);
+        if (!listed.has(plural)) autoPlurals[t.id].push(plural);
+      }
     }
     themeWords[t.id] = [...set].sort();
     hiddenWords[t.id] = [...new Set(hidden)].filter((w) => dictionary.has(w) && w.length >= 8 && w.length <= 9);
@@ -207,6 +214,47 @@ await pool(
     themeWords[t.id] = [...set].sort();
   }),
 );
+// The plurals added by rule get a review: Claude drops the ones that don't fit the theme (PUNKS for Music: punk the
+// music has no plural) or are odd words (CALMNESSES). Unless Claude listed one itself, or it's a best word's.
+const bestFamily = (id) => new Set(hiddenWords[id].flatMap((w) => [...wordFamily(w)]));
+await pool(
+  THEMES.map((t) => async () => {
+    const plurals = [...new Set(autoPlurals[t.id])].sort();
+    const keep = bestFamily(t.id);
+    const drop = new Set();
+    for (let i = 0, part = 0; i < plurals.length; i += 600, part++) {
+      const chunk = plurals.slice(i, i + 600);
+      const kept = new Set(
+        await askWords(
+          `theme-${t.id}-plurals-${part}`,
+          `In a word game, words that fit the theme "${t.title}" (${t.describe}) score double. The plurals below were added automatically from the theme's words. Return the ones a player would reasonably connect with the theme as a plural (like "drums" for music). Leave out plurals that don't fit the theme (like "punks" for music: punk the music has no plural) and odd plurals hardly anyone uses (like "calmnesses"). ${RULES}\n\nWords: ${chunk.join(", ")}`,
+        ),
+      );
+      for (const w of chunk) if (!kept.has(w) && !keep.has(w)) drop.add(w);
+    }
+    themeWords[t.id] = themeWords[t.id].filter((w) => !drop.has(w));
+  }),
+);
+
+// Last say, by hand: scripts/dibs/theme-words.txt adds or removes words for a theme.
+for (const line of fs.readFileSync(path.join(HERE, "theme-words.txt"), "utf8").split("\n")) {
+  const m = line
+    .replace(/#.*/, "")
+    .trim()
+    .match(/^([+-])\s*(\w+):\s*([a-z]+)$/);
+  if (!m) {
+    if (line.replace(/#.*/, "").trim()) throw new Error(`theme-words.txt: can't read "${line}"`);
+    continue;
+  }
+  const [, sign, theme, word] = m;
+  if (!themeWords[theme]) throw new Error(`theme-words.txt: no theme "${theme}"`);
+  if (sign === "+" && !dictionary.has(word)) throw new Error(`theme-words.txt: "${word}" isn't a word`);
+  const set = new Set(themeWords[theme]);
+  if (sign === "+") set.add(word);
+  else set.delete(word);
+  themeWords[theme] = [...set].sort();
+}
+
 // Themes that include others (Nature includes every animal).
 for (const t of THEMES)
   for (const other of t.includes ?? []) themeWords[t.id] = [...new Set([...themeWords[t.id], ...themeWords[other]])].sort();

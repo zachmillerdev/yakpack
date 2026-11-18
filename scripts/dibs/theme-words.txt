@@ -1,0 +1,8 @@
+# Theme words by hand: the last say, after Claude's lists, the plural review and the word forms (scripts/dibs/build.mjs).
+# One per line: "+ theme: word" makes a word count for a theme, "- theme: word" stops it counting.
+# Then rebuild the theme lists: node scripts/dibs/build.mjs --themes-only
+
+- music: punks
+
+# Kept: played in a Daily already (11-18), and it fits (rowing).
++ ocean: rows
