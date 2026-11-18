@@ -16,7 +16,10 @@ import styles from "../Dibs.module.css";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
-/** /dibs/results/:id: one finished game, Daily or with friends. The grid, who found what, and the best words nobody found. */
+/**
+ * /dibs/results/:id: one finished game, Daily or with friends. The grid, who found what, and the best words nobody found.
+ * Opened from a room's game-over screen ("All words"), it shows only the words: the rest is on the screen you came from.
+ */
 export default function Results() {
   useDocumentTitle("Results · Dibs", "/icons/dibs.svg");
   const { id = "" } = useParams();
@@ -28,8 +31,8 @@ export default function Results() {
 
   // Opened from a room's game-over screen: back goes to that room's results.
   const room = (useLocation().state as { room?: unknown } | null)?.room;
-  const back =
-    typeof room === "string" && CODE_PATTERN.test(room) ? { to: `/dibs?room=${room}`, label: "Results" } : { to: "/dibs", label: "Dibs" };
+  const fromRoom = typeof room === "string" && CODE_PATTERN.test(room);
+  const back = fromRoom ? { to: `/dibs?room=${room}`, label: "Results" } : { to: "/dibs", label: "Dibs" };
   if (!game) {
     return (
       <DibsShell back={back}>
@@ -50,13 +53,60 @@ export default function Results() {
       ? "It's a tie!"
       : `${winner?.isYou ? "You" : winner?.name} won`;
 
+  const badge = (
+    <span className={`${styles.themeBadge} ${styles.resultsTheme}`}>
+      <span aria-hidden="true">{theme?.emoji}</span> {theme?.title ?? game.theme}
+    </span>
+  );
+  const words = (
+    <>
+      <div className={styles.star}>
+        ⭐{" "}
+        {game.hiddenBy
+          ? `${daily ? (you ? "You" : game.hiddenBy) : game.hiddenBy} found the best word`
+          : daily
+            ? "The best word was"
+            : "Nobody found the best word"}{" "}
+        <b>{game.hidden}</b>
+        {game.hiddenBy && ` · +${HIDDEN_POINTS}`}
+      </div>
+      <section className={ui.panel}>
+        <span className={styles.kicker}>
+          {game.words.length} {game.words.length === 1 ? "word" : "words"} found
+        </span>
+        <div style={{ marginTop: 8 }}>
+          <Words words={game.words} />
+        </div>
+      </section>
+      {game.missed.length > 0 && (
+        <section className={ui.panel}>
+          <span className={styles.kicker}>{daily ? "Best words missed" : "Nobody called dibs on"}</span>
+          <div style={{ marginTop: 8 }}>
+            <Words words={game.missed} />
+          </div>
+        </section>
+      )}
+    </>
+  );
+
+  if (fromRoom) {
+    return (
+      <DibsShell back={back} logo={false}>
+        {badge}
+        <div className={`${styles.column} ${styles.allWords}`}>{words}</div>
+      </DibsShell>
+    );
+  }
+
   return (
     <DibsShell back={back}>
       <div>
-        <span className={styles.kicker}>
-          {daily ? `Daily #${game.number} · ${longDate(game.day!)}` : `With friends · ${game.size}×${game.size}`} ·{" "}
-          {theme?.title ?? game.theme}
-        </span>
+        {daily && (
+          <span className={styles.kicker}>
+            Daily #{game.number} · {longDate(game.day!)}
+          </span>
+        )}
+        {badge}
         <h2 className={styles.overTitle}>{title}</h2>
       </div>
       <div className={styles.overGrid}>
@@ -87,34 +137,7 @@ export default function Results() {
             </section>
           )}
         </div>
-        <div className={styles.column}>
-          <div className={styles.star}>
-            ⭐{" "}
-            {game.hiddenBy
-              ? `${daily ? (you ? "You" : game.hiddenBy) : game.hiddenBy} found the best word`
-              : daily
-                ? "The best word was"
-                : "Nobody found the best word"}{" "}
-            <b>{game.hidden}</b>
-            {game.hiddenBy && ` · +${HIDDEN_POINTS}`}
-          </div>
-          <section className={ui.panel}>
-            <span className={styles.kicker}>
-              {game.words.length} {game.words.length === 1 ? "word" : "words"} found
-            </span>
-            <div style={{ marginTop: 8 }}>
-              <Words words={game.words} />
-            </div>
-          </section>
-          {game.missed.length > 0 && (
-            <section className={ui.panel}>
-              <span className={styles.kicker}>{daily ? "Best words missed" : "Nobody called dibs on"}</span>
-              <div style={{ marginTop: 8 }}>
-                <Words words={game.missed} />
-              </div>
-            </section>
-          )}
-        </div>
+        <div className={styles.column}>{words}</div>
       </div>
     </DibsShell>
   );

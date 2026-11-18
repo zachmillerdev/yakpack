@@ -52,7 +52,7 @@ export default function Play({ grid, kicker, deadline, scores, words, toast, onW
       <div className={styles.playHead}>
         <div>
           {kicker && <span className={styles.kicker}>{kicker} · Theme</span>}
-          <div className={styles.themeName}>
+          <div className={`${styles.themeBadge} ${styles.playTheme}`}>
             <span aria-hidden="true">{theme?.emoji}</span> {theme?.title ?? grid.theme}
           </div>
         </div>

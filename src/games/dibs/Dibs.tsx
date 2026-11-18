@@ -75,11 +75,14 @@ export function DibsShell({
   banner = false,
   back,
   header = true,
+  logo = true,
 }: {
   children: ReactNode;
   banner?: boolean;
   back?: { to: string; label: string };
   header?: boolean;
+  /** Left out under just a back link ("All words", opened from a room). */
+  logo?: boolean;
 }) {
   useFixScrollAfterKeyboard();
   return (
@@ -90,9 +93,11 @@ export function DibsShell({
             <Link className={styles.back} to={back?.to ?? "/"}>
               ← {back?.label ?? "Yak Pack"}
             </Link>
-            <h1 className={styles.title}>
-              Dib<span>s</span>
-            </h1>
+            {logo && (
+              <h1 className={styles.title}>
+                Dib<span>s</span>
+              </h1>
+            )}
             <p className={styles.tagline}>How many words can you find? Call dibs before your friends do.</p>
           </header>
         )}

@@ -576,11 +576,12 @@
   align-items: center;
   gap: 10px;
 }
-.themeName {
-  font: 800 1.35rem var(--f-display);
+/* The theme while playing: the same outlined badge as everywhere else, a little bigger. */
+.themeBadge.playTheme {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  width: fit-content;
+  margin: 0;
+  font-size: 1.15rem;
 }
 .timerBox {
   display: flex;
@@ -812,6 +813,16 @@
   background: var(--gold-soft);
   font: 800 1.05rem var(--f-display);
   color: var(--chalk);
+}
+/* On a results page, under the Daily's number (if any) and above the title, left-aligned. */
+.resultsTheme {
+  display: flex;
+  width: fit-content;
+  margin: 8px 0 4px;
+}
+/* "All words", opened from a room: just the word lists, not too wide on a big screen. */
+.allWords {
+  max-width: 640px;
 }
 .winnerList {
   width: 100%;
