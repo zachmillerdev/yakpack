@@ -294,7 +294,12 @@ describe("stats", () => {
     const { code, players, cookies } = await lobby(...names);
     players[0].send({ type: "start" });
     const view = await players[0].state((r) => r.phase === "playing");
-    const words = view.grid!.words.filter((w) => w !== view.grid!.hidden && w.length === 3);
+    // Words all worth the same, so more words always means more points (grids are random: take the biggest such set).
+    const grid = view.grid!;
+    const byPoints = new Map<number, string[]>();
+    for (const w of grid.words.filter((w) => w !== grid.hidden))
+      byPoints.set(wordPoints(grid, w), [...(byPoints.get(wordPoints(grid, w)) ?? []), w]);
+    const words = [...byPoints.values()].sort((a, b) => b.length - a.length)[0];
     let next = 0;
     for (const [i, n] of claims.entries())
       for (let k = 0; k < n; k++) {
