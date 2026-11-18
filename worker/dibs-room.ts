@@ -61,7 +61,7 @@ interface RoomState {
 const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
 const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 /** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
-const HOST_GRACE_MS = 30 * 1000;
+const HOST_GRACE_MS = 60 * 1000;
 
 export class DibsRoom extends DurableObject<Env> {
   private room: RoomState | null = null;

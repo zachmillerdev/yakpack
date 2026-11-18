@@ -262,13 +262,13 @@ describe("with friends", () => {
     expect(await readRoom("dibs", code)).not.toBeNull();
   });
 
-  it("keeps the host through a short drop, and passes the controls on after 30 seconds away", async () => {
+  it("keeps the host through a short drop, and passes the controls on after a minute away", async () => {
     const { code, players } = await lobby("Ann", "Bob");
     await drop("dibs", code, players[0]);
     let view = await players[1].state((r) => !r.players[0].connected);
     expect(view.players.map((p) => p.isHost)).toEqual([true, false]);
 
-    await editRoom<{ players: { awayAt?: number }[] }>("dibs", code, (r) => (r.players[0].awayAt = Date.now() - 31_000));
+    await editRoom<{ players: { awayAt?: number }[] }>("dibs", code, (r) => (r.players[0].awayAt = Date.now() - 61_000));
     await runDurableObjectAlarm(roomStub("dibs", code));
     view = await players[1].state((r) => r.players[1].isHost);
     expect(view.players[0].isHost).toBe(false);

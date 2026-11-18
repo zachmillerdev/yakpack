@@ -106,7 +106,7 @@ const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
 /** A room that was created but never joined is deleted after this long. */
 const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 /** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
-const HOST_GRACE_MS = 30 * 1000;
+const HOST_GRACE_MS = 60 * 1000;
 /** With unlimited time, how long to wait for someone who dropped out on their turn before skipping them. */
 const DISCONNECTED_TURN_GRACE_MS = 20 * 1000;
 

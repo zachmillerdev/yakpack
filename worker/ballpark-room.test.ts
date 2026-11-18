@@ -191,7 +191,7 @@ describe("leaving and dropping out", () => {
     ann.ws.close(1000);
     let view = await bob.state((r) => !r.players[0].connected);
     expect(view.players.map((p) => p.isHost)).toEqual([true, false]);
-    await editRoom<{ players: { awayAt?: number }[] }>("ballpark", code, (r) => (r.players[0].awayAt = Date.now() - 31_000));
+    await editRoom<{ players: { awayAt?: number }[] }>("ballpark", code, (r) => (r.players[0].awayAt = Date.now() - 61_000));
     await runDurableObjectAlarm(roomStub("ballpark", code));
     view = await bob.state((r) => r.players[1].isHost);
     expect(view.players[0].isHost).toBe(false);
