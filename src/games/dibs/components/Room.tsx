@@ -393,7 +393,7 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
             </>
           )}
           {room.gameId && (
-            <Link className={styles.textLink} to={`/dibs/results/${room.gameId}`}>
+            <Link className={styles.textLink} to={`/dibs/results/${room.gameId}`} state={{ room: room.code }}>
               All words →
             </Link>
           )}
