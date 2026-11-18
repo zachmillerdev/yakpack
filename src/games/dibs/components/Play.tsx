@@ -114,7 +114,8 @@ export default function Play({ grid, deadline, toast, themeCount, onWord }: Prop
  * - it doesn't scroll or bounce, so a drag that misses the grid doesn't move everything (the round's screen is made to
  *   fit the window, see .playScreen);
  * - a sideways swipe doesn't go back or forward a page: overscroll-behavior stops trackpad and overscroll swipes, and a
- *   spare history entry catches a back swipe (or the back button), which just stays on the round.
+ *   spare history entry catches a back swipe (or the back button), which just stays on the round. (Safari's swipe from
+ *   the left edge can't be switched off by a page: on phones the round also keeps the grid clear of that edge.)
  * Leaving on purpose goes through leaveRound, which drops the spare entry first.
  */
 function usePageLocked() {
@@ -131,13 +132,23 @@ function usePageLocked() {
     // The spare entry: the same page, marked, so we know it's ours.
     const guard = () => history.pushState({ ...(history.state as object | null), dibsRound: true }, "");
     const isGuard = () => !!(history.state as { dibsRound?: boolean } | null)?.dibsRound;
-    if (!isGuard()) guard();
+    // Browsers skip history entries a page added without the player doing anything (so a page can't trap Back), and a
+    // round often starts without a tap of yours (the host started it). So the entry is added on your first tap or key
+    // in the round, or straight away if you've just tapped (Start).
+    const arm = () => {
+      if (!isGuard()) guard();
+    };
+    const gestures = ["pointerup", "touchend", "keydown"] as const;
+    const userActive = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation?.isActive;
+    if (userActive) arm();
+    for (const g of gestures) window.addEventListener(g, arm, { capture: true, passive: true });
     // A back swipe took us off it: put it back, and stay (unless we're leaving on purpose, see leaveRound).
     const onPop = () => {
       if (!leaving && !isGuard()) guard();
     };
     window.addEventListener("popstate", onPop);
     return () => {
+      for (const g of gestures) window.removeEventListener(g, arm, { capture: true });
       window.removeEventListener("popstate", onPop);
       [html.style.overflow, body.style.overflow, html.style.overscrollBehavior, body.style.overscrollBehavior] = before;
       // The round's over and we're still on the spare entry: step off it, so Back works as before.

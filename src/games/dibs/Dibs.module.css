@@ -538,6 +538,14 @@
 .page:has(.playScreen) {
   padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 }
+/* On phones, keep a round's grid clear of the left edge, where a swipe is the browser's Back (iPhones start it within
+   about 20px of the edge). The right gets the same, to stay centred. */
+@media (max-width: 600px) {
+  .page:has(.playScreen) {
+    padding-left: max(28px, env(safe-area-inset-left, 0px));
+    padding-right: max(28px, env(safe-area-inset-right, 0px));
+  }
+}
 .messageStrip {
   min-height: 42px;
   display: flex;
