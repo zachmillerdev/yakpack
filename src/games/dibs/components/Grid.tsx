@@ -16,7 +16,8 @@ interface Props {
   /** Just showing the letters (results pages): no tracing. */
   still?: boolean;
   /** A word to show traced through the grid (results: the hidden word): its tiles, in order, amber and numbered. */
-  trace?: { word: string; path: number[]; color?: string; numbers?: boolean };
+  /** `glow`: a gold ring around the traced tiles (a theme word, in the reveal). */
+  trace?: { word: string; path: number[]; color?: string; numbers?: boolean; glow?: boolean };
   className?: string;
 }
 
@@ -184,7 +185,14 @@ export default function Grid({ letters, size, onWord, onCurrent, still = false, 
             className={`${styles.tile} ${state}`}
             style={
               step >= 0 && trace?.color
-                ? { background: trace.color, borderColor: trace.color, color: "#fff", transition: "none" }
+                ? {
+                    background: trace.color,
+                    borderColor: trace.color,
+                    // A white gap, then gold: it shows on every player's colour, gold-ish ones too.
+                    boxShadow: trace.glow ? "0 0 0 2px #fff, 0 0 0 5px var(--gold-deep)" : undefined,
+                    color: "#fff",
+                    transition: "none",
+                  }
                 : undefined
             }
             aria-hidden={!still ? undefined : true}

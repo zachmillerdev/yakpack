@@ -505,9 +505,15 @@ describe("the reveal at the end of a round with friends", () => {
     // CAT (+2) first, then GOAT (+4), 0.7 seconds each, however many words there are…
     await act(() => vi.advanceTimersByTimeAsync(1_000));
     expect([score("Ann"), score("Bob")]).toEqual(["0", "2"]);
+    // A theme word says so, in gold.
+    expect(screen.getByText(/Theme word ×2/)).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(600));
     expect([score("Ann"), score("Bob")]).toEqual(["4", "2"]);
-    // …then the hidden word, then the standings.
+    // …then the best word, on a stage of its own, then the standings.
+    await act(() => vi.advanceTimersByTimeAsync(800));
+    expect(screen.getByText("⭐ The best word…")).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1_600));
+    expect(screen.getByText(/Bob found it/)).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(10_000));
     expect(await screen.findByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
   });

@@ -1064,7 +1064,7 @@
   text-align: center;
 }
 .revealNow {
-  min-height: 3.6rem;
+  min-height: 5.4rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1104,9 +1104,99 @@
   gap: 18px;
   width: 100%;
 }
-.revealRow .mini {
+.revealRow .revealStage {
   flex: 0 1 260px;
+}
+.revealStage .mini {
   margin: 0;
+}
+/* A theme word: a gold tag under it, and its tiles ringed in gold. */
+.revealTheme {
+  margin-top: 6px;
+  padding: 2px 10px;
+  border: 1.5px solid var(--gold-deep);
+  border-radius: 999px;
+  background: var(--gold);
+  color: #fff;
+  font: 700 0.8rem var(--f-display);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  animation: revealPop 0.3s ease-out 0.1s both;
+}
+/* The best word: the card goes dark (a spotlight), then the word pops in gold with a fanfare and a shower of stars. */
+/* (".page section" to beat the panels' own background.) */
+.page section.reveal.revealBest {
+  background: var(--chalk);
+  border-color: var(--chalk);
+  transition:
+    background 0.4s,
+    border-color 0.4s;
+}
+.reveal {
+  transition:
+    background 0.4s,
+    border-color 0.4s;
+}
+.revealBest .kicker,
+.revealBest .revealNow small {
+  color: #cfe3de;
+}
+.revealBest .revealScores li {
+  background: #fff;
+}
+.bestIntro {
+  color: var(--gold);
+  animation: bestGlow 1.2s ease-in-out infinite;
+}
+@keyframes bestGlow {
+  50% {
+    opacity: 0.55;
+    transform: scale(1.04);
+  }
+}
+.bestPop {
+  animation: bestPop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes bestPop {
+  from {
+    transform: scale(0.4) rotate(-6deg);
+    opacity: 0;
+  }
+}
+.bestWord {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 14px;
+  background: var(--gold);
+  color: #fff;
+  font: 800 clamp(1.15rem, 6.5vw, 1.7rem) / 1.2 var(--f-display);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.bestWord em {
+  font-style: normal;
+  font-size: 1rem;
+  opacity: 0.9;
+}
+.revealBest .revealNow small {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Stars for the best word: bigger, and up higher. */
+.burstBig span {
+  font-size: 2.4rem;
+  animation-duration: 1.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bestIntro,
+  .bestPop,
+  .revealTheme {
+    animation: none;
+  }
 }
 .revealScores {
   list-style: none;
