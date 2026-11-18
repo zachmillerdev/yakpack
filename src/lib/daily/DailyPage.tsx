@@ -1,7 +1,7 @@
 // The daily pages, shared by Slice and Ballpark: one day's daily (play it, then see your results) and the list of
 // every day so far. Each game passes its own page frame, its room and its DailyInfo (see api.ts).
 import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import type { DailyLeftover, DailyResults } from "../apiTypes";
 import { DAY_PATTERN, dailyDay, longDate, playerCount, shortDate, topPercent } from "./daily";
 import { dailyApi, scaleMax, type DailyInfo } from "./api";
@@ -128,6 +128,7 @@ function DailyResultsView({
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const [shared, setShared] = useState<string | null>(null);
+  const here = useLocation().pathname;
   const players = playerCount(r.counts);
   const top = topPercent(r.counts, r.total);
   const share = async () => {
@@ -164,7 +165,7 @@ function DailyResultsView({
               {shared ?? "Share"}
             </button>
             {r.gameId ? (
-              <Link className={`${ui.btn} ${styles.linkBtn}`} to={`/${info.slug}/results/${r.gameId}`}>
+              <Link className={`${ui.btn} ${styles.linkBtn}`} to={`/${info.slug}/results/${r.gameId}`} state={{ daily: here }}>
                 {info.answersLabel ?? "See answers"}
               </Link>
             ) : (

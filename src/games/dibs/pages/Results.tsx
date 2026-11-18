@@ -29,10 +29,16 @@ export default function Results() {
     fetchGame(id).then(setGame, () => setFailed(true));
   }, [id]);
 
-  // Opened from a room's game-over screen: back goes to that room's results.
-  const room = (useLocation().state as { room?: unknown } | null)?.room;
+  // Opened from a room's game-over screen, or from the Daily's results: back goes to those results.
+  const from = useLocation().state as { room?: unknown; daily?: unknown } | null;
+  const room = from?.room;
   const fromRoom = typeof room === "string" && CODE_PATTERN.test(room);
-  const back = fromRoom ? { to: `/dibs?room=${room}`, label: "Results" } : { to: "/dibs", label: "Dibs" };
+  const dailyPage = typeof from?.daily === "string" && /^\/dibs\/daily\/[0-9-]+$/.test(from.daily) ? from.daily : null;
+  const back = fromRoom
+    ? { to: `/dibs?room=${room}`, label: "Results" }
+    : dailyPage
+      ? { to: dailyPage, label: "Results" }
+      : { to: "/dibs", label: "Dibs" };
   if (!game) {
     return (
       <DibsShell back={back}>
