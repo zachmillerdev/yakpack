@@ -96,7 +96,11 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
       const hidden = word === grid.hidden;
       const theme = grid.themeWords.includes(word);
       const pts = pointsFor(word, { theme, hidden });
-      showToast(hidden ? `⭐ {word} The best word! +${pts}` : theme ? `{word} Theme word! +${pts}` : `{word} +${pts}`, word);
+      showToast(
+        hidden ? `⭐ {word} The best word! +${pts}` : theme ? `{word} Theme word! +${pts}` : `{word} +${pts}`,
+        word,
+        hidden || theme ? "theme" : undefined,
+      );
       return "good";
     },
     [grid, found, day, startedAt, showToast],
@@ -127,7 +131,13 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
 
   return (
     <div className={`${styles.roomColumn} ${styles.playScreen}`}>
-      <Play grid={grid} deadline={deadline} toast={toast} onWord={onWord} />
+      <Play
+        grid={grid}
+        deadline={deadline}
+        toast={toast}
+        themeCount={found.filter((w) => grid.themeWords.includes(w)).length}
+        onWord={onWord}
+      />
       {/* The Daily's number, sound on or off, and Leave, at the bottom like a room's. */}
       <div className={styles.roomFooter}>
         <span>

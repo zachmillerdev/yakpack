@@ -11,11 +11,13 @@ interface Props {
   grid: PublicGrid;
   deadline: number;
   toast: Toast | null;
+  /** How many theme words you've found: shown on the theme badge, which hops when it goes up. */
+  themeCount: number;
   onWord: (word: string) => Verdict;
 }
 
 /** One round in play: the theme and clock, messages, the word being traced, and the grid. Scores wait for the end. */
-export default function Play({ grid, deadline, toast, onWord }: Props) {
+export default function Play({ grid, deadline, toast, themeCount, onWord }: Props) {
   const now = useNow(true);
   const [current, setCurrent] = useState("");
   // The word just sent, kept on screen for a moment: in red, shaking, if it isn't a word.
@@ -25,6 +27,13 @@ export default function Play({ grid, deadline, toast, onWord }: Props) {
     const id = setTimeout(() => setSent(null), 600);
     return () => clearTimeout(id);
   }, [sent]);
+  // A theme word (or the best word): a few of the theme's emoji (or stars) float up from the grid.
+  const [burst, setBurst] = useState<{ emoji: string; at: number } | null>(null);
+  useEffect(() => {
+    if (!burst) return;
+    const id = setTimeout(() => setBurst(null), 1100);
+    return () => clearTimeout(id);
+  }, [burst]);
   const send = useCallback(
     (word: string): Verdict => {
       const verdict = onWord(word);
@@ -33,6 +42,11 @@ export default function Play({ grid, deadline, toast, onWord }: Props) {
       else if (verdict === "old") play("alreadyFound");
       else if (word === grid.hidden) play("hiddenWord");
       else play(grid.themeWords.includes(word) ? "themeWord" : "word", { step: word.length });
+      // A theme word or the best word: the tiles flash gold instead of green, and the burst.
+      if (verdict === "good" && (word === grid.hidden || grid.themeWords.includes(word))) {
+        setBurst({ emoji: word === grid.hidden ? "⭐" : (getTheme(grid.theme)?.emoji ?? "✨"), at: Date.now() });
+        return "theme";
+      }
       return verdict;
     },
     [onWord, grid],
@@ -44,8 +58,13 @@ export default function Play({ grid, deadline, toast, onWord }: Props) {
   return (
     <div className={styles.play}>
       <div className={styles.playHead}>
-        <div className={`${styles.themeBadge} ${styles.playTheme}`}>
+        <div key={themeCount} className={`${styles.themeBadge} ${styles.playTheme} ${themeCount ? styles.hop : ""}`}>
           <span aria-hidden="true">{theme?.emoji}</span> {theme?.title ?? grid.theme}
+          {themeCount > 0 && (
+            <span className={styles.themeCount} aria-label={`${themeCount} theme ${themeCount === 1 ? "word" : "words"}`}>
+              {themeCount}
+            </span>
+          )}
         </div>
         <div className={styles.timerBox}>
           <span className={`${styles.timer} ${left < 15_000 ? styles.low : ""}`} role="timer" aria-label="Time left">
@@ -58,7 +77,7 @@ export default function Play({ grid, deadline, toast, onWord }: Props) {
         {/* Messages ("Too slow!", "Dibs!") in one place just above the grid, with room kept for them. */}
         <div className={styles.messageStrip} role="status">
           {toast && (
-            <span key={toast.at} className={styles.message}>
+            <span key={toast.at} className={`${styles.message} ${toast.tone === "theme" ? styles.messageTheme : ""}`}>
               {toast.text.split("{word}").map((part, i) => (
                 <Fragment key={i}>
                   {i > 0 && <b className={styles.messageWord}>{toast.word?.toUpperCase()}</b>}
@@ -71,7 +90,18 @@ export default function Play({ grid, deadline, toast, onWord }: Props) {
         <div key={missed ? sent?.at : "current"} className={`${styles.current} ${missed ? styles.notWord : ""}`} aria-live="polite">
           {shown}
         </div>
-        <Grid letters={grid.letters} size={grid.size} onWord={send} onCurrent={setCurrent} />
+        <div className={styles.gridStage}>
+          <Grid letters={grid.letters} size={grid.size} onWord={send} onCurrent={setCurrent} />
+          {burst && (
+            <div key={burst.at} className={styles.burst} aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <span key={i} className={styles[`burst${i}`]}>
+                  {burst.emoji}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
         <p className={styles.typeHint}>Drag across letters, or type and press Enter.</p>
       </div>
     </div>

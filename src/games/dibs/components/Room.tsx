@@ -271,7 +271,7 @@ function Round({
   you: string;
   send: Send;
   toast: Toast | null;
-  showToast: (text: string, word?: string) => void;
+  showToast: (text: string, word?: string, tone?: "theme") => void;
 }) {
   const grid = room.grid!;
   const byId = new Map(room.players.map((p) => [p.id, p]));
@@ -296,11 +296,16 @@ function Round({
     const hidden = word === grid.hidden;
     const theme = grid.themeWords.includes(word);
     // No points until the reveal at the end: nobody knows the score while playing.
-    showToast(hidden ? "⭐ {word} The best word!" : theme ? "{word} Dibs! A theme word" : "{word} Dibs!", word);
+    showToast(
+      hidden ? "⭐ {word} The best word!" : theme ? "{word} Dibs! A theme word" : "{word} Dibs!",
+      word,
+      hidden || theme ? "theme" : undefined,
+    );
     return "good";
   };
 
-  return <Play grid={grid} deadline={room.deadline ?? Date.now()} toast={toast} onWord={onWord} />;
+  const themeCount = room.claims.filter((c) => c.by === you && c.theme).length;
+  return <Play grid={grid} deadline={room.deadline ?? Date.now()} toast={toast} themeCount={themeCount} onWord={onWord} />;
 }
 
 // ── Game over ─────────────────────────────────────────────────────────────

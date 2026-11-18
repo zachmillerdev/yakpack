@@ -268,6 +268,9 @@ describe("playing the Daily", () => {
     sounds();
     await user.keyboard("cat{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("CAT Theme word! +2");
+    // A theme word is celebrated: a gold message, and a count on the theme badge.
+    expect(screen.getByRole("status").firstElementChild!.className).toMatch(/messageTheme/);
+    expect(screen.getByLabelText("1 theme word")).toHaveTextContent("1");
     // A knock a step higher for each letter, then the theme word's run.
     expect(sounds()).toEqual(["letter:0", "letter:1", "letter:2", "themeWord:3"]);
     await user.keyboard("cat{Enter}");

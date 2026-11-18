@@ -42,15 +42,17 @@ export const clock = (ms: number) => {
 export interface Toast {
   text: string;
   word?: string;
+  /** "theme": a theme word (or the best word), shown in gold. */
+  tone?: "theme";
   at: number;
 }
 
-export function useToast(): [Toast | null, (text: string, word?: string) => void] {
+export function useToast(): [Toast | null, (text: string, word?: string, tone?: "theme") => void] {
   const [toast, setToast] = useState<Toast | null>(null);
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 1600);
     return () => clearTimeout(id);
   }, [toast]);
-  return [toast, useCallback((text: string, word?: string) => setToast({ text, word, at: Date.now() }), [])];
+  return [toast, useCallback((text: string, word?: string, tone?: "theme") => setToast({ text, word, tone, at: Date.now() }), [])];
 }

@@ -547,6 +547,14 @@
   font-weight: 700;
   letter-spacing: 0.04em;
 }
+/* A theme word's message: gold, with the word in white. */
+.message.messageTheme {
+  background: var(--gold);
+}
+.messageTheme .messageWord {
+  background: #fff;
+  color: var(--gold-deep);
+}
 @keyframes messageIn {
   from {
     opacity: 0;
@@ -575,6 +583,91 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+}
+/* How many theme words you've found, on the badge; the badge hops when it goes up. */
+.themeCount {
+  margin-left: 2px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--gold-deep);
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.hop {
+  animation: hop 0.45s ease-out;
+}
+@keyframes hop {
+  30% {
+    transform: translateY(-6px) scale(1.1);
+  }
+  60% {
+    transform: translateY(0) scale(0.97);
+  }
+}
+/* The grid, with room for the theme emoji to float up over it. */
+.gridStage {
+  position: relative;
+}
+.burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.burst span {
+  position: absolute;
+  left: var(--x);
+  top: 45%;
+  font-size: 1.8rem;
+  opacity: 0;
+  animation: floatUp 1s ease-out var(--d) forwards;
+}
+.burst0 {
+  --x: 12%;
+  --d: 0s;
+  --r: -25deg;
+}
+.burst1 {
+  --x: 32%;
+  --d: 0.08s;
+  --r: 10deg;
+}
+.burst2 {
+  --x: 50%;
+  --d: 0.02s;
+  --r: -5deg;
+}
+.burst3 {
+  --x: 68%;
+  --d: 0.12s;
+  --r: 20deg;
+}
+.burst4 {
+  --x: 84%;
+  --d: 0.05s;
+  --r: -15deg;
+}
+@keyframes floatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -140px) rotate(var(--r)) scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hop,
+  .tile.theme {
+    animation: none;
+  }
+  .burst {
+    display: none;
+  }
 }
 /* The theme while playing: the same outlined badge as everywhere else, a little bigger. */
 .themeBadge.playTheme {
@@ -649,6 +742,13 @@
   background: #2fb37a;
   color: #fff;
   border-color: #1f8358;
+}
+/* A theme word (or the best word): gold, with a little pop. */
+.tile.theme {
+  background: var(--gold);
+  color: #fff;
+  border-color: var(--gold-deep);
+  animation: tilePop 0.2s ease-out;
 }
 .tile.bad,
 .notWord {

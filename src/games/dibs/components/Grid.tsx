@@ -3,8 +3,8 @@ import { findPath, neighbours } from "../solver";
 import { play } from "../../../lib/sound";
 import styles from "../Dibs.module.css";
 
-/** How a word went, for the tiles' flash: a new word, not one, or one already found. */
-export type Verdict = "good" | "bad" | "old";
+/** How a word went, for the tiles' flash: a new word, a new theme word (or the best word), not one, or one already found. */
+export type Verdict = "good" | "theme" | "bad" | "old";
 
 interface Props {
   letters: string;

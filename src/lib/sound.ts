@@ -500,12 +500,16 @@ const SOUNDS: Record<SoundName, (v: Voice) => void> = {
   letter: (v) => wood(v, { f: midi(LETTER_SCALE[Math.min(v.step, LETTER_SCALE.length - 1)]), d: 0.12, g: 0.22 }),
   /** A new word: a quick run of notes up, longer for a longer word. */
   word: (v) => run(v, wordNotes(v.step), 0.06, 0.2, 0.28),
-  /** A theme word: the same, with a little sparkle on top. */
+  /** A theme word: the same run, then a bright two-note bell chime and a shimmer, so it stands out from a plain word. */
   themeWord: (v) => {
     const notes = wordNotes(v.step);
     run(v, notes, 0.06, 0.2, 0.28);
-    run(v, [91, 96], 0.05, 0.12, 0.12, notes.length * 0.06 + 0.02);
-    noise(v, { t: notes.length * 0.06 + 0.02, d: 0.25, g: 0.08, freq: 7000, kind: "highpass" });
+    const t = notes.length * 0.06 + 0.03;
+    for (const [i, n] of [84, 91].entries()) {
+      part(v, { f: midi(n), t: t + i * 0.09, d: 0.6, g: 0.22 });
+      part(v, { f: midi(n) * 2.76, t: t + i * 0.09, d: 0.3, g: 0.06 }); // a bell's bright overtone
+    }
+    noise(v, { t, d: 0.35, g: 0.07, freq: 8000, kind: "highpass" });
   },
   /** The hidden word: a short fanfare. */
   hiddenWord: (v) => {
