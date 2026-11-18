@@ -887,11 +887,24 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-/* "You found 31 words, 11 of them nature words." on the Daily's results. */
+/* The Daily's results: "31 words · 11 nature words", then your best word, under "Your words". */
 .stats {
-  margin: 0;
+  margin: 8px 0 0;
+  font: 700 1.1rem var(--f-display);
+}
+.bestRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.bestLabel {
+  color: var(--muted);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.9rem;
+}
+.missedList {
+  margin-top: 8px;
 }
 .column {
   display: flex;

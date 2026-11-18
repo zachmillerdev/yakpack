@@ -295,7 +295,10 @@ describe("playing the Daily", () => {
 
     // Time's up: the words are saved, and the results open.
     act(() => void vi.advanceTimersByTime(121_000));
-    expect(await screen.findByText("You found the best word", { exact: false })).toBeInTheDocument();
+    expect(await screen.findByText("Your words")).toBeInTheDocument();
+    expect(screen.getByText("3 words · 2 animal words")).toBeInTheDocument();
+    // Your best is the most points: the hidden word, found, so it isn't in the missed list.
+    expect(screen.getByText("Your best").nextElementSibling).toHaveTextContent("⭐ dogs+20");
     expect(saved).toEqual({ words: ["cast", "dogs", "cat"] });
     expect(localStorage.getItem(`dibs:daily:${day}`)).toBeNull();
     expect(screen.getByText("Best words you missed")).toBeInTheDocument();

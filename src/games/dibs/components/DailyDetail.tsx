@@ -20,7 +20,7 @@ export function DailyTheme({ r }: { r: Finished }) {
   );
 }
 
-/** A finished Daily's results, beside the score: how many words you found, the hidden word, and the best words you missed. */
+/** A finished Daily's results, beside the score: your words (how many, and your best), and the best words you missed. */
 export default function DailyDetail({ r }: { r: Finished }) {
   const [game, setGame] = useState<DibsGameResult | null>(null);
   const [failed, setFailed] = useState(false);
@@ -37,25 +37,32 @@ export default function DailyDetail({ r }: { r: Finished }) {
   }
   const theme = getTheme(game.theme);
   const themed = game.words.filter((w) => w.theme).length;
-  const themeName = theme?.title.toLowerCase() ?? "theme";
+  // "animal words", not "animals words" (Animals, Sports and Colors are plural).
+  const themeName = theme?.title.toLowerCase().replace(/s$/, "") ?? "theme";
+  // Your best: the most points (the longer word on a tie). Missed: the grid's best word first, if you didn't find it.
+  const best = [...game.words].sort((a, b) => b.points - a.points || b.word.length - a.word.length)[0];
+  const missed = game.hiddenBy ? game.missed : [{ word: game.hidden, points: HIDDEN_POINTS, hidden: true }, ...game.missed];
   return (
     <div className={styles.column}>
       <section className={ui.panel}>
+        <span className={styles.kicker}>Your words</span>
         <p className={styles.stats}>
           {game.words.length === 0
             ? "You didn't find any words."
-            : `You found ${count(game.words.length, "word")}, ${themed ? `including ${count(themed, `${themeName} word`)}` : `but no ${themeName} words`}.`}
+            : `${count(game.words.length, "word")} · ${count(themed, `${themeName} word`)}`}
         </p>
+        {best && (
+          <div className={styles.bestRow}>
+            <span className={styles.bestLabel}>Your best</span>
+            <Words words={[best]} />
+          </div>
+        )}
       </section>
-      <div className={styles.star}>
-        ⭐ {game.hiddenBy ? "You found the best word" : "The best word was"} <b>{game.hidden}</b>
-        {game.hiddenBy && ` · +${HIDDEN_POINTS}`}
-      </div>
-      {game.missed.length > 0 && (
+      {missed.length > 0 && (
         <section className={ui.panel}>
           <span className={styles.kicker}>Best words you missed</span>
-          <div style={{ marginTop: 8 }}>
-            <Words words={game.missed} />
+          <div className={styles.missedList}>
+            <Words words={missed} />
           </div>
         </section>
       )}
