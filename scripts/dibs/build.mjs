@@ -114,6 +114,20 @@ function wordFamily(w) {
   return out;
 }
 
+/**
+ * Other forms of a word that are words: with -y, -er, -ers, -ed, -ing, -ist, -ists, -al or -ful (dropping a final e, or
+ * doubling a final consonant: DRUMMER), and -ier/-iest/-ied/-ies for a word ending in y (JAZZY → JAZZIER).
+ */
+function wordForms(w) {
+  const stems = new Set([w]);
+  if (w.endsWith("e")) stems.add(w.slice(0, -1));
+  if (/[^aeiou][aeiou][^aeiouwxy]$/.test(w)) stems.add(w + w.at(-1));
+  const out = new Set();
+  for (const stem of stems) for (const suffix of ["y", "er", "ers", "ed", "ing", "ist", "ists", "al", "ful"]) out.add(stem + suffix);
+  for (const f of [w, ...out]) if (f.endsWith("y")) for (const suffix of ["ier", "iest", "ied", "ies"]) out.add(f.slice(0, -1) + suffix);
+  return [...out].filter((f) => f.length >= 3 && f.length <= 12 && dictionary.has(f));
+}
+
 /** Run tasks a few at a time. */
 async function pool(tasks, limit = 4) {
   const out = [];
@@ -175,6 +189,24 @@ for (const t of THEMES) {
   for (const w of hiddenWords[t.id]) for (const f of wordFamily(w)) set.add(f);
   themeWords[t.id] = [...set].sort();
 }
+// Other forms of the theme words (JAZZY from JAZZ, ROCKER from ROCK) count when they fit the theme: every real word made
+// with a common ending is a candidate, and Claude keeps the ones a player would connect with it (not ROCKY for Music).
+await pool(
+  THEMES.map((t) => async () => {
+    const set = new Set(themeWords[t.id]);
+    const candidates = [...new Set(themeWords[t.id].flatMap(wordForms))].filter((w) => !set.has(w)).sort();
+    for (let i = 0, part = 0; i < candidates.length; i += 600, part++) {
+      const chunk = candidates.slice(i, i + 600);
+      const kept = await askWords(
+        `theme-${t.id}-forms-${part}`,
+        `In a word game, words that fit the theme "${t.title}" (${t.describe}) score double, and players expect any word they'd reasonably connect with the theme to count. The words below are other forms of the theme's words (like "jazzy" from "jazz"). Return every one a player would reasonably connect with the theme. Leave out the ones that mean something unrelated (like "rocky" for music). ${RULES}\n\nWords: ${chunk.join(", ")}`,
+      );
+      const inChunk = new Set(chunk);
+      for (const w of kept) if (inChunk.has(w)) set.add(w);
+    }
+    themeWords[t.id] = [...set].sort();
+  }),
+);
 // Themes that include others (Nature includes every animal).
 for (const t of THEMES)
   for (const other of t.includes ?? []) themeWords[t.id] = [...new Set([...themeWords[t.id], ...themeWords[other]])].sort();
