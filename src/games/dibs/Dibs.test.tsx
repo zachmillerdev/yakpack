@@ -306,7 +306,7 @@ describe("playing the Daily", () => {
     expect(localStorage.getItem(`dibs:daily:${day}`)).toBeNull();
     expect(screen.getByText("Best words you missed")).toBeInTheDocument();
     expect(screen.getByText("goat")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "All words" })).toHaveAttribute("href", "/dibs/results/g_1");
+    expect(screen.getByRole("link", { name: "All words →" })).toHaveAttribute("href", "/dibs/results/g_1");
   });
 
   it("saves when the clock runs out", async () => {

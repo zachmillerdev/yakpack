@@ -1008,6 +1008,10 @@
   font-weight: 600;
   font-size: 0.9rem;
 }
+.allWordsLink {
+  display: inline-block;
+  margin-top: 14px;
+}
 .missedList {
   margin-top: 8px;
 }

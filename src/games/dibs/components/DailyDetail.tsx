@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router";
 import type { DibsGameResult } from "../../../lib/apiTypes";
 import type { Finished } from "../../../lib/daily/DailyPage";
 import { HIDDEN_POINTS } from "../settings";
@@ -24,6 +25,7 @@ export function DailyTheme({ r }: { r: Finished }) {
 export default function DailyDetail({ r }: { r: Finished }) {
   const [game, setGame] = useState<DibsGameResult | null>(null);
   const [failed, setFailed] = useState(false);
+  const here = useLocation().pathname;
   useEffect(() => {
     if (r.gameId) fetchGame(r.gameId).then(setGame, () => setFailed(true));
   }, [r.gameId]);
@@ -56,6 +58,11 @@ export default function DailyDetail({ r }: { r: Finished }) {
             <span className={styles.bestLabel}>Your best</span>
             <Words words={[best]} />
           </div>
+        )}
+        {r.gameId && (
+          <Link className={`${styles.textLink} ${styles.allWordsLink}`} to={`/dibs/results/${r.gameId}`} state={{ daily: here }}>
+            All words →
+          </Link>
         )}
       </section>
       {missed.length > 0 && (

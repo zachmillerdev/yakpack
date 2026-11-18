@@ -21,7 +21,10 @@ interface PageProps {
   Shell: Shell;
   /** The game's room, playing one day's daily: it calls onExit to leave, onFinished once it's over and saved. */
   Room: ComponentType<DailyRoomProps>;
-  /** In place of the item-by-item list on the results page (Dibs' one grid: the hidden word and what you missed). */
+  /**
+   * In place of the item-by-item list on the results page (Dibs' one grid: your words and what you missed). It links to
+   * the answers itself, so the score card then has only Share.
+   */
   Detail?: ComponentType<{ r: Finished }>;
   /** Under the day's name on the results' score card (Dibs: the grid's theme). */
   Badge?: ComponentType<{ r: Finished }>;
@@ -169,7 +172,7 @@ function DailyResultsView({
             <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={share}>
               {shared ?? "Share"}
             </button>
-            {r.gameId ? (
+            {Detail ? null : r.gameId ? (
               <Link className={`${ui.btn} ${styles.linkBtn}`} to={`/${info.slug}/results/${r.gameId}`} state={{ daily: here }}>
                 {info.answersLabel ?? "See answers"}
               </Link>
