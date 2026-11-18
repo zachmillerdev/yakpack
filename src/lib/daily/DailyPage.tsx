@@ -23,6 +23,8 @@ interface PageProps {
   Room: ComponentType<DailyRoomProps>;
   /** In place of the item-by-item list on the results page (Dibs' one grid: the hidden word and what you missed). */
   Detail?: ComponentType<{ r: Finished }>;
+  /** Under the day's name on the results' score card (Dibs: the grid's theme). */
+  Badge?: ComponentType<{ r: Finished }>;
 }
 
 export interface DailyRoomProps {
@@ -38,7 +40,7 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
  * waits for you if you leave); once it's done, your results: your score on everyone's curve, and your Top % for
  * each item.
  */
-export function DailyPage({ info, Shell, Room, Detail }: PageProps) {
+export function DailyPage({ info, Shell, Room, Detail, Badge }: PageProps) {
   const { day = "" } = useParams();
   const navigate = useNavigate();
   const api = useMemo(() => dailyApi(info), [info]);
@@ -100,7 +102,7 @@ export function DailyPage({ info, Shell, Room, Detail }: PageProps) {
   if (results.status === "finished") {
     return (
       <Shell back={back} logo={false}>
-        <DailyResultsView r={results} isToday={isToday} info={info} share={api.shareResults} Detail={Detail} />
+        <DailyResultsView r={results} isToday={isToday} info={info} share={api.shareResults} Detail={Detail} Badge={Badge} />
       </Shell>
     );
   }
@@ -119,12 +121,14 @@ function DailyResultsView({
   info,
   share: shareResults,
   Detail,
+  Badge,
 }: {
   r: Finished;
   isToday: boolean;
   info: DailyInfo;
   share: (day: string) => Promise<"shared" | "copied" | "failed">;
   Detail?: ComponentType<{ r: Finished }>;
+  Badge?: ComponentType<{ r: Finished }>;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const [shared, setShared] = useState<string | null>(null);
@@ -145,6 +149,7 @@ function DailyResultsView({
             <span className={styles.kicker}>
               {info.name(r.number)} · {longDate(r.day)}
             </span>
+            {Badge && <Badge r={r} />}
             <div className={styles.resultsHead}>
               <div className={styles.score}>
                 <span className={ui.digits}>{r.total}</span>

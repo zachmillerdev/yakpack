@@ -887,11 +887,11 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+/* "You found 31 words, 11 of them nature words." on the Daily's results. */
 .stats {
-  margin: 4px 0 0;
-  color: var(--muted);
+  margin: 0;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 .column {
   display: flex;

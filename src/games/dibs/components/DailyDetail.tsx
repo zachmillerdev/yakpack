@@ -8,7 +8,19 @@ import Words from "./Words";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 
-/** A finished Daily's results, beside the score: the hidden word, and the best words you missed. */
+/** The day's theme, on the score card. The grid's id says it ("5-nature-185"), so it shows straight away. */
+export function DailyTheme({ r }: { r: Finished }) {
+  const id = r.items[0]?.id;
+  const theme = id ? getTheme(id.split("-")[1]) : undefined;
+  if (!theme) return null;
+  return (
+    <span className={`${styles.themeBadge} ${styles.resultsTheme}`}>
+      <span aria-hidden="true">{theme.emoji}</span> {theme.title}
+    </span>
+  );
+}
+
+/** A finished Daily's results, beside the score: how many words you found, the hidden word, and the best words you missed. */
 export default function DailyDetail({ r }: { r: Finished }) {
   const [game, setGame] = useState<DibsGameResult | null>(null);
   const [failed, setFailed] = useState(false);
@@ -25,15 +37,14 @@ export default function DailyDetail({ r }: { r: Finished }) {
   }
   const theme = getTheme(game.theme);
   const themed = game.words.filter((w) => w.theme).length;
+  const themeName = theme?.title.toLowerCase() ?? "theme";
   return (
     <div className={styles.column}>
       <section className={ui.panel}>
-        <span className={styles.kicker}>
-          {theme?.emoji} {theme?.title ?? game.theme}
-        </span>
         <p className={styles.stats}>
-          {game.words.length} {game.words.length === 1 ? "word" : "words"} · {themed} {theme?.title.toLowerCase() ?? "theme"}{" "}
-          {themed === 1 ? "word" : "words"}
+          {game.words.length === 0
+            ? "You didn't find any words."
+            : `You found ${count(game.words.length, "word")}, ${themed ? `including ${count(themed, `${themeName} word`)}` : `but no ${themeName} words`}.`}
         </p>
       </section>
       <div className={styles.star}>
@@ -51,3 +62,6 @@ export default function DailyDetail({ r }: { r: Finished }) {
     </div>
   );
 }
+
+/** "1 word", "31 words". */
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
