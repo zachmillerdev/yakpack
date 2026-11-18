@@ -262,6 +262,22 @@ describe("with friends", () => {
     expect(await readRoom("dibs", code)).not.toBeNull();
   });
 
+  it("keeps the host through a short drop, and passes the controls on after 30 seconds away", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    await drop("dibs", code, players[0]);
+    let view = await players[1].state((r) => !r.players[0].connected);
+    expect(view.players.map((p) => p.isHost)).toEqual([true, false]);
+
+    await editRoom<{ players: { awayAt?: number }[] }>("dibs", code, (r) => (r.players[0].awayAt = Date.now() - 31_000));
+    await runDurableObjectAlarm(roomStub("dibs", code));
+    view = await players[1].state((r) => r.players[1].isHost);
+    expect(view.players[0].isHost).toBe(false);
+
+    const back = await join(code, "", { token: players[0].token });
+    view = await back.state((r) => r.players[0].connected);
+    expect(view.players.map((p) => p.isHost)).toEqual([true, false]);
+  });
+
   it("deletes a room that's been empty for half an hour", async () => {
     const { code, players } = await lobby("Ann");
     await drop("dibs", code, players[0]);

@@ -33,6 +33,8 @@ interface Player {
   joinedAt: number;
   score: number;
   connected: boolean;
+  /** When they lost their connection, if they have. */
+  awayAt?: number;
   color: number;
   userId?: string;
   left?: boolean;
@@ -58,6 +60,8 @@ interface RoomState {
 
 const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
 const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
+/** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
+const HOST_GRACE_MS = 30 * 1000;
 
 export class DibsRoom extends DurableObject<Env> {
   private room: RoomState | null = null;
@@ -121,6 +125,7 @@ export class DibsRoom extends DurableObject<Env> {
     const returning = token ? room.players.find((p) => p.token === token) : undefined;
     if (returning) {
       returning.connected = true;
+      returning.awayAt = undefined;
       returning.left = false;
       returning.userId ??= userId;
       room.emptySince = null;
@@ -131,6 +136,7 @@ export class DibsRoom extends DurableObject<Env> {
     if (sameName && ((userId && sameName.userId === userId) || !sameName.connected)) {
       // The same person again (another tab, a lost ticket), or someone who dropped out coming back: their spot back.
       sameName.connected = true;
+      sameName.awayAt = undefined;
       sameName.left = false;
       sameName.userId = userId ?? sameName.userId;
       room.emptySince = null;
@@ -256,6 +262,7 @@ export class DibsRoom extends DurableObject<Env> {
     const player = room.players.find((p) => p.id === playerId);
     if (!player || this.ctx.getWebSockets(player.id).some((s) => s !== ws && s.readyState === WebSocket.OPEN)) return;
     player.connected = false;
+    player.awayAt = Date.now();
     if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
     await this.save();
     this.broadcast();
@@ -275,7 +282,9 @@ export class DibsRoom extends DurableObject<Env> {
       await this.destroy();
       return;
     }
+    // The host has been away too long: someone else gets the controls.
     await this.save();
+    this.broadcast();
   }
 
   private grid(): ReturnType<typeof publicGrid> | null {
@@ -331,10 +340,14 @@ export class DibsRoom extends DurableObject<Env> {
     }
   }
 
+  /**
+   * The host, unless they've left or been away more than HOST_GRACE_MS: then the longest-standing connected player.
+   * The host gets their controls back when they return.
+   */
   private effectiveHostId(): string | null {
     const room = this.room!;
     const host = room.players.find((p) => p.id === room.hostId);
-    if (host?.connected) return host.id;
+    if (host && !host.left && (host.connected || Date.now() - (host.awayAt ?? 0) < HOST_GRACE_MS)) return host.id;
     const stand = room.players.filter((p) => p.connected).sort((a, b) => a.joinedAt - b.joinedAt)[0];
     return stand?.id ?? room.hostId;
   }
@@ -351,6 +364,8 @@ export class DibsRoom extends DurableObject<Env> {
     await this.ctx.storage.put("room", room);
     const times: number[] = [];
     if (room.phase === "playing" && room.deadline) times.push(room.deadline);
+    const host = room.players.find((p) => p.id === room.hostId);
+    if (host && !host.connected && host.awayAt && Date.now() - host.awayAt < HOST_GRACE_MS) times.push(host.awayAt + HOST_GRACE_MS);
     if (room.emptySince) times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
     if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
     else await this.ctx.storage.deleteAlarm();
