@@ -52,6 +52,9 @@ function roman(n: number): string | null {
   return "x".repeat(Math.floor(n / 10)) + ones[n % 10];
 }
 
+/** Titles people put in front of a name. Only dropped when the name with it isn't found ("Lady Gaga" stays). */
+const TITLE = /^(queen|princess|empress|lady|dame|saint|st|duchess|countess|sister|mother|madame|mrs|miss|ms) (?=\S)/;
+
 /** The roman numeral a name ends in ("elizabeth ii" → "ii"), or "" if none. */
 function endingNumeral(name: string): string {
   const last = name.slice(name.lastIndexOf(" ") + 1);
@@ -109,6 +112,7 @@ export function parseWomen(file: WomenFile): Women {
     for (const n of new Set(others)) if (!n.includes(" ")) oneWordOwners.set(n, (oneWordOwners.get(n) ?? 0) + 1);
   // Real names first, so a woman's own name beats someone else's nickname.
   names.forEach(({ main }, rank) => add(main, rank));
+  const ownNames = new Set(names.map(({ main }) => main));
   names.forEach(({ main, others }, rank) => {
     for (const n of others) if (n.includes(" ") || oneWordOwners.get(n) === 1) add(n, rank);
     // "Ruth Ginsburg" for "Ruth Bader Ginsburg": first and last word of a longer name.
@@ -116,9 +120,21 @@ export function parseWomen(file: WomenFile): Women {
     if (words.length > 2) add(`${words[0]} ${words[words.length - 1]}`, rank);
   });
 
+  // A title in front ("Queen Elizabeth 2", "Saint Joan of Arc"): if the whole thing isn't a name, try it without.
   const find = (typed: string): Woman | null => {
     const key = normalizeName(typed);
     if (!key) return null;
+    const found = findKey(key);
+    if (found) return found;
+    const title = key.match(TITLE);
+    if (!title) return null;
+    const rest = key.slice(title[0].length);
+    // One word left: only a woman's own name ("Queen Cleopatra"), not a nickname ("Princess Leia" isn't anyone's).
+    if (!rest.includes(" ") && !ownNames.has(rest)) return null;
+    return findKey(rest);
+  };
+
+  const findKey = (key: string): Woman | null => {
     const hit = exact.get(key);
     if (hit !== undefined) return all[hit];
     // Typos: only for names of two or more words (a lone word must be exact), with the first letter right.

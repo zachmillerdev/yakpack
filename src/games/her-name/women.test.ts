@@ -73,6 +73,29 @@ describe("finding a woman", () => {
     expect(list.find("Queen Elizabeth III")).toBeNull();
   });
 
+  it("tries a name without a title in front, when it isn't found with it", () => {
+    const list = parseWomen({
+      built: "",
+      women: [
+        [1, "Elizabeth II", [], null, null],
+        [2, "Cleopatra", [], null, null],
+        [3, "Joan of Arc", [], null, null],
+        [4, "Lady Gaga", [], null, null],
+        [5, "Victoria Eugenie", ["Ena"], null, null],
+      ],
+      categories: {},
+    });
+    expect(list.find("Queen Elizabeth 2")?.name).toBe("Elizabeth II");
+    expect(list.find("Queen Cleopatra")?.name).toBe("Cleopatra");
+    expect(list.find("Saint Joan of Arc")?.name).toBe("Joan of Arc");
+    expect(list.find("St. Joan of Arc")?.name).toBe("Joan of Arc");
+    expect(list.find("Lady Gaga")?.name).toBe("Lady Gaga");
+    // One word left must be a woman's own name, not a nickname.
+    expect(list.find("Ena")?.name).toBe("Victoria Eugenie");
+    expect(list.find("Princess Ena")).toBeNull();
+    expect(list.find("Queen")).toBeNull();
+  });
+
   it("strips accents, punctuation and bracketed notes", () => {
     expect(normalizeName("Sinéad O’Connor (singer)")).toBe("sinead oconnor");
   });
