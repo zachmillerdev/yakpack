@@ -100,6 +100,20 @@ async function askWords(name, prompt) {
 const RULES =
   "Single words only: lowercase, letters a-z, no spaces, hyphens or proper nouns. Only words an ordinary adult player would recognize; nothing offensive.";
 
+/** A word and its simple family, when they're words: the root under -ed, -d, -ing, -s, -es, -er or -ers, and plurals. */
+function wordFamily(w) {
+  const out = new Set([w]);
+  for (const suffix of ["ed", "d", "ing", "s", "es", "er", "ers"]) {
+    if (!w.endsWith(suffix)) continue;
+    const stem = w.slice(0, -suffix.length);
+    for (const root of [stem, `${stem}e`]) if (root.length >= 3 && dictionary.has(root)) out.add(root);
+  }
+  const plurals = [];
+  for (const r of out) for (const plural of [`${r}s`, `${r}es`]) if (dictionary.has(plural)) plurals.push(plural);
+  for (const p of plurals) out.add(p);
+  return out;
+}
+
 /** Run tasks a few at a time. */
 async function pool(tasks, limit = 4) {
   const out = [];
@@ -154,6 +168,13 @@ await pool(
     console.log(`  ${t.id.padEnd(9)} ${String(themeWords[t.id].length).padStart(4)} theme words, ${hiddenWords[t.id].length} hidden words`);
   }),
 );
+// The best words always count for their theme, with their simple word family (SPONSORED brings in SPONSOR and
+// SPONSORS): otherwise a grid's best word could be worth less than a short word next to it.
+for (const t of THEMES) {
+  const set = new Set(themeWords[t.id]);
+  for (const w of hiddenWords[t.id]) for (const f of wordFamily(w)) set.add(f);
+  themeWords[t.id] = [...set].sort();
+}
 // Themes that include others (Nature includes every animal).
 for (const t of THEMES)
   for (const other of t.includes ?? []) themeWords[t.id] = [...new Set([...themeWords[t.id], ...themeWords[other]])].sort();

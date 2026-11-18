@@ -265,6 +265,8 @@ describe("playing the Daily", () => {
     expect(screen.getByRole("button", { name: /Turn sound (on|off)/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Leave" })).toBeInTheDocument();
 
+    // The page doesn't scroll while playing.
+    expect(document.documentElement.style.overflow).toBe("hidden");
     sounds();
     await user.keyboard("cat{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("CAT Theme word! +2");
@@ -305,6 +307,7 @@ describe("playing the Daily", () => {
     expect(saved).toEqual({ words: ["cast", "dogs", "cat"] });
     expect(localStorage.getItem(`dibs:daily:${day}`)).toBeNull();
     expect(screen.getByText("Best words you missed")).toBeInTheDocument();
+    expect(document.documentElement.style.overflow).toBe("");
     expect(screen.getByText("goat")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "All words →" })).toHaveAttribute("href", "/dibs/results/g_1");
   });

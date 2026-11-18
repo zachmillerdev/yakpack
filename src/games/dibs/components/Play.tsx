@@ -19,6 +19,7 @@ interface Props {
 /** One round in play: the theme and clock, messages, the word being traced, and the grid. Scores wait for the end. */
 export default function Play({ grid, deadline, toast, themeCount, onWord }: Props) {
   const now = useNow(true);
+  usePageLocked();
   const [current, setCurrent] = useState("");
   // The word just sent, kept on screen for a moment: in red, shaking, if it isn't a word.
   const [sent, setSent] = useState<{ word: string; verdict: Verdict; at: number } | null>(null);
@@ -106,4 +107,23 @@ export default function Play({ grid, deadline, toast, themeCount, onWord }: Prop
       </div>
     </div>
   );
+}
+
+/**
+ * While a round is on, the page doesn't scroll (or bounce), so a drag that misses the grid doesn't move everything.
+ * The round's screen is made to fit the window (see .playScreen).
+ */
+function usePageLocked() {
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const before = [html.style.overflow, body.style.overflow, html.style.overscrollBehavior];
+    window.scrollTo(0, 0);
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    return () => {
+      [html.style.overflow, body.style.overflow, html.style.overscrollBehavior] = before;
+    };
+  }, []);
 }
