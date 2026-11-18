@@ -130,6 +130,14 @@ function unlock(): void {
   }
 }
 if (typeof window !== "undefined") {
+  // On iPhones, web sounds follow the ringer switch unless the page says it plays media: then they play like a video,
+  // at the media volume, even on silent (the game's own speaker button still mutes them). Newer Safari only.
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
+  } catch {
+    // Not supported: the ringer switch decides, as before.
+  }
   // The end of a tap is what phones count as "the player did something" (the start of one doesn't count on iPhones).
   for (const type of ["pointerup", "touchend", "click", "keydown"]) window.addEventListener(type, unlock, { capture: true, passive: true });
   // Coming back to the page (a phone call, switching apps) can leave sound paused: wake it if the browser allows.
