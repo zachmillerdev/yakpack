@@ -32,7 +32,7 @@ export interface Women {
   find: (typed: string) => Woman | null;
 }
 
-/** "Beyoncé  Knowles-Carter!" → "beyonce knowles carter". */
+/** "Beyoncé  Knowles-Carter!" → "beyonce knowles carter". Numbers become roman numerals: "Elizabeth 2" → "elizabeth ii". */
 export function normalizeName(s: string): string {
   return s
     .normalize("NFD")
@@ -41,7 +41,21 @@ export function normalizeName(s: string): string {
     .replace(/\(.*?\)/g, " ")
     .replace(/['’.]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+    .trim()
+    .replace(/\b(\d{1,2})(?:st|nd|rd|th)?\b/g, (whole, n: string) => roman(Number(n)) ?? whole);
+}
+
+/** 1 → "i", 2 → "ii", … 39 → "xxxix" (a queen's or pope's number); null for 0 or 40 and up. */
+function roman(n: number): string | null {
+  if (n < 1 || n > 39) return null;
+  const ones = ["", "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"];
+  return "x".repeat(Math.floor(n / 10)) + ones[n % 10];
+}
+
+/** The roman numeral a name ends in ("elizabeth ii" → "ii"), or "" if none. */
+function endingNumeral(name: string): string {
+  const last = name.slice(name.lastIndexOf(" ") + 1);
+  return /^x{0,3}(ix|iv|v?i{0,3})$/.test(last) ? last : "";
 }
 
 /** How many typos a name of this length can have: none for short names, 1 for medium, 2 for long. */
@@ -111,10 +125,13 @@ export function parseWomen(file: WomenFile): Women {
     if (!key.includes(" ")) return null;
     const max = allowedTypos(key.length);
     if (!max) return null;
+    // A regnal number isn't a typo: "Elizabeth II" is never "Elizabeth I". Names ending in one must end in the same.
+    const number = endingNumeral(key);
     let best: number | null = null;
     for (let len = key.length - max; len <= key.length + max; len++)
       for (const [k, rank] of byLength.get(len) ?? [])
-        if (k[0] === key[0] && (best === null || rank < best) && k.includes(" ") && within(key, k, max)) best = rank;
+        if (k[0] === key[0] && (best === null || rank < best) && k.includes(" ") && endingNumeral(k) === number && within(key, k, max))
+          best = rank;
     return best === null ? null : all[best];
   };
 

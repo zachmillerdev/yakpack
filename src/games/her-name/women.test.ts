@@ -54,6 +54,25 @@ describe("finding a woman", () => {
     expect(list.find("Victoria")?.name).toBe("Victoria");
   });
 
+  it("takes numbers for roman numerals, and never reads a different number as a typo", () => {
+    const list = parseWomen({
+      built: "",
+      women: [
+        [1, "Elizabeth II", ["Queen Elizabeth II"], null, null],
+        [2, "Elizabeth I", ["Queen Elizabeth I"], null, null],
+        [3, "Mary I", [], null, null],
+      ],
+      categories: {},
+    });
+    expect(list.find("Elizabeth 2")?.name).toBe("Elizabeth II");
+    expect(list.find("elizabeth 2nd")?.name).toBe("Elizabeth II");
+    expect(list.find("Elizabeth 1")?.name).toBe("Elizabeth I");
+    expect(list.find("Queen Elizabeth 2")?.name).toBe("Elizabeth II");
+    expect(list.find("Queen Elizabth 1")?.name).toBe("Elizabeth I"); // a typo, but the right number
+    expect(list.find("Mary 2")).toBeNull();
+    expect(list.find("Queen Elizabeth III")).toBeNull();
+  });
+
   it("strips accents, punctuation and bracketed notes", () => {
     expect(normalizeName("Sinéad O’Connor (singer)")).toBe("sinead oconnor");
   });
