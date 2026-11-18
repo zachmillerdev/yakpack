@@ -11,8 +11,8 @@ import Pager, { usePaged } from "../../games/ballpark/components/Pager";
 import ui from "../../games/ballpark/components/ui.module.css";
 import styles from "./DailyPages.module.css";
 
-/** A game's page frame (SliceShell, BallparkShell). */
-export type Shell = ComponentType<{ children: ReactNode; back?: { to: string; label: string }; header?: boolean }>;
+/** A game's page frame (SliceShell, BallparkShell). `logo: false` leaves out the game's name under the back link, if it can. */
+export type Shell = ComponentType<{ children: ReactNode; back?: { to: string; label: string }; header?: boolean; logo?: boolean }>;
 
 export type Finished = Extract<DailyResults, { status: "finished" }>;
 
@@ -86,9 +86,10 @@ export function DailyPage({ info, Shell, Room, Detail }: PageProps) {
     );
   }
 
+  // The results (and the moment before them) skip the game's name: the results say which game it is.
   if (!results) {
     return (
-      <Shell back={back}>
+      <Shell back={back} logo={false}>
         <section className={ui.panel}>
           <p className={ui.muted}>Loading…</p>
         </section>
@@ -98,7 +99,7 @@ export function DailyPage({ info, Shell, Room, Detail }: PageProps) {
 
   if (results.status === "finished") {
     return (
-      <Shell back={back}>
+      <Shell back={back} logo={false}>
         <DailyResultsView r={results} isToday={isToday} info={info} share={api.shareResults} Detail={Detail} />
       </Shell>
     );

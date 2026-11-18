@@ -286,7 +286,10 @@ describe("playing the Daily", () => {
     expect(screen.getByRole("status")).toHaveTextContent("⭐ DOGS The best word! +20");
     expect(sounds().at(-1)).toBe("hiddenWord");
     await user.keyboard("cast{Enter}");
-    expect(screen.getByText("24 points · 3 words")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("CAST +2");
+    // No running score or word list while playing: those wait for the results.
+    expect(screen.queryByText(/points ·/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Your words" })).not.toBeInTheDocument();
     // Kept in the browser, so a reload carries on.
     expect(JSON.parse(localStorage.getItem(`dibs:daily:${day}`)!).found).toEqual(["cast", "dogs", "cat"]);
 

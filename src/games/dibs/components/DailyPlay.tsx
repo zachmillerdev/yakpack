@@ -125,30 +125,9 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
     );
   }
 
-  const words = found.map((w) => ({
-    word: w,
-    points: pointsFor(w, { theme: grid.themeWords.includes(w), hidden: w === grid.hidden }),
-    theme: grid.themeWords.includes(w),
-    hidden: w === grid.hidden,
-  }));
-  const total = words.reduce((s, w) => s + w.points, 0);
   return (
     <div className={`${styles.roomColumn} ${styles.playScreen}`}>
-      <Play
-        grid={grid}
-        kicker={`Daily #${number}`}
-        scores={
-          <div className={styles.scores}>
-            <span className={styles.score}>
-              {total} {total === 1 ? "point" : "points"} · {found.length} {found.length === 1 ? "word" : "words"}
-            </span>
-          </div>
-        }
-        deadline={deadline}
-        words={words}
-        toast={toast}
-        onWord={onWord}
-      />
+      <Play grid={grid} deadline={deadline} toast={toast} onWord={onWord} />
       {/* The Daily's number, sound on or off, and Leave, at the bottom like a room's. */}
       <div className={styles.roomFooter}>
         <span>

@@ -599,18 +599,6 @@
 .timer.low {
   background: var(--bad);
 }
-.scores {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.score {
-  border-radius: 999px;
-  padding: 3px 12px;
-  font: 700 0.85rem var(--f-display);
-  background: #fff;
-  border: 1.5px solid var(--edge);
-}
 
 .grid {
   display: grid;
