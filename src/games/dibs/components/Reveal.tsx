@@ -6,11 +6,8 @@ import Grid from "./Grid";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 
-/** About how long the whole reveal takes, however many words there are (seconds), not counting the hidden word. */
-const BUDGET_MS = 24_000;
-/** The fastest and slowest a word can go by (milliseconds). */
-const FASTEST_MS = 500;
-const SLOWEST_MS = 1200;
+/** How long each word takes, tracing included (milliseconds): the same in every round, however many words. */
+const WORD_MS = 700;
 
 interface Step {
   word: string;
@@ -47,9 +44,6 @@ export default function Reveal({ room, onDone }: { room: RoomView; onDone: () =>
   useEffect(() => {
     let cancelled = false;
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const plain = steps.filter((s) => !s.hidden).length;
-    // The same time for every word: about BUDGET_MS in all, between FASTEST_MS and SLOWEST_MS a word.
-    const perWord = Math.min(SLOWEST_MS, Math.max(FASTEST_MS, BUDGET_MS / Math.max(1, plain)));
     void (async () => {
       await wait(500);
       for (const [i, step] of steps.entries()) {
@@ -61,7 +55,7 @@ export default function Reveal({ room, onDone }: { room: RoomView; onDone: () =>
           setIntro(false);
         }
         setIndex(i);
-        const gap = step.hidden ? 1400 : perWord;
+        const gap = step.hidden ? 1400 : WORD_MS;
         const perTile = step.hidden ? 90 : Math.min(70, gap / (step.path.length + 2));
         for (let t = 1; t <= step.path.length; t++) {
           if (cancelled) return;
@@ -71,7 +65,7 @@ export default function Reveal({ room, onDone }: { room: RoomView; onDone: () =>
         }
         setScores((s) => ({ ...s, [step.by]: (s[step.by] ?? 0) + step.points }));
         if (step.hidden) play("hiddenWord");
-        // The tracing counts toward the word's time, so the whole reveal keeps to about BUDGET_MS.
+        // The tracing counts toward the word's time, so every word takes WORD_MS.
         await wait(step.hidden ? gap : Math.max(90, gap - perTile * step.path.length));
       }
       if (cancelled) return;

@@ -502,8 +502,10 @@ describe("the reveal at the end of a round with friends", () => {
     expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
     const score = (name: string) => screen.getByText(name, { selector: "li > span" }).closest("li")!.querySelector("b")!.textContent;
     expect([score("Ann"), score("Bob")]).toEqual(["0", "0"]);
-    // CAT (+2) first, then GOAT (+4)…
-    await act(() => vi.advanceTimersByTimeAsync(2_500));
+    // CAT (+2) first, then GOAT (+4), 0.7 seconds each, however many words there are…
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    expect([score("Ann"), score("Bob")]).toEqual(["0", "2"]);
+    await act(() => vi.advanceTimersByTimeAsync(600));
     expect([score("Ann"), score("Bob")]).toEqual(["4", "2"]);
     // …then the hidden word, then the standings.
     await act(() => vi.advanceTimersByTimeAsync(10_000));
