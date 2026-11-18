@@ -11,9 +11,43 @@ import { matchAnswer } from "./match";
 export const MIN_ANSWERS = 5;
 export const MAX_ANSWERS = 8;
 
+/**
+ * What kind of question a category is: a game never has two of the same (two "which country grows the most…", say).
+ * Every category has one. The titles are for reading the list, not shown in the game.
+ */
+export const TOPICS = {
+  films: "Films at the box office",
+  "artist-songs": "An artist's top songs",
+  music: "Music charts and artists",
+  screen: "TV, film and books (not box office)",
+  athletes: "Athletes' records",
+  teams: "Teams and clubs",
+  olympics: "Olympic medals",
+  produce: "What countries produce or farm",
+  countries: "Countries by population or size",
+  geography: "Countries' geography",
+  "country-culture": "Countries' culture and habits",
+  states: "US states and provinces",
+  cities: "Cities",
+  nature: "Mountains, lakes, rivers, islands",
+  science: "Science and the body",
+  history: "Presidents, rulers and history",
+  travel: "Travel and landmarks",
+  business: "Companies, brands and cars",
+  money: "Money and wealth",
+  games: "Video games and games",
+  internet: "The internet and social media",
+  words: "Names, words and languages",
+  survey: "Survey says",
+  chicago: "Chicago",
+} as const;
+export type Topic = keyof typeof TOPICS;
+
 interface CategoryData {
   id: string;
   title: string;
+  /** What kind of question it is (see TOPICS): a game has at most one of each. */
+  topic: Topic;
   /** What's being measured, for the reveal: "Population", "Area". */
   measure: string;
   /** The list players pick from. Leave it out for free typing. */
@@ -85,6 +119,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-countries",
     title: "Most populous countries",
+    topic: "countries",
     measure: "Population",
     list: "country",
     answers: [
@@ -102,6 +137,7 @@ const DATA: CategoryData[] = [
   {
     id: "biggest-countries",
     title: "Biggest countries by area",
+    topic: "countries",
     measure: "Total area",
     list: "country",
     answers: [
@@ -120,6 +156,7 @@ const DATA: CategoryData[] = [
   {
     id: "spoken-languages",
     title: "Most-spoken languages",
+    topic: "words",
     measure: "Speakers",
     list: "language",
     answers: [
@@ -141,6 +178,7 @@ const DATA: CategoryData[] = [
   {
     id: "olympic-golds",
     title: "Countries with the most Summer Olympic gold medals",
+    topic: "olympics",
     measure: "Gold medals",
     list: "olympic",
     answers: [
@@ -159,6 +197,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-states",
     title: "Most populous US states",
+    topic: "states",
     measure: "Population",
     list: "state",
     answers: [
@@ -179,6 +218,7 @@ const DATA: CategoryData[] = [
   {
     id: "biggest-states",
     title: "Biggest US states by area",
+    topic: "states",
     measure: "Total area",
     list: "state",
     answers: [
@@ -197,6 +237,7 @@ const DATA: CategoryData[] = [
   {
     id: "visited-countries",
     title: "Most-visited countries",
+    topic: "travel",
     measure: "International visitors, 2024",
     list: "country",
     answers: [
@@ -218,6 +259,7 @@ const DATA: CategoryData[] = [
   {
     id: "least-populous-countries",
     title: "Least populous countries",
+    topic: "countries",
     measure: "Population",
     list: "country",
     order: "least",
@@ -237,6 +279,7 @@ const DATA: CategoryData[] = [
   {
     id: "smallest-countries",
     title: "Smallest countries by area",
+    topic: "countries",
     measure: "Total area",
     list: "country",
     order: "least",
@@ -256,6 +299,7 @@ const DATA: CategoryData[] = [
   {
     id: "least-populous-states",
     title: "Least populous US states",
+    topic: "states",
     measure: "Population",
     list: "state",
     order: "least",
@@ -275,6 +319,7 @@ const DATA: CategoryData[] = [
   {
     id: "smallest-states",
     title: "Smallest US states by area",
+    topic: "states",
     measure: "Total area",
     list: "state",
     order: "least",
@@ -294,6 +339,7 @@ const DATA: CategoryData[] = [
   {
     id: "world-cup-wins",
     title: "Countries with the most men's World Cup wins",
+    topic: "teams",
     measure: "Titles",
     list: "worldcup",
     answers: [
@@ -312,6 +358,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-economies",
     title: "Countries with the largest economies",
+    topic: "money",
     measure: "GDP, 2026",
     list: "country",
     answers: [
@@ -330,6 +377,7 @@ const DATA: CategoryData[] = [
   {
     id: "world-heritage-sites",
     title: "Countries with the most UNESCO World Heritage Sites",
+    topic: "country-culture",
     measure: "Sites",
     list: "country",
     answers: [
@@ -348,6 +396,7 @@ const DATA: CategoryData[] = [
   {
     id: "winter-golds",
     title: "Countries with the most Winter Olympic gold medals",
+    topic: "olympics",
     measure: "Gold medals",
     list: "olympic",
     answers: [
@@ -366,6 +415,7 @@ const DATA: CategoryData[] = [
   {
     id: "oil-producers",
     title: "Countries that produce the most oil",
+    topic: "produce",
     measure: "Oil production, 2023",
     list: "country",
     answers: [
@@ -384,6 +434,7 @@ const DATA: CategoryData[] = [
   {
     id: "coffee-producers",
     title: "Countries that grow the most coffee",
+    topic: "produce",
     measure: "Coffee harvest, 2024/25",
     list: "country",
     answers: [
@@ -402,6 +453,7 @@ const DATA: CategoryData[] = [
   {
     id: "highest-states",
     title: "US states with the highest peaks",
+    topic: "states",
     measure: "Highest point",
     list: "state",
     answers: [
@@ -420,6 +472,7 @@ const DATA: CategoryData[] = [
   {
     id: "crust-elements",
     title: "Most common elements in Earth's crust",
+    topic: "science",
     measure: "Share of the crust, by mass",
     list: "element",
     answers: [
@@ -438,6 +491,7 @@ const DATA: CategoryData[] = [
   {
     id: "densest-elements",
     title: "Densest elements",
+    topic: "science",
     measure: "Density",
     list: "element",
     answers: [
@@ -456,6 +510,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-moons",
     title: "Largest moons in the Solar System by diameter",
+    topic: "science",
     measure: "Diameter",
     list: "moon",
     answers: [
@@ -473,6 +528,7 @@ const DATA: CategoryData[] = [
   {
     id: "oldest-presidents",
     title: "Oldest presidents when they took office",
+    topic: "history",
     measure: "Age at first inauguration",
     list: "president",
     answers: [
@@ -491,6 +547,7 @@ const DATA: CategoryData[] = [
   {
     id: "youngest-presidents",
     title: "Youngest presidents when they took office",
+    topic: "history",
     measure: "Age at first inauguration",
     list: "president",
     order: "least",
@@ -510,6 +567,7 @@ const DATA: CategoryData[] = [
   {
     id: "pixar-box-office",
     title: "Pixar's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -528,6 +586,7 @@ const DATA: CategoryData[] = [
   {
     id: "disney-animation-box-office",
     title: "Disney Animation's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -546,6 +605,7 @@ const DATA: CategoryData[] = [
   {
     id: "mcu-box-office",
     title: "Highest-grossing Marvel Cinematic Universe films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -564,6 +624,7 @@ const DATA: CategoryData[] = [
   {
     id: "star-wars-box-office",
     title: "Highest-grossing Star Wars films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -582,6 +643,7 @@ const DATA: CategoryData[] = [
   {
     id: "best-selling-consoles",
     title: "Best-selling video game consoles",
+    topic: "games",
     measure: "Units sold",
     list: "console",
     answers: [
@@ -600,6 +662,7 @@ const DATA: CategoryData[] = [
   {
     id: "world-series-titles",
     title: "MLB teams with the most World Series titles",
+    topic: "teams",
     measure: "Titles",
     list: "mlbteam",
     answers: [
@@ -618,6 +681,7 @@ const DATA: CategoryData[] = [
   {
     id: "career-home-runs",
     title: "MLB players with the most career home runs",
+    topic: "athletes",
     measure: "Home runs",
     list: "mlbplayer",
     answers: [
@@ -636,6 +700,7 @@ const DATA: CategoryData[] = [
   {
     id: "grand-slam-titles",
     title: "Men with the most Grand Slam singles titles",
+    topic: "athletes",
     measure: "Titles",
     list: "tennis",
     answers: [
@@ -654,6 +719,7 @@ const DATA: CategoryData[] = [
   {
     id: "f1-race-wins",
     title: "Drivers with the most Formula 1 race wins",
+    topic: "athletes",
     measure: "Race wins",
     list: "f1",
     answers: [
@@ -672,6 +738,7 @@ const DATA: CategoryData[] = [
   {
     id: "champions-league-titles",
     title: "Clubs with the most Champions League titles",
+    topic: "teams",
     measure: "Titles",
     list: "club",
     answers: [
@@ -690,6 +757,7 @@ const DATA: CategoryData[] = [
   {
     id: "wine-producers",
     title: "Countries that produce the most wine",
+    topic: "produce",
     measure: "Wine produced, 2024",
     list: "country",
     answers: [
@@ -708,6 +776,7 @@ const DATA: CategoryData[] = [
   {
     id: "cocoa-producers",
     title: "Countries that grow the most cocoa",
+    topic: "produce",
     measure: "Cocoa beans grown, 2024",
     list: "country",
     answers: [
@@ -726,6 +795,7 @@ const DATA: CategoryData[] = [
   {
     id: "mcdonalds-countries",
     title: "Countries with the most McDonald's",
+    topic: "country-culture",
     measure: "McDonald's restaurants",
     list: "country",
     answers: [
@@ -744,6 +814,7 @@ const DATA: CategoryData[] = [
   {
     id: "longest-coastlines",
     title: "Countries with the longest coastlines",
+    topic: "geography",
     measure: "Coastline",
     list: "country",
     answers: [
@@ -762,6 +833,7 @@ const DATA: CategoryData[] = [
   {
     id: "paris-2024-medals",
     title: "Countries with the most medals at the Paris 2024 Olympics",
+    topic: "olympics",
     measure: "Medals",
     list: "olympic",
     answers: [
@@ -780,6 +852,7 @@ const DATA: CategoryData[] = [
   {
     id: "nobel-countries",
     title: "Countries with the most Nobel laureates",
+    topic: "country-culture",
     measure: "Nobel laureates",
     list: "country",
     answers: [
@@ -798,6 +871,7 @@ const DATA: CategoryData[] = [
   {
     id: "presidential-vetoes",
     title: "Presidents with the most vetoes",
+    topic: "history",
     measure: "Vetoes",
     list: "president",
     answers: [
@@ -816,6 +890,7 @@ const DATA: CategoryData[] = [
   {
     id: "tallest-mountains",
     title: "Tallest mountains",
+    topic: "nature",
     measure: "Height",
     answers: [
       { id: "mount-everest", label: "Mount Everest", value: 8849, valueText: "8,849 m", aliases: ["Everest", "Sagarmatha", "Chomolungma"] },
@@ -833,6 +908,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-lakes",
     title: "Largest lakes by area",
+    topic: "nature",
     measure: "Surface area",
     answers: [
       { id: "caspian-sea", label: "Caspian Sea", value: 389000, valueText: "389,000 km²", aliases: ["Caspian"] },
@@ -849,6 +925,7 @@ const DATA: CategoryData[] = [
   {
     id: "longest-rivers",
     title: "Longest rivers",
+    topic: "nature",
     measure: "Length",
     answers: [
       { id: "nile", label: "Nile", value: 6650, valueText: "6,650 km", aliases: ["Nile River", "River Nile"] },
@@ -866,6 +943,7 @@ const DATA: CategoryData[] = [
   {
     id: "national-park-visits",
     title: "Most-visited US national parks",
+    topic: "travel",
     measure: "Visits, 2025",
     list: "nationalpark",
     answers: [
@@ -884,6 +962,7 @@ const DATA: CategoryData[] = [
   {
     id: "busiest-airports",
     title: "Busiest airports",
+    topic: "travel",
     measure: "Passengers, 2025",
     list: "worldcity",
     answers: [
@@ -902,6 +981,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-us-cities",
     title: "Most populous US cities",
+    topic: "cities",
     measure: "Population",
     list: "uscity",
     answers: [
@@ -920,6 +1000,7 @@ const DATA: CategoryData[] = [
   {
     id: "fortune-500",
     title: "Largest US companies by revenue",
+    topic: "business",
     measure: "Revenue",
     answers: [
       { id: "amazon", label: "Amazon", value: 716.9, valueText: "$716.9 billion", aliases: ["AMZN"] },
@@ -937,6 +1018,7 @@ const DATA: CategoryData[] = [
   {
     id: "concert-tours",
     title: "Artists with the highest-grossing tours",
+    topic: "music",
     measure: "Tour gross",
     list: "artist",
     people: true,
@@ -956,6 +1038,7 @@ const DATA: CategoryData[] = [
   {
     id: "instagram-followers",
     title: "Most-followed Instagram accounts",
+    topic: "internet",
     measure: "Followers",
     people: true,
     noShortcuts: true,
@@ -975,6 +1058,7 @@ const DATA: CategoryData[] = [
   {
     id: "expensive-paintings",
     title: "Artists of the most expensive paintings ever sold",
+    topic: "money",
     measure: "Sale price",
     people: true,
     answers: [
@@ -993,6 +1077,7 @@ const DATA: CategoryData[] = [
   {
     id: "best-selling-games",
     title: "Best-selling video games",
+    topic: "games",
     measure: "Copies sold",
     answers: [
       { id: "tetris", label: "Tetris", value: 520, valueText: "520 million (all versions)" },
@@ -1010,6 +1095,7 @@ const DATA: CategoryData[] = [
   {
     id: "baby-boy-names-2025",
     title: "Most popular baby boy names",
+    topic: "words",
     measure: "Boys given the name, 2025",
     exactSpelling: true,
     answers: [
@@ -1028,6 +1114,7 @@ const DATA: CategoryData[] = [
   {
     id: "baby-girl-names-2025",
     title: "Most popular baby girl names",
+    topic: "words",
     measure: "Girls given the name, 2025",
     exactSpelling: true,
     answers: [
@@ -1046,6 +1133,7 @@ const DATA: CategoryData[] = [
   {
     id: "mens-names-century",
     title: "Most common men's names of the last 100 years",
+    topic: "words",
     measure: "Boys given the name, 1926–2025",
     exactSpelling: true,
     answers: [
@@ -1064,6 +1152,7 @@ const DATA: CategoryData[] = [
   {
     id: "womens-names-century",
     title: "Most common women's names of the last 100 years",
+    topic: "words",
     measure: "Girls given the name, 1926–2025",
     exactSpelling: true,
     answers: [
@@ -1082,6 +1171,7 @@ const DATA: CategoryData[] = [
   {
     id: "common-surnames",
     title: "Most common last names in the US",
+    topic: "words",
     measure: "People with the name",
     exactSpelling: true,
     answers: [
@@ -1100,6 +1190,7 @@ const DATA: CategoryData[] = [
   {
     id: "car-brands-2025",
     title: "Best-selling car brands in the US",
+    topic: "business",
     measure: "Vehicles sold, 2025",
     answers: [
       { id: "toyota", label: "Toyota", value: 2147811, valueText: "2.15 million", aliases: ["TM"] },
@@ -1117,6 +1208,7 @@ const DATA: CategoryData[] = [
   {
     id: "us-home-languages",
     title: "Languages spoken at home in the US, besides English and Spanish",
+    topic: "words",
     measure: "Speakers at home, 2020",
     list: "language",
     answers: [
@@ -1135,6 +1227,7 @@ const DATA: CategoryData[] = [
   {
     id: "highest-rent-cities",
     title: "US cities with the highest rent",
+    topic: "money",
     measure: "Median 1-bedroom rent, October 2026",
     list: "uscity",
     answers: [
@@ -1153,6 +1246,7 @@ const DATA: CategoryData[] = [
   {
     id: "beer-per-person",
     title: "Countries that drink the most beer per capita",
+    topic: "country-culture",
     measure: "Beer per capita, 2024",
     list: "country",
     answers: [
@@ -1171,6 +1265,7 @@ const DATA: CategoryData[] = [
   {
     id: "wine-drinkers",
     title: "Countries that drink the most wine",
+    topic: "country-culture",
     measure: "Wine consumed, 2024",
     list: "country",
     answers: [
@@ -1189,6 +1284,7 @@ const DATA: CategoryData[] = [
   {
     id: "billionaire-countries",
     title: "Countries with the most billionaires",
+    topic: "money",
     measure: "Billionaires, 2026",
     list: "country",
     answers: [
@@ -1207,6 +1303,7 @@ const DATA: CategoryData[] = [
   {
     id: "richest-people",
     title: "Richest people in the world",
+    topic: "money",
     measure: "Net worth, 2026",
     people: true,
     answers: [
@@ -1225,6 +1322,7 @@ const DATA: CategoryData[] = [
   {
     id: "highest-paid-athletes",
     title: "Highest-paid athletes",
+    topic: "athletes",
     measure: "Earnings, 2026",
     people: true,
     answers: [
@@ -1243,6 +1341,7 @@ const DATA: CategoryData[] = [
   {
     id: "gdp-per-person",
     title: "Countries with the highest GDP per capita",
+    topic: "money",
     measure: "GDP per capita, 2026",
     list: "country",
     answers: [
@@ -1261,6 +1360,7 @@ const DATA: CategoryData[] = [
   {
     id: "life-expectancy",
     title: "Countries where people live the longest",
+    topic: "countries",
     measure: "Life expectancy at birth, 2023",
     list: "country",
     answers: [
@@ -1279,6 +1379,7 @@ const DATA: CategoryData[] = [
   {
     id: "richest-states",
     title: "States with the highest household income",
+    topic: "money",
     measure: "Median household income, 2023",
     list: "state",
     answers: [
@@ -1297,6 +1398,7 @@ const DATA: CategoryData[] = [
   {
     id: "home-prices",
     title: "Most expensive states to buy a home",
+    topic: "money",
     measure: "Typical home value, March 2026",
     list: "state",
     answers: [
@@ -1315,6 +1417,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-songs",
     title: "Most-streamed songs on Spotify",
+    topic: "music",
     measure: "Spotify streams",
     answers: [
       { id: "blinding-lights", label: "Blinding Lights", value: 5677.8, valueText: "5.68 billion streams (The Weeknd)" },
@@ -1332,6 +1435,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-artists",
     title: "Most-streamed artists on Spotify",
+    topic: "music",
     measure: "Spotify streams",
     list: "artist",
     people: true,
@@ -1351,6 +1455,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-listeners",
     title: "Artists with the most monthly Spotify listeners",
+    topic: "music",
     measure: "Monthly listeners, November 2026",
     list: "artist",
     people: true,
@@ -1370,6 +1475,7 @@ const DATA: CategoryData[] = [
   {
     id: "youtube-music-videos",
     title: "Most-viewed music videos on YouTube",
+    topic: "music",
     measure: "YouTube views",
     answers: [
       { id: "despacito", label: "Despacito", value: 9.07, valueText: "9.07 billion views (Luis Fonsi ft. Daddy Yankee)" },
@@ -1387,6 +1493,7 @@ const DATA: CategoryData[] = [
   {
     id: "riaa-artists",
     title: "Best-selling artists in the US",
+    topic: "music",
     measure: "Certified units",
     list: "artist",
     people: true,
@@ -1406,6 +1513,7 @@ const DATA: CategoryData[] = [
   {
     id: "hot-100-top-10s",
     title: "Artists with the most top-10 hits on the Billboard Hot 100",
+    topic: "music",
     measure: "Top-10 hits",
     list: "artist",
     people: true,
@@ -1425,6 +1533,7 @@ const DATA: CategoryData[] = [
   {
     id: "grammy-wins",
     title: "People with the most Grammy wins",
+    topic: "music",
     measure: "Grammys won",
     people: true,
     answers: [
@@ -1443,6 +1552,7 @@ const DATA: CategoryData[] = [
   {
     id: "grammy-nominations",
     title: "People with the most Grammy nominations",
+    topic: "music",
     measure: "Grammy nominations",
     people: true,
     answers: [
@@ -1461,6 +1571,7 @@ const DATA: CategoryData[] = [
   {
     id: "halftime-shows",
     title: "Headliners of the most-watched Super Bowl halftime shows",
+    topic: "music",
     measure: "US viewers",
     list: "artist",
     people: true,
@@ -1480,6 +1591,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-cattle",
     title: "Countries with the most cattle",
+    topic: "produce",
     measure: "Cattle, 2023",
     list: "country",
     answers: [
@@ -1498,6 +1610,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-sheep",
     title: "Countries with the most sheep",
+    topic: "produce",
     measure: "Sheep, 2024",
     list: "country",
     answers: [
@@ -1516,6 +1629,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-goats",
     title: "Countries with the most goats",
+    topic: "produce",
     measure: "Goats, 2023",
     list: "country",
     answers: [
@@ -1534,6 +1648,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-poultry",
     title: "Countries with the most poultry",
+    topic: "produce",
     measure: "Poultry, 2023",
     list: "country",
     answers: [
@@ -1552,6 +1667,7 @@ const DATA: CategoryData[] = [
   {
     id: "honey-producers",
     title: "Countries that produce the most honey",
+    topic: "produce",
     measure: "Honey produced, 2022",
     list: "country",
     answers: [
@@ -1570,6 +1686,7 @@ const DATA: CategoryData[] = [
   {
     id: "mammal-species",
     title: "Countries with the most mammal species",
+    topic: "geography",
     measure: "Native mammal species",
     list: "country",
     answers: [
@@ -1588,6 +1705,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-cities-world",
     title: "Most populous cities in the world",
+    topic: "cities",
     measure: "Urban area population, 2025",
     list: "worldcity",
     answers: [
@@ -1606,6 +1724,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-islands",
     title: "Largest islands by area",
+    topic: "nature",
     measure: "Area",
     answers: [
       { id: "greenland", label: "Greenland", value: 2130800, valueText: "2,130,800 km²", aliases: ["Greenland main island"] },
@@ -1623,6 +1742,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-deserts",
     title: "Largest deserts by area",
+    topic: "nature",
     measure: "Area",
     answers: [
       { id: "antarctic-desert", label: "Antarctic Desert", value: 14.2, valueText: "14.2 million km²", aliases: ["Antarctica", "Antarctic"] },
@@ -1639,6 +1759,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-visited-cities",
     title: "Cities with the most international visitors",
+    topic: "travel",
     measure: "International arrivals, 2025",
     list: "worldcity",
     answers: [
@@ -1657,6 +1778,7 @@ const DATA: CategoryData[] = [
   {
     id: "us-metro-areas",
     title: "Most populous US metro areas",
+    topic: "cities",
     measure: "Metro population, 2025",
     list: "uscity",
     answers: [
@@ -1675,6 +1797,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-counties",
     title: "US states with the most counties",
+    topic: "states",
     measure: "Counties",
     list: "state",
     answers: [
@@ -1693,6 +1816,7 @@ const DATA: CategoryData[] = [
   {
     id: "planets",
     title: "Largest planets in the Solar System by diameter",
+    topic: "science",
     measure: "Diameter",
     answers: [
       { id: "jupiter", label: "Jupiter", value: 139820, valueText: "139,820 km across" },
@@ -1709,6 +1833,7 @@ const DATA: CategoryData[] = [
   {
     id: "brightest-stars",
     title: "Brightest stars in the night sky",
+    topic: "science",
     measure: "Apparent magnitude",
     answers: [
       { id: "sirius", label: "Sirius", value: 3.8371, valueText: "magnitude -1.46" },
@@ -1726,6 +1851,7 @@ const DATA: CategoryData[] = [
   {
     id: "peak-market-value",
     title: "Companies with the highest market value ever",
+    topic: "business",
     measure: "Peak market value",
     answers: [
       { id: "nvidia", label: "Nvidia", value: 5724, valueText: "$5.72 trillion", aliases: ["NVDA"] },
@@ -1743,6 +1869,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-us-banks",
     title: "Largest US banks by assets",
+    topic: "business",
     measure: "Total assets, June 2026",
     answers: [
       { id: "jpmorgan-chase", label: "JPMorgan Chase", value: 5015, valueText: "$5,015 billion", aliases: ["JPMorgan", "JP Morgan", "Chase", "JPM"] },
@@ -1760,6 +1887,7 @@ const DATA: CategoryData[] = [
   {
     id: "biggest-exporters",
     title: "Countries that export the most",
+    topic: "produce",
     measure: "Exports, 2024",
     list: "country",
     answers: [
@@ -1778,6 +1906,7 @@ const DATA: CategoryData[] = [
   {
     id: "chain-locations",
     title: "Restaurant chains with the most US locations",
+    topic: "business",
     measure: "US locations",
     answers: [
       { id: "subway", label: "Subway", value: 20110, valueText: "20,110 locations" },
@@ -1795,6 +1924,7 @@ const DATA: CategoryData[] = [
   {
     id: "tea-producers",
     title: "Countries that grow the most tea",
+    topic: "produce",
     measure: "Tea grown, 2022",
     list: "country",
     answers: [
@@ -1813,6 +1943,7 @@ const DATA: CategoryData[] = [
   {
     id: "rice-producers",
     title: "Countries that grow the most rice",
+    topic: "produce",
     measure: "Rice grown, 2023",
     list: "country",
     answers: [
@@ -1831,6 +1962,7 @@ const DATA: CategoryData[] = [
   {
     id: "cheese-producers",
     title: "Countries that make the most cheese",
+    topic: "produce",
     measure: "Cheese made, 2021",
     list: "country",
     answers: [
@@ -1849,6 +1981,7 @@ const DATA: CategoryData[] = [
   {
     id: "banana-producers",
     title: "Countries that grow the most bananas",
+    topic: "produce",
     measure: "Bananas grown, 2023",
     list: "country",
     answers: [
@@ -1867,6 +2000,7 @@ const DATA: CategoryData[] = [
   {
     id: "highest-grossing-films",
     title: "Highest-grossing films of all time",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -1885,6 +2019,7 @@ const DATA: CategoryData[] = [
   {
     id: "highest-grossing-animated",
     title: "Highest-grossing animated films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -1903,6 +2038,7 @@ const DATA: CategoryData[] = [
   {
     id: "longest-running-broadway",
     title: "Longest-running Broadway shows",
+    topic: "screen",
     measure: "Performances",
     noShortcuts: true,
     answers: [
@@ -1921,6 +2057,7 @@ const DATA: CategoryData[] = [
   {
     id: "highest-grossing-actors",
     title: "Actors whose films have earned the most",
+    topic: "films",
     measure: "Worldwide box office, leading roles",
     people: true,
     answers: [
@@ -1939,6 +2076,7 @@ const DATA: CategoryData[] = [
   {
     id: "best-selling-switch-games",
     title: "Best-selling Nintendo Switch games",
+    topic: "games",
     measure: "Copies sold",
     noShortcuts: true,
     answers: [
@@ -1957,6 +2095,7 @@ const DATA: CategoryData[] = [
   {
     id: "youtube-subscribers",
     title: "Most-subscribed YouTube channels",
+    topic: "internet",
     measure: "Subscribers",
     noShortcuts: true,
     answers: [
@@ -1975,6 +2114,7 @@ const DATA: CategoryData[] = [
   {
     id: "tiktok-followers",
     title: "Most-followed TikTok accounts",
+    topic: "internet",
     measure: "Followers",
     people: true,
     answers: [
@@ -1993,6 +2133,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-downloaded-apps-2025",
     title: "Most-downloaded apps of 2025",
+    topic: "internet",
     measure: "Downloads, 2025",
     noShortcuts: true,
     answers: [
@@ -2011,6 +2152,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-electoral-votes",
     title: "Presidents who won the most electoral votes in one election",
+    topic: "history",
     measure: "Electoral votes",
     list: "president",
     answers: [
@@ -2029,6 +2171,7 @@ const DATA: CategoryData[] = [
   {
     id: "theme-parks",
     title: "Most-visited theme parks",
+    topic: "travel",
     measure: "Visitors, 2024",
     noShortcuts: true,
     answers: [
@@ -2047,6 +2190,7 @@ const DATA: CategoryData[] = [
   {
     id: "busiest-ports",
     title: "Busiest container ports",
+    topic: "travel",
     measure: "Containers handled, 2024",
     list: "worldcity",
     answers: [
@@ -2065,6 +2209,7 @@ const DATA: CategoryData[] = [
   {
     id: "car-producers",
     title: "Countries that make the most cars",
+    topic: "produce",
     measure: "Vehicles made, 2025",
     list: "country",
     answers: [
@@ -2083,6 +2228,7 @@ const DATA: CategoryData[] = [
   {
     id: "longest-reigning-monarchs",
     title: "Longest-reigning English and British monarchs",
+    topic: "history",
     measure: "Reign",
     people: true,
     noShortcuts: true,
@@ -2102,6 +2248,7 @@ const DATA: CategoryData[] = [
   {
     id: "potato-producers",
     title: "Countries that grow the most potatoes",
+    topic: "produce",
     measure: "Potatoes grown, 2023",
     list: "country",
     answers: [
@@ -2120,6 +2267,7 @@ const DATA: CategoryData[] = [
   {
     id: "wheat-producers",
     title: "Countries that grow the most wheat",
+    topic: "produce",
     measure: "Wheat grown, 2023",
     list: "country",
     answers: [
@@ -2138,6 +2286,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-national-parks",
     title: "Largest US national parks by area",
+    topic: "nature",
     measure: "Area",
     list: "nationalpark",
     answers: [
@@ -2155,6 +2304,7 @@ const DATA: CategoryData[] = [
   {
     id: "busiest-us-airports",
     title: "Busiest US airports",
+    topic: "travel",
     measure: "Passengers boarding, 2025",
     list: "uscity",
     answers: [
@@ -2173,6 +2323,7 @@ const DATA: CategoryData[] = [
   {
     id: "soybean-producers",
     title: "Countries that grow the most soybeans",
+    topic: "produce",
     measure: "Soybeans grown, 2023",
     list: "country",
     answers: [
@@ -2191,6 +2342,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-african-countries",
     title: "Most populous countries in Africa",
+    topic: "countries",
     measure: "Population, 2025",
     list: "country",
     answers: [
@@ -2208,6 +2360,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-eu-countries",
     title: "Most populous countries in the European Union",
+    topic: "countries",
     measure: "Population, 2025",
     list: "country",
     answers: [
@@ -2225,6 +2378,7 @@ const DATA: CategoryData[] = [
   {
     id: "canadian-provinces",
     title: "Most populous Canadian provinces and territories",
+    topic: "states",
     measure: "Population, 2021 census",
     answers: [
       { id: "ontario", label: "Ontario", value: 14.22, valueText: "14.22 million" },
@@ -2242,6 +2396,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-us-lakes",
     title: "Largest lakes in the US by area",
+    topic: "nature",
     measure: "Area",
     noShortcuts: true,
     answers: [
@@ -2260,6 +2415,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-african-countries",
     title: "Largest countries in Africa by area",
+    topic: "countries",
     measure: "Area",
     list: "country",
     answers: [
@@ -2277,6 +2433,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-americas",
     title: "Most populous countries in the Americas",
+    topic: "countries",
     measure: "Population, 2025",
     list: "country",
     answers: [
@@ -2295,6 +2452,7 @@ const DATA: CategoryData[] = [
   {
     id: "dense-states",
     title: "Most densely populated US states",
+    topic: "states",
     measure: "People per square mile",
     list: "state",
     answers: [
@@ -2313,6 +2471,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-state-capitals",
     title: "Most populous US state capitals",
+    topic: "cities",
     measure: "City population, 2020",
     list: "statecapital",
     answers: [
@@ -2331,6 +2490,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-cities-1900",
     title: "Most populous US cities in 1900",
+    topic: "cities",
     measure: "Population, 1900 census",
     list: "uscity",
     answers: [
@@ -2348,6 +2508,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-islands",
     title: "Most populous islands",
+    topic: "nature",
     measure: "Population",
     answers: [
       { id: "java", label: "Java", value: 156.9, valueText: "156.9 million" },
@@ -2364,6 +2525,7 @@ const DATA: CategoryData[] = [
   {
     id: "highest-capitals",
     title: "Highest capital cities",
+    topic: "geography",
     measure: "Elevation",
     list: "capital",
     answers: [
@@ -2382,6 +2544,7 @@ const DATA: CategoryData[] = [
   {
     id: "us-blood-types",
     title: "Most common blood types in the US",
+    topic: "science",
     measure: "Share of people",
     noShortcuts: true,
     answers: [
@@ -2400,6 +2563,7 @@ const DATA: CategoryData[] = [
   {
     id: "native-speakers",
     title: "Languages with the most native speakers",
+    topic: "words",
     measure: "Native speakers",
     list: "language",
     answers: [
@@ -2418,6 +2582,7 @@ const DATA: CategoryData[] = [
   {
     id: "beer-producers",
     title: "Countries that brew the most beer",
+    topic: "produce",
     measure: "Beer brewed, 2023",
     list: "country",
     answers: [
@@ -2436,6 +2601,7 @@ const DATA: CategoryData[] = [
   {
     id: "sugarcane-producers",
     title: "Countries that grow the most sugarcane",
+    topic: "produce",
     measure: "Sugarcane grown, 2023",
     list: "country",
     answers: [
@@ -2454,6 +2620,7 @@ const DATA: CategoryData[] = [
   {
     id: "starbucks-countries",
     title: "Countries with the most Starbucks",
+    topic: "country-culture",
     measure: "Starbucks stores, 2026",
     list: "country",
     answers: [
@@ -2472,6 +2639,7 @@ const DATA: CategoryData[] = [
   {
     id: "media-franchises",
     title: "Highest-grossing media franchises",
+    topic: "films",
     measure: "Total revenue",
     noShortcuts: true,
     answers: [
@@ -2490,6 +2658,7 @@ const DATA: CategoryData[] = [
   {
     id: "video-game-franchises",
     title: "Best-selling video game franchises",
+    topic: "games",
     measure: "Copies sold",
     noShortcuts: true,
     answers: [
@@ -2507,6 +2676,7 @@ const DATA: CategoryData[] = [
   {
     id: "best-selling-ps4-games",
     title: "Best-selling PlayStation 4 games",
+    topic: "games",
     measure: "Copies sold",
     noShortcuts: true,
     answers: [
@@ -2524,6 +2694,7 @@ const DATA: CategoryData[] = [
   {
     id: "horror-films",
     title: "Highest-grossing horror films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -2542,6 +2713,7 @@ const DATA: CategoryData[] = [
   {
     id: "harry-potter-films",
     title: "The Harry Potter films, by box office",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -2560,6 +2732,7 @@ const DATA: CategoryData[] = [
   {
     id: "x-followers",
     title: "Most-followed accounts on X",
+    topic: "internet",
     measure: "Followers",
     people: true,
     answers: [
@@ -2578,6 +2751,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-companies-revenue",
     title: "Largest companies in the world by revenue",
+    topic: "business",
     measure: "Annual revenue",
     noShortcuts: true,
     answers: [
@@ -2596,6 +2770,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-empires",
     title: "Largest empires in history by area",
+    topic: "history",
     measure: "Largest area",
     noShortcuts: true,
     answers: [
@@ -2614,6 +2789,7 @@ const DATA: CategoryData[] = [
   {
     id: "nba-career-points",
     title: "NBA career scoring leaders",
+    topic: "athletes",
     measure: "Career points",
     list: "nbaplayer",
     people: true,
@@ -2633,6 +2809,7 @@ const DATA: CategoryData[] = [
   {
     id: "nfl-passing-yards",
     title: "NFL career passing yards leaders",
+    topic: "athletes",
     measure: "Career passing yards",
     list: "nflqb",
     people: true,
@@ -2652,6 +2829,7 @@ const DATA: CategoryData[] = [
   {
     id: "nhl-career-goals",
     title: "NHL career goal leaders",
+    topic: "athletes",
     measure: "Career goals",
     list: "nhlplayer",
     people: true,
@@ -2671,6 +2849,7 @@ const DATA: CategoryData[] = [
   {
     id: "milan-cortina-2026-medals",
     title: "Countries with the most medals at the 2026 Winter Olympics",
+    topic: "olympics",
     measure: "Medals",
     list: "olympic",
     answers: [
@@ -2689,6 +2868,7 @@ const DATA: CategoryData[] = [
   {
     id: "james-bond-films",
     title: "Highest-grossing James Bond films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -2706,6 +2886,7 @@ const DATA: CategoryData[] = [
   {
     id: "best-selling-wii-games",
     title: "Best-selling Wii games",
+    topic: "games",
     measure: "Copies sold",
     noShortcuts: true,
     answers: [
@@ -2723,6 +2904,7 @@ const DATA: CategoryData[] = [
   {
     id: "deepest-lakes",
     title: "Deepest lakes",
+    topic: "nature",
     measure: "Maximum depth",
     noShortcuts: true,
     answers: [
@@ -2741,6 +2923,7 @@ const DATA: CategoryData[] = [
   {
     id: "valuable-soccer-clubs",
     title: "Most valuable soccer clubs",
+    topic: "teams",
     measure: "Value, 2026",
     list: "club",
     noShortcuts: true,
@@ -2760,6 +2943,7 @@ const DATA: CategoryData[] = [
   {
     id: "valuable-nfl-teams",
     title: "Most valuable NFL teams",
+    topic: "teams",
     measure: "Value, 2026",
     list: "nflteam",
     noShortcuts: true,
@@ -2779,6 +2963,7 @@ const DATA: CategoryData[] = [
   {
     id: "mlb-strikeouts",
     title: "MLB career strikeout leaders",
+    topic: "athletes",
     measure: "Career strikeouts",
     list: "mlbplayer",
     people: true,
@@ -2798,6 +2983,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-us-counties",
     title: "Most populous US counties",
+    topic: "states",
     measure: "Population, 2025",
     noShortcuts: true,
     answers: [
@@ -2816,6 +3002,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-stadiums",
     title: "Largest stadiums in the world by capacity",
+    topic: "teams",
     measure: "Capacity",
     noShortcuts: true,
     answers: [
@@ -2833,6 +3020,7 @@ const DATA: CategoryData[] = [
   {
     id: "longest-lived-presidents",
     title: "Presidents who lived the longest",
+    topic: "history",
     measure: "Age",
     list: "president",
     answers: [
@@ -2851,6 +3039,7 @@ const DATA: CategoryData[] = [
   {
     id: "christmas-films",
     title: "Highest-grossing Christmas films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -2868,6 +3057,7 @@ const DATA: CategoryData[] = [
   {
     id: "star-wars-screen-time",
     title: "Characters with the most screen time in the original Star Wars trilogy",
+    topic: "screen",
     measure: "Screen time, Episodes IV–VI",
     people: true,
     answers: [
@@ -2886,6 +3076,7 @@ const DATA: CategoryData[] = [
   {
     id: "lotr-screen-time",
     title: "Characters with the most screen time in the Lord of the Rings films",
+    topic: "screen",
     measure: "Screen time, all three films",
     people: true,
     answers: [
@@ -2904,6 +3095,7 @@ const DATA: CategoryData[] = [
   {
     id: "womens-grand-slam-titles",
     title: "Women with the most Grand Slam singles titles",
+    topic: "athletes",
     measure: "Titles",
     list: "tennis",
     people: true,
@@ -2923,6 +3115,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-volcanoes",
     title: "Countries with the most volcanoes",
+    topic: "geography",
     measure: "Holocene volcanoes",
     list: "country",
     answers: [
@@ -2941,6 +3134,7 @@ const DATA: CategoryData[] = [
   {
     id: "best-selling-book-series",
     title: "Best-selling book series",
+    topic: "screen",
     measure: "Copies sold (estimated)",
     answers: [
       { id: "harry-potter", label: "Harry Potter", value: 600, valueText: "600 million+" },
@@ -2958,6 +3152,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-islands",
     title: "Countries with the most islands",
+    topic: "geography",
     measure: "Islands",
     list: "country",
     answers: [
@@ -2976,6 +3171,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-forest",
     title: "Countries with the most forest",
+    topic: "geography",
     measure: "Forest area",
     list: "country",
     answers: [
@@ -2993,6 +3189,7 @@ const DATA: CategoryData[] = [
   {
     id: "tallest-buildings",
     title: "Tallest buildings",
+    topic: "travel",
     measure: "Height",
     answers: [
       { id: "burj-khalifa", label: "Burj Khalifa", value: 828, valueText: "828 m", aliases: ["Burj Dubai", "Burj"] },
@@ -3010,6 +3207,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-european-cities",
     title: "Most populous cities in Europe",
+    topic: "cities",
     measure: "Population, city limits",
     list: "worldcity",
     answers: [
@@ -3028,6 +3226,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-canadian-cities",
     title: "Most populous Canadian cities",
+    topic: "cities",
     measure: "Population, 2021 census",
     answers: [
       { id: "toronto", label: "Toronto", value: 2794356, valueText: "2,794,356" },
@@ -3045,6 +3244,7 @@ const DATA: CategoryData[] = [
   {
     id: "visited-art-museums",
     title: "Most-visited art museums",
+    topic: "travel",
     measure: "Visitors in 2025",
     answers: [
       { id: "louvre", label: "Louvre", value: 9046000, valueText: "9,046,000", aliases: ["The Louvre", "Musée du Louvre", "Louvre Museum"] },
@@ -3061,6 +3261,7 @@ const DATA: CategoryData[] = [
   {
     id: "busiest-metros",
     title: "Busiest subway systems",
+    topic: "travel",
     measure: "Rides per year",
     list: "worldcity",
     answers: [
@@ -3079,6 +3280,7 @@ const DATA: CategoryData[] = [
   {
     id: "us-cities-overseas-visitors",
     title: "US cities that overseas tourists visit most",
+    topic: "travel",
     measure: "Share of overseas visitors, 2024",
     list: "uscity",
     answers: [
@@ -3097,6 +3299,7 @@ const DATA: CategoryData[] = [
   {
     id: "gold-reserves",
     title: "Countries with the most gold reserves",
+    topic: "money",
     measure: "Gold held by the government",
     list: "country",
     answers: [
@@ -3115,6 +3318,7 @@ const DATA: CategoryData[] = [
   {
     id: "natural-gas-producers",
     title: "Countries that produce the most natural gas",
+    topic: "produce",
     measure: "Natural gas, 2025",
     list: "country",
     answers: [
@@ -3132,6 +3336,7 @@ const DATA: CategoryData[] = [
   {
     id: "nuclear-power",
     title: "Countries that generate the most nuclear power",
+    topic: "produce",
     measure: "Nuclear electricity, 2024",
     list: "country",
     answers: [
@@ -3149,6 +3354,7 @@ const DATA: CategoryData[] = [
   {
     id: "milk-producers",
     title: "Countries that produce the most milk",
+    topic: "produce",
     measure: "Milk from all animals",
     list: "country",
     answers: [
@@ -3167,6 +3373,7 @@ const DATA: CategoryData[] = [
   {
     id: "avocado-producers",
     title: "Countries that grow the most avocados",
+    topic: "produce",
     measure: "Avocados, 2023",
     list: "country",
     answers: [
@@ -3184,6 +3391,7 @@ const DATA: CategoryData[] = [
   {
     id: "cotton-producers",
     title: "Countries that grow the most cotton",
+    topic: "produce",
     measure: "Cotton, 2022",
     list: "country",
     answers: [
@@ -3201,6 +3409,7 @@ const DATA: CategoryData[] = [
   {
     id: "gold-mining",
     title: "Countries that mine the most gold",
+    topic: "produce",
     measure: "Gold mined, 2024",
     list: "country",
     answers: [
@@ -3218,6 +3427,7 @@ const DATA: CategoryData[] = [
   {
     id: "silver-mining",
     title: "Countries that mine the most silver",
+    topic: "produce",
     measure: "Silver mined, 2024",
     list: "country",
     answers: [
@@ -3235,6 +3445,7 @@ const DATA: CategoryData[] = [
   {
     id: "highest-average-elevation",
     title: "Countries with the highest average elevation",
+    topic: "geography",
     measure: "Average elevation",
     list: "country",
     answers: [
@@ -3252,6 +3463,7 @@ const DATA: CategoryData[] = [
   {
     id: "oldest-populations",
     title: "Countries with the oldest populations",
+    topic: "countries",
     measure: "Median age",
     list: "country",
     answers: [
@@ -3270,6 +3482,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-valuable-brands",
     title: "Most valuable brands",
+    topic: "business",
     measure: "Brand value, 2026",
     answers: [
       { id: "google", label: "Google", value: 1484.9, valueText: "$1.48 trillion" },
@@ -3287,6 +3500,7 @@ const DATA: CategoryData[] = [
   {
     id: "state-gdp",
     title: "US states with the largest economies",
+    topic: "money",
     measure: "GDP, 2025",
     list: "state",
     answers: [
@@ -3304,6 +3518,7 @@ const DATA: CategoryData[] = [
   {
     id: "electoral-votes",
     title: "US states with the most electoral votes",
+    topic: "states",
     measure: "Electoral votes",
     list: "state",
     answers: [
@@ -3322,6 +3537,7 @@ const DATA: CategoryData[] = [
   {
     id: "executive-orders",
     title: "Presidents who signed the most executive orders",
+    topic: "history",
     measure: "Executive orders",
     list: "president",
     answers: [
@@ -3340,6 +3556,7 @@ const DATA: CategoryData[] = [
   {
     id: "common-street-names",
     title: "Most common street names in the US",
+    topic: "words",
     measure: "Streets with the name",
     noShortcuts: true,
     answers: [
@@ -3358,6 +3575,7 @@ const DATA: CategoryData[] = [
   {
     id: "super-bowl-wins",
     title: "NFL teams with the most Super Bowl wins",
+    topic: "teams",
     measure: "Super Bowl wins",
     list: "nflteam",
     answers: [
@@ -3376,6 +3594,7 @@ const DATA: CategoryData[] = [
   {
     id: "mlb-career-hits",
     title: "MLB career hits leaders",
+    topic: "athletes",
     measure: "Career hits",
     list: "mlbplayer",
     answers: [
@@ -3393,6 +3612,7 @@ const DATA: CategoryData[] = [
   {
     id: "valuable-nba-teams",
     title: "Most valuable NBA teams",
+    topic: "teams",
     measure: "Value, 2025",
     list: "nbateam",
     answers: [
@@ -3410,6 +3630,7 @@ const DATA: CategoryData[] = [
   {
     id: "valuable-mlb-teams",
     title: "Most valuable MLB teams",
+    topic: "teams",
     measure: "Value, 2025",
     list: "mlbteam",
     answers: [
@@ -3427,6 +3648,7 @@ const DATA: CategoryData[] = [
   {
     id: "watched-finales",
     title: "Most-watched TV series finales",
+    topic: "screen",
     measure: "US viewers",
     answers: [
       { id: "m-a-s-h", label: "M*A*S*H", value: 105, valueText: "105 million", aliases: ["MASH", "M.A.S.H."] },
@@ -3443,6 +3665,7 @@ const DATA: CategoryData[] = [
   {
     id: "netflix-movies",
     title: "Most-watched Netflix movies",
+    topic: "screen",
     measure: "Views in the first 91 days",
     answers: [
       { id: "kpop-demon-hunters", label: "KPop Demon Hunters", value: 325.1, valueText: "325.1 million", aliases: ["K-Pop Demon Hunters", "Kpop Demon Hunters"] },
@@ -3460,6 +3683,7 @@ const DATA: CategoryData[] = [
   {
     id: "fast-furious-films",
     title: "Highest-grossing Fast & Furious films",
+    topic: "films",
     measure: "Worldwide box office",
     answers: [
       { id: "furious-7", label: "Furious 7", value: 1515.3, valueText: "$1.52 billion", aliases: ["Fast 7", "Fast & Furious 7", "Fast and Furious 7", "Furious Seven", "Fast and Furious Seven"] },
@@ -3476,6 +3700,7 @@ const DATA: CategoryData[] = [
   {
     id: "nolan-films",
     title: "Christopher Nolan's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     answers: [
       { id: "the-odyssey", label: "The Odyssey", value: 1686, valueText: "$1.69 billion", aliases: ["Odyssey"] },
@@ -3493,6 +3718,7 @@ const DATA: CategoryData[] = [
   {
     id: "dc-films",
     title: "Highest-grossing DC films",
+    topic: "films",
     measure: "Worldwide box office",
     answers: [
       { id: "aquaman", label: "Aquaman", value: 1152, valueText: "$1.15 billion" },
@@ -3509,6 +3735,7 @@ const DATA: CategoryData[] = [
   {
     id: "video-game-films",
     title: "Highest-grossing movies based on video games",
+    topic: "films",
     measure: "Worldwide box office",
     answers: [
       { id: "the-super-mario-bros-movie", label: "The Super Mario Bros. Movie", value: 1360.8, valueText: "$1.36 billion", aliases: ["Super Mario Bros. Movie", "Super Mario Bros Movie", "Mario Movie", "Super Mario Bros", "Mario Bros", "Mario Bros Movie"] },
@@ -3525,6 +3752,7 @@ const DATA: CategoryData[] = [
   {
     id: "disney-remakes",
     title: "Highest-grossing Disney live-action remakes",
+    topic: "films",
     measure: "Worldwide box office",
     answers: [
       { id: "the-lion-king", label: "The Lion King", value: 1656.9, valueText: "$1.66 billion", aliases: ["Lion King"] },
@@ -3542,6 +3770,7 @@ const DATA: CategoryData[] = [
   {
     id: "mission-impossible-films",
     title: "Highest-grossing Mission: Impossible films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -3559,6 +3788,7 @@ const DATA: CategoryData[] = [
   {
     id: "spider-man-films",
     title: "Highest-grossing Spider-Man films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -3576,6 +3806,7 @@ const DATA: CategoryData[] = [
   {
     id: "dreamworks-films",
     title: "Highest-grossing DreamWorks Animation films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -3594,6 +3825,7 @@ const DATA: CategoryData[] = [
   {
     id: "mario-games",
     title: "Best-selling Mario games",
+    topic: "games",
     measure: "Copies sold",
     noShortcuts: true,
     answers: [
@@ -3612,6 +3844,7 @@ const DATA: CategoryData[] = [
   {
     id: "pokemon-games",
     title: "Best-selling Pokémon games",
+    topic: "games",
     measure: "Copies sold",
     noShortcuts: true,
     answers: [
@@ -3630,6 +3863,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-episodes",
     title: "US TV shows with the most episodes",
+    topic: "screen",
     measure: "Episodes",
     noShortcuts: true,
     answers: [
@@ -3648,6 +3882,7 @@ const DATA: CategoryData[] = [
   {
     id: "minecraft-mob-health",
     title: "Minecraft mobs with the most health",
+    topic: "games",
     measure: "Health points",
     noShortcuts: true, // a plain Guardian (30) isn't the Elder Guardian
     answers: [
@@ -3672,6 +3907,7 @@ const DATA: CategoryData[] = [
   {
     id: "minecraft-fuel",
     title: "Minecraft furnace fuels that smelt the most items",
+    topic: "games",
     measure: "Items smelted",
     answers: [
       { id: "lava-bucket", label: "Lava bucket", value: 100, valueText: "100 items", aliases: ["Lava", "Bucket of lava"] },
@@ -3689,6 +3925,7 @@ const DATA: CategoryData[] = [
   {
     id: "survey-pizza-topping",
     title: "Survey says: Americans' favorite pizza topping",
+    topic: "survey",
     measure: "Share who picked it",
     noShortcuts: true,
     answers: [
@@ -3707,6 +3944,7 @@ const DATA: CategoryData[] = [
   {
     id: "survey-ice-cream",
     title: "Survey says: Americans' favorite ice cream flavor",
+    topic: "survey",
     measure: "Share who picked it",
     noShortcuts: true,
     answers: [
@@ -3725,6 +3963,7 @@ const DATA: CategoryData[] = [
   {
     id: "survey-cheese",
     title: "Survey says: Americans' favorite cheese",
+    topic: "survey",
     measure: "Share who picked it",
     noShortcuts: true,
     answers: [
@@ -3743,6 +3982,7 @@ const DATA: CategoryData[] = [
   {
     id: "survey-thanksgiving-pie",
     title: "Survey says: Americans' favorite Thanksgiving pie",
+    topic: "survey",
     measure: "Share who picked it",
     noShortcuts: true,
     answers: [
@@ -3759,6 +3999,7 @@ const DATA: CategoryData[] = [
   {
     id: "survey-sport-to-watch",
     title: "Survey says: Americans' favorite sport to watch",
+    topic: "survey",
     measure: "Share who picked it",
     noShortcuts: true,
     answers: [
@@ -3775,6 +4016,7 @@ const DATA: CategoryData[] = [
   {
     id: "survey-month",
     title: "Survey says: Americans' favorite month",
+    topic: "survey",
     measure: "Share who picked it",
     noShortcuts: true,
     answers: [
@@ -3792,6 +4034,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-rihanna",
     title: "Rihanna's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3810,6 +4053,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-taylor-swift",
     title: "Taylor Swift's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3828,6 +4072,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-beyonce",
     title: "Beyoncé's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3846,6 +4091,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-drake",
     title: "Drake's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3864,6 +4110,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-the-weeknd",
     title: "The Weeknd's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3882,6 +4129,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-bruno-mars",
     title: "Bruno Mars's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3900,6 +4148,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-adele",
     title: "Adele's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3918,6 +4167,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-michael-jackson",
     title: "Michael Jackson's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3936,6 +4186,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-queen",
     title: "Queen's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3954,6 +4205,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-the-beatles",
     title: "The Beatles' most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3972,6 +4224,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-eminem",
     title: "Eminem's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -3990,6 +4243,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-coldplay",
     title: "Coldplay's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4008,6 +4262,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-billie-eilish",
     title: "Billie Eilish's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4026,6 +4281,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-sabrina-carpenter",
     title: "Sabrina Carpenter's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4044,6 +4300,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-lady-gaga",
     title: "Lady Gaga's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4062,6 +4319,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-21-savage",
     title: "21 Savage's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4080,6 +4338,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-red-hot-chili-peppers",
     title: "Red Hot Chili Peppers' most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4098,6 +4357,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-doja-cat",
     title: "Doja Cat's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4116,6 +4376,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-ariana-grande",
     title: "Ariana Grande's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4134,6 +4395,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-justin-bieber",
     title: "Justin Bieber's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4152,6 +4414,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-dua-lipa",
     title: "Dua Lipa's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4170,6 +4433,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-harry-styles",
     title: "Harry Styles's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4188,6 +4452,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-olivia-rodrigo",
     title: "Olivia Rodrigo's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4206,6 +4471,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-katy-perry",
     title: "Katy Perry's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4224,6 +4490,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-miley-cyrus",
     title: "Miley Cyrus's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4242,6 +4509,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-kendrick-lamar",
     title: "Kendrick Lamar's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4260,6 +4528,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-kanye-west",
     title: "Kanye West's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4278,6 +4547,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-travis-scott",
     title: "Travis Scott's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4296,6 +4566,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-post-malone",
     title: "Post Malone's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4314,6 +4585,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-nicki-minaj",
     title: "Nicki Minaj's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4332,6 +4604,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-jay-z",
     title: "JAY-Z's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4350,6 +4623,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-cardi-b",
     title: "Cardi B's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4368,6 +4642,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-nirvana",
     title: "Nirvana's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4386,6 +4661,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-linkin-park",
     title: "Linkin Park's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4404,6 +4680,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-ac-dc",
     title: "AC/DC's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4422,6 +4699,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-fleetwood-mac",
     title: "Fleetwood Mac's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4440,6 +4718,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-imagine-dragons",
     title: "Imagine Dragons' most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4458,6 +4737,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-arctic-monkeys",
     title: "Arctic Monkeys' most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4476,6 +4756,7 @@ const DATA: CategoryData[] = [
   {
     id: "nba-championships",
     title: "NBA teams with the most championships",
+    topic: "teams",
     measure: "NBA titles",
     list: "nbateam",
     answers: [
@@ -4492,6 +4773,7 @@ const DATA: CategoryData[] = [
   {
     id: "stanley-cups",
     title: "NHL teams with the most Stanley Cups",
+    topic: "teams",
     measure: "Stanley Cups",
     noShortcuts: true,
     answers: [
@@ -4510,6 +4792,7 @@ const DATA: CategoryData[] = [
   {
     id: "golf-majors",
     title: "Golfers with the most major championships",
+    topic: "athletes",
     measure: "Men's majors won",
     people: true,
     noShortcuts: true,
@@ -4528,6 +4811,7 @@ const DATA: CategoryData[] = [
   {
     id: "olympic-medalists",
     title: "Olympians with the most medals",
+    topic: "athletes",
     measure: "Olympic medals",
     people: true,
     noShortcuts: true,
@@ -4544,6 +4828,7 @@ const DATA: CategoryData[] = [
   {
     id: "ballon-dor",
     title: "Players with the most Ballon d'Or wins",
+    topic: "athletes",
     measure: "Ballon d'Or wins",
     people: true,
     noShortcuts: true,
@@ -4561,6 +4846,7 @@ const DATA: CategoryData[] = [
   {
     id: "nfl-rushing-yards",
     title: "NFL career rushing yards leaders",
+    topic: "athletes",
     measure: "Career rushing yards",
     people: true,
     answers: [
@@ -4579,6 +4865,7 @@ const DATA: CategoryData[] = [
   {
     id: "nba-assists",
     title: "NBA career assists leaders",
+    topic: "athletes",
     measure: "Career assists",
     list: "nbaplayer",
     answers: [
@@ -4597,6 +4884,7 @@ const DATA: CategoryData[] = [
   {
     id: "nba-rebounds",
     title: "NBA career rebounds leaders",
+    topic: "athletes",
     measure: "Career rebounds",
     list: "nbaplayer",
     answers: [
@@ -4615,6 +4903,7 @@ const DATA: CategoryData[] = [
   {
     id: "oscar-wins-films",
     title: "Films that won the most Oscars",
+    topic: "screen",
     measure: "Oscars won",
     noShortcuts: true,
     answers: [
@@ -4633,6 +4922,7 @@ const DATA: CategoryData[] = [
   {
     id: "oscar-acting-nominations",
     title: "Actors with the most Oscar nominations",
+    topic: "screen",
     measure: "Acting nominations",
     people: true,
     noShortcuts: true,
@@ -4650,6 +4940,7 @@ const DATA: CategoryData[] = [
   {
     id: "netflix-series",
     title: "Most-watched Netflix series",
+    topic: "screen",
     measure: "Views of its most-watched season",
     noShortcuts: true,
     answers: [
@@ -4668,6 +4959,7 @@ const DATA: CategoryData[] = [
   {
     id: "broadway-grosses",
     title: "Highest-grossing Broadway shows",
+    topic: "screen",
     measure: "Total Broadway gross",
     noShortcuts: true,
     answers: [
@@ -4686,6 +4978,7 @@ const DATA: CategoryData[] = [
   {
     id: "hot-100-number-ones",
     title: "Artists with the most Billboard Hot 100 #1s",
+    topic: "music",
     measure: "#1 hits",
     list: "artist",
     answers: [
@@ -4704,6 +4997,7 @@ const DATA: CategoryData[] = [
   {
     id: "fast-food-sales",
     title: "Fast-food chains with the biggest US sales",
+    topic: "business",
     measure: "US sales, 2024",
     noShortcuts: true,
     answers: [
@@ -4722,6 +5016,7 @@ const DATA: CategoryData[] = [
   {
     id: "us-vehicles-2025",
     title: "Best-selling vehicles in the US",
+    topic: "business",
     measure: "US sales, 2025",
     noShortcuts: true,
     answers: [
@@ -4740,6 +5035,7 @@ const DATA: CategoryData[] = [
   {
     id: "best-selling-cars-ever",
     title: "Best-selling cars of all time",
+    topic: "business",
     measure: "Sold, all generations",
     noShortcuts: true,
     answers: [
@@ -4758,6 +5054,7 @@ const DATA: CategoryData[] = [
   {
     id: "most-visited-websites",
     title: "Most-visited websites (not counting Google)",
+    topic: "internet",
     measure: "Visits a month, August 2026",
     noShortcuts: true,
     answers: [
@@ -4775,6 +5072,7 @@ const DATA: CategoryData[] = [
   {
     id: "survey-programming-languages",
     title: "Survey says: programming languages developers use most",
+    topic: "survey",
     measure: "Share of developers using it",
     noShortcuts: true,
     answers: [
@@ -4790,6 +5088,7 @@ const DATA: CategoryData[] = [
   {
     id: "populous-asian-countries",
     title: "Most populous countries in Asia",
+    topic: "countries",
     measure: "Population, 2025",
     list: "country",
     answers: [
@@ -4807,6 +5106,7 @@ const DATA: CategoryData[] = [
   {
     id: "latin-american-metros",
     title: "Most populous metro areas in Latin America",
+    topic: "cities",
     measure: "Metro population",
     list: "worldcity",
     answers: [
@@ -4825,6 +5125,7 @@ const DATA: CategoryData[] = [
   {
     id: "texas-cities",
     title: "Most populous cities in Texas",
+    topic: "cities",
     measure: "Population, July 2025",
     list: "uscity",
     answers: [
@@ -4840,6 +5141,7 @@ const DATA: CategoryData[] = [
   {
     id: "california-cities",
     title: "Most populous cities in California",
+    topic: "cities",
     measure: "Population, July 2025",
     list: "uscity",
     answers: [
@@ -4858,6 +5160,7 @@ const DATA: CategoryData[] = [
   {
     id: "time-zones",
     title: "Countries with the most time zones",
+    topic: "geography",
     measure: "Time zones",
     list: "country",
     answers: [
@@ -4875,6 +5178,7 @@ const DATA: CategoryData[] = [
   {
     id: "land-neighbors",
     title: "Countries with the most neighbors",
+    topic: "geography",
     measure: "Countries bordering it by land",
     list: "country",
     answers: [
@@ -4891,6 +5195,7 @@ const DATA: CategoryData[] = [
   {
     id: "us-rivers",
     title: "Longest rivers in the US",
+    topic: "nature",
     measure: "Length",
     noShortcuts: true,
     answers: [
@@ -4909,6 +5214,7 @@ const DATA: CategoryData[] = [
   {
     id: "coffee-per-person",
     title: "Countries that drink the most coffee per person",
+    topic: "country-culture",
     measure: "Coffee per person a year",
     list: "country",
     answers: [
@@ -4927,6 +5233,7 @@ const DATA: CategoryData[] = [
   {
     id: "orange-producers",
     title: "Countries that grow the most oranges",
+    topic: "produce",
     measure: "Oranges grown",
     list: "country",
     answers: [
@@ -4944,6 +5251,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-bad-bunny",
     title: "Bad Bunny's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4962,6 +5270,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-sza",
     title: "SZA's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4980,6 +5289,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-justin-timberlake",
     title: "Justin Timberlake's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -4999,6 +5309,7 @@ const DATA: CategoryData[] = [
   {
     id: "chicago-community-areas-population",
     title: "Chicago's most populous community areas",
+    topic: "chicago",
     measure: "Population, 2024",
     list: "chicagoarea",
     answers: [
@@ -5017,6 +5328,7 @@ const DATA: CategoryData[] = [
   {
     id: "chicago-community-areas-size",
     title: "Chicago's biggest community areas by area",
+    topic: "chicago",
     measure: "Area",
     list: "chicagoarea",
     answers: [
@@ -5035,6 +5347,7 @@ const DATA: CategoryData[] = [
   {
     id: "chicago-community-areas-income",
     title: "Chicago's highest-income community areas",
+    topic: "chicago",
     measure: "Median household income",
     list: "chicagoarea",
     answers: [
@@ -5053,6 +5366,7 @@ const DATA: CategoryData[] = [
   {
     id: "chicago-race-ethnicity",
     title: "Chicago's population by race and ethnicity",
+    topic: "chicago",
     measure: "Share of Chicagoans, 2020",
     noShortcuts: true,
     answers: [
@@ -5068,6 +5382,7 @@ const DATA: CategoryData[] = [
   {
     id: "chicago-languages",
     title: "Most-spoken languages in Chicago-area homes, besides English and Spanish",
+    topic: "chicago",
     measure: "People who speak it at home",
     noShortcuts: true,
     answers: [
@@ -5085,6 +5400,7 @@ const DATA: CategoryData[] = [
   {
     id: "chicago-tallest-buildings",
     title: "Tallest buildings in Chicago",
+    topic: "chicago",
     measure: "Height",
     noShortcuts: true,
     answers: [
@@ -5103,6 +5419,7 @@ const DATA: CategoryData[] = [
   {
     id: "chicago-l-stations",
     title: "Busiest 'L' stations in Chicago",
+    topic: "chicago",
     measure: "Station entries, 2025",
     noShortcuts: true,
     answers: [
@@ -5121,6 +5438,7 @@ const DATA: CategoryData[] = [
   {
     id: "chicago-sports-titles",
     title: "Chicago teams with the most championships",
+    topic: "chicago",
     measure: "League championships",
     noShortcuts: true,
     answers: [
@@ -5138,6 +5456,7 @@ const DATA: CategoryData[] = [
   {
     id: "chicago-mayors",
     title: "Chicago's longest-serving mayors",
+    topic: "chicago",
     measure: "Time as mayor",
     people: true,
     answers: [
@@ -5155,6 +5474,7 @@ const DATA: CategoryData[] = [
   {
     id: "bulls-points",
     title: "Chicago Bulls career points leaders",
+    topic: "chicago",
     measure: "Points for the Bulls",
     people: true,
     answers: [
@@ -5174,6 +5494,7 @@ const DATA: CategoryData[] = [
   {
     id: "letter-frequency",
     title: "Most common letters in English",
+    topic: "words",
     measure: "Share of all letters in English text",
     exactSpelling: true,
     answers: [
@@ -5192,6 +5513,7 @@ const DATA: CategoryData[] = [
   {
     id: "common-words",
     title: "Most common words in English",
+    topic: "words",
     measure: "Times it appears",
     exactSpelling: true,
     answers: [
@@ -5210,6 +5532,7 @@ const DATA: CategoryData[] = [
   {
     id: "longest-bones",
     title: "Longest bones in the human body",
+    topic: "science",
     measure: "Average adult length",
     noShortcuts: true,
     answers: [
@@ -5226,6 +5549,7 @@ const DATA: CategoryData[] = [
   {
     id: "heaviest-organs",
     title: "Heaviest organs in the human body",
+    topic: "science",
     measure: "Typical adult weight",
     noShortcuts: true,
     answers: [
@@ -5244,6 +5568,7 @@ const DATA: CategoryData[] = [
   {
     id: "state-birds",
     title: "Most common US state birds",
+    topic: "states",
     measure: "States that picked it",
     noShortcuts: true,
     answers: [
@@ -5260,6 +5585,7 @@ const DATA: CategoryData[] = [
   {
     id: "common-passwords",
     title: "Most common passwords",
+    topic: "internet",
     measure: "Times found in leaked passwords",
     exactSpelling: true,
     answers: [
@@ -5278,6 +5604,7 @@ const DATA: CategoryData[] = [
   {
     id: "eurovision-wins",
     title: "Countries with the most Eurovision wins",
+    topic: "music",
     measure: "Eurovision wins",
     list: "country",
     answers: [
@@ -5296,6 +5623,7 @@ const DATA: CategoryData[] = [
   {
     id: "miss-universe",
     title: "Countries with the most Miss Universe winners",
+    topic: "country-culture",
     measure: "Miss Universe titles",
     noShortcuts: true,
     answers: [
@@ -5312,6 +5640,7 @@ const DATA: CategoryData[] = [
   {
     id: "tornado-states",
     title: "US states with the most tornadoes",
+    topic: "states",
     measure: "Tornadoes a year, on average",
     list: "state",
     answers: [
@@ -5330,6 +5659,7 @@ const DATA: CategoryData[] = [
   {
     id: "fortune-500-states",
     title: "US states with the most Fortune 500 headquarters",
+    topic: "business",
     measure: "Fortune 500 companies",
     list: "state",
     answers: [
@@ -5348,6 +5678,7 @@ const DATA: CategoryData[] = [
   {
     id: "michelin-countries",
     title: "Countries with the most Michelin-starred restaurants",
+    topic: "country-culture",
     measure: "Restaurants with at least one star",
     list: "country",
     answers: [
@@ -5366,6 +5697,7 @@ const DATA: CategoryData[] = [
   {
     id: "oldest-universities",
     title: "Oldest universities",
+    topic: "history",
     measure: "Age",
     noShortcuts: true,
     answers: [
@@ -5384,6 +5716,7 @@ const DATA: CategoryData[] = [
   {
     id: "longest-ruling-leaders",
     title: "Countries whose leader has been in power the longest",
+    topic: "history",
     measure: "Time in power, as of November 2026",
     list: "country",
     answers: [
@@ -5403,6 +5736,7 @@ const DATA: CategoryData[] = [
   {
     id: "car-colors",
     title: "Most popular car colors",
+    topic: "business",
     measure: "Share of new cars made in 2025",
     noShortcuts: true,
     answers: [
@@ -5419,6 +5753,7 @@ const DATA: CategoryData[] = [
   {
     id: "steam-peak-players",
     title: "Steam games with the most players online at once",
+    topic: "games",
     measure: "Most players at one time",
     noShortcuts: true,
     answers: [
@@ -5437,6 +5772,7 @@ const DATA: CategoryData[] = [
   {
     id: "ikea-countries",
     title: "Countries with the most IKEA stores",
+    topic: "country-culture",
     measure: "IKEA stores",
     list: "country",
     answers: [
@@ -5455,6 +5791,7 @@ const DATA: CategoryData[] = [
   {
     id: "chess-openings",
     title: "Most-played chess openings online",
+    topic: "games",
     measure: "Rated games on Lichess",
     noShortcuts: true,
     answers: [
@@ -5473,6 +5810,7 @@ const DATA: CategoryData[] = [
   {
     id: "twitch-followers",
     title: "Most-followed Twitch channels",
+    topic: "internet",
     measure: "Followers",
     noShortcuts: true,
     answers: [
@@ -5491,6 +5829,7 @@ const DATA: CategoryData[] = [
   {
     id: "spielberg-box-office",
     title: "Steven Spielberg's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     answers: [
       { id: "jurassic-park", label: "Jurassic Park", value: 1103.1, valueText: "$1.10 billion", aliases: ["Jurassic Park 1"] },
@@ -5508,6 +5847,7 @@ const DATA: CategoryData[] = [
   {
     id: "tom-cruise-box-office",
     title: "Tom Cruise's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5525,6 +5865,7 @@ const DATA: CategoryData[] = [
   {
     id: "anime-box-office",
     title: "Highest-grossing anime films",
+    topic: "films",
     measure: "Worldwide box office",
     answers: [
       { id: "infinity-castle", label: "Demon Slayer: Infinity Castle", value: 793.6, valueText: "$794 million", aliases: ["Infinity Castle", "Kimetsu no Yaiba Infinity Castle"], not: ["Demon Slayer"] },
@@ -5542,6 +5883,7 @@ const DATA: CategoryData[] = [
   {
     id: "office-lines",
     title: "The Office characters with the most lines",
+    topic: "screen",
     measure: "Lines, all nine seasons",
     people: true,
     answers: [
@@ -5560,6 +5902,7 @@ const DATA: CategoryData[] = [
   {
     id: "got-screen-time",
     title: "Characters with the most screen time in Game of Thrones",
+    topic: "screen",
     measure: "Screen time, all eight seasons",
     people: true,
     noShortcuts: true,
@@ -5578,6 +5921,7 @@ const DATA: CategoryData[] = [
   {
     id: "subreddits",
     title: "Most-subscribed subreddits",
+    topic: "internet",
     measure: "Members",
     answers: [
       { id: "funny", label: "r/funny", value: 59.4, valueText: "59.4 million", aliases: ["funny"] },
@@ -5595,6 +5939,7 @@ const DATA: CategoryData[] = [
   {
     id: "manga-sales",
     title: "Best-selling manga series",
+    topic: "screen",
     measure: "Copies in circulation",
     answers: [
       { id: "one-piece", label: "One Piece", value: 600, valueText: "600 million" },
@@ -5612,6 +5957,7 @@ const DATA: CategoryData[] = [
   {
     id: "bestselling-novels",
     title: "Best-selling novels",
+    topic: "screen",
     measure: "Copies sold (estimated)",
     answers: [
       { id: "tale-of-two-cities", label: "A Tale of Two Cities", value: 200, valueText: "200 million+", aliases: ["Tale of Two Cities"] },
@@ -5629,6 +5975,7 @@ const DATA: CategoryData[] = [
   {
     id: "survey-movie-genre",
     title: "Survey says: Americans' favorite movie genre",
+    topic: "survey",
     measure: "Share who picked it",
     noShortcuts: true,
     answers: [
@@ -5644,6 +5991,7 @@ const DATA: CategoryData[] = [
   {
     id: "survey-halloween-candy",
     title: "Survey says: Americans' favorite Halloween candy",
+    topic: "survey",
     measure: "Share who picked it",
     noShortcuts: true,
     answers: [
@@ -5659,6 +6007,7 @@ const DATA: CategoryData[] = [
   {
     id: "survey-classic-costume",
     title: "Survey says: Americans' favorite classic Halloween costume",
+    topic: "survey",
     measure: "Share who picked it",
     noShortcuts: true,
     answers: [
@@ -5674,6 +6023,7 @@ const DATA: CategoryData[] = [
   {
     id: "tom-hanks-box-office",
     title: "Tom Hanks's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5692,6 +6042,7 @@ const DATA: CategoryData[] = [
   {
     id: "will-smith-box-office",
     title: "Will Smith's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5709,6 +6060,7 @@ const DATA: CategoryData[] = [
   {
     id: "brad-pitt-box-office",
     title: "Brad Pitt's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5726,6 +6078,7 @@ const DATA: CategoryData[] = [
   {
     id: "matt-damon-box-office",
     title: "Matt Damon's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5743,6 +6096,7 @@ const DATA: CategoryData[] = [
   {
     id: "keanu-reeves-box-office",
     title: "Keanu Reeves's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5761,6 +6115,7 @@ const DATA: CategoryData[] = [
   {
     id: "julia-roberts-box-office",
     title: "Julia Roberts's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5778,6 +6133,7 @@ const DATA: CategoryData[] = [
   {
     id: "jim-carrey-box-office",
     title: "Jim Carrey's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5795,6 +6151,7 @@ const DATA: CategoryData[] = [
   {
     id: "arnold-schwarzenegger-box-office",
     title: "Arnold Schwarzenegger's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5812,6 +6169,7 @@ const DATA: CategoryData[] = [
   {
     id: "dwayne-johnson-box-office",
     title: "Dwayne Johnson's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5830,6 +6188,7 @@ const DATA: CategoryData[] = [
   {
     id: "denzel-washington-box-office",
     title: "Denzel Washington's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5847,6 +6206,7 @@ const DATA: CategoryData[] = [
   {
     id: "meryl-streep-box-office",
     title: "Meryl Streep's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5865,6 +6225,7 @@ const DATA: CategoryData[] = [
   {
     id: "adam-sandler-box-office",
     title: "Adam Sandler's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5883,6 +6244,7 @@ const DATA: CategoryData[] = [
   {
     id: "bruce-willis-box-office",
     title: "Bruce Willis's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5901,6 +6263,7 @@ const DATA: CategoryData[] = [
   {
     id: "leonardo-dicaprio-box-office",
     title: "Leonardo DiCaprio's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5918,6 +6281,7 @@ const DATA: CategoryData[] = [
   {
     id: "harrison-ford-box-office",
     title: "Harrison Ford's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5936,6 +6300,7 @@ const DATA: CategoryData[] = [
   {
     id: "sandra-bullock-box-office",
     title: "Sandra Bullock's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5954,6 +6319,7 @@ const DATA: CategoryData[] = [
   {
     id: "margot-robbie-box-office",
     title: "Margot Robbie's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5972,6 +6338,7 @@ const DATA: CategoryData[] = [
   {
     id: "johnny-depp-box-office",
     title: "Johnny Depp's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -5989,6 +6356,7 @@ const DATA: CategoryData[] = [
   {
     id: "jennifer-lawrence-box-office",
     title: "Jennifer Lawrence's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6006,6 +6374,7 @@ const DATA: CategoryData[] = [
   {
     id: "india-cities",
     title: "Most populous cities in India",
+    topic: "cities",
     measure: "Population, 2011 census",
     answers: [
       { id: "mumbai", label: "Mumbai", value: 12_442_373, valueText: "12.4 million", aliases: ["Bombay"] },
@@ -6023,6 +6392,7 @@ const DATA: CategoryData[] = [
   {
     id: "china-cities",
     title: "Most populous cities in China",
+    topic: "cities",
     measure: "Urban population, 2020 census",
     answers: [
       { id: "shanghai", label: "Shanghai", value: 21_909_814, valueText: "21.9 million" },
@@ -6040,6 +6410,7 @@ const DATA: CategoryData[] = [
   {
     id: "florida-cities",
     title: "Most populous cities in Florida",
+    topic: "cities",
     measure: "Population, July 2025",
     list: "uscity",
     answers: [
@@ -6058,6 +6429,7 @@ const DATA: CategoryData[] = [
   {
     id: "us-cities-1950",
     title: "Most populous US cities in 1950",
+    topic: "cities",
     measure: "Population, 1950 census",
     list: "uscity",
     answers: [
@@ -6076,6 +6448,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-armies",
     title: "Countries with the most active troops",
+    topic: "country-culture",
     measure: "Active troops",
     list: "country",
     answers: [
@@ -6097,6 +6470,7 @@ const DATA: CategoryData[] = [
   {
     id: "us-causes-of-death",
     title: "Leading causes of death in the US",
+    topic: "science",
     measure: "Deaths, 2024",
     noShortcuts: true,
     answers: [
@@ -6114,6 +6488,7 @@ const DATA: CategoryData[] = [
   {
     id: "scarlett-johansson-box-office",
     title: "Scarlett Johansson's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6132,6 +6507,7 @@ const DATA: CategoryData[] = [
   {
     id: "zendaya-box-office",
     title: "Zendaya's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6150,6 +6526,7 @@ const DATA: CategoryData[] = [
   {
     id: "ryan-reynolds-box-office",
     title: "Ryan Reynolds's highest-grossing films",
+    topic: "films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6168,6 +6545,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-ed-sheeran",
     title: "Ed Sheeran's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -6186,6 +6564,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-lana-del-rey",
     title: "Lana Del Rey's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -6204,6 +6583,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-shakira",
     title: "Shakira's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -6222,6 +6602,7 @@ const DATA: CategoryData[] = [
   {
     id: "spotify-metallica",
     title: "Metallica's most-streamed songs on Spotify",
+    topic: "artist-songs",
     measure: "Spotify streams",
     noShortcuts: true,
     answers: [
@@ -6240,6 +6621,7 @@ const DATA: CategoryData[] = [
   {
     id: "nfl-receiving-yards",
     title: "NFL career receiving yards leaders",
+    topic: "athletes",
     measure: "Career receiving yards",
     people: true,
     answers: [
@@ -6258,6 +6640,7 @@ const DATA: CategoryData[] = [
   {
     id: "nba-three-pointers",
     title: "NBA career 3-pointers leaders",
+    topic: "athletes",
     measure: "Career 3-pointers made",
     list: "nbaplayer",
     answers: [
@@ -6276,6 +6659,7 @@ const DATA: CategoryData[] = [
   {
     id: "ncaa-basketball-titles",
     title: "Colleges with the most NCAA men's basketball titles",
+    topic: "teams",
     measure: "Championships",
     noShortcuts: true,
     answers: [
@@ -6309,12 +6693,25 @@ export function matchTyped(category: Category, text: string): number | null {
 const BY_ID = new Map(CATEGORIES.map((c) => [c.id, c]));
 export const getCategory = (id: string): Category | undefined => BY_ID.get(id);
 
-/** `count` different categories in random order (fewer if there aren't that many). */
-export function pickCategoryIds(count: number): string[] {
-  const ids = CATEGORIES.map((c) => c.id);
-  for (let i = ids.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [ids[i], ids[j]] = [ids[j], ids[i]];
+/** `count` different categories in random order, no two of the same topic (fewer if there aren't that many). */
+export function pickCategoryIds(count: number, random: () => number = Math.random): string[] {
+  const shuffled = [...CATEGORIES];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  return ids.slice(0, count);
+  // One of each topic, so a game has a variety; only a game longer than there are topics gets a second of any.
+  const picked: Category[] = [];
+  const topics = new Set<Topic>();
+  for (const c of shuffled) {
+    if (picked.length === count) break;
+    if (topics.has(c.topic)) continue;
+    topics.add(c.topic);
+    picked.push(c);
+  }
+  for (const c of shuffled) {
+    if (picked.length === count) break;
+    if (!picked.includes(c)) picked.push(c);
+  }
+  return picked.map((c) => c.id);
 }

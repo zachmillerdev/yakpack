@@ -3,6 +3,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ensureDays, finishPlayStatements, getDay, startPlay } from "./daily";
 import { SLICE_DAILY } from "./slice-daily";
+import { getCategory } from "../src/games/slice/categories";
 import { BALLPARK_DAILY } from "./ballpark-daily";
 import { REPEAT_WINDOW_DAYS, addDays, dailyDay } from "../src/lib/daily/daily";
 import type { DailyLeftover, DailyResults, DailyToday } from "../src/lib/apiTypes";
@@ -42,6 +43,8 @@ describe("picking days", () => {
     for (const d of picked) {
       expect(d.ids).toHaveLength(SLICE_DAILY.perDay);
       expect(new Set(d.ids).size).toBe(d.ids.length);
+      // A different topic for each of the day's categories.
+      expect(new Set(d.ids.map((id) => getCategory(id)?.topic)).size).toBe(d.ids.length);
     }
     // Later days carry on the numbering, even after a gap.
     await ensureDays(env, SLICE_DAILY, addDays(start, 10), 1);

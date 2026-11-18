@@ -1,7 +1,7 @@
 // Checks every Slice category's data, and what players can type in the free-typing ones (see categories.expectations.ts).
 // Run with `npm test`.
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, MAX_ANSWERS, MIN_ANSWERS, matchTyped, type Category } from "./categories";
+import { CATEGORIES, MAX_ANSWERS, MIN_ANSWERS, TOPICS, matchTyped, pickCategoryIds, type Category } from "./categories";
 import { LISTS } from "./lists";
 import { ARTIST_SONGS_OUTSIDE_TOP_8, EXPECTATIONS, PICK_EXPECTATIONS } from "./categories.expectations";
 
@@ -47,6 +47,31 @@ describe("every category", () => {
     // Biggest slice first ("least" categories run the other way: smallest value first).
     const points = c.answers.map((a) => a.points);
     expect(points).toEqual([...points].sort((x, y) => y - x));
+  });
+});
+
+describe("topics", () => {
+  it("gives every category a topic, and every topic a few categories", () => {
+    for (const c of CATEGORIES) expect(Object.keys(TOPICS), c.id).toContain(c.topic);
+    for (const t of Object.keys(TOPICS)) expect(CATEGORIES.filter((c) => c.topic === t).length, t).toBeGreaterThanOrEqual(3);
+  });
+
+  it("picks a game's categories from different topics", () => {
+    let seed = 1;
+    const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    for (let game = 0; game < 50; game++) {
+      const ids = pickCategoryIds(10, random);
+      const topics = ids.map((id) => CATEGORIES.find((c) => c.id === id)!.topic);
+      expect(ids).toHaveLength(10);
+      expect(new Set(topics).size).toBe(10);
+    }
+  });
+
+  it("only repeats a topic in a game longer than there are topics", () => {
+    const count = Object.keys(TOPICS).length + 3;
+    const ids = pickCategoryIds(count);
+    expect(new Set(ids).size).toBe(count);
+    expect(new Set(ids.map((id) => CATEGORIES.find((c) => c.id === id)!.topic)).size).toBe(Object.keys(TOPICS).length);
   });
 });
 
