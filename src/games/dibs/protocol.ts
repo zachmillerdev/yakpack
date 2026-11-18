@@ -56,6 +56,8 @@ export interface RoomView {
   hiddenBy: string | null;
   missed: { word: string; points: number; theme: boolean }[];
   gameId: string | null;
+  /** The host skipped the end-of-round reveal: everyone goes straight to the standings. */
+  revealSkipped: boolean;
 }
 
 export type ClientMessage =
@@ -65,6 +67,7 @@ export type ClientMessage =
   | { type: "playAgain" }
   /** Back to the lobby (to change the settings). */
   | { type: "lobby" }
+  | { type: "skipReveal" }
   | { type: "kick"; playerId: string }
   | { type: "leave" };
 

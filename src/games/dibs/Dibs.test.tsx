@@ -336,6 +336,7 @@ const view = (over: Partial<RoomView> = {}): RoomView => ({
   hiddenBy: null,
   missed: [],
   gameId: null,
+  revealSkipped: false,
   ...over,
 });
 
@@ -417,9 +418,9 @@ describe("a room with friends", () => {
         ],
         missed: [{ word: "goat", points: 2, theme: true }],
         gameId: "g_2",
+        revealSkipped: true,
       }),
     });
-    await user.click(await screen.findByRole("button", { name: "Skip" }));
     expect(screen.getByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
     // The theme as a badge at the top of the winner card, and the grid with the hidden word traced.
     expect(screen.getByText("Animals").closest("span")).toHaveTextContent("🐾 Animals");
@@ -518,17 +519,30 @@ describe("the reveal at the end of a round with friends", () => {
     expect(await screen.findByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
   });
 
-  it("skips to the standings, and doesn't play again after a reload", async () => {
+  it("lets only the host skip, for everyone, and doesn't play again after a reload", async () => {
     sessionStorage.clear();
     localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
     const { user, unmount } = renderApp("/dibs?room=KQTR");
-    await inRoom(over);
+    const ws = await inRoom(over);
+    // Ann is the host: Skip asks the room, which tells everyone.
     await user.click(screen.getByRole("button", { name: "Skip" }));
-    expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+    expect(ws.messages.at(-1)).toEqual({ type: "skipReveal" });
+    expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
+    ws.receive({ type: "state", you: "p1", room: { ...over, revealSkipped: true } });
+    expect(await screen.findByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
     unmount();
     renderApp("/dibs?room=KQTR");
-    await inRoom(over);
+    await inRoom({ ...over, revealSkipped: true });
     expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
     expect(screen.queryByText("Time's up! Here's who got what")).not.toBeInTheDocument();
+  });
+
+  it("doesn't offer Skip to anyone but the host", async () => {
+    sessionStorage.clear();
+    localStorage.setItem("ballpark:name", JSON.stringify("Bob"));
+    renderApp("/dibs?room=KQTR");
+    await inRoom(over, "p2");
+    expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Skip" })).not.toBeInTheDocument();
   });
 });

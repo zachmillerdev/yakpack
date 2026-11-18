@@ -29,9 +29,10 @@ interface Step {
  * The end of a round with friends, before the standings: every word called, lowest points first, traced on the grid
  * in the colour of whoever called dibs on it, adding to their score. Every word gets the same time; a theme word is
  * marked in gold, with its chime. The best word comes last and gets the stage: the card goes dark, its tiles light up
- * gold slowly, then a fanfare and a shower of stars. Skip jumps to the end. Nobody sees the points until now.
+ * gold slowly, then a fanfare and a shower of stars. The host can skip to the end, for everyone. Nobody sees the points
+ * until now.
  */
-export default function Reveal({ room, onDone }: { room: RoomView; onDone: () => void }) {
+export default function Reveal({ room, onDone, onSkip }: { room: RoomView; onDone: () => void; onSkip?: () => void }) {
   const grid = room.grid!;
   const steps = useMemo<Step[]>(
     () =>
@@ -184,9 +185,12 @@ export default function Reveal({ room, onDone }: { room: RoomView; onDone: () =>
           ))}
         </ol>
       </div>
-      <button className={`${ui.btn} ${styles.small}`} type="button" onClick={() => done.current()}>
-        Skip
-      </button>
+      {/* Only the host can skip, and it skips for everyone (the room tells every player). */}
+      {onSkip && (
+        <button className={`${ui.btn} ${styles.small}`} type="button" onClick={onSkip}>
+          Skip
+        </button>
+      )}
     </section>
   );
 }

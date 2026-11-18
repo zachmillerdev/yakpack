@@ -56,6 +56,8 @@ interface RoomState {
   emptySince: number | null;
   startedAt?: number;
   gameId: string | null;
+  /** The host skipped this round's reveal (for everyone). */
+  revealSkipped?: boolean;
 }
 
 const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
@@ -213,6 +215,11 @@ export class DibsRoom extends DurableObject<Env> {
         reply({ word, result: "yours" });
         break;
       }
+      case "skipReveal": {
+        if (!isHost || room.phase !== "over") return;
+        room.revealSkipped = true;
+        break;
+      }
       case "lobby": {
         if (!isHost || room.phase !== "over") return;
         room.phase = "lobby";
@@ -299,6 +306,7 @@ export class DibsRoom extends DurableObject<Env> {
     room.themes.push(record.theme);
     room.claims = [];
     room.gameId = null;
+    room.revealSkipped = false;
     room.players = room.players.filter((p) => !p.left);
     for (const p of room.players) p.score = 0;
     room.phase = "playing";
@@ -396,6 +404,7 @@ export class DibsRoom extends DurableObject<Env> {
       hiddenBy: over && grid ? (room.claims.find((c) => c.word === grid.hidden)?.by ?? null) : null,
       missed: over && grid ? bestMissed(grid, claimed) : [],
       gameId: over ? room.gameId : null,
+      revealSkipped: over && !!room.revealSkipped,
     };
   }
 }

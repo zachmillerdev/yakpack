@@ -91,7 +91,8 @@ export default function Room({ code, name, onExit }: Props) {
   }
 
   const isHost = !!room.players.find((p) => p.id === you)?.isHost;
-  const revealed = revealKey != null && (revealedKey === revealKey || wasRevealed(revealKey));
+  // Played already in this tab, or the host skipped it (for everyone).
+  const revealed = revealKey != null && (revealedKey === revealKey || wasRevealed(revealKey) || room.revealSkipped);
   const exit = () => {
     if (room.phase === "playing") rememberLeftRoom("dibs:left", room.code);
     leave();
@@ -105,7 +106,7 @@ export default function Room({ code, name, onExit }: Props) {
       {room.phase === "playing" && <Round room={room} you={you} send={send} toast={toast} showToast={showToast} />}
       {room.phase === "over" &&
         (revealKey && !revealed && room.claims.length ? (
-          <Reveal key={revealKey} room={room} onDone={markRevealed} />
+          <Reveal key={revealKey} room={room} onDone={markRevealed} onSkip={isHost ? () => send({ type: "skipReveal" }) : undefined} />
         ) : wordsKey != null && wordsKey === revealKey ? (
           <AllWords room={room} onBack={() => showWords(false)} />
         ) : (
