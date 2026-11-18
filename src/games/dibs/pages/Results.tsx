@@ -98,8 +98,9 @@ export default function Results() {
     );
   }
 
+  // A Daily's page says "Daily #12", like the Daily's results, so it skips the logo too.
   return (
-    <DibsShell back={back}>
+    <DibsShell back={back} logo={!daily}>
       <div>
         {daily && (
           <span className={styles.kicker}>
