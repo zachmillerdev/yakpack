@@ -76,8 +76,9 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Cinderella", "Mulan", "Dumbo", "The Little Mermaid", "Maleficent 2"],
   },
   "mission-impossible-films": {
-    ok: { fallout: "Fallout", "mission impossible fallout": "Fallout", "rogue nation": "Rogue Nation", "ghost protocol": "Ghost Protocol", "final reckoning": "The Final Reckoning", "dead reckoning": "Dead Reckoning", "mission impossible 2": "Mission: Impossible 2", "mission impossible": "Mission: Impossible", "mission impossible 3": "Mission: Impossible III", mi3: "Mission: Impossible III", "mission impossible 7": "Dead Reckoning" },
-    no: ["Reckoning", "Mission Impossible 9", "Top Gun", "Protocol"],
+    ok: { fallout: "Fallout", "mission impossible fallout": "Fallout", "rogue nation": "Rogue Nation", "ghost protocol": "Ghost Protocol", "final reckoning": "The Final Reckoning", "dead reckoning": "Dead Reckoning", "mission impossible 2": "Mission: Impossible 2", "mission impossible": "Mission: Impossible", "mission impossible 3": "Mission: Impossible III", mi3: "Mission: Impossible III", "mission impossible 1": "Mission: Impossible", "dead reckoning part one": "Dead Reckoning" },
+    // The films after III have real titles: their numbers alone don't count.
+    no: ["Reckoning", "Mission Impossible 9", "Top Gun", "Protocol", "Mission Impossible 4", "Mission Impossible 5", "Mission Impossible 6", "Mission Impossible 7", "Mission Impossible 8", "MI4", "MI5", "MI6", "MI7", "MI8"],
   },
   "spider-man-films": {
     ok: { "brand new day": "Spider-Man: Brand New Day", "no way home": "Spider-Man: No Way Home", "far from home": "Spider-Man: Far From Home", "spiderman 3": "Spider-Man 3", homecoming: "Spider-Man: Homecoming", "spider-man": "Spider-Man", spiderman: "Spider-Man", "spider man 2": "Spider-Man 2", "amazing spider-man": "The Amazing Spider-Man" },
