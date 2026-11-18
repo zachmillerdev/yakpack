@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
 import { PLAYER_COLORS, type ClaimResult, type JoinError, type PublicPlayer, type RoomView, type Settings } from "../protocol";
 import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES } from "../settings";
 import { getTheme } from "../themes";
@@ -15,6 +14,7 @@ import Reveal from "./Reveal";
 import Grid from "./Grid";
 import { findPath } from "../solver";
 import Words, { useToast, type Toast } from "./Words";
+import WordLists from "./WordLists";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 
@@ -58,6 +58,12 @@ export default function Room({ code, name, onExit }: Props) {
   // The end-of-round reveal plays once per round (a reload goes straight to the standings).
   const revealKey = room?.phase === "over" && room.grid ? `${room.code}:${room.grid.letters}:${room.claims.length}` : null;
   const [revealedKey, setRevealedKey] = useState<string | null>(null);
+  // "All words" for this round, shown in the room (the words aren't kept anywhere else).
+  const [wordsKey, setWordsKey] = useState<string | null>(null);
+  const showWords = (open: boolean) => {
+    setWordsKey(open ? revealKey : null);
+    window.scrollTo(0, 0);
+  };
   const markRevealed = useCallback(() => {
     if (!revealKey) return;
     rememberRevealed(revealKey);
@@ -100,8 +106,10 @@ export default function Room({ code, name, onExit }: Props) {
       {room.phase === "over" &&
         (revealKey && !revealed && room.claims.length ? (
           <Reveal key={revealKey} room={room} onDone={markRevealed} />
+        ) : wordsKey != null && wordsKey === revealKey ? (
+          <AllWords room={room} onBack={() => showWords(false)} />
         ) : (
-          <Over room={room} you={you} isHost={isHost} send={send} />
+          <Over room={room} you={you} isHost={isHost} send={send} onAllWords={() => showWords(true)} />
         ))}
       <div className={styles.roomFooter}>
         <span>
@@ -316,7 +324,19 @@ const MEDALS = ["🥇", "🥈", "🥉"];
  * The end of a round: a winner card (the theme, who won, the standings and what's next), then the grid with the hidden
  * word traced, and the best words nobody called dibs on.
  */
-function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+function Over({
+  room,
+  you,
+  isHost,
+  send,
+  onAllWords,
+}: {
+  room: RoomView;
+  you: string;
+  isHost: boolean;
+  send: Send;
+  onAllWords: () => void;
+}) {
   const grid = room.grid;
   const ranked = [...room.players].sort((a, b) => b.score - a.score);
   const top = ranked[0];
@@ -398,12 +418,55 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
               </div>
             </>
           )}
-          {room.gameId && (
-            <Link className={styles.textLink} to={`/dibs/results/${room.gameId}`} state={{ room: room.code }}>
-              All words →
-            </Link>
-          )}
+          <button className={`${styles.textLink} ${styles.linkButton}`} type="button" onClick={onAllWords}>
+            All words →
+          </button>
         </section>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * "All words" for the round just played, in the room: every word called, in its finder's colour, and the best ones
+ * nobody called. It's only here until the next round (nothing about the words is saved).
+ */
+function AllWords({ room, onBack }: { room: RoomView; onBack: () => void }) {
+  const grid = room.grid!;
+  const theme = getTheme(grid.theme);
+  const byId = new Map(room.players.map((p) => [p.id, p]));
+  const found = room.claims.map((c) => ({
+    word: c.word,
+    points: c.points,
+    theme: c.theme,
+    hidden: c.hidden,
+    color: byId.get(c.by)?.color,
+  }));
+  const legend = [
+    ...new Map(
+      room.claims.flatMap((c) => {
+        const p = byId.get(c.by);
+        return p ? [[p.name, p.color] as [string, number]] : [];
+      }),
+    ).entries(),
+  ];
+  return (
+    <div className={styles.column}>
+      <button className={`${styles.back} ${styles.linkButton}`} type="button" onClick={onBack}>
+        ← Results
+      </button>
+      <span className={`${styles.themeBadge} ${styles.resultsTheme}`}>
+        <span aria-hidden="true">{theme?.emoji}</span> {theme?.title ?? grid.theme}
+      </span>
+      <div className={`${styles.column} ${styles.allWords}`}>
+        <WordLists
+          found={found}
+          hidden={grid.hidden}
+          hiddenFound={!!room.hiddenBy}
+          missed={room.missed}
+          missedLabel="Nobody called dibs on"
+          legend={legend}
+        />
       </div>
     </div>
   );

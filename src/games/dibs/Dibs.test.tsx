@@ -411,10 +411,15 @@ describe("a room with friends", () => {
           { ...BOB, score: 2 },
         ],
         hiddenBy: "p1",
+        claims: [
+          { word: "dogs", by: "p1", points: 20, theme: true, hidden: true },
+          { word: "cats", by: "p2", points: 2, theme: true, hidden: false },
+        ],
         missed: [{ word: "goat", points: 2, theme: true }],
         gameId: "g_2",
       }),
     });
+    await user.click(await screen.findByRole("button", { name: "Skip" }));
     expect(screen.getByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
     // The theme as a badge at the top of the winner card, and the grid with the hidden word traced.
     expect(screen.getByText("Animals").closest("span")).toHaveTextContent("🐾 Animals");
@@ -424,7 +429,15 @@ describe("a room with friends", () => {
     expect(screen.getByText("goat")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Change settings" }));
     expect(ws.messages.at(-1)).toEqual({ type: "lobby" });
-    expect(screen.getByRole("link", { name: "All words →" })).toHaveAttribute("href", "/dibs/results/g_2");
+
+    // All words, in the room (it isn't saved anywhere): every word in its finder's colour, with a legend.
+    await user.click(screen.getByRole("button", { name: "All words →" }));
+    expect(screen.getByText("2 words found")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Players" })).toHaveTextContent("AnnBob");
+    expect(screen.getByText("Nobody called dibs on")).toBeInTheDocument();
+    expect(screen.getByText("goat")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "← Results" }));
+    expect(screen.getByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
   });
 });
 

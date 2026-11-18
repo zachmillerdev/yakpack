@@ -349,45 +349,38 @@ function herNameGame({ game, players }: Loaded, viewer: User | null): HerNameGam
   };
 }
 
-/** What a Dibs game saves in its settings JSON (see dibs.ts and dibs-room.ts). */
+/**
+ * What a Dibs game saves in its settings JSON (see dibs.ts and dibs-room.ts). A game with friends keeps only what the
+ * stats need (the players' scores and places, in game_players): its words live in the room until the next round.
+ */
 type SavedDibsSettings =
-  | { mode: "daily"; day: string; number: number; grid: string; found: string[] }
-  | {
-      mode: "friends";
-      size: number;
-      seconds: number;
-      grid: string;
-      claims: { word: string; by: string }[];
-      colors: Record<string, number>;
-    };
+  { mode: "daily"; day: string; number: number; grid: string; found: string[] } | { mode: "friends"; size: number; seconds: number };
 
-/** One Dibs game (anyone with the link can see it). Points are worked out again from the grid and theme. */
+/** One Daily's Dibs game (anyone with the link can see it). Points are worked out again from the grid and theme. */
 function dibsGame({ game, players: playerRows }: Loaded, viewer: User | null): DibsGameResult | null {
   const id = game.id;
   const settings = JSON.parse(game.settings) as SavedDibsSettings;
+  if (settings.mode !== "daily") return null;
   const record = gridById(settings.grid);
   if (!record) return null;
   // Only the theme words are needed here, not every word in the grid (see scoringGrid).
   const grid = scoringGrid(record);
-  const daily = settings.mode === "daily";
-  const found = daily ? settings.found.map((word) => ({ word, by: playerRows[0]?.display_name ?? "" })) : settings.claims;
-  const colors: Record<string, number> = daily ? {} : settings.colors;
-  const words = found.map(({ word, by }) => ({
+  const by = playerRows[0]?.display_name ?? "";
+  const words = settings.found.map((word) => ({
     word,
     by,
     points: wordPoints(grid, word),
     theme: grid.themeWords.includes(word),
     hidden: word === grid.hidden,
-    color: colors[by],
   }));
   return {
     id,
     gameType: "dibs",
-    mode: settings.mode,
-    day: daily ? settings.day : undefined,
-    number: daily ? settings.number : undefined,
+    mode: "daily",
+    day: settings.day,
+    number: settings.number,
     size: record.size,
-    seconds: daily ? DAILY_SECONDS : settings.seconds,
+    seconds: DAILY_SECONDS,
     finishedAt: game.finished_at,
     letters: grid.letters,
     theme: grid.theme,
@@ -398,7 +391,7 @@ function dibsGame({ game, players: playerRows }: Loaded, viewer: User | null): D
       score: p.score,
       place: p.place,
       isYou: p.user_id === viewer?.id,
-      color: colors[p.display_name] ?? i,
+      color: i,
     })),
     words,
     hiddenBy: words.find((w) => w.hidden)?.by ?? null,

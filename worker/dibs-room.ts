@@ -319,18 +319,9 @@ export class DibsRoom extends DurableObject<Env> {
     try {
       room.gameId = await saveGameSummary(this.env, {
         gameType: GAME,
-        settings: {
-          mode: "friends",
-          size: room.settings.size,
-          seconds: room.settings.seconds,
-          grid: room.gridId,
-          // Oldest first, so the results page can replay them in order.
-          claims: Array.from({ length: room.claims.length }, (_, i) => room.claims[room.claims.length - 1 - i]).map((c) => ({
-            word: c.word,
-            by: room.players.find((p) => p.id === c.by)?.name ?? "",
-          })),
-          colors: Object.fromEntries(room.players.map((p) => [p.name, p.color])),
-        },
+        // Only what the stats need (with the players' scores and places): the words stay in the room, for its
+        // "All words", until the next round.
+        settings: { mode: "friends", size: room.settings.size, seconds: room.settings.seconds },
         startedAt: room.startedAt ?? Date.now(),
         finishedAt: Date.now(),
         players: saved.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),

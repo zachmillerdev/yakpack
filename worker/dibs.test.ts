@@ -120,6 +120,15 @@ async function lobby(...names: string[]): Promise<{ code: string; players: P[]; 
   return { code, players, cookies };
 }
 
+/** A saved game with friends, straight from the database: its settings, and its players by name. */
+async function savedFriendsGame(id: string): Promise<{ settings: unknown; players: { name: string; place: number }[] }> {
+  const game = await env.DB.prepare("SELECT settings FROM games WHERE id = ?").bind(id).first<{ settings: string }>();
+  const { results } = await env.DB.prepare("SELECT display_name AS name, place FROM game_players WHERE game_id = ? ORDER BY display_name")
+    .bind(id)
+    .all<{ name: string; place: number }>();
+  return { settings: JSON.parse(game!.settings), players: results };
+}
+
 /** The next reply to a claim. */
 const claimed = async (p: P) => (await p.next<Extract<ServerMessage, { type: "claimed" }>>((m) => m.type === "claimed")).claim;
 
@@ -183,17 +192,15 @@ describe("with friends", () => {
     expect(view.gameId).toMatch(/^g_/);
     players[0].send({ type: "claim", word: grid.words.at(-1)! });
 
-    const game = await getJson<DibsGameResult>(`/api/games/${view.gameId}`, cookies[1]);
-    expect(game).toMatchObject({ mode: "friends", size: 5, seconds: 120, hiddenBy: "Bob", letters: grid.letters });
-    expect(game.words.map((w) => [w.word, w.by, w.color])).toEqual([
-      [first, "Ann", 0],
-      [second, "Bob", 1],
-      [grid.hidden, "Bob", 1],
-    ]);
-    expect(game.players.map((p) => [p.name, p.place, p.isYou, p.color])).toEqual([
-      ["Bob", 1, true, 1],
-      ["Ann", 2, false, 0],
-    ]);
+    // Only what the stats need is saved: no words, grid or colours (those stay in the room for its "All words").
+    expect(await savedFriendsGame(view.gameId!)).toEqual({
+      settings: { mode: "friends", size: 5, seconds: 120 },
+      players: [
+        { name: "Ann", place: 2 },
+        { name: "Bob", place: 1 },
+      ],
+    });
+    expect((await call(`/api/games/${view.gameId}`, { cookie: cookies[1] })).status).toBe(404);
 
     // Play again: a new grid with a new theme, scores back to 0.
     players[0].send({ type: "playAgain" });
@@ -228,7 +235,7 @@ describe("with friends", () => {
     await runDurableObjectAlarm(roomStub("dibs", code));
     const view = await ann.state((r) => r.phase === "over");
     expect(view.gameId).toMatch(/^g_/);
-    expect((await getJson<DibsGameResult>(`/api/games/${view.gameId}`)).players.map((p) => p.name)).toEqual(["Ann"]);
+    expect((await savedFriendsGame(view.gameId!)).players).toEqual([{ name: "Ann", place: 1 }]);
   });
 
   it("ignores claims outside a round", async () => {
