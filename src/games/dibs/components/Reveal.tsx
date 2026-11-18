@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PLAYER_COLORS, type RoomView } from "../protocol";
 import { findPath } from "../solver";
 import { getTheme } from "../themes";
@@ -34,19 +34,20 @@ interface Step {
  */
 export default function Reveal({ room, onDone, onSkip }: { room: RoomView; onDone: () => void; onSkip?: () => void }) {
   const grid = room.grid!;
-  const steps = useMemo<Step[]>(
-    () =>
-      room.claims
-        .map((c) => ({
-          word: c.word,
-          points: c.points,
-          by: c.by,
-          hidden: c.hidden,
-          theme: c.theme,
-          path: findPath(grid.letters, c.word) ?? [],
-        }))
-        .sort((a, b) => (a.hidden ? 1 : b.hidden ? -1 : a.points - b.points || a.word.localeCompare(b.word))),
-    [room.claims, grid.letters],
+  // The words to reveal, worked out once when the reveal starts. Later room updates (someone reconnecting, the host
+  // changing) bring the same words in a new list: they mustn't restart the reveal, or the points it has already
+  // added would be added again. (A new round is a new reveal: Room keys it by round.)
+  const [steps] = useState<Step[]>(() =>
+    room.claims
+      .map((c) => ({
+        word: c.word,
+        points: c.points,
+        by: c.by,
+        hidden: c.hidden,
+        theme: c.theme,
+        path: findPath(grid.letters, c.word) ?? [],
+      }))
+      .sort((a, b) => (a.hidden ? 1 : b.hidden ? -1 : a.points - b.points || a.word.localeCompare(b.word))),
   );
   const players = room.players;
   const [index, setIndex] = useState(-1);

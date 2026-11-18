@@ -522,6 +522,23 @@ describe("the reveal at the end of a round with friends", () => {
     expect(await screen.findByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
   });
 
+  it("carries on, without counting anything twice, when the room sends an update mid-reveal (a reconnect, say)", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    sessionStorage.clear();
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/dibs?room=KQTR");
+    const ws = await inRoom(over);
+    const score = (name: string) => screen.getByText(name, { selector: "li > span" }).closest("li")!.querySelector("b")!.textContent;
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    expect([score("Ann"), score("Bob")]).toEqual(["0", "2"]);
+    // The same round again, in fresh lists (as after a reconnect).
+    act(() => ws.receive({ type: "state", you: "p1", room: { ...over, claims: [...over.claims], players: [...over.players] } }));
+    await act(() => vi.advanceTimersByTimeAsync(600));
+    expect([score("Ann"), score("Bob")]).toEqual(["4", "2"]);
+    await act(() => vi.advanceTimersByTimeAsync(2_400));
+    expect([score("Ann"), score("Bob")]).toEqual(["4", "22"]);
+  });
+
   it("lets only the host skip, for everyone, and doesn't play again after a reload", async () => {
     sessionStorage.clear();
     localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
