@@ -908,7 +908,22 @@
   width: fit-content;
   margin: 8px 0 4px;
 }
-/* "All words", opened from a room: just the word lists, not too wide on a big screen. */
+/* Which colour is whose, above the words found with friends. */
+.legend {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+}
+/* "All words", opened from the results: just the word lists, not too wide on a big screen. */
 .allWords {
   max-width: 640px;
 }
@@ -976,16 +991,6 @@
 .standings .pts {
   margin-left: auto;
   font-weight: 800;
-}
-.star {
-  background: var(--gold-soft);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-weight: 600;
-}
-.star b {
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 /* The Daily's results: "31 words · 11 nature words", then your best word, under "Your words". */
 .stats {

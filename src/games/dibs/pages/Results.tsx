@@ -4,7 +4,7 @@ import type { DibsGameResult } from "../../../lib/apiTypes";
 import { longDate } from "../../../lib/daily/daily";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { HIDDEN_POINTS } from "../settings";
-import { CODE_PATTERN } from "../protocol";
+import { CODE_PATTERN, PLAYER_COLORS } from "../protocol";
 import { getTheme } from "../themes";
 import { fetchGame } from "../lib/api";
 import Grid from "../components/Grid";
@@ -18,7 +18,8 @@ const MEDALS = ["🥇", "🥈", "🥉"];
 
 /**
  * /dibs/results/:id: one finished game, Daily or with friends. The grid, who found what, and the best words nobody found.
- * Opened from a room's game-over screen ("All words"), it shows only the words: the rest is on the screen you came from.
+ * Opened from a room's game-over screen or the Daily's results ("All words"), it shows only the words: the rest is on the
+ * screen you came from.
  */
 export default function Results() {
   useDocumentTitle("Results · Dibs", "/icons/dibs.svg");
@@ -64,38 +65,47 @@ export default function Results() {
       <span aria-hidden="true">{theme?.emoji}</span> {theme?.title ?? game.theme}
     </span>
   );
+  // Everyone who found a word, in their colour (from the words: players without an account aren't in the players list).
+  const legend = daily ? [] : [...new Map(game.words.filter((w) => w.color != null).map((w) => [w.by, w.color!])).entries()];
+  // The best word sits in its list, with a star: first among the words found (it's worth the most), or first among
+  // the ones missed.
+  const missed = game.hiddenBy ? game.missed : [{ word: game.hidden, points: HIDDEN_POINTS, hidden: true }, ...game.missed];
+  // Highest points first (then longer words, then A to Z).
+  const found = [...game.words].sort((a, b) => b.points - a.points || b.word.length - a.word.length || a.word.localeCompare(b.word));
   const words = (
     <>
-      <div className={styles.star}>
-        ⭐{" "}
-        {game.hiddenBy
-          ? `${daily ? (you ? "You" : game.hiddenBy) : game.hiddenBy} found the best word`
-          : daily
-            ? "The best word was"
-            : "Nobody found the best word"}{" "}
-        <b>{game.hidden}</b>
-        {game.hiddenBy && ` · +${HIDDEN_POINTS}`}
-      </div>
       <section className={ui.panel}>
         <span className={styles.kicker}>
           {game.words.length} {game.words.length === 1 ? "word" : "words"} found
         </span>
+        {/* With friends, each word has a dot in its finder's colour: which colour is whose. */}
+        {legend.length > 1 && (
+          <ul className={styles.legend} aria-label="Players">
+            {legend.map(([name, color]) => (
+              <li key={name}>
+                <span className={styles.chipDot} style={{ background: PLAYER_COLORS[color % PLAYER_COLORS.length] }} aria-hidden="true" />
+                {name}
+              </li>
+            ))}
+          </ul>
+        )}
         <div style={{ marginTop: 8 }}>
-          <Words words={game.words} />
+          <Words words={found} />
         </div>
       </section>
-      {game.missed.length > 0 && (
+      {missed.length > 0 && (
         <section className={ui.panel}>
           <span className={styles.kicker}>{daily ? "Best words missed" : "Nobody called dibs on"}</span>
           <div style={{ marginTop: 8 }}>
-            <Words words={game.missed} />
+            <Words words={missed} />
           </div>
         </section>
       )}
     </>
   );
 
-  if (fromRoom) {
+  // Opened from the results (a room's or the Daily's): just the words, since the rest is on the screen you came from.
+  if (fromRoom || dailyPage) {
     return (
       <DibsShell back={back} logo={false}>
         {badge}
