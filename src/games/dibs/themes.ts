@@ -31,6 +31,22 @@ export const THEMES: Theme[] = [
   { id: "ocean", title: "Ocean", emoji: "🌊", describe: "the sea and seaside: sea creatures, boats, beaches, tides" },
   { id: "garden", title: "Garden", emoji: "🌷", describe: "gardens and gardening: flowers, plants, tools, soil" },
   { id: "colors", title: "Colors", emoji: "🎨", describe: "colors and shades" },
+  { id: "weather", title: "Weather", emoji: "🌦️", describe: "weather, seasons and the sky: rain, wind, storms, clouds, temperature" },
+  { id: "travel", title: "Travel", emoji: "✈️", describe: "travel and getting around: vehicles, trips, roads, luggage, places to stay" },
+  {
+    id: "tools",
+    title: "Tools",
+    emoji: "🔨",
+    describe: "tools, hardware and workshop jobs: hammers, saws, nails, bolts, building and fixing",
+  },
+  { id: "space", title: "Space", emoji: "🚀", describe: "outer space: stars, planets, moons, comets, rockets and astronauts" },
+  { id: "money", title: "Money", emoji: "💰", describe: "money: cash, coins, banking, buying, selling, prices, saving and spending" },
+  {
+    id: "fantasy",
+    title: "Fantasy",
+    emoji: "🧙",
+    describe: "fantasy and fairy tales: magic, wizards, dragons, castles, knights, quests and mythical creatures",
+  },
 ];
 
 export function getTheme(id: string): Theme | undefined {

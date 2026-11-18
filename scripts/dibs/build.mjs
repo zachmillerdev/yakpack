@@ -7,7 +7,8 @@
 //   node scripts/dibs/build.mjs --words-only  just words.ts (after changing blocked.txt), keeping the grids
 //   node scripts/dibs/build.mjs --themes-only words.ts and themes.json (after changing a theme), keeping the grids
 //   node scripts/dibs/build.mjs --fix-grids   rebuild only the grids that break a rule (each in its own place), keeping
-//                                             the rest, so saved games still point at the same letters
+//                                             the rest, so saved games still point at the same letters; a new theme
+//                                             (added at the end of THEMES) gets its grids here too
 //
 // Theme words and hidden words are listed by Claude (Claude Opus 5.5, reading ANTHROPIC_API_KEY from .dev.vars),
 // then kept only if they're real words in the list. Claude's answers are cached in scripts/dibs/.cache (git-ignored),
@@ -310,7 +311,8 @@ if (process.argv.includes("--fix-grids")) {
   let failed = 0;
   for (const size of SIZES)
     for (const t of THEMES) {
-      const list = grids[size][t.id];
+      // A new theme: no grids yet, so all of them are made below.
+      const list = (grids[size][t.id] ??= []);
       const seen = new Set(list.map((e) => e.split(":")[0]));
       for (const [i, entry] of list.entries()) {
         const [letters, secret] = entry.split(":");
@@ -326,6 +328,18 @@ if (process.argv.includes("--fix-grids")) {
         list[i] = `${g.letters}:${g.hidden}`;
         fixed++;
       }
+      // Up to GRIDS_PER_THEME, adding at the end (so the grids before keep their ids).
+      for (let misses = 0; list.length < GRIDS_PER_THEME && misses < 50;) {
+        const g = makeGrid(size, t.id);
+        if (!g || seen.has(g.letters)) {
+          misses++;
+          continue;
+        }
+        seen.add(g.letters);
+        list.push(`${g.letters}:${g.hidden}`);
+        fixed++;
+      }
+      if (list.length < GRIDS_PER_THEME) console.log(`  ${size}×${size} ${t.id}: only ${list.length} grids could be made`);
       console.log(`  ${size}×${size} ${t.id.padEnd(9)} done (${fixed} fixed so far, ${failed} couldn't be)`);
     }
   fs.writeFileSync(path.join(OUT, "grids.json"), JSON.stringify(grids));
