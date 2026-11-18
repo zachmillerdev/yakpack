@@ -40,7 +40,7 @@ describe("grids", () => {
     expect(grid.themeWords.length).toBeGreaterThanOrEqual(8);
     expect(wordPoints(grid, grid.hidden)).toBe(pointsFor(grid.hidden, { theme: grid.themeWords.includes(grid.hidden), hidden: true }));
     const missed = bestMissed(grid, new Set());
-    expect(missed).toHaveLength(3);
+    expect(missed).toHaveLength(5);
     expect(missed.every((m) => grid.themeWords.includes(m.word) && m.word !== grid.hidden)).toBe(true);
     expect(missed[0].points).toBeGreaterThanOrEqual(missed[2].points);
   });
@@ -191,7 +191,7 @@ describe("with friends", () => {
     await runDurableObjectAlarm(roomStub("dibs", code));
     view = await players[0].state((r) => r.phase === "over");
     expect(view.hiddenBy).toBe(players[1].id);
-    expect(view.missed).toHaveLength(3);
+    expect(view.missed).toHaveLength(5);
     expect(view.gameId).toMatch(/^g_/);
     players[0].send({ type: "claim", word: grid.words.at(-1)! });
 

@@ -97,7 +97,7 @@ export function wordPoints(grid: ScoringGrid, word: string): number {
 }
 
 /** The best `count` theme words not in `found`, most points first (theme words, so players will know them). */
-export function bestMissed(grid: ScoringGrid, found: Set<string>, count = 3): { word: string; points: number; theme: boolean }[] {
+export function bestMissed(grid: ScoringGrid, found: Set<string>, count = 5): { word: string; points: number; theme: boolean }[] {
   return grid.themeWords
     .filter((w) => !found.has(w) && w !== grid.hidden)
     .map((word) => ({ word, points: wordPoints(grid, word), theme: true }))

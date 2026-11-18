@@ -52,7 +52,7 @@ export interface RoomView {
   /** Newest first. */
   claims: Claim[];
   deadline: number | null;
-  /** Once the round is over: who found the hidden word (if anyone), and the 3 best words nobody claimed. */
+  /** Once the round is over: who found the hidden word (if anyone), and the 5 best words nobody claimed. */
   hiddenBy: string | null;
   missed: { word: string; points: number; theme: boolean }[];
   gameId: string | null;
