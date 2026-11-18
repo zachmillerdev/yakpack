@@ -185,12 +185,16 @@ describe("playing", () => {
 });
 
 describe("leaving and dropping out", () => {
-  it("hands the host's controls to the next player while the host is away", async () => {
-    const { players } = await lobby("Ann", "Bob");
+  it("keeps the host through a short drop, then hands the controls to the next player", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
     const [ann, bob] = players;
     ann.ws.close(1000);
-    const view = await bob.state((r) => !r.players[0].connected);
-    expect(view.players.map((p) => p.isHost)).toEqual([false, true]);
+    let view = await bob.state((r) => !r.players[0].connected);
+    expect(view.players.map((p) => p.isHost)).toEqual([true, false]);
+    await editRoom<{ players: { awayAt?: number }[] }>("ballpark", code, (r) => (r.players[0].awayAt = Date.now() - 31_000));
+    await runDurableObjectAlarm(roomStub("ballpark", code));
+    view = await bob.state((r) => r.players[1].isHost);
+    expect(view.players[0].isHost).toBe(false);
     bob.send({ type: "settings", settings: { rounds: 10, timer: 0 } });
     expect((await bob.state((r) => r.settings.rounds === 10)).settings.timer).toBe(0);
   });

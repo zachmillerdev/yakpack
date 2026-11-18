@@ -205,6 +205,21 @@ describe("playing", () => {
 });
 
 describe("leaving and dropping out", () => {
+  it("keeps the host through a short drop, then hands the controls on, and back when they return", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const [ann, bob] = players;
+    await drop("slice", code, ann);
+    let view = await bob.state((r) => !r.players[0].connected);
+    expect(view.players.map((p) => p.isHost)).toEqual([true, false]);
+    await editRoom<{ players: { awayAt?: number }[] }>("slice", code, (r) => (r.players[0].awayAt = Date.now() - 31_000));
+    await runDurableObjectAlarm(roomStub("slice", code));
+    view = await bob.state((r) => r.players[1].isHost);
+    expect(view.players[0].isHost).toBe(false);
+    const back = await join(code, "", { token: ann.token });
+    view = await back.state((r) => r.players[0].connected);
+    expect(view.players.map((p) => p.isHost)).toEqual([true, false]);
+  });
+
   it("skips a player who drops out on their turn, after a grace period", async () => {
     const { code, players } = await lobby("Ann", "Bob");
     const view = await start(players[0]);

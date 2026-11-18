@@ -42,6 +42,8 @@ interface Player {
   joinedAt: number;
   score: number;
   connected: boolean;
+  /** When they lost their connection, if they have. */
+  awayAt?: number;
   color: number;
   /** Their user in the database (from their session cookie), so the game can be saved to their history. */
   userId?: string;
@@ -103,6 +105,8 @@ interface RoomState {
 const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
 /** A room that was created but never joined is deleted after this long. */
 const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
+/** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
+const HOST_GRACE_MS = 30 * 1000;
 /** With unlimited time, how long to wait for someone who dropped out on their turn before skipping them. */
 const DISCONNECTED_TURN_GRACE_MS = 20 * 1000;
 
@@ -281,6 +285,7 @@ export class SliceRoom extends DurableObject<Env> {
     if (returning) {
       const wasEmpty = !room.players.some((p) => p.connected);
       returning.connected = true;
+      returning.awayAt = undefined;
       returning.userId ??= userId;
       room.emptySince = null;
       if (room.phase === "turns") {
@@ -304,6 +309,7 @@ export class SliceRoom extends DurableObject<Env> {
     // or another tab. It's the same person, so take over their spot instead of calling the name taken.
     if (sameName && userId && sameName.userId === userId) {
       sameName.connected = true;
+      sameName.awayAt = undefined;
       room.emptySince = null;
       return { player: sameName };
     }
@@ -312,6 +318,7 @@ export class SliceRoom extends DurableObject<Env> {
       // their spot back, points and all.
       if (!sameName.connected) {
         sameName.connected = true;
+        sameName.awayAt = undefined;
         sameName.left = false;
         sameName.token = crypto.randomUUID();
         sameName.userId = userId ?? sameName.userId;
@@ -557,6 +564,7 @@ export class SliceRoom extends DurableObject<Env> {
     // running; with unlimited time, wait a little (they may be refreshing), then skip them so the others can
     // carry on. If nobody's left, the game pauses (no clock, no skipping) until someone comes back.
     player.connected = false;
+    player.awayAt = Date.now();
     const anyoneHere = room.players.some((p) => p.connected);
     if (room.phase === "turns" && this.currentTurn() === player.id && !room.settings.timer && anyoneHere) {
       room.skipAt = Date.now() + DISCONNECTED_TURN_GRACE_MS;
@@ -613,6 +621,8 @@ export class SliceRoom extends DurableObject<Env> {
     }
     await this.saveIfGameOver();
     await this.save();
+    // Also wakes when the host has been away too long: someone else gets the controls.
+    this.broadcast();
   }
 
   // ── Game flow ────────────────────────────────────────────────────────────
@@ -856,10 +866,14 @@ export class SliceRoom extends DurableObject<Env> {
     }
   }
 
+  /**
+   * The host, unless they've left or been away more than HOST_GRACE_MS: then the longest-standing connected player.
+   * The host gets their controls back when they return.
+   */
   private effectiveHostId(): string | null {
     const room = this.room!;
     const host = room.players.find((p) => p.id === room.hostId);
-    if (host?.connected) return host.id;
+    if (host && !host.left && (host.connected || Date.now() - (host.awayAt ?? 0) < HOST_GRACE_MS)) return host.id;
     const stand = room.players.filter((p) => p.connected).sort((a, b) => a.joinedAt - b.joinedAt)[0];
     return stand?.id ?? room.hostId;
   }
@@ -880,6 +894,8 @@ export class SliceRoom extends DurableObject<Env> {
     const times: number[] = [];
     if (room.phase === "turns" && room.deadline) times.push(room.deadline);
     if (room.phase === "turns" && room.skipAt) times.push(room.skipAt);
+    const host = room.players.find((p) => p.id === room.hostId);
+    if (host && !host.connected && host.awayAt && Date.now() - host.awayAt < HOST_GRACE_MS) times.push(host.awayAt + HOST_GRACE_MS);
     if (room.emptySince && (!room.daily || room.gameId)) {
       times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
     }

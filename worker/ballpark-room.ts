@@ -37,6 +37,8 @@ interface Player {
   joinedAt: number;
   score: number;
   connected: boolean;
+  /** When they lost their connection, if they have. */
+  awayAt?: number;
   /** Their user in the database (from their session cookie), so the game can be saved to their history. */
   userId?: string;
   /** Left mid-game with Leave room: kept (with their points) so they can come back, but not counted. */
@@ -84,6 +86,8 @@ interface RoomState {
 const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
 /** A room that was created but never joined is deleted after this long. */
 const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
+/** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
+const HOST_GRACE_MS = 30 * 1000;
 
 export class BallparkRoom extends DurableObject<Env> {
   private room: RoomState | null = null;
@@ -209,6 +213,7 @@ export class BallparkRoom extends DurableObject<Env> {
     const returning = token ? room.players.find((p) => p.token === token) : undefined;
     if (returning) {
       returning.connected = true;
+      returning.awayAt = undefined;
       returning.userId ??= userId;
       room.emptySince = null;
       return { player: returning };
@@ -221,6 +226,7 @@ export class BallparkRoom extends DurableObject<Env> {
     // or another tab. It's the same person, so take over their spot instead of calling the name taken.
     if (sameName && userId && sameName.userId === userId) {
       sameName.connected = true;
+      sameName.awayAt = undefined;
       room.emptySince = null;
       return { player: sameName };
     }
@@ -229,6 +235,7 @@ export class BallparkRoom extends DurableObject<Env> {
       // their spot back, points and all.
       if (!sameName.connected) {
         sameName.connected = true;
+        sameName.awayAt = undefined;
         sameName.left = false;
         sameName.token = crypto.randomUUID();
         sameName.userId = userId ?? sameName.userId;
@@ -403,11 +410,12 @@ export class BallparkRoom extends DurableObject<Env> {
       return;
     }
 
-    // Keep their spot (and score) so they can reconnect. While the host is away, the longest-standing
+    // Keep their spot (and score) so they can reconnect. While the host is away (past HOST_GRACE_MS), the longest-standing
     // connected player acts as host; the host gets their controls back when they return.
     // Don't end the question just because someone dropped (they may be refreshing); the host can reveal
     // early, and a timer ends it anyway.
     player.connected = false;
+    player.awayAt = Date.now();
     if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
     await this.save();
     this.broadcast();
@@ -439,7 +447,8 @@ export class BallparkRoom extends DurableObject<Env> {
       this.revealAnswer();
       this.broadcast();
     }
-    await this.save();
+    await this.save(); // Also wakes when the host has been away too long: someone else gets the controls.
+    this.broadcast();
   }
 
   // ── Game flow ────────────────────────────────────────────────────────────
@@ -590,11 +599,14 @@ export class BallparkRoom extends DurableObject<Env> {
     }
   }
 
-  /** The host if they're connected, otherwise the longest-standing connected player. */
+  /**
+   * The host, unless they've left or been away more than HOST_GRACE_MS: then the longest-standing connected player.
+   * The host gets their controls back when they return.
+   */
   private effectiveHostId(): string | null {
     const room = this.room!;
     const host = room.players.find((p) => p.id === room.hostId);
-    if (host?.connected) return host.id;
+    if (host && !host.left && (host.connected || Date.now() - (host.awayAt ?? 0) < HOST_GRACE_MS)) return host.id;
     const stand = room.players.filter((p) => p.connected).sort((a, b) => a.joinedAt - b.joinedAt)[0];
     return stand?.id ?? room.hostId;
   }
@@ -614,6 +626,8 @@ export class BallparkRoom extends DurableObject<Env> {
     // Wake up for the question timer, or to delete the room once it's been empty long enough.
     const times: number[] = [];
     if (room.phase === "question" && room.deadline) times.push(room.deadline);
+    const host = room.players.find((p) => p.id === room.hostId);
+    if (host && !host.connected && host.awayAt && Date.now() - host.awayAt < HOST_GRACE_MS) times.push(host.awayAt + HOST_GRACE_MS);
     if (room.emptySince && (!room.daily || room.gameId)) {
       times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
     }
