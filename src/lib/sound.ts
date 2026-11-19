@@ -55,6 +55,8 @@ const MUTE_KEY = "games:sound-muted";
 const MASTER_VOLUME = 0.55;
 
 let ctx: AudioContext | null = null;
+/** Whether something has been played during a tap yet (see unlock). */
+let primed = false;
 let master: GainNode | null = null;
 let reverb: ConvolverNode | null = null;
 let batSound: AudioBuffer | null = null;
@@ -117,9 +119,12 @@ function unlock(): void {
       trim.gain.value = 0.66;
       master.connect(limiter).connect(trim).connect(ctx.destination);
     }
-    if (ctx.state !== "running") {
+    // iPhones only switch sound on once something has actually been played during a tap: play a moment of silence.
+    // On the first tap too, even if the engine says it's running: after a reload it often starts that way (you've
+    // played here before), but stays silent until something plays during a tap.
+    if (ctx.state !== "running" || !primed) {
       void ctx.resume();
-      // iPhones only switch sound on once something has actually been played during a tap: play a moment of silence.
+      primed = true;
       const silence = ctx.createBufferSource();
       silence.buffer = ctx.createBuffer(1, 1, 22050);
       silence.connect(ctx.destination);
