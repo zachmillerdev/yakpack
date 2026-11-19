@@ -173,7 +173,11 @@ function DailyResultsView({
               {shared ?? "Share"}
             </button>
             {Detail ? null : r.gameId ? (
-              <Link className={`${ui.btn} ${styles.linkBtn}`} to={`/${info.slug}/results/${r.gameId}`} state={{ daily: here }}>
+              <Link
+                className={`${ui.btn} ${styles.linkBtn}`}
+                to={`/${info.slug}/results/${r.gameId}`}
+                state={{ daily: here, dailyName: info.name(r.number) }}
+              >
                 {info.answersLabel ?? "See answers"}
               </Link>
             ) : (

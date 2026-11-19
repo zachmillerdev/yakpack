@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
+import { useBackToDaily } from "../../../lib/daily/useBackToDaily";
 import type { BallparkGameResult, GameResult } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
@@ -90,9 +91,10 @@ export default function Results() {
     }
   };
 
+  const back = useBackToDaily("ballpark", { to: "/ballpark/history", label: "Your games" });
   if (error || !game) {
     return (
-      <BallparkShell back={{ to: "/ballpark/history", label: "Your games" }}>
+      <BallparkShell back={back}>
         <section className={ui.panel}>
           <p className={error ? ui.error : ui.muted}>
             {error === "not_found"
@@ -112,7 +114,7 @@ export default function Results() {
   const winners = game.players.filter((p) => p.place === 1);
 
   return (
-    <BallparkShell back={{ to: "/ballpark/history", label: "Your games" }}>
+    <BallparkShell back={back}>
       <div className={ui.stack}>
         <section className={styles.summary}>
           <div className={styles.summaryHead}>

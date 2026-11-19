@@ -55,6 +55,10 @@ describe.each([
       "href",
       `/${game}/${game === "slice" ? "old-pies" : "past-lineups"}`,
     );
+    // See answers, then back to these results, named after the Daily.
+    api({ "GET /api/games/g_9": new Response("", { status: 404 }) });
+    await user.click(screen.getByRole("link", { name: "See answers" }));
+    expect(await screen.findByRole("link", { name: `← ${name}` })).toHaveAttribute("href", `/${game}/daily/${past}`);
   });
 
   it("shares your results as text with a square for each item", async () => {
