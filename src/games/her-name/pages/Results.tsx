@@ -17,6 +17,8 @@ export default function Results() {
   const [game, setGame] = useState<HerNameGameResult | null>(null);
   const [women, setWomen] = useState<Women | null>(null);
   const [failed, setFailed] = useState(false);
+  // Which rounds are open: all closed at first, so the whole roll call fits at a glance.
+  const [open, setOpen] = useState<Set<number>>(() => new Set());
 
   useEffect(() => {
     let cancelled = false;
@@ -58,7 +60,7 @@ export default function Results() {
         <p className={styles.bigScore}>{game.total} points</p>
         {!game.isYou && <p className={ui.muted}>Someone's roll call. Can you beat it?</p>}
       </section>
-      <div className={styles.cards}>
+      <div className={styles.rounds}>
         {game.rounds.map((r, i) => {
           const named = r.named.map((wid) => women.byId.get(wid)).filter((w): w is Woman => !!w);
           const ids = new Set(r.named);
@@ -66,28 +68,51 @@ export default function Results() {
             .filter((rank) => !ids.has(women.all[rank].id))
             .slice(0, 8)
             .map((rank) => women.all[rank]);
+          const isOpen = open.has(i);
           return (
             <section key={i} className={ui.panel}>
-              <span className={styles.kicker}>Round {i + 1}</span>
-              <div className={styles.deepest}>
-                <b>{r.title}</b>
-                <b>{r.points}</b>
-              </div>
-              <p className={styles.note}>{named.length} named</p>
-              {misses.length > 0 && (
+              <button
+                className={styles.roundBtn}
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() =>
+                  setOpen((o) => {
+                    const next = new Set(o);
+                    if (!next.delete(i)) next.add(i);
+                    return next;
+                  })
+                }
+              >
+                <span className={styles.kicker}>Round {i + 1}</span>
+                <span className={styles.deepest}>
+                  <b>{r.title}</b>
+                  <b>{r.points}</b>
+                </span>
+                <span className={styles.note}>
+                  {named.length} named
+                  <span className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`} aria-hidden="true">
+                    ▾
+                  </span>
+                </span>
+              </button>
+              {isOpen && (
                 <>
-                  <p className={`${styles.listHead} ${styles.gap}`}>Best-known misses</p>
-                  <div className={styles.chips}>
-                    {misses.map((w) => (
-                      <span key={w.id} className={`${styles.chip} ${styles.miss}`}>
-                        {w.name}
-                      </span>
-                    ))}
-                  </div>
+                  {misses.length > 0 && (
+                    <>
+                      <p className={`${styles.listHead} ${styles.gap}`}>Best-known misses</p>
+                      <div className={styles.chips}>
+                        {misses.map((w) => (
+                          <span key={w.id} className={`${styles.chip} ${styles.miss}`}>
+                            {w.name}
+                          </span>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  <p className={`${styles.listHead} ${styles.gap}`}>Named, in order</p>
+                  <NamedList women={named} wide renderBadge={(w) => <TierBadge woman={w} />} />
                 </>
               )}
-              <p className={`${styles.listHead} ${styles.gap}`}>Named, in order</p>
-              <NamedList women={named} renderBadge={(w) => <TierBadge woman={w} />} />
             </section>
           );
         })}

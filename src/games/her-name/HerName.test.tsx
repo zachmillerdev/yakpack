@@ -211,10 +211,15 @@ function game(): HerNameGameResult {
 
 it("shows a roll call in full: each round's names and best-known misses", async () => {
   api({ "GET /api/games/g_1": game() });
-  renderApp("/her-name/results/g_1");
+  const { user } = renderApp("/her-name/results/g_1");
   expect(await screen.findByText("3 points")).toBeInTheDocument();
   const round1 = screen.getByText("Scientists").closest("section")!;
   expect(within(round1).getByText("2 named")).toBeInTheDocument();
+  // Rounds start closed: a tap opens one.
+  const open = within(round1).getByRole("button", { expanded: false });
+  expect(within(round1).queryByText("Ada Lovelace")).not.toBeInTheDocument();
+  await user.click(open);
+  expect(open).toHaveAttribute("aria-expanded", "true");
   expect(
     within(round1)
       .getAllByRole("listitem")
