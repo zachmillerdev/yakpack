@@ -3,6 +3,7 @@ import { PLAYER_COLORS, type ClaimResult, type JoinError, type PublicPlayer, typ
 import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES, TIME_UP_MS } from "../settings";
 import { getTheme } from "../themes";
 import { useRoom } from "../lib/useRoom";
+import { statsChanged } from "../lib/api";
 import { play } from "../../../lib/sound";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
@@ -96,6 +97,11 @@ export default function Room({ code, name, onExit }: Props) {
     const id = setTimeout(() => setEnding(null), Math.max(0, ending.deadline + TIME_UP_MS - Date.now()));
     return () => clearTimeout(id);
   }, [ending]);
+  // A round's over: your games and places have changed, so the home page asks for them afresh.
+  const over = room?.phase === "over";
+  useEffect(() => {
+    if (over) statsChanged();
+  }, [over]);
   const inRoom = !!room;
   useEffect(() => {
     if (inRoom) forgetLeftRoom("dibs:left");

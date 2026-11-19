@@ -84,10 +84,31 @@ export function saveProgress(day: string, progress: DailyProgress | null): void 
   }
 }
 
+/** When you last finished a game with friends in this browser (see statsChanged). */
+const STATS_SINCE_KEY = "dibs:stats-since";
+
+/**
+ * A game with friends just ended: your stats have changed. The browser keeps them a few minutes (the server says so),
+ * so the next fetchStats asks with a new address, which skips the kept copy.
+ */
+export function statsChanged(): void {
+  try {
+    localStorage.setItem(STATS_SINCE_KEY, String(Date.now()));
+  } catch {
+    // Blocked storage: the stats catch up within a few minutes.
+  }
+}
+
 /** Your games with friends, and how often you came 1st, 2nd and 3rd. */
 export async function fetchStats(): Promise<DibsStats> {
   await ensureSession();
-  const res = await fetch("/api/dibs/stats", { credentials: "same-origin" });
+  let since: string | null = null;
+  try {
+    since = localStorage.getItem(STATS_SINCE_KEY);
+  } catch {
+    // Blocked storage: the plain address.
+  }
+  const res = await fetch(`/api/dibs/stats${since ? `?since=${since}` : ""}`, { credentials: "same-origin" });
   if (!res.ok) throw new Error(`Couldn't load your stats (${res.status})`);
   return (await res.json()) as DibsStats;
 }

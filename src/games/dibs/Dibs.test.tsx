@@ -71,6 +71,16 @@ describe("the home screen", () => {
     expect(screen.getByText("🥇 1st").nextSibling).toHaveTextContent("9");
     expect(screen.getByText("🥈 2nd").nextSibling).toHaveTextContent("7");
     expect(screen.getByText("🥉 3rd").nextSibling).toHaveTextContent("5");
+    // The plain address, which the browser may answer from its copy of the last few minutes.
+    expect(calls.find((c) => c.path.startsWith("/api/dibs/stats"))?.path).toBe("/api/dibs/stats");
+  });
+
+  it("asks for your record afresh after a game with friends ends", async () => {
+    localStorage.setItem("dibs:stats-since", "1234");
+    api({ "GET /api/dibs/daily": todayInfo(), "GET /api/dibs/stats": { played: 1, first: 1, second: 0, third: 0 } });
+    renderApp("/dibs");
+    await waitFor(() => expect(screen.getByText("Played").nextSibling).toHaveTextContent("1"));
+    expect(calls.find((c) => c.path.startsWith("/api/dibs/stats"))?.path).toBe("/api/dibs/stats?since=1234");
   });
 
   it("invites a new player to start a record", async () => {
@@ -461,6 +471,8 @@ describe("a room with friends", () => {
         revealSkipped: true,
       }),
     });
+    // Your record has changed: the home page will ask for it afresh.
+    expect(localStorage.getItem("dibs:stats-since")).toMatch(/^\d+$/);
     // "Time's up!" over the grid for a moment, then the results.
     expect(await screen.findByText("Time's up!")).toBeInTheDocument();
     expect(sounds().at(-1)).toBe("timesUp");

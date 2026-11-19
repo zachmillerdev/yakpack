@@ -371,4 +371,11 @@ describe("stats", () => {
     expect(await getJson("/api/dibs/stats", guest.cookie)).toEqual({ played: 0, first: 0, second: 0, third: 0 });
     expect(await getJson("/api/dibs/stats")).toEqual({ played: 0, first: 0, second: 0, third: 0 });
   });
+
+  it("lets your browser keep them a few minutes, and only for you", async () => {
+    const guest = await newGuest();
+    const res = await call("/api/dibs/stats?since=123", { cookie: guest.cookie });
+    expect(res.headers.get("cache-control")).toBe("private, max-age=300");
+    expect(res.headers.get("vary")).toBe("Cookie");
+  });
 });

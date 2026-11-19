@@ -20,7 +20,11 @@ export async function dibsRoutes(request: Request, env: Env, pathname: string): 
   if (pathname === "/api/dibs/stats") {
     if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
     const user = await currentUser(request, env);
-    return json(user ? await dibsStats(env, user.id) : NO_STATS);
+    // Kept by the browser for a few minutes, so going back and forth to the Dibs page doesn't count up all your games
+    // every time. They only change when you finish a game with friends, and then the page asks afresh (fetchStats).
+    return Response.json(user ? await dibsStats(env, user.id) : NO_STATS, {
+      headers: { "Cache-Control": `private, max-age=${STATS_CACHE_SECONDS}`, Vary: "Cookie" },
+    });
   }
   const m = pathname.match(/^\/api\/dibs\/daily\/([0-9-]+)\/(start|finish)$/);
   if (!m || !DAY_PATTERN.test(m[1])) return null;
@@ -63,6 +67,8 @@ export async function dibsRoutes(request: Request, env: Env, pathname: string): 
 }
 
 const NO_STATS: DibsStats = { played: 0, first: 0, second: 0, third: 0 };
+/** How long a browser keeps your stats before asking again (see dibsRoutes). */
+const STATS_CACHE_SECONDS = 300;
 
 /**
  * Your games with friends (not Dailies): how many you've played, and how often you finished 1st, 2nd and 3rd (a tie
