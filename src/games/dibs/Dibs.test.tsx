@@ -412,6 +412,8 @@ describe("a room with friends", () => {
     const ws = await inRoom(playing);
     expect(screen.getByText("Animals")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Turn sound (on|off)/ })).toBeInTheDocument();
+    // No music with friends: everyone's phones would play it at once.
+    expect(startMusic).not.toHaveBeenCalled();
 
     await user.keyboard("cats{Enter}");
     expect(ws.messages.at(-1)).toEqual({ type: "claim", word: "cats" });

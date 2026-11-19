@@ -139,6 +139,7 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
         toast={toast}
         themeCount={found.filter((w) => grid.themeWords.includes(w)).length}
         onWord={onWord}
+        music
       />
       {/* The Daily's number, sound on or off, and Leave, at the bottom like a room's. */}
       <div className={styles.roomFooter}>

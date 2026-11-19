@@ -16,10 +16,12 @@ interface Props {
   /** How many theme words you've found: shown on the theme badge, which hops when it goes up. */
   themeCount: number;
   onWord: (word: string) => Verdict;
+  /** Background music while the clock runs: the Daily only (with friends, everyone's phones would play it at once). */
+  music?: boolean;
 }
 
 /** One round in play: the theme and clock, messages, the word being traced, and the grid. Scores wait for the end. */
-export default function Play({ grid, startsAt, deadline, toast, themeCount, onWord }: Props) {
+export default function Play({ grid, startsAt, deadline, toast, themeCount, onWord, music = false }: Props) {
   const now = useNow(true);
   usePageLocked();
   // The countdown: 3, 2, 1 (a tick each), then the round starts.
@@ -32,13 +34,13 @@ export default function Play({ grid, startsAt, deadline, toast, themeCount, onWo
   useEffect(() => {
     if (started && wasCounting) play("start");
   }, [started, wasCounting]);
-  // Music while the clock runs, starting just after the "start" notes.
+  // Music while the clock runs (if this round has it), starting just after the "start" notes.
   const running = started && now < deadline;
   useEffect(() => {
-    if (!running) return;
+    if (!running || !music) return;
     startMusic("hopscotch", wasCounting ? 0.5 : 0);
     return stopMusic;
-  }, [running, wasCounting]);
+  }, [running, wasCounting, music]);
   // Time's up: the grid dims and stops taking words, under a big "Time's up!" (with its sound, if the clock ran out
   // while you watched, not on a reload).
   const timeUp = started && now >= deadline;
