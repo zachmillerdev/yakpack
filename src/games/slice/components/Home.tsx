@@ -80,7 +80,6 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
         <section className={`${ui.panel} ${styles.homePlay}`}>
           <h2 className={ui.panelTitle}>Start a game</h2>
           <p className={ui.muted}>Play alone, or invite up to {MAX_PLAYERS - 1} friends.</p>
-          {/* Create and join: stacked, or side by side when this card has the row to itself (no recent games). */}
           <div className={styles.ways}>
             <div className={ui.stack}>
               <div>
@@ -142,7 +141,7 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
       )}
 
       <div className={styles.homeRecent}>
-        <RecentGames gameType="slice" hideWhenEmpty />
+        <RecentGames gameType="slice" />
       </div>
     </div>
   );

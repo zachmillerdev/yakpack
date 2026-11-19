@@ -1,6 +1,5 @@
 /* Home: the Daily pie across the top as the page's hero, then Start a game and Recent games side by side under it.
-   Until you've finished a game there's no Recent games card, and Start a game takes the whole row, with create and
-   join side by side. On narrow screens: one column, the Daily pie first. */
+   On narrow screens: one column, the Daily pie first. */
 .homeGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -36,18 +35,6 @@
 
 .homeError {
   margin-top: 12px;
-}
-
-@media (min-width: 681px) {
-  .homeGrid:has(.homeRecent:empty) .homePlay {
-    grid-column: 1 / -1;
-  }
-
-  .homeGrid:has(.homeRecent:empty) .ways {
-    grid-template-columns: 1fr 1fr;
-    gap: 28px;
-    align-items: end;
-  }
 }
 
 @media (max-width: 680px) {

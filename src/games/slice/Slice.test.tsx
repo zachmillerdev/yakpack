@@ -70,14 +70,11 @@ async function inRoom(room: RoomView = view(), you = "p1"): Promise<FakeWebSocke
 }
 
 describe("the home page", () => {
-  it("shows no Recent games card until you've finished a game", async () => {
+  it("shows Start a game, and Recent games even before you've finished one", async () => {
     api({ "GET /api/me/games": [] });
     renderApp("/slice");
     expect(await screen.findByRole("heading", { name: "Start a game" })).toBeInTheDocument();
-    await waitFor(() => expect(calls.some((c) => c.path.startsWith("/api/me/games"))).toBe(true));
-    await new Promise((r) => setTimeout(r, 0)); // let the empty list arrive
-    expect(screen.queryByRole("heading", { name: "Recent games" })).toBeNull();
-    expect(screen.queryByText(/No games yet/)).toBeNull();
+    expect(await screen.findByText("No games yet. Games you finish show up here.")).toBeInTheDocument();
   });
 
   it("creates a room and goes into it", async () => {
