@@ -1028,11 +1028,13 @@
   margin-top: 8px;
   text-align: left;
 }
+/* Every row has the highlight's padding, so the winner's medal and score line up with everyone else's. */
+.winnerList li {
+  padding-inline: 8px;
+}
 .winnerList .first {
   background: var(--gold-soft);
   border-radius: 10px;
-  padding-left: 8px;
-  padding-right: 8px;
 }
 .winnerActions {
   display: flex;
