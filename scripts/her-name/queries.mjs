@@ -4,6 +4,17 @@
 const occ = (...ids) => `?p wdt:P106 ?o . VALUES ?o { ${ids.map((i) => `wd:${i}`).join(" ")} }`;
 const born = (from, before) => `?p wdt:P569 ?b . FILTER(YEAR(?b) >= ${from} && YEAR(?b) < ${before})`;
 const citizen = (...ids) => `?p wdt:P27 ?c . VALUES ?c { ${ids.map((i) => `wd:${i}`).join(" ")} }`;
+/**
+ * A country, with the states that came before it: a citizen of the country, or of an earlier state unless she's also
+ * from (a citizen of, or born in) a country that state later became instead (colonial Americans weren't British).
+ */
+const country = (ids, earlier, notFrom = []) => {
+  const list = (qs) => qs.map((i) => `wd:${i}`).join(" ");
+  const not = notFrom.length
+    ? `FILTER NOT EXISTS { { ?p wdt:P27 ?x } UNION { ?p wdt:P19/wdt:P17 ?x } VALUES ?x { ${list(notFrom)} } }`
+    : "";
+  return `{ ?p wdt:P27 ?c . VALUES ?c { ${list(ids)} } } UNION { ?p wdt:P27 ?e . VALUES ?e { ${list(earlier)} } ${not} }`;
+};
 const bornOn = (continent) => `?p wdt:P19/wdt:P17/wdt:P30 wd:${continent} .`;
 
 const ACTRESS = ["Q33999", "Q10800557", "Q10798782", "Q2405480", "Q2259451"];
@@ -78,13 +89,20 @@ export const QUERIES = {
   "died-before-40": "?p wdt:P569 ?b . ?p wdt:P570 ?d . FILTER(YEAR(?d) - YEAR(?b) < 40)",
   "lived-to-90": "?p wdt:P569 ?b . ?p wdt:P570 ?d . FILTER(YEAR(?d) - YEAR(?b) >= 90)",
   american: citizen("Q30"),
-  british: citizen("Q145"),
-  french: citizen("Q142"),
-  indian: citizen("Q668"),
-  japanese: citizen("Q17"),
+  // Countries count the states that came before them too (Wikidata gives Elizabeth I the Kingdom of England, not the UK).
+  // England, Scotland, Great Britain, and Great Britain and Ireland; not colonial Americans.
+  british: country(["Q145"], ["Q179876", "Q230791", "Q161885", "Q174193"], ["Q30"]),
+  // The Kingdom of France, the First Republic, the two Empires, the Bourbon Restoration, the Third Republic.
+  french: country(["Q142"], ["Q70972", "Q58296", "Q71084", "Q71092", "Q207162", "Q70802"]),
+  // The British Raj and the Dominion of India; not Pakistanis, Bangladeshis or Burmese.
+  indian: country(["Q668"], ["Q129286", "Q1775277"], ["Q843", "Q902", "Q836"]),
+  // The Empire of Japan; not Koreans or Taiwanese born under it.
+  japanese: country(["Q17"], ["Q188712"], ["Q884", "Q423", "Q865"]),
   russian: citizen("Q159", "Q15180", "Q34266"),
-  german: citizen("Q183"),
-  korean: citizen("Q884", "Q423"),
+  // The German Empire, Weimar, Nazi Germany, East and West Germany, Prussia (kingdom and state), Bavaria, Saxony.
+  german: country(["Q183"], ["Q43287", "Q41304", "Q7318", "Q16957", "Q713750", "Q27306", "Q38872", "Q154195", "Q153015"]),
+  // South and North Korea; Joseon and the Korean Empire.
+  korean: country(["Q884", "Q423"], ["Q28179", "Q28233"]),
   "born-in-africa": bornOn("Q15"),
   "born-in-south-america": bornOn("Q18"),
   "us-first-ladies": "?p wdt:P26 ?h . ?h wdt:P39 wd:Q11696 .",
