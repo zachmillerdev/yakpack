@@ -525,18 +525,31 @@
 
 /* ── Playing ──────────────────────────────────────────────────────────── */
 
-/* A round fills the screen: the clock and messages at the top, the grid in the middle, the footer at the bottom. */
-.playScreen {
+/* A round fills the screen: the clock and messages at the top, the grid in the middle, the footer at the bottom.
+   The page is pinned to the visible window, so where you'd scrolled to, and whether a phone's toolbar was showing,
+   can't push the top or bottom off screen. */
+.page:has(.playScreen) {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 32px);
-  min-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.page:has(.playScreen) > .wrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.playScreen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .playScreen > .roomFooter {
   margin-top: auto;
-}
-.page:has(.playScreen) {
-  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 }
 /* On phones, keep a round's grid clear of the left edge, where a swipe is the browser's Back (iPhones start it within
    about 20px of the edge). The right gets the same, to stay centred. */
