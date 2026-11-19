@@ -610,4 +610,22 @@ describe("the reveal at the end of a round with friends", () => {
     expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Skip" })).not.toBeInTheDocument();
   });
+
+  it("ends everyone's reveal when the host skips, without a word's chime after it", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    sessionStorage.clear();
+    localStorage.setItem("ballpark:name", JSON.stringify("Bob"));
+    renderApp("/dibs?room=KQTR");
+    const ws = await inRoom(over, "p2");
+    const started = Date.now();
+    expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
+    // CAT, the first word, starts after half a second, its 3 letters 70ms apart. The host skips while its last letter
+    // is tracing, just before its theme-word chime.
+    await act(() => vi.advanceTimersByTimeAsync(started + 675 - Date.now()));
+    sounds();
+    ws.receive({ type: "state", you: "p2", room: { ...over, revealSkipped: true } });
+    expect(await screen.findByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(3_000));
+    expect(sounds()).toEqual(["winner"]);
+  });
 });

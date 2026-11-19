@@ -84,6 +84,8 @@ export default function Reveal({ room, onDone, onSkip }: { room: RoomView; onDon
           play("letter", { step: t - 1, volume: 0.3 });
           await wait(perTile);
         }
+        // Skipped while the last letter was tracing: no chime after the reveal has closed.
+        if (cancelled) return;
         setScores((s) => ({ ...s, [step.by]: (s[step.by] ?? 0) + step.points }));
         // A theme word gets its chime and a few of the theme's emoji; the best word, its fanfare and a shower of stars.
         if (step.hidden) play("hiddenWord");
