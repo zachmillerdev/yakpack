@@ -61,8 +61,8 @@
   }
 }
 
-/* The Daily pie card as the hero: a big pie drawing on the left, everything else beside it. On phones, the pie on
-   top and the rest centred under it. */
+/* The Daily pie card as the hero: a big pie drawing on the left, everything else beside it. On phones, a smaller
+   pie with the date and title beside it, and the Play button across the card under them. */
 .hero {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -138,25 +138,30 @@
 
 @media (max-width: 680px) {
   .hero {
-    grid-template-columns: 1fr;
     grid-template-areas:
-      "pie"
-      "text"
-      "actions"
-      "foot";
-    justify-items: center;
-    text-align: center;
-    padding: 20px 18px 18px;
+      "pie text"
+      "actions actions"
+      "foot foot";
+    column-gap: 16px;
+    padding: 18px;
   }
 
   .heroPie {
-    width: 128px;
-    height: 128px;
-    margin-bottom: 12px;
+    width: 88px;
+    height: 88px;
+  }
+
+  .heroText {
+    align-self: center;
+  }
+
+  /* "5 categories · 30s per guess", on one line beside the pie. */
+  .heroText > :last-child {
+    font-size: 0.88rem;
   }
 
   .heroText > h2 {
-    font-size: 28px;
+    font-size: 26px;
   }
 
   .heroActions,
