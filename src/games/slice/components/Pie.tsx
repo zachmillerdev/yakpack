@@ -151,7 +151,7 @@ export function MissChips({ misses }: { misses: string[] }) {
   return (
     <ul className={`${styles.chips} ${styles.missRow}`} aria-label="Wrong guesses">
       <li className={styles.missLabel} aria-hidden="true">
-        Missed
+        Wrong
       </li>
       <MissChipItems misses={misses} />
     </ul>
