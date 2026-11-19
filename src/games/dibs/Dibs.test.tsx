@@ -548,12 +548,17 @@ describe("the reveal at the end of a round with friends", () => {
     await user.click(screen.getByRole("button", { name: "Skip" }));
     expect(ws.messages.at(-1)).toEqual({ type: "skipReveal" });
     expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
+    sounds();
     ws.receive({ type: "state", you: "p1", room: { ...over, revealSkipped: true } });
     expect(await screen.findByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+    // Skipping still ends on the winner's sound, the one the reveal ends with.
+    expect(sounds()).toEqual(["winner"]);
     unmount();
     renderApp("/dibs?room=KQTR");
     await inRoom({ ...over, revealSkipped: true });
     expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+    // Coming back to it later, the reveal never showed, so no sound.
+    expect(sounds()).toEqual([]);
     expect(screen.queryByText("Time's up! Here's who got what")).not.toBeInTheDocument();
   });
 
