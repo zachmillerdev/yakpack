@@ -322,7 +322,16 @@ function Round({
   };
 
   const themeCount = room.claims.filter((c) => c.by === you && c.theme).length;
-  return <Play grid={grid} deadline={room.deadline ?? Date.now()} toast={toast} themeCount={themeCount} onWord={onWord} />;
+  return (
+    <Play
+      grid={grid}
+      startsAt={room.startsAt ?? 0}
+      deadline={room.deadline ?? Date.now()}
+      toast={toast}
+      themeCount={themeCount}
+      onWord={onWord}
+    />
+  );
 }
 
 // ── Game over ─────────────────────────────────────────────────────────────

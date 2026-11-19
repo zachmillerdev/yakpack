@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
-import { DAILY_SECONDS, MIN_WORD, pointsFor } from "../settings";
+import { COUNTDOWN_SECONDS, DAILY_SECONDS, MIN_WORD, pointsFor } from "../settings";
 import type { PublicGrid } from "../protocol";
 import { finishDaily, loadProgress, saveProgress, startDaily } from "../lib/api";
 import type { Verdict } from "./Grid";
@@ -35,7 +35,8 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
           onFinished();
           return;
         }
-        const saved = loadProgress(day) ?? { startedAt: Date.now(), found: [] };
+        // A first visit starts with the countdown: the clock starts once it's done.
+        const saved = loadProgress(day) ?? { startedAt: Date.now() + COUNTDOWN_SECONDS * 1000, found: [] };
         saveProgress(day, saved);
         setGrid(r.grid);
         setNumber(r.number);
@@ -133,6 +134,7 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
     <div className={`${styles.roomColumn} ${styles.playScreen}`}>
       <Play
         grid={grid}
+        startsAt={startedAt}
         deadline={deadline}
         toast={toast}
         themeCount={found.filter((w) => grid.themeWords.includes(w)).length}

@@ -258,7 +258,20 @@ describe("playing the Daily", () => {
       } satisfies DibsGameResult,
     });
     const { user } = renderApp(`/dibs/daily/${day}`);
-    expect(await screen.findByText("Animals")).toBeInTheDocument();
+    // First a 3-2-1 countdown with the theme, a tick each second, and the grid hidden. Then the clock starts.
+    expect(await screen.findByRole("timer", { name: "Starting in 3" })).toBeInTheDocument();
+    expect(screen.getByText("This round's theme")).toBeInTheDocument();
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+    expect(screen.getByRole("timer", { name: "Time left" })).toHaveTextContent("2:00");
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen.getByRole("timer", { name: "Starting in 2" })).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen.getByRole("timer", { name: "Starting in 1" })).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen.queryByText("This round's theme")).not.toBeInTheDocument();
+    expect(screen.getByRole("grid")).toBeInTheDocument();
+    expect(sounds()).toEqual(["tick", "tick", "tick", "start"]);
+    expect(screen.getByText("Animals")).toBeInTheDocument();
     expect(screen.getByRole("timer")).toHaveTextContent("2:00");
     // At the bottom, like a room: the Daily's number, the speaker and Leave.
     expect(screen.getByText("#12")).toBeInTheDocument();
@@ -320,8 +333,8 @@ describe("playing the Daily", () => {
       [`POST /api/dibs/daily/${day}/finish`]: { gameId: "g_1", total: 0 },
     });
     renderApp(`/dibs/daily/${day}`);
-    expect(await screen.findByText("Animals")).toBeInTheDocument();
-    act(() => void vi.advanceTimersByTime(121_000));
+    expect(await screen.findByText("This round's theme")).toBeInTheDocument();
+    act(() => void vi.advanceTimersByTime(124_000));
     await waitFor(() => expect(calls.some((c) => c.path === `/api/dibs/daily/${day}/finish`)).toBe(true));
   });
 });
@@ -335,6 +348,7 @@ const view = (over: Partial<RoomView> = {}): RoomView => ({
   players: [ANN, BOB],
   grid: null,
   claims: [],
+  startsAt: null,
   deadline: null,
   hiddenBy: null,
   missed: [],

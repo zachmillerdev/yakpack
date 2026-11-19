@@ -19,7 +19,7 @@ import {
   type ServerMessage,
   type Settings,
 } from "../src/games/dibs/protocol";
-import { GAME, MAX_PLAYERS, ROUND_SECONDS, SIZES } from "../src/games/dibs/settings";
+import { COUNTDOWN_SECONDS, GAME, MAX_PLAYERS, ROUND_SECONDS, SIZES } from "../src/games/dibs/settings";
 import type { Env } from "./env";
 import { saveGameSummary } from "./history";
 import { bestMissed, gridById, publicGrid, randomGrid, wordPoints } from "./dibs-data";
@@ -193,6 +193,7 @@ export class DibsRoom extends DurableObject<Env> {
       }
       case "claim": {
         if (room.phase !== "playing" || !room.deadline || Date.now() > room.deadline) return;
+        if (Date.now() < (room.startedAt ?? 0)) return; // still counting down
         const word = String(msg.word ?? "")
           .toLowerCase()
           .replace(/[^a-z]/g, "");
@@ -310,8 +311,9 @@ export class DibsRoom extends DurableObject<Env> {
     room.players = room.players.filter((p) => !p.left);
     for (const p of room.players) p.score = 0;
     room.phase = "playing";
-    room.startedAt = Date.now();
-    room.deadline = Date.now() + room.settings.seconds * 1000;
+    // The clock starts after the 3-2-1 countdown.
+    room.startedAt = Date.now() + COUNTDOWN_SECONDS * 1000;
+    room.deadline = room.startedAt + room.settings.seconds * 1000;
   }
 
   private async endRound(): Promise<void> {
@@ -400,6 +402,7 @@ export class DibsRoom extends DurableObject<Env> {
         .map((p) => ({ id: p.id, name: p.name, isHost: p.id === hostId, connected: p.connected, score: p.score, color: p.color })),
       grid,
       claims: room.claims,
+      startsAt: room.phase === "playing" ? (room.startedAt ?? null) : null,
       deadline: room.phase === "playing" ? room.deadline : null,
       hiddenBy: over && grid ? (room.claims.find((c) => c.word === grid.hidden)?.by ?? null) : null,
       missed: over && grid ? bestMissed(grid, claimed) : [],

@@ -51,6 +51,8 @@ export interface RoomView {
   grid: PublicGrid | null;
   /** Newest first. */
   claims: Claim[];
+  /** While playing: when the round's clock starts, after the countdown (the grid shows from then). */
+  startsAt: number | null;
   deadline: number | null;
   /** Once the round is over: who found the hidden word (if anyone), and the 5 best words nobody claimed. */
   hiddenBy: string | null;

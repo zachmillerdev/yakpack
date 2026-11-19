@@ -132,6 +132,9 @@ async function savedFriendsGame(id: string): Promise<{ settings: unknown; player
   return { settings: JSON.parse(game!.settings), players: results };
 }
 
+/** End the 3-2-1 countdown now, so the round's words can be claimed. */
+const skipCountdown = (code: string) => editRoom<{ startedAt: number }>("dibs", code, (r) => (r.startedAt = Date.now() - 1));
+
 /** The next reply to a claim. */
 const claimed = async (p: P) => (await p.next<Extract<ServerMessage, { type: "claimed" }>>((m) => m.type === "claimed")).claim;
 
@@ -163,8 +166,12 @@ describe("with friends", () => {
     let view = await players[0].state((r) => r.phase === "playing");
     const grid = view.grid!;
     expect(grid.size).toBe(5);
-    expect(view.deadline).toBeGreaterThan(Date.now());
+    // A 3-2-1 countdown first: the clock starts after it, and claims before it are ignored.
+    expect(view.startsAt).toBeGreaterThan(Date.now() + 2000);
+    expect(view.deadline).toBe(view.startsAt! + 120_000);
     const [first, second] = grid.words.filter((w) => w !== grid.hidden);
+    players[0].send({ type: "claim", word: "qqqq" });
+    await skipCountdown(code);
 
     players[0].send({ type: "claim", word: first });
     expect(await claimed(players[0])).toEqual({ word: first, result: "yours" });
@@ -271,6 +278,7 @@ describe("with friends", () => {
     const { code, players } = await lobby("Ann", "Bob");
     players[0].send({ type: "start" });
     const view = await players[0].state((r) => r.phase === "playing");
+    await skipCountdown(code);
     const word = view.grid!.words[0];
     players[1].send({ type: "claim", word });
     await claimed(players[1]);
@@ -322,6 +330,7 @@ describe("stats", () => {
     const { code, players, cookies } = await lobby(...names);
     players[0].send({ type: "start" });
     const view = await players[0].state((r) => r.phase === "playing");
+    await skipCountdown(code);
     // Words all worth the same, so more words always means more points (grids are random: take the biggest such set).
     const grid = view.grid!;
     const byPoints = new Map<number, string[]>();

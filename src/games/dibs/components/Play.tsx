@@ -9,6 +9,8 @@ import styles from "../Dibs.module.css";
 
 interface Props {
   grid: PublicGrid;
+  /** When the clock starts. Until then, a 3-2-1 countdown with the theme, and the grid stays hidden. */
+  startsAt: number;
   deadline: number;
   toast: Toast | null;
   /** How many theme words you've found: shown on the theme badge, which hops when it goes up. */
@@ -17,9 +19,19 @@ interface Props {
 }
 
 /** One round in play: the theme and clock, messages, the word being traced, and the grid. Scores wait for the end. */
-export default function Play({ grid, deadline, toast, themeCount, onWord }: Props) {
+export default function Play({ grid, startsAt, deadline, toast, themeCount, onWord }: Props) {
   const now = useNow(true);
   usePageLocked();
+  // The countdown: 3, 2, 1 (a tick each), then the round starts.
+  const count = now < startsAt ? Math.ceil((startsAt - now) / 1000) : 0;
+  useEffect(() => {
+    if (count > 0) play("tick");
+  }, [count]);
+  const started = count === 0;
+  const [wasCounting] = useState(!started);
+  useEffect(() => {
+    if (started && wasCounting) play("start");
+  }, [started, wasCounting]);
   const [current, setCurrent] = useState("");
   // The word just sent, kept on screen for a moment: in red, shaking, if it isn't a word.
   const [sent, setSent] = useState<{ word: string; verdict: Verdict; at: number } | null>(null);
@@ -55,11 +67,14 @@ export default function Play({ grid, deadline, toast, themeCount, onWord }: Prop
   const shown = current || sent?.word || "";
   const missed = !current && sent?.verdict === "bad";
   const theme = getTheme(grid.theme);
-  const left = deadline - now;
+  const left = Math.min(deadline - now, deadline - startsAt);
   return (
     <div className={styles.play}>
       <div className={styles.playHead}>
-        <div key={themeCount} className={`${styles.themeBadge} ${styles.playTheme} ${themeCount ? styles.hop : ""}`}>
+        <div
+          key={themeCount}
+          className={`${styles.themeBadge} ${styles.playTheme} ${themeCount ? styles.hop : ""} ${started ? "" : styles.waiting}`}
+        >
           <span aria-hidden="true">{theme?.emoji}</span> {theme?.title ?? grid.theme}
           {themeCount > 0 && (
             <span className={styles.themeCount} aria-label={`${themeCount} theme ${themeCount === 1 ? "word" : "words"}`}>
@@ -73,38 +88,54 @@ export default function Play({ grid, deadline, toast, themeCount, onWord }: Prop
           </span>
         </div>
       </div>
-      {/* The word being traced and the grid, in the middle of the screen. */}
-      <div className={styles.playMiddle}>
-        {/* Messages ("Too slow!", "Dibs!") in one place just above the grid, with room kept for them. */}
-        <div className={styles.messageStrip} role="status">
-          {toast && (
-            <span key={toast.at} className={`${styles.message} ${toast.tone === "theme" ? styles.messageTheme : ""}`}>
-              {toast.text.split("{word}").map((part, i) => (
-                <Fragment key={i}>
-                  {i > 0 && <b className={styles.messageWord}>{toast.word?.toUpperCase()}</b>}
-                  {part}
-                </Fragment>
-              ))}
+      {!started && (
+        <div className={styles.countdown} role="timer" aria-label={`Starting in ${count}`}>
+          <span className={styles.countdownLabel}>This round's theme</span>
+          <span className={styles.countdownTheme}>
+            <span className={styles.countdownEmoji} aria-hidden="true">
+              {theme?.emoji}
             </span>
-          )}
+            {theme?.title ?? grid.theme}
+          </span>
+          <span key={count} className={styles.countdownNumber} aria-hidden="true">
+            {count}
+          </span>
         </div>
-        <div key={missed ? sent?.at : "current"} className={`${styles.current} ${missed ? styles.notWord : ""}`} aria-live="polite">
-          {shown}
+      )}
+      {/* The word being traced and the grid, in the middle of the screen. */}
+      {started && (
+        <div className={styles.playMiddle}>
+          {/* Messages ("Too slow!", "Dibs!") in one place just above the grid, with room kept for them. */}
+          <div className={styles.messageStrip} role="status">
+            {toast && (
+              <span key={toast.at} className={`${styles.message} ${toast.tone === "theme" ? styles.messageTheme : ""}`}>
+                {toast.text.split("{word}").map((part, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && <b className={styles.messageWord}>{toast.word?.toUpperCase()}</b>}
+                    {part}
+                  </Fragment>
+                ))}
+              </span>
+            )}
+          </div>
+          <div key={missed ? sent?.at : "current"} className={`${styles.current} ${missed ? styles.notWord : ""}`} aria-live="polite">
+            {shown}
+          </div>
+          <div className={styles.gridStage}>
+            <Grid letters={grid.letters} size={grid.size} onWord={send} onCurrent={setCurrent} />
+            {burst && (
+              <div key={burst.at} className={styles.burst} aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <span key={i} className={styles[`burst${i}`]}>
+                    {burst.emoji}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          <p className={styles.typeHint}>Drag across letters, or type and press Enter.</p>
         </div>
-        <div className={styles.gridStage}>
-          <Grid letters={grid.letters} size={grid.size} onWord={send} onCurrent={setCurrent} />
-          {burst && (
-            <div key={burst.at} className={styles.burst} aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <span key={i} className={styles[`burst${i}`]}>
-                  {burst.emoji}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-        <p className={styles.typeHint}>Drag across letters, or type and press Enter.</p>
-      </div>
+      )}
     </div>
   );
 }

@@ -593,6 +593,75 @@
   flex-direction: column;
   gap: 12px;
 }
+/* Before the clock starts: the theme, big, and 3, 2, 1. The badge up top waits its turn (it keeps its space). */
+.themeBadge.waiting {
+  visibility: hidden;
+}
+.countdown {
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 40px;
+  text-align: center;
+}
+.countdownLabel {
+  font: 700 0.8rem var(--f-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.countdownTheme {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 26px;
+  border: 2px solid #eebd78;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  font: 800 clamp(1.6rem, 8vw, 2.2rem) var(--f-display);
+  color: var(--chalk);
+  animation: countdownTheme 0.4s ease-out both;
+}
+.countdownEmoji {
+  font-size: 1.2em;
+}
+.countdownNumber {
+  font: 800 clamp(5rem, 30vw, 7.5rem) / 1 var(--f-display);
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+  animation: countdownPop 0.9s ease-out both;
+}
+@keyframes countdownTheme {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes countdownPop {
+  0% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdownTheme,
+  .countdownNumber {
+    animation: none;
+  }
+}
 .play {
   flex: 1;
   max-width: 460px;

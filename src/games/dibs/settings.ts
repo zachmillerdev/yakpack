@@ -6,6 +6,8 @@ export const GAME = "dibs";
 /** The Daily: one 5×5 grid for everyone, 2 minutes. */
 export const DAILY_SIZE = 5;
 export const DAILY_SECONDS = 120;
+/** A 3-2-1 countdown, showing the theme, before every round's clock starts. */
+export const COUNTDOWN_SECONDS = 3;
 /** With friends: what the host can choose. */
 export const SIZES = [5, 6] as const;
 export const ROUND_SECONDS = [60, 120, 180] as const;
