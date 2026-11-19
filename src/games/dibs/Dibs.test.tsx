@@ -1,6 +1,6 @@
 // Dibs' screens: the home cards, playing a Daily (typing words, then saving), its results, and a room with friends
 // (lobby, a round with someone else calling dibs first, game over). FakeWebSocket plays the room server.
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderApp } from "../../test/render";
 import { api, calls, type ApiCall } from "../../test/api";
@@ -280,6 +280,9 @@ describe("playing the Daily", () => {
 
     // The page doesn't scroll while playing.
     expect(document.documentElement.style.overflow).toBe("hidden");
+    // Nothing can be selected or long-pressed, and there's no right-click menu.
+    expect(document.body.style.getPropertyValue("user-select")).toBe("none");
+    expect(fireEvent.contextMenu(document.body)).toBe(false);
     sounds();
     await user.keyboard("cat{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("CAT Theme word! +2");
@@ -321,6 +324,8 @@ describe("playing the Daily", () => {
     expect(localStorage.getItem(`dibs:daily:${day}`)).toBeNull();
     expect(screen.getByText("Best words you missed")).toBeInTheDocument();
     expect(document.documentElement.style.overflow).toBe("");
+    expect(document.body.style.getPropertyValue("user-select")).toBe("");
+    expect(fireEvent.contextMenu(document.body)).toBe(true);
     expect(screen.getByText("goat")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "All words →" })).toHaveAttribute("href", "/dibs/results/g_1");
   });
