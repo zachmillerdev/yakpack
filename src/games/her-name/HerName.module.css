@@ -181,19 +181,39 @@
   cursor: pointer;
 }
 
-.roundBtn .note {
+/* The points, then a round arrow button that turns over when the round is open. */
+.roundEnd {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
 .chevron {
-  font-size: 1.1rem;
-  transition: transform 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--amber-soft);
+  color: var(--amber);
+  transition:
+    transform 0.2s,
+    background 0.15s;
+}
+
+.roundBtn:hover .chevron {
+  background: rgba(232, 56, 143, 0.18);
 }
 
 .chevronOpen {
   transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
 }
 
 .cardTitle {
@@ -319,6 +339,20 @@
   top: 0;
   left: 12px;
   transform: rotate(-2deg);
+}
+
+.emptyRound {
+  margin-bottom: 0;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.pageFoot {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .foot {

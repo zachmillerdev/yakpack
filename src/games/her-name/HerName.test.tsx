@@ -205,6 +205,7 @@ function game(): HerNameGameResult {
     rounds: [
       { category: "scientists", title: "Scientists", points: 2, named: [7186, 5582] },
       { category: "born-1800s", title: "Born in the 1800s", points: 1, named: [7259] },
+      { category: "scientists", title: "Scientists again", points: 0, named: [] },
     ],
   };
 }
@@ -215,17 +216,22 @@ it("shows a roll call in full: each round's names and best-known misses", async 
   expect(await screen.findByText("3 points")).toBeInTheDocument();
   const round1 = screen.getByText("Scientists").closest("section")!;
   expect(within(round1).getByText("2 named")).toBeInTheDocument();
-  // Rounds start closed: a tap opens one.
-  const open = within(round1).getByRole("button", { expanded: false });
+  // Rounds start open: a tap closes one, and another opens it again.
+  const toggle = within(round1).getByRole("button", { expanded: true });
+  await user.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
   expect(within(round1).queryByText("Ada Lovelace")).not.toBeInTheDocument();
-  await user.click(open);
-  expect(open).toHaveAttribute("aria-expanded", "true");
+  await user.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
   expect(
     within(round1)
       .getAllByRole("listitem")
       .map((li) => li.firstChild?.textContent),
   ).toEqual(["Marie Curie", "Jane Goodall"]);
   expect(within(round1).getByText("Ada Lovelace")).toBeInTheDocument();
+  // A round with nobody named says so, rather than sitting empty.
+  const round3 = screen.getByText("Scientists again").closest("section")!;
+  expect(within(round3).getByText("No names this round.")).toBeInTheDocument();
 });
 
 describe("Name them all", () => {

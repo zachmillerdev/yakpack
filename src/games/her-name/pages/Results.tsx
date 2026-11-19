@@ -17,8 +17,8 @@ export default function Results() {
   const [game, setGame] = useState<HerNameGameResult | null>(null);
   const [women, setWomen] = useState<Women | null>(null);
   const [failed, setFailed] = useState(false);
-  // Which rounds are open: all closed at first, so the whole roll call fits at a glance.
-  const [open, setOpen] = useState<Set<number>>(() => new Set());
+  // Which rounds you've closed: all open at first.
+  const [closed, setClosed] = useState<Set<number>>(() => new Set());
 
   useEffect(() => {
     let cancelled = false;
@@ -68,7 +68,7 @@ export default function Results() {
             .filter((rank) => !ids.has(women.all[rank].id))
             .slice(0, 8)
             .map((rank) => women.all[rank]);
-          const isOpen = open.has(i);
+          const isOpen = !closed.has(i);
           return (
             <section key={i} className={ui.panel}>
               <button
@@ -76,8 +76,8 @@ export default function Results() {
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() =>
-                  setOpen((o) => {
-                    const next = new Set(o);
+                  setClosed((c) => {
+                    const next = new Set(c);
                     if (!next.delete(i)) next.add(i);
                     return next;
                   })
@@ -86,17 +86,36 @@ export default function Results() {
                 <span className={styles.kicker}>Round {i + 1}</span>
                 <span className={styles.deepest}>
                   <b>{r.title}</b>
-                  <b>{r.points}</b>
-                </span>
-                <span className={styles.note}>
-                  {named.length} named
-                  <span className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`} aria-hidden="true">
-                    ▾
+                  <span className={styles.roundEnd}>
+                    <b>{r.points}</b>
+                    <span className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`} aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </span>
                   </span>
                 </span>
+                <span className={styles.note}>{named.length} named</span>
               </button>
               {isOpen && (
                 <>
+                  {named.length > 0 ? (
+                    <>
+                      <p className={`${styles.listHead} ${styles.gap}`}>Named, in order</p>
+                      <NamedList women={named} wide renderBadge={(w) => <TierBadge woman={w} />} />
+                    </>
+                  ) : (
+                    <p className={`${styles.emptyRound} ${styles.gap}`}>No names this round.</p>
+                  )}
                   {misses.length > 0 && (
                     <>
                       <p className={`${styles.listHead} ${styles.gap}`}>Best-known misses</p>
@@ -109,17 +128,17 @@ export default function Results() {
                       </div>
                     </>
                   )}
-                  <p className={`${styles.listHead} ${styles.gap}`}>Named, in order</p>
-                  <NamedList women={named} wide renderBadge={(w) => <TierBadge woman={w} />} />
                 </>
               )}
             </section>
           );
         })}
       </div>
-      <Link className={styles.textLink} to="/her-name/past-roll-calls">
-        Past roll calls →
-      </Link>
+      <div className={styles.pageFoot}>
+        <Link className={styles.textLink} to="/her-name/past-roll-calls">
+          Past roll calls →
+        </Link>
+      </div>
     </HerNameShell>
   );
 }
