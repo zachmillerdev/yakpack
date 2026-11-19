@@ -9,10 +9,6 @@ interface Props {
   players: PublicPlayer[];
   /** The category is over: show the answers nobody found, in grey. */
   revealed?: boolean;
-  /** Put a short name on each found slice big enough to hold it (while playing, so you can see what's found). */
-  names?: boolean;
-  /** The answers are people: their short name is the surname. */
-  people?: boolean;
 }
 
 const R = 88; // slice radius, in a 200×200 box centred on (100, 100)
@@ -34,7 +30,7 @@ function slicePath(start: number, end: number): string {
  * clockwise from 12 o'clock. The rest of the pie stays whole until the category is over, so it doesn't give away
  * how big the hidden answers are. Once it's over, every answer is its own slice.
  */
-export default function Pie({ answers, remaining, players, revealed, names, people }: Props) {
+export default function Pie({ answers, remaining, players, revealed }: Props) {
   const colorOf = new Map(players.map((p) => [p.id, PLAYER_COLORS[p.color % PLAYER_COLORS.length]]));
   let angle = 0;
   const slices = answers.map((a, i) => {
@@ -43,8 +39,7 @@ export default function Pie({ answers, remaining, players, revealed, names, peop
     angle += sweep;
     const [lx, ly] = point(start + sweep / 2, R * (sweep < 0.5 ? 0.72 : 0.62));
     const fill = a.foundBy ? (colorOf.get(a.foundBy) ?? "#999") : undefined;
-    const name = names && fill ? sliceName(a.label, a.points, !!people) : null;
-    return { a, i, start, end: angle, sweep, lx, ly, fill, name };
+    return { a, i, start, end: angle, sweep, lx, ly, fill };
   });
 
   // The hidden answers, as one undivided piece of pie.
@@ -73,37 +68,22 @@ export default function Pie({ answers, remaining, players, revealed, names, peop
           d={slicePath(start, end)}
         />
       ))}
-      {slices.map(({ a, i, sweep, lx, ly, fill, name }) => {
-        if (sweep <= 0.28) return null;
-        const ink = fill ? (isLight(fill) ? styles.pointsOnLight : styles.pointsOnColor) : "";
-        return (
-          <g key={i}>
-            {name && (
-              <text className={`${styles.sliceName} ${ink}`} x={lx} y={ly - 7} textAnchor="middle" dominantBaseline="central">
-                {name}
-              </text>
-            )}
-            <text className={`${styles.points} ${ink}`} x={lx} y={name ? ly + 6 : ly} textAnchor="middle" dominantBaseline="central">
-              {a.points}
-            </text>
-          </g>
-        );
-      })}
+      {slices.map(({ a, i, sweep, lx, ly, fill }) =>
+        sweep > 0.28 ? (
+          <text
+            key={i}
+            className={`${styles.points} ${fill ? (isLight(fill) ? styles.pointsOnLight : styles.pointsOnColor) : ""}`}
+            x={lx}
+            y={ly}
+            textAnchor="middle"
+            dominantBaseline="central"
+          >
+            {a.points}
+          </text>
+        ) : null,
+      )}
     </svg>
   );
-}
-
-const ARTICLE = /^(the|a|an) /i;
-
-/**
- * A slice's name, or null if the slice is too thin to hold it: a person's surname, or the whole answer (without
- * "The"). Never a cut-down answer, which could point at the wrong one ("United" for the United States or Kingdom).
- * A slice holds about 3 letters for every 4 points.
- */
-export function sliceName(label: string, points: number, people: boolean): string | null {
-  const words = label.replace(ARTICLE, "").split(/\s+/).filter(Boolean);
-  const short = people ? words[words.length - 1] : words.join(" ");
-  return short && short.length <= Math.floor(points * 0.75) ? short : null;
 }
 
 /** The answers as a list, in the same order as the pie, then a blank row for each answer still hidden. */

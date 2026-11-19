@@ -40,6 +40,24 @@
   }
 }
 
+/* "or", between Create a room and Join with a code, with a line on each side. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
 /* Create a room, then join with a code. */
 .ways {
   display: grid;
@@ -911,13 +929,16 @@
     font-size: 1.3rem;
   }
 
-  /* Phones: the pie, then the guess box (so the pie stays in view above the keyboard), then the answers as chips. */
+  /*
+    Phones: the guess box and timer first, right under the question, so both stay in view above the keyboard while you
+    type. Then the pie, then the answers as chips.
+  */
   .pieGridPlay {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
     grid-template-areas:
-      "pie"
       "turn"
+      "pie"
       "chips";
     gap: 12px;
     margin-top: 14px;
@@ -930,19 +951,6 @@
 
   .pieSpot > svg {
     max-width: 240px;
-  }
-
-  /*
-    While you type, a smaller pie and no note, so the guess box is already above the keyboard and the browser
-    doesn't scroll the page to reach it. No transition: the browser decides whether to scroll as the keyboard opens,
-    so the new size has to be there straight away.
-  */
-  .pieGridPlay:has(.turnBox :focus) .pieSpot > svg {
-    max-width: 150px;
-  }
-
-  .note:has(~ .pieGridPlay .turnBox :focus) {
-    display: none;
   }
 
   .listWide {

@@ -94,10 +94,10 @@ describe("the home page", () => {
     const { user } = renderApp("/slice");
     await user.type(screen.getByLabelText("Your name"), "Ann{Enter}");
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't create a room right now");
-    await user.type(screen.getByLabelText("Or join with a code"), "AB");
+    await user.type(screen.getByLabelText("Join with a code"), "AB");
     await user.click(screen.getByRole("button", { name: "Join" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Room codes are 4 letters");
-    await user.type(screen.getByLabelText("Or join with a code"), "CD");
+    await user.type(screen.getByLabelText("Join with a code"), "CD");
     await user.click(screen.getByRole("button", { name: "Join" }));
     expect((await inRoom()).path).toBe("/api/slice/rooms/ABCD/ws");
   });
@@ -344,7 +344,7 @@ describe("in a room", () => {
     const ws = await inRoom(view({ phase: "turns", category: category(countries), turn: "p2" }));
     await user.click(screen.getByRole("button", { name: "Leave room" }));
     expect(ws.messages.at(-1)).toEqual({ type: "leave" });
-    expect(screen.getByLabelText("Or join with a code")).toHaveValue("KQTR");
+    expect(screen.getByLabelText("Join with a code")).toHaveValue("KQTR");
   });
 
   it("goes back home when the name's taken, offering the room again", async () => {

@@ -426,12 +426,12 @@ function Turns({
         {category.note && <p className={styles.note}>{category.note}</p>}
 
         {/*
-          The pie first: on wide screens it's on the left, with the guess box and answers beside it; on phones it's
-          above the guess box, so it stays in view while the keyboard is open.
+          On wide screens the pie's on the left, with the guess box and answers beside it. On phones the guess box comes
+          first, right under the question, then the pie (Slice.module.css .pieGridPlay).
         */}
         <div className={`${styles.pieGrid} ${styles.pieGridPlay}`}>
           <div className={styles.pieSpot}>
-            <Pie answers={category.answers} remaining={category.remaining} players={room.players} names people={category.people} />
+            <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
             {/*
               Each guess pops up as a tag on the pie's crust for a couple of seconds, then fades, so it takes no room.
               Keyed by the number of guesses, so every new one starts the animation again.
@@ -473,7 +473,6 @@ function Turns({
                 {list ? (
                   <OptionPicker
                     key={`${room.round}-${room.log.length}`}
-                    autoFocus={!touchScreen()}
                     hints
                     errorClassName={styles.bubble}
                     list={list}
@@ -492,7 +491,6 @@ function Turns({
                 ) : (
                   <FreeGuess
                     key={`${room.round}-${room.log.length}`}
-                    autoFocus={!touchScreen()}
                     check={(text) => {
                       const key = compactText(text);
                       if (!key) return "Type an answer first.";
@@ -754,11 +752,7 @@ function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   );
 }
 
-/**
- * A touch screen (a phone or tablet). There the guess box isn't focused on its own: that wouldn't open the keyboard
- * anyway, and a focused box shrinks the pie on phones (see .pieGridPlay in Slice.module.css), which should only
- * happen once you tap it.
- */
+/** A touch screen (a phone or tablet), where Share link opens the share sheet rather than copying the link. */
 function touchScreen(): boolean {
   return typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
 }
@@ -767,15 +761,7 @@ function touchScreen(): boolean {
  * A plain text box for categories without a list. No suggestions (they'd give answers away); the server forgives
  * capitals, accents, punctuation and small typos (match.ts).
  */
-function FreeGuess({
-  check,
-  onGuess,
-  autoFocus,
-}: {
-  check: (text: string) => string | null;
-  onGuess: (text: string) => void;
-  autoFocus: boolean;
-}) {
+function FreeGuess({ check, onGuess }: { check: (text: string) => string | null; onGuess: (text: string) => void }) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const submit = (e: FormEvent) => {
@@ -802,7 +788,7 @@ function FreeGuess({
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          autoFocus={autoFocus}
+          autoFocus
           maxLength={60}
           placeholder="Answer…"
           value={text}

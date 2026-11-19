@@ -185,11 +185,6 @@
   color: var(--amber);
 }
 
-.sliceName {
-  font: 600 8.5px var(--f-body);
-  pointer-events: none;
-}
-
 /* "5 more to find", after the found chips. */
 .toFind {
   align-self: center;

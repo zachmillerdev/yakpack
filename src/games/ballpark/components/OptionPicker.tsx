@@ -27,8 +27,6 @@ interface Props {
   hideLabel?: boolean;
   /** Keep the submit button beside the box, even on a phone. */
   inline?: boolean;
-  /** Focus the box as soon as it appears (the default). */
-  autoFocus?: boolean;
   /** Show a search icon and a dropdown arrow in the box, so it reads as a list to pick from (Slice). */
   hints?: boolean;
   /** Extra class for the refusal message under the box (Slice floats it over the page). */
@@ -44,7 +42,6 @@ export default function OptionPicker({
   check,
   hideLabel = false,
   inline = false,
-  autoFocus = true,
   hints = false,
   errorClassName = "",
 }: Props) {
@@ -122,7 +119,7 @@ export default function OptionPicker({
             aria-autocomplete="list"
             aria-activedescendant={suggestions.length ? `${listId}-${active}` : undefined}
             autoComplete="off"
-            autoFocus={autoFocus}
+            autoFocus
             placeholder={picker.placeholder}
             value={text}
             onChange={(e) => {

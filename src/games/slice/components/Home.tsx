@@ -108,10 +108,13 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
                 </button>
               </div>
             </div>
+            <p className={styles.or} aria-hidden="true">
+              or
+            </p>
             <form className={styles.join} onSubmit={join}>
               <div className={styles.joinField}>
                 <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="room-code">
-                  Or join with a code
+                  Join with a code
                 </label>
                 <input
                   id="room-code"
