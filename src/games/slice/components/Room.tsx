@@ -54,7 +54,7 @@ interface Props {
 }
 
 export default function Room({ code, name, onExit, daily, onFinished }: Props) {
-  const { room, you, status, error, notice, send, leave } = useRoom(code, name, daily);
+  const { room, you, status, error, notice, sending, send, leave } = useRoom(code, name, daily);
   useSliceSounds(room, you);
   useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
   // Back in a room, so the home screen no longer needs to offer the one you left.
@@ -110,7 +110,7 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
       )}
 
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "turns" && <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} />}
+      {room.phase === "turns" && <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} sending={sending} />}
       {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "finished" &&
         (room.daily ? (
@@ -323,12 +323,14 @@ function Turns({
   isHost,
   send,
   notice,
+  sending,
 }: {
   room: RoomView;
   you: string;
   isHost: boolean;
   send: Send;
   notice: { message: string; at: number } | null;
+  sending: boolean;
 }) {
   const category = room.category!;
   const misses = wrongGuesses(room.log);
@@ -358,6 +360,10 @@ function Turns({
   };
   // Show the server's "already taken" message for a few seconds.
   const showNotice = notice && Date.now() - notice.at < 5000 ? notice.message : null;
+  // When the turn last came to you or left you, so a notice from your turn isn't shown again once it's over.
+  const [turnSince, setTurnSince] = useState({ mine: myTurn, at: 0 });
+  if (turnSince.mine !== myTurn) setTurnSince({ mine: myTurn, at: Date.now() });
+  const lateNotice = !myTurn && notice && notice.at >= turnSince.at ? showNotice : null;
 
   return (
     <>
@@ -396,7 +402,14 @@ function Turns({
           number of guesses, so every new one starts the animation again.
         */}
         <div className={styles.toastSpot} aria-live="polite">
-          {last ? (
+          {/* Only shows if the server takes a moment to confirm (a slow or dropped connection). */}
+          {sending && <p className={`${styles.toast} ${styles.sendingToast}`}>Sending…</p>}
+          {/* A message for you that came after your turn ended (like a guess that arrived too late). */}
+          {lateNotice ? (
+            <p key={`notice-${notice!.at}`} className={`${styles.toast} ${styles.toastWrong}`}>
+              {lateNotice}
+            </p>
+          ) : last ? (
             <p
               key={`${room.round}-${room.log.length}`}
               className={`${styles.toast} ${last.result === "right" ? styles.toastRight : styles.toastWrong}`}

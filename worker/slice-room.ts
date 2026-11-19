@@ -381,7 +381,11 @@ export class SliceRoom extends DurableObject<Env> {
         break;
 
       case "guess": {
-        if (room.phase !== "turns" || this.currentTurn() !== player.id) return;
+        if (room.phase !== "turns" || this.currentTurn() !== player.id) {
+          // Usually a guess that was on its way when the turn ran out: say so, rather than saying nothing.
+          ws.send(JSON.stringify({ type: "notice", message: "Too late: your turn had ended." } satisfies ServerMessage));
+          return;
+        }
         const category = getCategory(room.categoryIds[room.round]);
         if (!category) return;
         const people = !!(category.people || (category.list && LISTS[category.list].people));

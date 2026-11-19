@@ -575,7 +575,9 @@
   right: 0;
   z-index: 50;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   padding: 0 16px;
   pointer-events: none;
 }
@@ -598,6 +600,17 @@
 
 .toast strong {
   color: var(--chalk);
+}
+
+/* Fades in only after a moment, so it never flickers on a good connection. Stays until confirmed. */
+.toast.sendingToast {
+  animation: sendingIn 0.25s ease 0.7s both;
+}
+
+@keyframes sendingIn {
+  from {
+    opacity: 0;
+  }
 }
 
 .toastRight {

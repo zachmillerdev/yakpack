@@ -210,6 +210,10 @@ describe("in a room", () => {
     await user.clear(screen.getByLabelText("Your answer"));
     await user.type(screen.getByLabelText("Your answer"), "  Cars 9  {Enter}");
     expect(ws.messages).toEqual([{ type: "guess", text: "Cars 9" }]);
+    // Until the server confirms it has the guess, it says it's sending.
+    expect(screen.getByText("Sending…")).toBeInTheDocument();
+    ws.receive("pong");
+    expect(screen.queryByText("Sending…")).not.toBeInTheDocument();
   });
 
   it("shows whose turn it is, what just happened, and the server's notices", async () => {
@@ -256,6 +260,10 @@ describe("in a room", () => {
       }),
     });
     expect(screen.getByText(/time's up/)).toBeInTheDocument();
+    // The earlier notice was from your turn, so it isn't shown again. One that comes after (a late guess) is.
+    expect(screen.queryByText("India is already taken. Try another.")).not.toBeInTheDocument();
+    ws.receive({ type: "notice", message: "Too late: your turn had ended." });
+    expect(screen.getByText("Too late: your turn had ended.")).toBeInTheDocument();
   });
 
   it("reveals the whole pie, takes a vote, and the host moves on", async () => {

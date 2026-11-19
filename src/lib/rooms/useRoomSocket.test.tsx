@@ -146,6 +146,70 @@ describe("dropped connections", () => {
     expect(FakeWebSocket.last().messages).toEqual([]);
   });
 
+  it("confirms what it sends with a ping, and says it's sending until the pong comes back", async () => {
+    const { result } = connect();
+    await wait();
+    const ws = FakeWebSocket.last();
+    joinAs(ws, "question:0");
+    act(() => result.current.send({ type: "guess" }));
+    expect(ws.sent).toEqual([JSON.stringify({ type: "guess" }), "ping"]);
+    expect(result.current.sending).toBe(true);
+    ws.receive("pong");
+    expect(result.current.sending).toBe(false);
+    await wait(10_000);
+    expect(FakeWebSocket.all).toHaveLength(1);
+  });
+
+  it("only counts a pong for a ping sent after the message", async () => {
+    const { result } = connect();
+    await wait();
+    const ws = FakeWebSocket.last();
+    joinAs(ws, "question:0");
+    act(() => void window.dispatchEvent(new Event("online"))); // a heartbeat ping, before the guess
+    act(() => result.current.send({ type: "guess" }));
+    ws.receive("pong"); // the heartbeat's
+    expect(result.current.sending).toBe(true);
+    ws.receive("pong");
+    expect(result.current.sending).toBe(false);
+  });
+
+  it("sends it again on a fresh connection if the old one died without saying so", async () => {
+    const { result } = connect();
+    await wait();
+    const dead = FakeWebSocket.last();
+    joinAs(dead, "question:0");
+    act(() => result.current.send({ type: "guess" }));
+    await wait(4000);
+    expect(dead.readyState).toBe(FakeWebSocket.CLOSED);
+    expect(result.current.status).toBe("reconnecting");
+    const fresh = FakeWebSocket.last();
+    expect(fresh).not.toBe(dead);
+    joinAs(fresh, "question:0");
+    expect(fresh.messages).toEqual([{ type: "guess" }]);
+    fresh.receive("pong");
+    expect(result.current.sending).toBe(false);
+    expect(result.current.notice).toBeNull();
+  });
+
+  it("says when a tap made offline can't be sent, but not one that may have arrived", async () => {
+    const { result } = connect();
+    await wait();
+    joinAs(FakeWebSocket.last(), "question:0");
+    // Sent, then the connection dies: the server may have had it, so moving on says nothing.
+    act(() => result.current.send({ type: "guess" }));
+    FakeWebSocket.last().drop();
+    await wait(1000);
+    joinAs(FakeWebSocket.last(), "question:1");
+    expect(result.current.notice).toBeNull();
+    expect(result.current.sending).toBe(false);
+    // Tapped while offline, and the room moved on: that's said.
+    FakeWebSocket.last().drop();
+    act(() => result.current.send({ type: "guess" }));
+    await wait(1000);
+    joinAs(FakeWebSocket.last(), "question:2");
+    expect(result.current.notice).toMatchObject({ message: "Lost connection, so that didn't go through." });
+  });
+
   it("drops a tap that's too old by the time it's back", async () => {
     const { result } = connect();
     await wait();

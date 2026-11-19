@@ -22,6 +22,8 @@ export interface RoomConnection<View, Client, Err> {
   error: Err | null;
   /** The latest message the server sent just to you (like "Already taken"), with when it arrived. */
   notice: { message: string; at: number } | null;
+  /** Something you sent hasn't been confirmed by the server yet (usually for a split second). */
+  sending: boolean;
   send: (msg: Client) => void;
   leave: () => void;
 }
@@ -50,12 +52,26 @@ const HEARTBEAT_MS = 25_000;
 const PONG_TIMEOUT_MS = 10_000;
 /** A tap made while offline is sent once we're back, unless it's older than this. */
 const QUEUE_MAX_AGE_MS = 15_000;
+/**
+ * How long the server has to confirm a message before the connection counts as dead. Each message is followed by a
+ * ping: the pong comes back after the server has read the message, so it confirms the message arrived.
+ */
+const CONFIRM_MS = 4_000;
+/** Said when something sent while disconnected can't be delivered, because the room has moved on. */
+const LOST_NOTICE = "Lost connection, so that didn't go through.";
 
 interface Queued<C> {
   msg: C;
   /** The screen it was sent from (see `screenKey`): it only goes through if the room is still on that screen. */
   screen: string | undefined;
   at: number;
+  /** Sent over a connection that then died: the server may have had it after all, so losing it isn't reported. */
+  maybeDelivered?: boolean;
+}
+
+interface InFlight<C> extends Queued<C> {
+  /** The ping sent right after it: once that ping's pong is back, the server has it. */
+  ping: number;
 }
 
 /**
@@ -66,7 +82,9 @@ interface Queued<C> {
  * - pings the server now and then, even in a background tab, so an idle connection isn't closed, and reconnects
  *   if no answer comes back (a connection can look open when it's actually dead),
  * - keeps trying for as long as the page is open (backing off to every 10 seconds),
- * - holds on to anything you send while disconnected and sends it once reconnected, so a tap isn't lost.
+ * - holds on to anything you send while disconnected and sends it once reconnected, so a tap isn't lost,
+ * - follows everything it sends with a ping, and if the pong doesn't come back soon, reconnects and sends it again
+ *   (a connection can die without saying so, and anything sent into it is lost).
  */
 export function useRoomSocket<View, Client, Err extends string>(options: RoomSocketOptions<View>): RoomConnection<View, Client, Err> {
   const { code, name, path, tickets, screenKey } = options;
@@ -81,12 +99,63 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
   const stopped = useRef(false);
   const latest = useRef<View | null>(null);
   const queue = useRef<Queued<Client>[]>([]);
+  const inFlight = useRef<InFlight<Client>[]>([]);
+  const [sending, setSending] = useState(false);
+  const sendNow = useRef<((msg: Client) => void) | null>(null);
 
   useEffect(() => {
     stopped.current = false;
     let attempt = 0;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let pongTimer: ReturnType<typeof setTimeout> | undefined;
+    let confirmTimer: ReturnType<typeof setTimeout> | undefined;
+    // Pings sent and pongs received on the current connection. Pongs come back in order.
+    let pings = 0;
+    let pongs = 0;
+
+    const syncSending = () => setSending(inFlight.current.length + queue.current.length > 0);
+
+    const ping = (ws: WebSocket) => {
+      ws.send(PING);
+      pings += 1;
+    };
+
+    /** Send a message, then a ping, and wait for the pong to confirm it arrived. */
+    const deliver = (ws: WebSocket, item: Queued<Client>) => {
+      ws.send(JSON.stringify(item.msg));
+      ping(ws);
+      inFlight.current = [...inFlight.current, { ...item, ping: pings }];
+      syncSending();
+      if (!confirmTimer) confirmTimer = setTimeout(unconfirmed, CONFIRM_MS);
+    };
+
+    /** No pong in time: the connection is dead. Keep what wasn't confirmed, to send again once reconnected. */
+    const unconfirmed = () => {
+      confirmTimer = undefined;
+      if (inFlight.current.length) reconnectNow();
+    };
+
+    /** The connection is gone: what was sent but not confirmed goes back in the queue (it may not have arrived). */
+    const requeue = () => {
+      clearTimeout(confirmTimer);
+      confirmTimer = undefined;
+      const lost = inFlight.current.map(({ msg, screen, at }) => ({ msg, screen, at, maybeDelivered: true }));
+      inFlight.current = [];
+      queue.current = [...lost, ...queue.current].slice(-5);
+    };
+
+    sendNow.current = (msg) => {
+      const r = latest.current;
+      const item = { msg, screen: r ? screenKey(r) : undefined, at: Date.now() };
+      const ws = socket.current;
+      if (ws?.readyState === WebSocket.OPEN) {
+        deliver(ws, item);
+        return;
+      }
+      // Not connected right now: keep it, and send it once we're back (see flush).
+      queue.current = [...queue.current, item].slice(-5);
+      syncSending();
+    };
 
     const connect = () => {
       clearTimeout(retry);
@@ -96,6 +165,8 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       const scheme = location.protocol === "https:" ? "wss" : "ws";
       const ws = new WebSocket(`${scheme}://${location.host}${path}?${params}`);
       socket.current = ws;
+      pings = 0;
+      pongs = 0;
 
       ws.onopen = () => {
         attempt = 0;
@@ -103,7 +174,11 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       ws.onmessage = (event) => {
         // Any message at all means the connection is alive.
         clearTimeout(pongTimer);
-        if (event.data === PONG) return;
+        if (event.data === PONG) {
+          pongs += 1;
+          confirm();
+          return;
+        }
         let msg: ServerMessage<View, Err>;
         try {
           msg = JSON.parse(String(event.data)) as ServerMessage<View, Err>;
@@ -133,6 +208,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       ws.onclose = () => {
         if (socket.current !== ws) return;
         clearTimeout(pongTimer);
+        requeue();
         if (stopped.current) {
           setStatus("closed");
           return;
@@ -144,15 +220,29 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       };
     };
 
-    /** Send what was tapped while offline, if the room is still on the same screen. */
+    /** Messages up to the latest pong have arrived. */
+    const confirm = () => {
+      if (!inFlight.current.length) return;
+      inFlight.current = inFlight.current.filter((m) => m.ping > pongs);
+      if (!inFlight.current.length) {
+        clearTimeout(confirmTimer);
+        confirmTimer = undefined;
+      }
+      syncSending();
+    };
+
+    /** Send what was tapped while offline, if the room is still on the same screen. Say so if it can't be. */
     const flush = (ws: WebSocket, current: View) => {
       const waiting = queue.current;
+      if (!waiting.length) return;
       queue.current = [];
+      let lost = false;
       for (const q of waiting) {
-        if (q.screen === screenKey(current) && Date.now() - q.at < QUEUE_MAX_AGE_MS) {
-          ws.send(JSON.stringify(q.msg));
-        }
+        if (q.screen === screenKey(current) && Date.now() - q.at < QUEUE_MAX_AGE_MS) deliver(ws, q);
+        else if (!q.maybeDelivered) lost = true;
       }
+      syncSending();
+      if (lost) setNotice({ message: LOST_NOTICE, at: Date.now() });
     };
 
     /** Drop the current connection (it may be dead without knowing it) and start a fresh one now. */
@@ -161,6 +251,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       const old = socket.current;
       socket.current = null; // so the old socket's close handler doesn't schedule its own retry
       old?.close();
+      requeue();
       attempt = 0;
       setStatus("reconnecting");
       connect();
@@ -179,7 +270,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
         return;
       }
       if (ws.readyState !== WebSocket.OPEN) return; // still connecting
-      ws.send(PING);
+      ping(ws);
       clearTimeout(pongTimer);
       if (!document.hidden) pongTimer = setTimeout(reconnectNow, PONG_TIMEOUT_MS);
     };
@@ -198,6 +289,8 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       stopped.current = true;
       clearTimeout(retry);
       clearTimeout(pongTimer);
+      clearTimeout(confirmTimer);
+      sendNow.current = null;
       clearInterval(heartbeat);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", check);
@@ -208,22 +301,13 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [code, name]);
 
-  const send = useCallback((msg: Client) => {
-    const ws = socket.current;
-    if (ws?.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(msg));
-      return;
-    }
-    // Not connected right now: keep it, and send it once we're back (see flush).
-    const r = latest.current;
-    queue.current = [...queue.current, { msg, screen: r ? screenKey(r) : undefined, at: Date.now() }].slice(-5);
-    // screenKey never changes for a game.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const send = useCallback((msg: Client) => sendNow.current?.(msg), []);
 
   const leave = useCallback(() => {
     stopped.current = true;
     queue.current = [];
+    inFlight.current = [];
+    setSending(false);
     const ws = socket.current;
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "leave" }));
     tickets.forget(code);
@@ -232,7 +316,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
-  return { room, you, status, error, notice, send, leave };
+  return { room, you, status, error, notice, sending, send, leave };
 }
 
 /** The current time, updated a few times a second while `active`. For countdowns. */

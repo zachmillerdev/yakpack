@@ -86,8 +86,9 @@ describe("playing", () => {
     const second = players.find((p) => p !== first)!;
     const c = category(view);
 
-    // Only the player whose turn it is can guess.
+    // Only the player whose turn it is can guess. A guess out of turn (usually one that arrived too late) says so.
     second.send(right(view, 0));
+    expect(await second.next((m) => m.type === "notice")).toMatchObject({ message: "Too late: your turn had ended." });
     first.send(right(view, 0));
     view = await first.state((r) => r.log.length === 1);
     expect(view.log[0]).toEqual({ playerId: first.id, result: "right", label: c.answers[0].label, points: c.answers[0].points });
