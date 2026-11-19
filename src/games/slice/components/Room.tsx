@@ -295,11 +295,21 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
 
 // ── A category in play ───────────────────────────────────────────────────
 
-function describe(entry: TurnLogEntry, name: string): ReactNode {
+function describe(entry: TurnLogEntry, name: string | null): ReactNode {
+  // With a name, "Ann: India +33"; playing alone, just "India +33".
+  const who = name ? <strong>{name}</strong> : null;
+  const what = (text: string) =>
+    who ? (
+      <>
+        {who}: {text}
+      </>
+    ) : (
+      <strong>{text}</strong>
+    );
   if (entry.result === "right") {
     return (
       <>
-        <strong>{name}</strong>: {entry.label} <span className={styles.plus}>+{entry.points}</span>
+        {what(entry.label)} <span className={styles.plus}>+{entry.points}</span>
       </>
     );
   }
@@ -307,13 +317,13 @@ function describe(entry: TurnLogEntry, name: string): ReactNode {
   if (entry.result === "wrong") {
     return (
       <>
-        <strong>{name}</strong>: {entry.label} <span className={styles.cross}>✗</span> {lifeLost}
+        {what(entry.label)} <span className={styles.cross}>✗</span> {lifeLost}
       </>
     );
   }
   return (
     <>
-      <strong>{name}</strong>: time's up {lifeLost}
+      {what(who ? "time's up" : "Time's up")} {lifeLost}
     </>
   );
 }
@@ -341,6 +351,8 @@ function Turns({
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const turnPlayer = room.turn ? byId.get(room.turn) : undefined;
   const myTurn = room.turn === you;
+  // Playing alone, including the Daily pie: no names on guesses, no "Your turn", no scoreboard.
+  const solo = room.players.length === 1;
   useTicks(secondsLeft, myTurn && timeLow);
   const wrongIds = new Set(room.wrongIds);
   const last = room.log[room.log.length - 1];
@@ -385,110 +397,114 @@ function Turns({
               </span>
             )}
           </span>
-          <span className={styles.metaRight}>
-            {inGame && <Hearts left={myLives} total={totalLives} size="medium" />}
-            {secondsLeft != null && (
-              <span className={secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE) ? styles.timerLow : undefined}>
-                <span className={ui.digits}>{secondsLeft}</span>s<span className={styles.wideOnly}> left</span>
-              </span>
-            )}
-          </span>
+          <span className={styles.metaRight}>{inGame && <Hearts left={myLives} total={totalLives} size="medium" />}</span>
         </div>
-        {room.deadline && room.settings.timer ? <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} /> : null}
         <h2 className={`${styles.categoryTitle} ${styles.playTitle}`}>{category.title}</h2>
         {category.note && <p className={styles.note}>{category.note}</p>}
 
         {/*
-          Each guess pops up over the page for a couple of seconds, then fades, so it takes no room. Keyed by the
-          number of guesses, so every new one starts the animation again.
+          The pie first: on wide screens it's on the left, with the guess box and answers beside it; on phones it's
+          above the guess box, so it stays in view while the keyboard is open.
         */}
-        <div className={styles.toastSpot} aria-live="polite">
-          {/* Only shows if the server takes a moment to confirm (a slow or dropped connection). */}
-          {sending && <p className={`${styles.toast} ${styles.sendingToast}`}>Sending…</p>}
-          {/* A message for you that came after your turn ended (like a guess that arrived too late). */}
-          {lateNotice ? (
-            <p key={`notice-${notice!.at}`} className={`${styles.toast} ${styles.toastWrong}`}>
-              {lateNotice}
-            </p>
-          ) : last ? (
-            <p
-              key={`${room.round}-${room.log.length}`}
-              className={`${styles.toast} ${last.result === "right" ? styles.toastRight : styles.toastWrong}`}
-            >
-              {describe(last, last.playerId === you ? "You" : (byId.get(last.playerId)?.name ?? "Someone"))}
-              {justOut && <span className={styles.outNote}> · out</span>}
-            </p>
-          ) : room.skipped ? (
-            <p key={`skip-${room.skipped}`} className={styles.toast}>
-              Category skipped
-            </p>
-          ) : null}
-        </div>
-
-        {/*
-          The guess box is always there, hidden while it's someone else's turn, with "… is guessing" on top of it.
-          That way the box is the same size on every turn and nothing below it jumps when the turn changes.
-        */}
-        <div className={styles.turnBox}>
-          <div className={styles.turnStack}>
-            <div className={`${styles.turnLayer} ${myTurn ? "" : styles.hiddenLayer}`} inert={!myTurn}>
-              {/* The seconds left, again, right above the box: on a phone the keyboard pushes the top timer off screen. */}
-              <p className={styles.yourTurn}>
-                <span>Your turn</span>
-                {myTurn && secondsLeft != null && (
-                  <span className={`${styles.turnClock} ${timeLow ? styles.timerLow : ""}`}>
-                    <span className={ui.digits}>{secondsLeft}</span>s left
-                  </span>
-                )}
-              </p>
-              {list ? (
-                <OptionPicker
-                  key={`${room.round}-${room.log.length}`}
-                  list={list}
-                  submitLabel="Guess"
-                  hideLabel
-                  inline
-                  check={(id) => {
-                    const name = list.options.find((o) => o.id === id)?.name;
-                    if (foundIds.has(id)) return `${name} is already taken. Try another.`;
-                    if (wrongIds.has(id))
-                      return `${name} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
-                    return null;
-                  }}
-                  onPick={(pick) => guess({ type: "guess", pick })}
-                />
-              ) : (
-                <FreeGuess
-                  key={`${room.round}-${room.log.length}`}
-                  check={(text) => {
-                    const key = compactText(text);
-                    if (!key) return "Type an answer first.";
-                    if (category.answers.some((a) => compactText(a.label) === key)) return `${text.trim()} is already taken. Try another.`;
-                    if (wrongIds.has(key))
-                      return `${text.trim()} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
-                    return null;
-                  }}
-                  onGuess={(text) => guess({ type: "guess", text })}
-                />
-              )}
-              {myTurn && showNotice && <p className={ui.error}>{showNotice}</p>}
-            </div>
-            {!myTurn && (
-              <div className={`${styles.turnLayer} ${styles.waitLayer}`}>
-                <p className={styles.waiting}>
-                  {dot(turnPlayer)}
-                  <span>
-                    <strong>{turnPlayer?.name ?? "Someone"}</strong> is guessing…
-                  </span>
-                  {turnPlayer && <Hearts left={livesOf(turnPlayer.id)} total={totalLives} />}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-
         <div className={`${styles.pieGrid} ${styles.pieGridPlay}`}>
-          <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
+          <div className={styles.pieSpot}>
+            <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
+            {/*
+              Each guess pops up as a tag on the pie's crust for a couple of seconds, then fades, so it takes no room.
+              Keyed by the number of guesses, so every new one starts the animation again.
+            */}
+            <div className={styles.toastSpot} aria-live="polite">
+              {/* Only shows if the server takes a moment to confirm (a slow or dropped connection). */}
+              {sending && <p className={`${styles.toast} ${styles.sendingToast}`}>Sending…</p>}
+              {/* A message for you that came after your turn ended (like a guess that arrived too late). */}
+              {lateNotice ? (
+                <p key={`notice-${notice!.at}`} className={`${styles.toast} ${styles.toastWrong}`}>
+                  {lateNotice}
+                </p>
+              ) : last ? (
+                <p
+                  key={`${room.round}-${room.log.length}`}
+                  className={`${styles.toast} ${last.result === "right" ? styles.toastRight : styles.toastWrong}`}
+                >
+                  {/* Playing alone, every guess is yours, so no name. */}
+                  {describe(last, solo ? null : last.playerId === you ? "You" : (byId.get(last.playerId)?.name ?? "Someone"))}
+                  {justOut && <span className={styles.outNote}> · out</span>}
+                </p>
+              ) : room.skipped ? (
+                <p key={`skip-${room.skipped}`} className={styles.toast}>
+                  New category
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          {/*
+            The guess box is always there, hidden while it's someone else's turn, with "… is guessing" on top of it.
+            That way the box is the same size on every turn and nothing below it jumps when the turn changes.
+            Playing alone it's always your turn, so it's a plain box without "Your turn".
+          */}
+          <div className={`${styles.turnBox} ${solo ? styles.turnBoxSolo : ""}`}>
+            <div className={styles.turnStack}>
+              <div className={`${styles.turnLayer} ${myTurn ? "" : styles.hiddenLayer}`} inert={!myTurn}>
+                {!solo && <p className={styles.yourTurn}>Your turn</p>}
+                {list ? (
+                  <OptionPicker
+                    key={`${room.round}-${room.log.length}`}
+                    list={list}
+                    submitLabel="Guess"
+                    hideLabel
+                    inline
+                    check={(id) => {
+                      const name = list.options.find((o) => o.id === id)?.name;
+                      if (foundIds.has(id)) return `${name} is already taken. Try another.`;
+                      if (wrongIds.has(id))
+                        return `${name} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
+                      return null;
+                    }}
+                    onPick={(pick) => guess({ type: "guess", pick })}
+                  />
+                ) : (
+                  <FreeGuess
+                    key={`${room.round}-${room.log.length}`}
+                    check={(text) => {
+                      const key = compactText(text);
+                      if (!key) return "Type an answer first.";
+                      if (category.answers.some((a) => compactText(a.label) === key))
+                        return `${text.trim()} is already taken. Try another.`;
+                      if (wrongIds.has(key))
+                        return `${text.trim()} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
+                      return null;
+                    }}
+                    onGuess={(text) => guess({ type: "guess", text })}
+                  />
+                )}
+                {myTurn && showNotice && <p className={ui.error}>{showNotice}</p>}
+              </div>
+              {!myTurn && (
+                <div className={`${styles.turnLayer} ${styles.waitLayer}`}>
+                  <p className={styles.waiting}>
+                    {dot(turnPlayer)}
+                    <span>
+                      <strong>{turnPlayer?.name ?? "Someone"}</strong> is guessing…
+                    </span>
+                    {turnPlayer && <Hearts left={livesOf(turnPlayer.id)} total={totalLives} />}
+                  </p>
+                </div>
+              )}
+            </div>
+            {/*
+              The only timer, right under the guess box: on a phone the keyboard would push one at the top off screen.
+            */}
+            {room.deadline && room.settings.timer ? (
+              <div className={styles.clock}>
+                <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} />
+                <span className={`${styles.clockSecs} ${timeLow ? styles.timerLow : ""}`}>
+                  <span className={ui.digits}>{secondsLeft}</span>s
+                </span>
+              </div>
+            ) : null}
+          </div>
+
           <div className={styles.listWide}>
             <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
             <MissChips misses={misses} />
@@ -499,23 +515,24 @@ function Turns({
         </div>
       </section>
 
-      {room.daily ? null : <TurnOrder room={room} you={you} />}
+      {/* Playing alone (or the Daily pie), the top bar's hearts already say it all. */}
+      {solo ? null : <TurnOrder room={room} you={you} />}
     </>
   );
 }
 
 /**
- * The host's Skip button, next to the category count: one tap swaps the category for one this game hasn't used.
- * Points already found in the skipped category don't count.
+ * The host's New category button, next to the category count: one tap swaps the category for one this game
+ * hasn't used. Points already found in the swapped-out category don't count.
  */
 function SkipCategory({ send }: { send: Send }) {
   const skip = useTap(() => send({ type: "skip" }));
   return (
-    <button className={`${ui.btn} ${styles.skip}`} type="button" aria-label="Skip category" title="Skip category" {...skip}>
+    <button className={`${ui.btn} ${styles.skip}`} type="button" aria-label="New category" title="New category" {...skip}>
       <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.skipIcon}>
-        <path d="M5 5.5v13l9-6.5zM16 5.5h3v13h-3z" />
+        <path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5" />
       </svg>
-      <span className={styles.wideOnly}>Skip</span>
+      New category
     </button>
   );
 }

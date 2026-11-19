@@ -78,33 +78,36 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
         />
       ) : (
         <section className={`${ui.panel} ${styles.homePlay}`}>
-          <h2 className={ui.panelTitle}>Play with friends</h2>
-          <p className={ui.muted}>Up to {MAX_PLAYERS} players, or practice solo.</p>
-          <div className={ui.stack}>
-            <div>
-              <label className={ui.label} htmlFor="player-name">
-                Your name
-              </label>
-              <input
-                id="player-name"
-                className={`${ui.input} ${styles.full}`}
-                maxLength={NAME_MAX_LENGTH}
-                autoComplete="nickname"
-                placeholder="e.g. Zach"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setError(null);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !creating) void create();
-                }}
-              />
-            </div>
-            <div>
-              <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={creating} onClick={create}>
-                {creating ? "Creating…" : "Create a room"}
-              </button>
+          <h2 className={ui.panelTitle}>Start a game</h2>
+          <p className={ui.muted}>Play alone, or invite up to {MAX_PLAYERS - 1} friends.</p>
+          {/* Create and join: stacked, or side by side when this card has the row to itself (no recent games). */}
+          <div className={styles.ways}>
+            <div className={ui.stack}>
+              <div>
+                <label className={ui.label} htmlFor="player-name">
+                  Your name
+                </label>
+                <input
+                  id="player-name"
+                  className={`${ui.input} ${styles.full}`}
+                  maxLength={NAME_MAX_LENGTH}
+                  autoComplete="nickname"
+                  placeholder="e.g. Zach"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setError(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !creating) void create();
+                  }}
+                />
+              </div>
+              <div>
+                <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={creating} onClick={create}>
+                  {creating ? "Creating…" : "Create a room"}
+                </button>
+              </div>
             </div>
             <form className={styles.join} onSubmit={join}>
               <div className={styles.joinField}>
@@ -129,17 +132,17 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
                 Join
               </button>
             </form>
-            {error && (
-              <p className={ui.error} role="alert">
-                {error}
-              </p>
-            )}
           </div>
+          {error && (
+            <p className={`${ui.error} ${styles.homeError}`} role="alert">
+              {error}
+            </p>
+          )}
         </section>
       )}
 
       <div className={styles.homeRecent}>
-        <RecentGames gameType="slice" />
+        <RecentGames gameType="slice" hideWhenEmpty />
       </div>
     </div>
   );

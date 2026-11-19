@@ -1,13 +1,12 @@
-/* Home: the Daily pie with Recent games under it on the left, Play with friends on the right (spanning both rows,
-   so Recent games sits right under the Daily pie). Every card is one column wide, with the same 18px gap across and
-   down. How to play is in the header's ? sheet. On narrow screens: one column, the Daily pie first. */
+/* Home: the Daily pie across the top as the page's hero, then Start a game and Recent games side by side under it.
+   Until you've finished a game there's no Recent games card, and Start a game takes the whole row, with create and
+   join side by side. On narrow screens: one column, the Daily pie first. */
 .homeGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-areas:
-    "daily play"
-    "recent play";
-  grid-template-rows: auto 1fr;
+    "daily daily"
+    "play recent";
   gap: 18px;
   align-items: start;
 }
@@ -28,6 +27,29 @@
   display: none;
 }
 
+/* Create a room, then join with a code. */
+.ways {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.homeError {
+  margin-top: 12px;
+}
+
+@media (min-width: 681px) {
+  .homeGrid:has(.homeRecent:empty) .homePlay {
+    grid-column: 1 / -1;
+  }
+
+  .homeGrid:has(.homeRecent:empty) .ways {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-items: end;
+  }
+}
+
 @media (max-width: 680px) {
   .homeGrid {
     grid-template-columns: 1fr;
@@ -35,7 +57,92 @@
       "daily"
       "play"
       "recent";
-    grid-template-rows: auto;
+  }
+}
+
+/* The Daily pie card as the hero: a big pie drawing on the left, everything else beside it. On phones, the pie on
+   top and the rest centred under it. */
+.hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "pie text"
+    "pie actions"
+    "pie foot";
+  column-gap: 36px;
+  align-items: center;
+  padding: 26px 32px;
+}
+
+/* The card's head holds the pie and the text; here they're laid out in the card's own grid. */
+.heroHead {
+  display: contents;
+}
+
+.heroPie {
+  grid-area: pie;
+  width: 176px;
+  height: 176px;
+  filter: drop-shadow(0 6px 12px rgba(160, 100, 30, 0.2));
+}
+
+.heroText {
+  grid-area: text;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.heroText > h2 {
+  font-size: 34px;
+}
+
+.heroActions {
+  grid-area: actions;
+  width: 100%;
+  max-width: 360px;
+}
+
+.hero .heroActions > * {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 1rem;
+}
+
+.heroFoot {
+  grid-area: foot;
+  align-self: start;
+  width: 100%;
+  max-width: 360px;
+}
+
+@media (max-width: 680px) {
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "pie"
+      "text"
+      "actions"
+      "foot";
+    justify-items: center;
+    text-align: center;
+    padding: 20px 18px 18px;
+  }
+
+  .heroPie {
+    width: 128px;
+    height: 128px;
+    margin-bottom: 12px;
+  }
+
+  .heroText > h2 {
+    font-size: 28px;
+  }
+
+  .heroActions,
+  .heroFoot {
+    max-width: none;
   }
 }
 
@@ -287,7 +394,7 @@
   color: var(--muted);
 }
 
-/* The host's Skip button, next to "Category 1 of 5". */
+/* The host's New category button, next to "Category 1 of 5". */
 .metaLeft {
   display: inline-flex;
   align-items: center;
@@ -305,9 +412,13 @@
 }
 
 .skipIcon {
-  width: 13px;
-  height: 13px;
-  fill: currentColor;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* The category title, with the like/dislike buttons beside it. */
@@ -334,27 +445,42 @@
 }
 
 .turnBox {
-  margin: 12px 0 6px;
   padding: 14px 16px;
   border: 1.5px dashed var(--line);
   border-radius: 12px;
   background: var(--night);
 }
 
+/* Playing alone it's always your turn: just the guess box and the timer, no frame. */
+.turnBoxSolo {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 .yourTurn {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
   margin: 0 0 8px;
   font: 600 1.25rem var(--f-display);
   color: var(--amber);
 }
 
-.turnClock {
+/* The timer bar with the seconds left beside it, under the guess box. */
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.clock > div:first-child {
+  flex: 1;
+  margin: 0;
+}
+
+.clockSecs {
+  min-width: 2.6em;
+  text-align: right;
   font: 500 0.82rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--muted);
 }
 
@@ -567,30 +693,31 @@
   margin: 12px 0 4px;
 }
 
-/* The last guess pops up at the top of the screen for a couple of seconds, over the page. */
+/* The last guess pops up as a tag on the pie's crust for a couple of seconds. */
 .toastSpot {
-  position: fixed;
-  top: 12px;
-  left: 0;
-  right: 0;
-  z-index: 50;
+  position: absolute;
+  top: calc(100% - 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(calc(100vw - 48px), 440px);
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 0 16px;
+  gap: 6px;
   pointer-events: none;
 }
 
 .toast {
   margin: 0;
   max-width: 100%;
-  padding: 9px 16px;
-  border: 1px solid var(--line);
+  padding: 7px 14px;
+  border: 1.5px solid var(--line);
   border-radius: 999px;
   background: var(--field-2);
-  box-shadow: 0 8px 24px rgba(80, 45, 15, 0.18);
-  font-size: 0.95rem;
+  box-shadow: 0 4px 14px rgba(80, 45, 15, 0.14);
+  font-size: 0.92rem;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -624,7 +751,7 @@
 @keyframes toast {
   0% {
     opacity: 0;
-    transform: translateY(-14px) scale(0.96);
+    transform: translateY(6px) scale(0.94);
   }
   8%,
   80% {
@@ -633,7 +760,6 @@
   }
   100% {
     opacity: 0;
-    transform: translateY(-8px);
     visibility: hidden;
   }
 }
@@ -666,20 +792,64 @@
 }
 
 /* Phones: a smaller title, and a big pie with the answers found so far as chips under it. */
+/* Wide screens: a big pie on the left, the guess box and the answers on the right. */
+.pieGridPlay {
+  grid-template-columns: minmax(220px, 340px) 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "pie turn"
+    "pie list";
+  gap: 18px 32px;
+  align-items: start;
+  margin-top: 22px;
+}
+
+.pieSpot {
+  grid-area: pie;
+  position: relative;
+}
+
+.pieSpot > svg {
+  max-width: 340px;
+}
+
+.pieGridPlay .turnBox {
+  grid-area: turn;
+}
+
+.listWide {
+  grid-area: list;
+  min-width: 0;
+}
+
+.chipsNarrow {
+  grid-area: chips;
+}
+
 @media (max-width: 680px) {
   .playTitle {
     font-size: 1.3rem;
   }
 
-  /* A big pie, with the answers found so far as chips under it. */
+  /* Phones: the pie, then the guess box (so the pie stays in view above the keyboard), then the answers as chips. */
   .pieGridPlay {
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      "pie"
+      "turn"
+      "chips";
     gap: 12px;
     margin-top: 14px;
   }
 
-  .pieGridPlay > svg {
-    max-width: 250px;
+  /* Room under the pie for the guess's tag on its crust. */
+  .pieSpot {
+    margin-bottom: 20px;
+  }
+
+  .pieSpot > svg {
+    max-width: 240px;
   }
 
   .listWide {

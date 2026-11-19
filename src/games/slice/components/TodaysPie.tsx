@@ -8,9 +8,10 @@ import { PLAYER_COLORS } from "../protocol";
 import ui from "../../ballpark/components/ui.module.css";
 import TopPill from "../../../lib/daily/TopPill";
 import styles from "../../../lib/daily/DailyPages.module.css";
+import own from "./Slice.module.css";
 
 /**
- * The home screen's Daily pie card (today's pie): play it, keep going, or (once it's done) your score, results and a countdown
+ * The home screen's Daily pie card (today's pie), the page's hero: a big pie drawing beside (on phones, above) the rest: play it, keep going, or (once it's done) your score, results and a countdown
  * to tomorrow's. Links to Old pies, the earlier ones.
  */
 export default function TodaysPie({ className = "" }: { className?: string }) {
@@ -53,10 +54,10 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
   };
 
   return (
-    <section className={`${ui.panel} ${styles.card} ${className}`} aria-busy={!today}>
-      <div className={styles.cardHead}>
+    <section className={`${ui.panel} ${styles.card} ${own.hero} ${className}`} aria-busy={!today}>
+      <div className={`${styles.cardHead} ${own.heroHead}`}>
         <CardPie filled={done ? 8 : 3} />
-        <div>
+        <div className={own.heroText}>
           {/* The date on top, or once you've played, which pie it was (the score takes the title's place). */}
           <span className={styles.kicker}>
             {!today ? "\u00a0" : done ? `Daily pie #${today.number} · Done` : `${shortDate(today.day)}${play ? " · In progress" : ""}`}
@@ -75,7 +76,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
         </div>
       </div>
 
-      <div className={styles.cardActions}>
+      <div className={`${styles.cardActions} ${own.heroActions}`}>
         {!today ? (
           <button className={`${ui.btn} ${ui.primary}`} type="button" disabled>
             Loading…
@@ -96,7 +97,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
         )}
       </div>
 
-      <div className={styles.cardFoot}>
+      <div className={`${styles.cardFoot} ${own.heroFoot}`}>
         <span>
           {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
           {today ? `${today.players.toLocaleString()} played` : ""}
@@ -132,7 +133,7 @@ function CardPie({ filled }: { filled: number }) {
   let angle = -Math.PI / 2;
   const point = (a: number) => `${(32 + 28 * Math.cos(a)).toFixed(1)},${(32 + 28 * Math.sin(a)).toFixed(1)}`;
   return (
-    <svg className={styles.cardPie} viewBox="0 0 64 64" aria-hidden="true">
+    <svg className={`${styles.cardPie} ${own.heroPie}`} viewBox="0 0 64 64" aria-hidden="true">
       <circle cx="32" cy="32" r="31" fill="var(--crust)" />
       {sizes.map((v, i) => {
         const from = angle;
