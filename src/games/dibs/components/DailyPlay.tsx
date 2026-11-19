@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
-import { COUNTDOWN_SECONDS, DAILY_SECONDS, MIN_WORD, pointsFor } from "../settings";
+import { COUNTDOWN_SECONDS, DAILY_SECONDS, MIN_WORD, TIME_UP_MS, pointsFor } from "../settings";
 import type { PublicGrid } from "../protocol";
 import { finishDaily, loadProgress, saveProgress, startDaily } from "../lib/api";
 import type { Verdict } from "./Grid";
@@ -68,11 +68,11 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
     [day, onFinished],
   );
 
-  // Time's up.
+  // Time's up: after a moment of "Time's up!" over the grid (see Play), on to the results.
   const deadline = startedAt + DAILY_SECONDS * 1000;
   useEffect(() => {
     if (!grid || finishing.current) return;
-    const id = setTimeout(() => void finish(found), Math.max(0, deadline - Date.now()));
+    const id = setTimeout(() => void finish(found), Math.max(0, deadline + TIME_UP_MS - Date.now()));
     return () => clearTimeout(id);
   }, [grid, deadline, found, finish]);
 

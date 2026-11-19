@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { PublicGrid } from "../protocol";
 import { getTheme } from "../themes";
 import { useNow } from "../lib/useRoom";
@@ -39,6 +39,14 @@ export default function Play({ grid, startsAt, deadline, toast, themeCount, onWo
     startMusic("hopscotch", wasCounting ? 0.5 : 0);
     return stopMusic;
   }, [running, wasCounting]);
+  // Time's up: the grid dims and stops taking words, under a big "Time's up!" (with its sound, if the clock ran out
+  // while you watched, not on a reload).
+  const timeUp = started && now >= deadline;
+  const ranHere = useRef(false);
+  useEffect(() => {
+    if (running) ranHere.current = true;
+    else if (timeUp && ranHere.current) play("timesUp");
+  }, [running, timeUp]);
   const [current, setCurrent] = useState("");
   // The word just sent, kept on screen for a moment: in red, shaking, if it isn't a word.
   const [sent, setSent] = useState<{ word: string; verdict: Verdict; at: number } | null>(null);
@@ -71,7 +79,7 @@ export default function Play({ grid, startsAt, deadline, toast, themeCount, onWo
     },
     [onWord, grid],
   );
-  const shown = current || sent?.word || "";
+  const shown = timeUp ? "" : current || sent?.word || "";
   const missed = !current && sent?.verdict === "bad";
   const theme = getTheme(grid.theme);
   const left = Math.min(deadline - now, deadline - startsAt);
@@ -128,8 +136,13 @@ export default function Play({ grid, startsAt, deadline, toast, themeCount, onWo
           <div key={missed ? sent?.at : "current"} className={`${styles.current} ${missed ? styles.notWord : ""}`} aria-live="polite">
             {shown}
           </div>
-          <div className={styles.gridStage}>
-            <Grid letters={grid.letters} size={grid.size} onWord={send} onCurrent={setCurrent} />
+          <div className={`${styles.gridStage} ${timeUp ? styles.gridDone : ""}`}>
+            <Grid letters={grid.letters} size={grid.size} onWord={timeUp ? undefined : send} onCurrent={setCurrent} />
+            {timeUp && (
+              <div className={styles.timeUp} role="status">
+                <span>Time's up!</span>
+              </div>
+            )}
             {burst && (
               <div key={burst.at} className={styles.burst} aria-hidden="true">
                 {[0, 1, 2, 3, 4].map((i) => (

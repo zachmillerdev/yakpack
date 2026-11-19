@@ -54,7 +54,8 @@ export default function Grid({ letters, size, onWord, onCurrent, still = false, 
       .join("")
       .toLowerCase();
   const typedPath = typed ? findPath(letters, typed) : null;
-  const shown = typed ? (typedPath ?? []) : path;
+  // Not taking words (time's up, or just showing the letters): nothing traced shows.
+  const shown = !onWord ? [] : typed ? (typedPath ?? []) : path;
 
   useEffect(() => onCurrent?.(typed || word(path)), [typed, path]); // oxlint-disable-line react-hooks/exhaustive-deps
 

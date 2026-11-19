@@ -8,6 +8,8 @@ export const DAILY_SIZE = 5;
 export const DAILY_SECONDS = 120;
 /** A 3-2-1 countdown, showing the theme, before every round's clock starts. */
 export const COUNTDOWN_SECONDS = 3;
+/** When the clock runs out, "Time's up!" stays over the grid this long (milliseconds) before what comes next. */
+export const TIME_UP_MS = 1400;
 /** With friends: what the host can choose. */
 export const SIZES = [5, 6] as const;
 export const ROUND_SECONDS = [60, 120, 180] as const;

@@ -704,6 +704,41 @@
 .gridStage {
   position: relative;
 }
+/* Time's up: the grid fades back and stops taking words, under a big, solid "Time's up!". */
+.gridDone .grid {
+  opacity: 0.3;
+  filter: grayscale(0.6);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
+}
+.timeUp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.timeUp span {
+  padding: 14px 30px;
+  border-radius: 20px;
+  background: var(--chalk);
+  color: #fff;
+  font: 800 clamp(2.2rem, 11vw, 3rem) / 1 var(--f-display);
+  white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(23, 59, 54, 0.3);
+  animation: timeUp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes timeUp {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-4deg);
+  }
+  to {
+    transform: rotate(-4deg);
+  }
+}
 .burst {
   position: absolute;
   inset: 0;
@@ -1215,6 +1250,19 @@
   transition:
     background 0.4s,
     border-color 0.4s;
+  animation: revealIn 0.45s ease-out both;
+}
+@keyframes revealIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .timeUp span {
+    animation: none;
+  }
 }
 .revealBest .kicker,
 .revealBest .revealNow small {

@@ -321,8 +321,15 @@ describe("playing the Daily", () => {
     // Kept in the browser, so a reload carries on.
     expect(JSON.parse(localStorage.getItem(`dibs:daily:${day}`)!).found).toEqual(["cast", "dogs", "cat"]);
 
-    // Time's up: the words are saved, and the results open.
-    act(() => void vi.advanceTimersByTime(121_000));
+    // Time's up: "Time's up!" over the grid for a moment, taking no more words, then the words are saved and the
+    // results open.
+    act(() => void vi.advanceTimersByTime(120_000));
+    expect(screen.getByText("Time's up!")).toBeInTheDocument();
+    expect(sounds().at(-1)).toBe("timesUp");
+    await user.keyboard("goat{Enter}");
+    expect(sounds()).toEqual([]);
+    expect(calls.some((c) => c.path === `/api/dibs/daily/${day}/finish`)).toBe(false);
+    act(() => void vi.advanceTimersByTime(1_500));
     expect(await screen.findByText("Your words")).toBeInTheDocument();
     // And stops when time's up.
     expect(stopMusic).toHaveBeenCalled();
@@ -348,7 +355,7 @@ describe("playing the Daily", () => {
     });
     renderApp(`/dibs/daily/${day}`);
     expect(await screen.findByText("This round's theme")).toBeInTheDocument();
-    act(() => void vi.advanceTimersByTime(124_000));
+    act(() => void vi.advanceTimersByTime(125_000));
     await waitFor(() => expect(calls.some((c) => c.path === `/api/dibs/daily/${day}/finish`)).toBe(true));
   });
 });
@@ -452,7 +459,11 @@ describe("a room with friends", () => {
         revealSkipped: true,
       }),
     });
-    expect(screen.getByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
+    // "Time's up!" over the grid for a moment, then the results.
+    expect(await screen.findByText("Time's up!")).toBeInTheDocument();
+    expect(sounds().at(-1)).toBe("timesUp");
+    expect(await screen.findByRole("heading", { name: "You win! 🎉" }, { timeout: 3_000 })).toBeInTheDocument();
+    expect(screen.queryByText("Time's up!")).not.toBeInTheDocument();
     // The theme as a badge at the top of the winner card, and the grid with the hidden word traced.
     expect(screen.getByText("Animals").closest("span")).toHaveTextContent("🐾 Animals");
     expect(screen.getByRole("img", { name: /with DOGS traced/ })).toBeInTheDocument();

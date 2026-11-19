@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PLAYER_COLORS, type ClaimResult, type JoinError, type PublicPlayer, type RoomView, type Settings } from "../protocol";
-import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES } from "../settings";
+import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES, TIME_UP_MS } from "../settings";
 import { getTheme } from "../themes";
 import { useRoom } from "../lib/useRoom";
 import { play } from "../../../lib/sound";
@@ -79,6 +79,23 @@ export default function Room({ code, name, onExit }: Props) {
     if (wasShowingReveal.current && !showingReveal && skipped) play("winner");
     wasShowingReveal.current = showingReveal;
   }, [showingReveal, skipped]);
+  // When the clock runs out, the round stays on screen a moment with "Time's up!" over it (see Play), then what's next
+  // fades in. The room has moved on by then (and dropped the deadline), so the round's last view is kept for it.
+  // (Worked out while rendering, not in an effect, so the round stays on screen without a blink in between.)
+  const [lastRound, setLastRound] = useState<RoomView | null>(null);
+  const [ending, setEnding] = useState<RoomView | null>(null);
+  if (room?.phase === "playing" && lastRound !== room) setLastRound(room);
+  if (room && room.phase !== "playing" && lastRound) {
+    setLastRound(null);
+    // (A round that ended early, its clock cut short: time's up from now.)
+    const end = lastRound.deadline && Math.min(lastRound.deadline, Date.now());
+    if (room.phase === "over" && end && Date.now() < end + TIME_UP_MS) setEnding({ ...lastRound, deadline: end });
+  }
+  useEffect(() => {
+    if (!ending?.deadline) return;
+    const id = setTimeout(() => setEnding(null), Math.max(0, ending.deadline + TIME_UP_MS - Date.now()));
+    return () => clearTimeout(id);
+  }, [ending]);
   const inRoom = !!room;
   useEffect(() => {
     if (inRoom) forgetLeftRoom("dibs:left");
@@ -107,13 +124,15 @@ export default function Room({ code, name, onExit }: Props) {
     leaveRound(onExit);
   };
 
+  const round = room.phase === "playing" ? room : room.phase === "over" ? ending : null;
   return (
-    <div className={`${styles.roomColumn} ${room.phase === "playing" ? styles.playScreen : ""}`}>
+    <div className={`${styles.roomColumn} ${round ? styles.playScreen : ""}`}>
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "playing" && <Round room={room} you={you} send={send} toast={toast} showToast={showToast} />}
+      {round && <Round room={round} you={you} send={send} toast={toast} showToast={showToast} />}
       {room.phase === "over" &&
+        !round &&
         (showingReveal ? (
           <Reveal key={revealKey} room={room} onDone={markRevealed} onSkip={isHost ? () => send({ type: "skipReveal" }) : undefined} />
         ) : wordsKey != null && wordsKey === revealKey ? (
