@@ -24,8 +24,26 @@ export function normalizeText(s: string): string {
     .replace(/ (inc|corp|corporation|co|company|llc|plc|ltd)$/, "");
 }
 
-/** The same, with no spaces at all, so "spider man" and "spiderman" compare equal. */
-export const compactText = (s: string) => normalizeText(s).replace(/ /g, "");
+/**
+ * Roman numerals as numbers ("Rocky II" → "rocky 2"), so either way of writing one counts. Only real numerals up to
+ * 39 ("viv" isn't one), and a lone "i" only as the last word ("Elizabeth I"): anywhere else it's the word "I"
+ * ("That's What I Like").
+ */
+const ROMAN = /^(?=[ivx])x{0,3}(ix|iv|v?i{0,3})$/;
+const ROMAN_DIGITS: Record<string, number> = { i: 1, v: 5, x: 10 };
+function romanValue(w: string): number {
+  let total = 0;
+  for (let k = 0; k < w.length; k++) {
+    const value = ROMAN_DIGITS[w[k]];
+    total += value < (ROMAN_DIGITS[w[k + 1]] ?? 0) ? -value : value;
+  }
+  return total;
+}
+const arabic = (words: string[]) =>
+  words.map((w, k) => (ROMAN.test(w) && (w !== "i" || (k > 0 && k === words.length - 1)) ? String(romanValue(w)) : w));
+
+/** The same, with no spaces at all, so "spider man" and "spiderman" compare equal (and "II" and "2"). */
+export const compactText = (s: string) => arabic(normalizeText(s).split(" ")).join("");
 
 /**
  * The words of a name as they're compared: normalized, and without any "the", so "Love Way You Lie" is "Love the
@@ -35,9 +53,9 @@ export const compactText = (s: string) => normalizeText(s).replace(/ /g, "");
 function wordsWithoutThe(s: string): string[] {
   const words = normalizeText(s).split(" ").filter(Boolean);
   const kept = words.filter((w) => w !== "the");
-  return kept.length ? kept : words;
+  return arabic(kept.length ? kept : words);
 }
-const plainWords = (s: string) => normalizeText(s).split(" ").filter(Boolean);
+const plainWords = (s: string) => arabic(normalizeText(s).split(" ").filter(Boolean));
 
 /** Edit distance where swapping two neighboring letters counts as one mistake ("Mcihigan"). */
 function editDistance(a: string, b: string): number {
@@ -116,16 +134,11 @@ function loose(name: string): string {
     .join(" ");
 }
 
-/**
- * The numbers in a name ("GTA IV" → "iv"), which have to match exactly even when typos are forgiven. Roman numerals
- * count only if they're real ones up to 39 ("viv" isn't), and a lone "i" only as the last word ("Elizabeth I"):
- * anywhere else it's the word "I" ("That's What I Like").
- */
-const ROMAN = /^(?=[ivx])x{0,3}(ix|iv|v?i{0,3})$/;
-const numbersIn = (s: string) => {
-  const words = normalizeText(s).split(" ");
-  return words.filter((w, k) => /^\d+$/.test(w) || (ROMAN.test(w) && (w !== "i" || (k > 0 && k === words.length - 1)))).join(" ");
-};
+/** The numbers in a name ("GTA IV" → "4"), which have to match exactly even when typos are forgiven. */
+const numbersIn = (s: string) =>
+  arabic(normalizeText(s).split(" "))
+    .filter((w) => /^\d+$/.test(w))
+    .join(" ");
 
 /** One way of writing an answer: the text to compare (no spaces) and the numbers in it. */
 interface Form {

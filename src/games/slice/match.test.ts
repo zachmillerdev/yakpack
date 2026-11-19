@@ -100,6 +100,17 @@ describe("numbers", () => {
     expect(match("toy stori 3", games)).toBe("Toy Story 3");
     expect(match("grand theft otto v", games)).toBe("Grand Theft Auto V");
   });
+  it("Roman and Arabic numerals are the same number", () => {
+    expect(match("grand theft auto 5", games)).toBe("Grand Theft Auto V");
+    expect(match("red dead redemption ii", games)).toBe("Red Dead Redemption 2");
+    expect(match("toy story iv", games)).toBe("Toy Story 4");
+    expect(match("elizabeth 2", games)).toBe("Elizabeth II");
+    expect(match("elizabeth 1", games)).toBe("Elizabeth I");
+    expect(match("Mission Impossible II", names("Mission: Impossible 2", "Mission: Impossible III"))).toBe("Mission: Impossible 2");
+    expect(match("mission impossible 3", names("Mission: Impossible 2", "Mission: Impossible III"))).toBe("Mission: Impossible III");
+    expect(match("toy stori iii", games)).toBe("Toy Story 3");
+    expect(match("toy story v", games)).toBeNull();
+  });
   it("a name with its number left off doesn't match", () => {
     expect(match("toy story", games)).toBeNull();
     expect(match("elizabeth", games)).toBeNull();
