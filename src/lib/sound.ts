@@ -543,3 +543,166 @@ const SOUNDS: Record<SoundName, (v: Voice) => void> = {
   /** Way off: a slide-whistle drop. */
   wayOff: (v) => part(v, { f: 880, to: 196, d: 0.75, g: 0.34 }),
 };
+
+// ── Music ────────────────────────────────────────────────────────────────
+// Background loops, written in the same voices as the sound effects and in C major, so the effects (which are in C
+// too) land in tune on top. The loops sit mostly below the effects' notes, which start an octave above middle C, so
+// the two don't blur. Notes are scheduled a moment ahead, a 16th at a time, so the beat stays steady when the page is busy.
+
+export type LoopName = "hopscotch" | "sunnyHop";
+
+interface Loop {
+  bpm: number;
+  bars: number;
+  /** Play what falls on 16th note `s` (0 to 15) of bar `bar`, at `v.at`. */
+  step: (v: Voice, bar: number, s: number) => void;
+}
+
+/** A soft, round bass note: a muted triangle with a sine under it. */
+function bass(v: Voice, n: number, d: number, g: number): void {
+  part(v, { f: midi(n), d, g, type: "triangle", lowpass: 700 });
+  part(v, { f: midi(n), d: d * 0.8, g: g * 0.5 });
+}
+/** A small bell: a sine with a bell's bright overtone. */
+function bell(v: Voice, n: number, d: number, g: number): void {
+  part(v, { f: midi(n), d, g });
+  part(v, { f: midi(n) * 2.76, d: d * 0.5, g: g * 0.27 });
+}
+const shaker = (v: Voice, g = 0.03) => noise(v, { d: 0.05, g, freq: 6000, q: 1.4 });
+
+/** Notes by bar, then by 16th: `{ 4: { 0: 67 } }` is a G on the first 16th of bar 4. */
+type Tune = Partial<Record<number, Partial<Record<number, number>>>>;
+
+const LOOPS: Record<LoopName, Loop> = {
+  /** Dibs, during a round: bouncy wooden arpeggios over C, Am, F, G, and on every second pass a little tune on top. */
+  hopscotch: {
+    bpm: 130,
+    bars: 8,
+    step(v, bar, s) {
+      const c = bar % 4;
+      const chord = [
+        [55, 60, 64, 67],
+        [57, 60, 64, 69],
+        [57, 60, 65, 69],
+        [55, 59, 62, 67],
+      ][c];
+      const root = [48, 45, 41, 43][c];
+      const withTune = bar >= 4;
+      // The arpeggio steps back while the tune plays.
+      if (s % 2 === 0) wood(v, { f: midi(chord[[0, 2, 1, 3, 2, 1, 3, 2][s / 2]]), d: 0.14, g: withTune ? 0.09 : 0.15 });
+      if (s === 0 || s === 8) bass(v, root, 0.32, 0.3);
+      if (s === 14) bass(v, root + 7, 0.16, 0.2);
+      if (s % 4 === 2) shaker(v);
+      const note = withTune ? HOPSCOTCH_TUNE[bar]?.[s] : undefined;
+      if (note) wood(v, { f: midi(note), d: 0.28, g: 0.2 });
+    },
+  },
+  /** Not used yet (saved for a future game): island bells in a 3-3-2 rhythm over C, F, C, G, with a sing-along tune. */
+  sunnyHop: {
+    bpm: 120,
+    bars: 4,
+    step(v, bar, s) {
+      const chord = [
+        [60, 64, 67],
+        [60, 65, 69],
+        [60, 64, 67],
+        [59, 62, 67],
+      ][bar];
+      const root = [48, 41, 48, 43][bar];
+      const hit = [0, 3, 6, 8, 11, 14].indexOf(s);
+      if (hit >= 0) {
+        bell(v, chord[hit % 2 ? 2 : 1], 0.3, 0.06);
+        bell(v, chord[0], 0.3, 0.04);
+      }
+      if (s === 0 || s === 8) bass(v, root, 0.3, 0.3);
+      if (s === 6 || s === 14) bass(v, root + 7, 0.2, 0.2);
+      shaker(v, hit >= 0 ? 0.03 : 0.012);
+      const note = SUNNY_TUNE[bar]?.[s];
+      if (note) bell(v, note, 0.45, 0.13);
+    },
+  },
+};
+
+const HOPSCOTCH_TUNE: Tune = {
+  4: { 0: 67, 4: 72, 6: 71, 8: 67 },
+  5: { 0: 69, 6: 67, 8: 64 },
+  6: { 0: 65, 4: 69, 6: 72, 10: 69 },
+  7: { 0: 67, 4: 71, 8: 74, 12: 71 },
+};
+const SUNNY_TUNE: Tune = {
+  0: { 0: 67, 3: 69, 6: 67, 8: 64 },
+  1: { 0: 65, 3: 69, 6: 72, 8: 69 },
+  2: { 0: 67, 3: 64, 6: 60, 8: 64 },
+  3: { 0: 62, 3: 67, 6: 71, 8: 74 },
+};
+
+const MUSIC_VOLUME = 0.7;
+/** How far ahead notes are scheduled, in seconds. */
+const LOOKAHEAD = 0.12;
+
+interface Playing {
+  loop: Loop;
+  /** The next 16th to schedule, counted from the start. */
+  step: number;
+  /** When it plays, in the audio clock's seconds (0: not yet worked out). */
+  next: number;
+  /** Seconds to wait before the first note. */
+  delay: number;
+  out: GainNode | null;
+  timer: ReturnType<typeof setInterval>;
+}
+let music: Playing | null = null;
+
+/**
+ * Start a loop (stopping any other), after `delay` seconds. It keeps going until stopMusic. Like the sound effects, it
+ * waits for the player's first tap, and goes quiet while sound is muted or the page is in a background tab.
+ */
+export function startMusic(name: LoopName, delay = 0): void {
+  stopMusic();
+  const playing: Playing = { loop: LOOPS[name], step: 0, next: 0, delay, out: null, timer: setInterval(() => scheduleMusic(playing), 25) };
+  music = playing;
+  scheduleMusic(playing);
+}
+
+/** Stop the loop, with a quick fade. */
+export function stopMusic(): void {
+  if (!music) return;
+  clearInterval(music.timer);
+  silenceMusic(music);
+  music = null;
+}
+
+/** Cut off the notes already scheduled, with a quick fade; scheduling carries on from where it is when sound is back. */
+function silenceMusic(playing: Playing): void {
+  const out = playing.out;
+  playing.out = null;
+  playing.next = 0;
+  if (!out || !ctx) return;
+  out.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+  setTimeout(() => out.disconnect(), 300);
+}
+
+function scheduleMusic(playing: Playing): void {
+  if (muted || !ctx || !master || document.hidden || ctx.state !== "running") {
+    silenceMusic(playing);
+    return;
+  }
+  if (!playing.out) {
+    playing.out = ctx.createGain();
+    playing.out.gain.value = MUSIC_VOLUME;
+    playing.out.connect(master);
+  }
+  const { loop } = playing;
+  const length = 60 / loop.bpm / 4;
+  // The first note, or the first after a pause (or a page so busy it fell behind): carry on from now.
+  if (playing.next < ctx.currentTime) {
+    playing.next = ctx.currentTime + (playing.step === 0 ? playing.delay : 0) + 0.03;
+  }
+  while (playing.next < ctx.currentTime + LOOKAHEAD) {
+    const s = playing.step % 16;
+    const bar = Math.floor(playing.step / 16) % loop.bars;
+    loop.step({ c: ctx, out: playing.out, at: playing.next, points: 0, step: 0 }, bar, s);
+    playing.next += length;
+    playing.step++;
+  }
+}

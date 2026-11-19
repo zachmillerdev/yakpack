@@ -4,7 +4,7 @@ import { getTheme } from "../themes";
 import { useNow } from "../lib/useRoom";
 import Grid, { type Verdict } from "./Grid";
 import { clock, type Toast } from "./Words";
-import { play } from "../../../lib/sound";
+import { play, startMusic, stopMusic } from "../../../lib/sound";
 import styles from "../Dibs.module.css";
 
 interface Props {
@@ -32,6 +32,13 @@ export default function Play({ grid, startsAt, deadline, toast, themeCount, onWo
   useEffect(() => {
     if (started && wasCounting) play("start");
   }, [started, wasCounting]);
+  // Music while the clock runs, starting just after the "start" notes.
+  const running = started && now < deadline;
+  useEffect(() => {
+    if (!running) return;
+    startMusic("hopscotch", wasCounting ? 0.5 : 0);
+    return stopMusic;
+  }, [running, wasCounting]);
   const [current, setCurrent] = useState("");
   // The word just sent, kept on screen for a moment: in red, shaking, if it isn't a word.
   const [sent, setSent] = useState<{ word: string; verdict: Verdict; at: number } | null>(null);

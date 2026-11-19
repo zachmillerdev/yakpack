@@ -1,8 +1,8 @@
 // Sound effects (sound.ts), with a stand-in for the browser's audio engine: nothing plays before a tap, every sound
-// can be played, muting is remembered, and the same sound twice at once plays once.
-import { beforeAll, describe, expect, it, vi } from "vitest";
+// can be played, muting is remembered, and the same sound twice at once plays once. Then the music loops.
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { FakeAudioContext } from "../test/audio";
-import { isMuted, play, rightLength, setMuted, type SoundName } from "./sound";
+import { isMuted, play, rightLength, setMuted, startMusic, stopMusic, type LoopName, type SoundName } from "./sound";
 
 const SOUNDS: SoundName[] = [
   "join",
@@ -130,5 +130,67 @@ describe("sound", () => {
 
   it("gives a bigger slice a longer run of notes", () => {
     expect(rightLength(40)).toBeGreaterThan(rightLength(5));
+  });
+});
+
+describe("music", () => {
+  const oscillators = () => FakeAudioContext.made.filter((k) => k === "Oscillator").length;
+  /** Let `seconds` of the audio clock go by, with the scheduler checking in as it does. */
+  const listen = (seconds: number) => {
+    const [ctx] = FakeAudioContext.instances;
+    for (let t = 0; t < seconds; t += 0.025) {
+      ctx.currentTime += 0.025;
+      vi.advanceTimersByTime(25);
+    }
+  };
+  afterEach(() => {
+    stopMusic();
+    vi.useRealTimers();
+  });
+
+  it.each<LoopName>(["hopscotch", "sunnyHop"])("plays %s round and round until it's stopped", (name) => {
+    vi.useFakeTimers();
+    tap();
+    startMusic(name);
+    // 40 seconds: more than twice round either loop.
+    let before = oscillators();
+    listen(40);
+    expect(oscillators()).toBeGreaterThan(before + 200);
+    stopMusic();
+    before = oscillators();
+    listen(1);
+    expect(oscillators()).toBe(before);
+  });
+
+  it("waits before the first note when asked", () => {
+    vi.useFakeTimers();
+    tap();
+    const before = oscillators();
+    startMusic("hopscotch", 0.5);
+    listen(0.3);
+    expect(oscillators()).toBe(before);
+    listen(0.4);
+    expect(oscillators()).toBeGreaterThan(before);
+  });
+
+  it("goes quiet while muted or in a background tab, and carries on after", () => {
+    vi.useFakeTimers();
+    tap();
+    startMusic("hopscotch");
+    setMuted(true);
+    let before = oscillators();
+    listen(1);
+    expect(oscillators()).toBe(before);
+    setMuted(false);
+    listen(1);
+    expect(oscillators()).toBeGreaterThan(before);
+
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    before = oscillators();
+    listen(1);
+    expect(oscillators()).toBe(before);
+    hidden.mockRestore();
+    listen(1);
+    expect(oscillators()).toBeGreaterThan(before);
   });
 });

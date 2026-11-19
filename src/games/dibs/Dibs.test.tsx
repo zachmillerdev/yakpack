@@ -8,12 +8,14 @@ import { FakeWebSocket } from "../../test/socket";
 import { dailyDay } from "../../lib/daily/daily";
 import type { DailyResults, DailyToday, DibsGameResult } from "../../lib/apiTypes";
 import type { PublicGrid, PublicPlayer, RoomView } from "./protocol";
-import { play } from "../../lib/sound";
+import { play, startMusic, stopMusic } from "../../lib/sound";
 
 // Sounds: recorded rather than played.
 vi.mock("../../lib/sound", async (original) => ({
   ...(await original<typeof import("../../lib/sound")>()),
   play: vi.fn<typeof import("../../lib/sound").play>(),
+  startMusic: vi.fn<typeof import("../../lib/sound").startMusic>(),
+  stopMusic: vi.fn<typeof import("../../lib/sound").stopMusic>(),
 }));
 /** The sounds played since the last call, as "name" or "name:step". */
 function sounds(): string[] {
@@ -44,6 +46,8 @@ const todayInfo = (play: DailyToday["play"] = null, streak = 0): DailyToday => (
 afterEach(() => {
   localStorage.clear();
   vi.useRealTimers();
+  vi.mocked(startMusic).mockClear();
+  vi.mocked(stopMusic).mockClear();
 });
 
 describe("the home screen", () => {
@@ -271,6 +275,9 @@ describe("playing the Daily", () => {
     expect(screen.queryByText("This round's theme")).not.toBeInTheDocument();
     expect(screen.getByRole("grid")).toBeInTheDocument();
     expect(sounds()).toEqual(["tick", "tick", "tick", "start"]);
+    // The music starts with the clock, just after the "start" notes.
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["hopscotch", 0.5]]);
+    expect(stopMusic).not.toHaveBeenCalled();
     expect(screen.getByText("Animals")).toBeInTheDocument();
     expect(screen.getByRole("timer")).toHaveTextContent("2:00");
     // At the bottom, like a room: the Daily's number, the speaker and Leave.
@@ -317,6 +324,8 @@ describe("playing the Daily", () => {
     // Time's up: the words are saved, and the results open.
     act(() => void vi.advanceTimersByTime(121_000));
     expect(await screen.findByText("Your words")).toBeInTheDocument();
+    // And stops when time's up.
+    expect(stopMusic).toHaveBeenCalled();
     expect(screen.getByText("3 words · 2 animal words")).toBeInTheDocument();
     // Your best is the most points: the hidden word, found, so it isn't in the missed list.
     expect(screen.getByText("Your best").nextElementSibling).toHaveTextContent("⭐ dogs+20");
