@@ -581,6 +581,18 @@ describe("the reveal at the end of a round with friends", () => {
     expect(screen.queryByText("Time's up! Here's who got what")).not.toBeInTheDocument();
   });
 
+  it("steps aside when the room's opened in another tab, until you take it back", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/dibs?room=KQTR");
+    const ws = await inRoom(over);
+    act(() => ws.drop(4001));
+    expect(screen.getByText("This game is open in another tab.")).toBeInTheDocument();
+    const sockets = FakeWebSocket.all.length;
+    await user.click(screen.getByRole("button", { name: "Play here" }));
+    expect(FakeWebSocket.all).toHaveLength(sockets + 1);
+    expect(screen.queryByText("This game is open in another tab.")).not.toBeInTheDocument();
+  });
+
   it("doesn't offer Skip to anyone but the host", async () => {
     sessionStorage.clear();
     localStorage.setItem("ballpark:name", JSON.stringify("Bob"));

@@ -226,6 +226,31 @@ describe("dropped connections", () => {
   });
 });
 
+describe("another tab", () => {
+  it("waits when the room's opened in another tab, and takes it back on Play here", async () => {
+    const { result } = connect();
+    await wait();
+    const ws = FakeWebSocket.last();
+    joinAs(ws, "question:0");
+    // The server closes this one: the same player connected from another tab.
+    ws.drop(4001);
+    expect(result.current.status).toBe("replaced");
+    // No reconnecting, by itself or on the heartbeat, coming back to the page or back online.
+    await wait(60_000);
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    act(() => void window.dispatchEvent(new Event("online")));
+    expect(FakeWebSocket.all).toHaveLength(1);
+    // Taps made here meanwhile aren't sent later.
+    act(() => result.current.send({ type: "guess" }));
+    act(() => result.current.playHere());
+    expect(result.current.status).toBe("reconnecting");
+    expect(FakeWebSocket.all).toHaveLength(2);
+    joinAs(FakeWebSocket.last(), "question:0");
+    expect(result.current.status).toBe("open");
+    expect(FakeWebSocket.last().messages).toEqual([]);
+  });
+});
+
 describe("errors and leaving", () => {
   it("stops for good when the room refuses, forgetting the ticket", async () => {
     tickets.save("KQTR", { name: "Ann", token: "old" });

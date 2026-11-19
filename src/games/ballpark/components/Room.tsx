@@ -43,7 +43,7 @@ interface Props {
 }
 
 export default function Room({ code, name, onExit, daily, onFinished }: Props) {
-  const { room, you, status, error, send, leave } = useRoom(code, name, daily);
+  const { room, you, status, error, send, leave, playHere } = useRoom(code, name, daily);
   useBallparkSounds(room, you);
   useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
   // Back in a room, so the home screen no longer needs to offer the one you left.
@@ -90,6 +90,7 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
   return (
     <div className={ui.stack}>
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
+      {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
 
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "question" && <QuestionPhase room={room} you={you} isHost={isHost} send={send} />}

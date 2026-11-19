@@ -1,6 +1,6 @@
 // Sound effects (sound.ts), with a stand-in for the browser's audio engine: nothing plays before a tap, every sound
 // can be played, muting is remembered, and the same sound twice at once plays once.
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { FakeAudioContext } from "../test/audio";
 import { isMuted, play, rightLength, setMuted, type SoundName } from "./sound";
 
@@ -91,6 +91,18 @@ describe("sound", () => {
     expect(FakeAudioContext.made.length).toBe(before);
     setMuted(false);
     play("winner");
+    expect(FakeAudioContext.made.length).toBeGreaterThan(before);
+  });
+
+  it("stays quiet while the page is in a background tab", async () => {
+    tap();
+    await pause();
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    const before = FakeAudioContext.made.length;
+    play("letter", { step: 0 });
+    expect(FakeAudioContext.made.length).toBe(before);
+    hidden.mockRestore();
+    play("letter", { step: 0 });
     expect(FakeAudioContext.made.length).toBeGreaterThan(before);
   });
 

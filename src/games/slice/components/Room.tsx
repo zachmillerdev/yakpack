@@ -54,7 +54,7 @@ interface Props {
 }
 
 export default function Room({ code, name, onExit, daily, onFinished }: Props) {
-  const { room, you, status, error, notice, sending, send, leave } = useRoom(code, name, daily);
+  const { room, you, status, error, notice, sending, send, leave, playHere } = useRoom(code, name, daily);
   useSliceSounds(room, you);
   useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
   // Back in a room, so the home screen no longer needs to offer the one you left.
@@ -100,6 +100,7 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
   return (
     <div className={styles.panels}>
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
+      {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
 
       {/*
         The big heartbreak, on everyone's screen whenever anyone loses a life. Here rather than inside the category

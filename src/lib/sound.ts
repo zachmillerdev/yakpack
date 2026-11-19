@@ -146,9 +146,12 @@ if (typeof window !== "undefined") {
   });
 }
 
-/** Play a sound effect, unless sound is muted or the browser hasn't allowed it yet. */
+/**
+ * Play a sound effect, unless sound is muted, the browser hasn't allowed it yet, or the page can't be seen: a game in
+ * a background tab keeps going (slowly: browsers slow down hidden pages), and its sounds would come out of nowhere.
+ */
 export function play(name: SoundName, options: PlayOptions = {}): void {
-  if (muted || !ctx || !master) return;
+  if (muted || !ctx || !master || document.hidden) return;
   if (ctx.state !== "running") {
     // Paused by the phone (it does that after a call or a switch of apps): ask for it back, and skip this sound.
     void ctx.resume().catch(() => {});

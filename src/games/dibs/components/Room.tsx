@@ -50,7 +50,7 @@ export default function Room({ code, name, onExit }: Props) {
     },
     [showToast],
   );
-  const { room, you, status, error, send, leave } = useRoom(code, name, onClaimed);
+  const { room, you, status, error, send, leave, playHere } = useRoom(code, name, onClaimed);
   useEffect(() => {
     latest.current = room;
   }, [room]);
@@ -110,6 +110,7 @@ export default function Room({ code, name, onExit }: Props) {
   return (
     <div className={`${styles.roomColumn} ${room.phase === "playing" ? styles.playScreen : ""}`}>
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
+      {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "playing" && <Round room={room} you={you} send={send} toast={toast} showToast={showToast} />}
       {room.phase === "over" &&

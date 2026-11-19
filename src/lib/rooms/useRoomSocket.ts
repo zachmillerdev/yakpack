@@ -5,7 +5,8 @@ import { ensureSession } from "../session";
 import { PING, PONG } from "./heartbeat";
 import type { TicketStore } from "./tickets";
 
-export type ConnectionStatus = "connecting" | "open" | "reconnecting" | "closed";
+/** `replaced`: the room was opened in another tab (or window), which took over. This one waits (see `playHere`). */
+export type ConnectionStatus = "connecting" | "open" | "reconnecting" | "replaced" | "closed";
 
 /** What every game's room server can send. */
 export type ServerMessage<View, Err> =
@@ -26,6 +27,8 @@ export interface RoomConnection<View, Client, Err> {
   sending: boolean;
   send: (msg: Client) => void;
   leave: () => void;
+  /** After being replaced by another tab: take the room back to this one. */
+  playHere: () => void;
 }
 
 export interface RoomSocketOptions<View> {
@@ -57,6 +60,8 @@ const QUEUE_MAX_AGE_MS = 15_000;
  * ping: the pong comes back after the server has read the message, so it confirms the message arrived.
  */
 const CONFIRM_MS = 4_000;
+/** The close code a room server uses when the same player connects again (another tab): this one has been replaced. */
+const REPLACED = 4001;
 /** Said when something sent while disconnected can't be delivered, because the room has moved on. */
 const LOST_NOTICE = "Lost connection, so that didn't go through.";
 
@@ -102,6 +107,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
   const inFlight = useRef<InFlight<Client>[]>([]);
   const [sending, setSending] = useState(false);
   const sendNow = useRef<((msg: Client) => void) | null>(null);
+  const takeBack = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     stopped.current = false;
@@ -112,6 +118,9 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     // Pings sent and pongs received on the current connection. Pongs come back in order.
     let pings = 0;
     let pongs = 0;
+    // Another tab took over (the server allows one connection per player): wait, rather than take it back, or the two
+    // tabs would keep knocking each other off.
+    let replaced = false;
 
     const syncSending = () => setSending(inFlight.current.length + queue.current.length > 0);
 
@@ -144,7 +153,16 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       queue.current = [...lost, ...queue.current].slice(-5);
     };
 
+    takeBack.current = () => {
+      if (!replaced || stopped.current) return;
+      replaced = false;
+      attempt = 0;
+      setStatus("reconnecting");
+      connect();
+    };
+
     sendNow.current = (msg) => {
+      if (replaced) return; // the other tab has the room
       const r = latest.current;
       const item = { msg, screen: r ? screenKey(r) : undefined, at: Date.now() };
       const ws = socket.current;
@@ -205,12 +223,20 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
           onMessage.current?.(msg);
         }
       };
-      ws.onclose = () => {
+      ws.onclose = (event) => {
         if (socket.current !== ws) return;
         clearTimeout(pongTimer);
         requeue();
         if (stopped.current) {
           setStatus("closed");
+          return;
+        }
+        if (event.code === REPLACED) {
+          replaced = true;
+          socket.current = null;
+          queue.current = [];
+          syncSending();
+          setStatus("replaced");
           return;
         }
         // Lost connection (sleep, network blip, deploy): try again with backoff, for as long as the page is open.
@@ -247,7 +273,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
 
     /** Drop the current connection (it may be dead without knowing it) and start a fresh one now. */
     const reconnectNow = () => {
-      if (stopped.current) return;
+      if (stopped.current || replaced) return;
       const old = socket.current;
       socket.current = null; // so the old socket's close handler doesn't schedule its own retry
       old?.close();
@@ -263,7 +289,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
      * the browser may just be slowing the page down. Coming back to the page checks again.
      */
     const check = () => {
-      if (stopped.current) return;
+      if (stopped.current || replaced) return;
       const ws = socket.current;
       if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
         reconnectNow();
@@ -291,6 +317,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       clearTimeout(pongTimer);
       clearTimeout(confirmTimer);
       sendNow.current = null;
+      takeBack.current = null;
       clearInterval(heartbeat);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", check);
@@ -316,7 +343,9 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
-  return { room, you, status, error, notice, sending, send, leave };
+  const playHere = useCallback(() => takeBack.current?.(), []);
+
+  return { room, you, status, error, notice, sending, send, leave, playHere };
 }
 
 /** The current time, updated a few times a second while `active`. For countdowns. */
