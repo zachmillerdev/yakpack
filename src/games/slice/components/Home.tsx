@@ -78,12 +78,12 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
         />
       ) : (
         <section className={`${ui.panel} ${styles.homePlay}`}>
-          <h2 className={ui.panelTitle}>Start a game</h2>
+          <h2 className={`${ui.panelTitle} ${styles.plainTitle}`}>Start a game</h2>
           <p className={ui.muted}>Play alone, or invite up to {MAX_PLAYERS - 1} friends.</p>
           <div className={styles.ways}>
             <div className={ui.stack}>
               <div>
-                <label className={ui.label} htmlFor="player-name">
+                <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="player-name">
                   Your name
                 </label>
                 <input
@@ -103,14 +103,14 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
                 />
               </div>
               <div>
-                <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={creating} onClick={create}>
+                <button className={`${ui.btn} ${ui.primary} ${styles.createBtn}`} type="button" disabled={creating} onClick={create}>
                   {creating ? "Creating…" : "Create a room"}
                 </button>
               </div>
             </div>
             <form className={styles.join} onSubmit={join}>
               <div className={styles.joinField}>
-                <label className={ui.label} htmlFor="room-code">
+                <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="room-code">
                   Or join with a code
                 </label>
                 <input

@@ -112,6 +112,35 @@
   width: 100%;
 }
 
+/* Room in the box for the search icon and dropdown arrow (OptionPicker's hints). */
+.withHints {
+  padding-left: 36px;
+  padding-right: 32px;
+}
+
+.searchIcon,
+.chevron {
+  position: absolute;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.searchIcon {
+  left: 12px;
+}
+
+.chevron {
+  right: 11px;
+}
+
 .suggestions {
   position: absolute;
   z-index: 5;

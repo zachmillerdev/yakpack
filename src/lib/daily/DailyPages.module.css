@@ -48,6 +48,7 @@
   }
   .sheet {
     border-radius: 22px;
+    padding-top: 20px;
   }
 }
 
@@ -59,9 +60,44 @@
   margin: 0 auto 12px;
 }
 
+.sheetHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
 .sheetTitle {
   margin: 0;
   font: 600 22px var(--f-display);
+}
+
+.close {
+  display: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 18px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--line);
+  color: var(--chalk);
+}
+
+/* Wide screens: a dialog in the middle, closed with ✕, rather than a sheet with a handle. After both, so it wins. */
+@media (min-width: 681px) {
+  .grab {
+    display: none;
+  }
+  .close {
+    display: grid;
+  }
 }
 
 .sheet ol {

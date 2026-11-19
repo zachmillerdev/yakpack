@@ -185,14 +185,24 @@
   color: var(--amber);
 }
 
-.chipHidden {
-  min-width: 2.2em;
-  justify-content: center;
-  border-style: dashed;
-  background: transparent;
-  color: #cdb592;
-  font-weight: 700;
-  animation: none;
+.sliceName {
+  font: 600 8.5px var(--f-body);
+  pointer-events: none;
+}
+
+/* "5 more to find", after the found chips. */
+.toFind {
+  align-self: center;
+  padding-left: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.missLabel {
+  align-self: center;
+  margin-right: 2px;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 .chipMiss {
@@ -205,7 +215,7 @@
 }
 
 .missRow {
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 @keyframes chipIn {

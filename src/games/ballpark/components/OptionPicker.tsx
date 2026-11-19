@@ -27,10 +27,27 @@ interface Props {
   hideLabel?: boolean;
   /** Keep the submit button beside the box, even on a phone. */
   inline?: boolean;
+  /** Focus the box as soon as it appears (the default). */
+  autoFocus?: boolean;
+  /** Show a search icon and a dropdown arrow in the box, so it reads as a list to pick from (Slice). */
+  hints?: boolean;
+  /** Extra class for the refusal message under the box (Slice floats it over the page). */
+  errorClassName?: string;
 }
 
 /** A text box that suggests options (countries, presidents) as you type. Only real options can be locked in. */
-export default function OptionPicker({ kind, list, onPick, submitLabel = "Lock it in", check, hideLabel = false, inline = false }: Props) {
+export default function OptionPicker({
+  kind,
+  list,
+  onPick,
+  submitLabel = "Lock it in",
+  check,
+  hideLabel = false,
+  inline = false,
+  autoFocus = true,
+  hints = false,
+  errorClassName = "",
+}: Props) {
   const picker: PickList = list ?? { ...PICKERS[kind!], alphabetical: kind === "country" };
   const findOption = (t: string) => findIn(picker.options, t);
   const suggestOptions = (t: string) => suggestIn(picker.options, t, 6, picker.alphabetical);
@@ -90,16 +107,22 @@ export default function OptionPicker({ kind, list, onPick, submitLabel = "Lock i
       </label>
       <div className={`${styles.guessRow} ${inline ? styles.inlineRow : ""}`}>
         <div className={styles.combo}>
+          {hints && (
+            <svg className={styles.searchIcon} viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
+            </svg>
+          )}
           <input
             id="guess"
-            className={`${ui.input} ${styles.country}`}
+            className={`${ui.input} ${styles.country} ${hints ? styles.withHints : ""}`}
             role="combobox"
             aria-expanded={suggestions.length > 0}
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={suggestions.length ? `${listId}-${active}` : undefined}
             autoComplete="off"
-            autoFocus
+            autoFocus={autoFocus}
             placeholder={picker.placeholder}
             value={text}
             onChange={(e) => {
@@ -111,6 +134,11 @@ export default function OptionPicker({ kind, list, onPick, submitLabel = "Lock i
             onKeyDown={onKeyDown}
             onBlur={() => setOpen(false)}
           />
+          {hints && (
+            <svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10l5 5 5-5" />
+            </svg>
+          )}
           {suggestions.length > 0 && (
             <ul id={listId} className={styles.suggestions} role="listbox">
               {suggestions.map((c, i) => (
@@ -138,7 +166,7 @@ export default function OptionPicker({ kind, list, onPick, submitLabel = "Lock i
         </button>
       </div>
       {error && (
-        <p className={ui.error} role="alert">
+        <p className={`${ui.error} ${errorClassName}`} role="alert">
           {error}
         </p>
       )}

@@ -110,7 +110,15 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
         <HeartLossBurst key={room.round} lives={room.lives} players={room.players} you={you} />
       )}
 
-      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "lobby" && (
+        <>
+          {/* Back to Slice's home, leaving the room (like Leave room). */}
+          <button className={styles.crumb} type="button" onClick={exit}>
+            ← Slice
+          </button>
+          <Lobby room={room} you={you} isHost={isHost} send={send} />
+        </>
+      )}
       {room.phase === "turns" && <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} sending={sending} />}
       {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "finished" &&
@@ -130,6 +138,9 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
           <span>
             Daily pie <span className={ui.digits}>#{room.daily.number}</span>
           </span>
+        ) : room.phase === "lobby" ? (
+          // The lobby shows the code big at the top already.
+          <span />
         ) : (
           <span>
             Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
@@ -167,7 +178,16 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
   const startTap = useTap(() => send({ type: "start" }));
 
-  const copy = async () => {
+  // On a phone, the share sheet (Messages, WhatsApp…); elsewhere, or if sharing isn't there, copy the link.
+  const share = async () => {
+    if (touchScreen() && navigator.share) {
+      try {
+        await navigator.share({ title: "Slice", text: `Join my Slice room: ${room.code}`, url: link });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);
@@ -180,19 +200,22 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   return (
     <>
       <section className={ui.panel}>
-        <span className={ui.label}>Room code</span>
-        <p className={`${styles.bigCode} ${ui.digits}`}>{room.code}</p>
-        <p className={`${ui.muted} ${styles.flush}`}>
-          Friends can join from the Slice page with this code, or with this link: <span className={styles.link}>{link}</span>{" "}
-          <button className={`${ui.btn} ${styles.small}`} type="button" onClick={copy}>
-            {copied ? "Copied" : "Copy link"}
+        <span className={`${ui.label} ${styles.plainLabel}`}>Room code</span>
+        <div className={styles.codeRow}>
+          <p className={`${styles.bigCode} ${ui.digits}`}>{room.code}</p>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={share}>
+            {copied ? "Link copied" : "Share link"}
           </button>
-        </p>
+        </div>
+        <p className={`${ui.muted} ${styles.flush}`}>Friends join with the link, or by typing the code on the Slice page.</p>
       </section>
 
       <section className={ui.panel}>
-        <h3 className={styles.panelLabel}>
-          Players ({room.players.length}/{MAX_PLAYERS})
+        <h3 className={styles.playersTitle}>
+          Players{" "}
+          <span className={styles.playersCount}>
+            {room.players.length} of {MAX_PLAYERS}
+          </span>
         </h3>
         <ul className={styles.players}>
           {room.players.map((p) => (
@@ -217,7 +240,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       <section className={ui.panel}>
         <div className={styles.settings}>
           <div>
-            <span className={ui.label}>Categories</span>
+            <span className={`${ui.label} ${styles.plainLabel}`}>Categories</span>
             <div className={ui.seg} role="group" aria-label="Number of categories">
               {ROUND_OPTIONS.map((r) => (
                 <button
@@ -237,7 +260,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             )}
           </div>
           <div>
-            <span className={ui.label}>Hearts per category</span>
+            <span className={`${ui.label} ${styles.plainLabel}`}>Hearts per category</span>
             <div className={ui.seg} role="group" aria-label="Hearts per category">
               {LIVES_OPTIONS.map((n) => (
                 <button
@@ -253,7 +276,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             </div>
           </div>
           <div>
-            <span className={ui.label}>Time per turn</span>
+            <span className={`${ui.label} ${styles.plainLabel}`}>Time per turn</span>
             <div className={ui.seg} role="group" aria-label="Time per turn">
               {TIMER_OPTIONS.map((t) => (
                 <button
@@ -275,7 +298,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
               <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" {...startTap}>
                 Start game
               </button>
-              {room.players.length < 2 && <span className={ui.muted}>Start solo or wait for friends.</span>}
+              {room.players.length < 2 && <span className={ui.muted}>Start alone, or wait for friends.</span>}
             </>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>
@@ -408,7 +431,7 @@ function Turns({
         */}
         <div className={`${styles.pieGrid} ${styles.pieGridPlay}`}>
           <div className={styles.pieSpot}>
-            <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
+            <Pie answers={category.answers} remaining={category.remaining} players={room.players} names people={category.people} />
             {/*
               Each guess pops up as a tag on the pie's crust for a couple of seconds, then fades, so it takes no room.
               Keyed by the number of guesses, so every new one starts the animation again.
@@ -450,6 +473,9 @@ function Turns({
                 {list ? (
                   <OptionPicker
                     key={`${room.round}-${room.log.length}`}
+                    autoFocus={!touchScreen()}
+                    hints
+                    errorClassName={styles.bubble}
                     list={list}
                     submitLabel="Guess"
                     hideLabel
@@ -466,6 +492,7 @@ function Turns({
                 ) : (
                   <FreeGuess
                     key={`${room.round}-${room.log.length}`}
+                    autoFocus={!touchScreen()}
                     check={(text) => {
                       const key = compactText(text);
                       if (!key) return "Type an answer first.";
@@ -478,7 +505,7 @@ function Turns({
                     onGuess={(text) => guess({ type: "guess", text })}
                   />
                 )}
-                {myTurn && showNotice && <p className={ui.error}>{showNotice}</p>}
+                {myTurn && showNotice && <p className={`${ui.error} ${styles.bubble}`}>{showNotice}</p>}
               </div>
               {!myTurn && (
                 <div className={`${styles.turnLayer} ${styles.waitLayer}`}>
@@ -728,10 +755,27 @@ function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHos
 }
 
 /**
+ * A touch screen (a phone or tablet). There the guess box isn't focused on its own: that wouldn't open the keyboard
+ * anyway, and a focused box shrinks the pie on phones (see .pieGridPlay in Slice.module.css), which should only
+ * happen once you tap it.
+ */
+function touchScreen(): boolean {
+  return typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
+}
+
+/**
  * A plain text box for categories without a list. No suggestions (they'd give answers away); the server forgives
  * capitals, accents, punctuation and small typos (match.ts).
  */
-function FreeGuess({ check, onGuess }: { check: (text: string) => string | null; onGuess: (text: string) => void }) {
+function FreeGuess({
+  check,
+  onGuess,
+  autoFocus,
+}: {
+  check: (text: string) => string | null;
+  onGuess: (text: string) => void;
+  autoFocus: boolean;
+}) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const submit = (e: FormEvent) => {
@@ -758,7 +802,7 @@ function FreeGuess({ check, onGuess }: { check: (text: string) => string | null;
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          autoFocus
+          autoFocus={autoFocus}
           maxLength={60}
           placeholder="Answer…"
           value={text}
@@ -772,7 +816,7 @@ function FreeGuess({ check, onGuess }: { check: (text: string) => string | null;
         </button>
       </div>
       {error && (
-        <p className={ui.error} role="alert">
+        <p className={`${ui.error} ${styles.bubble}`} role="alert">
           {error}
         </p>
       )}

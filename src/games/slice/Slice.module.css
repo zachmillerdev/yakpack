@@ -63,9 +63,7 @@
   padding: 10px 12px;
   position: relative; /* above the title, which its padding overlaps a little */
   z-index: 1;
-  font: 500 0.75rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: 500 0.85rem var(--f-body);
   color: var(--muted) !important;
   text-decoration: none;
 }

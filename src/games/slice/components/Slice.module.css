@@ -26,6 +26,20 @@
   display: none;
 }
 
+/* A panel title in sentence case, like "Daily pie #6" (the shared style is capitals). */
+.plainTitle.plainTitle,
+.homeRecent h2 {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Phones: Create a room as wide as the Daily pie's Play button. */
+@media (max-width: 680px) {
+  .createBtn {
+    width: 100%;
+  }
+}
+
 /* Create a room, then join with a code. */
 .ways {
   display: grid;
@@ -83,6 +97,24 @@
 
 .heroText > h2 {
   font-size: 34px;
+}
+
+/* The date, and "4 played today": the normal font rather than small capitals. */
+.hero .heroKicker,
+.hero .heroFoot {
+  font: 500 14px var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* A grey bar standing in for text while today's pie loads. */
+.skeleton {
+  display: inline-block;
+  max-width: 100%;
+  height: 0.8em;
+  border-radius: 6px;
+  background: var(--dough);
+  vertical-align: middle;
 }
 
 .heroActions {
@@ -168,9 +200,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font: 500 0.8rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: 500 0.85rem var(--f-body);
 }
 
 .bar > :first-child {
@@ -189,6 +219,58 @@
   color: var(--muted);
 }
 
+/* "← Slice", back to the home page from the lobby. */
+.crumb {
+  align-self: flex-start;
+  margin: 0 0 -6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 0.9rem var(--f-body);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.crumb:hover {
+  color: var(--chalk);
+}
+
+/* The big room code with Share link beside it. */
+.codeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 10px;
+}
+
+.codeRow .bigCode {
+  margin: 0;
+}
+
+.playersTitle {
+  margin: 0 0 10px;
+  font: 600 1.15rem var(--f-display);
+}
+
+.playersCount {
+  margin-left: 6px;
+  font: 400 0.9rem var(--f-body);
+  color: var(--muted);
+}
+
+/*
+  A form or settings label in the normal font and sentence case, rather than the shared small capitals. Doubled so it
+  wins over the shared label style whichever stylesheet loads last.
+*/
+.plainLabel.plainLabel {
+  font: 500 0.85rem var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--chalk);
+}
+
 .bigCode {
   margin: 0 0 8px;
   font-size: clamp(3rem, 14vw, 4.5rem);
@@ -198,19 +280,6 @@
 
 .flush {
   margin: 0;
-}
-
-.link {
-  font-family: var(--f-mono);
-  font-size: 0.85rem;
-  overflow-wrap: anywhere;
-  color: var(--chalk);
-}
-
-.small {
-  padding: 4px 10px;
-  font-size: 0.8rem;
-  margin-left: 4px;
 }
 
 .settings {
@@ -235,9 +304,7 @@
 
 .panelLabel {
   margin: 0 0 8px;
-  font: 500 0.72rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font: 500 0.85rem var(--f-body);
   color: var(--muted);
 }
 
@@ -303,17 +370,13 @@
   padding: 0 6px;
   border-radius: 4px;
   border: 1px solid var(--line);
-  font: 500 0.66rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: 500 0.75rem var(--f-body);
   color: var(--muted);
-  vertical-align: 2px;
+  vertical-align: 1px;
 }
 
 .status {
-  font: 500 0.72rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: 500 0.8rem var(--f-body);
   color: var(--muted);
 }
 
@@ -356,9 +419,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  font: 500 0.78rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: 500 0.85rem var(--f-body);
   color: var(--muted);
 }
 
@@ -649,6 +710,38 @@
 .turnLayer {
   grid-area: 1 / 1;
   min-width: 0;
+  position: relative;
+}
+
+/*
+  A refused guess ("already taken", "pick from the list"): a bubble under the guess box, floating over what's below
+  so nothing moves.
+*/
+.bubble {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  max-width: 24rem;
+  padding: 8px 12px;
+  border: 1.5px solid var(--bad);
+  border-radius: 10px;
+  background: var(--field);
+  box-shadow: 0 6px 16px rgba(80, 45, 15, 0.18);
+}
+
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: -7px;
+  width: 11px;
+  height: 11px;
+  background: var(--field);
+  border-left: 1.5px solid var(--bad);
+  border-top: 1.5px solid var(--bad);
+  transform: rotate(45deg);
 }
 
 .hiddenLayer {
@@ -839,12 +932,32 @@
     max-width: 240px;
   }
 
+  /*
+    While you type, a smaller pie and no note, so the guess box is already above the keyboard and the browser
+    doesn't scroll the page to reach it. No transition: the browser decides whether to scroll as the keyboard opens,
+    so the new size has to be there straight away.
+  */
+  .pieGridPlay:has(.turnBox :focus) .pieSpot > svg {
+    max-width: 150px;
+  }
+
+  .note:has(~ .pieGridPlay .turnBox :focus) {
+    display: none;
+  }
+
   .listWide {
     display: none;
   }
 
   .chipsNarrow {
     display: block;
+  }
+}
+
+/* The smallest phones: a smaller pie, so the guess box isn't halfway down the screen. */
+@media (max-width: 360px) {
+  .pieSpot > svg {
+    max-width: 180px;
   }
 }
 

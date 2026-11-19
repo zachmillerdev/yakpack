@@ -136,7 +136,8 @@ export type ServerMessage =
 
 /**
  * Slice colors for up to 8 players, bright like game pieces. Index = PublicPlayer.color. The order matters: the first
- * players get the strongest contrasts (violet and yellow), and green comes late because it's also the "right answer"
- * color. No reds or corals, so a player's color is never mistaken for the red hearts (lives).
+ * players get the strongest contrasts (violet and lemon). No green, as that's the "right answer" color, and no
+ * golden yellow, which blends into the crust. No reds or corals, so a player's color is never mistaken for the red
+ * hearts (lives).
  */
-export const PLAYER_COLORS = ["#8b5cf6", "#f2b200", "#12b3a4", "#ec4f9b", "#3b63e0", "#2faa58", "#3fb3f0", "#9a6a43"];
+export const PLAYER_COLORS = ["#8b5cf6", "#cdbb00", "#12b3a4", "#ec4f9b", "#3b63e0", "#55657d", "#3fb3f0", "#9a6a43"];

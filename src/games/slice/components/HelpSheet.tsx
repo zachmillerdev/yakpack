@@ -3,7 +3,7 @@ import { DAILY_CATEGORIES, DAILY_LIVES, DAILY_TIMER } from "../dailySettings";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../../../lib/daily/DailyPages.module.css";
 
-/** How to play, in a sheet that slides up over the page (the ? button in the header). */
+/** How to play (the ? button in the header): a sheet that slides up on phones, a dialog with ✕ on wider screens. */
 export default function HelpSheet({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -15,9 +15,14 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
     <div className={styles.sheetBack} onClick={onClose}>
       <div className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="help-title" onClick={(e) => e.stopPropagation()}>
         <div className={styles.grab} aria-hidden="true" />
-        <h2 id="help-title" className={styles.sheetTitle}>
-          How to play
-        </h2>
+        <div className={styles.sheetHead}>
+          <h2 id="help-title" className={styles.sheetTitle}>
+            How to play
+          </h2>
+          <button className={styles.close} type="button" aria-label="Close" onClick={onClose}>
+            ✕
+          </button>
+        </div>
         <ol>
           <li>
             Each category has up to <strong>8 answers</strong> worth 100 points in total. Bigger answers are worth more.

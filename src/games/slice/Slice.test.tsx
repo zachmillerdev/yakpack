@@ -105,8 +105,11 @@ describe("the home page", () => {
   it("explains how to play", async () => {
     const { user } = renderApp("/slice");
     await user.click(screen.getByRole("button", { name: "How to play" }));
-    const sheet = screen.getByRole("dialog");
-    await user.click(within(sheet).getByRole("button"));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Got it" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    // On wide screens it closes with ✕ too.
+    await user.click(screen.getByRole("button", { name: "How to play" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -164,7 +167,11 @@ describe("in a room", () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom();
-    expect(screen.getByText("Players (2/8)")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Players 2 of 8" })).toBeInTheDocument();
+    // The link to share, copied on a computer (phones open the share sheet instead).
+    await user.click(screen.getByRole("button", { name: "Share link" }));
+    expect(await screen.findByRole("button", { name: "Link copied" })).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/slice?room=KQTR`);
     await user.click(within(screen.getByRole("group", { name: "Number of categories" })).getByRole("button", { name: "10" }));
     await user.click(within(screen.getByRole("group", { name: "Hearts per category" })).getByRole("button", { name: "1" }));
     await user.click(screen.getByRole("button", { name: "45s" }));
@@ -193,6 +200,8 @@ describe("in a room", () => {
     const found = [answer(countries, 0, "p2")];
     const ws = await inRoom(view({ phase: "turns", category: category(countries, found), turn: "p1", wrongIds: ["FRA"], canSkip: true }));
     expect(screen.getByRole("heading", { name: countries.title })).toBeInTheDocument();
+    // On phones: the found answers, how many are left, and the wrong guesses on their own line.
+    expect(screen.getByText(`${countries.answers.length - 1} more to find`)).toBeInTheDocument();
     const box = screen.getByRole("combobox");
     await user.type(box, "India{Enter}");
     expect(screen.getByRole("alert")).toHaveTextContent("India is already taken. Try another.");

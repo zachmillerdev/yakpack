@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
 import { DAILY_CATEGORIES, DAILY_TIMER } from "../dailySettings";
-import { shortDate } from "../../../lib/daily/daily";
+import { longDate } from "../../../lib/daily/daily";
 import { fetchToday, shareResults } from "../lib/dailyApi";
 import { PLAYER_COLORS } from "../protocol";
 import ui from "../../ballpark/components/ui.module.css";
@@ -56,13 +56,24 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
   return (
     <section className={`${ui.panel} ${styles.card} ${own.hero} ${className}`} aria-busy={!today}>
       <div className={`${styles.cardHead} ${own.heroHead}`}>
-        <CardPie filled={done ? 8 : 3} />
+        <CardPie filled={!today ? 0 : done ? 8 : 3} />
         <div className={own.heroText}>
           {/* The date on top, or once you've played, which pie it was (the score takes the title's place). */}
-          <span className={styles.kicker}>
-            {!today ? "\u00a0" : done ? `Daily pie #${today.number} · Done` : `${shortDate(today.day)}${play ? " · In progress" : ""}`}
+          <span className={`${styles.kicker} ${own.heroKicker}`}>
+            {!today ? (
+              <span className={own.skeleton} style={{ width: "11em" }} />
+            ) : done ? (
+              `Daily pie #${today.number} · Done`
+            ) : (
+              `${longDate(today.day)}${play ? " · In progress" : ""}`
+            )}
           </span>
-          {done && play?.total != null ? (
+          {!today ? (
+            // While today's pie loads: grey bars the size of the text, so the card doesn't change size.
+            <h2 className={styles.cardTitle}>
+              <span className={own.skeleton} style={{ width: "6em" }} aria-label="Loading today's pie" />
+            </h2>
+          ) : done && play?.total != null ? (
             <div className={styles.cardScore}>
               <span className={ui.digits}>{play.total}</span>
               {play.top != null && <TopPill top={play.top} />}
@@ -71,7 +82,13 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
             <h2 className={styles.cardTitle}>{today ? `Daily pie #${today.number}` : "Daily pie"}</h2>
           )}
           <span className={ui.muted}>
-            {done && today ? `Next pie in ${countdown(today.nextAt - now)}` : `${DAILY_CATEGORIES} categories · ${DAILY_TIMER}s per guess`}
+            {!today ? (
+              <span className={own.skeleton} style={{ width: "13em" }} />
+            ) : done ? (
+              `Next pie in ${countdown(today.nextAt - now)}`
+            ) : (
+              `${DAILY_CATEGORIES} categories · ${DAILY_TIMER}s per guess`
+            )}
           </span>
         </div>
       </div>
@@ -79,7 +96,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
       <div className={`${styles.cardActions} ${own.heroActions}`}>
         {!today ? (
           <button className={`${ui.btn} ${ui.primary}`} type="button" disabled>
-            Loading…
+            Play
           </button>
         ) : done ? (
           <>
@@ -100,7 +117,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
       <div className={`${styles.cardFoot} ${own.heroFoot}`}>
         <span>
           {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
-          {today ? `${today.players.toLocaleString()} played` : ""}
+          {today ? `${today.players.toLocaleString()} played today` : <span className={own.skeleton} style={{ width: "7em" }} />}
         </span>
         <Link className={styles.textLink} to="/slice/old-pies">
           Old pies →
