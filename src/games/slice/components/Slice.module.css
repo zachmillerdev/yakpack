@@ -40,24 +40,6 @@
   }
 }
 
-/* "or", between Create a room and Join with a code, with a line on each side. */
-.or {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.or::before,
-.or::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-
 /* Create a room, then join with a code. */
 .ways {
   display: grid;

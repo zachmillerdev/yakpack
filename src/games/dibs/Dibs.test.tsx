@@ -213,10 +213,10 @@ describe("the home screen", () => {
     api({ "GET /api/dibs/daily": todayInfo() });
     const { user } = renderApp("/dibs");
     await user.type(await screen.findByLabelText("Your name"), "Zach");
-    await user.type(screen.getByLabelText("Or join with a code"), "kqt");
+    await user.type(screen.getByLabelText("Join with a code"), "kqt");
     await user.click(screen.getByRole("button", { name: "Join" }));
     expect(screen.getByRole("alert")).toHaveTextContent("4 letters");
-    await user.type(screen.getByLabelText("Or join with a code"), "r");
+    await user.type(screen.getByLabelText("Join with a code"), "r");
     await user.click(screen.getByRole("button", { name: "Join" }));
     await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
     expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws");

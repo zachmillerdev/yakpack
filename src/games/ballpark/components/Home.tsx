@@ -92,7 +92,7 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
                 className={`${ui.input} ${styles.full}`}
                 maxLength={NAME_MAX_LENGTH}
                 autoComplete="nickname"
-                placeholder="e.g. Zach"
+                placeholder="e.g. Alex"
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
@@ -108,10 +108,13 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
                 {creating ? "Creating…" : "Create a room"}
               </button>
             </div>
+            <p className={ui.or} aria-hidden="true">
+              or
+            </p>
             <form className={styles.join} onSubmit={join}>
               <div className={styles.joinField}>
                 <label className={ui.label} htmlFor="room-code">
-                  Or join with a code
+                  Join with a code
                 </label>
                 <input
                   id="room-code"

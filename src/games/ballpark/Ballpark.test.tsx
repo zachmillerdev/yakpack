@@ -75,11 +75,11 @@ describe("the home page", () => {
   it("joins a room by its code, and checks the code first", async () => {
     const { user } = renderApp("/ballpark");
     await user.type(screen.getByLabelText("Your name"), "Bob");
-    await user.type(screen.getByLabelText("Or join with a code"), "kq");
+    await user.type(screen.getByLabelText("Join with a code"), "kq");
     await user.click(screen.getByRole("button", { name: "Join" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Room codes are 4 letters");
-    await user.type(screen.getByLabelText("Or join with a code"), "tr");
-    expect(screen.getByLabelText("Or join with a code")).toHaveValue("KQTR");
+    await user.type(screen.getByLabelText("Join with a code"), "tr");
+    expect(screen.getByLabelText("Join with a code")).toHaveValue("KQTR");
     await user.click(screen.getByRole("button", { name: "Join" }));
     const ws = await inRoom(view(), "p2");
     expect(ws.path).toBe("/api/ballpark/rooms/KQTR/ws");
@@ -368,7 +368,7 @@ describe("in a room", () => {
     await user.click(screen.getByRole("button", { name: "Leave room" }));
     expect(ws.messages.at(-1)).toEqual({ type: "leave" });
     expect(location.current).toBe("/ballpark");
-    expect(screen.getByLabelText("Or join with a code")).toHaveValue("KQTR");
+    expect(screen.getByLabelText("Join with a code")).toHaveValue("KQTR");
   });
 
   it.each([

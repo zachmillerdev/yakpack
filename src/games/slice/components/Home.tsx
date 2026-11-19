@@ -91,7 +91,7 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
                   className={`${ui.input} ${styles.full}`}
                   maxLength={NAME_MAX_LENGTH}
                   autoComplete="nickname"
-                  placeholder="e.g. Zach"
+                  placeholder="e.g. Alex"
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
@@ -108,7 +108,7 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
                 </button>
               </div>
             </div>
-            <p className={styles.or} aria-hidden="true">
+            <p className={ui.or} aria-hidden="true">
               or
             </p>
             <form className={styles.join} onSubmit={join}>

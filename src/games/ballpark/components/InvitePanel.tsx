@@ -51,7 +51,7 @@ export default function InvitePanel({ code, message, className = "", onJoin, onD
             maxLength={NAME_MAX_LENGTH}
             autoComplete="nickname"
             autoFocus
-            placeholder="e.g. Zach"
+            placeholder="e.g. Alex"
             value={name}
             onChange={(e) => {
               setName(e.target.value);
