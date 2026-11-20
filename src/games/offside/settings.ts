@@ -60,7 +60,13 @@ export const STATS: Record<Stat, { short: string; shortOne?: string; one: string
   faCups: { short: "FA Cups", one: "FA Cup", many: "FA Cups", most: "FA Cups" },
   leagueCups: { short: "League Cups", one: "League Cup", many: "League Cups", most: "League Cups" },
   goldenBoots: { short: "Golden Boots", one: "Golden Boot", many: "Golden Boots", most: "Golden Boots" },
-  pfa: { short: "PFA awards", one: "PFA award", many: "PFA awards", most: "PFA Player of the Year awards" },
+  pfa: {
+    short: "PFA POTYs",
+    shortOne: "PFA POTY",
+    one: "PFA Player of the Year award",
+    many: "PFA Player of the Year awards",
+    most: "PFA Player of the Year awards",
+  },
   careerApps: { short: "career apps", one: "career appearance", many: "career appearances", most: "career appearances" },
   titlesAbroad: {
     short: "titles abroad",

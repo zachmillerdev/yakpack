@@ -120,6 +120,7 @@ describe("labels", () => {
     expect(shortCount(2, "faCups")).toBe("2 FA Cups");
     expect(shortCount(1, "titlesAbroad")).toBe("1 title abroad");
     expect(shortCount(1, "toty")).toBe("1 TOTY pick");
+    expect(shortCount(1, "pfa")).toBe("1 PFA POTY");
   });
 });
 
