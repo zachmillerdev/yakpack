@@ -85,24 +85,24 @@
       "most": "goals",
       "limited": "games",
       "limit": 600,
-      "best": ["Thierry Henry", "Erling Haaland", "Luis Suárez (Uruguayan footballer)", "Jürgen Klinsmann", "Zlatan Ibrahimović"],
-      "bestScore": 411
+      "best": ["Thierry Henry", "Ruud van Nistelrooy", "Erling Haaland", "Tony Yeboah", "Alexandre Pato"],
+      "bestScore": 416
     },
     {
       "id": "goals-games-800",
       "most": "goals",
       "limited": "games",
       "limit": 800,
-      "best": ["Harry Kane", "Thierry Henry", "Erling Haaland", "Tony Yeboah", "Zlatan Ibrahimović"],
-      "bestScore": 550
+      "best": ["Sergio Agüero", "Thierry Henry", "Erling Haaland", "Luis Suárez (Uruguayan footballer)", "Gonzalo Higuaín"],
+      "bestScore": 554
     },
     {
       "id": "goals-games-1000",
       "most": "goals",
       "limited": "games",
       "limit": 1000,
-      "best": ["Harry Kane", "Sergio Agüero", "Ruud van Nistelrooy", "Erling Haaland", "Luis Suárez (Uruguayan footballer)"],
-      "bestScore": 682
+      "best": ["Harry Kane", "Sergio Agüero", "Thierry Henry", "Erling Haaland", "Alexandre Pato"],
+      "bestScore": 694
     },
     {
       "id": "goals-games-1200",
@@ -229,24 +229,24 @@
       "most": "careerGoals",
       "limited": "goals",
       "limit": 50,
-      "best": ["Edinson Cavani", "Samuel Eto'o", "Zlatan Ibrahimović", "Pierre van Hooijdonk", "Lee Hughes"],
-      "bestScore": 2022
+      "best": ["Edinson Cavani", "Samuel Eto'o", "Zlatan Ibrahimović", "Pierre van Hooijdonk", "Henrik Larsson"],
+      "bestScore": 2099
     },
     {
       "id": "careerGoals-goals-100",
       "most": "careerGoals",
       "limited": "goals",
       "limit": 100,
-      "best": ["Luis Suárez (Uruguayan footballer)", "Edinson Cavani", "Zlatan Ibrahimović", "Lee Hughes", "Claudio Pizarro"],
-      "bestScore": 2139
+      "best": ["Luis Suárez (Uruguayan footballer)", "Edinson Cavani", "Zlatan Ibrahimović", "Lee Hughes", "Henrik Larsson"],
+      "bestScore": 2262
     },
     {
       "id": "careerGoals-goals-200",
       "most": "careerGoals",
       "limited": "goals",
       "limit": 200,
-      "best": ["Cristiano Ronaldo", "Luis Suárez (Uruguayan footballer)", "Zlatan Ibrahimović", "Pierre van Hooijdonk", "Lee Hughes"],
-      "bestScore": 2638
+      "best": ["Cristiano Ronaldo", "Luis Suárez (Uruguayan footballer)", "Zlatan Ibrahimović", "Pierre van Hooijdonk", "Henrik Larsson"],
+      "bestScore": 2715
     },
     {
       "id": "goals-goldenBoots-0",
@@ -349,7 +349,7 @@
       "most": "titlesAbroad",
       "limited": "games",
       "limit": 250,
-      "best": ["Roque Santa Cruz", "Thiago Alcântara", "Zlatan Ibrahimović", "Esteban Cambiasso", "Lee Dong-gook"],
+      "best": ["Roque Santa Cruz", "Thiago Alcântara", "Zlatan Ibrahimović", "Jérôme Boateng", "Gerard Piqué"],
       "bestScore": 59
     },
     {
@@ -679,8 +679,8 @@
       "most": "careerGoals",
       "limited": "goals",
       "limit": 10,
-      "best": ["Pierre van Hooijdonk"],
-      "bestScore": 377
+      "best": ["Henrik Larsson"],
+      "bestScore": 440
     },
     {
       "id": "careerGoals-goals-25",

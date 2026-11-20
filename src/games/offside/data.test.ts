@@ -18,11 +18,16 @@ import {
 } from "../../../scripts/offside/parse.mjs";
 
 describe("players", () => {
-  it("has a couple of thousand, each once, all with 20+ games", () => {
+  it("has a couple of thousand, each once, all with 20+ games but a few famous ones", () => {
     expect(PLAYERS.length).toBeGreaterThan(2000);
     expect(new Set(PLAYERS.map((p) => p.id)).size).toBe(PLAYERS.length);
     expect(new Set(PLAYERS.map((p) => p.name)).size).toBe(PLAYERS.length);
-    expect(PLAYERS.every((p) => p.games >= 20)).toBe(true);
+    const few = PLAYERS.filter((p) => p.games < 20);
+    expect(few.length).toBeLessThan(50);
+    expect(few.every((p) => p.games > 0)).toBe(true);
+    // Famous players with a short stay here (by their article's page views).
+    expect(getPlayer("Gonzalo Higuaín")).toMatchObject({ games: 14, goals: 5 });
+    expect(getPlayer("Henrik Larsson")).toMatchObject({ games: 7, goals: 1 });
   });
 
   it.each([

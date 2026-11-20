@@ -46,8 +46,15 @@ const TOTY = [
 const OUT = path.join(HERE, "../../src/games/offside/data");
 const API = "https://en.wikipedia.org/w/api.php";
 const AGENT = "yakpack-data-build/1.0 (https://yakpack.fun)";
-/** Players with fewer Premier League games than this are left out, so the search isn't full of one-game loanees. */
+/**
+ * Players with fewer Premier League games than this are left out, so the search isn't full of one-game loanees, unless
+ * they're famous: at least FAMOUS_VIEWS views of their English Wikipedia article on a typical day (the median of the last
+ * 60 days), like Henrik Larsson or Gonzalo Higuaín. Not players at a Premier League club this season: they're new, often in
+ * the news for now, and will pass MIN_GAMES soon enough.
+ */
 const MIN_GAMES = 20;
+const FAMOUS_VIEWS = 500;
+const VIEWS = path.join(CACHE, "page-views.json");
 const TEAM = 5;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -111,8 +118,9 @@ for (const text of Object.values(pages)) {
   }
 }
 
-// Second pass: each player's totals.
+// Second pass: each player's totals. Those under MIN_GAMES wait in `short` until we know who's famous.
 const players = [];
+const short = [];
 for (const [title, text] of Object.entries(pages)) {
   let seasons;
   try {
@@ -122,8 +130,8 @@ for (const [title, text] of Object.entries(pages)) {
   }
   if (!seasons?.length) continue;
   const games = seasons.reduce((n, s) => n + s.apps, 0);
-  if (games < MIN_GAMES) continue;
-  players.push({
+  (games < MIN_GAMES ? short : players).push({
+    lastSeason: Math.max(...seasons.map((s) => s.season)),
     id: title,
     name: title.replace(/\s*\((?:[^)]*footballer[^)]*|[^)]*born[^)]*)\)$/, ""),
     born: title.match(/born (\d{4})/)?.[1] ?? null,
@@ -140,6 +148,34 @@ for (const [title, text] of Object.entries(pages)) {
     titlesAbroad: honourCount(text, LEAGUES_ABROAD) ?? 0,
   });
 }
+// Famous players with fewer than MIN_GAMES games: their articles' page views, from Wikipedia's API (60 days at a time, 50
+// articles a request; free). Cached; --refresh asks again.
+const views = !process.argv.includes("--refresh") && fs.existsSync(VIEWS) ? JSON.parse(fs.readFileSync(VIEWS, "utf8")) : {};
+const toAsk = short.filter((p) => p.games > 0 && !(p.id in views)).map((p) => p.id);
+if (toAsk.length) console.log(`Page views for ${toAsk.length} players with under ${MIN_GAMES} games`);
+for (let i = 0; i < toAsk.length; i += 50) {
+  let params = { action: "query", prop: "pageviews", pvipdays: "60", titles: toAsk.slice(i, i + 50).join("|") };
+  for (let page = 0; page < 20; page++) {
+    const d = await api(params);
+    for (const pg of d.query?.pages ?? []) {
+      if (!pg.pageviews) continue;
+      const days = Object.values(pg.pageviews)
+        .map((v) => v ?? 0)
+        .sort((a, b) => a - b);
+      views[pg.title] = days[Math.floor(days.length / 2)] ?? 0;
+    }
+    if (!d.continue) break;
+    params = { ...params, ...d.continue };
+    await sleep(1000);
+  }
+  await sleep(1000);
+}
+if (toAsk.length) fs.writeFileSync(VIEWS, JSON.stringify(views));
+const thisSeason = Math.max(...[...plClubs].map((c) => Number(c.split("|").at(-1))));
+const famous = short.filter((p) => p.games > 0 && p.lastSeason < thisSeason && (views[p.id] ?? 0) >= FAMOUS_VIEWS);
+players.push(...famous);
+console.log(`Famous players with under ${MIN_GAMES} games: ${famous.length} (${famous.map((p) => p.name).join(", ")})`);
+
 // Club-season articles ("2009–10 Everton F.C. season"), downloaded once and cached (null for a season with no article);
 // --refresh downloads them again.
 const seasonPages =
@@ -253,7 +289,7 @@ console.log(`From club-season articles: ${added} more players (of ${candidates.l
 const byName = Map.groupBy(players, (p) => p.name);
 for (const same of byName.values()) if (same.length > 1) for (const p of same) if (p.born) p.name = `${p.name} (born ${p.born})`;
 players.sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
-console.log(`${players.length} players with ${MIN_GAMES}+ games`);
+console.log(`${players.length} players`);
 
 // ── Questions: what to get the most of, what's limited, and the limit. Daily: a team of 5 under a shared limit;
 // with friends: one player under a limit. Each with its best possible answer, worked out exactly.
