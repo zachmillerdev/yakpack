@@ -382,9 +382,6 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
         <h2 className={styles.question}>
           {!top || top.score === 0 ? "Full time!" : tie ? "It's a tie! 🎉" : `${top.id === you ? "You win" : `${top.name} wins`}! 🎉`}
         </h2>
-        <p className={ui.muted}>
-          {room.count} {room.count === 1 ? "round" : "rounds"}, up to 100 points each.
-        </p>
         <div className={styles.startRow}>
           {isHost ? (
             <>
@@ -399,13 +396,16 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the next game…</span>
           )}
         </div>
-        {room.gameId && (
-          <Link className={styles.textLink} to={`/offside/results/${room.gameId}`}>
-            Every round and pick →
-          </Link>
-        )}
       </section>
       <Standings room={room} you={you} />
+      {/* Below the standings, apart from the host's buttons. */}
+      {room.gameId && (
+        <div className={styles.linkRow}>
+          <Link className={styles.textLink} to={`/offside/results/${room.gameId}`} state={{ room: room.code }}>
+            Every round and pick →
+          </Link>
+        </div>
+      )}
     </>
   );
 }

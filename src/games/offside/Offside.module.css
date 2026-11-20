@@ -727,3 +727,9 @@
 .pts {
   font: 800 1.15rem var(--f-display);
 }
+
+/* A link on its own under a card (like "Past dailies →"). */
+.linkRow {
+  display: flex;
+  justify-content: flex-end;
+}

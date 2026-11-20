@@ -21,7 +21,7 @@ export const OFFSIDE_DAILY_INFO: DailyInfo = {
   noun: "daily",
   itemWord: "round",
   past: { label: "Past dailies", path: "/offside/past-dailies" },
-  evenCards: true,
+  evenCards: false,
   topFirst: true,
   unit: (r) => r.items[0]?.id.split("-")[0] ?? "points",
   // "Offside #12 · Top 8%", then a square per pick (how good it was) and 🚩 if the team went over. No numbers or

@@ -247,6 +247,10 @@ describe("a room with friends", () => {
     });
     expect(await screen.findByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Every round and pick →" })).toHaveAttribute("href", "/offside/results/g_3");
+    // From the room, the results page leads back to it.
+    api({ "GET /api/games/g_3": { id: "g_3", gameType: "offside", mode: "friends", finishedAt: Date.now(), players: [], questions: [] } });
+    await user.click(screen.getByRole("link", { name: "Every round and pick →" }));
+    expect(await screen.findByRole("link", { name: "← Room KQTR" })).toHaveAttribute("href", "/offside?room=KQTR");
   });
 
   it("shows a saved game with friends: the standings, and each question's picks", async () => {
@@ -274,6 +278,7 @@ describe("a room with friends", () => {
     });
     renderApp("/offside/results/g_3");
     expect(await screen.findByText("Final standings")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "← Offside" })).toHaveAttribute("href", "/offside");
     expect(screen.getByText("No answer")).toBeInTheDocument();
     expect(screen.getByText(/Best answer: Harry Kane/)).toBeInTheDocument();
   });

@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useLocation, useParams } from "react-router";
 import type { OffsideFriendsResult, OffsideGameResult } from "../../../lib/apiTypes";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { STATS, count, type Stat } from "../settings";
 import { questionTitle } from "../data";
+import { CODE_PATTERN } from "../protocol";
 import { OffsideShell } from "../Offside";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Offside.module.css";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
-/** /offside/results/:id: a game with friends in full: the standings, then each question with everyone's pick and points. */
+/**
+ * /offside/results/:id: a game with friends in full: the standings, then each round with everyone's pick and points. Opened
+ * from a room, the back link goes back to the room.
+ */
 export default function Results() {
   useDocumentTitle("Results · Offside", "/icons/offside.svg");
   const { id = "" } = useParams();
@@ -33,7 +37,10 @@ export default function Results() {
     };
   }, [id]);
 
-  const back = { to: "/offside", label: "Offside" };
+  // Opened from a room's end screen: back to that room (its standings and Play again), not the home page.
+  const from = (useLocation().state as { room?: string } | null)?.room;
+  const back =
+    from && CODE_PATTERN.test(from) ? { to: `/offside?room=${from}`, label: `Room ${from}` } : { to: "/offside", label: "Offside" };
   if (failed)
     return (
       <OffsideShell back={back}>
