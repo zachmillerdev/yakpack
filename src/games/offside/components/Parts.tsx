@@ -20,7 +20,9 @@ export function QuestionChips({ q, team }: { q: Shown; team?: number }) {
  * The limit, the loudest thing on the screen: referee yellow, with how much of it is used, filling up as you pick. Over
  * it, flag red: "🚩 Offside!" and what it costs. A small limit is drawn as boxes, one per title or club; a big one as a bar.
  */
-export function LimitBar({ q, used, team = false }: { q: Shown; used: number; team?: boolean }) {
+export function LimitBar({ q, used = 0, team = false }: { q: Shown; used?: number; team?: boolean }) {
+  // With friends, picks stay hidden until the reveal, so there's nothing to fill: just the limit and the rule.
+  const meter = team;
   const over = used > q.limit;
   const cost = Math.round(penalty(used, q.limit) * 100);
   const small = q.limit > 0 && q.limit <= 12 && Math.max(used, q.limit) <= 16;
@@ -30,25 +32,28 @@ export function LimitBar({ q, used, team = false }: { q: Shown; used: number; te
       {/* How much is used sits beside the rule, so a long limit ("200 international caps") gets the whole line. */}
       <div className={styles.limitHead}>
         <span className={styles.limitRule}>{!over && team ? "For your whole team" : PENALTY_RULE}</span>
-        <span className={styles.limitUsed}>
-          {used.toLocaleString("en-US")} / {q.limit.toLocaleString("en-US")}
-          {over ? ` · −${cost}%` : ""}
-        </span>
+        {meter && (
+          <span className={styles.limitUsed}>
+            {used.toLocaleString("en-US")} / {q.limit.toLocaleString("en-US")}
+            {over ? ` · −${cost}%` : ""}
+          </span>
+        )}
       </div>
-      {small ? (
-        <div className={styles.pips} aria-hidden="true">
-          {Array.from({ length: Math.max(used, q.limit) }, (_, i) => (
-            <i key={i} className={i < Math.min(used, q.limit) ? styles.pipOn : i >= q.limit ? styles.pipOver : ""} />
-          ))}
-        </div>
-      ) : (
-        q.limit > 0 && (
-          <div className={styles.meter} aria-hidden="true">
-            <i style={{ width: `${(100 * Math.min(used, q.limit)) / Math.max(used, q.limit)}%` }} />
-            {over && <i className={styles.pipOver} style={{ width: `${(100 * (used - q.limit)) / used}%` }} />}
+      {meter &&
+        (small ? (
+          <div className={styles.pips} aria-hidden="true">
+            {Array.from({ length: Math.max(used, q.limit) }, (_, i) => (
+              <i key={i} className={i < Math.min(used, q.limit) ? styles.pipOn : i >= q.limit ? styles.pipOver : ""} />
+            ))}
           </div>
-        )
-      )}
+        ) : (
+          q.limit > 0 && (
+            <div className={styles.meter} aria-hidden="true">
+              <i style={{ width: `${(100 * Math.min(used, q.limit)) / Math.max(used, q.limit)}%` }} />
+              {over && <i className={styles.pipOver} style={{ width: `${(100 * (used - q.limit)) / used}%` }} />}
+            </div>
+          )
+        ))}
     </div>
   );
 }

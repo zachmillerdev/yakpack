@@ -221,7 +221,7 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
       <QuestionHead room={room} right={`0:${String(left).padStart(2, "0")}`} />
       <div style={{ marginTop: 10 }}>
         {/* Your pick's numbers (and so how it scores) stay hidden until the reveal, like everyone else's. */}
-        <LimitBar q={q} used={0} />
+        <LimitBar q={q} />
       </div>
       {answered && !changing ? (
         <div className={styles.locked}>
@@ -259,9 +259,6 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
           </span>
         ))}
       </div>
-      <p className={styles.hint} style={{ marginTop: 10 }}>
-        Answers show when everyone's in, or time's up.
-      </p>
     </section>
   );
 }
