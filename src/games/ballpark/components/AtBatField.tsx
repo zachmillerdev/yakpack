@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { AtBat } from "../atBat";
 import { play } from "../../../lib/sound";
 import styles from "./AtBatField.module.css";
@@ -26,6 +26,11 @@ const FLIGHTS: Record<AtBat, Flight> = {
   // Over the fence and into the bleachers, where it hops up a row and stays.
   HR: { from: [44, 108], to: [590, 82], peak: 100, ms: 1250, hop: { dx: 18, dy: -12, peak: 10, ms: 320 } },
 };
+
+/** How much sky is drawn above the 640×150 field (in the same units), so a hit has room to fly high. */
+const SKY = 160;
+/** Hits fly this much higher than their `peak`, to use that sky. A strikeout's pitch stays flat. */
+const LIFT = 1.8;
 
 /** The bleachers: four rows of seats rising behind the fence. */
 const ROWS = [0, 1, 2, 3].map((r) => ({ x: FENCE + 14 + r * 14, y: 118 - r * 14 }));
@@ -56,7 +61,7 @@ export default function AtBatField({ result, onLanded }: Props) {
       if (elapsed <= ms || !hop) {
         const t = Math.min(1, elapsed / ms);
         x = from[0] + (to[0] - from[0]) * t;
-        y = from[1] + (to[1] - from[1]) * t - 4 * peak * t * (1 - t);
+        y = from[1] + (to[1] - from[1]) * t - 4 * peak * (result === "K" ? 1 : LIFT) * t * (1 - t);
         // Bigger at the top of its flight, as if coming towards you, then smaller as it lands far away in the stands.
         size = result === "K" ? 1 : 1 + 0.45 * Math.sin(Math.PI * t) - (hop ? 0.25 * t : 0);
       } else {
@@ -89,8 +94,74 @@ export default function AtBatField({ result, onLanded }: Props) {
   }, [result, onLanded]);
 
   return (
-    <svg className={styles.field} viewBox="0 0 640 150" aria-hidden="true" data-result={result}>
-      <rect className={styles.sky} width="640" height="150" rx="10" />
+    <Field data-result={result}>
+      {result === "K" && <circle className={`${styles.mitt} ${styles.grow}`} cx="50" cy="108" r="11" />}
+      <ellipse ref={shadow} className={styles.shadow} cx={FLIGHTS[result].from[0]} cy="119" rx="3" ry="1.4" />
+      <g ref={ball} transform={`translate(${FLIGHTS[result].from[0]} ${FLIGHTS[result].from[1]})`}>
+        <g className={styles.grow}>
+          <circle className={styles.ball} r="6" />
+          <path className={styles.seam} d="M-3 -4.8 q3 4.8 0 9.6" />
+          <path className={styles.seam} d="M3 -4.8 q-3 4.8 0 9.6" />
+        </g>
+      </g>
+    </Field>
+  );
+}
+
+/**
+ * The empty field, waiting under the guess box while you answer: no ball yet, as a hit and a strikeout's pitch start
+ * in different places.
+ */
+export function WaitingField() {
+  return (
+    <Field>
+      <text className={styles.waiting} x="320" y={-SKY / 2} textAnchor="middle" dominantBaseline="central">
+        Batter up
+      </text>
+    </Field>
+  );
+}
+
+/**
+ * The Daily card's picture (DailyCard.tsx): the field, a double's arc out to the outfield, and the call. Still.
+ */
+export function FieldArt({ className }: { className?: string }) {
+  const { from, to, peak } = FLIGHTS["2B"];
+  const mid = (from[0] + to[0]) / 2;
+  // A quadratic curve through the arc's peak (its control point is twice as high as the peak above the line). Kept
+  // low (no LIFT), so the card can crop the picture to a short strip at any width.
+  const path = `M${from[0]} ${from[1]} Q ${mid} ${(from[1] + to[1]) / 2 - 2 * peak} ${to[0]} ${to[1]}`;
+  return (
+    <Field className={className}>
+      <path className={styles.arc} d={path} />
+      <g transform={`translate(${to[0]} ${to[1]})`}>
+        <g className={styles.grow}>
+          <circle className={styles.ball} r="6" />
+          <path className={styles.seam} d="M-3 -4.8 q3 4.8 0 9.6" />
+          <path className={styles.seam} d="M3 -4.8 q-3 4.8 0 9.6" />
+        </g>
+      </g>
+      <text className={styles.artCall} x="440" y="58" textAnchor="middle">
+        Double!
+      </text>
+    </Field>
+  );
+}
+
+/**
+ * The field itself, side on, with plenty of sky: home plate on the left, the fence on the right, the bleachers behind
+ * it. No labels. On wide screens some of the sky is cut off at the top (AtBatField.module.css).
+ */
+function Field({ children, className = "", ...rest }: { children?: ReactNode; className?: string; "data-result"?: string }) {
+  return (
+    <svg
+      className={`${styles.field} ${className}`}
+      viewBox={`0 ${-SKY} 640 ${150 + SKY}`}
+      preserveAspectRatio="xMidYMax slice"
+      aria-hidden="true"
+      {...rest}
+    >
+      <rect className={styles.sky} y={-SKY} width="640" height={150 + SKY} />
       <rect className={styles.grass} y="118" width={FENCE} height="32" />
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
         <rect key={i} className={styles.stripe} x={i * 80} y="118" width={Math.min(40, FENCE - i * 80)} height="32" />
@@ -105,34 +176,9 @@ export default function AtBatField({ result, onLanded }: Props) {
       ))}
       <path className={styles.dirt} d="M0 118 H150 V150 H0 Z" />
       <path className={styles.plate} d="M36 118 l8 -5 l8 5 z" />
-      {(
-        [
-          ["1B", FLIGHTS["1B"].to[0]],
-          ["2B", FLIGHTS["2B"].to[0]],
-          ["3B", FLIGHTS["3B"].to[0]],
-        ] as const
-      ).map(([label, x]) => (
-        <g key={label}>
-          <line className={styles.tick} x1={x} y1="121" x2={x} y2="127" />
-          <text className={styles.label} x={x} y="141" textAnchor="middle">
-            {label}
-          </text>
-        </g>
-      ))}
       <rect className={styles.fence} x={FENCE} y="70" width="14" height="80" />
       <rect className={styles.fenceTop} x={FENCE} y="66" width="14" height="5" />
-      <text className={styles.label} x={FENCE + 7} y="60" textAnchor="middle">
-        HR
-      </text>
-      {result === "K" && <circle className={`${styles.mitt} ${styles.grow}`} cx="50" cy="108" r="11" />}
-      <ellipse ref={shadow} className={styles.shadow} cx={FLIGHTS[result].from[0]} cy="119" rx="3" ry="1.4" />
-      <g ref={ball} transform={`translate(${FLIGHTS[result].from[0]} ${FLIGHTS[result].from[1]})`}>
-        <g className={styles.grow}>
-          <circle className={styles.ball} r="6" />
-          <path className={styles.seam} d="M-3 -4.8 q3 4.8 0 9.6" />
-          <path className={styles.seam} d="M3 -4.8 q-3 4.8 0 9.6" />
-        </g>
-      </g>
+      {children}
     </svg>
   );
 }

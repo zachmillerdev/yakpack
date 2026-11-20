@@ -5,6 +5,8 @@ import { CODE_PATTERN } from "./protocol";
 import { loadName, loadTicket } from "./lib/storage";
 import Home from "./components/Home";
 import Room from "./components/Room";
+import HelpSheet from "./components/HelpSheet";
+import daily from "../../lib/daily/DailyPages.module.css";
 import { useFixScrollAfterKeyboard } from "./lib/viewport";
 import styles from "./Ballpark.module.css";
 
@@ -69,11 +71,15 @@ interface ShellProps {
 /** Ballpark's page frame and header, shared by the game, the history page and the results page. */
 export function BallparkShell({ children, back = { to: "/", label: "Yak Pack" }, banner = false, header = true }: ShellProps) {
   useFixScrollAfterKeyboard();
+  const [help, setHelp] = useState(false);
   return (
     <div className={styles.page}>
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
+            <button className={daily.helpBtn} type="button" aria-label="How to play" title="How to play" onClick={() => setHelp(true)}>
+              ?
+            </button>
             <div>
               <Link className={styles.back} to={back.to}>
                 ← {back.label}
@@ -87,6 +93,7 @@ export function BallparkShell({ children, back = { to: "/", label: "Yak Pack" },
         )}
         {children}
       </div>
+      {help && <HelpSheet onClose={() => setHelp(false)} />}
     </div>
   );
 }

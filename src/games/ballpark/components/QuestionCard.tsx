@@ -4,6 +4,7 @@ import { formatValue, guessWithScale, hasScales, SCALES, unitAdornment, type Sca
 import { optionName } from "../pickers";
 import OptionPicker from "./OptionPicker";
 import TimerBar from "./TimerBar";
+import { WaitingField } from "./AtBatField";
 import ui from "./ui.module.css";
 import styles from "./QuestionCard.module.css";
 
@@ -135,6 +136,10 @@ export default function QuestionCard(props: Props) {
           Locked in: <span className={ui.digits}>{formatValue(lockedGuess, question.unit, question.countLabel)}</span>
         </p>
       )}
+      {/* The field, waiting for your at-bat: the reveal's ball flies across it. */}
+      <div className={styles.field}>
+        <WaitingField />
+      </div>
       {children}
     </section>
   );

@@ -81,6 +81,19 @@
   margin-top: 6px;
 }
 
+/* Phones: Lock it in across the card, like Next question. It stays right under the box, so the keyboard can't hide it. */
+@media (max-width: 680px) {
+  .lock {
+    align-self: stretch;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+.field {
+  margin-top: 16px;
+}
+
 .preview {
   font: 500 0.95rem var(--f-mono);
   font-variant-numeric: tabular-nums;

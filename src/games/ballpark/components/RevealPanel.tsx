@@ -44,8 +44,8 @@ interface Props {
 }
 
 /**
- * The answer, your at-bat (how close you were, as a hit), everyone's guesses, and why. The scores stay hidden until
- * your ball lands.
+ * Your at-bat (how close you were, as a hit), the answer, everyone's guesses, and why. While the ball flies, your guess
+ * shows by the plate and the answer and scores wait: they show as it lands, with the call over the field.
  */
 export default function RevealPanel(props: Props) {
   const {
@@ -69,6 +69,8 @@ export default function RevealPanel(props: Props) {
   const sorted = [...rows].sort((a, b) => (withTotals ? b.total! - a.total! : 0) || b.points - a.points || a.name.localeCompare(b.name));
   const rank = (r: RevealRow) => 1 + sorted.filter((o) => o.total! > r.total!).length;
   const you = rows.find((r) => r.isYou);
+  // Playing alone: one line for your result rather than a table.
+  const solo = rows.length === 1 && !!you;
   const result = you ? atBat(you.guess, you.points) : null;
   const [landed, setLanded] = useState(!result);
   const land = useCallback(() => setLanded(true), []);
@@ -92,62 +94,79 @@ export default function RevealPanel(props: Props) {
         </p>
       )}
       <p className={styles.prompt}>{prompt}</p>
-      <div className={styles.answer}>
-        <span className={ui.label}>Answer</span>
-        <p className={styles.answerText}>{answerText}</p>
-      </div>
 
       {result && (
-        <>
+        <div className={styles.atBat}>
           <AtBatField result={result} onLanded={land} />
-          {/* A home run's call is the celebration's banner. */}
+          {/* Your guess by the plate while the ball flies. */}
+          {!landed && you?.guess != null && <span className={styles.yourGuess}>You: {describeGuess(you, unit, countLabel, pickKind)}</span>}
+          {/* The call, in the sky over the field. A home run's call is the celebration's banner. */}
           <div className={`${styles.call} ${landed ? styles.shown : ""}`} data-result={result} aria-live="polite">
             {landed && result !== "HR" && <p className={styles.callText}>{AT_BATS[result].call}</p>}
             {landed && you?.guess != null && <p className={styles.howFar}>{howFarOff(you.guess, answer, unit)}</p>}
           </div>
-        </>
+        </div>
       )}
 
-      <table className={`${styles.results} ${withTotals ? styles.board : ""} ${landed ? "" : styles.pending}`} aria-busy={!landed}>
-        <thead>
-          <tr>
-            {withTotals && <th className={styles.rank}>#</th>}
-            <th>Player</th>
-            <th>Guess</th>
-            <th className={styles.hitCol}>
-              <span className={ui.srOnly}>Hit</span>
-            </th>
-            <th className={styles.num}>{withTotals ? "Round" : "Points"}</th>
-            {withTotals && <th className={styles.num}>Total</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((r) => (
-            <tr key={r.id} className={r.isYou ? styles.you : undefined}>
-              {withTotals && <td className={`${styles.rank} ${ui.digits}`}>{rank(r)}</td>}
-              <td>
-                {r.name}
-                {r.isYou && r.name !== "You" && <span className={styles.youTag}> (you)</span>}
-              </td>
-              <td>{r.guess == null ? <span className={ui.muted}>No answer</span> : describeGuess(r, unit, countLabel, pickKind)}</td>
-              <td className={styles.hitCol}>
-                <HitTag result={atBat(r.guess, r.points)} />
-              </td>
-              {withTotals ? (
-                <>
-                  <td className={`${styles.num} ${styles.gain}`}>+{r.points}</td>
-                  <td className={`${styles.num} ${ui.digits}`}>
-                    {r.total}
-                    {outOf ? <span className={styles.outOf}>/{outOf}</span> : null}
-                  </td>
-                </>
-              ) : (
-                <td className={`${styles.num} ${ui.digits}`}>{r.points}</td>
-              )}
+      <div className={`${styles.answer} ${landed ? "" : styles.answerWaiting}`}>
+        <span className={ui.label}>Answer</span>
+        <p className={styles.answerText}>{landed ? answerText : "? ? ?"}</p>
+      </div>
+
+      {solo && you ? (
+        <p className={`${styles.oneLine} ${landed ? "" : styles.pending}`} aria-busy={!landed}>
+          <span className={styles.oneLineGuess}>
+            You guessed <strong>{you.guess == null ? "nothing" : describeGuess(you, unit, countLabel, pickKind)}</strong>
+          </span>
+          <HitTag result={atBat(you.guess, you.points)} />
+          <span className={styles.gainText}>+{you.points}</span>
+          <span className={`${styles.oneLineTotal} ${ui.digits}`}>
+            {you.total ?? you.points}
+            {outOf ? <span className={styles.outOf}>/{outOf}</span> : null}
+          </span>
+        </p>
+      ) : (
+        <table className={`${styles.results} ${withTotals ? styles.board : ""} ${landed ? "" : styles.pending}`} aria-busy={!landed}>
+          <thead>
+            <tr>
+              {withTotals && <th className={styles.rank}>#</th>}
+              <th>Player</th>
+              <th>Guess</th>
+              <th className={styles.hitCol}>
+                <span className={ui.srOnly}>Hit</span>
+              </th>
+              <th className={styles.num}>{withTotals ? "Round" : "Points"}</th>
+              {withTotals && <th className={styles.num}>Total</th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {sorted.map((r) => (
+              <tr key={r.id} className={r.isYou ? styles.you : undefined}>
+                {withTotals && <td className={`${styles.rank} ${ui.digits}`}>{rank(r)}</td>}
+                <td>
+                  {r.name}
+                  {r.isYou && r.name !== "You" && <span className={styles.youTag}> (you)</span>}
+                </td>
+                <td>{r.guess == null ? <span className={ui.muted}>No answer</span> : describeGuess(r, unit, countLabel, pickKind)}</td>
+                <td className={styles.hitCol}>
+                  <HitTag result={atBat(r.guess, r.points)} />
+                </td>
+                {withTotals ? (
+                  <>
+                    <td className={`${styles.num} ${styles.gain}`}>+{r.points}</td>
+                    <td className={`${styles.num} ${ui.digits}`}>
+                      {r.total}
+                      {outOf ? <span className={styles.outOf}>/{outOf}</span> : null}
+                    </td>
+                  </>
+                ) : (
+                  <td className={`${styles.num} ${ui.digits}`}>{r.points}</td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
 
       <div className={styles.why}>
         <p>{explanation}</p>

@@ -54,6 +54,7 @@
 }
 
 .top {
+  position: relative; /* for the ? button in its corner */
   display: flex;
   flex-wrap: wrap;
   align-items: end;

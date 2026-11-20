@@ -104,8 +104,16 @@ describe("the home page", () => {
     localStorage.removeItem("ballpark:name");
     const { user } = renderApp("/ballpark?room=ABCD");
     await user.click(screen.getByRole("button", { name: "Create your own room instead" }));
-    expect(screen.getByRole("heading", { name: "Play with friends" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Start a game" })).toBeInTheDocument();
   });
+});
+
+it("explains how to play", async () => {
+  const { user } = renderApp("/ballpark");
+  await user.click(screen.getByRole("button", { name: "How to play" }));
+  expect(within(screen.getByRole("dialog")).getByText(/Your guess is your at-bat/)).toBeInTheDocument();
+  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Got it" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 describe("the Daily card", () => {
@@ -122,7 +130,7 @@ describe("the Daily card", () => {
     api({ "GET /api/ballpark/daily": today });
     const { user } = renderApp("/ballpark");
     const play = await screen.findByRole("link", { name: "Play" });
-    expect(screen.getByText("Lineup #12")).toBeInTheDocument();
+    expect(screen.getByText("Daily lineup #12")).toBeInTheDocument();
     expect(screen.getByText("1,234 played")).toBeInTheDocument();
     await user.click(play);
     expect(location.current).toBe("/ballpark/daily/2026-11-16");
@@ -296,7 +304,9 @@ describe("in a room", () => {
         },
       }),
     );
-    expect(screen.getByText(alaska.answerText)).toBeInTheDocument();
+    // The answer waits for your ball to land.
+    expect(screen.getByText("? ? ?")).toBeInTheDocument();
+    expect(await screen.findByText(alaska.answerText, {}, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.getByText(alaska.explanation)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: alaska.source.label })).toHaveAttribute("href", alaska.source.url);
     const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);

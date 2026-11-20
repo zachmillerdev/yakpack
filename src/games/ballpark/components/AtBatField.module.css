@@ -1,9 +1,16 @@
-/* Your at-bat, in the answer reveal (AtBatField.tsx). */
+/* Your at-bat, in the answer reveal, and the empty field under the guess box (AtBatField.tsx). */
 .field {
   display: block;
   width: 100%;
   height: auto;
-  margin: 14px 0 0;
+  border-radius: 10px;
+}
+
+/* Wide screens: no taller than this, cutting off the top of the sky (the drawing is anchored at the bottom). */
+@media (min-width: 681px) {
+  .field {
+    max-height: 300px;
+  }
 }
 
 .sky {
@@ -26,14 +33,26 @@
   fill: var(--chalk);
 }
 
-.tick {
-  stroke: var(--muted);
+/* The Daily card's still picture (FieldArt): the ball's arc and the call. */
+.arc {
+  fill: none;
+  stroke: #cfe3d7;
+  stroke-width: 2.5;
+  stroke-dasharray: 4 9;
+  opacity: 0.5;
 }
 
-.label {
-  font: 500 11px var(--f-mono);
-  letter-spacing: 0.06em;
-  fill: var(--muted);
+.artCall {
+  font: 600 44px var(--f-display);
+  letter-spacing: 0.02em;
+  fill: var(--good);
+}
+
+/* "Batter up", in the sky while you answer. */
+.waiting {
+  font: 500 15px var(--f-mono);
+  letter-spacing: 0.08em;
+  fill: #6f8f7f;
 }
 
 .fence {
@@ -79,7 +98,7 @@
   stroke-width: 1;
 }
 
-/* Phones: the drawing shrinks to under half size, so the ball and the labels are drawn bigger. */
+/* Phones: the drawing shrinks to under half size, so the ball and the words are drawn bigger. */
 @media (max-width: 680px) {
   .grow {
     transform: scale(1.9);
@@ -87,7 +106,7 @@
     transform-origin: center;
   }
 
-  .label {
-    font-size: 22px;
+  .waiting {
+    font-size: 26px;
   }
 }

@@ -1,26 +1,47 @@
-/* Today's Daily on the Ballpark home page: the date (or, once played, your score) in a dark box. */
-.today {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 16px 0 18px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--night);
+/*
+  Today's Daily on the Ballpark home page: the field as its picture, then the lineup's name, the date and Play. Wide
+  screens: the words on the left, Play on the right. Phones: one under the other.
+*/
+.card {
+  overflow: hidden;
+}
+
+/* The picture: the bottom of the field, cropped to a strip. */
+.art.art {
+  max-height: 150px;
+  margin-bottom: 16px;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 1fr minmax(220px, 300px);
+  gap: 16px 24px;
+  align-items: end;
+}
+
+.title {
+  margin: 0;
 }
 
 .date {
-  font-family: var(--f-display);
-  font-weight: 600;
-  font-size: 1.3rem;
-  letter-spacing: 0.02em;
+  margin: 4px 0 2px;
+  font: 500 0.95rem var(--f-body);
+  color: var(--amber);
+}
+
+.meta {
+  margin: 0;
+}
+
+.actions {
+  margin-top: 0;
 }
 
 .score {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin: 4px 0 2px;
   font-family: var(--f-display);
   font-weight: 600;
   font-size: 1.6rem;
@@ -29,4 +50,14 @@
 .score small {
   font-size: 0.9rem;
   color: var(--muted);
+}
+
+@media (max-width: 680px) {
+  .art.art {
+    max-height: 120px;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+  }
 }

@@ -11,11 +11,49 @@
   color: var(--muted);
 }
 
+/* The field, with the call over its sky and your guess by the plate. */
+.atBat {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.yourGuess {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--night);
+  font: 600 0.8rem var(--f-body);
+  color: var(--chalk);
+  pointer-events: none;
+}
+
 .answer {
   padding: 12px 16px;
   border-radius: 10px;
   background: var(--amber-soft);
   border: 1px solid var(--amber);
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+/* While the ball flies: an empty, dashed box with "? ? ?" (the same size, so nothing moves when it fills in). */
+.answerWaiting {
+  background: none;
+  border: 1px dashed var(--line);
+}
+
+.answerWaiting span,
+.answerWaiting .answerText {
+  color: var(--muted);
+}
+
+.answerWaiting .answerText {
+  letter-spacing: 0.2em;
+  opacity: 0.6;
 }
 
 .answer span {
@@ -31,10 +69,13 @@
   letter-spacing: 0.02em;
 }
 
-/* The call for your at-bat ("Double!"), and how far off you were. Space is kept for it while the ball flies. */
+/* The call for your at-bat ("Double!"), and how far off you were: in the sky over the field, so it takes no room. */
 .call {
-  min-height: 3.6rem;
-  margin: 6px 0 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10%;
+  pointer-events: none;
   text-align: center;
   opacity: 0;
   transform: scale(0.8);
@@ -64,7 +105,37 @@
   margin: 2px 0 0;
   font: 500 0.8rem var(--f-mono);
   letter-spacing: 0.04em;
-  color: var(--muted);
+  color: #cfe3d7;
+}
+
+/* Playing alone: your guess, the hit, this question's points and your total, on one line. */
+.oneLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 4px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+}
+
+.oneLine:not(.pending) {
+  animation: fadeIn 0.35s ease-out;
+}
+
+.oneLineGuess {
+  flex: 1;
+  min-width: 0;
+}
+
+.gainText {
+  font: 500 0.9rem var(--f-mono);
+  color: var(--good);
+}
+
+.oneLineTotal {
+  font: 600 1.3rem var(--f-display);
+  color: var(--amber);
 }
 
 /* Everyone's scores wait for your ball to land (keeping their space, so nothing jumps). */

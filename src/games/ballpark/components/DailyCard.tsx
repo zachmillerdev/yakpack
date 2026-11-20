@@ -8,6 +8,7 @@ import TopPill from "../../../lib/daily/TopPill";
 import ui from "./ui.module.css";
 import daily from "../../../lib/daily/DailyPages.module.css";
 import styles from "./DailyCard.module.css";
+import { FieldArt } from "./AtBatField";
 
 /**
  * The home screen's Daily card: today's 10 questions, the same for everyone. Play it, keep going, or (once it's done)
@@ -44,18 +45,20 @@ export default function DailyCard() {
   };
 
   return (
-    <section className={ui.panel} aria-busy={!today && !failed}>
-      <h2 className={ui.panelTitle}>Daily lineup</h2>
-      <p className={ui.muted}>
-        {DAILY_QUESTIONS} questions, {DAILY_TIMER}s each. One try a day.
-      </p>
-
+    <section className={`${ui.panel} ${styles.card}`} aria-busy={!today && !failed}>
+      <FieldArt className={styles.art} />
       {failed ? (
-        <p className={ui.error}>Couldn't load today's lineup. Try again in a moment.</p>
-      ) : (
         <>
-          <div className={styles.today}>
-            <span className={ui.label}>{!today ? "Today" : done ? `Lineup #${today.number} · Done` : `Lineup #${today.number}`}</span>
+          <h2 className={`${ui.panelTitle} ${styles.title}`}>Daily lineup</h2>
+          <p className={ui.error}>Couldn't load today's lineup. Try again in a moment.</p>
+        </>
+      ) : (
+        <div className={styles.body}>
+          <div className={styles.text}>
+            {/* The lineup's name as the title; once played, your score under it. */}
+            <h2 className={`${ui.panelTitle} ${styles.title}`}>
+              {!today ? "Daily lineup" : done ? `Lineup #${today.number} · Done` : `Daily lineup #${today.number}`}
+            </h2>
             {done && play?.total != null ? (
               <span className={styles.score}>
                 <span className={ui.digits}>{play.total}</span>
@@ -63,43 +66,48 @@ export default function DailyCard() {
                 {play.top != null && <TopPill top={play.top} />}
               </span>
             ) : (
-              <span className={styles.date}>{today ? longDate(today.day) : " "}</span>
+              <p className={styles.date}>{today ? longDate(today.day) : "\u00a0"}</p>
             )}
-            {done && today && <span className={ui.muted}>Next lineup in {countdown(today.nextAt - now)}</span>}
+            <p className={`${ui.muted} ${styles.meta}`}>
+              {done && today
+                ? `Next lineup in ${countdown(today.nextAt - now)}`
+                : `${DAILY_QUESTIONS} questions, ${DAILY_TIMER}s each. One try a day.`}
+            </p>
           </div>
 
-          <div className={daily.cardActions}>
-            {!today ? (
-              <button className={`${ui.btn} ${ui.primary}`} type="button" disabled>
-                Loading…
-              </button>
-            ) : done ? (
-              <>
-                <Link className={`${ui.btn} ${ui.primary} ${daily.linkBtn} ${daily.onAmber}`} to={`/ballpark/daily/${today.day}`}>
-                  See results
-                </Link>
-                <button className={ui.btn} type="button" onClick={share}>
-                  {shared ?? "Share"}
+          <div className={styles.side}>
+            <div className={`${daily.cardActions} ${styles.actions}`}>
+              {!today ? (
+                <button className={`${ui.btn} ${ui.primary}`} type="button" disabled>
+                  Play
                 </button>
-              </>
-            ) : (
-              <Link className={`${ui.btn} ${ui.primary} ${daily.linkBtn} ${daily.onAmber}`} to={`/ballpark/daily/${today.day}`}>
-                {play ? "Keep playing" : "Play"}
+              ) : done ? (
+                <>
+                  <Link className={`${ui.btn} ${ui.primary} ${daily.linkBtn} ${daily.onAmber}`} to={`/ballpark/daily/${today.day}`}>
+                    See results
+                  </Link>
+                  <button className={ui.btn} type="button" onClick={share}>
+                    {shared ?? "Share"}
+                  </button>
+                </>
+              ) : (
+                <Link className={`${ui.btn} ${ui.primary} ${daily.linkBtn} ${daily.onAmber}`} to={`/ballpark/daily/${today.day}`}>
+                  {play ? "Keep playing" : "Play"}
+                </Link>
+              )}
+            </div>
+            <div className={`${daily.cardFoot} ${styles.foot}`}>
+              <span>
+                {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
+                {today ? `${today.players.toLocaleString()} played` : ""}
+              </span>
+              <Link className={daily.textLink} to="/ballpark/past-lineups">
+                Past lineups →
               </Link>
-            )}
+            </div>
           </div>
-        </>
+        </div>
       )}
-
-      <div className={daily.cardFoot}>
-        <span>
-          {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
-          {today ? `${today.players.toLocaleString()} played` : ""}
-        </span>
-        <Link className={daily.textLink} to="/ballpark/past-lineups">
-          Past lineups →
-        </Link>
-      </div>
     </section>
   );
 }
