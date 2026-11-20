@@ -128,7 +128,7 @@ export function WaitingField() {
 }
 
 /**
- * The Daily card's picture (DailyCard.tsx): the field, a double's arc out to the outfield, and the call. Still.
+ * The Daily card's picture (DailyCard.tsx): the field and a double's arc out to the outfield. Still.
  */
 export function FieldArt({ className }: { className?: string }) {
   const { from, to, peak } = FLIGHTS["2B"];
@@ -146,9 +146,6 @@ export function FieldArt({ className }: { className?: string }) {
           <path className={styles.seam} d="M3 -4.8 q-3 4.8 0 9.6" />
         </g>
       </g>
-      <text className={styles.artCall} x="440" y="58" textAnchor="middle">
-        Double!
-      </text>
     </Field>
   );
 }

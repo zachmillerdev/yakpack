@@ -42,12 +42,6 @@
   opacity: 0.5;
 }
 
-.artCall {
-  font: 600 44px var(--f-display);
-  letter-spacing: 0.02em;
-  fill: var(--good);
-}
-
 /* "Batter up", in the sky while you answer. */
 .waiting {
   font: 500 15px var(--f-mono);
