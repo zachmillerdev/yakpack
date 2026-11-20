@@ -107,6 +107,26 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
         <p className={styles.hint}>Pick {TEAM_SIZE} players. Each pick is final.</p>
       </div>
       <LimitBar q={q} used={used} team />
+      {/* The search stays put under the limit, and the team fills in below it, so the question never scrolls away. */}
+      {!full && (
+        <div>
+          <OptionPicker
+            key={picks.length}
+            list={{
+              label: `Your ${ordinal(picks.length + 1)} player`,
+              placeholder: `Pick your ${ordinal(picks.length + 1)} player…`,
+              noMatch: "Pick a player from the list.",
+              options: options,
+            }}
+            onPick={add}
+            check={(id) => (picks.includes(id) ? "Already in your team." : null)}
+            submitLabel="Add"
+            hideLabel
+            inline
+            hints
+          />
+        </div>
+      )}
       <ol className={styles.picks}>
         {team.length > 0 && <PickHead most={q.most} limited={q.limited} />}
         {team.map((p, i) => {
@@ -124,27 +144,8 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
             />
           );
         })}
-        {!full && (
-          <li>
-            <OptionPicker
-              key={picks.length}
-              list={{
-                label: `Your ${ordinal(picks.length + 1)} player`,
-                placeholder: `Pick your ${ordinal(picks.length + 1)} player…`,
-                noMatch: "Pick a player from the list.",
-                options: options,
-              }}
-              onPick={add}
-              check={(id) => (picks.includes(id) ? "Already in your team." : null)}
-              submitLabel="Add"
-              hideLabel
-              inline
-              hints
-            />
-          </li>
-        )}
-        {Array.from({ length: Math.max(0, TEAM_SIZE - picks.length - 1) }, (_, i) => (
-          <EmptyPick key={i} n={picks.length + i + 2} />
+        {Array.from({ length: TEAM_SIZE - picks.length }, (_, i) => (
+          <EmptyPick key={i} n={picks.length + i + 1} />
         ))}
       </ol>
       {saving === "saving" && <p className={ui.muted}>Saving your team…</p>}
