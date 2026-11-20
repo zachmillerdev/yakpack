@@ -13,19 +13,36 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   HONOURS,
+  LEAGUES_ABROAD,
   careerTotals,
+  clubSpells,
+  honourCount,
   honours,
   internationals,
+  playerOfTheMonth,
   premierLeagueSeasons,
   premierLeagueTitles,
   seasonEurope,
+  seasonInPremierLeague,
+  seasonLeague,
+  seasonName,
   seasonLinks,
+  teamOfTheYear,
 } from "./parse.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(HERE, ".cache");
 const PAGES = path.join(CACHE, "wikipedia-pages.json");
 const SEASON_PAGES = path.join(CACHE, "season-pages.json");
+const AWARD_PAGES = path.join(CACHE, "award-pages.json");
+/** The award lists: Player of the Month, and the PFA Team of the Year, one article per decade. */
+const POTM = "Premier League Player of the Month";
+const TOTY = [
+  "PFA Team of the Year (1990s)",
+  "PFA Team of the Year (2000s)",
+  "PFA Team of the Year (2010s)",
+  "PFA Team of the Year (2020s)",
+];
 const OUT = path.join(HERE, "../../src/games/offside/data");
 const API = "https://en.wikipedia.org/w/api.php";
 const AGENT = "yakpack-data-build/1.0 (https://yakpack.fun)";
@@ -120,8 +137,118 @@ for (const [title, text] of Object.entries(pages)) {
     ...internationals(text),
     // No Honours section: no honours.
     ...Object.fromEntries(Object.entries(HONOURS).map(([key, name]) => [key, honours(text, name)?.length ?? 0])),
+    titlesAbroad: honourCount(text, LEAGUES_ABROAD) ?? 0,
   });
 }
+// Club-season articles ("2009–10 Everton F.C. season"), downloaded once and cached (null for a season with no article);
+// --refresh downloads them again.
+const seasonPages =
+  !process.argv.includes("--refresh") && fs.existsSync(SEASON_PAGES) ? JSON.parse(fs.readFileSync(SEASON_PAGES, "utf8")) : {};
+async function fetchSeasons(titles) {
+  const toFetch = [...new Set(titles)].filter((t) => !(t in seasonPages));
+  if (toFetch.length) console.log(`Downloading ${toFetch.length} season articles`);
+  for (let i = 0; i < toFetch.length; i += 20) {
+    const batch = toFetch.slice(i, i + 20);
+    const d = await api({
+      action: "query",
+      prop: "revisions",
+      rvprop: "content",
+      rvslots: "main",
+      redirects: "1",
+      titles: batch.join("|"),
+    });
+    // Asked-for title → the article's own title, through spelling fixes and redirects.
+    const to = new Map([...(d.query.normalized ?? []), ...(d.query.redirects ?? [])].map((r) => [r.from, r.to]));
+    const found = new Map(d.query.pages.filter((p) => p.revisions).map((p) => [p.title, p.revisions[0].slots.main.content]));
+    for (const t of batch) {
+      let title = t;
+      while (to.has(title)) title = to.get(title);
+      seasonPages[t] = found.get(title) ?? null;
+    }
+    if (i % 400 === 0) {
+      console.log(`  ${i} of ${toFetch.length}`);
+      fs.writeFileSync(SEASON_PAGES, JSON.stringify(seasonPages));
+    }
+    await sleep(2000);
+  }
+  if (toFetch.length) fs.writeFileSync(SEASON_PAGES, JSON.stringify(seasonPages));
+}
+
+// Articles with no statistics table we can read: their Premier League games and goals from the club-season articles of
+// each club in their infobox, for the seasons that club was in the Premier League. Only when every one of those seasons
+// can be read, and the games add up to the infobox's league games for each spell (within a few: the infobox and the
+// season articles are kept up by different people). Their career totals and European games stay unknown.
+const known = new Set(players.map((p) => p.id));
+const candidates = [];
+for (const [title, text] of Object.entries(pages)) {
+  if (known.has(title)) continue;
+  let rows;
+  try {
+    rows = premierLeagueSeasons(text, plClubs);
+  } catch {
+    rows = null;
+  }
+  if (rows?.length) continue;
+  // Each spell's seasons at a Premier League club: from the season before it started (a January move) to its last.
+  const spells = clubSpells(text).map((s) => ({
+    ...s,
+    seasons: Array.from({ length: s.to - s.from + 2 }, (_, k) => s.from - 1 + k).filter((y) => y >= 1992 && plClubs.has(`${s.club}|${y}`)),
+  }));
+  if (spells.some((s) => s.seasons.length)) candidates.push({ title, text, spells });
+}
+await fetchSeasons(candidates.flatMap((c) => c.spells.flatMap((s) => s.seasons.map((y) => `${seasonName(y)} ${s.link} season`))));
+let added = 0;
+for (const { title, text, spells } of candidates) {
+  const name = title.replace(/\s*\(.*\)$/, "");
+  const seasons = [];
+  let ok = true;
+  for (const s of spells) {
+    let apps = 0;
+    for (const y of s.seasons) {
+      const article = seasonPages[`${seasonName(y)} ${s.link} season`];
+      if (!article) {
+        ok = false;
+        break;
+      }
+      if (!seasonInPremierLeague(article)) continue;
+      const league = seasonLeague(article, title, name);
+      // Not in the season's table: fine at either end of a spell (they'd left, or not yet arrived), not in the middle.
+      if (!league) {
+        if (y === s.from - 1 || y === s.from || y === s.to) continue;
+        ok = false;
+        break;
+      }
+      apps += league.apps;
+      if (league.apps) seasons.push({ season: y, club: s.club, ...league });
+    }
+    // Check against the infobox: the same, give or take, for a spell all in the Premier League; no more for one that wasn't.
+    const allIn = s.from >= 1992 && s.seasons.length >= s.to - s.from;
+    if (ok && s.apps != null && (allIn ? Math.abs(apps - s.apps) > Math.max(2, s.apps * 0.05) : apps > s.apps + 2)) ok = false;
+    if (!ok) break;
+  }
+  const games = seasons.reduce((n, s) => n + s.apps, 0);
+  if (!ok || games < MIN_GAMES) continue;
+  players.push({
+    id: title,
+    name: title.replace(/\s*\((?:[^)]*footballer[^)]*|[^)]*born[^)]*)\)$/, ""),
+    born: title.match(/born (\d{4})/)?.[1] ?? null,
+    goals: seasons.reduce((n, s) => n + s.goals, 0),
+    games,
+    titles: premierLeagueTitles(text)?.length ?? 0,
+    clubs: new Set(seasons.map((s) => s.club)).size,
+    seasons: new Set(seasons.map((s) => s.season)).size,
+    europeApps: null,
+    europeGoals: null,
+    careerApps: null,
+    careerGoals: null,
+    ...internationals(text),
+    ...Object.fromEntries(Object.entries(HONOURS).map(([key, name]) => [key, honours(text, name)?.length ?? 0])),
+    titlesAbroad: honourCount(text, LEAGUES_ABROAD) ?? 0,
+  });
+  added++;
+}
+console.log(`From club-season articles: ${added} more players (of ${candidates.length} without a readable table)`);
+
 // Two players with the same name: say which is which by their birth year (from the article's title).
 const byName = Map.groupBy(players, (p) => p.name);
 for (const same of byName.values()) if (same.length > 1) for (const p of same) if (p.born) p.name = `${p.name} (born ${p.born})`;
@@ -147,6 +274,10 @@ const STATS = [
   "leagueCups",
   "goldenBoots",
   "pfa",
+  "careerApps",
+  "titlesAbroad",
+  "potm",
+  "toty",
 ];
 for (const p of players) {
   p.europe = p.europeApps;
@@ -157,28 +288,7 @@ for (const p of players) {
 // article links to ("2009–10 Everton F.C. season"), but only when every season can be read. Downloaded once and cached
 // (null for a season with no article); --refresh downloads them again.
 const unknownEurope = players.filter((p) => p.europe == null);
-const seasonPages =
-  !process.argv.includes("--refresh") && fs.existsSync(SEASON_PAGES) ? JSON.parse(fs.readFileSync(SEASON_PAGES, "utf8")) : {};
-const toFetch = [...new Set(unknownEurope.flatMap((p) => seasonLinks(pages[p.id])))].filter((t) => !(t in seasonPages));
-if (toFetch.length) console.log(`Downloading ${toFetch.length} season articles`);
-for (let i = 0; i < toFetch.length; i += 20) {
-  const batch = toFetch.slice(i, i + 20);
-  const d = await api({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", redirects: "1", titles: batch.join("|") });
-  // Asked-for title → the article's own title, through spelling fixes and redirects.
-  const to = new Map([...(d.query.normalized ?? []), ...(d.query.redirects ?? [])].map((r) => [r.from, r.to]));
-  const found = new Map(d.query.pages.filter((p) => p.revisions).map((p) => [p.title, p.revisions[0].slots.main.content]));
-  for (const t of batch) {
-    let title = t;
-    while (to.has(title)) title = to.get(title);
-    seasonPages[t] = found.get(title) ?? null;
-  }
-  if (i % 400 === 0) {
-    console.log(`  ${i} of ${toFetch.length}`);
-    fs.writeFileSync(SEASON_PAGES, JSON.stringify(seasonPages));
-  }
-  await sleep(2000);
-}
-if (toFetch.length) fs.writeFileSync(SEASON_PAGES, JSON.stringify(seasonPages));
+await fetchSeasons(unknownEurope.flatMap((p) => seasonLinks(pages[p.id])));
 let filled = 0;
 for (const p of unknownEurope) {
   const name = p.id.replace(/\s*\(.*\)$/, "");
@@ -203,6 +313,61 @@ for (const p of unknownEurope) {
   filled++;
 }
 console.log(`European games from season articles: ${filled} of ${unknownEurope.length} players`);
+
+// A career total with fewer games than the Premier League alone is a table we've misread.
+for (const p of players) if (p.careerApps != null && p.careerApps < p.games) p.careerApps = null;
+
+// Player of the Month awards and PFA Team of the Year picks, counted from Wikipedia's lists of winners. The lists link a
+// winner by any name that leads to their article, so names that aren't a player's title are looked up (redirects).
+async function fetchPages(titles) {
+  const out = {};
+  for (let i = 0; i < titles.length; i += 20) {
+    const batch = titles.slice(i, i + 20);
+    const d = await api({
+      action: "query",
+      prop: "revisions",
+      rvprop: "content",
+      rvslots: "main",
+      redirects: "1",
+      titles: batch.join("|"),
+    });
+    const to = new Map([...(d.query.normalized ?? []), ...(d.query.redirects ?? [])].map((r) => [r.from, r.to]));
+    const found = new Map(d.query.pages.map((p) => [p.title, p.revisions?.[0].slots.main.content ?? null]));
+    for (const t of batch) {
+      let title = t;
+      while (to.has(title)) title = to.get(title);
+      out[t] = { title, text: found.get(title) ?? null };
+    }
+    await sleep(2000);
+  }
+  return out;
+}
+const awardPages =
+  !process.argv.includes("--refresh") && fs.existsSync(AWARD_PAGES) ? JSON.parse(fs.readFileSync(AWARD_PAGES, "utf8")) : null;
+const lists = awardPages?.lists ?? Object.fromEntries(Object.entries(await fetchPages([POTM, ...TOTY])).map(([t, p]) => [t, p.text]));
+const winners = { potm: playerOfTheMonth(lists[POTM]), toty: TOTY.flatMap((t) => teamOfTheYear(lists[t])) };
+const ids = new Set(players.map((p) => p.id));
+const unmatched = [...new Set(Object.values(winners).flat())].filter((t) => !ids.has(t));
+const aliases = { ...awardPages?.aliases };
+const toLook = unmatched.filter((t) => !(t in aliases));
+if (toLook.length) for (const [t, p] of Object.entries(await fetchPages(toLook))) aliases[t] = p.title;
+fs.writeFileSync(AWARD_PAGES, JSON.stringify({ lists, aliases }));
+for (const p of players) {
+  p.potm = 0;
+  p.toty = 0;
+}
+const byId = new Map(players.map((p) => [p.id, p]));
+for (const [stat, list] of Object.entries(winners)) {
+  const missed = [];
+  for (const t of list) {
+    const p = byId.get(t) ?? byId.get(aliases[t]);
+    if (p) p[stat]++;
+    else missed.push(t);
+  }
+  console.log(
+    `${stat}: ${list.length} awards, ${missed.length} to players not in the game${missed.length ? ` (${missed.join(", ")})` : ""}`,
+  );
+}
 const DAILY = [
   ["goals", "titles", [0, 1, 2, 3, 4, 5, 6]],
   ["games", "titles", [0, 1, 2, 3, 4, 5, 6]],
@@ -218,6 +383,14 @@ const DAILY = [
   ["clTitles", "titles", [0, 1, 2]],
   ["leagueCups", "titles", [0, 1]],
   ["seasons", "titles", [0, 1]],
+  ["careerApps", "games", [400, 750]],
+  ["careerApps", "titles", [0]],
+  ["titlesAbroad", "titles", [0]],
+  ["titlesAbroad", "games", [250]],
+  ["potm", "titles", [0, 2]],
+  ["goals", "potm", [0, 1, 2]],
+  ["toty", "titles", [0, 2]],
+  ["games", "toty", [0, 1]],
 ];
 const FRIENDS = [
   ["goals", "titles", [0, 1, 2]],
@@ -240,6 +413,16 @@ const FRIENDS = [
   ["leagueCups", "titles", [0]],
   ["seasons", "titles", [0]],
   ["goals", "pfa", [0]],
+  ["careerApps", "games", [50, 100, 200]],
+  ["careerApps", "titles", [0]],
+  ["titlesAbroad", "titles", [0]],
+  ["titlesAbroad", "games", [50, 100]],
+  ["potm", "titles", [0]],
+  ["potm", "goals", [25, 50]],
+  ["goals", "potm", [0]],
+  ["toty", "titles", [0, 1]],
+  ["toty", "goals", [10, 25]],
+  ["games", "toty", [0]],
 ];
 
 /** The best team of `size` under the limit: most `most`, with the total `limited` at most `limit`. Exact (by DP). */

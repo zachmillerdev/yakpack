@@ -13,3 +13,17 @@ export function premierLeagueSeasons(text: string, plClubs?: Set<string>): Seaso
 export function premierLeagueTitles(text: string): number[] | null;
 export function seasonLinks(text: string): string[];
 export function seasonEurope(article: string, title: string, name: string): { apps: number; goals: number } | null;
+export const LEAGUES_ABROAD: RegExp;
+export function honours(text: string, name: RegExp): number[] | null;
+export function honourCount(text: string, name: RegExp): number | null;
+export function careerTotals(
+  text: string,
+): { europeApps: number | null; europeGoals: number | null; careerApps: number | null; careerGoals: number | null } | null;
+export function playerOfTheMonth(article: string): string[];
+export function teamOfTheYear(article: string): string[];
+export function seasonLeague(article: string, title: string, name: string): { apps: number; goals: number } | null;
+export function seasonInPremierLeague(article: string): boolean;
+export function seasonName(year: number): string;
+export function clubSpells(
+  text: string,
+): { link: string; club: string; from: number; to: number; apps: number | null; goals: number | null }[];

@@ -3,7 +3,19 @@
 import { describe, expect, it } from "vitest";
 import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getPlayer, knows, roundOptions } from "./data";
 import { TEAM_SIZE, penalty, pickBand, score, shortCount } from "./settings";
-import { premierLeagueSeasons, premierLeagueTitles, seasonEurope, seasonLinks } from "../../../scripts/offside/parse.mjs";
+import {
+  LEAGUES_ABROAD,
+  careerTotals,
+  clubSpells,
+  honourCount,
+  playerOfTheMonth,
+  premierLeagueSeasons,
+  premierLeagueTitles,
+  seasonEurope,
+  seasonLeague,
+  seasonLinks,
+  teamOfTheYear,
+} from "../../../scripts/offside/parse.mjs";
 
 describe("players", () => {
   it("has a couple of thousand, each once, all with 20+ games", () => {
@@ -28,6 +40,13 @@ describe("players", () => {
     ["Thierry Henry", { caps: 123, intlGoals: 51, goldenBoots: 4, pfa: 2 }],
     ["Sergio Agüero", { caps: 101, leagueCups: 6, goldenBoots: 1 }],
     ["Mark Viduka", { caps: 43, europe: 54 }],
+    // League titles abroad (Monaco, then Barcelona twice), Player of the Month awards and PFA Team of the Year picks.
+    ["Thierry Henry", { titlesAbroad: 3, potm: 4, toty: 6 }],
+    ["Steven Gerrard", { titlesAbroad: 0, potm: 6, toty: 8, careerApps: 749 }],
+    ["Cristiano Ronaldo", { potm: 6 }],
+    ["Didier Drogba", { potm: 0 }],
+    // No statistics table: from the club-season articles.
+    ["Frank Leboeuf", { goals: 17, clubs: 1, titles: 0 }],
     ["Giovanni van Bronckhorst", { titles: 1 }],
   ])("%s has the right numbers", (id, stats) => {
     expect(getPlayer(id)).toMatchObject(stats);
@@ -99,6 +118,8 @@ describe("labels", () => {
     expect(shortCount(1, "clubs")).toBe("1 PL club");
     expect(shortCount(1, "caps")).toBe("1 intl cap");
     expect(shortCount(2, "faCups")).toBe("2 FA Cups");
+    expect(shortCount(1, "titlesAbroad")).toBe("1 title abroad");
+    expect(shortCount(1, "toty")).toBe("1 TOTY pick");
   });
 });
 
@@ -139,5 +160,70 @@ describe("reading Wikipedia's tables", () => {
     expect(seasonEurope(noEurope, "Lee Bowyer", "Lee Bowyer")).toEqual({ apps: 0, goals: 0 });
     const inEurope = `{{Efs start|Premier League|[[2009–10 UEFA Europa League|Europa League]]}}\n{{Efs player|name=[[Someone Else]]|1|0|1|0}}`;
     expect(seasonEurope(inEurope, "Lee Bowyer", "Lee Bowyer")).toBeNull();
+  });
+
+  it("counts every league title abroad, two in a year too, but not second tiers", () => {
+    const text = `\n==Honours==\n'''Olimpia'''\n* [[Paraguayan Primera División]]: [[1997]], [[2018 Apertura]], [[2018 Clausura]]\n'''Bayern Munich'''\n* [[Bundesliga]] (2): [[1999–2000 Bundesliga|1999–2000]], 2000–01\n* [[2. Bundesliga]]: 2010–11\n* [[Serie B]]: 2011–12\n* [[Football League First Division]]: 1990–91\n==References==\n`;
+    expect(honourCount(text, LEAGUES_ABROAD)).toBe(5);
+  });
+
+  it("reads career games from the Career total row, and leaves them unknown when it's incomplete or misread", () => {
+    const career = (total: string) =>
+      `\n==Career statistics==\n{| class="wikitable"\n|-\n!Club!!Season!!Apps!!Goals\n|-\n|Fulham||2008–09||37||1\n|-\n!colspan="2"|Career total\n${total}\n|}\n`;
+    expect(careerTotals(career("!400+20!!35"))).toMatchObject({ careerApps: 420, careerGoals: 35 });
+    expect(careerTotals(career("!854+!!1,168"))).toMatchObject({ careerApps: null });
+    expect(careerTotals(career("!12!!291"))).toMatchObject({ careerApps: null, careerGoals: null });
+  });
+
+  it("reads a league called the Premiership", () => {
+    const text = table(`|-\n|Bradford City||1999–00||[[Premier League|Premiership]]||30||2`);
+    expect(premierLeagueSeasons(text)).toEqual([{ season: 1999, club: "Bradford City", apps: 30, goals: 2 }]);
+  });
+
+  it("adds up a career's competitions when its total has a typo, and finds the games under any heading", () => {
+    const career = (sub: string, total: string) =>
+      `\n==Career statistics==\n{| class="wikitable"\n|-\n!rowspan=2|Club!!rowspan=2|Season!!colspan=2|League!!colspan=2|FA Cup!!colspan=2|Total\n|-\n${sub}\n|-\n|Fulham||2008–09||37||1||2||0||39||1\n|-\n!colspan=2|Career total\n${total}\n|}\n`;
+    expect(careerTotals(career("!Apps!!Goals!!Apps!!Goals!!Apps!!Goals", "!330!!20!!24!!2!!4:0!!22"))).toMatchObject({
+      careerApps: 354,
+      careerGoals: 22,
+    });
+    expect(careerTotals(career("!App!!Goals!!App!!Goals!!App!!Goals", "!330!!20!!24!!2!!21!!22"))).toMatchObject({ careerApps: 354 });
+    expect(careerTotals(career("!!!Goals!!!!Goals!!!!Goals", "!330!!20!!24!!2!!354!!22"))).toMatchObject({ careerApps: 354 });
+    // Blank cups and totals: the league alone isn't the career.
+    expect(careerTotals(career("!Apps!!Goals!!Apps!!Goals!!Apps!!Goals", "!330!!20!!!!!!!!"))).toMatchObject({
+      careerApps: null,
+      careerGoals: null,
+    });
+  });
+
+  it("reads club spells from the infobox", () => {
+    const text = `{{Infobox football biography\n| years1 = 1989–1998 | clubs1 = [[Manchester United F.C.|Manchester United]] | caps1 = 317 | goals1 = 12\n| years2 = 2006 | clubs2 = → [[Derby County F.C.|Derby County]] (loan) | caps2 = 7 | goals2 = 0\n}}`;
+    expect(clubSpells(text)).toEqual([
+      { link: "Manchester United F.C.", club: "Manchester United", from: 1989, to: 1998, apps: 317, goals: 12 },
+      { link: "Derby County F.C.", club: "Derby County", from: 2006, to: 2006, apps: 7, goals: 0 },
+    ]);
+  });
+
+  it("reads a player's league games from a club-season article, skipping squad lists without them", () => {
+    const article = `\n{| class="wikitable"\n|-\n!No.!!Name!!Signed from\n|-\n|7||Matt Le Tissier||Academy\n|}\n{| class="wikitable"\n|-\n!No.!!Name!!colspan=2|Premier League!!colspan=2|FA Cup\n|-\n! !! !! !!Goals!! !!Goals\n|-\n|7||Matt Le Tissier||0(4)||0||0(1)||0\n|}\n`;
+    expect(seasonLeague(article, "Matt Le Tissier", "Matt Le Tissier")).toEqual({ apps: 4, goals: 0 });
+    expect(seasonLeague(article, "Someone Else", "Someone Else")).toBeNull();
+  });
+
+  it("goes by the season's infobox for whether the club was in Europe", () => {
+    const article = (cups: string) =>
+      `{{Infobox football club season\n| league = [[Premier League]]\n${cups}\n}}\nThey qualified for the [[2017–18 UEFA Champions League]].`;
+    expect(seasonEurope(article("| cup1 = [[FA Cup]]"), "Danny Ings", "Danny Ings")).toEqual({ apps: 0, goals: 0 });
+    expect(seasonEurope(article("| cup1 = [[FA Cup]]\n| cup3 = [[UEFA Europa League]]"), "Danny Ings", "Danny Ings")).toBeNull();
+  });
+
+  it("reads the Player of the Month winners, by the article each name leads to", () => {
+    const list = `\n==List of winners==\n|{{sortname|Jürgen|Klinsmann}}\n|{{sortname||Edu|dab=footballer, born 1978}}\n|{{sortname|Alan|Smith|Alan Smith (footballer, born 1980)}}\n==Multiple winners==\n|{{sortname|Not|Counted}}\n`;
+    expect(playerOfTheMonth(list)).toEqual(["Jürgen Klinsmann", "Edu (footballer, born 1978)", "Alan Smith (footballer, born 1980)"]);
+  });
+
+  it("reads the PFA Team of the Year's Premier League picks, not the lower divisions'", () => {
+    const decade = `\n===2014–15===\n====Premier League====\n{|\n|-\n|GK\n!scope=row|[[David de Gea]] {{dagger}}\n|-\n|DF\n!scope=row|[[Gary Kelly (footballer, born 1974)|Gary Kelly]]\n|}\n====Championship====\n{|\n|-\n!scope=row|[[Someone Else]]\n|}\n`;
+    expect(teamOfTheYear(decade)).toEqual(["David de Gea", "Gary Kelly (footballer, born 1974)"]);
   });
 });

@@ -32,15 +32,20 @@ export const STAT_KEYS = [
   "leagueCups",
   "goldenBoots",
   "pfa",
+  "careerApps",
+  "titlesAbroad",
+  "potm",
+  "toty",
 ] as const;
 export type Stat = (typeof STAT_KEYS)[number];
 
 /**
  * How each stat is shown: a short label ("PL goals", "career goals": headings capitalise the first letter), one and many ("1 international cap", "3 Premier League titles"), and what a round asks for the most of ("Most
- * Premier League goals"). Goals, appearances, titles, clubs and seasons are Premier League only; the rest are a whole
- * career's (European games, career goals in all competitions, international caps, cups and awards).
+ * Premier League goals"). Goals, appearances, titles, clubs and seasons are Premier League only, and so are the Player of the
+ * Month awards and PFA Team of the Year picks; the rest are a whole career's (European games, career games and goals in all
+ * competitions, international caps, cups, league titles in other countries and awards).
  */
-export const STATS: Record<Stat, { short: string; one: string; many: string; most: string }> = {
+export const STATS: Record<Stat, { short: string; shortOne?: string; one: string; many: string; most: string }> = {
   goals: { short: "PL goals", one: "Premier League goal", many: "Premier League goals", most: "Premier League goals" },
   games: { short: "PL apps", one: "Premier League appearance", many: "Premier League appearances", most: "Premier League appearances" },
   titles: { short: "PL titles", one: "Premier League title", many: "Premier League titles", most: "Premier League titles" },
@@ -56,12 +61,22 @@ export const STATS: Record<Stat, { short: string; one: string; many: string; mos
   leagueCups: { short: "League Cups", one: "League Cup", many: "League Cups", most: "League Cups" },
   goldenBoots: { short: "Golden Boots", one: "Golden Boot", many: "Golden Boots", most: "Golden Boots" },
   pfa: { short: "PFA awards", one: "PFA award", many: "PFA awards", most: "PFA Player of the Year awards" },
+  careerApps: { short: "career apps", one: "career appearance", many: "career appearances", most: "career appearances" },
+  titlesAbroad: {
+    short: "titles abroad",
+    shortOne: "title abroad",
+    one: "league title abroad",
+    many: "league titles abroad",
+    most: "league titles abroad",
+  },
+  potm: { short: "POTM awards", one: "Player of the Month award", many: "Player of the Month awards", most: "Player of the Month awards" },
+  toty: { short: "TOTY picks", one: "Team of the Year pick", many: "Team of the Year picks", most: "PFA Team of the Year picks" },
 };
 
 /** "184 PL goals", "1 PL club": a number with its short heading, where there's no room for headings. */
 export function shortCount(n: number, stat: Stat) {
-  const label = STATS[stat].short;
-  return `${n.toLocaleString("en-US")} ${n === 1 ? label.replace(/s$/, "") : label}`;
+  const { short, shortOne = short.replace(/s$/, "") } = STATS[stat];
+  return `${n.toLocaleString("en-US")} ${n === 1 ? shortOne : short}`;
 }
 
 /** "3 Premier League titles", "1 international cap" */
