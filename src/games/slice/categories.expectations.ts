@@ -667,6 +667,19 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { "whale shark": "Whale shark", "basking shark": "Basking shark", "great white": "Great white shark", "great white shark": "Great white shark", "tiger shark": "Tiger shark", "manta ray": "Giant oceanic manta ray", manta: "Giant oceanic manta ray", "giant sunfish": "Giant sunfish", "ocean sunfish": "Ocean sunfish", "mola mola": "Ocean sunfish", "beluga sturgeon": "Beluga sturgeon", sturgeon: "Beluga sturgeon" },
     no: ["Shark", "Sunfish", "Blue whale", "Greenland shark", "Marlin", "Bluefin tuna", "Hammerhead shark", "Reef manta ray"],
   },
+  // ── Games and Bond, added 2026-11 ──
+  "scrabble-tiles": {
+    ok: { e: "E", a: "A", i: "I", o: "O", n: "N", r: "R", t: "T", d: "D / L / S / U", l: "D / L / S / U", s: "D / L / S / U", u: "D / L / S / U", "letter e": "E" },
+    no: ["G", "B", "C", "H", "Z", "Q", "Blank"],
+  },
+  "pokemon-types": {
+    ok: { water: "Water", "water type": "Water", normal: "Normal", grass: "Grass", flying: "Flying", psychic: "Psychic", bug: "Bug", poison: "Poison", fire: "Fire", "fire-type": "Fire" },
+    no: ["Ground", "Rock", "Fighting", "Dragon", "Electric", "Dark", "Ghost", "Steel", "Fairy", "Ice"],
+  },
+  "bond-actors": {
+    ok: { "roger moore": "Roger Moore", moore: "Roger Moore", "sean connery": "Sean Connery", connery: "Sean Connery", "daniel craig": "Daniel Craig", craig: "Daniel Craig", "pierce brosnan": "Pierce Brosnan", "timothy dalton": "Timothy Dalton", "george lazenby": "George Lazenby" },
+    no: ["David Niven", "Idris Elba", "Henry Cavill", "Barry Nelson", "Roger", "Sean", "Daniel"],
+  },
 };
 
 /**
