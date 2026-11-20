@@ -680,6 +680,14 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { "roger moore": "Roger Moore", moore: "Roger Moore", "sean connery": "Sean Connery", connery: "Sean Connery", "daniel craig": "Daniel Craig", craig: "Daniel Craig", "pierce brosnan": "Pierce Brosnan", "timothy dalton": "Timothy Dalton", "george lazenby": "George Lazenby" },
     no: ["David Niven", "Idris Elba", "Henry Cavill", "Barry Nelson", "Roger", "Sean", "Daniel"],
   },
+  "most-grown-crops": {
+    ok: { sugarcane: "Sugar cane", "sugar cane": "Sugar cane", corn: "Maize", maize: "Maize", rice: "Rice", wheat: "Wheat", "palm oil": "Oil palm fruit", "oil palm": "Oil palm fruit", soy: "Soybeans", soybeans: "Soybeans", potato: "Potatoes", potatoes: "Potatoes", cassava: "Cassava", manioc: "Cassava" },
+    no: ["Sugar", "Sugar beet", "Barley", "Tomatoes", "Bananas", "Sorghum", "Coffee", "Cotton", "Beans", "Vegetables"],
+  },
+  "university-endowments": {
+    ok: { harvard: "Harvard", "yale university": "Yale", stanford: "Stanford", princeton: "Princeton", mit: "MIT", "massachusetts institute of technology": "MIT", "university of texas": "University of Texas System", "ut austin": "University of Texas System", upenn: "Penn", "university of pennsylvania": "Penn", "texas a&m": "Texas A&M System", tamu: "Texas A&M System" },
+    no: ["Texas", "Penn State", "Michigan", "University of Michigan", "Columbia", "Notre Dame", "Duke", "Northwestern", "University of California", "Caltech"],
+  },
 };
 
 /**
