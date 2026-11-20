@@ -7,10 +7,10 @@ export const GAME = "offside";
 /** Players in a Daily team. */
 export const TEAM_SIZE = 5;
 
-/** With friends: up to this many players in a room, how many questions a game, and the seconds to answer each. */
+/** With friends: up to this many players in a room, how many questions a game, and the seconds to answer each (0: no limit). */
 export const MAX_PLAYERS = 8;
 export const QUESTION_COUNTS = [3, 5, 10] as const;
-export const ANSWER_SECONDS = [30, 45, 60] as const;
+export const ANSWER_SECONDS = [30, 45, 60, 0] as const;
 
 /** Days before a Daily question can come back (there are fewer questions than Slice's categories). */
 export const REPEAT_WINDOW = 14;

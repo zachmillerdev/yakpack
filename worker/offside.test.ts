@@ -117,7 +117,26 @@ describe("with friends", () => {
     players[0].send({ type: "settings", settings: { questions: 3, seconds: 45 } });
     view = await players[0].state((r) => r.settings.questions === 3);
     expect(view.settings).toEqual({ questions: 3, seconds: 45 });
+    players[0].send({ type: "settings", settings: { questions: 3, seconds: 0 } });
+    view = await players[0].state((r) => r.settings.seconds === 0);
+    expect(view.settings).toEqual({ questions: 3, seconds: 0 });
     expect(await refused("offside", code, "ann")).toBe("name_taken");
+  });
+
+  it("waits for everyone with no time limit", async () => {
+    const { players } = await lobby("Ann", "Bob");
+    players[0].send({ type: "settings", settings: { questions: 3, seconds: 0 } });
+    await players[0].state((r) => r.settings.seconds === 0);
+    players[0].send({ type: "start" });
+    let view = await players[0].state((r) => r.phase === "question");
+    expect(view.deadline).toBeNull();
+    const q = FRIENDS_QUESTIONS.find((f) => f.id === view.question!.id)!;
+    players[0].send({ type: "answer", pick: q.best[0] });
+    view = await players[1].state((r) => r.players[0].answered);
+    expect(view.phase).toBe("question");
+    players[1].send({ type: "answer", pick: q.best[0] });
+    view = await players[0].state((r) => r.phase === "reveal");
+    expect(view.answers.map((a) => a.points)).toEqual([100, 100]);
   });
 
   it("hides picks until everyone's in, scores them out of 100, and saves the game at the end", async () => {

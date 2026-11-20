@@ -164,7 +164,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
                   aria-pressed={room.settings.seconds === s}
                   onClick={() => set({ seconds: s })}
                 >
-                  {s}s
+                  {s ? `${s}s` : "Unlimited"}
                 </button>
               ))}
             </div>
@@ -207,7 +207,8 @@ function QuestionHead({ room, right }: { room: RoomView; right?: string }) {
 }
 
 function Question({ room, you, send }: { room: RoomView; you: string; send: Send }) {
-  const now = useNow(true);
+  const timed = room.settings.seconds > 0;
+  const now = useNow(timed);
   const q = room.question!;
   const options = useMemo(() => roundOptions(q), [q]);
   const [mine, setMine] = useState<string | null>(null);
@@ -218,7 +219,7 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
 
   return (
     <section className={ui.panel}>
-      <QuestionHead room={room} right={`0:${String(left).padStart(2, "0")}`} />
+      <QuestionHead room={room} right={timed ? `0:${String(left).padStart(2, "0")}` : undefined} />
       <div style={{ marginTop: 10 }}>
         {/* Your pick's numbers (and so how it scores) stay hidden until the reveal, like everyone else's. */}
         <LimitBar q={q} />
@@ -248,9 +249,11 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
           />
         </div>
       )}
-      <div className={styles.timer} aria-hidden="true">
-        <i style={{ width: `${(100 * left) / room.settings.seconds}%` }} />
-      </div>
+      {timed && (
+        <div className={styles.timer} aria-hidden="true">
+          <i style={{ width: `${(100 * left) / room.settings.seconds}%` }} />
+        </div>
+      )}
       <div className={styles.who}>
         {room.players.map((p) => (
           <span key={p.id} className={p.answered ? styles.whoDone : ""}>

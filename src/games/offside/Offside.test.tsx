@@ -209,12 +209,22 @@ describe("a room with friends", () => {
     expect(screen.getByText("Players (2/8)")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "10" }));
     await user.click(screen.getByRole("button", { name: "60s" }));
+    await user.click(screen.getByRole("button", { name: "Unlimited" }));
     await user.click(screen.getByRole("button", { name: "Start game" }));
     expect(ws.messages).toEqual([
       { type: "settings", settings: { questions: 10, seconds: 30 } },
       { type: "settings", settings: { questions: 5, seconds: 60 } },
+      { type: "settings", settings: { questions: 5, seconds: 0 } },
       { type: "start" },
     ]);
+  });
+
+  it("shows no clock with no time limit", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/offside?room=KQTR");
+    await inRoom(view({ phase: "question", question: Q, settings: { questions: 5, seconds: 0 } }));
+    expect(screen.getByText("Round 1 of 5")).toBeInTheDocument();
+    expect(screen.queryByText(/^0:\d\d$/)).toBeNull();
   });
 
   it("sends your pick, shows who's answered, then everyone's picks and points, and the standings", async () => {

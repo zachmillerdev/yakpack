@@ -186,7 +186,7 @@ export class OffsideRoom extends DurableObject<Env> {
         if (!isHost || room.phase !== "lobby") return;
         const questions = QUESTION_COUNTS.find((n) => n === msg.settings?.questions);
         const seconds = ANSWER_SECONDS.find((s) => s === msg.settings?.seconds);
-        if (questions && seconds) room.settings = { questions, seconds };
+        if (questions && seconds !== undefined) room.settings = { questions, seconds };
         break;
       }
       case "start":
@@ -196,7 +196,7 @@ export class OffsideRoom extends DurableObject<Env> {
         break;
       }
       case "answer": {
-        if (room.phase !== "question" || !room.deadline || Date.now() > room.deadline) return;
+        if (room.phase !== "question" || (room.deadline && Date.now() > room.deadline)) return;
         const q = question(room.questions[room.index]);
         const pick = typeof msg.pick === "string" ? getPlayer(msg.pick) : undefined;
         if (!q || !pick || !knows(pick, q)) return;
@@ -327,7 +327,8 @@ export class OffsideRoom extends DurableObject<Env> {
     room.index = index;
     room.picks = {};
     room.phase = "question";
-    room.deadline = Date.now() + room.settings.seconds * 1000;
+    // No limit: the round waits until everyone's answered (or left).
+    room.deadline = room.settings.seconds ? Date.now() + room.settings.seconds * 1000 : null;
   }
 
   /** Everyone's in, or time's up: score this question's picks and show them. */
