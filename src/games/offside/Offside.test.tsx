@@ -209,6 +209,7 @@ describe("a room with friends", () => {
     expect(screen.getByText("Players (2/8)")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "10" }));
     await user.click(screen.getByRole("button", { name: "60s" }));
+    expect(screen.getByRole("button", { name: "Unlimited" })).toHaveTextContent("∞");
     await user.click(screen.getByRole("button", { name: "Unlimited" }));
     await user.click(screen.getByRole("button", { name: "Start game" }));
     expect(ws.messages).toEqual([

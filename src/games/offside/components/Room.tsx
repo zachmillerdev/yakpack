@@ -160,11 +160,12 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
                 <button
                   key={s}
                   type="button"
+                  aria-label={s ? undefined : "Unlimited"}
                   disabled={!isHost}
                   aria-pressed={room.settings.seconds === s}
                   onClick={() => set({ seconds: s })}
                 >
-                  {s ? `${s}s` : "Unlimited"}
+                  {s ? `${s}s` : <span className={ui.inf}>∞</span>}
                 </button>
               ))}
             </div>

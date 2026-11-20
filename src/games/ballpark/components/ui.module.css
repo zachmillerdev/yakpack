@@ -215,6 +215,16 @@
   cursor: default;
 }
 
+/* "∞" for no time limit: the mono font squeezes it into one narrow character, so it's in the body font, a little bigger,
+   and as wide as "30s" (3 mono characters at the button's size). */
+.inf {
+  display: inline-block;
+  min-width: 1.62rem;
+  font: 500 1.3rem/0.6 var(--f-body);
+  text-align: center;
+  vertical-align: -0.1em;
+}
+
 /* Scoreboard-style numbers */
 .digits {
   font-family: var(--f-mono);
