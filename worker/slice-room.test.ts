@@ -351,7 +351,7 @@ describe("the daily pie", () => {
       history: { categoryId: string; foundBy: (string | null)[]; log: unknown[] }[];
       settings: { rounds: number };
     }>("slice", name, (r) => {
-      const extra = ["populous-countries", "largest-countries"].filter((id) => !r.categoryIds.includes(id));
+      const extra = ["populous-countries", "biggest-countries"].filter((id) => !r.categoryIds.includes(id));
       r.categoryIds = [...r.categoryIds, ...extra, ...r.categoryIds].slice(0, 10);
       r.settings.rounds = 10;
       r.round = 6;
