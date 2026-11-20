@@ -347,6 +347,22 @@
       "bestScore": 653
     },
     {
+      "id": "goals-games-50",
+      "most": "goals",
+      "limited": "games",
+      "limit": 50,
+      "best": ["Tony Yeboah"],
+      "bestScore": 24
+    },
+    {
+      "id": "goals-games-75",
+      "most": "goals",
+      "limited": "games",
+      "limit": 75,
+      "best": ["Nicolas Jackson"],
+      "bestScore": 30
+    },
+    {
       "id": "goals-games-100",
       "most": "goals",
       "limited": "games",
@@ -371,12 +387,28 @@
       "bestScore": 184
     },
     {
+      "id": "goals-games-400",
+      "most": "goals",
+      "limited": "games",
+      "limit": 400,
+      "best": ["Harry Kane"],
+      "bestScore": 213
+    },
+    {
       "id": "games-clubs-1",
       "most": "games",
       "limited": "clubs",
       "limit": 1,
       "best": ["Ryan Giggs"],
       "bestScore": 632
+    },
+    {
+      "id": "games-clubs-4",
+      "most": "games",
+      "limited": "clubs",
+      "limit": 4,
+      "best": ["Gareth Barry"],
+      "bestScore": 653
     },
     {
       "id": "goals-clubs-1",
@@ -403,20 +435,60 @@
       "bestScore": 572
     },
     {
-      "id": "titles-games-100",
+      "id": "games-goals-55",
+      "most": "games",
+      "limited": "goals",
+      "limit": 55,
+      "best": ["Gareth Barry"],
+      "bestScore": 653
+    },
+    {
+      "id": "titles-games-50",
       "most": "titles",
       "limited": "games",
-      "limit": 100,
-      "best": ["João Cancelo"],
+      "limit": 50,
+      "best": ["Benjamin Mendy"],
       "bestScore": 3
     },
     {
-      "id": "titles-games-200",
+      "id": "titles-games-150",
       "most": "titles",
       "limited": "games",
-      "limit": 200,
+      "limit": 150,
       "best": ["Aymeric Laporte"],
       "bestScore": 5
+    },
+    {
+      "id": "titles-games-250",
+      "most": "titles",
+      "limited": "games",
+      "limit": 250,
+      "best": ["Ole Gunnar Solskjær"],
+      "bestScore": 6
+    },
+    {
+      "id": "titles-games-350",
+      "most": "titles",
+      "limited": "games",
+      "limit": 350,
+      "best": ["Denis Irwin"],
+      "bestScore": 7
+    },
+    {
+      "id": "titles-games-400",
+      "most": "titles",
+      "limited": "games",
+      "limit": 400,
+      "best": ["Gary Neville"],
+      "bestScore": 8
+    },
+    {
+      "id": "titles-games-500",
+      "most": "titles",
+      "limited": "games",
+      "limit": 500,
+      "best": ["Paul Scholes"],
+      "bestScore": 11
     },
     {
       "id": "goals-caps-0",
@@ -425,6 +497,14 @@
       "limit": 0,
       "best": ["Kevin Campbell (footballer)"],
       "bestScore": 82
+    },
+    {
+      "id": "goals-caps-1",
+      "most": "goals",
+      "limited": "caps",
+      "limit": 1,
+      "best": ["Kevin Davies"],
+      "bestScore": 88
     },
     {
       "id": "goals-caps-5",
@@ -449,6 +529,30 @@
       "limit": 0,
       "best": ["Matt Le Tissier"],
       "bestScore": 101
+    },
+    {
+      "id": "goals-europe-20",
+      "most": "goals",
+      "limited": "europe",
+      "limit": 20,
+      "best": ["Jamie Vardy"],
+      "bestScore": 145
+    },
+    {
+      "id": "goals-europe-40",
+      "most": "goals",
+      "limited": "europe",
+      "limit": 40,
+      "best": ["Teddy Sheringham"],
+      "bestScore": 146
+    },
+    {
+      "id": "goals-europe-50",
+      "most": "goals",
+      "limited": "europe",
+      "limit": 50,
+      "best": ["Robbie Fowler"],
+      "bestScore": 163
     },
     {
       "id": "europe-titles-0",
@@ -481,6 +585,14 @@
       "limit": 25,
       "best": ["Zlatan Ibrahimović"],
       "bestScore": 511
+    },
+    {
+      "id": "careerGoals-goals-75",
+      "most": "careerGoals",
+      "limited": "goals",
+      "limit": 75,
+      "best": ["Luis Suárez (Uruguayan footballer)"],
+      "bestScore": 548
     },
     {
       "id": "goals-goldenBoots-0",
