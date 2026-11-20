@@ -654,6 +654,19 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { "st petersburg": "Saint Petersburg", leningrad: "Saint Petersburg", novosibirsk: "Novosibirsk", ekaterinburg: "Yekaterinburg", kazan: "Kazan", "nizhny novgorod": "Nizhny Novgorod", chelyabinsk: "Chelyabinsk", krasnoyarsk: "Krasnoyarsk", samara: "Samara" },
     no: ["Moscow", "Ufa", "Rostov", "Volgograd", "Vladivostok", "Sochi"],
   },
+  // ── Animals, added 2026-11 ──
+  "fastest-land-animals": {
+    ok: { cheetah: "Cheetah", ostrich: "Ostrich", pronghorn: "Pronghorn", gazelle: "Thomson's gazelle", "thomsons gazelle": "Thomson's gazelle", tsessebe: "Tsessebe", topi: "Tsessebe", horse: "Horse", "quarter horse": "Horse", springbok: "Springbok", wildebeest: "Blue wildebeest", gnu: "Blue wildebeest", cheeta: "Cheetah" },
+    no: ["Lion", "Greyhound", "Leopard", "Jaguar", "Kangaroo", "Zebra", "Antelope", "Grant's gazelle", "Hartebeest"],
+  },
+  "heaviest-birds": {
+    ok: { ostrich: "Ostrich", "somali ostrich": "Ostrich", cassowary: "Cassowary", emu: "Emu", "emperor penguin": "Emperor penguin", rhea: "Rhea", "king penguin": "King penguin", "kori bustard": "Kori bustard", condor: "Andean condor", "andean condor": "Andean condor" },
+    no: ["Penguin", "Albatross", "Pelican", "Turkey", "Swan", "California condor", "Bald eagle", "Dodo"],
+  },
+  "largest-fish": {
+    ok: { "whale shark": "Whale shark", "basking shark": "Basking shark", "great white": "Great white shark", "great white shark": "Great white shark", "tiger shark": "Tiger shark", "manta ray": "Giant oceanic manta ray", manta: "Giant oceanic manta ray", "giant sunfish": "Giant sunfish", "ocean sunfish": "Ocean sunfish", "mola mola": "Ocean sunfish", "beluga sturgeon": "Beluga sturgeon", sturgeon: "Beluga sturgeon" },
+    no: ["Shark", "Sunfish", "Blue whale", "Greenland shark", "Marlin", "Bluefin tuna", "Hammerhead shark", "Reef manta ray"],
+  },
 };
 
 /**
@@ -1353,5 +1366,9 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "serie-a-titles": {
     ok: { Juventus: "Juventus", "Inter Milan": "Inter Milan", "AC Milan": "AC Milan", "Pro Vercelli": "Pro Vercelli", Napoli: "Napoli" },
     no: ["Roma", "Lazio", "Fiorentina", "Casale", "Sampdoria"],
+  },
+  "nuclear-reactors": {
+    ok: { "United States": "United States", China: "China", France: "France", Japan: "Japan / Ukraine", Ukraine: "Japan / Ukraine" },
+    no: ["United Kingdom", "Spain", "Sweden", "Germany", "Pakistan"],
   },
 };
