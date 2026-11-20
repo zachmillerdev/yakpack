@@ -20,7 +20,7 @@ export type Stat = "goals" | "games" | "titles" | "clubs";
 /** How each stat is shown. */
 export const STATS: Record<Stat, { emoji: string; one: string; many: string }> = {
   goals: { emoji: "⚽", one: "goal", many: "goals" },
-  games: { emoji: "👕", one: "game", many: "games" },
+  games: { emoji: "👕", one: "appearance", many: "appearances" },
   titles: { emoji: "🏆", one: "title", many: "titles" },
   clubs: { emoji: "🏟️", one: "club", many: "clubs" },
 };
@@ -45,12 +45,8 @@ export const PER_ONE_OVER = 0.25;
 /** Your score: the total, less the penalty for going over, to the nearest whole number. */
 export const score = (total: number, used: number, limit: number) => Math.round(total * (1 - penalty(used, limit)));
 
-/** What going over costs, in words for the limit bar: "Each title over costs 25%" or "Going over costs the share you're over by". */
-export function penaltyRule(limited: Stat, limit: number): string {
-  return limit < SMALL_LIMIT
-    ? `Each ${STATS[limited].one} over costs ${PER_ONE_OVER * 100}% of your score`
-    : `Going over costs the share you're over by`;
-}
+/** What going over costs, in words for the limit bar: one line for every limit (the details are in `penalty`). */
+export const PENALTY_RULE = "The further over you go, the more points you lose.";
 
 /**
  * How good one pick was, for its square: against the best possible team's average pick. 🟩 at least 75% of it, 🟨 at

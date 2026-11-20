@@ -1,6 +1,6 @@
 // Small pieces shared by Offside's screens: the question as chips, the limit bar, and a picked player's row.
 import type { Question } from "../data";
-import { STATS, count, penalty, penaltyRule, type Stat } from "../settings";
+import { PENALTY_RULE, STATS, count, penalty, type Stat } from "../settings";
 import styles from "../Offside.module.css";
 
 type Shown = Pick<Question, "most" | "limited" | "limit">;
@@ -37,9 +37,7 @@ export function LimitBar({ q, used, team = false }: { q: Shown; used: number; te
           {over ? ` · −${cost}%` : ""}
         </span>
       </div>
-      <span className={styles.limitRule}>
-        {over ? penaltyRule(q.limited, q.limit) : team ? "For your whole team" : penaltyRule(q.limited, q.limit)}
-      </span>
+      <span className={styles.limitRule}>{!over && team ? "For your whole team" : PENALTY_RULE}</span>
       {small ? (
         <div className={styles.pips} aria-hidden="true">
           {Array.from({ length: Math.max(used, q.limit) }, (_, i) => (
