@@ -77,8 +77,9 @@ describe("the Daily", () => {
     const { grid } = (await start.json()) as { grid: PublicGrid; number: number };
     expect(grid.size).toBe(5);
 
-    // Real words count once each, in any case; made-up words and words not in this grid don't.
-    const real = grid.words.slice(0, 3);
+    // Real words count once each, in any case; made-up words and words not in this grid don't. (Not the best word: it's
+    // sent on its own below, and on some grids it sorts into the first few words.)
+    const real = grid.words.filter((w) => w !== grid.hidden).slice(0, 3);
     const finish = await post(`/api/dibs/daily/${day}/finish`, ann.cookie, {
       words: [...real, real[0].toUpperCase(), "qqqq", grid.words.includes("zyzzyva") ? "" : "zyzzyva", grid.hidden],
     });
