@@ -27,7 +27,7 @@ interface Props {
   hideLabel?: boolean;
   /** Keep the submit button beside the box, even on a phone. */
   inline?: boolean;
-  /** Show a search icon and a dropdown arrow in the box, so it reads as a list to pick from (Slice). */
+  /** Show a search icon in the box, so it reads as a search (Slice). No dropdown arrow: the list only opens as you type. */
   hints?: boolean;
   /** Extra class for the refusal message under the box (Slice floats it over the page). */
   errorClassName?: string;
@@ -131,11 +131,6 @@ export default function OptionPicker({
             onKeyDown={onKeyDown}
             onBlur={() => setOpen(false)}
           />
-          {hints && (
-            <svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 10l5 5 5-5" />
-            </svg>
-          )}
           {suggestions.length > 0 && (
             <ul id={listId} className={styles.suggestions} role="listbox">
               {suggestions.map((c, i) => (
