@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { OffsideGameResult } from "../../../lib/apiTypes";
 import type { Finished } from "../../../lib/daily/DailyPage";
-import { STATS, TEAM_SIZE, count, pickBand, type Stat } from "../settings";
+import { STATS, TEAM_SIZE, count, penalty, pickBand, type Stat } from "../settings";
 import { fetchGame } from "../lib/api";
 import { QuestionChips } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
@@ -71,15 +71,26 @@ export default function DailyDetail({ r }: { r: Finished }) {
           ))}
         </ul>
         <div className={`${styles.teamRow} ${styles.teamTotal}`}>
-          <span className={styles.teamName}>Total {over && <span className={styles.offsideTag}>🚩 Offside</span>}</span>
+          <span className={styles.teamName}>Total</span>
           <span>{game.total.toLocaleString("en-US")}</span>
           <span className={over ? styles.teamOver : ""}>{game.used.toLocaleString("en-US")}</span>
         </div>
+        {/* Offside: what going over cost, then the score that counts. */}
         {over && (
-          <p className={ui.muted} style={{ marginTop: 6 }}>
-            {(game.used - q.limit).toLocaleString("en-US")} over the limit of {q.limit.toLocaleString("en-US")}: {count(game.total, q.most)}{" "}
-            became {game.score.toLocaleString("en-US")}.
-          </p>
+          <>
+            <div className={`${styles.teamRow} ${styles.teamPenalty}`}>
+              <span className={styles.teamName}>
+                <span className={styles.offsideTag}>🚩 Offside</span> −{Math.round(penalty(game.used, q.limit) * 100)}%
+              </span>
+              <span>−{(game.total - game.score).toLocaleString("en-US")}</span>
+              <span />
+            </div>
+            <div className={`${styles.teamRow} ${styles.teamTotal}`}>
+              <span className={styles.teamName}>Score</span>
+              <span>{game.score.toLocaleString("en-US")}</span>
+              <span />
+            </div>
+          </>
         )}
       </section>
       <div className={styles.fyi}>

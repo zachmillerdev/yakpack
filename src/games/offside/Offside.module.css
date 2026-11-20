@@ -508,6 +508,14 @@
 .teamOver {
   color: var(--bad);
 }
+.teamPenalty {
+  color: var(--bad);
+  font-weight: 600;
+}
+.teamPenalty > span:nth-child(2) {
+  justify-self: end;
+  font: 700 0.85rem var(--f-mono);
+}
 .offsideTag {
   flex: none;
   white-space: nowrap;

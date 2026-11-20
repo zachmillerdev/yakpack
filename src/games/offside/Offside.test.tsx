@@ -114,7 +114,8 @@ describe("playing the Daily", () => {
 });
 
 describe("the results", () => {
-  it("leads with Top %, then your score in goals, your team and the best possible team", async () => {
+  // A finished Daily: 947 goals, with `used` titles (the limit is 1) and the score after any penalty.
+  function showResults(used: number, score: number) {
     const picks = ["Harry Kane", "Alan Shearer", "Jermain Defoe", "Robbie Fowler", "Les Ferdinand"].map(player);
     const best = ["Jermain Defoe", "Alan Shearer", "Robbie Fowler", "Les Ferdinand", "Harry Kane"].map(player);
     api({
@@ -141,18 +142,31 @@ describe("the results", () => {
         question: { id: QUESTION.id, most: "goals", limited: "titles", limit: 1 },
         picks,
         total: 947,
-        used: 1,
-        score: 947,
+        used,
+        score,
         best,
         bestScore: 947,
       } satisfies OffsideGameResult,
     });
     renderApp(`/offside/daily/${day}`);
+  }
+
+  it("leads with Top %, then your score in goals, your team and the best possible team", async () => {
+    showResults(1, 947);
     expect((await screen.findAllByText(/^Top \d+%$/)).length).toBeGreaterThan(0);
     expect(screen.getByText("Premier League goals")).toBeInTheDocument();
     expect(await screen.findByText("Your team")).toBeInTheDocument();
     expect(screen.getByText("Best possible team")).toBeInTheDocument();
     expect(screen.queryByText("🚩 Offside")).toBeNull();
+  });
+
+  it("takes what going offside cost off the total, under the team", async () => {
+    // 2 titles under a limit of 1: a quarter off.
+    showResults(2, 710);
+    expect(await screen.findByText("🚩 Offside")).toBeInTheDocument();
+    expect(screen.getByText("−237")).toBeInTheDocument();
+    expect(screen.getByText("Score")).toBeInTheDocument();
+    expect(screen.getByText("710")).toBeInTheDocument();
   });
 });
 
