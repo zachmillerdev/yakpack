@@ -1,4 +1,5 @@
 // The shapes of the site's API responses, shared by the Worker (which sends them) and the pages (which read them).
+import type { Stat as OffsideStat } from "../games/offside/settings";
 
 /** GET /api/me */
 export interface Me {
@@ -119,15 +120,8 @@ export interface DibsStats {
   third: number;
 }
 
-/** One player in an Offside game, with every stat (the question says which two count). */
-export interface OffsidePlayer {
-  id: string;
-  name: string;
-  goals: number;
-  games: number;
-  titles: number;
-  clubs: number;
-}
+/** One player in an Offside game, with every stat (the round says which two count). */
+export type OffsidePlayer = { id: string; name: string } & Record<OffsideStat, number>;
 
 /**
  * One Offside Daily: the question, your team in pick order, your score (after any penalty for going over), and the
@@ -141,7 +135,7 @@ export interface OffsideGameResult {
   number: number;
   finishedAt: number;
   isYou: boolean;
-  question: { id: string; most: "goals" | "games"; limited: "titles" | "games" | "clubs"; limit: number };
+  question: { id: string; most: OffsideStat; limited: OffsideStat; limit: number };
   picks: OffsidePlayer[];
   /** Your team's total before any penalty, how much of the limit it used, and your score. */
   total: number;
@@ -159,7 +153,7 @@ export interface OffsideFriendsResult {
   finishedAt: number;
   players: { name: string; score: number; place: number; isYou: boolean }[];
   questions: {
-    question: { id: string; most: "goals" | "games" | "titles" | "clubs"; limited: "goals" | "games" | "titles" | "clubs"; limit: number };
+    question: { id: string; most: OffsideStat; limited: OffsideStat; limit: number };
     best: { id: string; name: string; most: number; limited: number } | null;
     /** Best first. */
     answers: { name: string; pick: { id: string; name: string; most: number; limited: number } | null; points: number }[];

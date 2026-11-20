@@ -143,6 +143,174 @@
       "limit": 8,
       "best": ["Gareth Barry", "Ryan Giggs", "Jamie Carragher", "Steven Gerrard", "Paul Scholes"],
       "bestScore": 2796
+    },
+    {
+      "id": "goals-caps-25",
+      "most": "goals",
+      "limited": "caps",
+      "limit": 25,
+      "best": ["Kevin Davies", "Andy Cole", "James Beattie (footballer)", "Kevin Campbell (footballer)", "Dion Dublin"],
+      "bestScore": 559
+    },
+    {
+      "id": "goals-caps-50",
+      "most": "goals",
+      "limited": "caps",
+      "limit": 50,
+      "best": ["Kevin Davies", "Andy Cole", "Les Ferdinand", "Dion Dublin", "Darren Bent"],
+      "bestScore": 641
+    },
+    {
+      "id": "goals-caps-100",
+      "most": "goals",
+      "limited": "caps",
+      "limit": 100,
+      "best": ["Kevin Davies", "Alan Shearer", "Andy Cole", "Les Ferdinand", "Dion Dublin"],
+      "bestScore": 795
+    },
+    {
+      "id": "goals-caps-200",
+      "most": "goals",
+      "limited": "caps",
+      "limit": 200,
+      "best": ["Jermain Defoe", "Alan Shearer", "Andy Cole", "Robbie Fowler", "Les Ferdinand"],
+      "bestScore": 921
+    },
+    {
+      "id": "goals-europe-50",
+      "most": "goals",
+      "limited": "europe",
+      "limit": 50,
+      "best": ["Jamie Vardy", "Callum Wilson", "Matt Le Tissier", "Kevin Phillips (English footballer)", "Ian Wright"],
+      "bestScore": 546
+    },
+    {
+      "id": "goals-europe-100",
+      "most": "goals",
+      "limited": "europe",
+      "limit": 100,
+      "best": ["Alan Shearer", "Jamie Vardy", "Callum Wilson", "Matt Le Tissier", "Ian Wright"],
+      "bestScore": 714
+    },
+    {
+      "id": "goals-europe-200",
+      "most": "goals",
+      "limited": "europe",
+      "limit": 200,
+      "best": ["Jermain Defoe", "Alan Shearer", "Andy Cole", "Jamie Vardy", "Ian Wright"],
+      "bestScore": 867
+    },
+    {
+      "id": "europe-titles-0",
+      "most": "europe",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Pepe Reina", "João Moutinho", "Luka Modrić", "Henrikh Mkhitaryan", "Ángel Di María"],
+      "bestScore": 858
+    },
+    {
+      "id": "europe-titles-2",
+      "most": "europe",
+      "limited": "titles",
+      "limit": 2,
+      "best": ["Pepe Reina", "João Moutinho", "Edin Džeko", "Luka Modrić", "Henrikh Mkhitaryan"],
+      "bestScore": 861
+    },
+    {
+      "id": "caps-titles-0",
+      "most": "caps",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Maynor Figueroa", "Alexis Sánchez", "Luka Modrić", "Ivan Perišić", "Cobi Jones"],
+      "bestScore": 884
+    },
+    {
+      "id": "careerGoals-goals-50",
+      "most": "careerGoals",
+      "limited": "goals",
+      "limit": 50,
+      "best": ["Barry Hayles", "Edinson Cavani", "Zlatan Ibrahimović", "Pierre van Hooijdonk", "Lee Hughes"],
+      "bestScore": 2035
+    },
+    {
+      "id": "careerGoals-goals-100",
+      "most": "careerGoals",
+      "limited": "goals",
+      "limit": 100,
+      "best": ["Luis Suárez (Uruguayan footballer)", "Edinson Cavani", "Zlatan Ibrahimović", "Lee Hughes", "Claudio Pizarro"],
+      "bestScore": 2139
+    },
+    {
+      "id": "careerGoals-goals-200",
+      "most": "careerGoals",
+      "limited": "goals",
+      "limit": 200,
+      "best": ["Cristiano Ronaldo", "Luis Suárez (Uruguayan footballer)", "Zlatan Ibrahimović", "Pierre van Hooijdonk", "Lee Hughes"],
+      "bestScore": 2638
+    },
+    {
+      "id": "goals-goldenBoots-0",
+      "most": "goals",
+      "limited": "goldenBoots",
+      "limit": 0,
+      "best": ["Frank Lampard", "Jermain Defoe", "Wayne Rooney", "Robbie Fowler", "Les Ferdinand"],
+      "bestScore": 859
+    },
+    {
+      "id": "goals-goldenBoots-1",
+      "most": "goals",
+      "limited": "goldenBoots",
+      "limit": 1,
+      "best": ["Frank Lampard", "Jermain Defoe", "Wayne Rooney", "Andy Cole", "Robbie Fowler"],
+      "bestScore": 897
+    },
+    {
+      "id": "faCups-titles-0",
+      "most": "faCups",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Dennis Wise", "Aaron Ramsey", "Olivier Giroud", "Nacho Monreal", "Mesut Özil"],
+      "bestScore": 16
+    },
+    {
+      "id": "faCups-titles-1",
+      "most": "faCups",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Dennis Wise", "Aaron Ramsey", "Olivier Giroud", "Nacho Monreal", "Salomon Kalou"],
+      "bestScore": 17
+    },
+    {
+      "id": "clTitles-titles-0",
+      "most": "clTitles",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Gareth Bale", "Luka Modrić", "Casemiro", "Raphaël Varane", "Samuel Eto'o"],
+      "bestScore": 24
+    },
+    {
+      "id": "leagueCups-titles-0",
+      "most": "leagueCups",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Emile Heskey", "Jamie Carragher", "Steven Gerrard", "Ben Foster (footballer)", "Ian Rush"],
+      "bestScore": 18
+    },
+    {
+      "id": "seasons-titles-0",
+      "most": "seasons",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Mark Schwarzer", "Jermain Defoe", "Peter Crouch", "Shay Given", "Steve Harper"],
+      "bestScore": 101
+    },
+    {
+      "id": "seasons-titles-1",
+      "most": "seasons",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Gareth Barry", "Mark Schwarzer", "Jermain Defoe", "Shay Given", "Steve Harper"],
+      "bestScore": 103
     }
   ],
   "friends": [
@@ -249,6 +417,118 @@
       "limit": 200,
       "best": ["Aymeric Laporte"],
       "bestScore": 5
+    },
+    {
+      "id": "goals-caps-0",
+      "most": "goals",
+      "limited": "caps",
+      "limit": 0,
+      "best": ["Kevin Campbell (footballer)"],
+      "bestScore": 82
+    },
+    {
+      "id": "goals-caps-5",
+      "most": "goals",
+      "limited": "caps",
+      "limit": 5,
+      "best": ["Dion Dublin"],
+      "bestScore": 111
+    },
+    {
+      "id": "goals-caps-20",
+      "most": "goals",
+      "limited": "caps",
+      "limit": 20,
+      "best": ["Andy Cole"],
+      "bestScore": 187
+    },
+    {
+      "id": "goals-europe-0",
+      "most": "goals",
+      "limited": "europe",
+      "limit": 0,
+      "best": ["Matt Le Tissier"],
+      "bestScore": 101
+    },
+    {
+      "id": "europe-titles-0",
+      "most": "europe",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Pepe Reina"],
+      "bestScore": 190
+    },
+    {
+      "id": "caps-titles-0",
+      "most": "caps",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Luka Modrić"],
+      "bestScore": 208
+    },
+    {
+      "id": "careerGoals-goals-10",
+      "most": "careerGoals",
+      "limited": "goals",
+      "limit": 10,
+      "best": ["Pierre van Hooijdonk"],
+      "bestScore": 377
+    },
+    {
+      "id": "careerGoals-goals-25",
+      "most": "careerGoals",
+      "limited": "goals",
+      "limit": 25,
+      "best": ["Zlatan Ibrahimović"],
+      "bestScore": 511
+    },
+    {
+      "id": "goals-goldenBoots-0",
+      "most": "goals",
+      "limited": "goldenBoots",
+      "limit": 0,
+      "best": ["Wayne Rooney"],
+      "bestScore": 208
+    },
+    {
+      "id": "faCups-titles-0",
+      "most": "faCups",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Olivier Giroud"],
+      "bestScore": 4
+    },
+    {
+      "id": "clTitles-titles-0",
+      "most": "clTitles",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Luka Modrić"],
+      "bestScore": 6
+    },
+    {
+      "id": "leagueCups-titles-0",
+      "most": "leagueCups",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Ian Rush"],
+      "bestScore": 5
+    },
+    {
+      "id": "seasons-titles-0",
+      "most": "seasons",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Shay Given"],
+      "bestScore": 22
+    },
+    {
+      "id": "goals-pfa-0",
+      "most": "goals",
+      "limited": "pfa",
+      "limit": 0,
+      "best": ["Harry Kane"],
+      "bestScore": 213
     }
   ]
 }

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import type { Answer, JoinError, RoomView, Settings, ShownPick } from "../protocol";
 import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS, STATS, count, penalty } from "../settings";
-import { PLAYERS, getPlayer, questionTitle } from "../data";
+import { getPlayer, questionTitle, roundOptions } from "../data";
 import { useNow, useRoom } from "../lib/useRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
@@ -20,9 +20,6 @@ const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   bad_name: "Enter a name first.",
   kicked: "The host removed you from the room.",
 };
-
-/** Every player, for the search box: names only, so their numbers stay hidden until the reveal. */
-const OPTIONS = PLAYERS.map((p) => ({ id: p.id, name: p.name, aliases: [] }));
 
 type Send = ReturnType<typeof useRoom>["send"];
 
@@ -214,6 +211,7 @@ function QuestionHead({ room, right }: { room: RoomView; right?: string }) {
 function Question({ room, you, send }: { room: RoomView; you: string; send: Send }) {
   const now = useNow(true);
   const q = room.question!;
+  const options = useMemo(() => roundOptions(q), [q]);
   const [mine, setMine] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
   const left = Math.max(0, Math.ceil(((room.deadline ?? now) - now) / 1000));
@@ -239,7 +237,7 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
       ) : (
         <div style={{ marginTop: 12 }}>
           <OptionPicker
-            list={{ label: "Your pick", placeholder: "Pick a player…", noMatch: "Pick a player from the list.", options: OPTIONS }}
+            list={{ label: "Your pick", placeholder: "Pick a player…", noMatch: "Pick a player from the list.", options }}
             onPick={(id) => {
               setMine(id);
               setChanging(false);

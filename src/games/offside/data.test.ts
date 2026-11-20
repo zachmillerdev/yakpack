@@ -1,9 +1,9 @@
 // Offside's data (built by scripts/offside/build.mjs from Wikipedia) and scoring rules. After a rebuild, these check the
 // well-known players still match their official Premier League numbers, and every question's best answer is right.
 import { describe, expect, it } from "vitest";
-import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getPlayer } from "./data";
+import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getPlayer, knows, roundOptions } from "./data";
 import { TEAM_SIZE, penalty, pickBand, score } from "./settings";
-import { premierLeagueSeasons, premierLeagueTitles } from "../../../scripts/offside/parse.mjs";
+import { premierLeagueSeasons, premierLeagueTitles, seasonEurope, seasonLinks } from "../../../scripts/offside/parse.mjs";
 
 describe("players", () => {
   it("has a couple of thousand, each once, all with 20+ games", () => {
@@ -22,8 +22,25 @@ describe("players", () => {
     ["Thierry Henry", { goals: 175, games: 258, titles: 2, clubs: 1 }],
     ["Gareth Barry", { goals: 53, games: 653, titles: 1, clubs: 4 }],
     ["Brede Hangeland", { games: 238, clubs: 2 }],
+    // Whole-career stats: senior caps only (not Wales U21 or Great Britain's Olympic team), every European game, all honours.
+    ["Ryan Giggs", { caps: 64, intlGoals: 12, europe: 157, careerGoals: 168, clTitles: 2, faCups: 4, leagueCups: 4 }],
+    ["Steven Gerrard", { caps: 114, intlGoals: 21, europe: 129, clTitles: 1, faCups: 2, leagueCups: 3, goldenBoots: 0, pfa: 1 }],
+    ["Thierry Henry", { caps: 123, intlGoals: 51, goldenBoots: 4, pfa: 2 }],
+    ["Sergio Agüero", { caps: 101, leagueCups: 6, goldenBoots: 1 }],
+    ["Mark Viduka", { caps: 43, europe: 54 }],
+    ["Giovanni van Bronckhorst", { titles: 1 }],
   ])("%s has the right numbers", (id, stats) => {
     expect(getPlayer(id)).toMatchObject(stats);
+  });
+});
+
+describe("unknown stats", () => {
+  it("leaves a player out of rounds that need a stat their article doesn't give", () => {
+    const missing = PLAYERS.find((p) => p.unknown?.includes("europe"))!;
+    const round = { most: "goals" as const, limited: "europe" as const };
+    expect(knows(missing, round)).toBe(false);
+    expect(roundOptions(round).some((o) => o.id === missing.id)).toBe(false);
+    expect(roundOptions({ most: "goals", limited: "titles" }).some((o) => o.id === missing.id)).toBe(true);
   });
 });
 
@@ -47,7 +64,7 @@ describe("questions", () => {
 
   it("has the best single player for each question with friends", () => {
     for (const q of FRIENDS_QUESTIONS) {
-      const most = Math.max(...PLAYERS.filter((p) => p[q.limited] <= q.limit).map((p) => p[q.most]));
+      const most = Math.max(...PLAYERS.filter((p) => knows(p, q) && p[q.limited] <= q.limit).map((p) => p[q.most]));
       expect(q.bestScore, q.id).toBe(most);
       expect(getPlayer(q.best[0])![q.most], q.id).toBe(most);
     }
@@ -92,5 +109,26 @@ describe("reading Wikipedia's tables", () => {
   it("counts titles won as a player, not as a manager, nor awards or runners-up", () => {
     const text = `\n==Honours==\n===Player===\n'''Arsenal'''\n* [[Premier League]]: [[2001–02 FA Premier League|2001–02]], 2003–04\n* Premier League runner-up: 2004–05\n* Premier League Golden Boot: 2005–06\n===Manager===\n* Premier League: 2025–26\n==References==\n`;
     expect(premierLeagueTitles(text)).toEqual([2001, 2003]);
+  });
+
+  it("finds the club-season articles a player's article links to", () => {
+    const text = "Joined in the [[2009-10 Everton F.C. season|2009–10 season]], then [[2012–13 Paris Saint-Germain F.C. season]].";
+    expect(seasonLinks(text)).toEqual(["2009–10 Everton F.C. season", "2012–13 Paris Saint-Germain F.C. season"]);
+  });
+
+  it("reads a player's European games from a club-season article, in either layout", () => {
+    const template = `{{Efs start|[[2009–10 Premier League|Premier League]]|[[2009–10 FA Cup|FA Cup]]|[[2009–10 UEFA Europa League|Europa League]]}}
+{{Efs player|no=3|name=[[Leighton Baines]]|pos=DF|nat=ENG|37|1|1|0|7+1|2}}
+{{Efs end}}`;
+    expect(seasonEurope(template, "Leighton Baines", "Leighton Baines")).toEqual({ apps: 8, goals: 2 });
+    const wikitable = `\n{| class="wikitable"\n|-\n!rowspan="2"|No.\n!rowspan="2"|Name\n!colspan="2"|League\n!colspan="2"|UEFA Cup\n|-\n!Apps\n!Goals\n!Apps\n!Goals\n|-\n|11\n|{{flagicon|ENG}} [[Lee Bowyer]]\n|31+2||5\n|11||3\n|}\n`;
+    expect(seasonEurope(wikitable, "Lee Bowyer", "Lee Bowyer")).toEqual({ apps: 11, goals: 3 });
+  });
+
+  it("counts no European games when the club wasn't in Europe, and doesn't guess when the player can't be found", () => {
+    const noEurope = `{{Efs start|Premier League|FA Cup}}\n{{Efs player|name=[[Someone Else]]|1|0|1|0}}`;
+    expect(seasonEurope(noEurope, "Lee Bowyer", "Lee Bowyer")).toEqual({ apps: 0, goals: 0 });
+    const inEurope = `{{Efs start|Premier League|[[2009–10 UEFA Europa League|Europa League]]}}\n{{Efs player|name=[[Someone Else]]|1|0|1|0}}`;
+    expect(seasonEurope(inEurope, "Lee Bowyer", "Lee Bowyer")).toBeNull();
   });
 });

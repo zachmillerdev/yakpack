@@ -14,7 +14,7 @@ import type {
   SliceGameResult,
 } from "../src/lib/apiTypes";
 import { FRIENDS_QUESTIONS, getDailyQuestion, getPlayer } from "../src/games/offside/data";
-import { GAME as OFFSIDE, answerPoints, score as offsideScore } from "../src/games/offside/settings";
+import { GAME as OFFSIDE, STAT_KEYS, answerPoints, score as offsideScore } from "../src/games/offside/settings";
 import { bestMissed, gridById, scoringGrid, wordPoints } from "./dibs-data";
 import { DAILY_SECONDS } from "../src/games/dibs/settings";
 import type { Env } from "./env";
@@ -421,7 +421,8 @@ function offsideGame(loaded: Loaded, viewer: User | null): OffsideGameResult | O
   const question = getDailyQuestion(settings.question);
   if (!player || !question) return null;
   // A player who has since left the list (a rebuild that couldn't read their article) shows with no stats.
-  const shown = (id: string): OffsidePlayer => getPlayer(id) ?? { id, name: id, goals: 0, games: 0, titles: 0, clubs: 0 };
+  const shown = (id: string): OffsidePlayer =>
+    getPlayer(id) ?? ({ id, name: id, ...Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) } as OffsidePlayer);
   const picks = settings.picks.map(shown);
   const total = picks.reduce((n, p) => n + p[question.most], 0);
   const used = picks.reduce((n, p) => n + p[question.limited], 0);

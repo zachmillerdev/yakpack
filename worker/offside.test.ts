@@ -3,7 +3,7 @@ import { env, runDurableObjectAlarm } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { OFFSIDE_DAILY } from "./offside-daily";
 import { ensureDays } from "./daily";
-import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getDailyQuestion, getPlayer } from "../src/games/offside/data";
+import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getDailyQuestion, getPlayer, knows } from "../src/games/offside/data";
 import { answerPoints, score } from "../src/games/offside/settings";
 import { dailyDay } from "../src/lib/daily/daily";
 import type { DailyToday, OffsideFriendsResult, OffsideGameResult } from "../src/lib/apiTypes";
@@ -75,6 +75,7 @@ describe("the Daily", () => {
     const heavy = DAILY_QUESTIONS.flatMap((d) => d.best)
       .filter((id, i, all) => all.indexOf(id) === i)
       .map((id) => getPlayer(id)!)
+      .filter((p) => knows(p, q))
       .sort((a, b) => b[q.limited] - a[q.limited])
       .slice(0, 5);
     const total = heavy.reduce((n, p) => n + p[q.most], 0);
@@ -102,8 +103,8 @@ async function lobby(...names: string[]): Promise<{ code: string; players: P[]; 
 }
 
 /** A player well over the question's limit (for testing the penalty), with something of what counts. */
-function overPick(q: { most: string; limited: string; limit: number }) {
-  return PLAYERS.find((p) => p[q.limited as "titles"] > q.limit + 1 && p[q.most as "goals"] > 0)!;
+function overPick(q: (typeof FRIENDS_QUESTIONS)[number]) {
+  return PLAYERS.find((p) => knows(p, q) && p[q.limited] > q.limit + 1 && p[q.most] > 0)!;
 }
 
 describe("with friends", () => {
@@ -152,6 +153,8 @@ describe("with friends", () => {
     }
     view = await players[0].state((r) => r.phase === "over");
     expect(new Set(ids).size).toBe(3);
+    // Different pairings (not "most goals, 0 titles" then "most goals, 1 title").
+    expect(new Set(ids.map((id) => id.split("-").slice(0, 2).join("-"))).size).toBe(3);
     expect(view.players[0].score).toBe(300);
     expect(view.gameId).toMatch(/^g_/);
 

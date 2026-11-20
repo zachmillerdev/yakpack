@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import OptionPicker from "../../ballpark/components/OptionPicker";
-import { PLAYERS, getPlayer, questionTitle } from "../data";
+import { getPlayer, questionTitle, roundOptions } from "../data";
 import { STATS, TEAM_SIZE } from "../settings";
 import { dailyName, finishDaily, loadPicks, savePicks, startDaily, type ShownQuestion } from "../lib/api";
 import { EmptyPick, LimitBar, PickRow, ordinal } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Offside.module.css";
-
-/** Every player, for the search box: names only, so their numbers stay hidden until they're picked. */
-const OPTIONS = PLAYERS.map((p) => ({ id: p.id, name: p.name, aliases: [] }));
 
 /**
  * One day's Daily: pick 5 players, one at a time. Each pick is final and shows its numbers as soon as it's added; the
@@ -65,6 +62,8 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
   const full = picks.length === TEAM_SIZE;
 
   const team = useMemo(() => picks.map((id) => getPlayer(id)!), [picks]);
+  const question = game?.question;
+  const options = useMemo(() => (question ? roundOptions(question) : []), [question]);
   const add = (id: string) => {
     if (picks.length >= TEAM_SIZE || picks.includes(id)) return;
     const next = [...picks, id];
@@ -134,7 +133,7 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
                 label: `Your ${ordinal(picks.length + 1)} player`,
                 placeholder: `Pick your ${ordinal(picks.length + 1)} player…`,
                 noMatch: "Pick a player from the list.",
-                options: OPTIONS,
+                options: options,
               }}
               onPick={add}
               check={(id) => (picks.includes(id) ? "Already in your team." : null)}

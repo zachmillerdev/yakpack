@@ -20,7 +20,7 @@ import {
   type Settings,
 } from "../src/games/offside/protocol";
 import { ANSWER_SECONDS, GAME, MAX_PLAYERS, QUESTION_COUNTS, answerPoints } from "../src/games/offside/settings";
-import { FRIENDS_QUESTIONS, getPlayer, type Question } from "../src/games/offside/data";
+import { FRIENDS_QUESTIONS, getPlayer, knows, type Question } from "../src/games/offside/data";
 import type { Env } from "./env";
 import { saveGameSummary } from "./history";
 import { USER_HEADER } from "./session";
@@ -197,7 +197,9 @@ export class OffsideRoom extends DurableObject<Env> {
       }
       case "answer": {
         if (room.phase !== "question" || !room.deadline || Date.now() > room.deadline) return;
-        if (typeof msg.pick !== "string" || !getPlayer(msg.pick)) return;
+        const q = question(room.questions[room.index]);
+        const pick = typeof msg.pick === "string" ? getPlayer(msg.pick) : undefined;
+        if (!q || !pick || !knows(pick, q)) return;
         room.picks[player.id] = msg.pick;
         // Everyone still here has answered: no need to wait for the clock.
         if (this.active().every((p) => room.picks[p.id])) this.reveal();
@@ -306,7 +308,11 @@ export class OffsideRoom extends DurableObject<Env> {
     const ids = FRIENDS_QUESTIONS.map((q) => q.id);
     const fresh = shuffle(ids.filter((id) => !room.asked.includes(id)));
     const old = shuffle(ids.filter((id) => room.asked.includes(id)));
-    room.questions = [...fresh, ...old].slice(0, room.settings.questions);
+    // One question per pairing (most goals with a titles limit, say) before any pairing comes back with another limit.
+    const pairing = (id: string) => id.split("-").slice(0, 2).join("-");
+    const order = [...fresh, ...old];
+    const firsts = order.filter((id, i) => order.findIndex((o) => pairing(o) === pairing(id)) === i);
+    room.questions = [...firsts, ...order.filter((id) => !firsts.includes(id))].slice(0, room.settings.questions);
     room.asked = [...room.asked.filter((id) => !room.questions.includes(id)), ...room.questions].slice(-ids.length + 1);
     room.history = [];
     room.gameId = null;

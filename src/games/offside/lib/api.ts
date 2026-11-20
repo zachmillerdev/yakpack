@@ -4,7 +4,7 @@ import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
 import type { OffsideGameResult } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
 import type { Question } from "../data";
-import { pickBand } from "../settings";
+import { STATS, pickBand, type Stat } from "../settings";
 
 /** "Daily #12" */
 export const dailyName = (number: number) => `Daily #${number}`;
@@ -23,7 +23,10 @@ export const OFFSIDE_DAILY_INFO: DailyInfo = {
   past: { label: "Past dailies", path: "/offside/past-dailies" },
   evenCards: false,
   topFirst: true,
-  unit: (r) => r.items[0]?.id.split("-")[0] ?? "points",
+  unit: (r) => {
+    const most = r.items[0]?.id.split("-")[0];
+    return most && most in STATS ? STATS[most as Stat].many : "points";
+  },
   // "Offside #12 · Top 8%", then a square per pick (how good it was) and 🚩 if the team went over. No numbers or
   // names: they'd give the question away.
   shareText: async (r, top) => {

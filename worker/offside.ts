@@ -8,7 +8,7 @@ import { currentUser } from "./session";
 import { finishPlayStatements, getDay, hasFinished, startPlay } from "./daily";
 import { saveGameSummary } from "./history";
 import { OFFSIDE_DAILY } from "./offside-daily";
-import { getDailyQuestion, getPlayer } from "../src/games/offside/data";
+import { getDailyQuestion, getPlayer, knows } from "../src/games/offside/data";
 import { GAME, TEAM_SIZE, score } from "../src/games/offside/settings";
 import { DAY_PATTERN } from "../src/lib/daily/daily";
 
@@ -44,8 +44,9 @@ export async function offsideRoutes(request: Request, env: Env, pathname: string
 
   const body = (await request.json().catch(() => null)) as { picks?: unknown } | null;
   const picks = body?.picks;
-  if (!Array.isArray(picks) || picks.length !== TEAM_SIZE || !picks.every((p) => typeof p === "string" && getPlayer(p)))
-    return json({ error: "bad_request" }, 400);
+  // Five different real players, each with the round's two stats known.
+  const usable = (p: unknown) => typeof p === "string" && !!getPlayer(p) && knows(getPlayer(p)!, question);
+  if (!Array.isArray(picks) || picks.length !== TEAM_SIZE || !picks.every(usable)) return json({ error: "bad_request" }, 400);
   if (new Set(picks).size !== picks.length) return json({ error: "bad_request" }, 400);
   const team = (picks as string[]).map((id) => getPlayer(id)!);
   const total = team.reduce((n, p) => n + p[question.most], 0);

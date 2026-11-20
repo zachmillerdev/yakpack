@@ -1,5 +1,5 @@
-// Offside's rules, shared by the browser and the server: get the biggest number you can (goals, games) without going
-// over a limit on another (titles, games, clubs). Go over and you're offside: your score shrinks.
+// Offside's rules, shared by the browser and the server: get the biggest number you can of one stat (goals, appearances)
+// without going over a limit on another (titles, caps, clubs). Go over and you're offside: your score shrinks.
 
 /** Its name in the database (games.game_type, daily.game) and its address (/offside). */
 export const GAME = "offside";
@@ -15,14 +15,47 @@ export const ANSWER_SECONDS = [30, 45, 60] as const;
 /** Days before a Daily question can come back (there are fewer questions than Slice's categories). */
 export const REPEAT_WINDOW = 14;
 
-export type Stat = "goals" | "games" | "titles" | "clubs";
+/** The stats, in the order data/players.json stores them (see scripts/offside/build.mjs). */
+export const STAT_KEYS = [
+  "goals",
+  "games",
+  "titles",
+  "clubs",
+  "seasons",
+  "europe",
+  "europeGoals",
+  "careerGoals",
+  "caps",
+  "intlGoals",
+  "clTitles",
+  "faCups",
+  "leagueCups",
+  "goldenBoots",
+  "pfa",
+] as const;
+export type Stat = (typeof STAT_KEYS)[number];
 
-/** How each stat is shown. */
-export const STATS: Record<Stat, { emoji: string; one: string; many: string }> = {
-  goals: { emoji: "⚽", one: "goal", many: "goals" },
-  games: { emoji: "👕", one: "appearance", many: "appearances" },
-  titles: { emoji: "🏆", one: "title", many: "titles" },
-  clubs: { emoji: "🏟️", one: "club", many: "clubs" },
+/**
+ * How each stat is shown: its emoji, one and many ("1 cap", "3 caps"), and what a round asks for the most of ("Most
+ * Premier League goals"). Goals, appearances, titles, clubs and seasons are Premier League only; the rest are a whole
+ * career's (European games, career goals in all competitions, international caps, cups and awards).
+ */
+export const STATS: Record<Stat, { emoji: string; one: string; many: string; most: string }> = {
+  goals: { emoji: "⚽", one: "goal", many: "goals", most: "Premier League goals" },
+  games: { emoji: "👕", one: "appearance", many: "appearances", most: "Premier League appearances" },
+  titles: { emoji: "🏆", one: "title", many: "titles", most: "Premier League titles" },
+  clubs: { emoji: "🏟️", one: "club", many: "clubs", most: "Premier League clubs" },
+  seasons: { emoji: "📅", one: "season", many: "seasons", most: "Premier League seasons" },
+  europe: { emoji: "🌍", one: "European appearance", many: "European appearances", most: "European appearances" },
+  europeGoals: { emoji: "🌍", one: "European goal", many: "European goals", most: "European goals" },
+  careerGoals: { emoji: "🎯", one: "career goal", many: "career goals", most: "career goals" },
+  caps: { emoji: "🧢", one: "cap", many: "caps", most: "international caps" },
+  intlGoals: { emoji: "🧢", one: "international goal", many: "international goals", most: "international goals" },
+  clTitles: { emoji: "⭐", one: "Champions League title", many: "Champions League titles", most: "Champions League titles" },
+  faCups: { emoji: "🏅", one: "FA Cup", many: "FA Cups", most: "FA Cups" },
+  leagueCups: { emoji: "🥈", one: "League Cup", many: "League Cups", most: "League Cups" },
+  goldenBoots: { emoji: "👟", one: "Golden Boot", many: "Golden Boots", most: "Golden Boots" },
+  pfa: { emoji: "🥇", one: "PFA award", many: "PFA awards", most: "PFA Player of the Year awards" },
 };
 
 /** "3 titles", "1 club" */

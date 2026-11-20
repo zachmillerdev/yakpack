@@ -2,17 +2,15 @@
 // Shared by the browser and the server.
 import PLAYERS_JSON from "./data/players.json";
 import QUESTIONS_JSON from "./data/questions.json";
-import { STATS, count, type Stat } from "./settings";
+import { STATS, STAT_KEYS, count, type Stat } from "./settings";
 
-export interface Player {
+/** A footballer and their stats (see STATS). A stat the article doesn't give is 0 here, and listed in `unknown`. */
+export type Player = {
   /** Its Wikipedia title: stable across rebuilds, so saved games can point at it. */
   id: string;
   name: string;
-  goals: number;
-  games: number;
-  titles: number;
-  clubs: number;
-}
+  unknown?: Stat[];
+} & Record<Stat, number>;
 
 export interface Question {
   /** "goals-titles-3" */
@@ -27,16 +25,17 @@ export interface Question {
   bestScore: number;
 }
 
-type Row = [string, string | null, number, number, number, number];
+type Row = [string, string | null, ...(number | null)[]];
 
-export const PLAYERS: Player[] = (PLAYERS_JSON as Row[]).map(([id, name, goals, games, titles, clubs]) => ({
-  id,
-  name: name ?? id,
-  goals,
-  games,
-  titles,
-  clubs,
-}));
+export const PLAYERS: Player[] = (PLAYERS_JSON as Row[]).map(([id, name, ...stats]) => {
+  const p = { id, name: name ?? id } as Player;
+  STAT_KEYS.forEach((key, i) => {
+    const v = stats[i];
+    p[key] = v ?? 0;
+    if (v == null) (p.unknown ??= []).push(key);
+  });
+  return p;
+});
 const BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
 export const getPlayer = (id: string) => BY_ID.get(id);
 
@@ -46,7 +45,14 @@ export const FRIENDS_QUESTIONS = QUESTIONS.friends;
 const DAILY_BY_ID = new Map(DAILY_QUESTIONS.map((q) => [q.id, q]));
 export const getDailyQuestion = (id: string) => DAILY_BY_ID.get(id);
 
-/** "Most Premier League goals" */
-export const questionTitle = (q: Pick<Question, "most">) => `Most Premier League ${STATS[q.most].many}`;
+/** Whether a player can be picked for a round: both its stats are known. */
+export const knows = (p: Player, q: Pick<Question, "most" | "limited">) => !p.unknown?.includes(q.most) && !p.unknown?.includes(q.limited);
+
+/** "Most Premier League goals", "Most international caps" */
+export const questionTitle = (q: Pick<Question, "most">) => `Most ${STATS[q.most].most}`;
 /** "3 titles" (the limit) */
 export const limitText = (q: Pick<Question, "limited" | "limit">) => count(q.limit, q.limited);
+
+/** The players to search for a round: names only (their numbers stay hidden until picked), and only those whose two stats are known. */
+export const roundOptions = (q: Pick<Question, "most" | "limited">) =>
+  PLAYERS.filter((p) => knows(p, q)).map((p) => ({ id: p.id, name: p.name, aliases: [] }));

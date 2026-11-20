@@ -38,11 +38,13 @@ function cell(raw) {
 export function grid(table) {
   const rows = [];
   const pending = new Map(); // column → { text, head, left }
-  for (const chunk of table.split("\n|-").slice(1)) {
+  // The first chunk holds the table's opening line and caption, which are skipped below, but can also hold the first
+  // header row when there's no "|-" before it.
+  for (const chunk of table.split("\n|-")) {
     const cells = [];
     for (const line of chunk.split("\n")) {
       const l = line.trimEnd();
-      if (l.startsWith("|}") || l.startsWith("|+")) continue;
+      if (l.startsWith("|}") || l.startsWith("|+") || l.startsWith("{|")) continue;
       if (!l.startsWith("|") && !l.startsWith("!")) continue;
       const head = l[0] === "!";
       let body = l.slice(1);
@@ -134,16 +136,20 @@ export function premierLeagueSeasons(text, plClubs) {
   return out;
 }
 
-/** Premier League titles from the Honours section, as the seasons won (2004 for 2004–05), or null with no Honours section. */
-export function premierLeagueTitles(text) {
+/**
+ * The seasons (or years) an honour was won, from the Honours section, or null with no Honours section. `name` matches the
+ * start of its line ("FA Cup:", "FA Cup (3):"), so "FA Cup runner-up" and "FA Community Shield" don't count. Only as a
+ * player: a manager's or coach's honours (Arteta's Arsenal title) are left out.
+ */
+export function honours(text, name) {
   const m = text.match(/\n==\s*Honours\s*==([\s\S]*?)(?:\n==[^=]|$)/);
   if (!m) return null;
-  const seasons = new Set();
+  const won = new Set();
   // Footnotes first: some run over several lines.
   const section = m[1].replace(/<ref[^>]*\/>|<ref[^>]*>[\s\S]*?<\/ref>/g, "");
+  const start = new RegExp(`^(?:${name.source})(?:\\s*\\(\\d+\\))?\\s*:`, "i");
   let managing = false;
   for (const line of section.split("\n")) {
-    // A title won as a manager or coach (Arteta's Arsenal) isn't a player's title.
     const heading = line.match(/^\s*(?:=+\s*([^=]+?)\s*=+|'''([^']+)'''\s*$|;\s*(.+))\s*$/);
     if (heading) {
       const h = heading[1] ?? heading[2] ?? heading[3];
@@ -152,10 +158,176 @@ export function premierLeagueTitles(text) {
     }
     if (managing) continue;
     const l = plain(line).replace(/^[*:\s]+/, "");
-    // "Premier League: 2003–04, 2004–05" or "Premier League (2): …", but not "Premier League Golden Boot" or "… runner-up".
-    if (!/^(?:FA )?Premier League(?:\s*\(\d+\))?\s*:/i.test(l)) continue;
-    const won = l.slice(l.indexOf(":") + 1).split(/runner/i)[0];
-    for (const s of won.matchAll(new RegExp(SEASON, "g"))) seasons.add(Number(s[1]));
+    if (!start.test(l)) continue;
+    const body = l.slice(l.indexOf(":") + 1).split(/runner/i)[0];
+    const seasons = [...body.matchAll(new RegExp(SEASON, "g"))].map((s) => Number(s[1]));
+    // Some awards are listed by year rather than season.
+    const years = seasons.length ? seasons : [...body.matchAll(/\b(?:19|20)\d{2}\b/g)].map((y) => Number(y[0]));
+    for (const y of years) won.add(y);
   }
-  return [...seasons].sort();
+  return [...won].sort();
+}
+
+/** Premier League titles, as the seasons won (2004 for 2004–05), or null with no Honours section. */
+export const premierLeagueTitles = (text) => honours(text, /(?:FA )?Premier League/);
+
+/** The other honours Offside counts, by name (as each starts its line in the Honours section). */
+export const HONOURS = {
+  clTitles: /(?:UEFA )?(?:Champions League|European Cup)/,
+  faCups: /FA Cup/,
+  leagueCups: /(?:Football League\/EFL Cup|Football League Cup|EFL Cup|League Cup)/,
+  goldenBoots: /(?:FA )?Premier League Golden Boot/,
+  pfa: /PFA (?:Players['’] )?Player of the Year/,
+};
+
+/**
+ * From the club statistics table, over a whole career (every club and league): appearances and goals in European
+ * competitions (the "Continental" or "Europe" columns), and goals in all competitions (the "Career total" row). Null with no
+ * table; a stat is null when the table doesn't have it.
+ */
+export function careerTotals(text) {
+  const table = clubTable(text);
+  if (!table) return null;
+  const rows = grid(table);
+  const top = rows.find((r) => r.every((c) => c.head));
+  const europeCol = top ? top.findIndex((c) => /continental|europe|uefa/i.test(c.text)) : -1;
+  let europeApps = europeCol >= 0 ? 0 : null;
+  let europeGoals = europeCol >= 0 ? 0 : null;
+  let careerGoals = null;
+  // A one-club career has no "Career total" row: its club's "Total" is the same thing.
+  const totals = rows.filter((r) => r.some((c) => /^total$/i.test(c.text)) && r.some((c) => !c.head || /^\d/.test(c.text)));
+  for (const row of rows) {
+    const texts = row.map((c) => c.text);
+    // The "Career total" row (often written as a header row): its last number is the goals.
+    if (texts.some((t) => /career total/i.test(t))) {
+      const nums = texts.filter((t) => /^\d[\d,]*$/.test(t));
+      if (nums.length) careerGoals = Number(nums.at(-1).replace(/,/g, ""));
+      continue;
+    }
+    if (europeCol < 0 || row.every((c) => c.head) || seasonOf(texts) == null) continue;
+    const [apps, goals] = [texts[europeCol], texts[europeCol + 1]];
+    if (/^\d+$/.test(apps ?? "")) europeApps += Number(apps);
+    if (/^\d+$/.test(goals ?? "")) europeGoals += Number(goals);
+  }
+  if (careerGoals == null && totals.length === 1) {
+    const nums = totals[0].map((c) => c.text).filter((t) => /^\d[\d,]*$/.test(t));
+    if (nums.length) careerGoals = Number(nums.at(-1).replace(/,/g, ""));
+  }
+  // No "Career total" row at all: add up each season's total goals (the table's last column, when it's headed "Total").
+  if (careerGoals == null && top && /total/i.test(top.at(-1)?.text ?? "")) {
+    let sum = 0;
+    let seasons = 0;
+    for (const row of rows) {
+      const texts = row.map((c) => c.text);
+      if (row.every((c) => c.head) || seasonOf(texts) == null || texts.some((t) => /^total$/i.test(t))) continue;
+      const last = texts.at(-1) ?? "";
+      if (!/^\d+$/.test(last)) continue;
+      sum += Number(last);
+      seasons++;
+    }
+    if (seasons) careerGoals = sum;
+  }
+  return { europeApps, europeGoals, careerGoals };
+}
+
+/**
+ * Senior international caps and goals, from the infobox (nationalteam1, nationalcaps1, nationalgoals1…), leaving out youth,
+ * Olympic and B teams. A player who switched countries counts both.
+ */
+export function internationals(text) {
+  // Written nationalteam1 or national_team1. The value runs to the line's end (a link's own "|" is part of it).
+  const field = (name) =>
+    new Map([...text.matchAll(new RegExp(`\\|\\s*national_?${name}(\\d+)\\s*=\\s*([^\\n]*)`, "g"))].map((m) => [m[1], m[2]]));
+  const teams = field("team");
+  const caps = field("caps");
+  const goals = field("goals");
+  let c = 0;
+  let g = 0;
+  for (const [i, team] of teams) {
+    // Only a senior national team, by its link: "[[Wales national football team|Wales]]" (or "national soccer team", for
+    // Australia and the US). Not England Schools, youth
+    // teams ("national under-21 football team"), Great Britain's Olympic team or B teams.
+    if (
+      !/national (?:association |men's )?(?:football|soccer) team/i.test(team) ||
+      /under-?\d|\bU-?\d{2}\b|olympic|\bB\b|youth|amateur/i.test(team)
+    )
+      continue;
+    c += Number(plain(caps.get(i) ?? "").match(/\d+/)?.[0] ?? 0);
+    g += Number(plain(goals.get(i) ?? "").match(/\d+/)?.[0] ?? 0);
+  }
+  return { caps: c, intlGoals: g };
+}
+
+const EUROPE = /UEFA|Europe|Champions League|Cup Winners|Intertoto|Europa|Fairs|Conference League/i;
+const unlink = (s) => s.replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1");
+/** "31+2" (starts + times on as a sub) → 33. */
+const appsOf = (v) =>
+  (v ?? "")
+    .replace(/<[^>]+>|\{\{[^}]*\}\}|'''?/g, "")
+    .split("+")
+    .reduce((n, x) => n + (Number(x.trim()) || 0), 0);
+
+/** The club-season articles a player's article links to: "2009–10 Everton F.C. season". */
+export const seasonLinks = (text) => [
+  ...new Set(
+    [...text.matchAll(/\[\[((?:18|19|20)\d{2}[–-]\d{2,4} [^\]|#]*? season)(?:\||\]\])/g)].map((m) => m[1].replace(/^(\d{4})-/, "$1–")),
+  ),
+];
+
+/**
+ * A player's European games and goals in one club-season article ("2009–10 Everton F.C. season"), from its appearances
+ * table: { apps: 0, goals: 0 } when they're in it but the club wasn't in Europe, or the club wasn't in Europe at all. Null when
+ * the club was in Europe but the player can't be found (a loan, or a table we can't read).
+ */
+export function seasonEurope(article, title, name) {
+  const isPlayer = (s) => s.includes(`[[${title}|`) || s.includes(`[[${title}]]`) || unlink(s).includes(name);
+  // Template style: {{Efs start|League|FA Cup|League Cup|UEFA Cup}} then {{Efs player|no=3|name=[[X]]|…|apps|goals|apps|goals…}}.
+  const start = article.match(/\{\{\s*(?:Efs|Extended football squad) start\s*\|([^\n]*)\}\}/i);
+  if (start) {
+    const comps = unlink(start[1])
+      .split("|")
+      .map((c) => c.trim())
+      .filter((c) => c && !c.includes("="));
+    for (const m of article.matchAll(/\{\{\s*(?:Efs|Extended football squad) player\s*\|([^\n]*)\}\}/gi)) {
+      if (!isPlayer(m[1])) continue;
+      const nums = unlink(m[1])
+        .split("|")
+        .map((x) => x.trim())
+        .filter((x) => x && !x.includes("="));
+      const out = { apps: 0, goals: 0 };
+      comps.forEach((c, i) => {
+        if (!EUROPE.test(c)) return;
+        out.apps += appsOf(nums[i * 2]);
+        out.goals += appsOf(nums[i * 2 + 1]);
+      });
+      return out;
+    }
+  }
+  // Table style: competitions as column headings (League, FA Cup, UEFA Cup…) over Apps and Goals.
+  for (const t of article.matchAll(/\n\{\|[\s\S]*?\n\|\}/g)) {
+    if (!/Apps/i.test(t[0])) continue;
+    let rows;
+    try {
+      rows = grid(t[0]);
+    } catch {
+      continue;
+    }
+    const top = rows.find((r) => r.every((c) => c.head));
+    if (!top) continue;
+    const row = rows.find((r) => !r.every((c) => c.head) && r.some((c) => c.text === name || c.text.endsWith(` ${name}`)));
+    if (!row) continue;
+    const out = { apps: 0, goals: 0 };
+    top.forEach((c, i) => {
+      if (!EUROPE.test(c.text) || (i > 0 && top[i - 1].text === c.text)) return;
+      out.apps += appsOf(row[i]?.text);
+      out.goals += appsOf(row[i + 1]?.text);
+    });
+    return out;
+  }
+  // Not in a table, and the club didn't play in Europe that season: nothing to add.
+  const inEurope =
+    /\{\{\s*(?:Efs|Extended football squad) start[^\n]*(?:UEFA|Europ|Champions League|Cup Winners|Intertoto|Fairs|Conference)/i.test(
+      article,
+    ) || /\[\[[^\]]*(?:UEFA (?:Cup|Champions|Europa|Cup Winners|Intertoto|Conference)|European Cup)[^\]]*\]\]/.test(article);
+  return inEurope ? null : { apps: 0, goals: 0 };
 }
