@@ -5,6 +5,8 @@ import { loadWomen, type Woman, type Women } from "../women";
 import { fetchNamed, flushNamed, queueNamed, type Named } from "../lib/list";
 import NamingBox, { NamedList } from "../components/NamingBox";
 import { HerNameShell } from "../HerName";
+import { startMusic, stopMusic } from "../../../lib/sound";
+import SoundToggle from "../../ballpark/components/SoundToggle";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../HerName.module.css";
 
@@ -48,6 +50,12 @@ export default function NameThemAll() {
       window.removeEventListener("pagehide", leave);
       void flushNamed();
     };
+  }, []);
+
+  // Music while you're here (there's no clock).
+  useEffect(() => {
+    startMusic("barrioBloom");
+    return stopMusic;
   }, []);
 
   // Your list, newest first, and how many in each category.
@@ -103,8 +111,13 @@ export default function NameThemAll() {
       <div className={styles.column}>
         <section className={`${ui.panel} ${styles.topCard}`}>
           <div className={styles.barTitle}>
-            <h2 className={styles.prompt}>Name them all</h2>
-            <p className={styles.note}>Any woman, any time. Your list keeps growing.</p>
+            <div className={styles.roundHead}>
+              <div>
+                <h2 className={styles.prompt}>Name them all</h2>
+                <p className={styles.note}>Any woman, any time. Your list keeps growing.</p>
+              </div>
+              <SoundToggle className={styles.sound} />
+            </div>
           </div>
           <div className={`${styles.stats} ${styles.barStats}`}>
             <div className={styles.stat}>

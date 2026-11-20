@@ -72,6 +72,11 @@ export class FakeAudioContext {
     return new FakeBuffer(channels, Math.max(1, Math.floor(length)), rate);
   }
 
+  /** Any file "decodes" to 40 seconds of silence. */
+  decodeAudioData(): Promise<FakeBuffer> {
+    return Promise.resolve(Object.assign(new FakeBuffer(2, 40 * 44_100, 44_100), { duration: 40 }));
+  }
+
   resume(): Promise<void> {
     this.resumed += 1;
     this.state = "running";

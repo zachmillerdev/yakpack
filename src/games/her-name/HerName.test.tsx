@@ -7,6 +7,14 @@ import { api, calls, type ApiCall } from "../../test/api";
 import { dailyDay } from "../../lib/daily/daily";
 import type { DailyResults, DailyToday, HerNameGameResult } from "../../lib/apiTypes";
 import { FAKE_WOMEN } from "./test/fakeWomen";
+import { startMusic, stopMusic } from "../../lib/sound";
+
+// Music: recorded rather than played.
+vi.mock("../../lib/sound", async (original) => ({
+  ...(await original<typeof import("../../lib/sound")>()),
+  startMusic: vi.fn<typeof import("../../lib/sound").startMusic>(),
+  stopMusic: vi.fn<typeof import("../../lib/sound").stopMusic>(),
+}));
 
 vi.mock("./women", async (original) => {
   const real = await original<typeof import("./women")>();
@@ -25,6 +33,8 @@ const todayInfo = (play: DailyToday["play"] = null, streak = 0): DailyToday => (
 
 afterEach(() => {
   localStorage.clear();
+  vi.mocked(startMusic).mockClear();
+  vi.mocked(stopMusic).mockClear();
 });
 
 describe("the home screen", () => {
@@ -101,8 +111,12 @@ describe("playing a roll call", () => {
     // The topic stays hidden until the clock starts.
     expect(await screen.findByRole("heading", { name: "Ready?" })).toBeInTheDocument();
     expect(screen.queryByText("Scientists")).not.toBeInTheDocument();
+    // Music only while the clock runs, with the speaker button to turn it off.
+    expect(startMusic).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Turn sound off" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start round 1" }));
     expect(screen.getByRole("heading", { name: "Scientists" })).toBeInTheDocument();
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["barrioBloom"]]);
 
     const box = screen.getByLabelText("Name a woman: Scientists");
     await user.type(box, "marie curie{Enter}");
@@ -122,6 +136,7 @@ describe("playing a roll call", () => {
 
     act(() => void vi.advanceTimersByTime(121_000));
     expect(await screen.findByText("Time's up!")).toBeInTheDocument();
+    expect(stopMusic).toHaveBeenCalled();
     expect(screen.getByText("2 points")).toBeInTheDocument();
     // The best-known scientists you didn't name.
     expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
@@ -241,6 +256,9 @@ describe("Name them all", () => {
     const { user } = renderApp("/her-name/all");
     const box = await screen.findByLabelText("Name a woman");
     expect(screen.getByRole("button", { name: "All 1" })).toHaveAttribute("aria-pressed", "true");
+    // Music the whole time you're here, with the speaker button to turn it off.
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["barrioBloom"]]);
+    expect(screen.getByRole("button", { name: "Turn sound off" })).toBeInTheDocument();
     // A save with nothing waiting yet (on opening) mustn't stop later ones.
     act(() => void vi.advanceTimersByTime(3500));
     await user.type(box, "Beyonce{Enter}");

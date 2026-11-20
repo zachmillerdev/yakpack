@@ -6,6 +6,8 @@ import { loadWomen, type Woman, type Women } from "../women";
 import { finishRollCall, startRollCall } from "../lib/dailyApi";
 import { pickTagNames, saveTagNames } from "../lib/cardNames";
 import NamingBox, { NamedList, TierBadge, lifespan } from "./NamingBox";
+import { startMusic, stopMusic } from "../../../lib/sound";
+import SoundToggle from "../../ballpark/components/SoundToggle";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../HerName.module.css";
 
@@ -122,6 +124,14 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
     void save(progress, women);
   }, [lastOver, women, progress, save]);
 
+  // Music while a round's clock runs.
+  const playing = phase === "play";
+  useEffect(() => {
+    if (!playing) return;
+    startMusic("barrioBloom");
+    return stopMusic;
+  }, [playing]);
+
   if (error)
     return (
       <section className={ui.panel}>
@@ -142,9 +152,12 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
       <button className={`${styles.back} ${styles.backBtn}`} type="button" onClick={onExit}>
         ← Her name
       </button>
-      <span className={ui.muted}>
-        Round {progress.round + 1} of {progress.categories.length}
-      </span>
+      <div className={styles.topTools}>
+        <span className={ui.muted}>
+          Round {progress.round + 1} of {progress.categories.length}
+        </span>
+        <SoundToggle className={styles.sound} />
+      </div>
     </div>
   );
 

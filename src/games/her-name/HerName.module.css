@@ -676,6 +676,18 @@ button.chip[aria-pressed="true"] {
   font-size: 0.85rem;
 }
 
+.topTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The speaker button (music on or off), small. */
+.sound {
+  flex: none;
+  min-height: 34px;
+}
+
 .backBtn {
   background: none;
   border: 0;

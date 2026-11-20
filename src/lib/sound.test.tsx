@@ -162,6 +162,41 @@ describe("music", () => {
     expect(oscillators()).toBe(before);
   });
 
+  it("plays a recorded track on a loop, pausing while muted, until it's stopped", async () => {
+    const files = vi.fn<typeof fetch>(() => Promise.resolve(new Response(new ArrayBuffer(8))));
+    vi.stubGlobal("fetch", files);
+    try {
+      vi.useFakeTimers();
+      const players = () => FakeAudioContext.made.filter((k) => k === "BufferSource").length;
+      startMusic("barrioBloom");
+      // The file is fetched straight away, before the first tap, so it's ready sooner.
+      expect(files).toHaveBeenCalledWith("/music/barrio-bloom.m4a");
+      tap();
+      let before = players();
+      listen(0.1);
+      await vi.waitFor(() => {
+        listen(0.05);
+        expect(players()).toBe(before + 1);
+      });
+      // One player loops the whole track: no more are made while it plays.
+      listen(40);
+      expect(players()).toBe(before + 1);
+      // Muted, it stops; back on, it carries on with a new player.
+      setMuted(true);
+      listen(1);
+      before = players();
+      setMuted(false);
+      listen(0.1);
+      expect(players()).toBe(before + 1);
+      stopMusic();
+      listen(1);
+      expect(players()).toBe(before + 1);
+      expect(files).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("waits before the first note when asked", () => {
     vi.useFakeTimers();
     tap();

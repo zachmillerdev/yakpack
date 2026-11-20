@@ -548,8 +548,10 @@ const SOUNDS: Record<SoundName, (v: Voice) => void> = {
 // Background loops, written in the same voices as the sound effects and in C major, so the effects (which are in C
 // too) land in tune on top. The loops sit mostly below the effects' notes, which start an octave above middle C, so
 // the two don't blur. Notes are scheduled a moment ahead, a 16th at a time, so the beat stays steady when the page is busy.
+// There are recorded tracks too (TRACKS, in public/music), played as they are.
 
-export type LoopName = "hopscotch" | "sunnyHop";
+export type LoopName = "hopscotch" | "sunnyHop" | TrackName;
+type TrackName = "barrioBloom";
 
 interface Loop {
   bpm: number;
@@ -573,7 +575,7 @@ const shaker = (v: Voice, g = 0.03) => noise(v, { d: 0.05, g, freq: 6000, q: 1.4
 /** Notes by bar, then by 16th: `{ 4: { 0: 67 } }` is a G on the first 16th of bar 4. */
 type Tune = Partial<Record<number, Partial<Record<number, number>>>>;
 
-const LOOPS: Record<LoopName, Loop> = {
+const LOOPS: Record<Exclude<LoopName, TrackName>, Loop> = {
   /** Dibs, during a round: bouncy wooden arpeggios over C, Am, F, G, and on every second pass a little tune on top. */
   hopscotch: {
     bpm: 130,
@@ -636,12 +638,63 @@ const SUNNY_TUNE: Tune = {
   3: { 0: 62, 3: 67, 6: 71, 8: 74 },
 };
 
+/** A recorded loop, in public/music. */
+interface Track {
+  src: string;
+  /** How long one time round is, in seconds. */
+  seconds: number;
+  volume: number;
+}
+
+const TRACKS: Record<TrackName, Track> = {
+  /** Her name, in the Daily roll call and Name them all: a chill Afro-pop sway (kalimba, marimba, nylon guitar). 64 beats at 118 BPM. */
+  barrioBloom: { src: "/music/barrio-bloom.m4a", seconds: (64 * 60) / 118, volume: 0.65 },
+};
+
+/** Each track's file (fetched as soon as it's asked for, before the first tap), then the sound decoded from it. */
+const trackFiles = new Map<string, Promise<ArrayBuffer>>();
+const trackSounds = new Map<string, AudioBuffer | "decoding" | "failed">();
+
+function fetchTrack(track: Track): void {
+  if (trackFiles.has(track.src)) return;
+  const file = fetch(track.src).then((r) => {
+    if (!r.ok) throw new Error(`${track.src}: ${r.status}`);
+    return r.arrayBuffer();
+  });
+  file.catch(() => trackFiles.delete(track.src)); // Try again next time.
+  trackFiles.set(track.src, file);
+}
+
+/** The track's sound once it's ready to play (starting it on its way if not). */
+function trackSound(c: AudioContext, track: Track): AudioBuffer | null {
+  const sound = trackSounds.get(track.src);
+  if (typeof sound === "object") return sound;
+  if (!sound) {
+    fetchTrack(track);
+    trackSounds.set(track.src, "decoding");
+    trackFiles
+      .get(track.src)!
+      .then((file) => c.decodeAudioData(file))
+      .then(
+        (buffer) => trackSounds.set(track.src, buffer),
+        () => trackSounds.set(track.src, "failed"),
+      );
+  }
+  return null;
+}
+
 const MUSIC_VOLUME = 0.7;
 /** How far ahead notes are scheduled, in seconds. */
 const LOOKAHEAD = 0.12;
 
 interface Playing {
-  loop: Loop;
+  loop: Loop | Track;
+  /** A track's player, while it plays. */
+  source: AudioBufferSourceNode | null;
+  /** Where a track is up to, in seconds into the loop (kept while it's paused). */
+  at: number;
+  /** When the track's player would have started from the top, in the audio clock's seconds. */
+  startedAt: number;
   /** The next 16th to schedule, counted from the start. */
   step: number;
   /** When it plays, in the audio clock's seconds (0: not yet worked out). */
@@ -659,7 +712,19 @@ let music: Playing | null = null;
  */
 export function startMusic(name: LoopName, delay = 0): void {
   stopMusic();
-  const playing: Playing = { loop: LOOPS[name], step: 0, next: 0, delay, out: null, timer: setInterval(() => scheduleMusic(playing), 25) };
+  const loop = name in TRACKS ? TRACKS[name as TrackName] : LOOPS[name as Exclude<LoopName, TrackName>];
+  if ("src" in loop) fetchTrack(loop);
+  const playing: Playing = {
+    loop,
+    source: null,
+    at: 0,
+    startedAt: 0,
+    step: 0,
+    next: 0,
+    delay,
+    out: null,
+    timer: setInterval(() => scheduleMusic(playing), 25),
+  };
   music = playing;
   scheduleMusic(playing);
 }
@@ -674,12 +739,39 @@ export function stopMusic(): void {
 
 /** Cut off the notes already scheduled, with a quick fade; scheduling carries on from where it is when sound is back. */
 function silenceMusic(playing: Playing): void {
-  const out = playing.out;
+  const { out, source } = playing;
   playing.out = null;
+  playing.source = null;
   playing.next = 0;
   if (!out || !ctx) return;
+  if (source && "src" in playing.loop) {
+    playing.at = Math.max(0, ctx.currentTime - playing.startedAt) % playing.loop.seconds;
+    source.stop(ctx.currentTime + 0.3);
+  }
   out.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
   setTimeout(() => out.disconnect(), 300);
+}
+
+/** Start a recorded track's player, from where it was, once its sound is ready. */
+function playTrack(playing: Playing, track: Track, c: AudioContext, out: GainNode): void {
+  if (playing.source) return;
+  const sound = trackSound(c, track);
+  if (!sound) return;
+  const source = c.createBufferSource();
+  source.buffer = sound;
+  source.loop = true;
+  // Browsers drop the silence an AAC file starts with (2112 samples); if one leaves it in, skip it, so the loop has no gap.
+  const lead = Math.min(Math.max(0, sound.duration - track.seconds), 2112 / 44_100);
+  source.loopStart = lead;
+  source.loopEnd = lead + track.seconds;
+  const gain = c.createGain();
+  gain.gain.value = track.volume;
+  source.connect(gain).connect(out);
+  const when = c.currentTime + (playing.step === 0 ? playing.delay : 0) + 0.03;
+  source.start(when, lead + playing.at);
+  playing.source = source;
+  playing.startedAt = when - playing.at;
+  playing.step = 1; // Only the very first start waits for `delay`.
 }
 
 function scheduleMusic(playing: Playing): void {
@@ -693,6 +785,7 @@ function scheduleMusic(playing: Playing): void {
     playing.out.connect(master);
   }
   const { loop } = playing;
+  if ("src" in loop) return playTrack(playing, loop, ctx, playing.out);
   const length = 60 / loop.bpm / 4;
   // The first note, or the first after a pause (or a page so busy it fell behind): carry on from now.
   if (playing.next < ctx.currentTime) {
