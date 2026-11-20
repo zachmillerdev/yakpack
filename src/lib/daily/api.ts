@@ -8,7 +8,7 @@ import { topBand, topPercent } from "./daily";
 /** What the shared daily pages need to know about a game. */
 export interface DailyInfo {
   /** The game's address: /api/<slug>/daily, /games/<slug>. */
-  slug: "slice" | "ballpark" | "her-name" | "dibs";
+  slug: "slice" | "ballpark" | "her-name" | "dibs" | "offside";
   /** "Slice" */
   gameName: string;
   /** "Daily pie #142" */
@@ -28,6 +28,10 @@ export interface DailyInfo {
    * list (Slice's 5 categories); a long one (Ballpark's 10 questions) would leave the summary mostly empty.
    */
   evenCards: boolean;
+  /** On the results page, Top % as the headline above the score (Offside), in place of the score with Top % beside it. */
+  topFirst?: boolean;
+  /** What the total is counted in, for the results page ("goals"), in place of "points". */
+  unit?: (r: Extract<DailyResults, { status: "finished" }>) => string;
   /** The results page's button to the full game ("See answers"). */
   answersLabel?: string;
   /** The whole share text above the link, in place of the usual (name, score and Top %, a square per item). */

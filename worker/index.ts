@@ -5,7 +5,7 @@
 //   GET  /api/ballpark/rooms/:code/ws     Ballpark: joins a room (WebSocket), handled by the BallparkRoom Durable Object
 //   POST /api/slice/rooms                 Slice: creates a room
 //   GET  /api/slice/rooms/:code/ws        Slice: joins a room (WebSocket), handled by the SliceRoom Durable Object
-//   GET  /api/:game/daily                 Slice, Ballpark, Her name or Dibs: today's daily, your play of it, and your streak
+//   GET  /api/:game/daily                 Slice, Ballpark, Her name, Dibs or Offside: today's daily, your play of it, and your streak
 //   GET  /api/:game/daily/leftovers       Every earlier daily, newest first, with your plays
 //   GET  /api/:game/daily/:day/results    Your result for one day's daily, with everyone's score counts
 //   GET  /api/:game/daily/:day/ws         Play one day's daily (WebSocket): your own one-player room (not Her name)
@@ -14,6 +14,9 @@
 //   GET  /api/dibs/stats                  Dibs: your games with friends, and how often you came 1st, 2nd and 3rd
 //   POST /api/dibs/rooms                  Dibs: creates a room (with friends)
 //   GET  /api/dibs/rooms/:code/ws         Dibs: joins a room (WebSocket), handled by the DibsRoom Durable Object
+//   POST /api/offside/daily/:day/…        Offside's Daily: start it, then save your team (offside.ts)
+//   POST /api/offside/rooms               Offside: creates a room (with friends)
+//   GET  /api/offside/rooms/:code/ws      Offside: joins a room (WebSocket), handled by the OffsideRoom Durable Object
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
 //   GET  /api/auth/google                 Sign in with Google (auth.ts); /api/auth/google/callback is Google's way back
 //   POST /api/auth/signout                Sign out: this browser is a fresh guest from then on
@@ -48,17 +51,21 @@ import { HER_NAME_DAILY } from "./her-name-daily";
 import { herNameRoutes } from "./her-name";
 import { DIBS_DAILY } from "./dibs-daily";
 import { dibsRoutes } from "./dibs";
+import { OFFSIDE_DAILY } from "./offside-daily";
+import { offsideRoutes } from "./offside";
 import { DAY_PATTERN, dailyDay } from "../src/lib/daily/daily";
 
 export { BallparkRoom } from "./ballpark-room";
 export { SliceRoom } from "./slice-room";
 export { DibsRoom } from "./dibs-room";
+export { OffsideRoom } from "./offside-room";
 
 /** Games with multiplayer rooms, by the name in their address (/api/<game>/rooms). */
 const ROOM_GAMES = {
   ballpark: (env: Env) => env.BALLPARK_ROOMS,
   slice: (env: Env) => env.SLICE_ROOMS,
   dibs: (env: Env) => env.DIBS_ROOMS,
+  offside: (env: Env) => env.OFFSIDE_ROOMS,
 } as const;
 type RoomGame = keyof typeof ROOM_GAMES;
 
@@ -222,16 +229,17 @@ async function createRoom(request: Request, env: Env, rooms: DurableObjectNamesp
 }
 
 /**
- * Every game with a daily mode, by its address (/api/slice/daily…), with the rooms its dailies are played in. Her name
- * and Dibs have none: their dailies run in the browser and are saved through her-name.ts and dibs.ts.
+ * Every game with a daily mode, by its address (/api/slice/daily…), with the rooms its dailies are played in. Her name,
+ * Dibs and Offside have none: their dailies run in the browser and are saved through her-name.ts, dibs.ts and offside.ts.
  */
 const DAILY_GAMES: Record<DailyGameName, { daily: DailyGame; rooms?: (env: Env) => DurableObjectNamespace }> = {
   slice: { daily: SLICE_DAILY, rooms: ROOM_GAMES.slice },
   ballpark: { daily: BALLPARK_DAILY, rooms: ROOM_GAMES.ballpark },
   "her-name": { daily: HER_NAME_DAILY },
   dibs: { daily: DIBS_DAILY },
+  offside: { daily: OFFSIDE_DAILY },
 };
-type DailyGameName = "slice" | "ballpark" | "her-name" | "dibs";
+type DailyGameName = "slice" | "ballpark" | "her-name" | "dibs" | "offside";
 
 /** Answer a WebSocket request with an error the browser can read (it can't read a refused handshake), then close. */
 function refuseSocket(error: "no_room" | "finished"): Response {
@@ -313,7 +321,17 @@ export default {
       }
     }
 
-    const daily = pathname.match(/^\/api\/(ballpark|slice|her-name|dibs)\/daily(\/.*)?$/);
+    if (pathname.startsWith("/api/offside/daily/")) {
+      try {
+        const response = await offsideRoutes(request, env, pathname);
+        if (response) return response;
+      } catch (err) {
+        console.error("Offside error", err);
+        return json({ error: "server_error" }, 500);
+      }
+    }
+
+    const daily = pathname.match(/^\/api\/(ballpark|slice|her-name|dibs|offside)\/daily(\/.*)?$/);
     if (daily) {
       try {
         const response = await dailyRoutes(request, env, daily[1] as DailyGameName, daily[2] ?? "");
@@ -325,10 +343,10 @@ export default {
       }
     }
 
-    const create = pathname.match(/^\/api\/(ballpark|slice|dibs)\/rooms$/);
+    const create = pathname.match(/^\/api\/(ballpark|slice|dibs|offside)\/rooms$/);
     if (create) return createRoom(request, env, ROOM_GAMES[create[1] as RoomGame](env));
 
-    const join = pathname.match(/^\/api\/(ballpark|slice|dibs)\/rooms\/([A-Za-z]+)\/ws$/);
+    const join = pathname.match(/^\/api\/(ballpark|slice|dibs|offside)\/rooms\/([A-Za-z]+)\/ws$/);
     if (join) {
       const code = join[2].toUpperCase();
       if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);

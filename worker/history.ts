@@ -2,7 +2,19 @@
 import { getCategory } from "../src/games/slice/categories";
 import { getCategory as getHerNameCategory } from "../src/games/her-name/categories";
 import { GAME } from "../src/games/her-name/settings";
-import type { BallparkGameResult, DibsGameResult, GameResult, HerNameGameResult, MyGame, SliceGameResult } from "../src/lib/apiTypes";
+import type {
+  BallparkGameResult,
+  DibsGameResult,
+  GameResult,
+  HerNameGameResult,
+  MyGame,
+  OffsideFriendsResult,
+  OffsideGameResult,
+  OffsidePlayer,
+  SliceGameResult,
+} from "../src/lib/apiTypes";
+import { FRIENDS_QUESTIONS, getDailyQuestion, getPlayer } from "../src/games/offside/data";
+import { GAME as OFFSIDE, answerPoints, score as offsideScore } from "../src/games/offside/settings";
 import { bestMissed, gridById, scoringGrid, wordPoints } from "./dibs-data";
 import { DAILY_SECONDS } from "../src/games/dibs/settings";
 import type { Env } from "./env";
@@ -212,6 +224,7 @@ export async function gameResult(env: Env, id: string, viewer: User | null): Pro
   if (game.game_type === "slice") return sliceGame(loaded, viewer);
   if (game.game_type === GAME) return herNameGame(loaded, viewer);
   if (game.game_type === "dibs") return dibsGame(loaded, viewer);
+  if (game.game_type === OFFSIDE) return offsideGame(loaded, viewer);
   return null;
 }
 
@@ -396,5 +409,72 @@ function dibsGame({ game, players: playerRows }: Loaded, viewer: User | null): D
     words,
     hiddenBy: words.find((w) => w.hidden)?.by ?? null,
     missed: bestMissed(grid, new Set(words.map((w) => w.word))),
+  };
+}
+
+/** One Offside Daily (anyone with the link can see it). The score is worked out again from the players' stats. */
+function offsideGame(loaded: Loaded, viewer: User | null): OffsideGameResult | OffsideFriendsResult | null {
+  const { game, players } = loaded;
+  if ((JSON.parse(game.settings) as { mode: string }).mode === "friends") return offsideFriendsGame(loaded, viewer);
+  const player = players[0];
+  const settings = JSON.parse(game.settings) as { mode: "daily"; day: string; number: number; question: string; picks: string[] };
+  const question = getDailyQuestion(settings.question);
+  if (!player || !question) return null;
+  // A player who has since left the list (a rebuild that couldn't read their article) shows with no stats.
+  const shown = (id: string): OffsidePlayer => getPlayer(id) ?? { id, name: id, goals: 0, games: 0, titles: 0, clubs: 0 };
+  const picks = settings.picks.map(shown);
+  const total = picks.reduce((n, p) => n + p[question.most], 0);
+  const used = picks.reduce((n, p) => n + p[question.limited], 0);
+  return {
+    id: game.id,
+    gameType: OFFSIDE,
+    mode: "daily",
+    day: settings.day,
+    number: settings.number,
+    finishedAt: game.finished_at,
+    isYou: viewer?.id === player.user_id,
+    question: {
+      id: question.id,
+      most: question.most as "goals" | "games",
+      limited: question.limited as "titles" | "games" | "clubs",
+      limit: question.limit,
+    },
+    picks,
+    total,
+    used,
+    score: offsideScore(total, used, question.limit),
+    best: question.best.map(shown),
+    bestScore: question.bestScore,
+  };
+}
+
+/** One Offside game with friends: the standings, and each question's picks (saved by name) with their points. */
+function offsideFriendsGame({ game, players }: Loaded, viewer: User | null): OffsideFriendsResult {
+  const settings = JSON.parse(game.settings) as { mode: "friends"; questions: { id: string; picks: Record<string, string> }[] };
+  return {
+    id: game.id,
+    gameType: OFFSIDE,
+    mode: "friends",
+    finishedAt: game.finished_at,
+    players: players.map((p) => ({ name: p.display_name, score: p.score, place: p.place, isYou: p.user_id === viewer?.id })),
+    questions: settings.questions.flatMap(({ id, picks }) => {
+      const q = FRIENDS_QUESTIONS.find((f) => f.id === id);
+      if (!q) return [];
+      const shown = (pid: string) => {
+        const p = getPlayer(pid);
+        return p ? { id: p.id, name: p.name, most: p[q.most], limited: p[q.limited] } : null;
+      };
+      const answers = players.map(({ display_name: name }) => {
+        const pick = picks[name] ? shown(picks[name]) : null;
+        return { name, pick, points: pick ? answerPoints(pick.most, pick.limited, q.limit, q.bestScore) : 0 };
+      });
+      return [
+        {
+          question: { id: q.id, most: q.most, limited: q.limited, limit: q.limit },
+          best: shown(q.best[0]),
+          answers: answers.sort((a, b) => b.points - a.points),
+        },
+      ];
+    }),
   };
 }

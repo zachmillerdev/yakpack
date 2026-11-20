@@ -40,6 +40,12 @@ const GAMES: Record<string, Preview & { name: string }> = {
     description: "How many words can you find? A new grid every day, or call dibs on words before your friends do.",
     image: "/og/dibs.png",
   },
+  offside: {
+    name: "Offside",
+    title: "Offside",
+    description: "Rack up the biggest number without going over the limit. A Premier League game, daily or with friends.",
+    image: "/og/offside.png",
+  },
   "think-twice": {
     name: "Think Twice",
     title: "Think Twice",
@@ -56,14 +62,14 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   if (path === "/") {
     return {
       title: "Yak Pack",
-      description: "A herd of games for curious minds: Slice, Ballpark, Dibs, Her name and more.",
+      description: "A herd of games for curious minds: Slice, Ballpark, Dibs, Offside, Her name and more.",
       image: "/og/games.png?v=2",
     };
   }
 
   // The daily pages: /slice/daily/2026-11-15, /slice/old-pies, and Ballpark's /ballpark/daily/… and
   // /ballpark/past-lineups.
-  const daily = path.match(/^\/(slice|ballpark|her-name|dibs)\/daily\/(\d{4}-\d{2}-\d{2})$/);
+  const daily = path.match(/^\/(slice|ballpark|her-name|dibs|offside)\/daily\/(\d{4}-\d{2}-\d{2})$/);
   if (daily) {
     const date = new Date(`${daily[2]}T12:00:00Z`);
     const day = Number.isNaN(date.getTime())
@@ -75,6 +81,8 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
         title: "Her name daily roll call",
         description: `The roll call${day}: ${DAILY_ROUNDS} rounds, ${ROUND_SECONDS / 60} minutes each, the same for everyone.`,
       };
+    if (daily[1] === "offside")
+      return { ...GAMES.offside, title: "Offside daily", description: `The daily question${day}: pick 5 players, the same for everyone.` };
     if (daily[1] === "dibs")
       return { ...GAMES.dibs, title: "Dibs daily", description: `The daily grid${day}: 2 minutes, the same for everyone.` };
     return daily[1] === "slice"
@@ -89,6 +97,9 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   }
   if (path === "/her-name/all") {
     return { ...GAMES["her-name"], title: "Name them all · Her name", description: "No timer. How many women can you name?" };
+  }
+  if (path === "/offside/past-dailies") {
+    return { ...GAMES.offside, title: "Offside past dailies", description: "Every daily question so far. Play any you missed." };
   }
   if (path === "/dibs/past-dailies") {
     return { ...GAMES.dibs, title: "Dibs past dailies", description: "Every daily grid so far. Play any you missed." };

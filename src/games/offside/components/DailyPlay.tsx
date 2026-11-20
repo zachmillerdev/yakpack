@@ -1,0 +1,163 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
+import OptionPicker from "../../ballpark/components/OptionPicker";
+import { PLAYERS, getPlayer, questionTitle } from "../data";
+import { STATS, TEAM_SIZE } from "../settings";
+import { dailyName, finishDaily, loadPicks, savePicks, startDaily, type ShownQuestion } from "../lib/api";
+import { EmptyPick, LimitBar, PickRow, ordinal } from "./Parts";
+import ui from "../../ballpark/components/ui.module.css";
+import styles from "../Offside.module.css";
+
+/** Every player, for the search box: names only, so their numbers stay hidden until they're picked. */
+const OPTIONS = PLAYERS.map((p) => ({ id: p.id, name: p.name, aliases: [] }));
+
+/**
+ * One day's Daily: pick 5 players, one at a time. Each pick is final and shows its numbers as soon as it's added; the
+ * limit bar fills up (and turns red if you go over). After the 5th, the team is saved and the results take over.
+ */
+export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
+  const [game, setGame] = useState<{ question: ShownQuestion; number: number } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [picks, setPicks] = useState<string[]>(() =>
+    loadPicks(day)
+      .filter((id) => getPlayer(id))
+      .slice(0, TEAM_SIZE),
+  );
+  const [saving, setSaving] = useState<"saving" | "failed" | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
+
+  const save = useCallback(
+    async (team: string[]) => {
+      setSaving("saving");
+      try {
+        await finishDaily(day, team);
+        savePicks(day, null);
+        onFinished();
+      } catch {
+        setSaving("failed");
+      }
+    },
+    [day, onFinished],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    startDaily(day).then(
+      (r) => {
+        if (cancelled) return;
+        if (r === "finished") {
+          savePicks(day, null);
+          onFinished();
+          return;
+        }
+        setGame(r);
+        // A reload after the 5th pick but before the save went through: save it now.
+        const saved = loadPicks(day).filter((id) => getPlayer(id));
+        if (saved.length >= TEAM_SIZE) void save(saved.slice(0, TEAM_SIZE));
+      },
+      () => !cancelled && setFailed(true),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [day, onFinished, save]);
+
+  const full = picks.length === TEAM_SIZE;
+
+  const team = useMemo(() => picks.map((id) => getPlayer(id)!), [picks]);
+  const add = (id: string) => {
+    if (picks.length >= TEAM_SIZE || picks.includes(id)) return;
+    const next = [...picks, id];
+    setPicks(next);
+    savePicks(day, next);
+    setFresh(id);
+    if (next.length === TEAM_SIZE) void save(next);
+  };
+
+  if (failed) {
+    return (
+      <section className={ui.panel}>
+        <p className={ui.error}>Couldn't load today's question. Try again in a moment.</p>
+        <button className={ui.btn} type="button" onClick={onExit}>
+          Back
+        </button>
+      </section>
+    );
+  }
+  if (!game) {
+    return (
+      <section className={ui.panel}>
+        <p className={ui.muted}>Loading…</p>
+      </section>
+    );
+  }
+
+  const q = game.question;
+  let running = 0;
+  const used = team.reduce((n, p) => n + p[q.limited], 0);
+  return (
+    <div className={styles.play}>
+      <div className={styles.playTop}>
+        <button className={`${ui.btn} ${ui.small}`} type="button" onClick={onExit}>
+          ← Offside
+        </button>
+        <span className={styles.kicker}>{dailyName(game.number)}</span>
+      </div>
+      <div>
+        <h2 className={styles.question}>
+          {STATS[q.most].emoji} {questionTitle(q)}
+        </h2>
+        <p className={styles.hint}>Pick {TEAM_SIZE} players. Each pick is final.</p>
+      </div>
+      <LimitBar q={q} used={used} team />
+      <ol className={styles.picks}>
+        {team.map((p, i) => {
+          running += p[q.limited];
+          return (
+            <PickRow
+              key={p.id}
+              n={i + 1}
+              name={p.name}
+              most={q.most}
+              limited={q.limited}
+              stats={p}
+              over={running > q.limit && p[q.limited] > 0}
+              fresh={fresh === p.id}
+            />
+          );
+        })}
+        {!full && (
+          <li>
+            <OptionPicker
+              key={picks.length}
+              list={{
+                label: `Your ${ordinal(picks.length + 1)} player`,
+                placeholder: `Pick your ${ordinal(picks.length + 1)} player…`,
+                noMatch: "Pick a player from the list.",
+                options: OPTIONS,
+              }}
+              onPick={add}
+              check={(id) => (picks.includes(id) ? "Already in your team." : null)}
+              submitLabel="Add"
+              hideLabel
+              inline
+              hints
+            />
+          </li>
+        )}
+        {Array.from({ length: Math.max(0, TEAM_SIZE - picks.length - 1) }, (_, i) => (
+          <EmptyPick key={i} n={picks.length + i + 2} />
+        ))}
+      </ol>
+      {saving === "saving" && <p className={ui.muted}>Saving your team…</p>}
+      {saving === "failed" && (
+        <div>
+          <p className={ui.error}>Couldn't save your team.</p>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => void save(picks)}>
+            Try again
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

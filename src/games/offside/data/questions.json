@@ -1,0 +1,254 @@
+{
+  "daily": [
+    {
+      "id": "goals-titles-0",
+      "most": "goals",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Jermain Defoe", "Robbie Fowler", "Les Ferdinand", "Son Heung-min", "Harry Kane"],
+      "bestScore": 814
+    },
+    {
+      "id": "goals-titles-1",
+      "most": "goals",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Jermain Defoe", "Alan Shearer", "Robbie Fowler", "Les Ferdinand", "Harry Kane"],
+      "bestScore": 947
+    },
+    {
+      "id": "goals-titles-2",
+      "most": "goals",
+      "limited": "titles",
+      "limit": 2,
+      "best": ["Jermain Defoe", "Alan Shearer", "Robbie Fowler", "Michael Owen", "Harry Kane"],
+      "bestScore": 948
+    },
+    {
+      "id": "goals-titles-3",
+      "most": "goals",
+      "limited": "titles",
+      "limit": 3,
+      "best": ["Jermain Defoe", "Alan Shearer", "Robbie Fowler", "Mohamed Salah", "Harry Kane"],
+      "bestScore": 991
+    },
+    {
+      "id": "goals-titles-5",
+      "most": "goals",
+      "limited": "titles",
+      "limit": 5,
+      "best": ["Alan Shearer", "Robbie Fowler", "Mohamed Salah", "Harry Kane", "Thierry Henry"],
+      "bestScore": 1004
+    },
+    {
+      "id": "goals-titles-6",
+      "most": "goals",
+      "limited": "titles",
+      "limit": 6,
+      "best": ["Jermain Defoe", "Wayne Rooney", "Alan Shearer", "Robbie Fowler", "Harry Kane"],
+      "bestScore": 1006
+    },
+    {
+      "id": "games-titles-0",
+      "most": "games",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["David James (footballer, born 1970)", "Gary Speed", "Emile Heskey", "Mark Schwarzer", "Jamie Carragher"],
+      "bestScore": 2645
+    },
+    {
+      "id": "games-titles-1",
+      "most": "games",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Gareth Barry", "David James (footballer, born 1970)", "Gary Speed", "Emile Heskey", "Mark Schwarzer"],
+      "bestScore": 2790
+    },
+    {
+      "id": "games-titles-3",
+      "most": "games",
+      "limited": "titles",
+      "limit": 3,
+      "best": ["James Milner", "David James (footballer, born 1970)", "Gary Speed", "Emile Heskey", "Mark Schwarzer"],
+      "bestScore": 2795
+    },
+    {
+      "id": "games-titles-4",
+      "most": "games",
+      "limited": "titles",
+      "limit": 4,
+      "best": ["James Milner", "Gareth Barry", "David James (footballer, born 1970)", "Gary Speed", "Emile Heskey"],
+      "bestScore": 2934
+    },
+    {
+      "id": "goals-games-600",
+      "most": "goals",
+      "limited": "games",
+      "limit": 600,
+      "best": ["Thierry Henry", "Erling Haaland", "Luis Suárez (Uruguayan footballer)", "Jürgen Klinsmann", "Zlatan Ibrahimović"],
+      "bestScore": 411
+    },
+    {
+      "id": "goals-games-800",
+      "most": "goals",
+      "limited": "games",
+      "limit": 800,
+      "best": ["Harry Kane", "Thierry Henry", "Erling Haaland", "Tony Yeboah", "Zlatan Ibrahimović"],
+      "bestScore": 550
+    },
+    {
+      "id": "goals-games-1000",
+      "most": "goals",
+      "limited": "games",
+      "limit": 1000,
+      "best": ["Harry Kane", "Sergio Agüero", "Ruud van Nistelrooy", "Erling Haaland", "Luis Suárez (Uruguayan footballer)"],
+      "bestScore": 682
+    },
+    {
+      "id": "goals-games-1200",
+      "most": "goals",
+      "limited": "games",
+      "limit": 1200,
+      "best": ["Mohamed Salah", "Harry Kane", "Thierry Henry", "Ruud van Nistelrooy", "Erling Haaland"],
+      "bestScore": 797
+    },
+    {
+      "id": "games-clubs-5",
+      "most": "games",
+      "limited": "clubs",
+      "limit": 5,
+      "best": ["Ryan Giggs", "Jamie Carragher", "Steven Gerrard", "Paul Scholes", "John Terry"],
+      "bestScore": 2635
+    },
+    {
+      "id": "games-clubs-6",
+      "most": "games",
+      "limited": "clubs",
+      "limit": 6,
+      "best": ["Ryan Giggs", "Jamie Carragher", "Phil Neville", "Steven Gerrard", "Paul Scholes"],
+      "bestScore": 2648
+    },
+    {
+      "id": "games-clubs-7",
+      "most": "games",
+      "limited": "clubs",
+      "limit": 7,
+      "best": ["Ryan Giggs", "Frank Lampard", "Jamie Carragher", "Steven Gerrard", "Paul Scholes"],
+      "bestScore": 2752
+    },
+    {
+      "id": "games-clubs-8",
+      "most": "games",
+      "limited": "clubs",
+      "limit": 8,
+      "best": ["Gareth Barry", "Ryan Giggs", "Jamie Carragher", "Steven Gerrard", "Paul Scholes"],
+      "bestScore": 2796
+    }
+  ],
+  "friends": [
+    {
+      "id": "goals-titles-0",
+      "most": "goals",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Harry Kane"],
+      "bestScore": 213
+    },
+    {
+      "id": "goals-titles-1",
+      "most": "goals",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Alan Shearer"],
+      "bestScore": 260
+    },
+    {
+      "id": "games-titles-0",
+      "most": "games",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["David James (footballer, born 1970)"],
+      "bestScore": 572
+    },
+    {
+      "id": "games-titles-1",
+      "most": "games",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Gareth Barry"],
+      "bestScore": 653
+    },
+    {
+      "id": "goals-games-100",
+      "most": "goals",
+      "limited": "games",
+      "limit": 100,
+      "best": ["Demba Ba"],
+      "bestScore": 43
+    },
+    {
+      "id": "goals-games-150",
+      "most": "goals",
+      "limited": "games",
+      "limit": 150,
+      "best": ["Erling Haaland"],
+      "bestScore": 121
+    },
+    {
+      "id": "goals-games-300",
+      "most": "goals",
+      "limited": "games",
+      "limit": 300,
+      "best": ["Sergio Agüero"],
+      "bestScore": 184
+    },
+    {
+      "id": "games-clubs-1",
+      "most": "games",
+      "limited": "clubs",
+      "limit": 1,
+      "best": ["Ryan Giggs"],
+      "bestScore": 632
+    },
+    {
+      "id": "goals-clubs-1",
+      "most": "goals",
+      "limited": "clubs",
+      "limit": 1,
+      "best": ["Sergio Agüero"],
+      "bestScore": 184
+    },
+    {
+      "id": "goals-clubs-2",
+      "most": "goals",
+      "limited": "clubs",
+      "limit": 2,
+      "best": ["Alan Shearer"],
+      "bestScore": 260
+    },
+    {
+      "id": "games-goals-0",
+      "most": "games",
+      "limited": "goals",
+      "limit": 0,
+      "best": ["David James (footballer, born 1970)"],
+      "bestScore": 572
+    },
+    {
+      "id": "titles-games-100",
+      "most": "titles",
+      "limited": "games",
+      "limit": 100,
+      "best": ["João Cancelo"],
+      "bestScore": 3
+    },
+    {
+      "id": "titles-games-200",
+      "most": "titles",
+      "limited": "games",
+      "limit": 200,
+      "best": ["Aymeric Laporte"],
+      "bestScore": 5
+    }
+  ]
+}

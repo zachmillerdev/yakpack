@@ -16,6 +16,10 @@ import HerNameAll from "./games/her-name/pages/NameThemAll";
 import DibsDaily from "./games/dibs/pages/Daily";
 import DibsPastDailies from "./games/dibs/pages/PastDailies";
 import DibsResults from "./games/dibs/pages/Results";
+import OffsideDaily from "./games/offside/pages/Daily";
+import OffsidePastDailies from "./games/offside/pages/PastDailies";
+import OffsideHistory from "./games/offside/pages/History";
+import OffsideResults from "./games/offside/pages/Results";
 import NotFound from "./pages/NotFound";
 import Privacy from "./pages/Privacy";
 import ScrollToTop from "./lib/ScrollToTop";
@@ -46,6 +50,10 @@ export default function App() {
         <Route path="/dibs/daily/:day" element={<DibsDaily />} />
         <Route path="/dibs/past-dailies" element={<DibsPastDailies />} />
         <Route path="/dibs/results/:id" element={<DibsResults />} />
+        <Route path="/offside/daily/:day" element={<OffsideDaily />} />
+        <Route path="/offside/past-dailies" element={<OffsidePastDailies />} />
+        <Route path="/offside/history" element={<OffsideHistory />} />
+        <Route path="/offside/results/:id" element={<OffsideResults />} />
         {/* The games' old addresses, from when they lived at zachmiller.dev/games/…. */}
         <Route path="/games/*" element={<OldAddress />} />
         <Route path="/games" element={<OldAddress />} />

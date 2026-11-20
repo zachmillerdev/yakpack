@@ -11,10 +11,19 @@ import styles from "./GameRow.module.css";
  * whose games are always with friends, so it gets no tag.
  */
 export default function GameRow({ game, compact }: { game: MyGame; compact?: boolean }) {
-  const settings = game.settings as { rounds?: number; mode?: string; day?: number | string; number?: number; categories?: unknown[] };
+  const settings = game.settings as {
+    rounds?: number;
+    mode?: string;
+    day?: number | string;
+    number?: number;
+    categories?: unknown[];
+    questions?: unknown[];
+  };
   const slice = game.gameType === "slice";
   const daily = settings.mode === "daily";
-  const count = slice ? (settings.categories?.length ?? settings.rounds) : settings.rounds;
+  const count = slice
+    ? (settings.categories?.length ?? settings.rounds)
+    : (settings.rounds ?? (Array.isArray(settings.questions) ? settings.questions.length : undefined));
   const countLabel = slice ? (count === 1 ? "category" : "categories") : "questions";
   const multi = !daily && game.playerCount > 1 && game.place != null;
   return (
@@ -43,7 +52,9 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
         <span className={styles.line}>
           {/* A solo game says so in its text, so it gets no tag. */}
           {!slice && (daily || multi) && (
-            <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>{daily ? "Lineup" : "Friends"}</span>
+            <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>
+              {daily ? (game.gameType === "ballpark" ? "Lineup" : "Daily") : "Friends"}
+            </span>
           )}
           <span>
             {daily

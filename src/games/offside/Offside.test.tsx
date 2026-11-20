@@ -1,0 +1,278 @@
+// Offside's screens: the home card, picking a Daily team (a pick at a time, going offside), saving it, and the results
+// (Top % first, your team, and the best possible team as an FYI).
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { renderApp } from "../../test/render";
+import { FakeWebSocket } from "../../test/socket";
+import type { RoomView } from "./protocol";
+import { api, calls, type ApiCall } from "../../test/api";
+import { dailyDay } from "../../lib/daily/daily";
+import type { DailyResults, DailyToday, OffsideGameResult } from "../../lib/apiTypes";
+import { getPlayer } from "./data";
+
+const day = dailyDay();
+const QUESTION = { id: "goals-titles-1", most: "goals", limited: "titles", limit: 1 };
+const todayInfo = (play: DailyToday["play"] = null, streak = 0): DailyToday => ({
+  day,
+  number: 3,
+  nextAt: Date.now() + 3 * 3600_000,
+  players: 120,
+  play,
+  streak,
+});
+const player = (id: string) => getPlayer(id)!;
+
+afterEach(() => localStorage.clear());
+
+/** Type a name in the search box and add them (Enter fills in the suggestion, Enter again adds it). */
+async function pick(name: string) {
+  const box = await screen.findByRole("combobox");
+  fireEvent.change(box, { target: { value: name } });
+  fireEvent.keyDown(box, { key: "Enter" });
+  fireEvent.submit(box.closest("form")!);
+}
+
+describe("the home screen", () => {
+  it("shows today's question and Play", async () => {
+    api({
+      "GET /api/offside/daily": todayInfo(null, 2),
+      [`GET /api/offside/daily/${day}/question`]: { question: QUESTION, number: 3 },
+    });
+    renderApp("/offside");
+    expect(document.title).toBe("Offside · Yak Pack");
+    expect(await screen.findByRole("heading", { name: "Daily Offside #3" })).toBeInTheDocument();
+    expect(await screen.findByText("🏆 1 title max")).toBeInTheDocument();
+    expect(screen.getByText("⚽ Most goals")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", `/offside/daily/${day}`);
+    expect(screen.getByText(/2-day streak/)).toBeInTheDocument();
+  });
+
+  it("shows your score and Top % once you've played", async () => {
+    api({
+      "GET /api/offside/daily": todayInfo({ total: 947, finished: true, top: 8 }),
+      [`GET /api/offside/daily/${day}/question`]: { question: QUESTION, number: 3 },
+    });
+    renderApp("/offside");
+    expect(await screen.findByText("947 goals")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See results" })).toBeInTheDocument();
+  });
+});
+
+describe("playing the Daily", () => {
+  it("adds players one at a time, shows their numbers, warns when you go offside, and saves the team", async () => {
+    let saved: unknown = null;
+    api({
+      [`POST /api/offside/daily/${day}/start`]: { question: QUESTION, number: 3 },
+      [`GET /api/offside/daily/${day}/results`]: () =>
+        saved
+          ? { status: "finished", day, number: 3, total: 0, counts: [[0, 1]], items: [], gameId: null }
+          : { status: "not_played", day, number: 3 },
+      [`POST /api/offside/daily/${day}/finish`]: (c: ApiCall) => {
+        saved = c.body;
+        return { gameId: "g_1", total: 0 };
+      },
+    });
+    renderApp(`/offside/daily/${day}`);
+    expect(await screen.findByRole("heading", { name: "⚽ Most Premier League goals" })).toBeInTheDocument();
+    expect(screen.getByText("🏆 Limit: 1 title")).toBeInTheDocument();
+
+    await pick("Harry Kane");
+    expect(await screen.findByText("Harry Kane")).toBeInTheDocument();
+    expect(screen.getByText("213 ⚽")).toBeInTheDocument();
+    // The same player twice: refused.
+    await pick("Harry Kane");
+    expect(await screen.findByText("Already in your team.")).toBeInTheDocument();
+
+    await pick("Alan Shearer");
+    expect(await screen.findByText("Alan Shearer")).toBeInTheDocument();
+    // Rooney's 5 titles take the team to 6, over the limit of 1: offside, at 25% a title.
+    await pick("Wayne Rooney");
+    expect(await screen.findByText("🚩 Offside!")).toBeInTheDocument();
+    expect(screen.getByText("6 / 1 · −100%")).toBeInTheDocument();
+    // Each pick is kept, so a reload carries on.
+    expect(JSON.parse(localStorage.getItem(`offside:daily:${day}`)!)).toEqual(["Harry Kane", "Alan Shearer", "Wayne Rooney"]);
+
+    await pick("Jermain Defoe");
+    await pick("Robbie Fowler");
+    await waitFor(() => expect(saved).toEqual({ picks: ["Harry Kane", "Alan Shearer", "Wayne Rooney", "Jermain Defoe", "Robbie Fowler"] }));
+    expect(localStorage.getItem(`offside:daily:${day}`)).toBeNull();
+  });
+
+  it("carries on where you left off after a reload", async () => {
+    localStorage.setItem(`offside:daily:${day}`, JSON.stringify(["Harry Kane", "Alan Shearer"]));
+    api({
+      [`POST /api/offside/daily/${day}/start`]: { question: QUESTION, number: 3 },
+      [`GET /api/offside/daily/${day}/results`]: { status: "in_progress", day, number: 3 },
+    });
+    renderApp(`/offside/daily/${day}`);
+    expect(await screen.findByText("Alan Shearer")).toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveAttribute("placeholder", "Pick your 3rd player…");
+    expect(calls.some((c) => c.path.endsWith("/finish"))).toBe(false);
+  });
+});
+
+describe("the results", () => {
+  it("leads with Top %, then your score in goals, your team and the best possible team", async () => {
+    const picks = ["Harry Kane", "Alan Shearer", "Jermain Defoe", "Robbie Fowler", "Les Ferdinand"].map(player);
+    const best = ["Jermain Defoe", "Alan Shearer", "Robbie Fowler", "Les Ferdinand", "Harry Kane"].map(player);
+    api({
+      [`GET /api/offside/daily/${day}/results`]: {
+        status: "finished",
+        day,
+        number: 3,
+        total: 947,
+        counts: [
+          [500, 30],
+          [947, 2],
+        ],
+        items: [{ id: QUESTION.id, title: "Most Premier League goals, 1 title max", score: 947, counts: [[947, 2]] }],
+        gameId: "g_9",
+      } satisfies DailyResults,
+      "GET /api/games/g_9": {
+        id: "g_9",
+        gameType: "offside",
+        mode: "daily",
+        day,
+        number: 3,
+        finishedAt: Date.now(),
+        isYou: true,
+        question: { id: QUESTION.id, most: "goals", limited: "titles", limit: 1 },
+        picks,
+        total: 947,
+        used: 1,
+        score: 947,
+        best,
+        bestScore: 947,
+      } satisfies OffsideGameResult,
+    });
+    renderApp(`/offside/daily/${day}`);
+    expect((await screen.findAllByText(/^Top \d+%$/)).length).toBeGreaterThan(0);
+    expect(screen.getByText("goals")).toBeInTheDocument();
+    expect(await screen.findByText("Your team")).toBeInTheDocument();
+    expect(screen.getByText("FYI: the best possible team")).toBeInTheDocument();
+    expect(screen.queryByText("🚩 Offside")).toBeNull();
+  });
+});
+
+// ── A room with friends ──────────────────────────────────────────────────
+
+const ANN = { id: "p1", name: "Ann", isHost: true, connected: true, score: 0, answered: false };
+const BOB = { id: "p2", name: "Bob", isHost: false, connected: true, score: 0, answered: false };
+const view = (over: Partial<RoomView> = {}): RoomView => ({
+  code: "KQTR",
+  phase: "lobby",
+  settings: { questions: 5, seconds: 30 },
+  players: [ANN, BOB],
+  index: 0,
+  count: 5,
+  question: null,
+  deadline: null,
+  answers: [],
+  best: null,
+  gameId: null,
+  ...over,
+});
+const Q = { id: "goals-titles-0", most: "goals" as const, limited: "titles" as const, limit: 0 };
+
+async function inRoom(room: RoomView, you = "p1"): Promise<FakeWebSocket> {
+  await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
+  const ws = FakeWebSocket.last();
+  ws.accept();
+  ws.receive({ type: "welcome", playerId: you, token: "tok" });
+  ws.receive({ type: "state", room, you });
+  return ws;
+}
+
+describe("a room with friends", () => {
+  it("lets the host pick the questions and time, and start", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/offside?room=KQTR");
+    const ws = await inRoom(view());
+    expect(FakeWebSocket.last().path).toBe("/api/offside/rooms/KQTR/ws");
+    expect(screen.getByText("KQTR", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByText("Players (2/8)")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "10" }));
+    await user.click(screen.getByRole("button", { name: "60s" }));
+    await user.click(screen.getByRole("button", { name: "Start game" }));
+    expect(ws.messages).toEqual([
+      { type: "settings", settings: { questions: 10, seconds: 30 } },
+      { type: "settings", settings: { questions: 5, seconds: 60 } },
+      { type: "start" },
+    ]);
+  });
+
+  it("sends your pick, shows who's answered, then everyone's picks and points, and the standings", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/offside?room=KQTR");
+    const asking = view({ phase: "question", question: Q, deadline: Date.now() + 20_000 });
+    const ws = await inRoom(asking);
+    expect(screen.getByRole("heading", { name: "⚽ Most Premier League goals" })).toBeInTheDocument();
+    expect(screen.getByText("🏆 Limit: 0 titles")).toBeInTheDocument();
+    expect(screen.getByText("Question 1 of 5")).toBeInTheDocument();
+
+    await pick("Harry Kane");
+    expect(ws.messages.at(-1)).toEqual({ type: "answer", pick: "Harry Kane" });
+    ws.receive({ type: "state", you: "p1", room: { ...asking, players: [{ ...ANN, answered: true }, BOB] } });
+    expect(await screen.findByText("Harry Kane")).toBeInTheDocument();
+    expect(screen.getByText("You ✓")).toBeInTheDocument();
+
+    const kane = { id: "Harry Kane", name: "Harry Kane", most: 213, limited: 0 };
+    const rooney = { id: "Wayne Rooney", name: "Wayne Rooney", most: 208, limited: 5 };
+    ws.receive({
+      type: "state",
+      you: "p1",
+      room: view({
+        phase: "reveal",
+        question: Q,
+        players: [{ ...ANN, score: 100 }, BOB],
+        answers: [
+          { playerId: "p1", pick: kane, points: 100 },
+          { playerId: "p2", pick: rooney, points: 0 },
+        ],
+        best: kane,
+      }),
+    });
+    expect(await screen.findByText("Wayne Rooney")).toBeInTheDocument();
+    expect(screen.getByText("🚩 Offside")).toBeInTheDocument();
+    expect(screen.getByText("Best answer")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Next question" }));
+    expect(ws.messages.at(-1)).toEqual({ type: "next" });
+
+    ws.receive({
+      type: "state",
+      you: "p1",
+      room: view({ phase: "over", question: Q, players: [{ ...ANN, score: 100 }, BOB], gameId: "g_3" }),
+    });
+    expect(await screen.findByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Every question and answer →" })).toHaveAttribute("href", "/offside/results/g_3");
+  });
+
+  it("shows a saved game with friends: the standings, and each question's picks", async () => {
+    api({
+      "GET /api/games/g_3": {
+        id: "g_3",
+        gameType: "offside",
+        mode: "friends",
+        finishedAt: Date.now(),
+        players: [
+          { name: "Ann", score: 100, place: 1, isYou: true },
+          { name: "Bob", score: 0, place: 2, isYou: false },
+        ],
+        questions: [
+          {
+            question: Q,
+            best: { id: "Harry Kane", name: "Harry Kane", most: 213, limited: 0 },
+            answers: [
+              { name: "Ann", pick: { id: "Harry Kane", name: "Harry Kane", most: 213, limited: 0 }, points: 100 },
+              { name: "Bob", pick: null, points: 0 },
+            ],
+          },
+        ],
+      },
+    });
+    renderApp("/offside/results/g_3");
+    expect(await screen.findByText("Final standings")).toBeInTheDocument();
+    expect(screen.getByText("No answer")).toBeInTheDocument();
+    expect(screen.getByText(/Best answer: Harry Kane/)).toBeInTheDocument();
+  });
+});

@@ -165,6 +165,21 @@ function GamePreview({ slug }: { slug: string }) {
       </div>
     );
   }
+  if (slug === "offside") {
+    // A bit of pitch: the limit, and a team going over it.
+    return (
+      <div className={styles.pitch} aria-hidden="true">
+        <span className={styles.pitchLimit}>🏆 Limit: 1 title</span>
+        <span className={styles.pitchPick}>
+          Harry Kane <b>213 ⚽</b>
+        </span>
+        <span className={styles.pitchPick}>
+          Wayne Rooney <b>208 ⚽</b>
+        </span>
+        <span className={styles.pitchFlag}>🚩 Offside!</span>
+      </div>
+    );
+  }
   if (slug === "think-twice") {
     return (
       <div className={styles.paper} aria-hidden="true">

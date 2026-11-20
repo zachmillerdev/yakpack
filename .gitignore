@@ -9,3 +9,4 @@ coverage/
 # Her name's data build downloads (scripts/her-name/build.mjs)
 scripts/her-name/.cache/
 scripts/dibs/.cache/
+scripts/offside/.cache/

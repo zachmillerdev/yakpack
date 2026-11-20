@@ -1,0 +1,96 @@
+// Offside's Daily, through the shared daily API (src/lib/daily/api.ts), plus starting and saving a day's team
+// (worker/offside.ts), which the browser does itself since there's no room. And reading a finished game back.
+import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
+import type { OffsideGameResult } from "../../../lib/apiTypes";
+import { ensureSession } from "../../../lib/session";
+import type { Question } from "../data";
+import { pickBand } from "../settings";
+
+/** "Daily #12" */
+export const dailyName = (number: number) => `Daily #${number}`;
+
+/** A Daily's question as the browser gets it: no best answer until the results. */
+export type ShownQuestion = Omit<Question, "best" | "bestScore">;
+
+export const OFFSIDE_DAILY_INFO: DailyInfo = {
+  slug: "offside",
+  gameName: "Offside",
+  name: dailyName,
+  max: null,
+  itemMax: null,
+  noun: "daily",
+  itemWord: "question",
+  past: { label: "Past dailies", path: "/offside/past-dailies" },
+  evenCards: true,
+  topFirst: true,
+  unit: (r) => r.items[0]?.id.split("-")[0] ?? "points",
+  // "Offside #12 · Top 8%", then a square per pick (how good it was) and 🚩 if the team went over. No numbers or
+  // names: they'd give the question away.
+  shareText: async (r, top) => {
+    const head = `Offside #${r.number}${top != null ? ` · Top ${top}%` : ""}`;
+    if (!r.gameId) return [head];
+    const g = await fetchGame(r.gameId);
+    const average = g.bestScore / g.best.length;
+    const squares = g.picks.map((p) => ({ high: "🟩", middle: "🟨", low: "🟥" })[pickBand(p[g.question.most], average)]).join("");
+    return [head, `${squares}${g.used > g.question.limit ? " 🚩" : ""}`];
+  },
+};
+
+export const { fetchToday, fetchLeftovers, fetchResults, shareResults } = dailyApi(OFFSIDE_DAILY_INFO);
+
+export async function fetchGame(id: string): Promise<OffsideGameResult> {
+  const res = await fetch(`/api/games/${id}`, { credentials: "same-origin" });
+  if (!res.ok) throw new Error(`Couldn't load the game (${res.status})`);
+  return (await res.json()) as OffsideGameResult;
+}
+
+/** A day's question, without starting it (for the home card). */
+export async function fetchQuestion(day: string): Promise<{ question: ShownQuestion; number: number }> {
+  await ensureSession();
+  const res = await fetch(`/api/offside/daily/${day}/question`, { credentials: "same-origin" });
+  if (!res.ok) throw new Error(`Couldn't load the question (${res.status})`);
+  return (await res.json()) as { question: ShownQuestion; number: number };
+}
+
+/** Start a day's Daily: its question, or "finished" if you've already played it. */
+export async function startDaily(day: string): Promise<{ question: ShownQuestion; number: number } | "finished"> {
+  await ensureSession();
+  const res = await fetch(`/api/offside/daily/${day}/start`, { method: "POST", credentials: "same-origin" });
+  if (res.status === 409) return "finished";
+  if (!res.ok) throw new Error(`Couldn't start (${res.status})`);
+  return (await res.json()) as { question: ShownQuestion; number: number };
+}
+
+/** Save a finished team. "finished" means it was already saved (say, from another tab). */
+export async function finishDaily(day: string, picks: string[]): Promise<"saved" | "finished"> {
+  const res = await fetch(`/api/offside/daily/${day}/finish`, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ picks }),
+  });
+  if (res.status === 409) return "finished";
+  if (!res.ok) throw new Error(`Couldn't save (${res.status})`);
+  return "saved";
+}
+
+const progressKey = (day: string) => `offside:daily:${day}`;
+
+/** The picks so far in a day's Daily, kept in this browser: each pick is final, so a reload carries on, not over. */
+export function loadPicks(day: string): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(progressKey(day)) ?? "[]") as unknown;
+    return Array.isArray(saved) ? saved.filter((p): p is string => typeof p === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePicks(day: string, picks: string[] | null): void {
+  try {
+    if (picks) localStorage.setItem(progressKey(day), JSON.stringify(picks));
+    else localStorage.removeItem(progressKey(day));
+  } catch {
+    // Blocked storage: a reload starts the team again, that's all.
+  }
+}

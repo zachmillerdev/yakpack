@@ -1,0 +1,463 @@
+// One Offside room (with friends). Each room code maps to one instance of this Durable Object, which holds the room's
+// state and every player's WebSocket. Like the other rooms it uses WebSocket hibernation: state is saved to storage and
+// reloaded when the room wakes, so an idle room costs nothing.
+//
+// The rules: a question at a time ("most goals, with at most 0 titles"). Everyone picks one footballer; the picks stay
+// hidden (only who has answered shows) until everyone has answered or time's up. Then the reveal: each pick, its
+// numbers and its points out of 100 (against the best possible answer, less 25% a title over the limit, say). The host
+// moves on to the next question, and after the last, the standings, which are saved.
+import { DurableObject } from "cloudflare:workers";
+import {
+  PING,
+  PONG,
+  cleanName,
+  type Answer,
+  type ClientMessage,
+  type JoinError,
+  type Phase,
+  type RoomView,
+  type ServerMessage,
+  type Settings,
+} from "../src/games/offside/protocol";
+import { ANSWER_SECONDS, GAME, MAX_PLAYERS, QUESTION_COUNTS, answerPoints } from "../src/games/offside/settings";
+import { FRIENDS_QUESTIONS, getPlayer, type Question } from "../src/games/offside/data";
+import type { Env } from "./env";
+import { saveGameSummary } from "./history";
+import { USER_HEADER } from "./session";
+
+interface Player {
+  id: string;
+  name: string;
+  /** Secret the player's browser keeps so it can reconnect as the same player. */
+  token: string;
+  joinedAt: number;
+  score: number;
+  connected: boolean;
+  /** When they lost their connection, if they have. */
+  awayAt?: number;
+  userId?: string;
+  left?: boolean;
+}
+
+interface RoomState {
+  code: string;
+  createdAt: number;
+  phase: Phase;
+  hostId: string | null;
+  players: Player[];
+  settings: Settings;
+  /** This game's questions, by id, and which one we're on. */
+  questions: string[];
+  index: number;
+  /** Questions asked in this room, so the next game tries others first. */
+  asked: string[];
+  /** This question's picks so far: player id → footballer id. */
+  picks: Record<string, string>;
+  /** Every question's picks, for the saved game. */
+  history: Record<string, string>[];
+  deadline: number | null;
+  emptySince: number | null;
+  startedAt?: number;
+  gameId: string | null;
+}
+
+const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
+const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
+/** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
+const HOST_GRACE_MS = 60 * 1000;
+
+const question = (id: string): Question | undefined => FRIENDS_QUESTIONS.find((q) => q.id === id);
+
+export class OffsideRoom extends DurableObject<Env> {
+  private room: RoomState | null = null;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+    ctx.blockConcurrencyWhile(async () => {
+      this.room = (await ctx.storage.get<RoomState>("room")) ?? null;
+    });
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith("/init") && request.method === "POST") {
+      if (this.room) return new Response("taken", { status: 409 });
+      this.room = {
+        code: url.searchParams.get("code") ?? "",
+        createdAt: Date.now(),
+        phase: "lobby",
+        hostId: null,
+        players: [],
+        settings: { questions: 5, seconds: 30 },
+        questions: [],
+        index: 0,
+        asked: [],
+        picks: {},
+        history: [],
+        deadline: null,
+        emptySince: Date.now(),
+        gameId: null,
+      };
+      await this.save(UNUSED_ROOM_TTL_MS);
+      return new Response("ok");
+    }
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("Expected a WebSocket", { status: 426 });
+
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    const result = this.join(
+      cleanName(url.searchParams.get("name") ?? ""),
+      url.searchParams.get("token") ?? "",
+      request.headers.get(USER_HEADER) ?? undefined,
+    );
+    if ("error" in result) {
+      server.accept();
+      server.send(JSON.stringify({ type: "error", error: result.error } satisfies ServerMessage));
+      server.close(4000, result.error);
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    const player = result.player;
+    for (const ws of this.ctx.getWebSockets(player.id)) ws.close(4001, "replaced");
+    this.ctx.acceptWebSocket(server, [player.id]);
+    server.send(JSON.stringify({ type: "welcome", playerId: player.id, token: player.token } satisfies ServerMessage));
+    await this.save();
+    this.broadcast();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  private join(name: string, token: string, userId?: string): { player: Player } | { error: JoinError } {
+    const room = this.room;
+    if (!room) return { error: "no_room" };
+    const returning = token ? room.players.find((p) => p.token === token) : undefined;
+    if (returning) {
+      returning.connected = true;
+      returning.awayAt = undefined;
+      returning.left = false;
+      returning.userId ??= userId;
+      room.emptySince = null;
+      return { player: returning };
+    }
+    if (!name) return { error: "bad_name" };
+    const sameName = room.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    if (sameName && ((userId && sameName.userId === userId) || !sameName.connected)) {
+      // The same person again (another tab, a lost ticket), or someone who dropped out coming back: their spot back.
+      sameName.connected = true;
+      sameName.awayAt = undefined;
+      sameName.left = false;
+      sameName.userId = userId ?? sameName.userId;
+      room.emptySince = null;
+      return { player: sameName };
+    }
+    if (sameName) return { error: "name_taken" };
+    if (room.players.filter((p) => !p.left).length >= MAX_PLAYERS) return { error: "room_full" };
+    // Joining mid-game is fine: you start on 0 from the next question.
+    const player: Player = {
+      id: crypto.randomUUID(),
+      name,
+      token: crypto.randomUUID(),
+      joinedAt: Date.now(),
+      score: 0,
+      connected: true,
+      userId,
+    };
+    room.players.push(player);
+    room.hostId ??= player.id;
+    room.emptySince = null;
+    return { player };
+  }
+
+  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
+    const room = this.room;
+    if (!room || typeof raw !== "string") return;
+    const playerId = this.ctx.getTags(ws)[0];
+    const player = room.players.find((p) => p.id === playerId);
+    if (!player) return;
+    let msg: ClientMessage;
+    try {
+      msg = JSON.parse(raw) as ClientMessage;
+    } catch {
+      return;
+    }
+    const isHost = this.effectiveHostId() === player.id;
+
+    switch (msg.type) {
+      case "settings": {
+        if (!isHost || room.phase !== "lobby") return;
+        const questions = QUESTION_COUNTS.find((n) => n === msg.settings?.questions);
+        const seconds = ANSWER_SECONDS.find((s) => s === msg.settings?.seconds);
+        if (questions && seconds) room.settings = { questions, seconds };
+        break;
+      }
+      case "start":
+      case "playAgain": {
+        if (!isHost || room.phase === "question" || room.phase === "reveal") return;
+        this.startGame();
+        break;
+      }
+      case "answer": {
+        if (room.phase !== "question" || !room.deadline || Date.now() > room.deadline) return;
+        if (typeof msg.pick !== "string" || !getPlayer(msg.pick)) return;
+        room.picks[player.id] = msg.pick;
+        // Everyone still here has answered: no need to wait for the clock.
+        if (this.active().every((p) => room.picks[p.id])) this.reveal();
+        break;
+      }
+      case "next": {
+        if (!isHost || room.phase !== "reveal") return;
+        if (room.index + 1 < room.questions.length) this.ask(room.index + 1);
+        else await this.endGame();
+        break;
+      }
+      case "lobby": {
+        if (!isHost || room.phase !== "over") return;
+        room.phase = "lobby";
+        room.players = room.players.filter((p) => !p.left);
+        break;
+      }
+      case "kick": {
+        if (!isHost || msg.playerId === player.id) return;
+        const target = room.players.find((p) => p.id === msg.playerId);
+        if (!target) return;
+        for (const s of this.ctx.getWebSockets(target.id)) {
+          s.send(JSON.stringify({ type: "error", error: "kicked" } satisfies ServerMessage));
+          s.close(4002, "kicked");
+        }
+        room.players = room.players.filter((p) => p.id !== target.id);
+        if (room.hostId === target.id) room.hostId = this.effectiveHostId();
+        this.revealIfAllIn();
+        break;
+      }
+      case "leave": {
+        player.connected = false;
+        player.left = true;
+        if (room.phase === "lobby") room.players = room.players.filter((p) => p.id !== player.id);
+        if (room.hostId === player.id) room.hostId = this.effectiveHostId();
+        ws.close(1000, "left");
+        if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+        this.revealIfAllIn();
+        break;
+      }
+      default:
+        return;
+    }
+    await this.save();
+    this.broadcast();
+  }
+
+  async webSocketClose(ws: WebSocket): Promise<void> {
+    await this.handleDisconnect(ws);
+  }
+
+  async webSocketError(ws: WebSocket): Promise<void> {
+    await this.handleDisconnect(ws);
+  }
+
+  private async handleDisconnect(ws: WebSocket): Promise<void> {
+    const room = this.room;
+    if (!room) return;
+    const playerId = this.ctx.getTags(ws)[0];
+    const player = room.players.find((p) => p.id === playerId);
+    if (!player || this.ctx.getWebSockets(player.id).some((s) => s !== ws && s.readyState === WebSocket.OPEN)) return;
+    player.connected = false;
+    player.awayAt = Date.now();
+    if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+    await this.save();
+    this.broadcast();
+  }
+
+  /** Time's up on a question, or the room has been empty long enough to delete. */
+  async alarm(): Promise<void> {
+    const room = this.room;
+    if (!room) return;
+    if (room.phase === "question" && room.deadline && Date.now() >= room.deadline) {
+      this.reveal();
+      await this.save();
+      this.broadcast();
+      return;
+    }
+    if (room.emptySince && Date.now() - room.emptySince >= (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS) - 1000) {
+      await this.destroy();
+      return;
+    }
+    // The host has been away too long: someone else gets the controls.
+    await this.save();
+    this.broadcast();
+  }
+
+  /** The players taking part: everyone who hasn't left, and is here (someone who's away doesn't hold the others up). */
+  private active(): Player[] {
+    return this.room!.players.filter((p) => !p.left && p.connected);
+  }
+
+  private revealIfAllIn(): void {
+    const room = this.room!;
+    if (room.phase === "question" && this.active().length && this.active().every((p) => room.picks[p.id])) this.reveal();
+  }
+
+  private startGame(): void {
+    const room = this.room!;
+    // Questions not asked in this room yet come first, in a random order; then the rest.
+    const shuffle = <T>(a: T[]) =>
+      a
+        .map((x) => [Math.random(), x] as const)
+        .sort((x, y) => x[0] - y[0])
+        .map(([, x]) => x);
+    const ids = FRIENDS_QUESTIONS.map((q) => q.id);
+    const fresh = shuffle(ids.filter((id) => !room.asked.includes(id)));
+    const old = shuffle(ids.filter((id) => room.asked.includes(id)));
+    room.questions = [...fresh, ...old].slice(0, room.settings.questions);
+    room.asked = [...room.asked.filter((id) => !room.questions.includes(id)), ...room.questions].slice(-ids.length + 1);
+    room.history = [];
+    room.gameId = null;
+    room.players = room.players.filter((p) => !p.left);
+    for (const p of room.players) p.score = 0;
+    room.startedAt = Date.now();
+    this.ask(0);
+  }
+
+  private ask(index: number): void {
+    const room = this.room!;
+    room.index = index;
+    room.picks = {};
+    room.phase = "question";
+    room.deadline = Date.now() + room.settings.seconds * 1000;
+  }
+
+  /** Everyone's in, or time's up: score this question's picks and show them. */
+  private reveal(): void {
+    const room = this.room!;
+    const q = question(room.questions[room.index]);
+    room.phase = "reveal";
+    room.deadline = null;
+    room.history[room.index] = { ...room.picks };
+    if (!q) return;
+    for (const p of room.players) {
+      const pick = room.picks[p.id] ? getPlayer(room.picks[p.id]) : undefined;
+      if (pick) p.score += answerPoints(pick[q.most], pick[q.limited], q.limit, q.bestScore);
+    }
+  }
+
+  private async endGame(): Promise<void> {
+    const room = this.room!;
+    room.phase = "over";
+    room.deadline = null;
+    const players = room.players.filter((p) => !p.left && (p.score > 0 || p.connected));
+    // One row per user: two players in the same browser (two tabs) share one, so only the first is saved.
+    const seen = new Set<string>();
+    const saved = players.filter((p) => p.userId && !seen.has(p.userId) && seen.add(p.userId));
+    if (!saved.length) return;
+    // Each question's picks, by the player's name (that's how the results page shows them).
+    const names = new Map(room.players.map((p) => [p.id, p.name]));
+    try {
+      room.gameId = await saveGameSummary(this.env, {
+        gameType: GAME,
+        settings: {
+          mode: "friends",
+          seconds: room.settings.seconds,
+          questions: room.questions.map((id, i) => ({
+            id,
+            picks: Object.fromEntries(Object.entries(room.history[i] ?? {}).map(([pid, pick]) => [names.get(pid) ?? "Someone", pick])),
+          })),
+        },
+        startedAt: room.startedAt ?? Date.now(),
+        finishedAt: Date.now(),
+        players: saved.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
+      });
+    } catch (err) {
+      console.error("Couldn't save an Offside game", err);
+    }
+  }
+
+  /**
+   * The host, unless they've left or been away more than HOST_GRACE_MS: then the longest-standing connected player.
+   * The host gets their controls back when they return.
+   */
+  private effectiveHostId(): string | null {
+    const room = this.room!;
+    const host = room.players.find((p) => p.id === room.hostId);
+    if (host && !host.left && (host.connected || Date.now() - (host.awayAt ?? 0) < HOST_GRACE_MS)) return host.id;
+    const stand = room.players.filter((p) => p.connected).sort((a, b) => a.joinedAt - b.joinedAt)[0];
+    return stand?.id ?? room.hostId;
+  }
+
+  private async destroy(): Promise<void> {
+    this.room = null;
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+  }
+
+  private async save(extraTtl?: number): Promise<void> {
+    const room = this.room;
+    if (!room) return;
+    await this.ctx.storage.put("room", room);
+    const times: number[] = [];
+    if (room.phase === "question" && room.deadline) times.push(room.deadline);
+    const host = room.players.find((p) => p.id === room.hostId);
+    if (host && !host.connected && host.awayAt && Date.now() - host.awayAt < HOST_GRACE_MS) times.push(host.awayAt + HOST_GRACE_MS);
+    if (room.emptySince) times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
+    if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
+    else await this.ctx.storage.deleteAlarm();
+  }
+
+  private broadcast(): void {
+    const room = this.room;
+    if (!room) return;
+    const view = this.view();
+    for (const ws of this.ctx.getWebSockets()) {
+      const playerId = this.ctx.getTags(ws)[0];
+      if (!room.players.some((p) => p.id === playerId)) continue;
+      try {
+        ws.send(JSON.stringify({ type: "state", room: view, you: playerId } satisfies ServerMessage));
+      } catch {
+        // Closing; its close handler tidies up.
+      }
+    }
+  }
+
+  private view(): RoomView {
+    const room = this.room!;
+    const hostId = this.effectiveHostId();
+    const inGame = room.phase !== "lobby";
+    // At the end, the last question's reveal stays on show under the standings.
+    const showing = room.phase === "reveal" || room.phase === "over";
+    const q = inGame ? question(room.questions[room.index]) : undefined;
+    const picks = room.phase === "over" ? (room.history[room.index] ?? {}) : room.picks;
+    const shown = (id: string) => {
+      const p = getPlayer(id);
+      return p && q ? { id: p.id, name: p.name, most: p[q.most], limited: p[q.limited] } : null;
+    };
+    const answers: Answer[] =
+      showing && q
+        ? room.players
+            .filter((p) => !p.left)
+            .map((p) => {
+              const pick = picks[p.id] ? shown(picks[p.id]) : null;
+              return { playerId: p.id, pick, points: pick ? answerPoints(pick.most, pick.limited, q.limit, q.bestScore) : 0 };
+            })
+            .sort((a, b) => b.points - a.points)
+        : [];
+    return {
+      code: room.code,
+      phase: room.phase,
+      settings: room.settings,
+      players: room.players
+        .filter((p) => !p.left)
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          isHost: p.id === hostId,
+          connected: p.connected,
+          score: p.score,
+          answered: room.phase === "question" && !!room.picks[p.id],
+        })),
+      index: room.index,
+      count: inGame ? room.questions.length : room.settings.questions,
+      question: q ? { id: q.id, most: q.most, limited: q.limited, limit: q.limit } : null,
+      deadline: room.phase === "question" ? room.deadline : null,
+      answers,
+      best: showing && q ? shown(q.best[0]) : null,
+      gameId: room.phase === "over" ? room.gameId : null,
+    };
+  }
+}

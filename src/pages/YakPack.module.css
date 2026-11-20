@@ -670,3 +670,60 @@
 .tileCall b {
   font-weight: 800;
 }
+
+/* Offside's card: a bit of mowed pitch, the limit in referee yellow, two picks, and the flag going up. */
+.pitch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 132px;
+  padding: 14px 16px;
+  background: repeating-linear-gradient(90deg, #2f9157 0 28px, #2a8650 28px 56px);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+.pitchLimit {
+  background: #fff6d6;
+  border: 1.5px solid #f2b705;
+  color: #6e5200;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.pitchPick {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  width: 190px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  color: #0f3320;
+}
+
+.pitchPick b {
+  font-weight: 600;
+}
+
+.pitchFlag {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: #d42a3c;
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font:
+    700 0.72rem "Bricolage Grotesque",
+    system-ui,
+    sans-serif;
+  transform: rotate(-4deg);
+}

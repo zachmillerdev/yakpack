@@ -10,6 +10,8 @@ import { MAX_PLAYERS as SLICE_MAX_PLAYERS } from "./slice/protocol";
 import HerName from "./her-name/HerName";
 import Dibs from "./dibs/Dibs";
 import { MAX_PLAYERS as DIBS_MAX_PLAYERS } from "./dibs/settings";
+import Offside from "./offside/Offside";
+import { MAX_PLAYERS as OFFSIDE_MAX_PLAYERS } from "./offside/settings";
 
 export interface Game {
   /** The game's address after /games/, like "think-twice" for /games/think-twice. */
@@ -46,6 +48,13 @@ export const GAMES: Game[] = [
     tagline: "How many words can you find? Call dibs before your friends do.",
     facts: [`Up to ${DIBS_MAX_PLAYERS} players`],
     Component: Dibs,
+  },
+  {
+    slug: "offside",
+    title: "Offside",
+    tagline: "Rack up the biggest number without going over the limit.",
+    facts: [`Up to ${OFFSIDE_MAX_PLAYERS} players`, "Premier League"],
+    Component: Offside,
   },
   {
     slug: "her-name",

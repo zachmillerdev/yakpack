@@ -14,9 +14,16 @@ describe("Yak Pack", () => {
     const { user } = renderApp("/");
     expect(document.title).toBe("Yak Pack");
     const cards = screen.getAllByRole("link", { name: /Play →/ });
-    expect(cards.map((c) => within(c).getByRole("heading").textContent)).toEqual(["Slice", "Ballpark", "Dibs", "Her name", "Think Twice"]);
+    expect(cards.map((c) => within(c).getByRole("heading").textContent)).toEqual([
+      "Slice",
+      "Ballpark",
+      "Dibs",
+      "Offside",
+      "Her name",
+      "Think Twice",
+    ]);
     expect(cards[1]).toHaveTextContent(/Up to 8 players/);
-    await user.click(cards[4]);
+    await user.click(cards[5]);
     expect(location.current).toBe("/think-twice");
   });
 

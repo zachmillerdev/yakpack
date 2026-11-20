@@ -119,7 +119,55 @@ export interface DibsStats {
   third: number;
 }
 
-export type GameResult = BallparkGameResult | SliceGameResult | HerNameGameResult | DibsGameResult;
+/** One player in an Offside game, with every stat (the question says which two count). */
+export interface OffsidePlayer {
+  id: string;
+  name: string;
+  goals: number;
+  games: number;
+  titles: number;
+  clubs: number;
+}
+
+/**
+ * One Offside Daily: the question, your team in pick order, your score (after any penalty for going over), and the
+ * best possible team.
+ */
+export interface OffsideGameResult {
+  id: string;
+  gameType: "offside";
+  mode: "daily";
+  day: string;
+  number: number;
+  finishedAt: number;
+  isYou: boolean;
+  question: { id: string; most: "goals" | "games"; limited: "titles" | "games" | "clubs"; limit: number };
+  picks: OffsidePlayer[];
+  /** Your team's total before any penalty, how much of the limit it used, and your score. */
+  total: number;
+  used: number;
+  score: number;
+  best: OffsidePlayer[];
+  bestScore: number;
+}
+
+/** One Offside game with friends: the standings, and each question with everyone's pick and its points out of 100. */
+export interface OffsideFriendsResult {
+  id: string;
+  gameType: "offside";
+  mode: "friends";
+  finishedAt: number;
+  players: { name: string; score: number; place: number; isYou: boolean }[];
+  questions: {
+    question: { id: string; most: "goals" | "games" | "titles" | "clubs"; limited: "goals" | "games" | "titles" | "clubs"; limit: number };
+    best: { id: string; name: string; most: number; limited: number } | null;
+    /** Best first. */
+    answers: { name: string; pick: { id: string; name: string; most: number; limited: number } | null; points: number }[];
+  }[];
+}
+
+export type GameResult =
+  BallparkGameResult | SliceGameResult | HerNameGameResult | DibsGameResult | OffsideGameResult | OffsideFriendsResult;
 
 // ── Daily modes (Slice's Daily pie so far; see src/lib/daily) ──────────
 

@@ -195,6 +195,7 @@ describe("the nightly run", () => {
       { game: "ballpark", n: 8, first: dailyDay() },
       { game: "dibs", n: 8, first: dailyDay() },
       { game: "her-name", n: 8, first: dailyDay() },
+      { game: "offside", n: 8, first: dailyDay() },
       { game: "slice", n: 8, first: dailyDay() },
     ]);
   });

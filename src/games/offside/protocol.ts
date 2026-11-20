@@ -1,0 +1,83 @@
+// Messages between an Offside player's browser and the room server (with friends), over a WebSocket. Shared by both sides.
+export { PING, PONG } from "../../lib/rooms/heartbeat";
+export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
+import type { ANSWER_SECONDS, QUESTION_COUNTS, Stat } from "./settings";
+
+export interface Settings {
+  questions: (typeof QUESTION_COUNTS)[number];
+  seconds: (typeof ANSWER_SECONDS)[number];
+}
+
+/** lobby → question (everyone picks a player) → reveal (everyone's picks and points) → … → over (the standings). */
+export type Phase = "lobby" | "question" | "reveal" | "over";
+
+export interface PublicPlayer {
+  id: string;
+  name: string;
+  isHost: boolean;
+  connected: boolean;
+  /** Points so far this game. */
+  score: number;
+  /** Answered this question (who they picked stays hidden until the reveal). */
+  answered: boolean;
+}
+
+/** A question as shown: what to get the most of, and the limit for the one player you pick. */
+export interface ShownQuestion {
+  id: string;
+  most: Stat;
+  limited: Stat;
+  limit: number;
+}
+
+/** A footballer and the stats that matter for the question. */
+export interface ShownPick {
+  id: string;
+  name: string;
+  most: number;
+  limited: number;
+}
+
+/** One player's answer, at the reveal: who they picked (null if they didn't answer) and the points it scored. */
+export interface Answer {
+  playerId: string;
+  pick: ShownPick | null;
+  points: number;
+}
+
+export interface RoomView {
+  code: string;
+  phase: Phase;
+  settings: Settings;
+  players: PublicPlayer[];
+  /** Which question this is (0 first), and how many in the game. */
+  index: number;
+  count: number;
+  question: ShownQuestion | null;
+  /** While answering: when time's up. */
+  deadline: number | null;
+  /** At the reveal (and after the last question): everyone's answers, best first, and the best possible one. */
+  answers: Answer[];
+  best: ShownPick | null;
+  gameId: string | null;
+}
+
+export type ClientMessage =
+  | { type: "settings"; settings: Settings }
+  | { type: "start" }
+  /** Your pick for this question (a player's id). It can be changed until the reveal. */
+  | { type: "answer"; pick: string }
+  /** The host moves on from a reveal: the next question, or the standings after the last one. */
+  | { type: "next" }
+  | { type: "playAgain" }
+  /** Back to the lobby (to change the settings). */
+  | { type: "lobby" }
+  | { type: "kick"; playerId: string }
+  | { type: "leave" };
+
+export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked";
+
+export type ServerMessage =
+  | { type: "welcome"; playerId: string; token: string }
+  | { type: "state"; room: RoomView; you: string }
+  | { type: "error"; error: JoinError };

@@ -153,13 +153,27 @@ function DailyResultsView({
               {info.name(r.number)} · {longDate(r.day)}
             </span>
             {Badge && <Badge r={r} />}
-            <div className={styles.resultsHead}>
-              <div className={styles.score}>
-                <span className={ui.digits}>{r.total}</span>
-                <small>{info.max == null ? " points" : ` / ${info.max}`}</small>
+            {info.topFirst ? (
+              <>
+                {top != null && (
+                  <div className={styles.topHeadline}>
+                    <TopPill top={top} big />
+                  </div>
+                )}
+                <div className={styles.score}>
+                  <span className={ui.digits}>{r.total.toLocaleString("en-US")}</span>
+                  <small> {info.unit?.(r) ?? "points"}</small>
+                </div>
+              </>
+            ) : (
+              <div className={styles.resultsHead}>
+                <div className={styles.score}>
+                  <span className={ui.digits}>{r.total}</span>
+                  <small>{info.max == null ? ` ${info.unit?.(r) ?? "points"}` : ` / ${info.max}`}</small>
+                </div>
+                <TopPill top={top} big />
               </div>
-              <TopPill top={top} big />
-            </div>
+            )}
             {/* A curve of one score says nothing, so the first player just gets the note. */}
             {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(info.max, r.counts)} />}
             <p className={styles.curveNote}>

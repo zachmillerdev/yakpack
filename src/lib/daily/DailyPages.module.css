@@ -388,3 +388,8 @@
 .linkBtn.onAmber {
   color: var(--on-amber, #1d1300) !important;
 }
+
+/* Top % as the headline, above the score (a game with topFirst, like Offside). */
+.topHeadline {
+  margin: 10px 0 6px;
+}

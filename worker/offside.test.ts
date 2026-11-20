@@ -1,0 +1,195 @@
+// Offside: the Daily (offside.ts, played in the browser and scored here).
+import { env, runDurableObjectAlarm } from "cloudflare:test";
+import { describe, expect, it } from "vitest";
+import { OFFSIDE_DAILY } from "./offside-daily";
+import { ensureDays } from "./daily";
+import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getDailyQuestion, getPlayer } from "../src/games/offside/data";
+import { answerPoints, score } from "../src/games/offside/settings";
+import { dailyDay } from "../src/lib/daily/daily";
+import type { DailyToday, OffsideFriendsResult, OffsideGameResult } from "../src/lib/apiTypes";
+import type { RoomView } from "../src/games/offside/protocol";
+import { call, getJson, newGuest } from "./test/helpers";
+import { createRoom, editRoom, join as joinRoom, refused, roomStub, type Player } from "./test/rooms";
+
+const post = (path: string, cookie: string, body?: unknown) =>
+  call(path, {
+    method: "POST",
+    cookie,
+    headers: { "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+const day = dailyDay();
+
+describe("the Daily", () => {
+  it("picks a question a day, never the same one within a week", async () => {
+    await ensureDays(env, OFFSIDE_DAILY, "2027-03-01", 20);
+    const { results } = await env.DB.prepare("SELECT item_ids FROM daily WHERE game = 'offside' AND day >= '2027-03-01' ORDER BY day").all<{
+      item_ids: string;
+    }>();
+    const ids = results.map((r) => (JSON.parse(r.item_ids) as string[])[0]);
+    expect(ids).toHaveLength(20);
+    expect(ids.every((id) => getDailyQuestion(id))).toBe(true);
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j <= i + 7 && j < ids.length; j++) expect(ids[j]).not.toBe(ids[i]);
+  });
+
+  it("shows the question without the answer, scores the team, saves once and counts toward streaks", async () => {
+    const [ann, bob] = [await newGuest(), await newGuest()];
+    const peek = (await getJson<{ question: Record<string, unknown> }>(`/api/offside/daily/${day}/question`, ann.cookie)).question;
+    expect(peek).not.toHaveProperty("best");
+    const start = await post(`/api/offside/daily/${day}/start`, ann.cookie);
+    expect(start.status).toBe(200);
+    const { question } = (await start.json()) as { question: { id: string } };
+    expect(question).toEqual(peek);
+    const q = getDailyQuestion(question.id)!;
+
+    // Not five different real players: refused.
+    expect((await post(`/api/offside/daily/${day}/finish`, ann.cookie, { picks: q.best.slice(0, 4) })).status).toBe(400);
+    expect((await post(`/api/offside/daily/${day}/finish`, ann.cookie, { picks: [...q.best.slice(0, 4), q.best[0]] })).status).toBe(400);
+    expect((await post(`/api/offside/daily/${day}/finish`, ann.cookie, { picks: [...q.best.slice(0, 4), "Nobody FC"] })).status).toBe(400);
+
+    // The best team scores its best score, and the server works it out itself.
+    const finish = await post(`/api/offside/daily/${day}/finish`, ann.cookie, { picks: q.best });
+    expect(finish.status).toBe(200);
+    const { gameId, total } = (await finish.json()) as { gameId: string; total: number };
+    expect(total).toBe(q.bestScore);
+    expect((await post(`/api/offside/daily/${day}/finish`, ann.cookie, { picks: q.best })).status).toBe(409);
+    expect((await post(`/api/offside/daily/${day}/start`, ann.cookie)).status).toBe(409);
+
+    const today = await getJson<DailyToday>("/api/offside/daily", ann.cookie);
+    expect(today.play).toMatchObject({ finished: true, total, gameId });
+    expect(today.streak).toBe(1);
+
+    const game = await getJson<OffsideGameResult>(`/api/games/${gameId}`, bob.cookie);
+    expect(game).toMatchObject({ gameType: "offside", mode: "daily", day, score: total, isYou: false, bestScore: q.bestScore });
+    expect(game.picks.map((p) => p.id)).toEqual(q.best);
+  });
+
+  it("takes points off a team that goes over the limit", async () => {
+    const ann = await newGuest();
+    await post(`/api/offside/daily/${day}/start`, ann.cookie);
+    const { question } = (await getJson<{ question: { id: string } }>(`/api/offside/daily/${day}/question`, ann.cookie)) as {
+      question: { id: string };
+    };
+    const q = getDailyQuestion(question.id)!;
+    // The 5 players with the most of what's limited: well over any limit.
+    const heavy = DAILY_QUESTIONS.flatMap((d) => d.best)
+      .filter((id, i, all) => all.indexOf(id) === i)
+      .map((id) => getPlayer(id)!)
+      .sort((a, b) => b[q.limited] - a[q.limited])
+      .slice(0, 5);
+    const total = heavy.reduce((n, p) => n + p[q.most], 0);
+    const used = heavy.reduce((n, p) => n + p[q.limited], 0);
+    const res = await post(`/api/offside/daily/${day}/finish`, ann.cookie, { picks: heavy.map((p) => p.id) });
+    expect(((await res.json()) as { total: number }).total).toBe(score(total, used, q.limit));
+  });
+});
+
+// ── With friends ─────────────────────────────────────────────────────────
+
+type P = Player<RoomView>;
+const join = (code: string, name: string, opts?: { cookie?: string }) => joinRoom<RoomView>("offside", code, name, opts);
+
+async function lobby(...names: string[]): Promise<{ code: string; players: P[]; cookies: string[] }> {
+  const code = await createRoom("offside");
+  const players: P[] = [];
+  const cookies: string[] = [];
+  for (const name of names) {
+    const guest = await newGuest();
+    cookies.push(guest.cookie);
+    players.push(await join(code, name, { cookie: guest.cookie }));
+  }
+  return { code, players, cookies };
+}
+
+/** A player well over the question's limit (for testing the penalty), with something of what counts. */
+function overPick(q: { most: string; limited: string; limit: number }) {
+  return PLAYERS.find((p) => p[q.limited as "titles"] > q.limit + 1 && p[q.most as "goals"] > 0)!;
+}
+
+describe("with friends", () => {
+  it("lets only the host change settings, to allowed counts and times, and refuses names in use", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    let view = await players[0].state((r) => r.players.length === 2);
+    expect(view.settings).toEqual({ questions: 5, seconds: 30 });
+    players[1].send({ type: "settings", settings: { questions: 10, seconds: 60 } });
+    players[0].send({ type: "settings", settings: { questions: 7, seconds: 60 } });
+    players[0].send({ type: "settings", settings: { questions: 3, seconds: 45 } });
+    view = await players[0].state((r) => r.settings.questions === 3);
+    expect(view.settings).toEqual({ questions: 3, seconds: 45 });
+    expect(await refused("offside", code, "ann")).toBe("name_taken");
+  });
+
+  it("hides picks until everyone's in, scores them out of 100, and saves the game at the end", async () => {
+    const { code, players, cookies } = await lobby("Ann", "Bob");
+    players[0].send({ type: "settings", settings: { questions: 3, seconds: 30 } });
+    await players[0].state((r) => r.settings.questions === 3);
+    players[0].send({ type: "start" });
+    let view = await players[0].state((r) => r.phase === "question");
+    expect(view.count).toBe(3);
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const shown = view.question!;
+      ids.push(shown.id);
+      const q = FRIENDS_QUESTIONS.find((f) => f.id === shown.id)!;
+      expect(shown).not.toHaveProperty("best");
+      // Ann picks the best answer; Bob picks someone over the limit.
+      players[0].send({ type: "answer", pick: "Nobody FC" });
+      players[0].send({ type: "answer", pick: q.best[0] });
+      view = await players[1].state((r) => r.players[0].answered);
+      expect(view.answers).toEqual([]);
+      const bob = overPick(q);
+      players[1].send({ type: "answer", pick: bob.id });
+      view = await players[0].state((r) => r.phase === "reveal" && r.index === i);
+      expect(view.answers.map((a) => [a.playerId, a.points])).toEqual([
+        [players[0].id, 100],
+        [players[1].id, answerPoints(bob[q.most], bob[q.limited], q.limit, q.bestScore)],
+      ]);
+      expect(view.best?.id).toBe(q.best[0]);
+      // Only the host moves on.
+      players[1].send({ type: "next" });
+      players[0].send({ type: "next" });
+      if (i < 2) view = await players[0].state((r) => r.phase === "question" && r.index === i + 1);
+    }
+    view = await players[0].state((r) => r.phase === "over");
+    expect(new Set(ids).size).toBe(3);
+    expect(view.players[0].score).toBe(300);
+    expect(view.gameId).toMatch(/^g_/);
+
+    const game = await getJson<OffsideFriendsResult>(`/api/games/${view.gameId}`, cookies[1]);
+    expect(game).toMatchObject({ gameType: "offside", mode: "friends" });
+    expect(game.players.map((p) => [p.name, p.score, p.place, p.isYou])).toEqual([
+      ["Ann", 300, 1, false],
+      ["Bob", view.players[1].score, 2, true],
+    ]);
+    expect(game.questions.map((q) => q.question.id)).toEqual(ids);
+    expect(game.questions[0].answers[0]).toMatchObject({ name: "Ann", points: 100 });
+
+    // Play again: new questions first, scores back to 0.
+    players[0].send({ type: "playAgain" });
+    view = await players[0].state((r) => r.phase === "question" && r.index === 0);
+    expect(ids).not.toContain(view.question!.id);
+    expect(view.players.map((p) => p.score)).toEqual([0, 0]);
+    void code;
+  });
+
+  it("reveals when time's up, with 0 for no answer", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    players[0].send({ type: "start" });
+    let view = await players[0].state((r) => r.phase === "question");
+    const q = FRIENDS_QUESTIONS.find((f) => f.id === view.question!.id)!;
+    players[0].send({ type: "answer", pick: q.best[0] });
+    await players[0].state((r) => r.players[0].answered);
+    await editRoom<{ deadline: number }>("offside", code, (r) => (r.deadline = Date.now() - 1));
+    await runDurableObjectAlarm(roomStub("offside", code));
+    view = await players[0].state((r) => r.phase === "reveal");
+    expect(view.answers.map((a) => [a.playerId, a.pick?.id ?? null, a.points])).toEqual([
+      [players[0].id, q.best[0], 100],
+      [players[1].id, null, 0],
+    ]);
+    // Too late to answer now.
+    players[1].send({ type: "answer", pick: q.best[0] });
+    players[0].send({ type: "next" });
+    view = await players[0].state((r) => r.phase === "question" && r.index === 1);
+    expect(view.players.map((p) => p.score)).toEqual([100, 0]);
+  });
+});
