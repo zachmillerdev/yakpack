@@ -1,7 +1,7 @@
 // Offside's data (built by scripts/offside/build.mjs from Wikipedia) and scoring rules. After a rebuild, these check the
 // well-known players still match their official Premier League numbers, and every question's best answer is right.
 import { describe, expect, it } from "vitest";
-import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getPlayer, knows, roundOptions } from "./data";
+import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getPlayer, knows, questionTitle, roundOptions } from "./data";
 import { TEAM_SIZE, penalty, pickBand, score, shortCount } from "./settings";
 import {
   LEAGUES_ABROAD,
@@ -121,6 +121,7 @@ describe("labels", () => {
     expect(shortCount(1, "titlesAbroad")).toBe("1 title abroad");
     expect(shortCount(1, "toty")).toBe("1 TOTY pick");
     expect(shortCount(1, "pfa")).toBe("1 PFA POTY");
+    expect(questionTitle({ most: "careerGoals" })).toBe("Most career goals (all competitions)");
   });
 });
 

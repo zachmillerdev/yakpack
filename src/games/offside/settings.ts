@@ -53,7 +53,7 @@ export const STATS: Record<Stat, { short: string; shortOne?: string; one: string
   seasons: { short: "PL seasons", one: "Premier League season", many: "Premier League seasons", most: "Premier League seasons" },
   europe: { short: "European apps", one: "European appearance", many: "European appearances", most: "European appearances" },
   europeGoals: { short: "European goals", one: "European goal", many: "European goals", most: "European goals" },
-  careerGoals: { short: "career goals", one: "career goal", many: "career goals", most: "career goals" },
+  careerGoals: { short: "career goals", one: "career goal", many: "career goals", most: "career goals (all competitions)" },
   caps: { short: "intl caps", one: "international cap", many: "international caps", most: "international caps" },
   intlGoals: { short: "intl goals", one: "international goal", many: "international goals", most: "international goals" },
   clTitles: { short: "CL titles", one: "Champions League title", many: "Champions League titles", most: "Champions League titles" },
@@ -67,7 +67,12 @@ export const STATS: Record<Stat, { short: string; shortOne?: string; one: string
     many: "PFA Player of the Year awards",
     most: "PFA Player of the Year awards",
   },
-  careerApps: { short: "career apps", one: "career appearance", many: "career appearances", most: "career appearances" },
+  careerApps: {
+    short: "career apps",
+    one: "career appearance",
+    many: "career appearances",
+    most: "career appearances (all competitions)",
+  },
   titlesAbroad: {
     short: "titles abroad",
     shortOne: "title abroad",

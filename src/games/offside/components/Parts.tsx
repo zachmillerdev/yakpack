@@ -9,7 +9,7 @@ type Shown = Pick<Question, "most" | "limited" | "limit">;
 export function QuestionChips({ q, team }: { q: Shown; team?: number }) {
   return (
     <div className={styles.chips}>
-      <span className={`${styles.chip} ${styles.chipMost}`}>Most {STATS[q.most].many}</span>
+      <span className={`${styles.chip} ${styles.chipMost}`}>Most {STATS[q.most].most}</span>
       <span className={`${styles.chip} ${styles.chipLimit}`}>{count(q.limit, q.limited)} max</span>
       {team && <span className={styles.chip}>{team} players</span>}
     </div>
