@@ -78,7 +78,7 @@ export default function FriendsCard({ invite: invitedCode, message, onEnterRoom 
   return (
     <section className={ui.panel}>
       <h2 className={styles.cardTitle}>Play with friends</h2>
-      <p className={ui.muted}>Pick a player each question. Up to {MAX_PLAYERS} players.</p>
+      <p className={ui.muted}>Pick a player each round. Up to {MAX_PLAYERS} players.</p>
       <div className={styles.stack}>
         <div>
           <label className={ui.label} htmlFor="offside-name">

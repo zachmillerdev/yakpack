@@ -23,7 +23,7 @@ export function DailyQuestion({ r }: { r: Finished }) {
 
 /**
  * The results' detail: your team, a square per pick for how good it was (against the best team's average pick), the
- * total and any offside penalty. Then, as an FYI, the best possible team.
+ * total and any offside penalty. Then, underneath, the best possible team.
  */
 export default function DailyDetail({ r }: { r: Finished }) {
   const [game, setGame] = useState<OffsideGameResult | null>(null);
@@ -80,7 +80,7 @@ export default function DailyDetail({ r }: { r: Finished }) {
         )}
       </section>
       <div className={styles.fyi}>
-        <span className={styles.kicker}>FYI: the best possible team</span>
+        <span className={styles.kicker}>Best possible team</span>
         <p className={styles.fyiTeam}>
           {game.best.map((p) => p.name).join(", ")} · {count(game.bestScore, q.most)},{" "}
           {count(

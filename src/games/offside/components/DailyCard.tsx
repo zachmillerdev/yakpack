@@ -53,7 +53,7 @@ export default function DailyCard() {
         {failed ? (
           <>
             <h2 className={styles.cardTitle}>Daily</h2>
-            <p className={ui.error}>Couldn't load today's question. Try again in a moment.</p>
+            <p className={ui.error}>Couldn't load today's round. Try again in a moment.</p>
           </>
         ) : (
           <>

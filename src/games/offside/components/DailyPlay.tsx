@@ -77,7 +77,7 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
   if (failed) {
     return (
       <section className={ui.panel}>
-        <p className={ui.error}>Couldn't load today's question. Try again in a moment.</p>
+        <p className={ui.error}>Couldn't load today's round. Try again in a moment.</p>
         <button className={ui.btn} type="button" onClick={onExit}>
           Back
         </button>

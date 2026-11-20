@@ -32,7 +32,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
         </div>
         <ol>
           <li>
-            Each question asks for the most of one thing (⚽ goals, 👕 games) <strong>without going over a limit</strong> on another (🏆
+            Each round asks for the most of one thing (⚽ goals, 👕 games) <strong>without going over a limit</strong> on another (🏆
             titles, 👕 games, 🏟️ clubs). All Premier League only.
           </li>
           <li>
@@ -45,8 +45,8 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           </li>
           <li>Your score is your team's total. See how you compare with everyone else, and the best possible team.</li>
           <li>
-            <strong>With friends</strong> (up to {MAX_PLAYERS}): one player a question, against the clock. Picks stay hidden until
-            everyone's in. The best possible answer scores 100.
+            <strong>With friends</strong> (up to {MAX_PLAYERS}): one player a round, against the clock. Picks stay hidden until everyone's
+            in. The best possible answer scores 100.
           </li>
         </ol>
         <p className={styles.credit}>

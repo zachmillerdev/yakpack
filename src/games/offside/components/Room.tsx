@@ -141,8 +141,8 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       <section className={ui.panel}>
         <div className={styles.settings}>
           <div>
-            <span className={ui.label}>Questions</span>
-            <div className={ui.seg} role="group" aria-label="Questions">
+            <span className={ui.label}>Rounds</span>
+            <div className={ui.seg} role="group" aria-label="Rounds">
               {QUESTION_COUNTS.map((n) => (
                 <button
                   key={n}
@@ -173,7 +173,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             </div>
           </div>
         </div>
-        <p className={ui.muted}>Everyone picks one player a question. The best answer scores 100.</p>
+        <p className={ui.muted}>Everyone picks one player a round. The best answer scores 100.</p>
         <div className={styles.startRow}>
           {isHost ? (
             <>
@@ -200,7 +200,7 @@ function QuestionHead({ room, right }: { room: RoomView; right?: string }) {
     <div>
       <div className={styles.playTop}>
         <span className={styles.kicker}>
-          Question {room.index + 1} of {room.count}
+          Round {room.index + 1} of {room.count}
         </span>
         {right && <span className={styles.clock}>{right}</span>}
       </div>
@@ -329,7 +329,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
         <div className={styles.startRow}>
           {isHost ? (
             <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "next" })}>
-              {last ? "See final standings" : "Next question"}
+              {last ? "See final standings" : "Next round"}
             </button>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to go on…</span>
@@ -382,7 +382,7 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
           {!top || top.score === 0 ? "Full time!" : tie ? "It's a tie! 🎉" : `${top.id === you ? "You win" : `${top.name} wins`}! 🎉`}
         </h2>
         <p className={ui.muted}>
-          {room.count} {room.count === 1 ? "question" : "questions"}, up to 100 points each.
+          {room.count} {room.count === 1 ? "round" : "rounds"}, up to 100 points each.
         </p>
         <div className={styles.startRow}>
           {isHost ? (
@@ -400,7 +400,7 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
         </div>
         {room.gameId && (
           <Link className={styles.textLink} to={`/offside/results/${room.gameId}`}>
-            Every question and answer →
+            Every round and pick →
           </Link>
         )}
       </section>

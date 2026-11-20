@@ -19,7 +19,7 @@ export const OFFSIDE_DAILY_INFO: DailyInfo = {
   max: null,
   itemMax: null,
   noun: "daily",
-  itemWord: "question",
+  itemWord: "round",
   past: { label: "Past dailies", path: "/offside/past-dailies" },
   evenCards: true,
   topFirst: true,

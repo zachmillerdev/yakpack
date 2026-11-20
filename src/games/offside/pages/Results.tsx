@@ -70,7 +70,7 @@ export default function Results() {
       </section>
       {game.questions.map(({ question: q, best, answers }, i) => (
         <section key={i} className={ui.panel}>
-          <span className={styles.kicker}>Question {i + 1}</span>
+          <span className={styles.kicker}>Round {i + 1}</span>
           <h3 className={styles.cardTitle} style={{ fontSize: "1.25rem" }}>
             {STATS[q.most as Stat].emoji} {questionTitle(q)}, {count(q.limit, q.limited)} max
           </h3>

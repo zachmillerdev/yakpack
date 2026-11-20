@@ -24,7 +24,7 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
   const count = slice
     ? (settings.categories?.length ?? settings.rounds)
     : (settings.rounds ?? (Array.isArray(settings.questions) ? settings.questions.length : undefined));
-  const countLabel = slice ? (count === 1 ? "category" : "categories") : "questions";
+  const countLabel = slice ? (count === 1 ? "category" : "categories") : game.gameType === "offside" ? "rounds" : "questions";
   const multi = !daily && game.playerCount > 1 && game.place != null;
   return (
     <Link

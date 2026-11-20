@@ -1,5 +1,5 @@
 // Offside's screens: the home card, picking a Daily team (a pick at a time, going offside), saving it, and the results
-// (Top % first, your team, and the best possible team as an FYI).
+// (Top % first, your team, and the best possible team underneath).
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderApp } from "../../test/render";
@@ -149,7 +149,7 @@ describe("the results", () => {
     expect((await screen.findAllByText(/^Top \d+%$/)).length).toBeGreaterThan(0);
     expect(screen.getByText("goals")).toBeInTheDocument();
     expect(await screen.findByText("Your team")).toBeInTheDocument();
-    expect(screen.getByText("FYI: the best possible team")).toBeInTheDocument();
+    expect(screen.getByText("Best possible team")).toBeInTheDocument();
     expect(screen.queryByText("🚩 Offside")).toBeNull();
   });
 });
@@ -208,7 +208,7 @@ describe("a room with friends", () => {
     const ws = await inRoom(asking);
     expect(screen.getByRole("heading", { name: "⚽ Most Premier League goals" })).toBeInTheDocument();
     expect(screen.getByText("🏆 Limit: 0 titles")).toBeInTheDocument();
-    expect(screen.getByText("Question 1 of 5")).toBeInTheDocument();
+    expect(screen.getByText("Round 1 of 5")).toBeInTheDocument();
 
     await pick("Harry Kane");
     expect(ws.messages.at(-1)).toEqual({ type: "answer", pick: "Harry Kane" });
@@ -235,7 +235,7 @@ describe("a room with friends", () => {
     expect(await screen.findByText("Wayne Rooney")).toBeInTheDocument();
     expect(screen.getByText("🚩 Offside")).toBeInTheDocument();
     expect(screen.getByText("Best answer")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Next question" }));
+    await user.click(screen.getByRole("button", { name: "Next round" }));
     expect(ws.messages.at(-1)).toEqual({ type: "next" });
 
     ws.receive({
@@ -244,7 +244,7 @@ describe("a room with friends", () => {
       room: view({ phase: "over", question: Q, players: [{ ...ANN, score: 100 }, BOB], gameId: "g_3" }),
     });
     expect(await screen.findByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Every question and answer →" })).toHaveAttribute("href", "/offside/results/g_3");
+    expect(screen.getByRole("link", { name: "Every round and pick →" })).toHaveAttribute("href", "/offside/results/g_3");
   });
 
   it("shows a saved game with friends: the standings, and each question's picks", async () => {
