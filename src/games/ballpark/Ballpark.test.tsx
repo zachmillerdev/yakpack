@@ -310,7 +310,7 @@ describe("in a room", () => {
     expect(screen.getByText(alaska.explanation)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: alaska.source.label })).toHaveAttribute("href", alaska.source.url);
     const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
-    expect(rows.map((r) => r.textContent)).toEqual(["1Ann (you)750,000 people3B+9090/100", "2BobNo answerK+00/100"]);
+    expect(rows.map((r) => r.textContent)).toEqual(["1Ann (you)750,000 people3B+9090/100", "2BobNo answer—K+00/100"]);
     await user.click(screen.getAllByRole("button", { name: "Next question" })[0]);
     expect(ws.messages).toEqual([{ type: "next" }]);
     expect(screen.getAllByRole("button", { name: "Next question" })[0]).toBeDisabled();

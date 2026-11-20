@@ -230,10 +230,30 @@
   color: var(--muted);
 }
 
+.narrowOnly {
+  display: none;
+}
+
 @media (max-width: 680px) {
-  /* Phones: just the points, without "/500". */
-  .outOf {
+  /* Phones: just the points, without "/500", and guesses without their unit (the answer above has it). No "(you)"
+     either: your row is highlighted. */
+  .outOf,
+  .unitWide,
+  .youTag {
     display: none;
+  }
+
+  .narrowOnly {
+    display: inline;
+  }
+
+  /* A long name is cut short with "…" rather than broken across lines. */
+  .name {
+    display: block;
+    max-width: 6.5em;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .board th,

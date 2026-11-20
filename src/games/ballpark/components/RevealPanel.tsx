@@ -144,10 +144,24 @@ export default function RevealPanel(props: Props) {
               <tr key={r.id} className={r.isYou ? styles.you : undefined}>
                 {withTotals && <td className={`${styles.rank} ${ui.digits}`}>{rank(r)}</td>}
                 <td>
-                  {r.name}
+                  {/* On phones a long name is cut short with "…" (the full name on hover), and your row's highlight says it's you. */}
+                  <span className={styles.name} title={r.name}>
+                    {r.name}
+                  </span>
                   {r.isYou && r.name !== "You" && <span className={styles.youTag}> (you)</span>}
                 </td>
-                <td>{r.guess == null ? <span className={ui.muted}>No answer</span> : describeGuess(r, unit, countLabel, pickKind)}</td>
+                <td>
+                  {r.guess == null ? (
+                    <span className={ui.muted}>
+                      <span className={styles.unitWide}>No answer</span>
+                      <span className={styles.narrowOnly} aria-label="No answer">
+                        —
+                      </span>
+                    </span>
+                  ) : (
+                    <GuessCell r={r} unit={unit} countLabel={countLabel} pickKind={pickKind} />
+                  )}
+                </td>
                 <td className={styles.hitCol}>
                   <HitTag result={atBat(r.guess, r.points)} />
                 </td>
@@ -188,6 +202,22 @@ export function describeGuess(r: { guess: number | null; pick?: string }, unit: 
   if (r.guess == null) return "No answer";
   if (r.pick && pickKind) return PICKERS[pickKind].describe(r.pick);
   return formatValue(r.guess, unit, countLabel);
+}
+
+/**
+ * A guess in the results table. A unit written after the number ("1,852 meters", "3.4 million people") is left off on
+ * phones, where it would wrap: the answer above already says it.
+ */
+function GuessCell({ r, unit, countLabel, pickKind }: { r: RevealRow; unit: Unit; countLabel?: string; pickKind?: PickKind }) {
+  const full = describeGuess(r, unit, countLabel, pickKind);
+  const bare = r.guess == null || r.pick ? null : formatValue(r.guess, "count");
+  if (!bare || !full.startsWith(`${bare} `) || unit === "times") return <>{full}</>;
+  return (
+    <>
+      {bare}
+      <span className={styles.unitWide}>{full.slice(bare.length)}</span>
+    </>
+  );
 }
 
 /** A player's at-bat as a small tag: K, 1B, 2B, 3B or HR. */

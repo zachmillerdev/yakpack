@@ -9,7 +9,7 @@
 /* Wide screens: no taller than this, cutting off the top of the sky (the drawing is anchored at the bottom). */
 @media (min-width: 681px) {
   .field {
-    max-height: 300px;
+    max-height: 220px;
   }
 }
 

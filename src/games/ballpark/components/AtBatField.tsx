@@ -29,8 +29,12 @@ const FLIGHTS: Record<AtBat, Flight> = {
 
 /** How much sky is drawn above the 640×150 field (in the same units), so a hit has room to fly high. */
 const SKY = 160;
-/** Hits fly this much higher than their `peak`, to use that sky. A strikeout's pitch stays flat. */
-const LIFT = 1.8;
+/**
+ * Hits fly this much higher than their `peak`, to use that sky: more on phones, less on wide screens, where the field
+ * is cut down to a shorter strip (AtBatField.module.css) and a home run would otherwise leave the top. A strikeout's
+ * pitch stays flat.
+ */
+const LIFT = { narrow: 1.8, wide: 1.3 };
 
 /** The bleachers: four rows of seats rising behind the fence. */
 const ROWS = [0, 1, 2, 3].map((r) => ({ x: FENCE + 14 + r * 14, y: 118 - r * 14 }));
@@ -53,6 +57,7 @@ export default function AtBatField({ result, onLanded }: Props) {
   useEffect(() => {
     const { from, to, peak, ms, hop } = FLIGHTS[result];
     const total = ms + (hop?.ms ?? 0);
+    const lift = result === "K" ? 1 : window.matchMedia("(max-width: 680px)").matches ? LIFT.narrow : LIFT.wide;
     /** The ball `elapsed` milliseconds after it's hit (or pitched). */
     const place = (elapsed: number) => {
       let x: number;
@@ -61,7 +66,7 @@ export default function AtBatField({ result, onLanded }: Props) {
       if (elapsed <= ms || !hop) {
         const t = Math.min(1, elapsed / ms);
         x = from[0] + (to[0] - from[0]) * t;
-        y = from[1] + (to[1] - from[1]) * t - 4 * peak * (result === "K" ? 1 : LIFT) * t * (1 - t);
+        y = from[1] + (to[1] - from[1]) * t - 4 * peak * lift * t * (1 - t);
         // Bigger at the top of its flight, as if coming towards you, then smaller as it lands far away in the stands.
         size = result === "K" ? 1 : 1 + 0.45 * Math.sin(Math.PI * t) - (hop ? 0.25 * t : 0);
       } else {
@@ -115,7 +120,7 @@ export default function AtBatField({ result, onLanded }: Props) {
 export function WaitingField() {
   return (
     <Field>
-      <text className={styles.waiting} x="320" y={-SKY / 2} textAnchor="middle" dominantBaseline="central">
+      <text className={styles.waiting} x="320" y="20" textAnchor="middle" dominantBaseline="central">
         Batter up
       </text>
     </Field>
