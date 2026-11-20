@@ -168,9 +168,9 @@ describe("in a room", () => {
     const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom();
     expect(screen.getByRole("heading", { name: "Players 2 of 8" })).toBeInTheDocument();
-    // The link to share, copied on a computer (phones open the share sheet instead).
-    await user.click(screen.getByRole("button", { name: "Share link" }));
-    expect(await screen.findByRole("button", { name: "Link copied" })).toBeInTheDocument();
+    // The room's link, copied.
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
     expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/slice?room=KQTR`);
     await user.click(within(screen.getByRole("group", { name: "Number of categories" })).getByRole("button", { name: "10" }));
     await user.click(within(screen.getByRole("group", { name: "Hearts per category" })).getByRole("button", { name: "1" }));

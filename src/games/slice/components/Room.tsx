@@ -178,16 +178,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
   const startTap = useTap(() => send({ type: "start" }));
 
-  // On a phone, the share sheet (Messages, WhatsApp…); elsewhere, or if sharing isn't there, copy the link.
-  const share = async () => {
-    if (touchScreen() && navigator.share) {
-      try {
-        await navigator.share({ title: "Slice", text: `Join my Slice room: ${room.code}`, url: link });
-        return;
-      } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
-      }
-    }
+  const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);
@@ -201,13 +192,13 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
     <>
       <section className={ui.panel}>
         <span className={`${ui.label} ${styles.plainLabel}`}>Room code</span>
-        <div className={styles.codeRow}>
-          <p className={`${styles.bigCode} ${ui.digits}`}>{room.code}</p>
-          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={share}>
-            {copied ? "Link copied" : "Share link"}
+        <p className={`${styles.bigCode} ${ui.digits}`}>{room.code}</p>
+        <p className={`${ui.muted} ${styles.flush}`}>
+          Friends can join from the Slice page with this code, or with this link: <span className={styles.link}>{link}</span>{" "}
+          <button className={`${ui.btn} ${styles.small}`} type="button" onClick={copy}>
+            {copied ? "Copied" : "Copy link"}
           </button>
-        </div>
-        <p className={`${ui.muted} ${styles.flush}`}>Friends join with the link, or by typing the code on the Slice page.</p>
+        </p>
       </section>
 
       <section className={ui.panel}>
@@ -750,11 +741,6 @@ function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       </div>
     </section>
   );
-}
-
-/** A touch screen (a phone or tablet), where Share link opens the share sheet rather than copying the link. */
-function touchScreen(): boolean {
-  return typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
 }
 
 /**
