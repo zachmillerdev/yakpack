@@ -592,6 +592,68 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { "catching fire": "The Hunger Games: Catching Fire", "mockingjay part 1": "The Hunger Games: Mockingjay – Part 1", "mockingjay 2": "The Hunger Games: Mockingjay – Part 2", "hunger games": "The Hunger Games", "days of future past": "X-Men: Days of Future Past", "x-men apocalypse": "X-Men: Apocalypse", "first class": "X-Men: First Class", "passengers": "Passengers", "The Hunger Games: Catching Fire": "The Hunger Games: Catching Fire", "The Hunger Games: Mockingjay – Part 1": "The Hunger Games: Mockingjay – Part 1", "X-Men: Days of Future Past": "X-Men: Days of Future Past", "The Hunger Games": "The Hunger Games", "The Hunger Games: Mockingjay – Part 2": "The Hunger Games: Mockingjay – Part 2", "X-Men: Apocalypse": "X-Men: Apocalypse", "X-Men: First Class": "X-Men: First Class", "Passengers": "Passengers" },
     no: ["Mockingjay", "X-Men", "Dark Phoenix", "Silver Linings Playbook", "Red Sparrow", "American Hustle", "Hunger Games 2"],
   },
+  // ── Science and history, added 2026-11 ──
+  "heaviest-land-animals": {
+    ok: { "african elephant": "African bush elephant", "bush elephant": "African bush elephant", "asian elephant": "Asian elephant", "indian elephant": "Asian elephant", "forest elephant": "African forest elephant", "white rhino": "White rhinoceros", "indian rhino": "Indian rhinoceros", "one-horned rhino": "Indian rhinoceros", hippo: "Hippopotamus", hipopotamus: "Hippopotamus", "javan rhino": "Javan rhinoceros", "black rhino": "Black rhinoceros" },
+    no: ["Elephant", "Rhino", "Rhinoceros", "Giraffe", "Gaur", "Sumatran rhino", "Pygmy hippo", "Blue whale", "Polar bear"],
+  },
+  "longest-pregnancies": {
+    ok: { elephant: "Elephant", "african elephant": "Elephant", "sperm whale": "Sperm whale", "killer whale": "Orca", orca: "Orca", rhino: "Rhinoceros", rhinoceros: "Rhinoceros", walrus: "Walrus", giraffe: "Giraffe", "beluga whale": "Beluga", manatee: "Manatee", "sea cow": "Manatee" },
+    no: ["Whale", "Blue whale", "Camel", "Human", "Hippo", "Horse", "Zebra", "Tapir", "Dolphin"],
+  },
+  "sleepiest-animals": {
+    ok: { bat: "Brown bat", "brown bat": "Brown bat", "little brown bat": "Brown bat", opossum: "Opossum", possum: "Opossum", armadillo: "Giant armadillo", "giant armadillo": "Giant armadillo", python: "Python", snake: "Python", "owl monkey": "Owl monkey", tiger: "Tiger", "tree shrew": "Tree shrew", squirrel: "Squirrel" },
+    no: ["Sloth", "Lion", "Cat", "Koala", "Hamster", "Platypus", "Ferret", "Dog", "Human"],
+  },
+  "common-cancers-us": {
+    ok: { prostate: "Prostate", "breast cancer": "Breast", lung: "Lung", "lung cancer": "Lung", colon: "Colorectal", "colon cancer": "Colorectal", colorectal: "Colorectal", "skin cancer": "Melanoma", melanoma: "Melanoma", bladder: "Bladder", kidney: "Kidney", lymphoma: "Non-Hodgkin lymphoma", "non hodgkin lymphoma": "Non-Hodgkin lymphoma" },
+    no: ["Leukemia", "Pancreatic", "Pancreas", "Thyroid", "Uterine", "Ovarian", "Brain", "Liver", "Hodgkin lymphoma", "Stomach"],
+  },
+  "longest-serving-justices": {
+    ok: { "william o douglas": "William O. Douglas", douglas: "William O. Douglas", "clarence thomas": "Clarence Thomas", thomas: "Clarence Thomas", "stephen field": "Stephen J. Field", "john paul stevens": "John Paul Stevens", stevens: "John Paul Stevens", "john marshall": "John Marshall", marshall: "John Marshall", "hugo black": "Hugo Black", "john marshall harlan": "John Marshall Harlan", harlan: "John Marshall Harlan", "william brennan": "William J. Brennan", brennan: "William J. Brennan" },
+    no: ["Thurgood Marshall", "John Marshall Harlan II", "Antonin Scalia", "Ruth Bader Ginsburg", "William Rehnquist", "Joseph Story", "Oliver Wendell Holmes", "John Roberts", "John", "William"],
+  },
+  "deadliest-wars": {
+    ok: { "ww2": "World War II", "second world war": "World War II", "world war 2": "World War II", taiping: "Taiping Rebellion", "mongol invasions": "Mongol conquests", "genghis khan": "Mongol conquests", "three kingdoms": "Three Kingdoms wars", "ming to qing": "Ming–Qing transition", "fall of the ming": "Ming–Qing transition", ww1: "World War I", "great war": "World War I", "an lushan": "An Lushan Rebellion", tamerlane: "Timurid conquests", timur: "Timurid conquests" },
+    no: ["World War", "Napoleonic Wars", "Thirty Years' War", "Russian Civil War", "Chinese Civil War", "Crusades", "Vietnam War", "World War III", "Civil War"],
+  },
+  // ── Cities by country, added 2026-11 ──
+  "uk-cities": {
+    ok: { birmingham: "Birmingham", leeds: "Leeds", glasgow: "Glasgow", manchester: "Manchester", sheffield: "Sheffield", bradford: "Bradford", edinburgh: "Edinburgh", liverpool: "Liverpool", "birmingam": "Birmingham" },
+    no: ["London", "Bristol", "Cardiff", "Leicester", "Belfast", "Newcastle", "Nottingham"],
+  },
+  "france-cities": {
+    ok: { paris: "Paris", marseilles: "Marseille", lyons: "Lyon", toulouse: "Toulouse", nice: "Nice", nantes: "Nantes", montpellier: "Montpellier", strasbourg: "Strasbourg" },
+    no: ["Bordeaux", "Lille", "Rennes", "Reims", "Le Havre", "Cannes"],
+  },
+  "germany-cities": {
+    ok: { berlin: "Berlin", hamburg: "Hamburg", munchen: "Munich", "münchen": "Munich", koln: "Cologne", "köln": "Cologne", frankfurt: "Frankfurt", stuttgart: "Stuttgart", dusseldorf: "Düsseldorf", leipzig: "Leipzig" },
+    no: ["Dortmund", "Essen", "Bremen", "Dresden", "Hanover", "Nuremberg", "Bonn"],
+  },
+  "italy-cities": {
+    ok: { roma: "Rome", rome: "Rome", milano: "Milan", napoli: "Naples", torino: "Turin", palermo: "Palermo", genova: "Genoa", bologna: "Bologna", firenze: "Florence" },
+    no: ["Venice", "Bari", "Catania", "Verona", "Pisa", "Siena"],
+  },
+  "spain-cities": {
+    ok: { madrid: "Madrid", barcelona: "Barcelona", valencia: "Valencia", zaragoza: "Zaragoza", sevilla: "Seville", malaga: "Málaga", murcia: "Murcia", "palma de mallorca": "Palma" },
+    no: ["Bilbao", "Alicante", "Granada", "Las Palmas", "Cordoba", "San Sebastian"],
+  },
+  "brazil-cities": {
+    ok: { "sao paulo": "São Paulo", rio: "Rio de Janeiro", brasilia: "Brasília", fortaleza: "Fortaleza", salvador: "Salvador", "belo horizonte": "Belo Horizonte", manaus: "Manaus", curitiba: "Curitiba" },
+    no: ["Recife", "Porto Alegre", "Goiânia", "Belém", "Florianópolis", "São Luís"],
+  },
+  "japan-cities": {
+    ok: { tokyo: "Tokyo", yokohama: "Yokohama", osaka: "Osaka", nagoya: "Nagoya", sapporo: "Sapporo", fukuoka: "Fukuoka", kawasaki: "Kawasaki", kobe: "Kobe" },
+    no: ["Kyoto", "Saitama", "Hiroshima", "Sendai", "Nara"],
+  },
+  "australia-cities": {
+    ok: { melbourne: "Melbourne", sydney: "Sydney", brisbane: "Brisbane", perth: "Perth", adelaide: "Adelaide", "gold coast": "Gold Coast", newcastle: "Newcastle", canberra: "Canberra" },
+    no: ["Hobart", "Darwin", "Sunshine Coast", "Geelong", "Cairns", "Wollongong"],
+  },
+  "russia-cities": {
+    ok: { "st petersburg": "Saint Petersburg", leningrad: "Saint Petersburg", novosibirsk: "Novosibirsk", ekaterinburg: "Yekaterinburg", kazan: "Kazan", "nizhny novgorod": "Nizhny Novgorod", chelyabinsk: "Chelyabinsk", krasnoyarsk: "Krasnoyarsk", samara: "Samara" },
+    no: ["Moscow", "Ufa", "Rostov", "Volgograd", "Vladivostok", "Sochi"],
+  },
 };
 
 /**
@@ -1239,5 +1301,57 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "ikea-countries": {
     ok: { Germany: "Germany", "United States": "United States", China: "China", Sweden: "Sweden" },
     no: ["Canada", "Netherlands", "Japan", "Poland", "Russia", "Australia"],
+  },
+  "olympic-hosts": {
+    ok: { "United States": "United States", France: "France", Italy: "Italy", Japan: "Japan", Germany: "Germany" },
+    no: ["Greece", "Australia", "China", "Norway", "South Korea"],
+  },
+  "longest-land-borders": {
+    ok: { China: "China", Russia: "Russia", Brazil: "Brazil", "DR Congo": "DR Congo" },
+    no: ["Canada", "Mongolia", "Pakistan", "Mali"],
+  },
+  "rainiest-countries": {
+    ok: { Colombia: "Colombia", "Papua New Guinea": "Papua New Guinea", Malaysia: "Malaysia" },
+    no: ["Brunei", "Indonesia", "Bangladesh", "India"],
+  },
+  "hottest-countries": {
+    ok: { "Burkina Faso": "Burkina Faso", Mali: "Mali", "United Arab Emirates": "United Arab Emirates" },
+    no: ["Maldives", "Niger", "Qatar", "Saudi Arabia"],
+  },
+  "coldest-countries": {
+    ok: { Canada: "Canada", Russia: "Russia", Sweden: "Sweden" },
+    no: ["Tajikistan", "Estonia", "Switzerland", "Kazakhstan"],
+  },
+  "president-birth-states": {
+    ok: { Virginia: "Virginia", Ohio: "Ohio", "New York": "New York", Texas: "North Carolina / Pennsylvania / Texas / Vermont", Vermont: "North Carolina / Pennsylvania / Texas / Vermont" },
+    no: ["South Carolina", "Kentucky", "New Jersey", "Illinois"],
+  },
+  "highest-minimum-wage": {
+    ok: { Luxembourg: "Luxembourg", Australia: "Australia", "United Kingdom": "United Kingdom", Belgium: "Belgium" },
+    no: ["Canada", "France", "Israel", "United States", "Switzerland"],
+  },
+  "skyscraper-cities": {
+    ok: { "Hong Kong": "Hong Kong", Shenzhen: "Shenzhen", "New York": "New York", Dubai: "Dubai" },
+    no: ["Bangkok", "Kuala Lumpur", "Tokyo", "Chongqing", "Chicago"],
+  },
+  "english-league-titles": {
+    ok: { Liverpool: "Liverpool", "Manchester United": "Manchester United", Arsenal: "Arsenal", Sunderland: "Sunderland", Chelsea: "Chelsea" },
+    no: ["Sheffield Wednesday", "Newcastle United", "Blackburn Rovers", "Tottenham Hotspur", "Leeds United"],
+  },
+  "german-league-titles": {
+    ok: { "Bayern Munich": "Bayern Munich", "Nürnberg": "Nürnberg", "Borussia Dortmund": "Borussia Dortmund", "Werder Bremen": "Werder Bremen / Kaiserslautern", Kaiserslautern: "Werder Bremen / Kaiserslautern" },
+    no: ["FC Köln", "Greuther Fürth", "Lokomotive Leipzig", "Bayer Leverkusen", "RB Leipzig"],
+  },
+  "french-league-titles": {
+    ok: { "Paris Saint-Germain": "Paris Saint-Germain", "Saint-Étienne": "Saint-Étienne", Marseille: "Marseille", Reims: "Reims" },
+    no: ["Lille", "Nice", "Sochaux", "Sète", "Lens"],
+  },
+  "la-liga-titles": {
+    ok: { "Real Madrid": "Real Madrid", Barcelona: "Barcelona", "Athletic Bilbao": "Athletic Bilbao", Sevilla: "Deportivo La Coruña / Sevilla / Real Betis", "Real Betis": "Deportivo La Coruña / Sevilla / Real Betis", "Deportivo La Coruña": "Deportivo La Coruña / Sevilla / Real Betis" },
+    no: ["Villarreal", "Espanyol", "Real Zaragoza", "Celta Vigo"],
+  },
+  "serie-a-titles": {
+    ok: { Juventus: "Juventus", "Inter Milan": "Inter Milan", "AC Milan": "AC Milan", "Pro Vercelli": "Pro Vercelli", Napoli: "Napoli" },
+    no: ["Roma", "Lazio", "Fiorentina", "Casale", "Sampdoria"],
   },
 };
