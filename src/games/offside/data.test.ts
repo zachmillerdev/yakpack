@@ -2,7 +2,7 @@
 // well-known players still match their official Premier League numbers, and every question's best answer is right.
 import { describe, expect, it } from "vitest";
 import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getPlayer, knows, questionTitle, roundOptions } from "./data";
-import { TEAM_SIZE, penalty, pickBand, score, shortCount } from "./settings";
+import { TEAM_SIZE, count, penalty, pickBand, score, shortCount } from "./settings";
 import {
   LEAGUES_ABROAD,
   careerTotals,
@@ -127,6 +127,8 @@ describe("labels", () => {
     expect(shortCount(1, "toty")).toBe("1 TOTY pick");
     expect(shortCount(1, "pfa")).toBe("1 PFA POTY");
     expect(questionTitle({ most: "careerGoals" })).toBe("Most career goals (all competitions)");
+    expect(questionTitle({ most: "europe" })).toBe("Most appearances in European competitions");
+    expect(count(1, "europe")).toBe("1 appearance in European competitions");
   });
 });
 
