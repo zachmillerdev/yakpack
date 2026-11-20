@@ -224,22 +224,6 @@
   color: var(--muted);
 }
 
-/* "← Slice", back to the home page from the lobby. */
-.crumb {
-  align-self: flex-start;
-  margin: 0 0 -6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 500 0.9rem var(--f-body);
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.crumb:hover {
-  color: var(--chalk);
-}
-
 .link {
   font-family: var(--f-mono);
   font-size: 0.85rem;

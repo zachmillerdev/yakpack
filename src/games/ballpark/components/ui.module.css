@@ -30,13 +30,14 @@
   border: 0;
 }
 
+/* Small capitals by default; a game can set these to plain sentence-case labels (Ballpark.module.css .page). */
 .label {
   display: block;
   margin: 0 0 6px;
-  font: 500 0.72rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
+  font: var(--label-font, 500 0.72rem var(--f-mono));
+  text-transform: var(--label-case, uppercase);
+  letter-spacing: var(--label-spacing, 0.1em);
+  color: var(--label-color, var(--muted));
 }
 
 /* "or", between Create a room and Join with a code on each game's home page, with a line on each side. */

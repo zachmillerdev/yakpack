@@ -110,15 +110,7 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
         <HeartLossBurst key={room.round} lives={room.lives} players={room.players} you={you} />
       )}
 
-      {room.phase === "lobby" && (
-        <>
-          {/* Back to Slice's home, leaving the room (like Leave room). */}
-          <button className={styles.crumb} type="button" onClick={exit}>
-            ← Slice
-          </button>
-          <Lobby room={room} you={you} isHost={isHost} send={send} />
-        </>
-      )}
+      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "turns" && <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} sending={sending} />}
       {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "finished" &&

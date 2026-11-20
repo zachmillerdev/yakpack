@@ -112,6 +112,9 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
           <span>
             Daily <span className={ui.digits}>#{room.daily.number}</span>
           </span>
+        ) : room.phase === "lobby" ? (
+          // The lobby shows the code big at the top already.
+          <span />
         ) : (
           <span>
             Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
@@ -171,7 +174,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
       <Standings
         players={room.players}
         you={you}
-        title={`Players (${room.players.length}/${MAX_PLAYERS})`}
+        title={`Players: ${room.players.length} of ${MAX_PLAYERS}`}
         lobby
         onKick={isHost ? (playerId) => send({ type: "kick", playerId }) : undefined}
       />

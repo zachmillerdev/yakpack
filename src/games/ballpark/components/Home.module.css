@@ -41,17 +41,6 @@
   width: 100%;
 }
 
-/*
-  A form label in the normal font and sentence case, rather than the shared small capitals. Doubled so it wins over
-  the shared label style whichever stylesheet loads last.
-*/
-.plainLabel.plainLabel {
-  font: 500 0.85rem var(--f-body);
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--chalk);
-}
-
 .join {
   display: flex;
   align-items: end;

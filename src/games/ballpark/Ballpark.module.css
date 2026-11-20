@@ -1,6 +1,11 @@
 /* Ballpark's look: a night game under stadium lights. Dark field, chalk-white text, amber scoreboard digits.
    It's a deliberate single (dark) theme, so it looks the same whatever the system setting. */
 .page {
+  /* Form and settings labels in the normal font and sentence case (ui.module.css .label). */
+  --label-font: 500 0.85rem var(--f-body);
+  --label-case: none;
+  --label-spacing: 0;
+  --label-color: var(--chalk);
   --night: #07130e;
   --field: #0e271d;
   --field-2: #133325;
@@ -68,9 +73,7 @@
   padding: 10px 12px;
   position: relative; /* above the title, which its padding overlaps a little */
   z-index: 1;
-  font: 500 0.75rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: 500 0.85rem var(--f-body);
   color: var(--muted) !important;
   text-decoration: none;
 }

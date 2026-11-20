@@ -1,8 +1,6 @@
 .meta {
   margin: 0 0 10px;
-  font: 500 0.78rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: 500 0.85rem var(--f-body);
   color: var(--muted);
 }
 
@@ -133,14 +131,21 @@
   color: var(--good);
 }
 
+.noGain {
+  color: var(--muted);
+}
+
 .oneLineTotal {
   font: 600 1.3rem var(--f-display);
   color: var(--amber);
 }
 
-/* Everyone's scores wait for your ball to land (keeping their space, so nothing jumps). */
+/*
+  Everyone's scores wait for your ball to land. Their space isn't kept: with 8 players that would be a big empty block
+  while the ball flies, so the page grows when they arrive instead.
+*/
 .pending {
-  visibility: hidden;
+  display: none;
 }
 
 .results:not(.pending) {
@@ -190,9 +195,7 @@
 
 .results th {
   text-align: left;
-  font: 500 0.7rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: 500 0.8rem var(--f-body);
   color: var(--muted);
   padding: 6px 8px;
   border-bottom: 1px solid var(--line);

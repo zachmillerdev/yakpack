@@ -36,7 +36,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe("your at-bat", () => {
   it("keeps the scores back until the ball lands, then makes the call", async () => {
     reveal({}, [{ id: "a", name: "Ann", guess: 300, points: 30 }]);
-    expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "true");
+    // Hidden (not just invisible) while the ball flies.
+    expect(screen.getByRole("table", { hidden: true })).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByText("Triple!")).toBeNull();
     expect(await screen.findByText("Triple!", {}, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.getByText("Too high by 8%")).toBeInTheDocument();

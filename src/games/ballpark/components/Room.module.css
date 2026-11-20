@@ -2,9 +2,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font: 500 0.8rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: 500 0.85rem var(--f-body);
 }
 
 .bar > :first-child {
@@ -128,6 +126,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
+  margin-top: 14px; /* under the field */
 }
 
 .waiting p {

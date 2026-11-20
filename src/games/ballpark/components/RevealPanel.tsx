@@ -119,7 +119,7 @@ export default function RevealPanel(props: Props) {
             You guessed <strong>{you.guess == null ? "nothing" : describeGuess(you, unit, countLabel, pickKind)}</strong>
           </span>
           <HitTag result={atBat(you.guess, you.points)} />
-          <span className={styles.gainText}>+{you.points}</span>
+          <span className={`${styles.gainText} ${you.points ? "" : styles.noGain}`}>+{you.points}</span>
           <span className={`${styles.oneLineTotal} ${ui.digits}`}>
             {you.total ?? you.points}
             {outOf ? <span className={styles.outOf}>/{outOf}</span> : null}

@@ -207,7 +207,7 @@ describe("in a room", () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     const { user } = renderApp("/ballpark?room=KQTR");
     const ws = await inRoom();
-    expect(screen.getByText("Players (2/8)")).toBeInTheDocument();
+    expect(screen.getByText("Players: 2 of 8")).toBeInTheDocument();
     expect(screen.getByText(/\/ballpark\?room=KQTR/)).toBeInTheDocument();
     await user.click(within(screen.getByRole("group", { name: "Number of questions" })).getByRole("button", { name: "10" }));
     await user.click(screen.getByRole("button", { name: "60s" }));
