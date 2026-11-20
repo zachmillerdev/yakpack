@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { MAX_PLAYERS, PER_ONE_OVER, SMALL_LIMIT, TEAM_SIZE } from "../settings";
+import { MAX_PLAYERS, TEAM_SIZE } from "../settings";
 import ui from "../../ballpark/components/ui.module.css";
 import sheet from "../../../lib/daily/DailyPages.module.css";
 import styles from "../Offside.module.css";
@@ -32,26 +32,17 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
         </div>
         <ol>
           <li>
-            Each round asks for the most of one thing (⚽ goals, 👕 games) <strong>without going over a limit</strong> on another (🏆
-            titles, 👕 games, 🏟️ clubs). All Premier League only.
+            Get the most of one stat <strong>without going over the limit</strong> on another.
+          </li>
+          <li>Go over and you're offside: your score drops.</li>
+          <li>
+            <strong>Daily:</strong> pick {TEAM_SIZE} players. Each pick is final.
           </li>
           <li>
-            The <strong>Daily</strong>: pick {TEAM_SIZE} players, one at a time. The limit is for your whole team. Each pick is final, and
-            its numbers show as soon as you add it.
-          </li>
-          <li>
-            Go over the limit and you're <strong>offside</strong>: your score shrinks. Under a small limit, each one over costs{" "}
-            {PER_ONE_OVER * 100}% (limits under {SMALL_LIMIT}); under a big one, going 10% over costs 10%.
-          </li>
-          <li>Your score is your team's total. See how you compare with everyone else, and the best possible team.</li>
-          <li>
-            <strong>With friends</strong> (up to {MAX_PLAYERS}): one player a round, against the clock. Picks stay hidden until everyone's
-            in. The best possible answer scores 100.
+            <strong>With friends:</strong> one player a round, up to {MAX_PLAYERS} players.
           </li>
         </ol>
-        <p className={styles.credit}>
-          Stats from Wikipedia, through the 2025–26 season. They can be a game or a goal off the official ones.
-        </p>
+        <p className={styles.credit}>Stats from Wikipedia.</p>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus style={{ width: "100%" }}>
           Got it
         </button>

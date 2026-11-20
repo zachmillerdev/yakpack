@@ -215,6 +215,8 @@ describe("a room with friends", () => {
     ws.receive({ type: "state", you: "p1", room: { ...asking, players: [{ ...ANN, answered: true }, BOB] } });
     expect(await screen.findByText("Harry Kane")).toBeInTheDocument();
     expect(screen.getByText("You ✓")).toBeInTheDocument();
+    // Your pick's numbers wait for the reveal, like everyone else's.
+    expect(screen.queryByText(/213/)).toBeNull();
 
     const kane = { id: "Harry Kane", name: "Harry Kane", most: 213, limited: 0 };
     const rooney = { id: "Wayne Rooney", name: "Wayne Rooney", most: 208, limited: 5 };

@@ -224,12 +224,13 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
     <section className={ui.panel}>
       <QuestionHead room={room} right={`0:${String(left).padStart(2, "0")}`} />
       <div style={{ marginTop: 10 }}>
-        <LimitBar q={q} used={picked && !changing ? picked[q.limited] : 0} />
+        {/* Your pick's numbers (and so how it scores) stay hidden until the reveal, like everyone else's. */}
+        <LimitBar q={q} used={0} />
       </div>
       {answered && !changing ? (
         <div className={styles.locked}>
           <span>
-            Your pick: <b>{picked.name}</b> ({picked[q.most]} {STATS[q.most].emoji} · {picked[q.limited]} {STATS[q.limited].emoji})
+            Your pick: <b>{picked.name}</b>
           </span>
           <button className={`${ui.btn} ${ui.small}`} type="button" onClick={() => setChanging(true)}>
             Change
