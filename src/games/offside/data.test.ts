@@ -2,7 +2,7 @@
 // well-known players still match their official Premier League numbers, and every question's best answer is right.
 import { describe, expect, it } from "vitest";
 import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getPlayer, knows, roundOptions } from "./data";
-import { TEAM_SIZE, penalty, pickBand, score } from "./settings";
+import { TEAM_SIZE, penalty, pickBand, score, shortCount } from "./settings";
 import { premierLeagueSeasons, premierLeagueTitles, seasonEurope, seasonLinks } from "../../../scripts/offside/parse.mjs";
 
 describe("players", () => {
@@ -90,6 +90,15 @@ describe("scoring", () => {
     expect(pickBand(160, 200)).toBe("high");
     expect(pickBand(100, 200)).toBe("middle");
     expect(pickBand(40, 200)).toBe("low");
+  });
+});
+
+describe("labels", () => {
+  it("says what a number is in a few words, one or many", () => {
+    expect(shortCount(208, "goals")).toBe("208 PL goals");
+    expect(shortCount(1, "clubs")).toBe("1 PL club");
+    expect(shortCount(1, "caps")).toBe("1 intl cap");
+    expect(shortCount(2, "faCups")).toBe("2 FA Cups");
   });
 });
 

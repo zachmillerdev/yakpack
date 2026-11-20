@@ -36,29 +36,35 @@ export const STAT_KEYS = [
 export type Stat = (typeof STAT_KEYS)[number];
 
 /**
- * How each stat is shown: its emoji, one and many ("1 cap", "3 caps"), and what a round asks for the most of ("Most
+ * How each stat is shown: a short label ("PL goals", "career goals": headings capitalise the first letter), one and many ("1 international cap", "3 Premier League titles"), and what a round asks for the most of ("Most
  * Premier League goals"). Goals, appearances, titles, clubs and seasons are Premier League only; the rest are a whole
  * career's (European games, career goals in all competitions, international caps, cups and awards).
  */
-export const STATS: Record<Stat, { emoji: string; one: string; many: string; most: string }> = {
-  goals: { emoji: "⚽", one: "goal", many: "goals", most: "Premier League goals" },
-  games: { emoji: "👕", one: "appearance", many: "appearances", most: "Premier League appearances" },
-  titles: { emoji: "🏆", one: "title", many: "titles", most: "Premier League titles" },
-  clubs: { emoji: "🏟️", one: "club", many: "clubs", most: "Premier League clubs" },
-  seasons: { emoji: "📅", one: "season", many: "seasons", most: "Premier League seasons" },
-  europe: { emoji: "🌍", one: "European appearance", many: "European appearances", most: "European appearances" },
-  europeGoals: { emoji: "🌍", one: "European goal", many: "European goals", most: "European goals" },
-  careerGoals: { emoji: "🎯", one: "career goal", many: "career goals", most: "career goals" },
-  caps: { emoji: "🧢", one: "cap", many: "caps", most: "international caps" },
-  intlGoals: { emoji: "🧢", one: "international goal", many: "international goals", most: "international goals" },
-  clTitles: { emoji: "⭐", one: "Champions League title", many: "Champions League titles", most: "Champions League titles" },
-  faCups: { emoji: "🏅", one: "FA Cup", many: "FA Cups", most: "FA Cups" },
-  leagueCups: { emoji: "🥈", one: "League Cup", many: "League Cups", most: "League Cups" },
-  goldenBoots: { emoji: "👟", one: "Golden Boot", many: "Golden Boots", most: "Golden Boots" },
-  pfa: { emoji: "🥇", one: "PFA award", many: "PFA awards", most: "PFA Player of the Year awards" },
+export const STATS: Record<Stat, { short: string; one: string; many: string; most: string }> = {
+  goals: { short: "PL goals", one: "Premier League goal", many: "Premier League goals", most: "Premier League goals" },
+  games: { short: "PL apps", one: "Premier League appearance", many: "Premier League appearances", most: "Premier League appearances" },
+  titles: { short: "PL titles", one: "Premier League title", many: "Premier League titles", most: "Premier League titles" },
+  clubs: { short: "PL clubs", one: "Premier League club", many: "Premier League clubs", most: "Premier League clubs" },
+  seasons: { short: "PL seasons", one: "Premier League season", many: "Premier League seasons", most: "Premier League seasons" },
+  europe: { short: "European apps", one: "European appearance", many: "European appearances", most: "European appearances" },
+  europeGoals: { short: "European goals", one: "European goal", many: "European goals", most: "European goals" },
+  careerGoals: { short: "career goals", one: "career goal", many: "career goals", most: "career goals" },
+  caps: { short: "intl caps", one: "international cap", many: "international caps", most: "international caps" },
+  intlGoals: { short: "intl goals", one: "international goal", many: "international goals", most: "international goals" },
+  clTitles: { short: "CL titles", one: "Champions League title", many: "Champions League titles", most: "Champions League titles" },
+  faCups: { short: "FA Cups", one: "FA Cup", many: "FA Cups", most: "FA Cups" },
+  leagueCups: { short: "League Cups", one: "League Cup", many: "League Cups", most: "League Cups" },
+  goldenBoots: { short: "Golden Boots", one: "Golden Boot", many: "Golden Boots", most: "Golden Boots" },
+  pfa: { short: "PFA awards", one: "PFA award", many: "PFA awards", most: "PFA Player of the Year awards" },
 };
 
-/** "3 titles", "1 club" */
+/** "184 PL goals", "1 PL club": a number with its short heading, where there's no room for headings. */
+export function shortCount(n: number, stat: Stat) {
+  const label = STATS[stat].short;
+  return `${n.toLocaleString("en-US")} ${n === 1 ? label.replace(/s$/, "") : label}`;
+}
+
+/** "3 Premier League titles", "1 international cap" */
 export const count = (n: number, stat: Stat) => `${n.toLocaleString("en-US")} ${n === 1 ? STATS[stat].one : STATS[stat].many}`;
 
 /**

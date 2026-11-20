@@ -54,28 +54,31 @@ export default function DailyDetail({ r }: { r: Finished }) {
       <section className={ui.panel}>
         <span className={styles.kicker}>Your team</span>
         <ul className={styles.team}>
+          <li className={`${styles.teamRow} ${styles.teamHead}`}>
+            <span />
+            <span>{STATS[q.most].short}</span>
+            <span>{STATS[q.limited].short}</span>
+          </li>
           {game.picks.map((p) => (
             <li key={p.id} className={styles.teamRow}>
               <span className={styles.teamName}>
                 <i className={`${styles.square} ${styles[pickBand(p[q.most], average)]}`} aria-hidden="true" />
                 {p.name}
               </span>
-              <span className={styles.teamStats}>
-                {p[q.most]} {STATS[q.most].emoji} · {p[q.limited]} {STATS[q.limited].emoji}
-              </span>
+              <span className={styles.teamStats}>{p[q.most].toLocaleString("en-US")}</span>
+              <span className={styles.teamStats}>{p[q.limited].toLocaleString("en-US")}</span>
             </li>
           ))}
         </ul>
-        <div className={styles.teamTotal}>
-          <span>
-            {count(game.total, q.most)} · {game.used.toLocaleString("en-US")} / {count(q.limit, q.limited)}
-          </span>
-          {over && <span className={styles.offsideTag}>🚩 Offside</span>}
+        <div className={`${styles.teamRow} ${styles.teamTotal}`}>
+          <span className={styles.teamName}>Total {over && <span className={styles.offsideTag}>🚩 Offside</span>}</span>
+          <span>{game.total.toLocaleString("en-US")}</span>
+          <span className={over ? styles.teamOver : ""}>{game.used.toLocaleString("en-US")}</span>
         </div>
         {over && (
           <p className={ui.muted} style={{ marginTop: 6 }}>
-            {(game.used - q.limit).toLocaleString("en-US")} over the limit: {count(game.total, q.most)} became{" "}
-            {game.score.toLocaleString("en-US")}.
+            {(game.used - q.limit).toLocaleString("en-US")} over the limit of {q.limit.toLocaleString("en-US")}: {count(game.total, q.most)}{" "}
+            became {game.score.toLocaleString("en-US")}.
           </p>
         )}
       </section>

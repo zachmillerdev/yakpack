@@ -5,16 +5,12 @@ import styles from "../Offside.module.css";
 
 type Shown = Pick<Question, "most" | "limited" | "limit">;
 
-/** The question at a glance: "⚽ Most goals", "🏆 3 titles max", "5 players". */
+/** The question at a glance: "Most Premier League goals", "3 Premier League titles max", "5 players". */
 export function QuestionChips({ q, team }: { q: Shown; team?: number }) {
   return (
     <div className={styles.chips}>
-      <span className={`${styles.chip} ${styles.chipMost}`}>
-        {STATS[q.most].emoji} Most {STATS[q.most].many}
-      </span>
-      <span className={`${styles.chip} ${styles.chipLimit}`}>
-        {STATS[q.limited].emoji} {count(q.limit, q.limited)} max
-      </span>
+      <span className={`${styles.chip} ${styles.chipMost}`}>Most {STATS[q.most].many}</span>
+      <span className={`${styles.chip} ${styles.chipLimit}`}>{count(q.limit, q.limited)} max</span>
       {team && <span className={styles.chip}>{team} players</span>}
     </div>
   );
@@ -30,14 +26,15 @@ export function LimitBar({ q, used, team = false }: { q: Shown; used: number; te
   const small = q.limit > 0 && q.limit <= 12 && Math.max(used, q.limit) <= 16;
   return (
     <div className={`${styles.limit} ${over ? styles.over : ""}`} role="status">
+      <span className={styles.limitTitle}>{over ? "🚩 Offside!" : `Limit: ${count(q.limit, q.limited)}`}</span>
+      {/* How much is used sits beside the rule, so a long limit ("200 international caps") gets the whole line. */}
       <div className={styles.limitHead}>
-        <span className={styles.limitTitle}>{over ? "🚩 Offside!" : `${STATS[q.limited].emoji} Limit: ${count(q.limit, q.limited)}`}</span>
+        <span className={styles.limitRule}>{!over && team ? "For your whole team" : PENALTY_RULE}</span>
         <span className={styles.limitUsed}>
           {used.toLocaleString("en-US")} / {q.limit.toLocaleString("en-US")}
           {over ? ` · −${cost}%` : ""}
         </span>
       </div>
-      <span className={styles.limitRule}>{!over && team ? "For your whole team" : PENALTY_RULE}</span>
       {small ? (
         <div className={styles.pips} aria-hidden="true">
           {Array.from({ length: Math.max(used, q.limit) }, (_, i) => (
@@ -53,6 +50,18 @@ export function LimitBar({ q, used, team = false }: { q: Shown; used: number; te
         )
       )}
     </div>
+  );
+}
+
+/** Headings over the picks: what each number is ("Career goals", "PL goals"), so rows show numbers only. */
+export function PickHead({ most, limited }: { most: Stat; limited: Stat }) {
+  return (
+    <li className={styles.pickHead}>
+      <span />
+      <span />
+      <span>{STATS[most].short}</span>
+      <span>{STATS[limited].short}</span>
+    </li>
   );
 }
 
@@ -78,12 +87,8 @@ export function PickRow({
     <li className={`${styles.pick} ${fresh ? styles.added : ""}`}>
       <span className={styles.pickN}>{n}</span>
       <span className={styles.pickName}>{name}</span>
-      <span className={styles.pickMost}>
-        {stats[most].toLocaleString("en-US")} {STATS[most].emoji}
-      </span>
-      <span className={`${styles.pickLimited} ${over ? styles.pickLimitedOver : ""}`}>
-        {stats[limited]} {STATS[limited].emoji}
-      </span>
+      <span className={styles.pickMost}>{stats[most].toLocaleString("en-US")}</span>
+      <span className={`${styles.pickLimited} ${over ? styles.pickLimitedOver : ""}`}>{stats[limited].toLocaleString("en-US")}</span>
     </li>
   );
 }

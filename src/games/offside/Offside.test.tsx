@@ -41,8 +41,8 @@ describe("the home screen", () => {
     renderApp("/offside");
     expect(document.title).toBe("Offside · Yak Pack");
     expect(await screen.findByRole("heading", { name: "Daily Offside #3" })).toBeInTheDocument();
-    expect(await screen.findByText("🏆 1 title max")).toBeInTheDocument();
-    expect(screen.getByText("⚽ Most goals")).toBeInTheDocument();
+    expect(await screen.findByText("1 Premier League title max")).toBeInTheDocument();
+    expect(screen.getByText("Most Premier League goals")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", `/offside/daily/${day}`);
     expect(screen.getByText(/2-day streak/)).toBeInTheDocument();
   });
@@ -53,7 +53,7 @@ describe("the home screen", () => {
       [`GET /api/offside/daily/${day}/question`]: { question: QUESTION, number: 3 },
     });
     renderApp("/offside");
-    expect(await screen.findByText("947 goals")).toBeInTheDocument();
+    expect(await screen.findByText("947 Premier League goals")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See results" })).toBeInTheDocument();
   });
 });
@@ -73,12 +73,14 @@ describe("playing the Daily", () => {
       },
     });
     renderApp(`/offside/daily/${day}`);
-    expect(await screen.findByRole("heading", { name: "⚽ Most Premier League goals" })).toBeInTheDocument();
-    expect(screen.getByText("🏆 Limit: 1 title")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Most Premier League goals" })).toBeInTheDocument();
+    expect(screen.getByText("Limit: 1 Premier League title")).toBeInTheDocument();
 
     await pick("Harry Kane");
     expect(await screen.findByText("Harry Kane")).toBeInTheDocument();
-    expect(screen.getByText("213 ⚽")).toBeInTheDocument();
+    // Numbers under column headings that say what they are.
+    expect(screen.getByText("PL goals")).toBeInTheDocument();
+    expect(screen.getByText("213")).toBeInTheDocument();
     // The same player twice: refused.
     await pick("Harry Kane");
     expect(await screen.findByText("Already in your team.")).toBeInTheDocument();
@@ -147,7 +149,7 @@ describe("the results", () => {
     });
     renderApp(`/offside/daily/${day}`);
     expect((await screen.findAllByText(/^Top \d+%$/)).length).toBeGreaterThan(0);
-    expect(screen.getByText("goals")).toBeInTheDocument();
+    expect(screen.getByText("Premier League goals")).toBeInTheDocument();
     expect(await screen.findByText("Your team")).toBeInTheDocument();
     expect(screen.getByText("Best possible team")).toBeInTheDocument();
     expect(screen.queryByText("🚩 Offside")).toBeNull();
@@ -206,8 +208,8 @@ describe("a room with friends", () => {
     const { user } = renderApp("/offside?room=KQTR");
     const asking = view({ phase: "question", question: Q, deadline: Date.now() + 20_000 });
     const ws = await inRoom(asking);
-    expect(screen.getByRole("heading", { name: "⚽ Most Premier League goals" })).toBeInTheDocument();
-    expect(screen.getByText("🏆 Limit: 0 titles")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Most Premier League goals" })).toBeInTheDocument();
+    expect(screen.getByText("Limit: 0 Premier League titles")).toBeInTheDocument();
     expect(screen.getByText("Round 1 of 5")).toBeInTheDocument();
 
     await pick("Harry Kane");

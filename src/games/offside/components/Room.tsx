@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import type { Answer, JoinError, RoomView, Settings, ShownPick } from "../protocol";
-import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS, STATS, count, penalty } from "../settings";
+import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS, count, penalty, shortCount } from "../settings";
 import { getPlayer, questionTitle, roundOptions } from "../data";
 import { useNow, useRoom } from "../lib/useRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
@@ -201,9 +201,7 @@ function QuestionHead({ room, right }: { room: RoomView; right?: string }) {
         </span>
         {right && <span className={styles.clock}>{right}</span>}
       </div>
-      <h2 className={styles.question}>
-        {STATS[q.most].emoji} {questionTitle(q)}
-      </h2>
+      <h2 className={styles.question}>{questionTitle(q)}</h2>
     </div>
   );
 }
@@ -291,7 +289,7 @@ function PickStats({ pick, room }: { pick: ShownPick; room: RoomView }) {
   const q = room.question!;
   return (
     <span className={styles.answerStats}>
-      {pick.most.toLocaleString("en-US")} {STATS[q.most].emoji} · {pick.limited.toLocaleString("en-US")} {STATS[q.limited].emoji}
+      {shortCount(pick.most, q.most)} · {shortCount(pick.limited, q.limited)}
       {pick.limited > q.limit && ` · −${Math.round(penalty(pick.limited, q.limit) * 100)}%`}
     </span>
   );
@@ -307,9 +305,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
         <QuestionHead room={room} />
         <div style={{ marginTop: 10 }}>
           <div className={styles.limit}>
-            <span className={styles.limitTitle}>
-              {STATS[q.limited].emoji} Limit: {count(q.limit, q.limited)}
-            </span>
+            <span className={styles.limitTitle}>Limit: {count(q.limit, q.limited)}</span>
           </div>
         </div>
         <ul className={styles.answers}>

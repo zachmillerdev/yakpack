@@ -295,14 +295,19 @@
   gap: 10px;
 }
 .limitTitle {
+  display: block;
   font: 800 1.1rem var(--f-display);
+}
+@media (max-width: 480px) {
+  .limitTitle {
+    font-size: 1rem;
+  }
 }
 .limitUsed {
   font: 600 0.9rem var(--f-mono);
   white-space: nowrap;
 }
 .limitRule {
-  display: block;
   font-size: 0.78rem;
   margin-top: 2px;
 }
@@ -356,15 +361,31 @@
   flex-direction: column;
   gap: 8px;
 }
-.pick {
+.pick,
+.pickHead {
   display: grid;
-  grid-template-columns: 26px 1fr auto auto;
+  grid-template-columns: 26px 1fr 4.4rem 4.4rem;
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
+}
+/* The headings over the picks' numbers: what each column is. */
+.pickHead {
+  border: 0;
+  background: none;
+  padding: 0 12px;
+  margin-bottom: -4px;
+  font: 600 0.72rem var(--f-body);
+  color: var(--muted);
+  text-align: right;
+  line-height: 1.2;
+}
+.pickHead > span::first-letter,
+.teamHead > span::first-letter {
+  text-transform: uppercase;
 }
 .pickN {
   width: 26px;
@@ -382,11 +403,13 @@
   overflow-wrap: anywhere;
 }
 .pickMost {
+  justify-self: end;
   font: 600 0.95rem var(--f-mono);
   color: var(--pitch-dark);
   white-space: nowrap;
 }
 .pickLimited {
+  justify-self: end;
   font: 600 0.8rem var(--f-mono);
   color: var(--ref-ink);
   background: var(--ref-soft);
@@ -427,8 +450,8 @@
   padding: 0;
 }
 .teamRow {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr 4.4rem 4.4rem;
   align-items: center;
   gap: 10px;
   padding: 7px 0;
@@ -445,9 +468,18 @@
   min-width: 0;
 }
 .teamStats {
+  justify-self: end;
   font: 600 0.82rem var(--f-mono);
   color: var(--muted);
   white-space: nowrap;
+}
+/* The headings over the team's numbers. */
+.teamHead {
+  padding-bottom: 2px;
+  font: 600 0.72rem var(--f-body);
+  color: var(--muted);
+  text-align: right;
+  line-height: 1.2;
 }
 .square {
   width: 12px;
@@ -465,10 +497,16 @@
   background: #d42a3c;
 }
 .teamTotal {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  font-weight: 600;
+  border-top: 2px solid #dfe8da;
+  font-weight: 700;
+}
+.teamTotal > span:not(:first-child) {
+  justify-self: end;
+  font: 700 0.85rem var(--f-mono);
+  white-space: nowrap;
+}
+.teamOver {
+  color: var(--bad);
 }
 .offsideTag {
   flex: none;
@@ -702,7 +740,7 @@
   font-weight: 600;
 }
 .answerStats {
-  font: 600 0.8rem var(--f-mono);
+  font: 600 0.82rem var(--f-body);
   color: var(--muted);
 }
 .standings {

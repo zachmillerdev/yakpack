@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import type { OffsideFriendsResult, OffsideGameResult } from "../../../lib/apiTypes";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
-import { STATS, count, type Stat } from "../settings";
+import { count, shortCount } from "../settings";
 import { questionTitle } from "../data";
 import { CODE_PATTERN } from "../protocol";
 import { OffsideShell } from "../Offside";
@@ -79,7 +79,7 @@ export default function Results() {
         <section key={i} className={ui.panel}>
           <span className={styles.kicker}>Round {i + 1}</span>
           <h3 className={styles.cardTitle} style={{ fontSize: "1.25rem" }}>
-            {STATS[q.most as Stat].emoji} {questionTitle(q)}, {count(q.limit, q.limited)} max
+            {questionTitle(q)}, {count(q.limit, q.limited)} max
           </h3>
           <ul className={styles.answers}>
             {answers.map((a) => (
@@ -89,7 +89,7 @@ export default function Results() {
                 <span className={styles.answerPick}>{a.pick?.name ?? "No answer"}</span>
                 {a.pick && (
                   <span className={styles.answerStats}>
-                    {a.pick.most} {STATS[q.most].emoji} · {a.pick.limited} {STATS[q.limited].emoji}
+                    {shortCount(a.pick.most, q.most)} · {shortCount(a.pick.limited, q.limited)}
                   </span>
                 )}
               </li>

@@ -50,7 +50,7 @@ export const knows = (p: Player, q: Pick<Question, "most" | "limited">) => !p.un
 
 /** "Most Premier League goals", "Most international caps" */
 export const questionTitle = (q: Pick<Question, "most">) => `Most ${STATS[q.most].most}`;
-/** "3 titles" (the limit) */
+/** "3 Premier League titles" (the limit) */
 export const limitText = (q: Pick<Question, "limited" | "limit">) => count(q.limit, q.limited);
 
 /** The players to search for a round: names only (their numbers stay hidden until picked), and only those whose two stats are known. */

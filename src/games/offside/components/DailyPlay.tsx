@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import OptionPicker from "../../ballpark/components/OptionPicker";
 import { getPlayer, questionTitle, roundOptions } from "../data";
-import { STATS, TEAM_SIZE } from "../settings";
+import { TEAM_SIZE } from "../settings";
 import { dailyName, finishDaily, loadPicks, savePicks, startDaily, type ShownQuestion } from "../lib/api";
-import { EmptyPick, LimitBar, PickRow, ordinal } from "./Parts";
+import { EmptyPick, LimitBar, PickHead, PickRow, ordinal } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Offside.module.css";
 
@@ -103,13 +103,12 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
         <span className={styles.kicker}>{dailyName(game.number)}</span>
       </div>
       <div>
-        <h2 className={styles.question}>
-          {STATS[q.most].emoji} {questionTitle(q)}
-        </h2>
+        <h2 className={styles.question}>{questionTitle(q)}</h2>
         <p className={styles.hint}>Pick {TEAM_SIZE} players. Each pick is final.</p>
       </div>
       <LimitBar q={q} used={used} team />
       <ol className={styles.picks}>
+        {team.length > 0 && <PickHead most={q.most} limited={q.limited} />}
         {team.map((p, i) => {
           running += p[q.limited];
           return (
