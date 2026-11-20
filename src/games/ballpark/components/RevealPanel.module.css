@@ -117,6 +117,14 @@
   background: var(--amber-soft);
 }
 
+/* Wide screens have room to spare: more space between the hit, the points and the total. */
+@media (min-width: 681px) {
+  .oneLine {
+    gap: 28px;
+    padding: 12px 20px;
+  }
+}
+
 .oneLine:not(.pending) {
   animation: fadeIn 0.35s ease-out;
 }
