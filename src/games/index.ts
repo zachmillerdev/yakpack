@@ -52,7 +52,7 @@ export const GAMES: Game[] = [
   {
     slug: "offside",
     title: "Offside",
-    tagline: "Rack up the biggest number without going over the limit.",
+    tagline: "Pick Premier League players that rack up the biggest number, without going over the limit.",
     facts: [`Up to ${OFFSIDE_MAX_PLAYERS} players`],
     Component: Offside,
   },

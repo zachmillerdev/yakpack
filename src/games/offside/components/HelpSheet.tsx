@@ -32,7 +32,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
         </div>
         <ol>
           <li>
-            Get the most of one stat <strong>without going over the limit</strong> on another.
+            Pick Premier League players to get the most of one stat <strong>without going over the limit</strong> on another.
           </li>
           <li>Go over and you're offside: your score drops.</li>
           <li>

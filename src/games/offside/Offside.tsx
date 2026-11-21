@@ -95,7 +95,7 @@ export function OffsideShell({
               <Flag className={styles.logo} />
               <div>
                 <h1 className={styles.title}>Offside</h1>
-                <p className={styles.tagline}>Rack up the biggest number without going over the limit.</p>
+                <p className={styles.tagline}>Pick Premier League players that rack up the biggest number, without going over the limit.</p>
               </div>
             </div>
           </header>
