@@ -1,4 +1,4 @@
-/* Slice on a TV (Tv.tsx): one 1120 × 630 screen, scaled to fill the TV, in Slice's colours (the .page tokens). */
+/* Slice on a TV (Tv.tsx): one 960 × 540 screen, scaled to fill the TV, in Slice's colours (the .page tokens). */
 .stage {
   position: fixed;
   inset: 0;
@@ -11,8 +11,8 @@
 .canvas {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 26px 40px 32px;
+  gap: 14px;
+  padding: 20px 32px 18px;
   overflow: hidden;
 }
 
@@ -41,43 +41,82 @@
   gap: 14px;
 }
 
-.label {
-  margin: 0 0 6px;
-  font-size: 1.15rem;
+/* Lobby: the two ways to join (scan, or type the code) side by side, then who's joined. */
+.lobby {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.lobbyTitle {
+  margin: 0;
+  font: 600 1.7rem var(--f-display);
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 22px;
+  width: 100%;
+}
+
+.way {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+  font-size: 1.2rem;
   color: var(--muted);
 }
 
-.label strong {
+.qr {
+  width: 160px;
+  height: 160px;
   color: var(--chalk);
 }
 
-/* Lobby: the code to join with, big, on the left; who's joined on the right. */
-.lobby {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 48px;
-  align-items: center;
+.or {
+  align-self: center;
+  margin: 0;
+  font: 600 1.4rem var(--f-display);
+  color: var(--muted);
+}
+
+.wayText {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.wayText strong {
+  color: var(--chalk);
 }
 
 .code {
   margin: 0;
-  font-size: 7.5rem;
-  line-height: 1.05;
-  letter-spacing: 0.18em;
-}
-
-.settings {
-  margin: 14px 0 0;
-  font-size: 1.15rem;
-  color: var(--muted);
+  font-size: 4.6rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  /* The spacing after the last letter, so the code sits in the middle. */
+  margin-right: -0.16em;
 }
 
 .lobbyPlayers {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
-  margin: 6px 0 22px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -86,11 +125,17 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 7px 16px;
   border: 1.5px solid var(--line);
   border-radius: 999px;
   background: var(--field);
-  font: 500 1.2rem var(--f-body);
+  font: 500 1.25rem var(--f-body);
+}
+
+.lobbyFoot {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--muted);
 }
 
 /* A category: its title across the top, then the pie, what's been found, and the scoreboard side by side. */
@@ -100,7 +145,7 @@
 
 .title h2 {
   margin: 0;
-  font-size: 2.2rem;
+  font-size: 1.75rem;
 }
 
 .title p {
@@ -117,8 +162,8 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 360px 1fr 300px;
-  gap: 32px;
+  grid-template-columns: 236px 1fr 330px;
+  gap: 24px;
   align-items: start;
 }
 
@@ -130,50 +175,119 @@
   max-width: none;
 }
 
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* At most 3 lines under the pie. */
+.source {
+  margin: 0;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
 .middle {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
   min-width: 0;
 }
 
+/* Whose turn it is and the clock, in one slim bar across the screen. */
 .turn {
-  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 8px 18px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
   background: var(--field);
+}
+
+.turn > :last-child {
+  flex: 1;
 }
 
 .turnName {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 8px;
-  font-size: 1.5rem;
+  margin: 0;
+  font-size: 1.35rem;
+  white-space: nowrap;
+}
+
+/* Rows a little tighter than on a phone, so 8 answers (and two rows of wrong guesses) fit the screen. */
+.middle ol > li {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.misses {
+  max-height: 72px;
+  overflow: hidden;
+}
+
+.misses ul {
+  margin-top: 0;
 }
 
 .scores {
-  padding: 10px 14px;
+  padding: 6px 14px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
   background: var(--field);
 }
 
+.scores li {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.scores li span {
+  white-space: nowrap;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .waiting {
-  margin: 12px 0 0;
-  text-align: center;
+  margin: 0;
+  font-size: 1.05rem;
 }
 
 /* The end of the game: the winner, then everyone by score. */
 .final {
   flex: 1;
-  width: 520px;
+  width: 460px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 18px;
+  gap: 12px;
   text-align: center;
+}
+
+.final ol {
+  text-align: left;
+}
+
+.final li {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.final p {
+  margin: 0;
 }
 
 .winner {

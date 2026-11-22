@@ -87,10 +87,14 @@ export default function Pie({ answers, remaining, players, revealed }: Props) {
 }
 
 /** The answers as a list, in the same order as the pie, then a blank row for each answer still hidden. */
-export function AnswerList({ answers, remaining, players, revealed }: Props) {
+/**
+ * `tv`: one line per answer, so 8 fit the TV screen: no finder names (the colours say who), and a value too long to
+ * fit is cut short.
+ */
+export function AnswerList({ answers, remaining, players, revealed, tv = false }: Props & { tv?: boolean }) {
   const byId = new Map(players.map((p) => [p.id, p]));
   return (
-    <ol className={styles.list}>
+    <ol className={`${styles.list} ${tv ? styles.oneLine : ""}`}>
       {answers.map((a) => {
         const finder = a.foundBy ? byId.get(a.foundBy) : undefined;
         const color = finder ? PLAYER_COLORS[finder.color % PLAYER_COLORS.length] : undefined;
@@ -101,7 +105,7 @@ export function AnswerList({ answers, remaining, players, revealed }: Props) {
               <span className={styles.label}>{a.label}</span>
               <span className={styles.value}>{a.valueText}</span>
             </span>
-            <span className={styles.by}>{finder ? finder.name : revealed && !a.foundBy ? "Nobody" : ""}</span>
+            {!tv && <span className={styles.by}>{finder ? finder.name : revealed && !a.foundBy ? "Nobody" : ""}</span>}
             <span className={styles.pts}>{a.points}</span>
           </li>
         );

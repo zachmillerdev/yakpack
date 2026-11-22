@@ -120,6 +120,23 @@
   color: var(--muted);
 }
 
+/* The TV: each answer on one line, the value cut short if it doesn't fit. */
+.oneLine .answer {
+  flex-wrap: nowrap;
+}
+
+.oneLine .label {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.oneLine .value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .hidden {
   color: var(--line);
   font-weight: 700;

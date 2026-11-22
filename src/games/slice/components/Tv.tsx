@@ -10,6 +10,7 @@ import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
+import QrCode from "../../../lib/QrCode";
 import Hearts, { HeartLossBurst } from "./Hearts";
 import Pie, { AnswerList, MissChips } from "./Pie";
 import { describe, dot, wrongGuesses } from "./Room";
@@ -18,8 +19,8 @@ import styles from "./Slice.module.css";
 import tv from "./Tv.module.css";
 
 /** The TV screen is laid out at this size, then scaled to fill the screen (see useFit). */
-const WIDTH = 1120;
-const HEIGHT = 630;
+const WIDTH = 960;
+const HEIGHT = 540;
 
 interface Props {
   code: string;
@@ -68,7 +69,12 @@ export default function SliceTv({ code, onExit }: Props) {
               <span />
             )}
             <span className={tv.headRight}>
-              Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
+              {/* The lobby shows the code big already. */}
+              {room.phase !== "lobby" && (
+                <span>
+                  Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
+                </span>
+              )}
               <SoundToggle />
             </span>
           </header>
@@ -100,30 +106,36 @@ function TvLobby({ room }: { room: RoomView }) {
   const rounds = Math.min(room.settings.rounds, room.categoryCount);
   return (
     <div className={tv.lobby}>
-      <div>
-        <p className={tv.label}>
-          Join at <strong>{location.host}/slice</strong> with the code
-        </p>
-        <p className={`${tv.code} ${ui.digits}`}>{room.code}</p>
-        <p className={tv.settings}>
-          {rounds} categories · {lives} {lives === 1 ? "heart" : "hearts"} each · {timer ? `${timer}s a turn` : "no time limit"}
-        </p>
+      <h2 className={tv.lobbyTitle}>Join on your phone</h2>
+      {/* Two ways in, side by side: scan the room's invite link, or type the code (scanning asks a new phone for a name first). */}
+      <div className={tv.ways}>
+        <figure className={tv.way}>
+          <QrCode className={tv.qr} text={`${location.origin}/slice?room=${room.code}`} label={`QR code to join room ${room.code}`} />
+          <figcaption>Scan the QR code</figcaption>
+        </figure>
+        <p className={tv.or}>or</p>
+        <div className={tv.way}>
+          <p className={tv.wayText}>
+            Go to <strong>{location.host}/slice</strong>
+            <br />
+            and enter
+          </p>
+          <p className={`${tv.code} ${ui.digits}`}>{room.code}</p>
+        </div>
       </div>
-      <div>
-        <p className={tv.label}>
-          Players <span className={ui.muted}>{room.players.length} of 8</span>
-        </p>
-        <ul className={tv.lobbyPlayers}>
-          {room.players.map((p) => (
-            <li key={p.id} className={p.connected ? "" : styles.away}>
-              {dot(p)}
-              {p.name}
-              {p.isHost && <span className={styles.tag}>Host</span>}
-            </li>
-          ))}
-        </ul>
-        <p className={ui.muted}>{host ? `Waiting for ${host.name} to start the game…` : "Waiting for players to join…"}</p>
-      </div>
+      <ul className={tv.lobbyPlayers} aria-label="Players">
+        {room.players.map((p) => (
+          <li key={p.id} className={p.connected ? "" : styles.away}>
+            {dot(p)}
+            {p.name}
+            {p.isHost && <span className={styles.tag}>Host</span>}
+          </li>
+        ))}
+      </ul>
+      <p className={tv.lobbyFoot}>
+        {host ? `Waiting for ${host.name} to start` : "Waiting for players"} · {rounds} categories · {lives}{" "}
+        {lives === 1 ? "heart" : "hearts"} each · {timer ? `${timer}s a turn` : "no time limit"}
+      </p>
     </div>
   );
 }
@@ -153,6 +165,22 @@ function TvTurns({ room }: { room: RoomView }) {
   return (
     <>
       <Title room={room} />
+      <div className={tv.turn}>
+        <p className={tv.turnName}>
+          {dot(turnPlayer)}
+          <span>
+            <strong>{turnPlayer?.name ?? "Someone"}</strong> is guessing
+          </span>
+        </p>
+        {room.deadline && room.settings.timer ? (
+          <div className={styles.clock}>
+            <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} />
+            <span className={`${styles.clockSecs} ${timeLow ? styles.timerLow : ""}`}>
+              <span className={ui.digits}>{secondsLeft}</span>s
+            </span>
+          </div>
+        ) : null}
+      </div>
       <div className={tv.play}>
         <div className={tv.pieBox}>
           <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
@@ -173,24 +201,11 @@ function TvTurns({ room }: { room: RoomView }) {
           </div>
         </div>
         <div className={tv.middle}>
-          <div className={tv.turn}>
-            <p className={tv.turnName}>
-              {dot(turnPlayer)}
-              <span>
-                <strong>{turnPlayer?.name ?? "Someone"}</strong> is guessing
-              </span>
-            </p>
-            {room.deadline && room.settings.timer ? (
-              <div className={styles.clock}>
-                <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} />
-                <span className={`${styles.clockSecs} ${timeLow ? styles.timerLow : ""}`}>
-                  <span className={ui.digits}>{secondsLeft}</span>s
-                </span>
-              </div>
-            ) : null}
+          <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} tv />
+          {/* Newest first, and only as many as fit in two rows: with 8 players there can be 20 or more. */}
+          <div className={tv.misses}>
+            <MissChips misses={wrongGuesses(room.log).map((_, i, all) => all[all.length - 1 - i])} />
           </div>
-          <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
-          <MissChips misses={wrongGuesses(room.log)} />
         </div>
         <Scores room={room} players={inOrder(room)} />
       </div>
@@ -210,19 +225,20 @@ function TvReveal({ room }: { room: RoomView }) {
         </div>
       </Title>
       <div className={tv.play}>
-        <div className={tv.pieBox}>
-          <Pie answers={category.answers} remaining={0} players={room.players} revealed />
-        </div>
-        <div className={tv.middle}>
-          <AnswerList answers={category.answers} remaining={0} players={room.players} revealed />
-          <p className={styles.source}>
+        {/* The source goes under the pie, where there's room, so the answers and "Waiting…" fit beside it. */}
+        <div className={tv.side}>
+          <div className={tv.pieBox}>
+            <Pie answers={category.answers} remaining={0} players={room.players} revealed />
+          </div>
+          <p className={`${styles.source} ${tv.source}`}>
             {category.measure} · Source: {category.source.label}
           </p>
         </div>
-        <div>
-          <Scores room={room} players={ranked(room)} ranked />
+        <div className={tv.middle}>
+          <AnswerList answers={category.answers} remaining={0} players={room.players} revealed tv />
           <p className={`${ui.muted} ${tv.waiting}`}>Waiting for {host?.name ?? "the host"} to continue…</p>
         </div>
+        <Scores room={room} players={ranked(room)} ranked />
       </div>
     </>
   );
@@ -283,10 +299,8 @@ function Scores({ room, players, ranked: numbered = false }: { room: RoomView; p
             >
               {numbered && <span className={styles.rank}>{1 + players.filter((o) => o.score > p.score).length}</span>}
               {dot(p)}
-              <span className={styles.playerName}>
-                {p.name}
-                {out && <span className={`${styles.tag} ${styles.outTag}`}>Out</span>}
-              </span>
+              {/* Out of hearts shows as faded, with empty hearts: no room for an "Out" tag. */}
+              <span className={`${styles.playerName} ${tv.name}`}>{p.name}</span>
               {!numbered && <Hearts left={lives} total={room.settings.lives} />}
               <span className={styles.roundPts}>{room.roundPoints[p.id] ? `+${room.roundPoints[p.id]}` : ""}</span>
               <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>

@@ -427,8 +427,11 @@ describe("the TV page", () => {
     expect(ws.params.get("screen")).toBe("1");
     ws.accept();
     ws.receive({ type: "state", you: "", room: view({ screens: 1 }) });
-    expect(screen.getByText("Waiting for Ann to start the game…")).toBeInTheDocument();
-    expect(screen.getByText("5 categories · 3 hearts each · no time limit")).toBeInTheDocument();
+    expect(screen.getByText("Scan the QR code")).toBeInTheDocument();
+    // A QR code of the invite link, drawn once its encoder has loaded.
+    const qr = screen.getByRole("img", { name: "QR code to join room KQTR" });
+    await waitFor(() => expect(qr.querySelector("path")?.getAttribute("d")).toMatch(/^M\d/));
+    expect(screen.getByText("Waiting for Ann to start · 5 categories · 3 hearts each · no time limit")).toBeInTheDocument();
     ws.receive({
       type: "state",
       you: "",
