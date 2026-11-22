@@ -702,6 +702,8 @@ interface Playing {
   /** Seconds to wait before the first note. */
   delay: number;
   out: GainNode | null;
+  /** How loud, as a share of MUSIC_VOLUME (see setMusicLevel). */
+  level: number;
   timer: ReturnType<typeof setInterval>;
 }
 let music: Playing | null = null;
@@ -723,10 +725,21 @@ export function startMusic(name: LoopName, delay = 0): void {
     next: 0,
     delay,
     out: null,
+    level: 1,
     timer: setInterval(() => scheduleMusic(playing), 25),
   };
   music = playing;
   scheduleMusic(playing);
+}
+
+/**
+ * Turn the loop that's playing down (or back up), without stopping it: `level` is a share of its usual volume, so 1 is
+ * as loud as usual. Something to listen to, like Dibs' reveal of the words, can have the music quieter under it.
+ */
+export function setMusicLevel(level: number): void {
+  if (!music) return;
+  music.level = level;
+  if (music.out && ctx) music.out.gain.setTargetAtTime(MUSIC_VOLUME * level, ctx.currentTime, 0.15);
 }
 
 /** Stop the loop, with a quick fade. */
@@ -781,7 +794,7 @@ function scheduleMusic(playing: Playing): void {
   }
   if (!playing.out) {
     playing.out = ctx.createGain();
-    playing.out.gain.value = MUSIC_VOLUME;
+    playing.out.gain.value = MUSIC_VOLUME * playing.level;
     playing.out.connect(master);
   }
   const { loop } = playing;

@@ -2,7 +2,7 @@
 // can be played, muting is remembered, and the same sound twice at once plays once. Then the music loops.
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { FakeAudioContext } from "../test/audio";
-import { isMuted, play, rightLength, setMuted, startMusic, stopMusic, type LoopName, type SoundName } from "./sound";
+import { isMuted, play, rightLength, setMuted, setMusicLevel, startMusic, stopMusic, type LoopName, type SoundName } from "./sound";
 
 const SOUNDS: SoundName[] = [
   "join",
@@ -206,6 +206,35 @@ describe("music", () => {
     expect(oscillators()).toBe(before);
     listen(0.4);
     expect(oscillators()).toBeGreaterThan(before);
+  });
+
+  it("turns down and back up without stopping, and stays down after a pause", () => {
+    vi.useFakeTimers();
+    tap();
+    const volume = () => {
+      // The loop's output is the first gain made once it starts (each note makes its own after).
+      const gains = FakeAudioContext.nodes.slice(from).filter((n) => n.kind === "Gain");
+      return gains[0].gain as { value: number; target: number | null };
+    };
+    let from = FakeAudioContext.nodes.length;
+    startMusic("hopscotch");
+    listen(0.5);
+    const usual = volume().value;
+    expect(usual).toBeGreaterThan(0);
+    setMusicLevel(0.3);
+    expect(volume().target).toBeCloseTo(usual * 0.3);
+    const before = oscillators();
+    listen(1);
+    expect(oscillators()).toBeGreaterThan(before);
+    // After a pause (muted here), it comes back as quiet as it was.
+    setMuted(true);
+    listen(0.5);
+    from = FakeAudioContext.nodes.length;
+    setMuted(false);
+    listen(0.5);
+    expect(volume().value).toBeCloseTo(usual * 0.3);
+    setMusicLevel(1);
+    expect(volume().target).toBeCloseTo(usual);
   });
 
   it("goes quiet while muted or in a background tab, and carries on after", () => {

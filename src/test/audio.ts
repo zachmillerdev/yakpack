@@ -3,10 +3,15 @@
 
 class FakeParam {
   value = 0;
+  /** The last value it was asked to move toward (setTargetAtTime). */
+  target: number | null = null;
   setValueAtTime = () => this;
   linearRampToValueAtTime = () => this;
   exponentialRampToValueAtTime = () => this;
-  setTargetAtTime = () => this;
+  setTargetAtTime = (value: number) => {
+    this.target = value;
+    return this;
+  };
   cancelScheduledValues = () => this;
   setValueCurveAtTime = () => this;
 }
@@ -43,6 +48,8 @@ class FakeBuffer {
 export class FakeAudioContext {
   /** Every node made, by kind ("Gain", "Oscillator"…), across every context. */
   static made: string[] = [];
+  /** The nodes themselves, in the same order as `made` (apart from buffers). */
+  static nodes: Record<string, unknown>[] = [];
   /** Every context made. */
   static instances: FakeAudioContext[] = [];
   state: "running" | "suspended" = "running";
@@ -59,7 +66,9 @@ export class FakeAudioContext {
           return () => {
             const kind = key.slice(6);
             FakeAudioContext.made.push(kind);
-            return fakeNode(kind);
+            const node = fakeNode(kind);
+            FakeAudioContext.nodes.push(node);
+            return node;
           };
         }
         return Reflect.get(target, key, receiver);

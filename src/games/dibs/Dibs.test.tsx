@@ -8,7 +8,7 @@ import { FakeWebSocket } from "../../test/socket";
 import { dailyDay } from "../../lib/daily/daily";
 import type { DailyResults, DailyToday, DibsGameResult } from "../../lib/apiTypes";
 import type { PublicGrid, PublicPlayer, RoomView } from "./protocol";
-import { play, startMusic, stopMusic } from "../../lib/sound";
+import { play, setMusicLevel, startMusic, stopMusic } from "../../lib/sound";
 
 // Sounds: recorded rather than played.
 vi.mock("../../lib/sound", async (original) => ({
@@ -16,6 +16,7 @@ vi.mock("../../lib/sound", async (original) => ({
   play: vi.fn<typeof import("../../lib/sound").play>(),
   startMusic: vi.fn<typeof import("../../lib/sound").startMusic>(),
   stopMusic: vi.fn<typeof import("../../lib/sound").stopMusic>(),
+  setMusicLevel: vi.fn<typeof import("../../lib/sound").setMusicLevel>(),
 }));
 /** The sounds played since the last call, as "name" or "name:step". */
 function sounds(): string[] {
@@ -753,15 +754,21 @@ describe("the TV page, with a Dibs room", () => {
     show({});
     expect(screen.getByText("Scan the QR code")).toBeInTheDocument();
     expect(screen.getByText("Waiting for Ann to start · 5×5 grid · 2 min · a surprise theme")).toBeInTheDocument();
-    expect(vi.mocked(startMusic)).toHaveBeenCalledWith("hopscotch");
+    // Music the whole time…
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["hopscotch", 0]]);
+    vi.mocked(startMusic).mockClear();
 
-    // The countdown, with a tick each second, then the grid and how many words each player has (never which).
+    // The countdown (with no music), with a tick each second, then the grid and how many words each player has
+    // (never which).
     sounds();
     show({ phase: "playing", grid: GRID, startsAt: Date.now() + 2_000, deadline: Date.now() + 62_000 });
     expect(screen.getByText("This round's theme")).toBeInTheDocument();
+    expect(vi.mocked(stopMusic)).toHaveBeenCalled();
     await act(() => vi.advanceTimersByTimeAsync(1_000));
     await act(() => vi.advanceTimersByTimeAsync(1_500));
     expect(sounds()).toEqual(["tick", "tick", "start"]);
+    // …back on just after the "start" notes.
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["hopscotch", 0.5]]);
     show({
       phase: "playing",
       grid: GRID,
@@ -797,8 +804,12 @@ describe("the TV page, with a Dibs room", () => {
     expect(screen.getByText("Time's up!")).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(1_200));
     expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
+    // The music carries on through the reveal, quieter.
+    expect(vi.mocked(startMusic)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(setMusicLevel)).toHaveBeenLastCalledWith(0.3);
     await act(() => vi.advanceTimersByTimeAsync(9_000));
     expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+    expect(vi.mocked(setMusicLevel)).toHaveBeenLastCalledWith(1);
     expect(screen.getByText("Waiting for Ann to start the next game…")).toBeInTheDocument();
     expect(screen.getByText(/Bob found the best word:/)).toBeInTheDocument();
     // Nothing is ever sent but heartbeats.

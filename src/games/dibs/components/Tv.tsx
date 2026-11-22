@@ -1,6 +1,6 @@
 // Dibs on a TV (the /tv page): the room, big, for everyone to watch. Phones keep their own grid to trace on; the TV
 // shows the round's grid, theme and clock, how many words each player has (never which: those wait for the reveal),
-// then plays the reveal and shows the standings. It plays the room's music and shared sounds (the countdown, the last
+// then plays the reveal and shows the standings. It plays the room's music (all the time, but for the countdown) and shared sounds (the countdown, the last
 // seconds' ticks, "Time's up!", the reveal), so phones only play their own words'.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
@@ -8,7 +8,7 @@ import { HIDDEN_POINTS, TIME_UP_MS } from "../settings";
 import { getTheme } from "../themes";
 import { findPath } from "../solver";
 import { useNow, useRoomScreen } from "../lib/useRoom";
-import { play, startMusic, stopMusic } from "../../../lib/sound";
+import { play, setMusicLevel, startMusic, stopMusic } from "../../../lib/sound";
 import { TvConnecting, TvJoin, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
@@ -19,6 +19,9 @@ import { FINAL_SECONDS, useFinalTicks } from "./Play";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 import tv from "./Tv.module.css";
+
+/** How loud the music is during the reveal, as a share of usual. */
+const REVEAL_MUSIC_LEVEL = 0.3;
 
 interface Props {
   code: string;
@@ -63,15 +66,21 @@ export default function DibsTv({ code, onExit }: Props) {
     wasRevealing.current = showingReveal;
   }, [showingReveal, skipped]);
 
-  // Music while the room waits to start and while the clock runs (not during the countdown or the reveal).
+  // Music the whole time, apart from the 3-2-1 countdown (it starts again just after the "start" notes), and quieter
+  // during the reveal, so the words being revealed come first.
   const now = useNow(room?.phase === "playing");
-  const running = room?.phase === "playing" && now >= (room.startsAt ?? 0) && now < (room.deadline ?? 0);
-  const music = room?.phase === "lobby" || running;
+  const counting = room?.phase === "playing" && now < (room.startsAt ?? 0);
+  const music = !!room && !counting;
+  const afterCountdown = room?.phase === "playing";
+  // (Started again only when `music` changes: the round ending mustn't restart it.)
   useEffect(() => {
     if (!music) return;
-    startMusic("hopscotch");
+    startMusic("hopscotch", afterCountdown ? 0.5 : 0);
     return stopMusic;
-  }, [music]);
+  }, [music]); // oxlint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (music) setMusicLevel(showingReveal ? REVEAL_MUSIC_LEVEL : 1);
+  }, [music, showingReveal]);
 
   if (!room) return <TvConnecting code={code} failed={status === "closed"} />;
 
