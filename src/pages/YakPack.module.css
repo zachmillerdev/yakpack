@@ -727,3 +727,74 @@
     sans-serif;
   transform: rotate(-4deg);
 }
+
+/* "Playing together?": a link to start a room on a TV (/tv). Hidden on small screens, which are the phones. */
+.tvBanner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 28px;
+  padding: 16px 20px;
+  border: 1px solid rgba(240, 181, 74, 0.45);
+  border-radius: 14px;
+  background: rgba(240, 181, 74, 0.07);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.tvBanner:hover {
+  border-color: var(--butter);
+}
+
+.tvBannerIcon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(240, 181, 74, 0.14);
+  color: var(--butter);
+}
+
+.tvBannerIcon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tvBannerText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.tvBannerText strong {
+  font: 700 1.1rem var(--f-display);
+}
+
+.tvBannerText span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.tvBannerButton {
+  flex: none;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--butter);
+  color: #20160a;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 680px) {
+  .tvBanner {
+    display: none;
+  }
+}

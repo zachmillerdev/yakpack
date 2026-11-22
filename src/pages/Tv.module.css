@@ -1,8 +1,42 @@
-/* The /tv page's form: a room's code, or a new room. */
-.newRoom {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1.5px solid var(--line);
+/* The /tv page's form: show a room that's already been made (by its code), or create one. */
+.intro {
+  margin: 0 0 16px;
+}
+
+/* The two ways side by side, with "or" between them; one above the other on a phone. */
+.ways {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 18px;
+}
+
+.way {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+}
+
+.wayTitle {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.codeRow {
+  display: flex;
+  gap: 10px;
+}
+
+.or {
+  align-self: center;
+  margin: 0;
+  font: 600 1.2rem var(--f-display);
+  color: var(--muted);
 }
 
 .games {
@@ -24,6 +58,17 @@
 }
 
 .hint {
-  margin: 10px 0 0;
+  margin: 2px 0 0;
   font-size: 0.9rem;
+}
+
+@media (max-width: 680px) {
+  .ways {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .or {
+    justify-self: center;
+  }
 }

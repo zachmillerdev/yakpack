@@ -27,6 +27,12 @@ describe("Yak Pack", () => {
     expect(location.current).toBe("/think-twice");
   });
 
+  it("offers to start a room on a TV", async () => {
+    const { user } = renderApp("/");
+    await user.click(screen.getByRole("link", { name: /Start on a TV/ }));
+    expect(location.current).toBe("/tv");
+  });
+
   it("shows how many puzzles you've solved", () => {
     localStorage.setItem("think-twice-v1", JSON.stringify({ results: { [PUZZLES[0].id]: { status: "right" } } }));
     renderApp("/");

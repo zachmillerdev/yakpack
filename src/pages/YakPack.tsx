@@ -5,6 +5,7 @@ import Yak from "./Yak";
 import AccountButton from "./AccountButton";
 import Pie from "../games/slice/components/Pie";
 import { PLAYER_COLORS, type PublicAnswer, type PublicPlayer } from "../games/slice/protocol";
+import { TvIcon } from "../lib/rooms/tv/TvCard";
 import styles from "./YakPack.module.css";
 
 // Prayer-flag colours, in their traditional order: blue, white, red, green, yellow.
@@ -67,6 +68,17 @@ export default function YakPack() {
       </header>
 
       <main className={styles.main}>
+        {/* Rooms can be started on a TV (/tv), with phones as the controllers. Not on small screens: those are the phones. */}
+        <Link className={styles.tvBanner} to="/tv">
+          <span className={styles.tvBannerIcon}>
+            <TvIcon />
+          </span>
+          <span className={styles.tvBannerText}>
+            <strong>Playing together?</strong>
+            <span>Start a room on your TV. Everyone joins on their phone.</span>
+          </span>
+          <span className={styles.tvBannerButton}>Start on a TV</span>
+        </Link>
         <h2 className={styles.sectionLabel}>Games</h2>
         <ul className={styles.grid}>
           {GAMES.map((game) => (

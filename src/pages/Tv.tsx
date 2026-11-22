@@ -94,43 +94,47 @@ export default function Tv() {
   return (
     <SliceShell>
       <section className={ui.panel}>
-        <h2 className={`${ui.panelTitle} ${styles.plainTitle}`}>Show a room on this TV</h2>
-        <p className={ui.muted}>Everyone plays on their phones and watches here. Enter the code of a Slice or Dibs room, or start one.</p>
-        <form className={styles.join} onSubmit={show}>
-          <div className={styles.joinField}>
+        <p className={`${ui.muted} ${tvStyles.intro}`}>Everyone plays on their phones and watches here.</p>
+        {/* Two ways to start: show a room that's already been made, or make one here. */}
+        <div className={tvStyles.ways}>
+          <form className={tvStyles.way} onSubmit={show}>
+            <h2 className={`${ui.panelTitle} ${styles.plainTitle} ${tvStyles.wayTitle}`}>Show a room on this TV</h2>
             <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="tv-code">
               Room code
             </label>
-            <input
-              id="tv-code"
-              className={`${ui.input} ${ui.code} ${styles.full}`}
-              maxLength={4}
-              autoComplete="off"
-              autoCapitalize="characters"
-              autoFocus
-              placeholder="ABCD"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value.toUpperCase());
-                setView({ kind: "form" });
-              }}
-            />
-          </div>
-          <button className={`${ui.btn} ${ui.primary}`} type="submit">
-            Show
-          </button>
-        </form>
-        <div className={tvStyles.newRoom}>
-          <span className={`${ui.label} ${styles.plainLabel}`}>New room</span>
-          <div className={tvStyles.games}>
-            {GAMES.map((g) => (
-              <button key={g.id} className={ui.btn} type="button" disabled={creating != null} onClick={() => void create(g.id)}>
-                <img src={`/icons/${g.id}.svg`} alt="" />
-                {creating === g.id ? "Starting…" : g.name}
+            <div className={tvStyles.codeRow}>
+              <input
+                id="tv-code"
+                className={`${ui.input} ${ui.code} ${styles.full}`}
+                maxLength={4}
+                autoComplete="off"
+                autoCapitalize="characters"
+                autoFocus
+                placeholder="ABCD"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value.toUpperCase());
+                  setView({ kind: "form" });
+                }}
+              />
+              <button className={`${ui.btn} ${ui.primary}`} type="submit">
+                Show
               </button>
-            ))}
+            </div>
+          </form>
+          <p className={tvStyles.or}>or</p>
+          <div className={tvStyles.way}>
+            <h2 className={`${ui.panelTitle} ${styles.plainTitle} ${tvStyles.wayTitle}`}>Create a new room</h2>
+            <div className={tvStyles.games}>
+              {GAMES.map((g) => (
+                <button key={g.id} className={ui.btn} type="button" disabled={creating != null} onClick={() => void create(g.id)}>
+                  <img src={`/icons/${g.id}.svg`} alt="" />
+                  {creating === g.id ? "Starting…" : g.name}
+                </button>
+              ))}
+            </div>
+            <p className={`${ui.muted} ${tvStyles.hint}`}>The first to join from a phone is the host.</p>
           </div>
-          <p className={`${ui.muted} ${tvStyles.hint}`}>The first to join from a phone is the host.</p>
         </div>
         {view.error && (
           <p className={`${ui.error} ${styles.homeError}`} role="alert">
