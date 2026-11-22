@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
+import { useArrivedByMove } from "../../lib/rooms/GameSwitch";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useFixScrollAfterKeyboard } from "../ballpark/lib/viewport";
 import { CODE_PATTERN } from "./protocol";
@@ -12,7 +13,7 @@ import Room from "./components/Room";
 import styles from "./Dibs.module.css";
 
 /** On the home screen, `invite` is a room code to offer joining (from a ?room= link, or after a failed join). */
-type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string };
+type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
 
 /**
  * Dibs: find words by tracing neighbouring letters in a grid. The Daily (one 5×5 grid for everyone, 2 minutes) and
@@ -23,9 +24,12 @@ export default function Dibs() {
   useDocumentTitle("Dibs · Yak Pack", "/icons/dibs.svg");
   const [params, setParams] = useSearchParams();
   const linkedCode = (params.get("room") ?? "").toUpperCase();
+  const arrived = useArrivedByMove();
 
   const [screen, setScreen] = useState<Screen>(() => {
     if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
+    // (Arriving from a room that switched to this game: as the same name, saying who switched.)
+    if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
     const name = tickets.load(linkedCode)?.name ?? loadName();
     return name ? { kind: "room", code: linkedCode, name } : { kind: "home", invite: linkedCode };
   });
@@ -64,7 +68,7 @@ export default function Dibs() {
           </div>
         </div>
       )}
-      {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} onExit={goHome} />}
+      {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} movedBy={screen.movedBy} onExit={goHome} />}
     </DibsShell>
   );
 }

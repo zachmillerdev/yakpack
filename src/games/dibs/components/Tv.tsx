@@ -2,6 +2,7 @@
 // shows the round's grid, theme and clock, how many words each player has (never which: those wait for the reveal),
 // then plays the reveal and shows the standings. It plays the room's music (all the time, but for the countdown) and shared sounds (the countdown, the last
 // seconds' ticks, "Time's up!", the reveal), so phones only play their own words'.
+import type { MovedMessage } from "../../../lib/rooms/switch";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
 import { HIDDEN_POINTS, TIME_UP_MS } from "../settings";
@@ -27,10 +28,15 @@ interface Props {
   code: string;
   /** Back to entering a code: the room's gone (`no_room`), or the host disconnected this TV (`kicked`). */
   onExit: (reason?: "no_room" | "kicked") => void;
+  /** The host switched the room to another game: show that game's room instead. */
+  onMoved: (moved: MovedMessage) => void;
 }
 
-export default function DibsTv({ code, onExit }: Props) {
-  const { room, status, error } = useRoomScreen(code);
+export default function DibsTv({ code, onExit, onMoved }: Props) {
+  const { room, status, error, moved } = useRoomScreen(code);
+  useEffect(() => {
+    if (moved) onMoved(moved);
+  }, [moved, onMoved]);
   useEffect(() => {
     if (error) onExit(error === "kicked" ? "kicked" : "no_room");
   }, [error, onExit]);

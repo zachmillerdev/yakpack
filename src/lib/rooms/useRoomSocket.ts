@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ensureSession } from "../session";
 import { PING, PONG } from "./heartbeat";
+import type { MovedMessage } from "./switch";
 import type { TicketStore } from "./tickets";
 
 /** `replaced`: the room was opened in another tab (or window), which took over. This one waits (see `playHere`). */
@@ -13,7 +14,8 @@ export type ServerMessage<View, Err> =
   | { type: "welcome"; playerId: string; token: string }
   | { type: "state"; room: View; you: string }
   | { type: "error"; error: Err }
-  | { type: "notice"; message: string };
+  | { type: "notice"; message: string }
+  | MovedMessage;
 
 export interface RoomConnection<View, Client, Err> {
   room: View | null;
@@ -29,6 +31,8 @@ export interface RoomConnection<View, Client, Err> {
   leave: () => void;
   /** After being replaced by another tab: take the room back to this one. */
   playHere: () => void;
+  /** The host moved the room to another game: where to (the connection stays closed). */
+  moved: MovedMessage | null;
 }
 
 export interface RoomSocketOptions<View> {
@@ -102,6 +106,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [error, setError] = useState<Err | null>(null);
   const [notice, setNotice] = useState<{ message: string; at: number } | null>(null);
+  const [moved, setMoved] = useState<MovedMessage | null>(null);
   const socket = useRef<WebSocket | null>(null);
   const stopped = useRef(false);
   const latest = useRef<View | null>(null);
@@ -221,6 +226,12 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
           setStatus("closed");
         } else if (msg.type === "notice") {
           setNotice({ message: msg.message, at: Date.now() });
+        } else if (msg.type === "moved") {
+          // This room's done: everyone goes to the other game's room.
+          stopped.current = true;
+          tickets.forget(code);
+          setMoved(msg);
+          setStatus("closed");
         } else {
           onMessage.current?.(msg);
         }
@@ -347,7 +358,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
 
   const playHere = useCallback(() => takeBack.current?.(), []);
 
-  return { room, you, status, error, notice, sending, send, leave, playHere };
+  return { room, you, status, error, notice, sending, send, leave, playHere, moved };
 }
 
 /** The current time, updated a few times a second while `active`. For countdowns. */

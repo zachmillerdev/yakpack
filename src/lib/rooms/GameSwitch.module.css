@@ -1,0 +1,75 @@
+/* The lobby's Game card (GameSwitch.tsx), in the game's own colours. Tiles wrap, so more games just add tiles. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+  color: inherit;
+  font: 600 1rem var(--f-display);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tile:hover:not(:disabled) {
+  border-color: var(--amber);
+}
+
+/* (Not faded like other disabled buttons: the game being played, or the one being switched to.) */
+.tiles .tile:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.tile img {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+
+.tile small {
+  display: block;
+  font: 500 0.75rem var(--f-body);
+  color: var(--muted);
+}
+
+.current {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.current small {
+  color: var(--amber);
+}
+
+/* In the new game's lobby: who switched. */
+.moved {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.moved img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.moved p {
+  margin: 0;
+}

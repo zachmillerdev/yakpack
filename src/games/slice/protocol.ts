@@ -1,5 +1,6 @@
 // Messages between a Slice player's browser and the room server, over a WebSocket.
 // Shared by both sides; keep it free of browser- or Worker-only code.
+import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
 import type { ListKind } from "./lists";
 
 export { PING, PONG } from "../../lib/rooms/heartbeat";
@@ -135,6 +136,8 @@ export type ClientMessage =
   | { type: "kick"; playerId: string }
   /** Host only: disconnect the room's TVs. */
   | { type: "dropScreens" }
+  /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
+  | SwitchGameMessage
   | { type: "leave" };
 
 /** Why you couldn't join or were removed. */
@@ -145,7 +148,8 @@ export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }
   | { type: "state"; room: RoomView; you: string }
   | { type: "error"; error: JoinError }
-  | { type: "notice"; message: string };
+  | { type: "notice"; message: string }
+  | MovedMessage;
 
 /**
  * Slice colors for up to 8 players, bright like game pieces. Index = PublicPlayer.color. The order matters: the first

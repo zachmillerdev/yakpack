@@ -1,0 +1,70 @@
+// Opening rooms: a fresh code for a new room (POST /api/<game>/rooms), or, when a room switches to another game
+// (src/lib/rooms/switch.ts), the same code in that game's rooms if it's free there.
+import { CODE_ALPHABET, CODE_LENGTH } from "../src/games/ballpark/protocol";
+import { isSwitchGame, type MovedMessage, type SwitchGame } from "../src/lib/rooms/switch";
+import type { Env } from "./env";
+
+/** Each switchable game's rooms. */
+export function switchRooms(env: Env, game: SwitchGame): DurableObjectNamespace {
+  return game === "slice" ? env.SLICE_ROOMS : env.DIBS_ROOMS;
+}
+
+function randomCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
+  return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
+}
+
+/**
+ * Open a room, and return its code (or null if no code was free, which is very unlikely). `code`: try this one first.
+ * `host`: the name of who'll be host once they join, even if someone else gets there first.
+ */
+export async function openRoom(rooms: DurableObjectNamespace, opts: { code?: string; host?: string } = {}): Promise<string | null> {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const code = attempt === 0 && opts.code ? opts.code : randomCode();
+    const query = new URLSearchParams({ code, ...(opts.host ? { host: opts.host } : {}) });
+    const res = await rooms.get(rooms.idFromName(code)).fetch(`https://room/init?${query}`, { method: "POST" });
+    if (res.ok) return code;
+  }
+  return null;
+}
+
+/** The close code for a connection to a room that's moved to another game. */
+export const MOVED = 4003;
+
+/** Tell a connection where the room's gone, and close it. */
+export function sendMoved(ws: WebSocket, moved: MovedMessage): void {
+  try {
+    ws.send(JSON.stringify(moved));
+    ws.close(MOVED, "moved");
+  } catch {
+    // Already closing.
+  }
+}
+
+/** Answer a connection to a room that's moved (someone late, or reconnecting): where it's gone. */
+export function movedResponse(moved: MovedMessage): Response {
+  const pair = new WebSocketPair();
+  const [client, server] = [pair[0], pair[1]];
+  server.accept();
+  sendMoved(server, moved);
+  return new Response(null, { status: 101, webSocket: client });
+}
+
+/**
+ * The host's switchGame: open a room for `game` (with this room's code if it's free there, and the host kept as
+ * host), then send everyone in this room, phones and TVs, over to it. Returns where the room went, or null if it
+ * couldn't move (the same game, not a game rooms can switch to, or no code free).
+ */
+export async function moveRoom(
+  env: Env,
+  ctx: DurableObjectState,
+  from: { game: SwitchGame; code: string; host: string },
+  game: unknown,
+): Promise<MovedMessage | null> {
+  if (!isSwitchGame(game) || game === from.game) return null;
+  const code = await openRoom(switchRooms(env, game), { code: from.code, host: from.host });
+  if (!code) return null;
+  const moved: MovedMessage = { type: "moved", game, code, by: from.host };
+  for (const ws of ctx.getWebSockets()) sendMoved(ws, moved);
+  return moved;
+}

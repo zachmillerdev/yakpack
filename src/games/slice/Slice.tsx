@@ -3,6 +3,7 @@ import HelpSheet from "./components/HelpSheet";
 import daily from "../../lib/daily/DailyPages.module.css";
 import { Link, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
+import { useArrivedByMove } from "../../lib/rooms/GameSwitch";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useFixScrollAfterKeyboard } from "../ballpark/lib/viewport";
 import { CODE_PATTERN } from "./protocol";
@@ -12,7 +13,7 @@ import Room from "./components/Room";
 import styles from "./Slice.module.css";
 
 /** On the home screen, `invite` is a room code to offer joining (from a ?room= link, or after a failed join). */
-type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string };
+type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
 
 /**
  * Slice: name the answers in a category, each worth its slice of 100 points. Play in a room of up to 8.
@@ -23,10 +24,13 @@ export default function Slice() {
   useDocumentTitle("Slice · Yak Pack", "/icons/slice.svg");
   const [params, setParams] = useSearchParams();
   const linkedCode = (params.get("room") ?? "").toUpperCase();
+  const arrived = useArrivedByMove();
 
   const [screen, setScreen] = useState<Screen>(() => {
     if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
     // Already in this room (reconnecting), or invited with a name saved from an earlier game: go straight in.
+    // (Arriving from a room that switched to this game: as the same name, saying who switched.)
+    if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
     const name = tickets.load(linkedCode)?.name ?? loadName();
     return name ? { kind: "room", code: linkedCode, name } : { kind: "home", invite: linkedCode };
   });
@@ -53,7 +57,7 @@ export default function Slice() {
       {screen.kind === "home" && (
         <Home key={screen.message ?? screen.invite ?? "home"} invite={screen.invite} message={screen.message} onEnterRoom={enterRoom} />
       )}
-      {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} onExit={goHome} />}
+      {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} movedBy={screen.movedBy} onExit={goHome} />}
     </SliceShell>
   );
 }

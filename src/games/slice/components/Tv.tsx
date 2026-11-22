@@ -1,6 +1,7 @@
 // Slice on a TV (the /tv page): the room, big, for everyone to watch while their phones are the controllers. The TV
 // isn't a player and can't do anything; it only shows. It plays the room's music and every sound the whole room
 // shares, so phones only play what happens to you (useSounds.ts).
+import type { MovedMessage } from "../../../lib/rooms/switch";
 import { useEffect, type ReactNode } from "react";
 import { type PublicPlayer, type RoomView } from "../protocol";
 import { useNow, useRoomScreen } from "../lib/useRoom";
@@ -27,10 +28,15 @@ interface Props {
   code: string;
   /** Back to entering a code: the room's gone (`no_room`), or the host disconnected this TV (`kicked`). */
   onExit: (reason?: "no_room" | "kicked") => void;
+  /** The host switched the room to another game: show that game's room instead. */
+  onMoved: (moved: MovedMessage) => void;
 }
 
-export default function SliceTv({ code, onExit }: Props) {
-  const { room, status, error } = useRoomScreen(code);
+export default function SliceTv({ code, onExit, onMoved }: Props) {
+  const { room, status, error, moved } = useRoomScreen(code);
+  useEffect(() => {
+    if (moved) onMoved(moved);
+  }, [moved, onMoved]);
   useSliceSounds(room, "", true);
   const count = useCountdown(room?.startsAt ?? null, true);
   // Music the whole time, apart from the 3-2-1 countdown (it starts again just after the "start" notes), and turned

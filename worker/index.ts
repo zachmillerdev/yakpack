@@ -27,7 +27,8 @@
 // The API key lives in the ANTHROPIC_API_KEY secret and never reaches the browser.
 // A nightly scheduled run (see `scheduled` below and [triggers] in wrangler.toml) picks the coming week of each daily.
 import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
-import { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN } from "../src/games/ballpark/protocol";
+import { CODE_PATTERN } from "../src/games/ballpark/protocol";
+import { openRoom } from "./room-codes";
 import type { Me } from "../src/lib/apiTypes";
 import type { Env } from "./env";
 import { gameResult, myGames } from "./history";
@@ -218,14 +219,8 @@ async function createRoom(request: Request, env: Env, rooms: DurableObjectNamesp
     const { success } = await env.ROOM_LIMITER.limit({ key: ip });
     if (!success) return json({ error: "rate_limited" }, 429);
   }
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
-    const code = Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
-    const room = rooms.get(rooms.idFromName(code));
-    const res = await room.fetch(`https://room/init?code=${code}`, { method: "POST" });
-    if (res.ok) return json({ code });
-  }
-  return json({ error: "no_code_available" }, 503);
+  const code = await openRoom(rooms);
+  return code ? json({ code }) : json({ error: "no_code_available" }, 503);
 }
 
 /**

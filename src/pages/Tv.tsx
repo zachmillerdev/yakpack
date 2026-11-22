@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import type { MovedMessage } from "../lib/rooms/switch";
 import { CODE_PATTERN } from "../games/slice/protocol";
 import { SliceShell } from "../games/slice/Slice";
 import SliceTv from "../games/slice/components/Tv";
@@ -73,6 +74,15 @@ export default function Tv() {
           },
     );
   }, []);
+  // The host switched the room to another game: show that game's room (usually with the same code).
+  const moveTo = useCallback(
+    (moved: MovedMessage) => {
+      setCode(moved.code);
+      setParams({ room: moved.code }, { replace: true });
+      setView({ kind: "show", code: moved.code, game: moved.game });
+    },
+    [setParams],
+  );
   // Turned away: the code's no good any more, so a reload doesn't offer it again.
   const turnedAway = view.kind === "form" && !!view.error;
   useEffect(() => {
@@ -82,11 +92,11 @@ export default function Tv() {
   if (view.kind === "show") {
     return view.game === "slice" ? (
       <div className={sliceStyles.page}>
-        <SliceTv key={view.code} code={view.code} onExit={exit} />
+        <SliceTv key={view.code} code={view.code} onExit={exit} onMoved={moveTo} />
       </div>
     ) : (
       <div className={dibsStyles.page}>
-        <DibsTv key={view.code} code={view.code} onExit={exit} />
+        <DibsTv key={view.code} code={view.code} onExit={exit} onMoved={moveTo} />
       </div>
     );
   }

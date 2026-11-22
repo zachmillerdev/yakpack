@@ -18,6 +18,7 @@ import { findPath } from "../solver";
 import Words, { useToast, type Toast } from "./Words";
 import WordLists from "./WordLists";
 import ui from "../../ballpark/components/ui.module.css";
+import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import styles from "../Dibs.module.css";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -36,10 +37,12 @@ interface Props {
   name: string;
   /** Back to the home screen, with a message if joining failed. `retry`: the room's fine, only the name wasn't. */
   onExit: (message?: string, retry?: boolean) => void;
+  /** Arrived from a room that switched to Dibs: who switched (see GameSwitch.tsx). */
+  movedBy?: string;
 }
 
 /** A room with friends: the lobby, a round (everyone racing to call dibs on words), then the standings. */
-export default function Room({ code, name, onExit }: Props) {
+export default function Room({ code, name, onExit, movedBy }: Props) {
   const [toast, showToast] = useToast();
   const latest = useRef<RoomView | null>(null);
   const onClaimed = useCallback(
@@ -52,7 +55,11 @@ export default function Room({ code, name, onExit }: Props) {
     },
     [showToast],
   );
-  const { room, you, status, error, send, leave, playHere } = useRoom(code, name, onClaimed);
+  const { room, you, status, error, send, leave, playHere, moved } = useRoom(code, name, onClaimed);
+  useFollowMove(moved, name);
+  // "Ann switched to Dibs", until the first game starts.
+  const [showMoved, setShowMoved] = useState(!!movedBy);
+  if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
   useEffect(() => {
     latest.current = room;
   }, [room]);
@@ -138,6 +145,9 @@ export default function Room({ code, name, onExit }: Props) {
     <div className={`${styles.roomColumn} ${round ? styles.playScreen : ""}`}>
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
+      {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
+        <MovedNote by={movedBy} game="dibs" />
+      )}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {round && <Round room={round} you={you} send={send} toast={toast} showToast={showToast} />}
       {room.phase === "over" &&
@@ -296,6 +306,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           )}
         </div>
       </section>
+      {isHost && <GameSwitch current="dibs" titleClass={styles.panelLabel} onSwitch={(game) => send({ type: "switchGame", game })} />}
       {isHost && (
         <div className={ui.actionBar}>
           <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={start}>

@@ -1,4 +1,5 @@
 // Messages between a Dibs player's browser and the room server (with friends), over a WebSocket. Shared by both sides.
+import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
 export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
 import type { SIZES, ROUND_SECONDS } from "./settings";
@@ -75,6 +76,8 @@ export type ClientMessage =
   | { type: "kick"; playerId: string }
   /** The host disconnects every TV showing the room. */
   | { type: "dropScreens" }
+  /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
+  | SwitchGameMessage
   | { type: "leave" };
 
 export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked";
@@ -87,7 +90,8 @@ export type ServerMessage =
   | { type: "state"; room: RoomView; you: string }
   | { type: "claimed"; claim: ClaimResult }
   | { type: "error"; error: JoinError }
-  | { type: "notice"; message: string };
+  | { type: "notice"; message: string }
+  | MovedMessage;
 
 /** Up to 8 players' colours, in the Game tiles palette. Index = PublicPlayer.color. */
 export const PLAYER_COLORS = ["#f2a33a", "#6a7cf0", "#e8657f", "#2fb39a", "#b26ae0", "#e0b92f", "#4fa3e0", "#8a8f99"];

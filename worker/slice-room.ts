@@ -30,6 +30,8 @@ import {
   type TurnLogEntry,
 } from "../src/games/slice/protocol";
 import type { Env } from "./env";
+import { moveRoom, movedResponse } from "./room-codes";
+import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveGameSummary } from "./history";
 import { finishPlayStatements, startPlay } from "./daily";
 import { DAILY_CATEGORIES, DAILY_GAME, DAILY_LIVES, DAILY_TIMER } from "../src/games/slice/dailySettings";
@@ -102,6 +104,10 @@ interface RoomState {
    * deleted for being empty before then). Leaving pauses it; see handleDisconnect.
    */
   daily?: { day: string; number: number; userId: string };
+  /** Set when the room opens to switch from another game: the name of that room's host, who's host here too. */
+  reservedHost?: string | null;
+  /** Once the host has moved the room to another game: where it went. Anyone connecting is sent there. */
+  movedTo?: MovedMessage | null;
 }
 
 /** An empty room is deleted after this long. */
@@ -141,9 +147,11 @@ export class SliceRoom extends DurableObject<Env> {
     const url = new URL(request.url);
 
     if (url.pathname.endsWith("/init") && request.method === "POST") {
-      if (this.room) return new Response("taken", { status: 409 });
+      // (A room that's moved to another game is free again: switching back keeps the code.)
+      if (this.room && !this.room.movedTo) return new Response("taken", { status: 409 });
       this.room = {
         code: url.searchParams.get("code") ?? "",
+        reservedHost: url.searchParams.get("host"),
         createdAt: Date.now(),
         phase: "lobby",
         hostId: null,
@@ -173,6 +181,8 @@ export class SliceRoom extends DurableObject<Env> {
       return new Response("Expected a WebSocket", { status: 426 });
     }
 
+    // The host moved the room to another game: send whoever this is there.
+    if (this.room?.movedTo) return movedResponse(this.room.movedTo);
     // A TV showing the room: not a player, it just gets every update.
     if (url.searchParams.get("screen") === "1") return this.connectScreen();
 
@@ -372,7 +382,11 @@ export class SliceRoom extends DurableObject<Env> {
     };
     room.players.push(player);
     room.emptySince = null;
-    if (!room.hostId) room.hostId = player.id;
+    // In a room switched from another game, that room's host is host here too, even if someone else got here first.
+    if (room.reservedHost && name.toLowerCase() === room.reservedHost.toLowerCase()) {
+      room.hostId = player.id;
+      room.reservedHost = null;
+    } else if (!room.hostId) room.hostId = player.id;
     // Joining mid-category: they go last in this category's turn order, with a full set of lives.
     if (room.phase === "turns") {
       room.order.push(player.id);
@@ -525,6 +539,15 @@ export class SliceRoom extends DurableObject<Env> {
           s.close(4002, "kicked");
         }
         break;
+      }
+
+      case "switchGame": {
+        if (!isHost || room.phase !== "lobby" || room.daily) return;
+        const moved = await moveRoom(this.env, this.ctx, { game: "slice", code: room.code, host: player.name }, msg.game);
+        if (!moved) return;
+        room.movedTo = moved;
+        await this.save();
+        return;
       }
 
       case "dropScreens":

@@ -31,6 +31,7 @@ import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
+import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -53,10 +54,16 @@ interface Props {
   daily?: string;
   /** A daily pie, once it's over and saved (or already finished before). */
   onFinished?: () => void;
+  /** Arrived from a room that switched to Slice: who switched (see GameSwitch.tsx). */
+  movedBy?: string;
 }
 
-export default function Room({ code, name, onExit, daily, onFinished }: Props) {
-  const { room, you, status, error, notice, sending, send, leave, playHere } = useRoom(code, name, daily);
+export default function Room({ code, name, onExit, daily, onFinished, movedBy }: Props) {
+  const { room, you, status, error, notice, sending, send, leave, playHere, moved } = useRoom(code, name, daily);
+  useFollowMove(moved, name);
+  // "Ann switched to Slice", until the first game starts.
+  const [showMoved, setShowMoved] = useState(!!movedBy);
+  if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
   useSliceSounds(room, you);
   // (With a TV showing the room, it plays the countdown's sounds.)
   const count = useCountdown(room?.startsAt ?? null, !!room && !room.screens);
@@ -114,6 +121,9 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
         <HeartLossBurst key={room.round} lives={room.lives} players={room.players} you={you} />
       )}
 
+      {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
+        <MovedNote by={movedBy} game="slice" />
+      )}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "turns" && count > 0 && (
         <section className={ui.panel}>
@@ -301,6 +311,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           )}
         </div>
       </section>
+      {isHost && <GameSwitch current="slice" titleClass={styles.playersTitle} onSwitch={(game) => send({ type: "switchGame", game })} />}
       {isHost && (
         <ActionBar>
           <button className={`${ui.btn} ${ui.primary}`} type="button" {...startTap}>

@@ -21,6 +21,8 @@ import {
 } from "../src/games/dibs/protocol";
 import { COUNTDOWN_SECONDS, GAME, MAX_PLAYERS, ROUND_SECONDS, SIZES } from "../src/games/dibs/settings";
 import type { Env } from "./env";
+import { moveRoom, movedResponse } from "./room-codes";
+import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveGameSummary } from "./history";
 import { bestMissed, gridById, publicGrid, randomGrid, wordPoints } from "./dibs-data";
 import { USER_HEADER } from "./session";
@@ -58,6 +60,10 @@ interface RoomState {
   gameId: string | null;
   /** The host skipped this round's reveal (for everyone). */
   revealSkipped?: boolean;
+  /** Set when the room opens to switch from another game: the name of that room's host, who's host here too. */
+  reservedHost?: string | null;
+  /** Once the host has moved the room to another game: where it went. Anyone connecting is sent there. */
+  movedTo?: MovedMessage | null;
 }
 
 const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
@@ -81,9 +87,11 @@ export class DibsRoom extends DurableObject<Env> {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname.endsWith("/init") && request.method === "POST") {
-      if (this.room) return new Response("taken", { status: 409 });
+      // (A room that's moved to another game is free again: switching back keeps the code.)
+      if (this.room && !this.room.movedTo) return new Response("taken", { status: 409 });
       this.room = {
         code: url.searchParams.get("code") ?? "",
+        reservedHost: url.searchParams.get("host"),
         createdAt: Date.now(),
         phase: "lobby",
         hostId: null,
@@ -100,6 +108,8 @@ export class DibsRoom extends DurableObject<Env> {
       return new Response("ok");
     }
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("Expected a WebSocket", { status: 426 });
+    // The host moved the room to another game: send whoever this is there.
+    if (this.room?.movedTo) return movedResponse(this.room.movedTo);
     // A TV showing the room: not a player, it just gets every update.
     if (url.searchParams.get("screen") === "1") return this.connectScreen();
 
@@ -183,7 +193,11 @@ export class DibsRoom extends DurableObject<Env> {
       userId,
     };
     room.players.push(player);
-    room.hostId ??= player.id;
+    // In a room switched from another game, that room's host is host here too, even if someone else got here first.
+    if (room.reservedHost && name.toLowerCase() === room.reservedHost.toLowerCase()) {
+      room.hostId = player.id;
+      room.reservedHost = null;
+    } else room.hostId ??= player.id;
     room.emptySince = null;
     return { player };
   }
@@ -263,6 +277,14 @@ export class DibsRoom extends DurableObject<Env> {
         room.players = room.players.filter((p) => p.id !== target.id);
         if (room.hostId === target.id) room.hostId = this.effectiveHostId();
         break;
+      }
+      case "switchGame": {
+        if (!isHost || room.phase !== "lobby") return;
+        const moved = await moveRoom(this.env, this.ctx, { game: "dibs", code: room.code, host: player.name }, msg.game);
+        if (!moved) return;
+        room.movedTo = moved;
+        await this.save();
+        return;
       }
       case "dropScreens": {
         if (!isHost) return;
