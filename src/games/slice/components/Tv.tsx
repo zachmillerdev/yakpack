@@ -4,8 +4,9 @@
 import { useEffect, type ReactNode } from "react";
 import { type PublicPlayer, type RoomView } from "../protocol";
 import { useNow, useRoomScreen } from "../lib/useRoom";
-import { useSliceSounds, useTicks } from "../lib/useSounds";
-import { startMusic, stopMusic } from "../../../lib/sound";
+import { useCountdown, useSliceSounds, useTicks } from "../lib/useSounds";
+import Countdown from "./Countdown";
+import { setMusicLevel, startMusic, stopMusic } from "../../../lib/sound";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Reconnecting from "../../ballpark/components/Reconnecting";
@@ -18,6 +19,10 @@ import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 import tv from "./Tv.module.css";
 
+/** How far the music dips, and for how long, as a category or the game ends (its banner or fanfare plays then). */
+const ENDING_MUSIC_LEVEL = 0.3;
+const ENDING_MS = 3000;
+
 interface Props {
   code: string;
   /** Back to entering a code: the room's gone (`no_room`), or the host disconnected this TV (`kicked`). */
@@ -27,13 +32,26 @@ interface Props {
 export default function SliceTv({ code, onExit }: Props) {
   const { room, status, error } = useRoomScreen(code);
   useSliceSounds(room, "", true);
-  // Music while the room's waiting to start and while turns are played; the end of each category has its own sounds.
-  const music = room?.phase === "lobby" || room?.phase === "turns";
+  const count = useCountdown(room?.startsAt ?? null, true);
+  // Music the whole time, apart from the 3-2-1 countdown (it starts again just after the "start" notes), and turned
+  // down for a moment as a category ends or the game does, so its sound stands out.
+  const music = !!room && count === 0;
+  const afterCountdown = !!room?.startsAt;
   useEffect(() => {
     if (!music) return;
-    startMusic("sunnyHop");
+    startMusic("sunnyHop", afterCountdown ? 0.5 : 0);
     return stopMusic;
-  }, [music]);
+  }, [music]); // oxlint-disable-line react-hooks/exhaustive-deps
+  const ending = room?.phase === "reveal" || room?.phase === "finished" ? `${room.phase}-${room.round}` : "";
+  useEffect(() => {
+    if (!ending) return;
+    setMusicLevel(ENDING_MUSIC_LEVEL);
+    const up = setTimeout(() => setMusicLevel(1), ENDING_MS);
+    return () => {
+      clearTimeout(up);
+      setMusicLevel(1);
+    };
+  }, [ending]);
   useEffect(() => {
     if (error) onExit(error === "kicked" ? "kicked" : "no_room");
   }, [error, onExit]);
@@ -67,7 +85,8 @@ export default function SliceTv({ code, onExit }: Props) {
           </span>
         </header>
         {room.phase === "lobby" && <TvLobby room={room} />}
-        {room.phase === "turns" && <TvTurns room={room} />}
+        {room.phase === "turns" && count > 0 && <Countdown category={room.category!} count={count} tv />}
+        {room.phase === "turns" && count === 0 && <TvTurns room={room} />}
         {room.phase === "reveal" && <TvReveal room={room} />}
         {room.phase === "finished" && <TvFinal room={room} />}
       </TvStage>
@@ -116,7 +135,7 @@ function TvTurns({ room }: { room: RoomView }) {
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
   const timeLow = secondsLeft != null && secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE);
-  useTicks(secondsLeft, timeLow);
+  useTicks(secondsLeft, true);
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const turnPlayer = room.turn ? byId.get(room.turn) : undefined;
   const last = room.log[room.log.length - 1];

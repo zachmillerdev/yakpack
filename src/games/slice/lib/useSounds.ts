@@ -1,7 +1,8 @@
 // Slice's sound effects: watches the room and plays a sound for each thing that happens (src/lib/sound.ts).
 import { useEffect, useRef } from "react";
 import { play, rightLength } from "../../../lib/sound";
-import type { RoomView } from "../protocol";
+import { FINAL_SECONDS, type RoomView } from "../protocol";
+import { useNow } from "./useRoom";
 
 /** Things that happen to other players are quieter than your own, so a room full of phones isn't a chorus. */
 const OTHERS_VOLUME = 0.5;
@@ -33,7 +34,10 @@ export function useSliceSounds(room: RoomView | null, you: string | null, tv = f
     }
 
     // A new category (the game starting, the next one, or a skip) gets one sound, and no "your turn" chime on top.
-    if (room.phase === "turns" && before.phase === "lobby") return shared ? play("start") : undefined;
+    // (With a countdown first, the "start" sound plays when it ends: see useCountdown.)
+    if (room.phase === "turns" && (before.phase === "lobby" || before.phase === "finished")) {
+      return shared && !room.startsAt ? play("start") : undefined;
+    }
     if (room.phase === "turns" && before.phase === "reveal") return shared ? play("next") : undefined;
     if (room.skipped && room.skipped !== before.skipped) return shared ? play("skip") : undefined;
 
@@ -68,10 +72,31 @@ export function useSliceSounds(room: RoomView | null, you: string | null, tv = f
   }, [room, you, tv]);
 }
 
-/** While the timer is red on your own turn: a tick each second, and a double tick for the last one. */
+/** The last seconds of a turn (while `active`): a tick each second, and a double tick for the last one. */
 export function useTicks(secondsLeft: number | null, active: boolean): void {
   useEffect(() => {
-    if (!active || secondsLeft == null || secondsLeft <= 0) return;
+    if (!active || secondsLeft == null || secondsLeft <= 0 || secondsLeft > FINAL_SECONDS) return;
     play(secondsLeft === 1 ? "tickLast" : "tick");
   }, [secondsLeft, active]);
+}
+
+/**
+ * The 3-2-1 countdown at the start of a game: the seconds left (0 once it's over, or with none). With `sounds`, a
+ * tick each second, then the "start" notes as the first turn starts.
+ */
+export function useCountdown(startsAt: number | null, sounds: boolean): number {
+  // (The clock may not have ticked since the lobby: never count from an older time than now.)
+  const now = Math.max(useNow(startsAt != null && Date.now() < startsAt), Date.now());
+  const count = startsAt && now < startsAt ? Math.ceil((startsAt - now) / 1000) : 0;
+  const counted = useRef(false);
+  useEffect(() => {
+    if (count > 0) {
+      counted.current = true;
+      if (sounds) play("tick");
+    } else if (counted.current) {
+      counted.current = false;
+      if (sounds) play("start");
+    }
+  }, [count, sounds]);
+  return count;
 }

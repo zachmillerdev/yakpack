@@ -1,13 +1,22 @@
 // Slice's screens: the home page, the lobby, taking turns (picking from a list or typing), a category's reveal with
 // its votes, the final score, and the Daily pie card. FakeWebSocket plays the room server (src/test/).
 import { screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderApp, location } from "../../test/render";
 import { api, calls } from "../../test/api";
 import { FakeWebSocket } from "../../test/socket";
 import type { PublicAnswer, PublicCategory, PublicPlayer, RoomView } from "./protocol";
 import { getCategory, type Category } from "./categories";
 import type { DailyToday } from "../../lib/apiTypes";
+import { setMusicLevel, startMusic, stopMusic } from "../../lib/sound";
+
+// Music: recorded rather than played (sound effects play on the fake audio).
+vi.mock("../../lib/sound", async (original) => ({
+  ...(await original<typeof import("../../lib/sound")>()),
+  startMusic: vi.fn<typeof import("../../lib/sound").startMusic>(),
+  stopMusic: vi.fn<typeof import("../../lib/sound").stopMusic>(),
+  setMusicLevel: vi.fn<typeof import("../../lib/sound").setMusicLevel>(),
+}));
 
 const ANN: PublicPlayer = { id: "p1", name: "Ann", isHost: true, connected: true, score: 0, color: 0 };
 const BOB: PublicPlayer = { id: "p2", name: "Bob", isHost: false, connected: true, score: 0, color: 1 };
@@ -48,6 +57,7 @@ function view(over: Partial<RoomView> = {}): RoomView {
     order: ["p1", "p2"],
     turn: null,
     deadline: null,
+    startsAt: null,
     lives: { p1: 3, p2: 3 },
     wrongIds: [],
     roundPoints: {},
@@ -432,6 +442,22 @@ describe("the TV page", () => {
     const qr = screen.getByRole("img", { name: "QR code to join room KQTR" });
     await waitFor(() => expect(qr.querySelector("path")?.getAttribute("d")).toMatch(/^M\d/));
     expect(screen.getByText("Waiting for Ann to start · 5 categories · 3 hearts each · no time limit")).toBeInTheDocument();
+    // Music the whole time, started once.
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["sunnyHop", 0]]);
+    vi.mocked(startMusic).mockClear();
+    // A 3-2-1 countdown with the first category (and no music), before the first turn.
+    ws.receive({
+      type: "state",
+      you: "",
+      room: view({ phase: "turns", category: category(countries), turn: "p1", startsAt: Date.now() + 1_000, screens: 1 }),
+    });
+    expect(screen.getByRole("timer", { name: "Starting in 1" })).toBeInTheDocument();
+    expect(screen.getByText("First category")).toBeInTheDocument();
+    expect(vi.mocked(stopMusic)).toHaveBeenCalled();
+    vi.mocked(stopMusic).mockClear();
+    // …then the first turn, and the music again, after the "start" notes.
+    await waitFor(() => expect(screen.getByText("is guessing")).toBeInTheDocument(), { timeout: 2_000 });
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["sunnyHop", 0.5]]);
     ws.receive({
       type: "state",
       you: "",
@@ -457,6 +483,8 @@ describe("the TV page", () => {
     });
     expect(screen.getByText("Category over")).toBeInTheDocument();
     expect(screen.getByText("Waiting for Ann to continue…")).toBeInTheDocument();
+    // Turned down while the category's end sounds, then back up.
+    expect(vi.mocked(setMusicLevel)).toHaveBeenLastCalledWith(0.3);
     ws.receive({
       type: "state",
       you: "",
@@ -470,6 +498,9 @@ describe("the TV page", () => {
       }),
     });
     expect(screen.getByRole("heading", { name: "Bob wins!" })).toBeInTheDocument();
+    expect(vi.mocked(setMusicLevel)).toHaveBeenLastCalledWith(0.3);
+    expect(vi.mocked(startMusic)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(stopMusic)).not.toHaveBeenCalled();
     // Nothing is ever sent but heartbeats.
     expect(ws.messages).toEqual([]);
   });

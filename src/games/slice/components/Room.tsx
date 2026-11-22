@@ -15,7 +15,8 @@ import {
   type TurnLogEntry,
 } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
-import { useSliceSounds, useTicks } from "../lib/useSounds";
+import { useCountdown, useSliceSounds, useTicks } from "../lib/useSounds";
+import Countdown from "./Countdown";
 import { useTap } from "../../ballpark/lib/useTap";
 import OptionPicker from "../../ballpark/components/OptionPicker";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
@@ -57,6 +58,8 @@ interface Props {
 export default function Room({ code, name, onExit, daily, onFinished }: Props) {
   const { room, you, status, error, notice, sending, send, leave, playHere } = useRoom(code, name, daily);
   useSliceSounds(room, you);
+  // (With a TV showing the room, it plays the countdown's sounds.)
+  const count = useCountdown(room?.startsAt ?? null, !!room && !room.screens);
   useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
   // Back in a room, so the home screen no longer needs to offer the one you left.
   const inRoom = !!room;
@@ -112,7 +115,14 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
       )}
 
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "turns" && <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} sending={sending} />}
+      {room.phase === "turns" && count > 0 && (
+        <section className={ui.panel}>
+          <Countdown category={room.category!} count={count} />
+        </section>
+      )}
+      {room.phase === "turns" && count === 0 && (
+        <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} sending={sending} />
+      )}
       {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "finished" &&
         (room.daily ? (
@@ -364,7 +374,7 @@ function Turns({
   const solo = room.players.length === 1;
   // With a TV showing the room, it has the pie, the answers, the scoreboard and the ticking clock.
   const tv = room.screens > 0;
-  useTicks(secondsLeft, myTurn && timeLow && !tv);
+  useTicks(secondsLeft, myTurn && !tv);
   const wrongIds = new Set(room.wrongIds);
   const last = room.log[room.log.length - 1];
   const totalLives = room.settings.lives;

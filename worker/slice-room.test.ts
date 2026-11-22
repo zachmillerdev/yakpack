@@ -40,10 +40,16 @@ async function lobby(...names: string[]): Promise<{ code: string; players: P[]; 
   return { code, players, cookies };
 }
 
+/** Start the game, and skip its 3-2-1 countdown (see "counts down before the first turn"). */
 async function start(host: P, settings = { rounds: 5, timer: 0, lives: 1 }): Promise<RoomView> {
   host.send({ type: "settings", settings });
   host.send({ type: "start" });
-  return host.state(phase("turns"));
+  const view = await host.state(phase("turns"));
+  await editRoom<{ startsAt: number | null; deadline: number | null }>("slice", view.code, (r) => {
+    if (r.deadline && r.startsAt) r.deadline -= r.startsAt - Date.now();
+    r.startsAt = Date.now() - 1;
+  });
+  return view;
 }
 
 /** Whose turn it is, as a player. */
@@ -266,6 +272,21 @@ describe("playing", () => {
     view = await players[0].state(phase("lobby"));
     expect(view.category).toBeNull();
     expect(view.gameId).toBeNull();
+  });
+});
+
+describe("starting", () => {
+  it("counts down before the first turn: no guesses until then, and the turn's clock starts after", async () => {
+    const { players } = await lobby("Ann");
+    players[0].send({ type: "settings", settings: { rounds: 5, timer: 30, lives: 1 } });
+    players[0].send({ type: "start" });
+    const view = await players[0].state(phase("turns"));
+    expect(view.startsAt! - Date.now()).toBeGreaterThan(2_000);
+    expect(view.deadline).toBe(view.startsAt! + 30_000);
+    // Too early: nothing happens.
+    players[0].send(right(view, 0));
+    await new Promise((done) => setTimeout(done, 100));
+    expect((await readRoom<{ log: unknown[] }>("slice", view.code))?.log).toEqual([]);
   });
 });
 

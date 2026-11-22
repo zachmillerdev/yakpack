@@ -12,6 +12,7 @@ import { CATEGORIES, getCategory, matchTyped, pickCategoryIds } from "../src/gam
 import { LISTS } from "../src/games/slice/lists";
 import { compactText } from "../src/games/slice/match";
 import {
+  COUNTDOWN_SECONDS,
   DEFAULT_LIVES,
   LIVES_OPTIONS,
   MAX_PLAYERS,
@@ -75,6 +76,8 @@ interface RoomState {
   /** Index into `order` of whose turn it is, or -1. */
   turnIndex: number;
   deadline: number | null;
+  /** At the start of a game: when the 3-2-1 countdown ends and the first turn starts. */
+  startsAt?: number | null;
   /** With unlimited time: when to skip the turn of a player who disconnected on their turn. */
   skipAt: number | null;
   /** Lives left in this category, by player id. Missing in rooms saved before lives existed. */
@@ -319,7 +322,7 @@ export class SliceRoom extends DurableObject<Env> {
         if (turn?.id === returning.id) {
           // Back on their own turn: no need to skip them, and if the game was paused, the clock starts again.
           room.skipAt = null;
-          if (room.settings.timer && !room.deadline) room.deadline = Date.now() + room.settings.timer * 1000;
+          if (room.settings.timer && !room.deadline) room.deadline = Math.max(Date.now(), room.startsAt ?? 0) + room.settings.timer * 1000;
         } else if (wasEmpty && !turn?.connected) {
           // The game was paused with nobody here: start again with the first player who's here.
           this.giveTurn(room.turnIndex);
@@ -407,6 +410,8 @@ export class SliceRoom extends DurableObject<Env> {
         break;
 
       case "guess": {
+        // Still counting down: the game hasn't started yet.
+        if (room.phase === "turns" && room.startsAt && Date.now() < room.startsAt) return;
         if (room.phase !== "turns" || this.currentTurn() !== player.id) {
           // Usually a guess that was on its way when the turn ran out: say so, rather than saying nothing.
           ws.send(JSON.stringify({ type: "notice", message: "Too late: your turn had ended." } satisfies ServerMessage));
@@ -684,7 +689,8 @@ export class SliceRoom extends DurableObject<Env> {
     room.history = [];
     room.gameId = null;
     room.skippedIds = [];
-    this.startCategory();
+    // With friends, a 3-2-1 countdown first, showing the first category.
+    this.startCategory(room.daily ? 0 : COUNTDOWN_SECONDS);
   }
 
   /** A random category this game hasn't played, isn't playing and hasn't skipped, or null if there's none. */
@@ -709,12 +715,15 @@ export class SliceRoom extends DurableObject<Env> {
     room.roundPoints = {};
     room.log = [];
     room.skipped = null;
+    room.startsAt = null;
   }
 
-  private startCategory(): void {
+  /** `countdown`: seconds to count down before the first turn (its clock starts after). */
+  private startCategory(countdown = 0): void {
     const room = this.room!;
     this.clearCategory();
     room.phase = "turns";
+    if (countdown) room.startsAt = Date.now() + countdown * 1000;
     room.foundBy = Array(getCategory(room.categoryIds[room.round])?.answers.length ?? 0).fill(null);
     // First category: random order. After that, lowest total first, with ties in random order.
     const shuffled = shuffle(room.players);
@@ -782,7 +791,9 @@ export class SliceRoom extends DurableObject<Env> {
       if (waitOn < 0) waitOn = i;
       if (room.players.find((p) => p.id === room.order[i])?.connected) {
         room.turnIndex = i;
-        room.deadline = room.settings.timer ? Date.now() + room.settings.timer * 1000 : null;
+        // (The first turn's clock starts once the countdown's over.)
+        const from = Math.max(Date.now(), room.startsAt ?? 0);
+        room.deadline = room.settings.timer ? from + room.settings.timer * 1000 : null;
         return;
       }
     }
@@ -1010,6 +1021,7 @@ export class SliceRoom extends DurableObject<Env> {
       order: room.order,
       turn: this.currentTurn(),
       deadline: room.phase === "turns" ? room.deadline : null,
+      startsAt: room.phase === "turns" && room.startsAt && room.log.length === 0 ? room.startsAt : null,
       lives: room.lives ?? {},
       wrongIds: room.wrongIds,
       roundPoints: room.roundPoints,

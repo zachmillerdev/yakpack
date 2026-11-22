@@ -11,6 +11,10 @@ export const TIMER_OPTIONS = [30, 45, 60, 0] as const; // seconds per turn, in t
 /** Lives each player starts every category with. A wrong answer or running out of time costs one. */
 export const LIVES_OPTIONS = [1, 2, 3] as const;
 export const DEFAULT_LIVES = 3;
+/** A 3-2-1 countdown, showing the first category, before a game's first turn (not in a daily pie). */
+export const COUNTDOWN_SECONDS = 3;
+/** The last seconds of a turn: a tick each second, so the turn doesn't run out with no warning. */
+export const FINAL_SECONDS = 5;
 export type RoundCount = (typeof ROUND_OPTIONS)[number];
 export type TimerSeconds = (typeof TIMER_OPTIONS)[number];
 export type LivesCount = (typeof LIVES_OPTIONS)[number];
@@ -92,6 +96,8 @@ export interface RoomView {
   turn: string | null;
   /** When the current turn runs out (ms since epoch), if there's a timer. */
   deadline: number | null;
+  /** At the start of a game: when the countdown ends and the first turn starts (no guesses before then). */
+  startsAt: number | null;
   /**
    * Lives each player has left in this category, by player id. Players with none left sit out the rest of the
    * category; it ends when every answer is found or nobody has any lives left.

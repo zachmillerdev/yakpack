@@ -1,9 +1,9 @@
 // Which sounds a phone and a TV play as a Slice room changes: with a TV showing the room, phones only play what
 // happens to you, and the TV plays everything.
-import { renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomView } from "../protocol";
-import { useSliceSounds } from "./useSounds";
+import { useCountdown, useSliceSounds, useTicks } from "./useSounds";
 
 const played = vi.hoisted(() => [] as string[]);
 vi.mock("../../../lib/sound", () => ({
@@ -28,6 +28,7 @@ function room(over: Partial<RoomView> = {}): RoomView {
     order: ["ann", "bob"],
     turn: "ann",
     deadline: null,
+    startsAt: null,
     lives: { ann: 3, bob: 3 },
     wrongIds: [],
     roundPoints: {},
@@ -68,6 +69,10 @@ describe("Slice's sounds", () => {
     expect(sounds(room({ phase: "lobby", screens: 1 }), [room({ screens: 1 }), room({ phase: "reveal", screens: 1 })])).toEqual([]);
   });
 
+  it("with a countdown at the start, leaves the start to it", () => {
+    expect(sounds(room({ phase: "lobby" }), [room({ startsAt: Date.now() + 3_000 })])).toEqual([]);
+  });
+
   it("on the TV: everyone's guesses and the room's sounds, but never your turn", () => {
     expect(sounds(room({ phase: "lobby", screens: 1 }), [room({ screens: 1 }), room({ ...bobRight, screens: 1 })], true)).toEqual([
       "start",
@@ -80,5 +85,31 @@ describe("Slice's sounds", () => {
     expect(sounds(room({ screens: 1 }), [finished])).toEqual(["gameOver"]);
     played.length = 0;
     expect(sounds(room({ screens: 1 }), [finished], true)).toEqual(["winner"]);
+  });
+});
+
+describe("the countdown and the clock", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("ticks through a 3-2-1 countdown, then plays the start", async () => {
+    const startsAt = Date.now() + 3_000;
+    const { result } = renderHook(() => useCountdown(startsAt, true));
+    expect(result.current).toBe(3);
+    for (let i = 0; i < 12; i++) await act(() => vi.advanceTimersByTimeAsync(250));
+    expect(result.current).toBe(0);
+    expect(played).toEqual(["tick", "tick", "tick", "start"]);
+  });
+
+  it("is silent without sounds, and with no countdown", () => {
+    renderHook(() => useCountdown(Date.now() + 3_000, false));
+    renderHook(() => useCountdown(null, true));
+    expect(played).toEqual([]);
+  });
+
+  it("ticks only through a turn's last 5 seconds", () => {
+    const { rerender } = renderHook(({ s }) => useTicks(s, true), { initialProps: { s: 7 } });
+    for (const s of [6, 5, 4, 3, 2, 1, 0]) rerender({ s });
+    expect(played).toEqual(["tick", "tick", "tick", "tick", "tickLast"]);
   });
 });

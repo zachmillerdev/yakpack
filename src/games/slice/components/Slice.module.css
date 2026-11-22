@@ -986,3 +986,80 @@
   font-size: 0.85rem;
   color: var(--muted);
 }
+
+/* The 3-2-1 countdown at the start of a game (Countdown.tsx): the first category, then a big number. */
+.countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px 48px;
+  text-align: center;
+}
+
+.countdownLabel {
+  font: 700 0.8rem var(--f-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.countdownTitle {
+  margin: 0;
+  font: 600 clamp(1.6rem, 7vw, 2.2rem) / 1.15 var(--f-display);
+  animation: countdownIn 0.4s ease-out both;
+}
+
+.countdownNumber {
+  margin-top: 16px;
+  font: 700 clamp(5rem, 30vw, 7.5rem) / 1 var(--f-display);
+  color: var(--title);
+  font-variant-numeric: tabular-nums;
+  animation: countdownPop 0.9s ease-out both;
+}
+
+/* On a TV, it fills the screen under the header. */
+.countdownTv {
+  flex: 1;
+  justify-content: center;
+  padding: 0 0 30px;
+}
+
+.countdownTv .countdownTitle {
+  font-size: 2.6rem;
+}
+
+.countdownTv .countdownNumber {
+  font-size: 9rem;
+}
+
+@keyframes countdownIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes countdownPop {
+  0% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdownTitle,
+  .countdownNumber {
+    animation: none;
+  }
+}
