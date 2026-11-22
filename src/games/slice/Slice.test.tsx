@@ -478,6 +478,8 @@ describe("with a TV showing the room", () => {
 describe("the TV page", () => {
   it("shows a room's lobby, its categories as they're played, and the winner", async () => {
     const { user } = renderApp("/tv");
+    // No game's How to play: the game's picked here, or comes with the room.
+    expect(screen.queryByRole("button", { name: "How to play" })).toBeNull();
     await user.type(screen.getByLabelText("Room code"), "kq");
     await user.click(screen.getByRole("button", { name: "Show" }));
     expect(screen.getByText("Room codes are 4 letters, like KQTR.")).toBeInTheDocument();

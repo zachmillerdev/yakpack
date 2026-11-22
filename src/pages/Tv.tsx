@@ -117,7 +117,8 @@ export default function Tv() {
   }
 
   return (
-    <SliceShell>
+    // (In Slice's look, but not Slice's: the game is picked here or comes with the room, so no How to play.)
+    <SliceShell howToPlay={false}>
       <section className={ui.panel}>
         <p className={`${ui.muted} ${tvStyles.intro}`}>Everyone plays on their phones and watches here.</p>
         {/* Two ways to start: show a room that's already been made, or make one here. */}
@@ -158,7 +159,7 @@ export default function Tv() {
                 </button>
               ))}
             </div>
-            <p className={`${ui.muted} ${tvStyles.hint}`}>The first to join from a phone is the host.</p>
+            <p className={`${ui.muted} ${tvStyles.hint}`}>The first to join becomes the host.</p>
           </div>
         </div>
         {view.error && (

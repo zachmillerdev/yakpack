@@ -854,7 +854,7 @@ describe("the TV page, with a Dibs room", () => {
   it("starts a new room here, which waits for players", async () => {
     api({ "POST /api/dibs/rooms": { code: "NEWR" } });
     const { user } = renderApp("/tv");
-    expect(screen.getByText("The first to join from a phone is the host.")).toBeInTheDocument();
+    expect(screen.getByText("The first to join becomes the host.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Dibs" }));
     expect(calls.map((c) => `${c.method} ${c.path}`)).toContain("POST /api/dibs/rooms");
     // Straight to the Dibs room: no need to try it as a Slice room first.

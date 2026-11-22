@@ -71,12 +71,15 @@ export function SliceShell({
   banner = false,
   back,
   header = true,
+  howToPlay = true,
 }: {
   children: ReactNode;
   banner?: boolean;
   back?: { to: string; label: string };
   /** In a room, the room's own bar (code and Leave room) takes the header's place. */
   header?: boolean;
+  /** The ? button, for Slice's How to play. Off on pages that only borrow Slice's look (/tv). */
+  howToPlay?: boolean;
 }) {
   useFixScrollAfterKeyboard();
   const [help, setHelp] = useState(false);
@@ -88,9 +91,11 @@ export function SliceShell({
             <Link className={styles.back} to={back?.to ?? "/"}>
               ← {back?.label ?? "Yak Pack"}
             </Link>
-            <button className={daily.helpBtn} type="button" aria-label="How to play" title="How to play" onClick={() => setHelp(true)}>
-              ?
-            </button>
+            {howToPlay && (
+              <button className={daily.helpBtn} type="button" aria-label="How to play" title="How to play" onClick={() => setHelp(true)}>
+                ?
+              </button>
+            )}
             <div className={styles.titleRow}>
               <PieLogo />
               <div>

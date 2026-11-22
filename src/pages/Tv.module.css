@@ -6,7 +6,8 @@
 /* The two ways side by side, with "or" between them; one above the other on a phone. */
 .ways {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* (minmax: a column never grows past its share for what's inside it.) */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: stretch;
   gap: 18px;
 }
@@ -41,11 +42,12 @@
 
 .games {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .games button {
-  flex: 1;
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -64,11 +66,16 @@
 
 @media (max-width: 680px) {
   .ways {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
 
   .or {
     justify-self: center;
+  }
+
+  /* The games one above the other, rather than two and one. */
+  .games {
+    flex-direction: column;
   }
 }
