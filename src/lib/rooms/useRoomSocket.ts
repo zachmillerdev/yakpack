@@ -44,6 +44,8 @@ export interface RoomSocketOptions<View> {
   screenKey: (room: View) => string;
   /** Any other message the game's server sends (Dibs' "claimed"). */
   onMessage?: (msg: { type: string }) => void;
+  /** Connect as a TV showing the room (see /tv), not as a player: no name, and nothing to reconnect as. */
+  screen?: boolean;
 }
 
 /**
@@ -92,7 +94,7 @@ interface InFlight<C> extends Queued<C> {
  *   (a connection can die without saying so, and anything sent into it is lost).
  */
 export function useRoomSocket<View, Client, Err extends string>(options: RoomSocketOptions<View>): RoomConnection<View, Client, Err> {
-  const { code, name, path, tickets, screenKey } = options;
+  const { code, name, path, tickets, screenKey, screen = false } = options;
   const onMessage = useRef(options.onMessage);
   onMessage.current = options.onMessage;
   const [room, setRoom] = useState<View | null>(null);
@@ -179,7 +181,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       clearTimeout(retry);
       clearTimeout(pongTimer);
       const ticket = tickets.load(code);
-      const params = new URLSearchParams({ name: ticket?.name ?? name, token: ticket?.token ?? "" });
+      const params = new URLSearchParams(screen ? { screen: "1" } : { name: ticket?.name ?? name, token: ticket?.token ?? "" });
       const scheme = location.protocol === "https:" ? "wss" : "ws";
       const ws = new WebSocket(`${scheme}://${location.host}${path}?${params}`);
       socket.current = ws;
@@ -324,7 +326,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       socket.current?.close();
       socket.current = null;
     };
-    // path, tickets and screenKey never change for a game, so they are left out here.
+    // path, tickets, screenKey and screen never change for a game, so they are left out here.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [code, name]);
 

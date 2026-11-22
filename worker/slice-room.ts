@@ -109,6 +109,8 @@ const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 const HOST_GRACE_MS = 60 * 1000;
 /** With unlimited time, how long to wait for someone who dropped out on their turn before skipping them. */
 const DISCONNECTED_TURN_GRACE_MS = 20 * 1000;
+/** The tag on a TV's connection (see /tv), where a player's connection has their id. */
+const SCREEN = "screen";
 
 function shuffle<T>(items: T[]): T[] {
   const a = [...items];
@@ -168,6 +170,9 @@ export class SliceRoom extends DurableObject<Env> {
       return new Response("Expected a WebSocket", { status: 426 });
     }
 
+    // A TV showing the room: not a player, it just gets every update.
+    if (url.searchParams.get("screen") === "1") return this.connectScreen();
+
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     const name = cleanName(url.searchParams.get("name") ?? "");
@@ -191,6 +196,27 @@ export class SliceRoom extends DurableObject<Env> {
     await this.save();
     this.broadcast();
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** A TV joining the room (see /tv). Only rooms with friends: not a daily pie. */
+  private connectScreen(): Response {
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    if (!this.room || this.room.daily) {
+      server.accept();
+      server.send(JSON.stringify({ type: "error", error: "no_room" } satisfies ServerMessage));
+      server.close(4000, "no_room");
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    this.ctx.acceptWebSocket(server, [SCREEN]);
+    // Everyone hears about it: phones show less while a TV is showing the room.
+    this.broadcast();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** The TVs showing the room, apart from `gone` (one that's just closed). */
+  private screens(gone?: WebSocket): WebSocket[] {
+    return this.ctx.getWebSockets(SCREEN).filter((ws) => ws !== gone && ws.readyState === WebSocket.OPEN);
   }
 
   /**
@@ -496,6 +522,14 @@ export class SliceRoom extends DurableObject<Env> {
         break;
       }
 
+      case "dropScreens":
+        if (!isHost || room.daily) return;
+        for (const s of this.screens()) {
+          s.send(JSON.stringify({ type: "error", error: "kicked" } satisfies ServerMessage));
+          s.close(4002, "kicked");
+        }
+        break;
+
       case "leave":
         if (room.daily) {
           // Leaving a daily pie in the middle of a category costs a heart (the turn you walked out on), then the
@@ -551,6 +585,10 @@ export class SliceRoom extends DurableObject<Env> {
   }
 
   private async handleDisconnect(ws: WebSocket): Promise<void> {
+    if (this.ctx.getTags(ws)[0] === SCREEN) {
+      this.broadcast(ws);
+      return;
+    }
     const room = this.room;
     const playerId = this.ctx.getTags(ws)[0];
     const player = room?.players.find((p) => p.id === playerId);
@@ -907,15 +945,18 @@ export class SliceRoom extends DurableObject<Env> {
     else await this.ctx.storage.deleteAlarm();
   }
 
-  private broadcast(): void {
+  /** Send everyone (players and TVs) the room as it is now. `gone`: a TV's connection that's just closed. */
+  private broadcast(gone?: WebSocket): void {
     const room = this.room;
     if (!room) return;
-    const view = this.view();
+    const view = this.view(gone);
     for (const ws of this.ctx.getWebSockets()) {
-      const playerId = this.ctx.getTags(ws)[0];
-      if (!room.players.some((p) => p.id === playerId)) continue;
+      if (ws === gone) continue;
+      const tag = this.ctx.getTags(ws)[0];
+      if (tag !== SCREEN && !room.players.some((p) => p.id === tag)) continue;
       try {
-        ws.send(JSON.stringify({ type: "state", room: view, you: playerId } satisfies ServerMessage));
+        // A TV isn't anyone: its "you" is empty.
+        ws.send(JSON.stringify({ type: "state", room: view, you: tag === SCREEN ? "" : tag } satisfies ServerMessage));
       } catch {
         // The socket is closing; its close handler will tidy up.
       }
@@ -927,7 +968,7 @@ export class SliceRoom extends DurableObject<Env> {
    * they were found, so nobody can tell how big the rest are (or which of them is left). When the category
    * ends, every answer is sent, biggest first.
    */
-  private view(): RoomView {
+  private view(gone?: WebSocket): RoomView {
     const room = this.room!;
     const hostId = this.effectiveHostId();
     const playing = room.phase === "turns" || room.phase === "reveal";
@@ -976,6 +1017,7 @@ export class SliceRoom extends DurableObject<Env> {
       canSkip: room.phase === "turns" && !room.daily && this.unusedCategoryId() != null,
       gameId: room.phase === "finished" ? room.gameId : null,
       daily: room.daily ? { day: room.daily.day, number: room.daily.number, saved: !!room.gameId } : null,
+      screens: this.screens(gone).length,
     };
   }
 }

@@ -56,6 +56,7 @@ function view(over: Partial<RoomView> = {}): RoomView {
     canSkip: false,
     gameId: null,
     daily: null,
+    screens: 0,
     ...over,
   };
 }
@@ -355,6 +356,130 @@ describe("in a room", () => {
     FakeWebSocket.last().receive({ type: "error", error: "name_taken" });
     expect(await screen.findByRole("heading", { name: "Join room KQTR" })).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("already has that name");
+  });
+});
+
+describe("with a TV showing the room", () => {
+  it("tells the host about TVs in the lobby, says when one's connected, and lets the host disconnect it", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/slice?room=KQTR");
+    const ws = await inRoom();
+    expect(screen.getByText("Playing on a TV?")).toBeInTheDocument();
+    ws.receive({ type: "state", you: "p1", room: view({ screens: 1 }) });
+    expect(screen.getByText("TV connected")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Disconnect TV" }));
+    expect(ws.messages).toEqual([{ type: "dropScreens" }]);
+  });
+
+  it("doesn't tell other players about TVs until one's connected, and only the host can disconnect it", async () => {
+    localStorage.setItem("ballpark:name", '"Bob"');
+    renderApp("/slice?room=KQTR");
+    const ws = await inRoom(view(), "p2");
+    expect(screen.queryByText("Playing on a TV?")).toBeNull();
+    ws.receive({ type: "state", you: "p2", room: view({ screens: 1 }) });
+    expect(screen.getByText("TV connected")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Disconnect TV" })).toBeNull();
+  });
+
+  it("leaves the pie, the answers and the scoreboard to the TV", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    renderApp("/slice?room=KQTR");
+    const turns = view({
+      phase: "turns",
+      category: category(countries, [answer(countries, 0, "p2")]),
+      turn: "p1",
+      log: [{ playerId: "p2", result: "right", label: "India", points: countries.answers[0].points }],
+      screens: 1,
+    });
+    const ws = await inRoom(turns);
+    expect(screen.getByText("The pie's on the TV")).toBeInTheDocument();
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    expect(
+      screen.getByText((_, el) => el?.tagName === "P" && el.textContent === `Bob: India +${countries.answers[0].points}`),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Scoreboard" })).toBeNull();
+    // Without the TV, the pie and scoreboard are back.
+    ws.receive({ type: "state", you: "p1", room: { ...turns, screens: 0 } });
+    expect(screen.queryByText("The pie's on the TV")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Scoreboard" })).toBeInTheDocument();
+    ws.receive({
+      type: "state",
+      you: "p1",
+      room: view({ phase: "reveal", category: category(countries, [], true), roundPoints: { p1: 12 }, screens: 1 }),
+    });
+    expect(screen.getByText("The whole pie's on the TV")).toBeInTheDocument();
+    expect(screen.getByText("+12")).toBeInTheDocument();
+  });
+});
+
+describe("the TV page", () => {
+  it("shows a room's lobby, its categories as they're played, and the winner", async () => {
+    const { user } = renderApp("/tv");
+    await user.type(screen.getByLabelText("Room code"), "kq");
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    expect(screen.getByText("Room codes are 4 letters, like KQTR.")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Room code"), "tr");
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    expect(location.current).toBe("/tv?room=KQTR");
+    await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
+    const ws = FakeWebSocket.last();
+    expect(ws.path).toBe("/api/slice/rooms/KQTR/ws");
+    expect(ws.params.get("screen")).toBe("1");
+    ws.accept();
+    ws.receive({ type: "state", you: "", room: view({ screens: 1 }) });
+    expect(screen.getByText("Waiting for Ann to start the game…")).toBeInTheDocument();
+    expect(screen.getByText("5 categories · 3 hearts each · no time limit")).toBeInTheDocument();
+    ws.receive({
+      type: "state",
+      you: "",
+      room: view({
+        phase: "turns",
+        category: category(countries, [answer(countries, 0, "p1")]),
+        turn: "p2",
+        log: [{ playerId: "p1", result: "right", label: "India", points: countries.answers[0].points }],
+        settings: { rounds: 5, timer: 30, lives: 3 },
+        deadline: Date.now() + 25_000,
+        screens: 1,
+      }),
+    });
+    expect(screen.getByRole("heading", { name: countries.title })).toBeInTheDocument();
+    expect(screen.getByText("is guessing")).toBeInTheDocument();
+    expect(
+      screen.getByText((_, el) => el?.tagName === "P" && el.textContent === `Ann: India +${countries.answers[0].points}`),
+    ).toBeInTheDocument();
+    ws.receive({
+      type: "state",
+      you: "",
+      room: view({ phase: "reveal", category: category(countries, [], true), screens: 1 }),
+    });
+    expect(screen.getByText("Category over")).toBeInTheDocument();
+    expect(screen.getByText("Waiting for Ann to continue…")).toBeInTheDocument();
+    ws.receive({
+      type: "state",
+      you: "",
+      room: view({
+        phase: "finished",
+        players: [
+          { ...ANN, score: 40 },
+          { ...BOB, score: 90 },
+        ],
+        screens: 1,
+      }),
+    });
+    expect(screen.getByRole("heading", { name: "Bob wins!" })).toBeInTheDocument();
+    // Nothing is ever sent but heartbeats.
+    expect(ws.messages).toEqual([]);
+  });
+
+  it("goes back to the code when the host disconnects it", async () => {
+    const { user } = renderApp("/tv?room=KQTR");
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
+    const ws = FakeWebSocket.last();
+    ws.accept();
+    ws.receive({ type: "error", error: "kicked" });
+    expect(await screen.findByText("The host disconnected this TV.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show" })).toBeInTheDocument();
   });
 });
 

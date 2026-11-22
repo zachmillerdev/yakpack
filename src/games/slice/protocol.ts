@@ -110,6 +110,11 @@ export interface RoomView {
   gameId: string | null;
   /** A Daily pie (today's or an old one): which day, and whether the finished play has been saved yet. */
   daily: { day: string; number: number; saved: boolean } | null;
+  /**
+   * How many TVs are showing the room (see /tv). With one, phones show less (the TV has the pie and scores) and
+   * leave the room's music and shared sounds to it.
+   */
+  screens: number;
 }
 
 export type ClientMessage =
@@ -122,6 +127,8 @@ export type ClientMessage =
   | { type: "skip" }
   | { type: "playAgain" }
   | { type: "kick"; playerId: string }
+  /** Host only: disconnect the room's TVs. */
+  | { type: "dropScreens" }
   | { type: "leave" };
 
 /** Why you couldn't join or were removed. */

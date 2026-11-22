@@ -599,7 +599,7 @@ const LOOPS: Record<Exclude<LoopName, TrackName>, Loop> = {
       if (note) wood(v, { f: midi(note), d: 0.28, g: 0.2 });
     },
   },
-  /** Not used yet (saved for a future game): island bells in a 3-3-2 rhythm over C, F, C, G, with a sing-along tune. */
+  /** Slice, on a TV (Tv.tsx), in the lobby and while turns are played: island bells in a 3-3-2 rhythm over C, F, C, G, with a sing-along tune. */
   sunnyHop: {
     bpm: 120,
     bars: 4,

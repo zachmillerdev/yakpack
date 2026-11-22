@@ -49,6 +49,48 @@ async function start(host: P, settings = { rounds: 5, timer: 0, lives: 1 }): Pro
 /** Whose turn it is, as a player. */
 const turnOf = (players: P[], view: RoomView) => players.find((p) => p.id === view.turn)!;
 
+describe("a TV showing the room", () => {
+  /** Connect a TV to the room, and wait for its first look at the room (or its error). */
+  async function tv(code: string): Promise<{ client: Awaited<ReturnType<typeof connect>>; first: Record<string, unknown> }> {
+    const client = await connect(`/api/slice/rooms/${code}/ws?screen=1`);
+    return { client, first: await client.next((m) => m.type === "state" || m.type === "error") };
+  }
+
+  it("gets every update without being a player, and phones hear it's there", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const screen = await tv(code);
+    expect(screen.first).toMatchObject({ type: "state", you: "", room: { screens: 1 } });
+    expect((screen.first.room as RoomView).players.map((p) => p.name)).toEqual(["Ann", "Bob"]);
+    expect((await players[1].state((r) => r.screens === 1)).players).toHaveLength(2);
+    // It sees the game start, and sending anything does nothing.
+    screen.client.send({ type: "start" });
+    await start(players[0]);
+    await screen.client.next((m) => m.type === "state" && (m.room as RoomView).phase === "turns");
+  });
+
+  it("isn't counted once it's gone", async () => {
+    const { code, players } = await lobby("Ann");
+    const screen = await tv(code);
+    await players[0].state((r) => r.screens === 1);
+    screen.client.ws.close(1000);
+    expect((await players[0].state((r) => r.screens === 0)).players).toHaveLength(1);
+  });
+
+  it("can be disconnected by the host, and only the host", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const screen = await tv(code);
+    await players[0].state((r) => r.screens === 1);
+    players[1].send({ type: "dropScreens" });
+    players[0].send({ type: "dropScreens" });
+    expect(await screen.client.next((m) => m.type === "error")).toMatchObject({ error: "kicked" });
+    await players[1].state((r) => r.screens === 0);
+  });
+
+  it("can't show a room that doesn't exist", async () => {
+    expect((await tv("ZZZZ")).first).toMatchObject({ type: "error", error: "no_room" });
+  });
+});
+
 describe("joining", () => {
   it("gives each player their own color, and the first is the host", async () => {
     const { players } = await lobby("Ann", "Bob", "Cat");

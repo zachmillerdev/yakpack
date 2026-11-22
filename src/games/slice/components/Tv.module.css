@@ -1,0 +1,183 @@
+/* Slice on a TV (Tv.tsx): one 1120 × 630 screen, scaled to fill the TV, in Slice's colours (the .page tokens). */
+.stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px 40px 32px;
+  overflow: hidden;
+}
+
+.connecting {
+  font: 500 1.4rem var(--f-body);
+  color: var(--muted);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font: 500 1rem var(--f-body);
+  color: var(--muted);
+}
+
+.brand {
+  font: 600 1.6rem var(--f-display);
+  color: var(--title);
+}
+
+.headRight {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.label {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+
+.label strong {
+  color: var(--chalk);
+}
+
+/* Lobby: the code to join with, big, on the left; who's joined on the right. */
+.lobby {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.code {
+  margin: 0;
+  font-size: 7.5rem;
+  line-height: 1.05;
+  letter-spacing: 0.18em;
+}
+
+.settings {
+  margin: 14px 0 0;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+
+.lobbyPlayers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 6px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.lobbyPlayers li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  font: 500 1.2rem var(--f-body);
+}
+
+/* A category: its title across the top, then the pie, what's been found, and the scoreboard side by side. */
+.title {
+  text-align: center;
+}
+
+.title h2 {
+  margin: 0;
+  font-size: 2.2rem;
+}
+
+.title p {
+  margin: 4px 0 0;
+}
+
+.over {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 4px 18px;
+}
+
+.play {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 360px 1fr 300px;
+  gap: 32px;
+  align-items: start;
+}
+
+.pieBox {
+  position: relative;
+}
+
+.pieBox > svg {
+  max-width: none;
+}
+
+.middle {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.turn {
+  padding: 14px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--field);
+}
+
+.turnName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.scores {
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--field);
+}
+
+.waiting {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+/* The end of the game: the winner, then everyone by score. */
+.final {
+  flex: 1;
+  width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.winner {
+  margin: 0;
+  font: 600 3rem var(--f-display);
+  color: var(--title);
+}

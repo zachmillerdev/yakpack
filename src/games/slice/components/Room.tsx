@@ -157,7 +157,7 @@ function ActionBar({ children }: { children: ReactNode }) {
   return <div className={ui.actionBar}>{children}</div>;
 }
 
-const dot = (p: PublicPlayer | undefined) => (
+export const dot = (p: PublicPlayer | undefined) => (
   <span className={styles.dot} style={{ background: p ? PLAYER_COLORS[p.color % PLAYER_COLORS.length] : undefined }} aria-hidden="true" />
 );
 
@@ -218,6 +218,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             </li>
           ))}
         </ul>
+        <TvCard room={room} isHost={isHost} send={send} />
       </section>
 
       <section className={ui.panel}>
@@ -300,9 +301,54 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   );
 }
 
+/** A small TV, for the lobby's TV card and "on the TV" notes. */
+function TvIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className={styles.tvIcon} aria-hidden="true">
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </svg>
+  );
+}
+
+/**
+ * In the lobby: the host's reminder that the room can be shown on a TV (/tv), or, once one is showing it, that it's
+ * connected, which the host can undo.
+ */
+function TvCard({ room, isHost, send }: { room: RoomView; isHost: boolean; send: Send }) {
+  if (room.screens > 0) {
+    return (
+      <div className={`${styles.tvCard} ${styles.tvOn}`}>
+        <TvIcon />
+        <strong className={styles.tvCardText}>TV connected</strong>
+        {isHost && (
+          <button
+            className={`${ui.btn} ${styles.tvDrop}`}
+            type="button"
+            aria-label="Disconnect TV"
+            title="Disconnect TV"
+            onClick={() => send({ type: "dropScreens" })}
+          >
+            ✕
+          </button>
+        )}
+      </div>
+    );
+  }
+  if (!isHost) return null;
+  return (
+    <div className={styles.tvCard}>
+      <TvIcon />
+      <span className={styles.tvCardText}>
+        <strong>Playing on a TV?</strong> <span>Open {location.host}/tv there</span>
+      </span>
+    </div>
+  );
+}
+
 // ── A category in play ───────────────────────────────────────────────────
 
-function describe(entry: TurnLogEntry, name: string | null): ReactNode {
+export function describe(entry: TurnLogEntry, name: string | null): ReactNode {
   // With a name, "Ann: India +33"; playing alone, just "India +33".
   const who = name ? <strong>{name}</strong> : null;
   const what = (text: string) =>
@@ -360,7 +406,9 @@ function Turns({
   const myTurn = room.turn === you;
   // Playing alone, including the Daily pie: no names on guesses, no "Your turn", no scoreboard.
   const solo = room.players.length === 1;
-  useTicks(secondsLeft, myTurn && timeLow);
+  // With a TV showing the room, it has the pie, the answers, the scoreboard and the ticking clock.
+  const tv = room.screens > 0;
+  useTicks(secondsLeft, myTurn && timeLow && !tv);
   const wrongIds = new Set(room.wrongIds);
   const last = room.log[room.log.length - 1];
   const totalLives = room.settings.lives;
@@ -384,6 +432,33 @@ function Turns({
   const [turnSince, setTurnSince] = useState({ mine: myTurn, at: 0 });
   if (turnSince.mine !== myTurn) setTurnSince({ mine: myTurn, at: Date.now() });
   const lateNotice = !myTurn && notice && notice.at >= turnSince.at ? showNotice : null;
+
+  // The latest guess, popping up for a couple of seconds (on the pie's crust, or with a TV, under the guess box).
+  const toast = (
+    <>
+      {/* Only shows if the server takes a moment to confirm (a slow or dropped connection). */}
+      {sending && <p className={`${styles.toast} ${styles.sendingToast}`}>Sending…</p>}
+      {/* A message for you that came after your turn ended (like a guess that arrived too late). */}
+      {lateNotice ? (
+        <p key={`notice-${notice!.at}`} className={`${styles.toast} ${styles.toastWrong}`}>
+          {lateNotice}
+        </p>
+      ) : last ? (
+        <p
+          key={`${room.round}-${room.log.length}`}
+          className={`${styles.toast} ${last.result === "right" ? styles.toastRight : styles.toastWrong}`}
+        >
+          {/* Playing alone, every guess is yours, so no name. */}
+          {describe(last, solo ? null : last.playerId === you ? "You" : (byId.get(last.playerId)?.name ?? "Someone"))}
+          {justOut && <span className={styles.outNote}> · out</span>}
+        </p>
+      ) : room.skipped ? (
+        <p key={`skip-${room.skipped}`} className={styles.toast}>
+          New category
+        </p>
+      ) : null}
+    </>
+  );
 
   return (
     <>
@@ -413,37 +488,26 @@ function Turns({
           On wide screens the pie's on the left, with the guess box and answers beside it. On phones the guess box comes
           first, right under the question, then the pie (Slice.module.css .pieGridPlay).
         */}
-        <div className={`${styles.pieGrid} ${styles.pieGridPlay}`}>
-          <div className={styles.pieSpot}>
-            <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
-            {/*
-              Each guess pops up as a tag on the pie's crust for a couple of seconds, then fades, so it takes no room.
-              Keyed by the number of guesses, so every new one starts the animation again.
-            */}
-            <div className={styles.toastSpot} aria-live="polite">
-              {/* Only shows if the server takes a moment to confirm (a slow or dropped connection). */}
-              {sending && <p className={`${styles.toast} ${styles.sendingToast}`}>Sending…</p>}
-              {/* A message for you that came after your turn ended (like a guess that arrived too late). */}
-              {lateNotice ? (
-                <p key={`notice-${notice!.at}`} className={`${styles.toast} ${styles.toastWrong}`}>
-                  {lateNotice}
-                </p>
-              ) : last ? (
-                <p
-                  key={`${room.round}-${room.log.length}`}
-                  className={`${styles.toast} ${last.result === "right" ? styles.toastRight : styles.toastWrong}`}
-                >
-                  {/* Playing alone, every guess is yours, so no name. */}
-                  {describe(last, solo ? null : last.playerId === you ? "You" : (byId.get(last.playerId)?.name ?? "Someone"))}
-                  {justOut && <span className={styles.outNote}> · out</span>}
-                </p>
-              ) : room.skipped ? (
-                <p key={`skip-${room.skipped}`} className={styles.toast}>
-                  New category
-                </p>
-              ) : null}
+        <div className={`${styles.pieGrid} ${styles.pieGridPlay} ${tv ? styles.pieGridTv : ""}`}>
+          {tv ? (
+            <div className={styles.tvSpot} aria-live="polite">
+              <p className={styles.onTv}>
+                <TvIcon /> The pie's on the TV
+              </p>
+              {toast}
             </div>
-          </div>
+          ) : (
+            <div className={styles.pieSpot}>
+              <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
+              {/*
+                Each guess pops up as a tag on the pie's crust for a couple of seconds, then fades, so it takes no room.
+                Keyed by the number of guesses, so every new one starts the animation again.
+              */}
+              <div className={styles.toastSpot} aria-live="polite">
+                {toast}
+              </div>
+            </div>
+          )}
 
           {/*
             The guess box is always there, hidden while it's someone else's turn, with "… is guessing" on top of it.
@@ -514,18 +578,22 @@ function Turns({
             ) : null}
           </div>
 
-          <div className={styles.listWide}>
-            <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
-            <MissChips misses={misses} />
-          </div>
-          <div className={styles.chipsNarrow}>
-            <AnswerChips answers={category.answers} remaining={category.remaining} players={room.players} misses={misses} />
-          </div>
+          {!tv && (
+            <>
+              <div className={styles.listWide}>
+                <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
+                <MissChips misses={misses} />
+              </div>
+              <div className={styles.chipsNarrow}>
+                <AnswerChips answers={category.answers} remaining={category.remaining} players={room.players} misses={misses} />
+              </div>
+            </>
+          )}
         </div>
       </section>
 
-      {/* Playing alone (or the Daily pie), the top bar's hearts already say it all. */}
-      {solo ? null : <TurnOrder room={room} you={you} />}
+      {/* Playing alone (or the Daily pie), the top bar's hearts already say it all. With a TV, it has the scoreboard. */}
+      {solo || tv ? null : <TurnOrder room={room} you={you} />}
     </>
   );
 }
@@ -611,6 +679,8 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
     </button>
   );
   const ranked = [...room.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  // With a TV showing the room, it has the whole pie and the scoreboard: here, just how you did.
+  const tv = room.screens > 0;
 
   return (
     <>
@@ -632,16 +702,24 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
           <h2 className={styles.categoryTitle}>{category.title}</h2>
           <VoteButtons categoryId={category.id} />
         </div>
-        <div className={styles.pieGrid}>
-          <Pie answers={category.answers} remaining={0} players={room.players} revealed />
-          <AnswerList answers={category.answers} remaining={0} players={room.players} revealed />
-        </div>
-        <p className={styles.source}>
-          {category.measure} · Source:{" "}
-          <a href={category.source.url} target="_blank" rel="noreferrer">
-            {category.source.label}
-          </a>
-        </p>
+        {tv ? (
+          <p className={styles.onTv}>
+            <TvIcon /> The whole pie's on the TV
+          </p>
+        ) : (
+          <>
+            <div className={styles.pieGrid}>
+              <Pie answers={category.answers} remaining={0} players={room.players} revealed />
+              <AnswerList answers={category.answers} remaining={0} players={room.players} revealed />
+            </div>
+            <p className={styles.source}>
+              {category.measure} · Source:{" "}
+              <a href={category.source.url} target="_blank" rel="noreferrer">
+                {category.source.label}
+              </a>
+            </p>
+          </>
+        )}
         <div className={ui.row}>
           {isHost ? (
             <span className={ui.desktopAction}>{nextButton}</span>
@@ -651,7 +729,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
         </div>
       </section>
 
-      {room.daily ? (
+      {room.daily || tv ? (
         <section className={ui.panel}>
           <p className={styles.dailyReveal}>
             <span>
@@ -790,7 +868,7 @@ function FreeGuess({ check, onGuess }: { check: (text: string) => string | null;
 }
 
 /** This category's wrong guesses, oldest first, each once (two players can miss with the same thing). */
-function wrongGuesses(log: TurnLogEntry[]): string[] {
+export function wrongGuesses(log: TurnLogEntry[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const e of log) {

@@ -22,6 +22,7 @@ import OffsideHistory from "./games/offside/pages/History";
 import OffsideResults from "./games/offside/pages/Results";
 import NotFound from "./pages/NotFound";
 import Privacy from "./pages/Privacy";
+import Tv from "./pages/Tv";
 import ScrollToTop from "./lib/ScrollToTop";
 import { GAMES } from "./games";
 
@@ -32,6 +33,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<YakPack />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/tv" element={<Tv />} />
         {GAMES.map(({ slug, Component }) => (
           <Route key={slug} path={`/${slug}`} element={<Component />} />
         ))}
