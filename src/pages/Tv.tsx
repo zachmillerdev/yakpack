@@ -77,9 +77,15 @@ export default function Tv() {
   // The host switched the room to another game: show that game's room (usually with the same code).
   const moveTo = useCallback(
     (moved: MovedMessage) => {
+      const game = GAMES.find((g) => g.id === moved.game)?.id;
+      // (Only a game with a TV screen, unless the TV was away when the host switched.)
+      if (!game) {
+        setView({ kind: "form", error: "That room switched to a game that isn't on TV." });
+        return;
+      }
       setCode(moved.code);
       setParams({ room: moved.code }, { replace: true });
-      setView({ kind: "show", code: moved.code, game: moved.game });
+      setView({ kind: "show", code: moved.code, game });
     },
     [setParams],
   );

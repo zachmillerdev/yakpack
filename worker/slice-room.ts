@@ -543,7 +543,13 @@ export class SliceRoom extends DurableObject<Env> {
 
       case "switchGame": {
         if (!isHost || room.phase !== "lobby" || room.daily) return;
-        const moved = await moveRoom(this.env, this.ctx, { game: "slice", code: room.code, host: player.name }, msg.game);
+        const moved = await moveRoom(
+          this.env,
+          this.ctx,
+          { game: "slice", code: room.code, host: player.name },
+          msg.game,
+          this.screens().length > 0,
+        );
         if (!moved) return;
         room.movedTo = moved;
         await this.save();

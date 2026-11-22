@@ -213,6 +213,19 @@ describe("in a room", () => {
     expect(FakeWebSocket.last().params.get("name")).toBe("Ann");
   });
 
+  it("with a TV showing the room, only switches to games on TV", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    renderApp("/slice?room=KQTR");
+    const ws = await inRoom();
+    const card = () => within(screen.getByRole("heading", { name: "Game" }).closest("section")!);
+    expect(card().getByRole("button", { name: /Ballpark/ })).toBeEnabled();
+    act(() => ws.receive({ type: "state", you: "p1", room: view({ screens: 1 }) }));
+    expect(card().getByRole("button", { name: /Ballpark/ })).toBeDisabled();
+    expect(card().getByRole("button", { name: /Ballpark/ })).toHaveTextContent("Not on TV");
+    expect(card().getByRole("button", { name: /Offside/ })).toBeDisabled();
+    expect(card().getByRole("button", { name: /Dibs/ })).toBeEnabled();
+  });
+
   it("only shows the game switch to the host", async () => {
     localStorage.setItem("ballpark:name", '"Bob"');
     renderApp("/slice?room=KQTR");
@@ -566,6 +579,16 @@ describe("the TV page", () => {
     act(() => ws.receive({ type: "moved", game: "dibs", code: "KQTR", by: "Ann" }));
     await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws"));
     expect(FakeWebSocket.last().params.get("screen")).toBe("1");
+  });
+
+  it("says so if the room's gone to a game that isn't on TV (it was away when the host switched)", async () => {
+    const { user } = renderApp("/tv?room=KQTR");
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
+    const ws = FakeWebSocket.last();
+    ws.accept();
+    act(() => ws.receive({ type: "moved", game: "ballpark", code: "KQTR", by: "Ann" }));
+    expect(await screen.findByText("That room switched to a game that isn't on TV.")).toBeInTheDocument();
   });
 });
 

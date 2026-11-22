@@ -7,6 +7,7 @@ import { tickets } from "./lib/useRoom";
 import FriendsCard from "./components/FriendsCard";
 import Room from "./components/Room";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
+import { useArrivedByMove } from "../../lib/rooms/GameSwitch";
 import { useFixScrollAfterKeyboard } from "../ballpark/lib/viewport";
 import daily from "../../lib/daily/DailyPages.module.css";
 import DailyCard from "./components/DailyCard";
@@ -15,7 +16,7 @@ import { Flag } from "./components/Flag";
 import styles from "./Offside.module.css";
 
 /** On the home screen, `invite` is a room code to offer joining (from a ?room= link, or after a failed join). */
-type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string };
+type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
 
 /**
  * Offside: get the biggest number you can (Premier League goals, games) without going over a limit on another
@@ -26,8 +27,11 @@ export default function Offside() {
   useDocumentTitle("Offside · Yak Pack", "/icons/offside.svg");
   const [params, setParams] = useSearchParams();
   const linkedCode = (params.get("room") ?? "").toUpperCase();
+  const arrived = useArrivedByMove();
   const [screen, setScreen] = useState<Screen>(() => {
     if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
+    // (Arriving from a room that switched to this game: as the same name, saying who switched.)
+    if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
     const name = tickets.load(linkedCode)?.name ?? loadName();
     return name ? { kind: "room", code: linkedCode, name } : { kind: "home", invite: linkedCode };
   });
@@ -60,7 +64,7 @@ export default function Offside() {
           <RecentGames gameType="offside" />
         </div>
       )}
-      {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} onExit={goHome} />}
+      {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} movedBy={screen.movedBy} onExit={goHome} />}
     </OffsideShell>
   );
 }

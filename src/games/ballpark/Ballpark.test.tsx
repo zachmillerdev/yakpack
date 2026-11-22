@@ -221,12 +221,27 @@ describe("in a room", () => {
     ]);
   });
 
+  it("lets the host switch the room to another game, taking everyone there", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/ballpark?room=KQTR");
+    const ws = await inRoom();
+    const card = within(screen.getByRole("heading", { name: "Game" }).closest("section")!);
+    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["Slice", "BallparkPlaying", "Dibs", "Offside"]);
+    await user.click(card.getByRole("button", { name: /Offside/ }));
+    expect(ws.messages).toEqual([{ type: "switchGame", game: "offside" }]);
+    act(() => ws.receive({ type: "moved", game: "offside", code: "KQTR", by: "Ann" }));
+    await waitFor(() => expect(location.current).toBe("/offside?room=KQTR"));
+    await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/offside/rooms/KQTR/ws"));
+    expect(FakeWebSocket.last().params.get("name")).toBe("Ann");
+  });
+
   it("shows other players who they're waiting for", async () => {
     localStorage.setItem("ballpark:name", '"Bob"');
     renderApp("/ballpark?room=KQTR");
     await inRoom(view(), "p2");
     expect(screen.getByText("Waiting for Ann to start the game…")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Start game" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Game" })).toBeNull();
     expect(screen.getByRole("button", { name: "10" })).toBeDisabled();
   });
 

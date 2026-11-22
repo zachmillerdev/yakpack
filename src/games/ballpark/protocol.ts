@@ -1,5 +1,6 @@
 // Messages between a Ballpark player's browser and the room server, over a WebSocket.
 // Shared by both sides; keep it free of browser- or Worker-only code.
+import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
 import type { Kind, Unit } from "./questions";
 import type { PickKind } from "./pickers";
 
@@ -90,6 +91,8 @@ export type ClientMessage =
   | { type: "next" }
   | { type: "playAgain" }
   | { type: "kick"; playerId: string }
+  /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
+  | SwitchGameMessage
   | { type: "leave" };
 
 /** Why you couldn't join or were removed ("finished": a Daily you've already played). */
@@ -99,7 +102,8 @@ export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }
   | { type: "state"; room: RoomView; you: string }
   | { type: "error"; error: JoinError }
-  | { type: "notice"; message: string };
+  | { type: "notice"; message: string }
+  | MovedMessage;
 
 export function cleanName(raw: string): string {
   return raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX_LENGTH);

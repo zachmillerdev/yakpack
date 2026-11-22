@@ -311,7 +311,14 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           )}
         </div>
       </section>
-      {isHost && <GameSwitch current="slice" titleClass={styles.playersTitle} onSwitch={(game) => send({ type: "switchGame", game })} />}
+      {isHost && (
+        <GameSwitch
+          current="slice"
+          tv={room.screens > 0}
+          titleClass={styles.playersTitle}
+          onSwitch={(game) => send({ type: "switchGame", game })}
+        />
+      )}
       {isHost && (
         <ActionBar>
           <button className={`${ui.btn} ${ui.primary}`} type="button" {...startTap}>

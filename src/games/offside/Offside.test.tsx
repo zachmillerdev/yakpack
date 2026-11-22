@@ -1,8 +1,8 @@
 // Offside's screens: the home card, picking a Daily team (a pick at a time, going offside), saving it, and the results
 // (Top % first, your team, and the best possible team underneath).
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { renderApp } from "../../test/render";
+import { location, renderApp } from "../../test/render";
 import { FakeWebSocket } from "../../test/socket";
 import type { RoomView } from "./protocol";
 import { api, calls, type ApiCall } from "../../test/api";
@@ -200,6 +200,36 @@ async function inRoom(room: RoomView, you = "p1"): Promise<FakeWebSocket> {
 }
 
 describe("a room with friends", () => {
+  it("follows a room that's switched from Ballpark, saying who switched, and can switch on", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Bob"));
+    renderApp("/ballpark?room=KQTR");
+    await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
+    const old = FakeWebSocket.last();
+    old.accept();
+    act(() => old.receive({ type: "moved", game: "offside", code: "KQTR", by: "Ann" }));
+    await waitFor(() => expect(location.current).toBe("/offside?room=KQTR"));
+    await waitFor(() => expect(FakeWebSocket.last()).not.toBe(old));
+    const ws = await inRoom(view(), "p2");
+    expect(ws.path).toBe("/api/offside/rooms/KQTR/ws");
+    expect(screen.getByRole("status")).toHaveTextContent("Ann switched to Offside.");
+    // Only the host gets the Game card.
+    expect(screen.queryByRole("heading", { name: "Game" })).toBeNull();
+    act(() =>
+      ws.receive({
+        type: "state",
+        you: "p2",
+        room: view({
+          players: [
+            { ...ANN, isHost: false },
+            { ...BOB, isHost: true },
+          ],
+        }),
+      }),
+    );
+    const card = within(screen.getByRole("heading", { name: "Game" }).closest("section")!);
+    expect(card.getByRole("button", { name: /Offside/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("lets the host pick the questions and time, and start", async () => {
     localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
     const { user } = renderApp("/offside?room=KQTR");

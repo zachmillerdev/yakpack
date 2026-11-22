@@ -1,4 +1,5 @@
 // Messages between an Offside player's browser and the room server (with friends), over a WebSocket. Shared by both sides.
+import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
 export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
 import type { ANSWER_SECONDS, QUESTION_COUNTS, Stat } from "./settings";
@@ -73,6 +74,8 @@ export type ClientMessage =
   /** Back to the lobby (to change the settings). */
   | { type: "lobby" }
   | { type: "kick"; playerId: string }
+  /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
+  | SwitchGameMessage
   | { type: "leave" };
 
 export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked";
@@ -80,4 +83,5 @@ export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progre
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }
   | { type: "state"; room: RoomView; you: string }
-  | { type: "error"; error: JoinError };
+  | { type: "error"; error: JoinError }
+  | MovedMessage;

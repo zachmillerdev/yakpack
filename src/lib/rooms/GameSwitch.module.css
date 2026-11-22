@@ -55,6 +55,12 @@
   color: var(--amber);
 }
 
+/* A game without a TV screen, while a TV's showing the room. */
+.tiles .off:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* In the new game's lobby: who switched. */
 .moved {
   display: flex;

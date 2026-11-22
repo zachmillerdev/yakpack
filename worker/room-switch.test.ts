@@ -1,10 +1,10 @@
-// Switching a room to another game (room-codes.ts, src/lib/rooms/switch.ts): the host picks Slice or Dibs in the
-// lobby, and everyone, phones and TVs, is sent to a room for that game, with the same code if it's free there.
-import { env } from "cloudflare:test";
+// Switching a room to another game (room-codes.ts, src/lib/rooms/switch.ts): the host picks a game in the lobby, and
+// everyone, phones and TVs, is sent to a room for that game, with the same code if it's free there. With a TV showing
+// the room, only to a game with a TV screen (Slice, Dibs).
 import { describe, expect, it } from "vitest";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { connect, newGuest } from "./test/helpers";
-import { createRoom, editRoom, join, type Game, type Player } from "./test/rooms";
+import { createRoom, editRoom, join, roomStub, type Game, type Player } from "./test/rooms";
 
 interface View {
   phase: string;
@@ -95,9 +95,64 @@ describe("switching a room to another game", () => {
   });
 });
 
+describe("switching between every game with rooms", () => {
+  it("goes from Ballpark to Offside to Slice, with the same code and host all the way", async () => {
+    const { code, players } = await lobby("ballpark", "Ann", "Bob");
+    players[0].send({ type: "switchGame", game: "offside" });
+    expect(await moved(players[1])).toEqual({ type: "moved", game: "offside", code, by: "Ann" });
+    // Bob first again, but Ann's the host.
+    const bob = await join<View>("offside", code, "Bob");
+    const ann = await join<View>("offside", code, "Ann");
+    const view = await ann.state((r) => r.players.length === 2);
+    expect(view.players.map((p) => [p.name, p.isHost])).toEqual([
+      ["Bob", false],
+      ["Ann", true],
+    ]);
+    // Bob can't switch; Ann can.
+    bob.send({ type: "switchGame", game: "dibs" });
+    ann.send({ type: "switchGame", game: "slice" });
+    expect(await moved(bob)).toEqual({ type: "moved", game: "slice", code, by: "Ann" });
+    expect(bob.messages.filter((m) => (m as { type: string }).type === "moved")).toHaveLength(1);
+    // Late to the old rooms: sent on.
+    expect(await moved(await connect(`/api/ballpark/rooms/${code}/ws?name=Cy`))).toMatchObject({ game: "offside", code });
+    expect(await moved(await connect(`/api/offside/rooms/${code}/ws?name=Cy`))).toMatchObject({ game: "slice", code });
+  });
+
+  it("isn't possible in Ballpark or Offside mid-game", async () => {
+    for (const game of ["ballpark", "offside"] as const) {
+      const { players } = await lobby(game, "Ann");
+      players[0].send({ type: "start" });
+      await players[0].state((r) => r.phase !== "lobby");
+      players[0].send({ type: "switchGame", game: "slice" });
+      // Nothing moved: the room carries on.
+      players[0].send({ type: "settings", settings: {} });
+      await new Promise((r) => setTimeout(r, 50));
+      expect(players[0].messages.some((m) => (m as { type: string }).type === "moved")).toBe(false);
+    }
+  });
+
+  it("with a TV showing the room, only goes to a game with a TV screen", async () => {
+    const { code, players } = await lobby("slice", "Ann");
+    const tv = await connect(`/api/slice/rooms/${code}/ws?screen=1`);
+    await players[0].state((r) => (r as unknown as { screens: number }).screens === 1);
+    players[0].send({ type: "switchGame", game: "ballpark" });
+    players[0].send({ type: "switchGame", game: "offside" });
+    players[0].send({ type: "switchGame", game: "dibs" });
+    const where = await moved(tv);
+    expect(where).toEqual({ type: "moved", game: "dibs", code, by: "Ann" });
+    expect(await moved(players[0])).toEqual(where);
+    expect(players[0].messages.filter((m) => (m as { type: string }).type === "moved")).toEqual([where]);
+
+    // Once the TV's gone, any game.
+    const ann = await join<View>("dibs", code, "Ann");
+    await ann.state();
+    ann.send({ type: "switchGame", game: "ballpark" });
+    expect(await moved(ann)).toMatchObject({ game: "ballpark", code });
+  });
+});
+
 /** Take a code in a game's rooms (as if someone had made a room there with it). */
 async function createRoomWithCode(game: Game, code: string): Promise<void> {
-  const rooms = game === "slice" ? env.SLICE_ROOMS : env.DIBS_ROOMS;
-  const res = await rooms.get(rooms.idFromName(code)).fetch(`https://room/init?code=${code}`, { method: "POST" });
+  const res = await roomStub(game, code).fetch(`https://room/init?code=${code}`, { method: "POST" });
   expect(res.ok).toBe(true);
 }

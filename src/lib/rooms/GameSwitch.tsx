@@ -8,14 +8,17 @@ import styles from "./GameSwitch.module.css";
 
 /**
  * The host's Game card, at the bottom of the lobby: a tile for each game, the current one marked "Playing". Picking
- * another moves the whole room there. `titleClass`: the game's own panel-heading style.
+ * another moves the whole room there. `tv`: a TV's showing the room, so games without a TV screen are off ("Not on
+ * TV"). `titleClass`: the game's own panel-heading style.
  */
 export function GameSwitch({
   current,
+  tv = false,
   titleClass,
   onSwitch,
 }: {
   current: SwitchGame;
+  tv?: boolean;
   titleClass: string;
   onSwitch: (game: SwitchGame) => void;
 }) {
@@ -26,13 +29,14 @@ export function GameSwitch({
       <ul className={styles.tiles}>
         {SWITCH_GAMES.map((g) => {
           const playing = g.id === current;
+          const noTv = tv && !g.tv && !playing;
           return (
             <li key={g.id}>
               <button
                 type="button"
-                className={`${styles.tile} ${playing ? styles.current : ""}`}
+                className={`${styles.tile} ${playing ? styles.current : ""} ${noTv ? styles.off : ""}`}
                 aria-pressed={playing}
-                disabled={playing || switching != null}
+                disabled={playing || noTv || switching != null}
                 onClick={() => {
                   setSwitching(g.id);
                   onSwitch(g.id);
@@ -41,7 +45,13 @@ export function GameSwitch({
                 <img src={`/icons/${g.id}.svg`} alt="" />
                 <span>
                   {g.name}
-                  {playing ? <small>Playing</small> : switching === g.id ? <small>Switching…</small> : null}
+                  {playing ? (
+                    <small>Playing</small>
+                  ) : noTv ? (
+                    <small>Not on TV</small>
+                  ) : switching === g.id ? (
+                    <small>Switching…</small>
+                  ) : null}
                 </span>
               </button>
             </li>

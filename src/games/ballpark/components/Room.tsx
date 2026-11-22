@@ -16,6 +16,7 @@ import ui from "./ui.module.css";
 import { useTap } from "../lib/useTap";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
+import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import styles from "./Room.module.css";
 
 export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -40,10 +41,16 @@ interface Props {
   daily?: string;
   /** A Daily, once it's over and saved (or already finished before). */
   onFinished?: () => void;
+  /** Arrived from a room that switched to this game: who switched (see GameSwitch.tsx). */
+  movedBy?: string;
 }
 
-export default function Room({ code, name, onExit, daily, onFinished }: Props) {
-  const { room, you, status, error, send, leave, playHere } = useRoom(code, name, daily);
+export default function Room({ code, name, onExit, daily, onFinished, movedBy }: Props) {
+  const { room, you, status, error, send, leave, playHere, moved } = useRoom(code, name, daily);
+  useFollowMove(moved, name);
+  // "Ann switched to {game}", until the first game starts.
+  const [showMoved, setShowMoved] = useState(!!movedBy);
+  if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
   useBallparkSounds(room, you);
   useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
   // Back in a room, so the home screen no longer needs to offer the one you left.
@@ -92,6 +99,9 @@ export default function Room({ code, name, onExit, daily, onFinished }: Props) {
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
 
+      {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
+        <MovedNote by={movedBy} game="ballpark" />
+      )}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "question" && <QuestionPhase room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "reveal" && <RevealPhase room={room} you={you} isHost={isHost} send={send} />}
@@ -216,6 +226,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
           )}
         </div>
       </section>
+      {isHost && <GameSwitch current="ballpark" titleClass={ui.label} onSwitch={(game) => send({ type: "switchGame", game })} />}
       {isHost && (
         <ActionBar>
           <button className={`${ui.btn} ${ui.primary}`} type="button" {...startTap}>

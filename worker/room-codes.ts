@@ -1,12 +1,12 @@
 // Opening rooms: a fresh code for a new room (POST /api/<game>/rooms), or, when a room switches to another game
 // (src/lib/rooms/switch.ts), the same code in that game's rooms if it's free there.
 import { CODE_ALPHABET, CODE_LENGTH } from "../src/games/ballpark/protocol";
-import { isSwitchGame, type MovedMessage, type SwitchGame } from "../src/lib/rooms/switch";
+import { canSwitchTo, type MovedMessage, type SwitchGame } from "../src/lib/rooms/switch";
 import type { Env } from "./env";
 
 /** Each switchable game's rooms. */
 export function switchRooms(env: Env, game: SwitchGame): DurableObjectNamespace {
-  return game === "slice" ? env.SLICE_ROOMS : env.DIBS_ROOMS;
+  return { slice: env.SLICE_ROOMS, ballpark: env.BALLPARK_ROOMS, dibs: env.DIBS_ROOMS, offside: env.OFFSIDE_ROOMS }[game];
 }
 
 function randomCode(): string {
@@ -52,16 +52,18 @@ export function movedResponse(moved: MovedMessage): Response {
 
 /**
  * The host's switchGame: open a room for `game` (with this room's code if it's free there, and the host kept as
- * host), then send everyone in this room, phones and TVs, over to it. Returns where the room went, or null if it
- * couldn't move (the same game, not a game rooms can switch to, or no code free).
+ * host), then send everyone in this room, phones and TVs, over to it. `withTv`: a TV's showing the room, so only a
+ * game with a TV screen will do. Returns where the room went, or null if it couldn't move (the same game, not a game
+ * it can switch to, or no code free).
  */
 export async function moveRoom(
   env: Env,
   ctx: DurableObjectState,
   from: { game: SwitchGame; code: string; host: string },
   game: unknown,
+  withTv = false,
 ): Promise<MovedMessage | null> {
-  if (!isSwitchGame(game) || game === from.game) return null;
+  if (!canSwitchTo(game, withTv) || game === from.game) return null;
   const code = await openRoom(switchRooms(env, game), { code: from.code, host: from.host });
   if (!code) return null;
   const moved: MovedMessage = { type: "moved", game, code, by: from.host };

@@ -182,6 +182,10 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+/* The lobby's Game card heading (a kicker, as an h3). */
+.cardKicker {
+  margin: 0 0 10px;
+}
 .cardTitle {
   margin: 4px 0 6px;
   font: 800 1.7rem/1.15 var(--f-display);

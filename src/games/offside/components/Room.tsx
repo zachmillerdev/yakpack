@@ -10,6 +10,7 @@ import Reconnecting from "../../ballpark/components/Reconnecting";
 import OptionPicker from "../../ballpark/components/OptionPicker";
 import { LimitBar } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
+import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import styles from "../Offside.module.css";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -28,11 +29,17 @@ interface Props {
   name: string;
   /** Back to the home screen, with a message if joining failed. `retry`: the room's fine, only the name wasn't. */
   onExit: (message?: string, retry?: boolean) => void;
+  /** Arrived from a room that switched to this game: who switched (see GameSwitch.tsx). */
+  movedBy?: string;
 }
 
 /** A room with friends: the lobby, then a question at a time (everyone picks a player), its reveal, and the standings. */
-export default function Room({ code, name, onExit }: Props) {
-  const { room, you, status, error, send, leave, playHere } = useRoom(code, name);
+export default function Room({ code, name, onExit, movedBy }: Props) {
+  const { room, you, status, error, send, leave, playHere, moved } = useRoom(code, name);
+  useFollowMove(moved, name);
+  // "Ann switched to {game}", until the first game starts.
+  const [showMoved, setShowMoved] = useState(!!movedBy);
+  if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
   useScrollToTopOn(room ? `${room.phase}:${room.index}` : null);
   const inRoom = !!room;
   useEffect(() => {
@@ -66,6 +73,9 @@ export default function Room({ code, name, onExit }: Props) {
     <div className={styles.play}>
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
+      {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
+        <MovedNote by={movedBy} game="offside" />
+      )}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "question" && <Question key={room.index} room={room} you={you} send={send} />}
       {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
@@ -185,6 +195,13 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           )}
         </div>
       </section>
+      {isHost && (
+        <GameSwitch
+          current="offside"
+          titleClass={`${styles.kicker} ${styles.cardKicker}`}
+          onSwitch={(game) => send({ type: "switchGame", game })}
+        />
+      )}
     </>
   );
 }
