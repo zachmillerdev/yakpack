@@ -16,6 +16,7 @@ import ui from "./ui.module.css";
 import { useTap } from "../lib/useTap";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
+import { TvCard } from "../../../lib/rooms/tv/TvCard";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import styles from "./Room.module.css";
 
@@ -179,6 +180,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
             {copied ? "Copied" : "Copy link"}
           </button>
         </p>
+        {!room.daily && <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />}
       </section>
 
       <Standings
@@ -226,7 +228,14 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
           )}
         </div>
       </section>
-      {isHost && <GameSwitch current="ballpark" titleClass={ui.label} onSwitch={(game) => send({ type: "switchGame", game })} />}
+      {isHost && (
+        <GameSwitch
+          current="ballpark"
+          tv={room.screens > 0}
+          titleClass={ui.label}
+          onSwitch={(game) => send({ type: "switchGame", game })}
+        />
+      )}
       {isHost && (
         <ActionBar>
           <button className={`${ui.btn} ${ui.primary}`} type="button" {...startTap}>

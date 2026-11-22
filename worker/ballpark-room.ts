@@ -45,6 +45,8 @@ interface Player {
   userId?: string;
   /** Left mid-game with Leave room: kept (with their points) so they can come back, but not counted. */
   left?: boolean;
+  /** Their colour on a TV (rooms from before colours have none: 0). */
+  color?: number;
 }
 
 /** One played question, kept until the game ends so it can be saved. */
@@ -94,6 +96,8 @@ const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
 const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 /** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
 const HOST_GRACE_MS = 60 * 1000;
+/** The tag on a TV's connection (see /tv), where a player's connection has their id. */
+const SCREEN = "screen";
 
 export class BallparkRoom extends DurableObject<Env> {
   private room: RoomState | null = null;
@@ -140,6 +144,8 @@ export class BallparkRoom extends DurableObject<Env> {
     }
     // The host moved the room to another game: send whoever this is there.
     if (this.room?.movedTo) return movedResponse(this.room.movedTo);
+    // A TV showing the room: not a player, it just gets every update.
+    if (url.searchParams.get("screen") === "1" && !url.pathname.endsWith("/daily")) return this.connectScreen();
 
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
@@ -165,6 +171,27 @@ export class BallparkRoom extends DurableObject<Env> {
     await this.save();
     this.broadcast();
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** A TV joining the room (see /tv). Not a Daily: that's one person's own game. */
+  private connectScreen(): Response {
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    if (!this.room || this.room.daily) {
+      server.accept();
+      server.send(JSON.stringify({ type: "error", error: "no_room" } satisfies ServerMessage));
+      server.close(4000, "no_room");
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    this.ctx.acceptWebSocket(server, [SCREEN]);
+    // Everyone hears about it: phones leave the room's sounds to the TV.
+    this.broadcast();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** The TVs showing the room, apart from `gone` (one that's just closed). */
+  private screens(gone?: WebSocket): WebSocket[] {
+    return this.ctx.getWebSockets(SCREEN).filter((ws) => ws !== gone && ws.readyState === WebSocket.OPEN);
   }
 
   /** Join (or, the first time, set up and start) a Daily: a room only its owner can play. */
@@ -266,6 +293,7 @@ export class BallparkRoom extends DurableObject<Env> {
       score: 0,
       connected: true,
       userId,
+      color: [0, 1, 2, 3, 4, 5, 6, 7].find((c) => !room.players.some((p) => p.color === c)) ?? 0,
     };
     room.players.push(player);
     room.emptySince = null;
@@ -357,12 +385,26 @@ export class BallparkRoom extends DurableObject<Env> {
 
       case "switchGame": {
         if (!isHost || room.phase !== "lobby" || room.daily) return;
-        const moved = await moveRoom(this.env, this.ctx, { game: "ballpark", code: room.code, host: player.name }, msg.game);
+        const moved = await moveRoom(
+          this.env,
+          this.ctx,
+          { game: "ballpark", code: room.code, host: player.name },
+          msg.game,
+          this.screens().length > 0,
+        );
         if (!moved) return;
         room.movedTo = moved;
         await this.save();
         return;
       }
+      case "dropScreens":
+        if (!isHost) return;
+        for (const s of this.screens()) {
+          s.send(JSON.stringify({ type: "error", error: "kicked" } satisfies ServerMessage));
+          s.close(4002, "kicked");
+        }
+        break;
+
       case "kick": {
         if (!isHost || msg.playerId === player.id || room.daily) return;
         const target = room.players.find((p) => p.id === msg.playerId);
@@ -394,8 +436,8 @@ export class BallparkRoom extends DurableObject<Env> {
         }
         ws.close(1000, "left");
         // The last one out: there's nothing to come back to, so delete the room now instead of letting it expire.
-        // (A dropped connection still keeps the room for a while, in case they're only refreshing.)
-        if (!room.players.some((p) => p.connected)) {
+        // (A dropped connection still keeps the room for a while, in case they're only refreshing. So does a TV.)
+        if (!room.players.some((p) => p.connected) && !this.screens().length) {
           await this.destroy();
           return;
         }
@@ -418,6 +460,10 @@ export class BallparkRoom extends DurableObject<Env> {
   }
 
   private async handleDisconnect(ws: WebSocket): Promise<void> {
+    if (this.ctx.getTags(ws)[0] === SCREEN) {
+      this.broadcast(ws);
+      return;
+    }
     const room = this.room;
     const playerId = this.ctx.getTags(ws)[0];
     const player = room?.players.find((p) => p.id === playerId);
@@ -457,6 +503,8 @@ export class BallparkRoom extends DurableObject<Env> {
     const room = this.room;
     if (!room) return;
     const now = Date.now();
+    // A TV is showing the room (maybe one that made it, see /tv): it's kept for whoever joins, until the TV goes.
+    if (room.emptySince && this.screens().length) room.emptySince = now;
     // A Daily is only deleted once it's finished and saved (the results then come from the database).
     if (room.emptySince && !room.players.some((p) => p.connected) && (!room.daily || room.gameId)) {
       const ttl = room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS;
@@ -657,22 +705,25 @@ export class BallparkRoom extends DurableObject<Env> {
     else await this.ctx.storage.deleteAlarm();
   }
 
-  private broadcast(): void {
+  /** Everyone's view of the room: each player as themselves, each TV as nobody (`you` is empty). */
+  private broadcast(gone?: WebSocket): void {
     const room = this.room;
     if (!room) return;
     for (const ws of this.ctx.getWebSockets()) {
-      const playerId = this.ctx.getTags(ws)[0];
-      if (!room.players.some((p) => p.id === playerId)) continue;
+      if (ws === gone) continue;
+      const tag = this.ctx.getTags(ws)[0];
+      const playerId = tag === SCREEN ? "" : tag;
+      if (playerId && !room.players.some((p) => p.id === playerId)) continue;
       try {
-        ws.send(JSON.stringify({ type: "state", room: this.view(playerId), you: playerId } satisfies ServerMessage));
+        ws.send(JSON.stringify({ type: "state", room: this.view(playerId, gone), you: playerId } satisfies ServerMessage));
       } catch {
         // The socket is closing; its close handler will tidy up.
       }
     }
   }
 
-  /** What one player is allowed to see. Other players' guesses stay hidden until the reveal. */
-  private view(playerId: string): RoomView {
+  /** What one player (or, with no id, a TV) is allowed to see. Other players' guesses stay hidden until the reveal. */
+  private view(playerId: string, gone?: WebSocket): RoomView {
     const room = this.room!;
     const q = room.phase === "question" || room.phase === "reveal" ? resolveQuestion(room.questionIds[room.round]) : undefined;
     const hostId = this.effectiveHostId();
@@ -687,6 +738,7 @@ export class BallparkRoom extends DurableObject<Env> {
         connected: p.connected,
         score: p.score,
         answered: room.phase === "question" && p.id in room.guesses,
+        color: p.color ?? 0,
       })),
       round: room.round,
       totalRounds: room.questionIds.length || room.settings.rounds,
@@ -697,6 +749,7 @@ export class BallparkRoom extends DurableObject<Env> {
       reveal: room.phase === "reveal" ? room.reveal : null,
       gameId: room.phase === "finished" ? (room.gameId ?? null) : null,
       daily: room.daily ? { day: room.daily.day, number: room.daily.number, saved: !!room.gameId } : null,
+      screens: this.screens(gone).length,
     };
   }
 }

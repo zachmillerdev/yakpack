@@ -1,6 +1,6 @@
 // Switching a room to another game (room-codes.ts, src/lib/rooms/switch.ts): the host picks a game in the lobby, and
 // everyone, phones and TVs, is sent to a room for that game, with the same code if it's free there. With a TV showing
-// the room, only to a game with a TV screen (Slice, Dibs).
+// the room, only to a game with a TV screen (Slice, Ballpark, Dibs).
 import { describe, expect, it } from "vitest";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { connect, newGuest } from "./test/helpers";
@@ -135,19 +135,18 @@ describe("switching between every game with rooms", () => {
     const { code, players } = await lobby("slice", "Ann");
     const tv = await connect(`/api/slice/rooms/${code}/ws?screen=1`);
     await players[0].state((r) => (r as unknown as { screens: number }).screens === 1);
-    players[0].send({ type: "switchGame", game: "ballpark" });
     players[0].send({ type: "switchGame", game: "offside" });
-    players[0].send({ type: "switchGame", game: "dibs" });
+    players[0].send({ type: "switchGame", game: "ballpark" });
     const where = await moved(tv);
-    expect(where).toEqual({ type: "moved", game: "dibs", code, by: "Ann" });
+    expect(where).toEqual({ type: "moved", game: "ballpark", code, by: "Ann" });
     expect(await moved(players[0])).toEqual(where);
     expect(players[0].messages.filter((m) => (m as { type: string }).type === "moved")).toEqual([where]);
 
     // Once the TV's gone, any game.
-    const ann = await join<View>("dibs", code, "Ann");
+    const ann = await join<View>("ballpark", code, "Ann");
     await ann.state();
-    ann.send({ type: "switchGame", game: "ballpark" });
-    expect(await moved(ann)).toMatchObject({ game: "ballpark", code });
+    ann.send({ type: "switchGame", game: "offside" });
+    expect(await moved(ann)).toMatchObject({ game: "offside", code });
   });
 });
 

@@ -771,6 +771,11 @@ describe("the TV page, with a Dibs room", () => {
     expect(slice.path).toBe("/api/slice/rooms/KQTR/ws");
     slice.accept();
     act(() => slice.receive({ type: "error", error: "no_room" }));
+    // Not a Ballpark room either.
+    await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/ballpark/rooms/KQTR/ws"));
+    const ballpark = FakeWebSocket.last();
+    ballpark.accept();
+    act(() => ballpark.receive({ type: "error", error: "no_room" }));
     // …so a Dibs one.
     await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws"));
     const ws = FakeWebSocket.last();
@@ -861,10 +866,10 @@ describe("the TV page, with a Dibs room", () => {
     expect(screen.getByText("Waiting for players · 5×5 grid · 2 min · a surprise theme")).toBeInTheDocument();
   });
 
-  it("says when a code isn't a Slice or Dibs room", async () => {
+  it("says when a code isn't a Slice, Ballpark or Dibs room", async () => {
     const { user } = renderApp("/tv?room=ZZZZ");
     await user.click(screen.getByRole("button", { name: "Show" }));
-    for (const game of ["slice", "dibs"]) {
+    for (const game of ["slice", "ballpark", "dibs"]) {
       await waitFor(() => expect(FakeWebSocket.last()?.path).toBe(`/api/${game}/rooms/ZZZZ/ws`));
       const ws = FakeWebSocket.last();
       ws.accept();

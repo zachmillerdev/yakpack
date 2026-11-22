@@ -31,6 +31,8 @@ export interface PublicPlayer {
   score: number;
   /** During a question: whether they've locked in a guess (the guess itself stays hidden). */
   answered: boolean;
+  /** Their colour on a TV (an index into PLAYER_COLORS). */
+  color: number;
 }
 
 export interface PublicQuestion {
@@ -80,6 +82,8 @@ export interface RoomView {
   gameId: string | null;
   /** Set for a Daily: which day, its number, and whether the finished game has been saved yet. */
   daily: { day: string; number: number; saved: boolean } | null;
+  /** How many TVs are showing the room (see /tv): with one, it shows the reveal's scoreboard and plays the room's sounds. */
+  screens: number;
 }
 
 export type ClientMessage =
@@ -91,6 +95,8 @@ export type ClientMessage =
   | { type: "next" }
   | { type: "playAgain" }
   | { type: "kick"; playerId: string }
+  /** The host disconnects every TV showing the room. */
+  | { type: "dropScreens" }
   /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
   | SwitchGameMessage
   | { type: "leave" };
@@ -104,6 +110,9 @@ export type ServerMessage =
   | { type: "error"; error: JoinError }
   | { type: "notice"; message: string }
   | MovedMessage;
+
+/** Up to 8 players' colours on a TV, bright on the night field. Index = PublicPlayer.color. */
+export const PLAYER_COLORS = ["#ffb935", "#6a9cf0", "#ff7a66", "#63d98f", "#c78af0", "#5fd3e0", "#f07ab8", "#d8c9a3"];
 
 export function cleanName(raw: string): string {
   return raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX_LENGTH);

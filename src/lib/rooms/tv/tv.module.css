@@ -53,7 +53,8 @@
 .qr {
   width: 160px;
   height: 160px;
-  color: var(--chalk);
+  /* Dark on the QR's white: a game whose text is light (Ballpark) sets --qr-ink. */
+  color: var(--qr-ink, var(--chalk));
 }
 
 .or {

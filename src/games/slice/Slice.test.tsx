@@ -218,11 +218,11 @@ describe("in a room", () => {
     renderApp("/slice?room=KQTR");
     const ws = await inRoom();
     const card = () => within(screen.getByRole("heading", { name: "Game" }).closest("section")!);
-    expect(card().getByRole("button", { name: /Ballpark/ })).toBeEnabled();
+    expect(card().getByRole("button", { name: /Offside/ })).toBeEnabled();
     act(() => ws.receive({ type: "state", you: "p1", room: view({ screens: 1 }) }));
-    expect(card().getByRole("button", { name: /Ballpark/ })).toBeDisabled();
-    expect(card().getByRole("button", { name: /Ballpark/ })).toHaveTextContent("Not on TV");
     expect(card().getByRole("button", { name: /Offside/ })).toBeDisabled();
+    expect(card().getByRole("button", { name: /Offside/ })).toHaveTextContent("Not on TV");
+    expect(card().getByRole("button", { name: /Ballpark/ })).toBeEnabled();
     expect(card().getByRole("button", { name: /Dibs/ })).toBeEnabled();
   });
 
@@ -587,7 +587,7 @@ describe("the TV page", () => {
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
     const ws = FakeWebSocket.last();
     ws.accept();
-    act(() => ws.receive({ type: "moved", game: "ballpark", code: "KQTR", by: "Ann" }));
+    act(() => ws.receive({ type: "moved", game: "offside", code: "KQTR", by: "Ann" }));
     expect(await screen.findByText("That room switched to a game that isn't on TV.")).toBeInTheDocument();
   });
 });

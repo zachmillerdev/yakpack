@@ -3,30 +3,42 @@ import { useEffect, useRef } from "react";
 import { play } from "../../../lib/sound";
 import type { RoomView } from "../protocol";
 
-export function useBallparkSounds(room: RoomView | null, you: string | null): void {
+/**
+ * `tv`: this is a TV showing the room. With a TV, it plays the room's sounds (someone joining, a question starting, the
+ * game ending), and phones only play what happens to you (locking in, your at-bat, how you finished).
+ */
+export function useBallparkSounds(room: RoomView | null, you: string | null, tv = false): void {
   const previous = useRef<RoomView | null>(null);
   useEffect(() => {
     const before = previous.current;
     previous.current = room;
     // Nothing on the first look at a room (joining, or coming back): only changes make a sound.
-    if (!room || !you || !before || before === room) return;
+    if (!room || (!you && !tv) || !before || before === room) return;
+    const shared = tv || !room.screens;
 
     if (room.phase === "lobby") {
-      if (before.phase === "lobby" && room.players.length > before.players.length) play("join");
+      if (shared && before.phase === "lobby" && room.players.length > before.players.length) play("join");
     } else if (room.phase === "question") {
-      if (before.phase === "lobby") play("start");
-      else if (before.phase === "reveal") play("next");
-      else if (room.round === before.round && (room.yourGuess ?? room.yourPick) != null && (before.yourGuess ?? before.yourPick) == null)
+      if (before.phase === "lobby") {
+        if (shared) play("start");
+      } else if (before.phase === "reveal") {
+        if (shared) play("next");
+      } else if (
+        !tv &&
+        room.round === before.round &&
+        (room.yourGuess ?? room.yourPick) != null &&
+        (before.yourGuess ?? before.yourPick) == null
+      )
         play("lockIn");
     } else if (room.phase === "reveal") {
-      // How you did plays as your at-bat's ball lands (RevealPanel).
+      // How you did plays as your at-bat's ball lands (RevealPanel); on a TV, as the answer lights up (Tv.tsx).
       return;
     } else if (room.phase === "finished" && before.phase !== "finished") {
-      // The chord lands as your medal does.
+      // The chord lands as your medal does. A TV cheers the winner.
       const top = Math.max(...room.players.map((p) => p.score));
-      play(room.players.find((p) => p.id === you)?.score === top ? "winner" : "gameOver");
+      play(tv || room.players.find((p) => p.id === you)?.score === top ? "winner" : "gameOver");
     }
-  }, [room, you]);
+  }, [room, you, tv]);
 }
 
 /** While the timer is red and you haven't answered: a tick each second, and a double tick for the last one. */

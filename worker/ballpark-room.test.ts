@@ -8,7 +8,7 @@ import { scoreGuess } from "../src/games/ballpark/scoring";
 import { dailyDay } from "../src/lib/daily/daily";
 import type { DailyResults } from "../src/lib/apiTypes";
 import { connect, getJson, newGuest } from "./test/helpers";
-import { createRoom, drop, editRoom, join as joinRoom, readRoom, refused, roomStub, welcome, type Player } from "./test/rooms";
+import { createRoom, drop, editRoom, eventually, join as joinRoom, readRoom, refused, roomStub, welcome, type Player } from "./test/rooms";
 
 type P = Player<RoomView>;
 const join = (code: string, name: string, opts?: { cookie?: string; token?: string }) => joinRoom<RoomView>("ballpark", code, name, opts);
@@ -256,6 +256,77 @@ describe("leaving and dropping out", () => {
     expect(await readRoom("ballpark", code)).not.toBeNull();
     const back = await join(code, "", { token: players[0].token });
     expect(back.id).toBe(players[0].id);
+  });
+});
+
+describe("a TV showing a room", () => {
+  /** Connect a TV to the room, and wait for its first look at the room (or its error). */
+  async function tv(code: string): Promise<{ client: Awaited<ReturnType<typeof connect>>; first: Record<string, unknown> }> {
+    const client = await connect(`/api/ballpark/rooms/${code}/ws?screen=1`);
+    return { client, first: await client.next((m) => m.type === "state" || m.type === "error") };
+  }
+
+  it("gets every update without being a player (never anyone's guess before the reveal), and phones hear it's there", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const screen = await tv(code);
+    expect(screen.first).toMatchObject({ type: "state", you: "", room: { screens: 1 } });
+    const lobbyView = screen.first.room as RoomView;
+    expect(lobbyView.players.map((p) => [p.name, p.color])).toEqual([
+      ["Ann", 0],
+      ["Bob", 1],
+    ]);
+    await players[1].state((r) => r.screens === 1);
+    // Sending anything does nothing.
+    screen.client.send({ type: "start" });
+    players[0].send({ type: "start" });
+    const q = (await players[0].state(phase("question"))).question!;
+    players[0].send(guessFor(q, 5));
+    const asked = await screen.client.next((m) => m.type === "state" && (m.room as RoomView).players[0].answered);
+    expect((asked.room as RoomView).yourGuess).toBeNull();
+    expect((asked.room as RoomView).yourPick).toBeNull();
+    players[1].send(guessFor(q, 7));
+    const revealed = await screen.client.next((m) => m.type === "state" && (m.room as RoomView).phase === "reveal");
+    expect((revealed.room as RoomView).reveal!.results).toHaveLength(2);
+  });
+
+  it("can be disconnected by the host, and only the host; and isn't counted once it's gone", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const screen = await tv(code);
+    await players[0].state((r) => r.screens === 1);
+    players[1].send({ type: "dropScreens" });
+    players[0].send({ type: "dropScreens" });
+    expect(await screen.client.next((m) => m.type === "error")).toMatchObject({ error: "kicked" });
+    await players[1].state((r) => r.screens === 0);
+  });
+
+  it("keeps a room made on the TV when everyone leaves, until the TV goes", async () => {
+    const code = await createRoom("ballpark");
+    const screen = await tv(code);
+    // The first to join is the host.
+    const ann = await join(code, "Ann");
+    expect((await ann.state((r) => r.players.length === 1)).players[0].isHost).toBe(true);
+    ann.send({ type: "leave" });
+    await screen.client.next((m) => m.type === "state" && (m.room as RoomView).players.length === 0);
+    const longAgo = (r: { emptySince: number | null } | null) => {
+      if (r) r.emptySince = Date.now() - 60 * 60 * 1000;
+    };
+    await editRoom("ballpark", code, longAgo);
+    await runDurableObjectAlarm(roomStub("ballpark", code));
+    expect(await readRoom("ballpark", code)).not.toBeNull();
+    // The TV's gone: the room goes too.
+    screen.client.ws.close(1000);
+    await eventually(async () => {
+      await editRoom("ballpark", code, longAgo);
+      await runDurableObjectAlarm(roomStub("ballpark", code));
+      return (await readRoom("ballpark", code)) === null;
+    });
+  });
+
+  it("can't show a room that doesn't exist, or someone's Daily", async () => {
+    expect((await tv("ZZZZ")).first).toMatchObject({ type: "error", error: "no_room" });
+    const code = await createRoom("ballpark");
+    await editRoom<{ daily?: unknown }>("ballpark", code, (r) => (r.daily = { day: "2026-11-22", number: 1, userId: "u" }));
+    expect((await tv(code)).first).toMatchObject({ type: "error", error: "no_room" });
   });
 });
 
