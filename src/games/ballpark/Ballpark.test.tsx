@@ -636,6 +636,26 @@ describe("on a TV", () => {
     expect(screen.getByText("Waiting for Ann to start the next game…")).toBeInTheDocument();
   });
 
+  it("can leave, back to entering a code, and the room carries on without it", async () => {
+    const ws = await onTv();
+    act(() => ws.receive({ type: "state", you: "", room: view({ screens: 1 }) }));
+    await userEvent.click(screen.getByRole("button", { name: "Leave" }));
+    expect(screen.getByRole("heading", { name: "Show a room on this TV" })).toBeInTheDocument();
+    expect(ws.readyState).toBe(FakeWebSocket.CLOSED);
+    // Nothing was sent: closing is how the room hears it's gone.
+    expect(ws.messages).toEqual([]);
+  });
+
+  it("tells the host when the TV has gone, and offers one again", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    renderApp("/ballpark?room=KQTR");
+    const ws = await inRoom(view({ screens: 1 }));
+    expect(screen.getByText("TV connected")).toBeInTheDocument();
+    act(() => ws.receive({ type: "state", you: "p1", room: view({ screens: 0 }) }));
+    expect(screen.queryByText("TV connected")).toBeNull();
+    expect(screen.getByText("Playing on a TV?")).toBeInTheDocument();
+  });
+
   it("tells the host's phone a TV can show the room, and lets the host disconnect it", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     const { user } = renderApp("/ballpark?room=KQTR");

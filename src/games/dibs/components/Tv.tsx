@@ -10,7 +10,7 @@ import { getTheme } from "../themes";
 import { findPath } from "../solver";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { play, setMusicLevel, startMusic, stopMusic } from "../../../lib/sound";
-import { TvConnecting, TvJoin, TvStage } from "../../../lib/rooms/tv/TvStage";
+import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import Grid from "./Grid";
@@ -106,6 +106,7 @@ export default function DibsTv({ code, onExit, onMoved }: Props) {
               </span>
             )}
             <SoundToggle />
+            <TvLeave onLeave={() => onExit()} />
           </span>
         </header>
         {room.phase === "lobby" && <TvLobby room={room} />}

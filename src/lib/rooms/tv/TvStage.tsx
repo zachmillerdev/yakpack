@@ -21,6 +21,18 @@ export function TvStage({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * In the TV's header: stop showing the room (back to entering a code). The room carries on, and phones go back to
+ * showing everything themselves (they follow the room's `screens` count).
+ */
+export function TvLeave({ onLeave }: { onLeave: () => void }) {
+  return (
+    <button className={`${ui.btn} ${tv.leave}`} type="button" onClick={onLeave}>
+      Leave
+    </button>
+  );
+}
+
 /** Before the room's first update: connecting, or couldn't. */
 export function TvConnecting({ code, failed }: { code: string; failed: boolean }) {
   return (

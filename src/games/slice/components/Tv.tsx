@@ -12,7 +12,7 @@ import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
-import { TvConnecting, TvJoin, TvStage } from "../../../lib/rooms/tv/TvStage";
+import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Hearts, { HeartLossBurst } from "./Hearts";
 import Pie, { AnswerList, MissChips } from "./Pie";
 import { describe, dot, wrongGuesses } from "./Room";
@@ -88,6 +88,7 @@ export default function SliceTv({ code, onExit, onMoved }: Props) {
               </span>
             )}
             <SoundToggle />
+            <TvLeave onLeave={() => onExit()} />
           </span>
         </header>
         {room.phase === "lobby" && <TvLobby room={room} />}

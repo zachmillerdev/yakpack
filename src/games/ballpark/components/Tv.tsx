@@ -8,7 +8,7 @@ import { AT_BATS, atBat } from "../atBat";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useBallparkSounds, useTicks } from "../lib/useSounds";
 import { play } from "../../../lib/sound";
-import { TvConnecting, TvJoin, TvStage } from "../../../lib/rooms/tv/TvStage";
+import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import { describeGuess } from "./RevealPanel";
 import TimerBar from "./TimerBar";
 import Medal, { medalPlaces } from "./Medal";
@@ -65,6 +65,7 @@ export default function BallparkTv({ code, onExit, onMoved }: Props) {
               </span>
             )}
             <SoundToggle />
+            <TvLeave onLeave={() => onExit()} />
           </span>
         </header>
         {room.phase === "lobby" && <TvLobby room={room} />}
