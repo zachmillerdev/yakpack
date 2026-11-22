@@ -1,6 +1,6 @@
 // Dibs' screens: the home cards, playing a Daily (typing words, then saving), its results, and a room with friends
 // (lobby, a round with someone else calling dibs first, game over). FakeWebSocket plays the room server.
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderApp } from "../../test/render";
 import { api, calls, type ApiCall } from "../../test/api";
@@ -385,6 +385,7 @@ const view = (over: Partial<RoomView> = {}): RoomView => ({
   missed: [],
   gameId: null,
   revealSkipped: false,
+  screens: 0,
   ...over,
 });
 
@@ -652,5 +653,150 @@ describe("the reveal at the end of a round with friends", () => {
     expect(await screen.findByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(3_000));
     expect(sounds()).toEqual(["winner"]);
+  });
+});
+
+describe("with a TV showing the room", () => {
+  it("tells the host about TVs in the lobby, says when one's connected, and lets the host disconnect it", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/dibs?room=KQTR");
+    const ws = await inRoom(view());
+    expect(screen.getByText("Playing on a TV?")).toBeInTheDocument();
+    act(() => ws.receive({ type: "state", you: "p1", room: view({ screens: 1 }) }));
+    expect(screen.getByText("TV connected")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Disconnect TV" }));
+    expect(ws.messages).toEqual([{ type: "dropScreens" }]);
+  });
+
+  it("leaves the countdown's sounds to the TV, but still plays your words'", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/dibs?room=KQTR");
+    sounds();
+    await inRoom(view({ phase: "playing", grid: GRID, startsAt: Date.now() + 3_000, deadline: Date.now() + 63_000, screens: 1 }));
+    await act(() => vi.advanceTimersByTimeAsync(3_500));
+    expect(sounds()).not.toContain("tick");
+    await user.keyboard("cat{Enter}");
+    expect(sounds()).toContain("themeWord:3");
+  });
+
+  it("waits while the TV plays the reveal, then shows the standings; the host can skip it", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    sessionStorage.clear();
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/dibs?room=KQTR");
+    const claims = [
+      { word: "dogs", by: "p2", points: 20, theme: true, hidden: true },
+      { word: "cat", by: "p1", points: 2, theme: true, hidden: false },
+    ];
+    const over = view({
+      phase: "over",
+      grid: GRID,
+      claims,
+      players: [
+        { ...ANN, score: 2 },
+        { ...BOB, score: 20 },
+      ],
+      screens: 1,
+    });
+    const ws = await inRoom(over);
+    expect(screen.getByText("Time's up! Watch the TV for who got what.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(ws.messages).toEqual([{ type: "skipReveal" }]);
+    // The phone waits as long as the TV's reveal takes: a word (0.7 seconds), then the best word (4.2), and the rest.
+    await act(() => vi.advanceTimersByTimeAsync(5_500));
+    expect(screen.queryByRole("heading", { name: "Bob wins! 🎉" })).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+    expect(sounds()).not.toContain("winner");
+  });
+});
+
+describe("the TV page, with a Dibs room", () => {
+  it("finds the room, then shows its lobby, the round's word counts, the reveal and the standings", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { user } = renderApp("/tv?room=KQTR");
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    // Not a Slice room…
+    await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
+    const slice = FakeWebSocket.last();
+    expect(slice.path).toBe("/api/slice/rooms/KQTR/ws");
+    slice.accept();
+    act(() => slice.receive({ type: "error", error: "no_room" }));
+    // …so a Dibs one.
+    await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws"));
+    const ws = FakeWebSocket.last();
+    expect(ws.params.get("screen")).toBe("1");
+    ws.accept();
+    const show = (room: Partial<RoomView>) => act(() => ws.receive({ type: "state", you: "", room: view({ screens: 1, ...room }) }));
+    show({});
+    expect(screen.getByText("Scan the QR code")).toBeInTheDocument();
+    expect(screen.getByText("Waiting for Ann to start · 5×5 grid · 2 min · a surprise theme")).toBeInTheDocument();
+    expect(vi.mocked(startMusic)).toHaveBeenCalledWith("hopscotch");
+
+    // The countdown, with a tick each second, then the grid and how many words each player has (never which).
+    sounds();
+    show({ phase: "playing", grid: GRID, startsAt: Date.now() + 2_000, deadline: Date.now() + 62_000 });
+    expect(screen.getByText("This round's theme")).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    await act(() => vi.advanceTimersByTimeAsync(1_500));
+    expect(sounds()).toEqual(["tick", "tick", "start"]);
+    show({
+      phase: "playing",
+      grid: GRID,
+      startsAt: Date.now() - 500,
+      deadline: Date.now() + 59_500,
+      claims: [
+        { word: "cats", by: "p2", points: 6, theme: true, hidden: false },
+        { word: "rat", by: "p2", points: 2, theme: true, hidden: false },
+        { word: "fish", by: "p1", points: 4, theme: true, hidden: false },
+      ],
+    });
+    const counts = within(screen.getByRole("list", { name: "Words so far" }));
+    expect(counts.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Bob2", "Ann1"]);
+    expect(screen.queryByText("cats", { exact: false })).toBeNull();
+    expect(screen.getByRole("timer", { name: "Time left" })).toHaveTextContent(/^(1:00|0:59)$/);
+
+    // The round ends: "Time's up!", then the reveal plays here, then the standings.
+    const claims = [
+      { word: "dogs", by: "p2", points: 20, theme: true, hidden: true },
+      { word: "fish", by: "p1", points: 4, theme: true, hidden: false },
+    ];
+    show({
+      phase: "over",
+      grid: GRID,
+      claims,
+      players: [
+        { ...ANN, score: 4 },
+        { ...BOB, score: 20 },
+      ],
+      hiddenBy: "p2",
+    });
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    expect(screen.getByText("Time's up!")).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1_200));
+    expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(9_000));
+    expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+    expect(screen.getByText("Waiting for Ann to start the next game…")).toBeInTheDocument();
+    expect(screen.getByText(/Bob found the best word:/)).toBeInTheDocument();
+    // Nothing is ever sent but heartbeats.
+    expect(ws.messages).toEqual([]);
+
+    // The host disconnects it: back to the code.
+    act(() => ws.receive({ type: "error", error: "kicked" }));
+    expect(await screen.findByText("The host disconnected this TV.")).toBeInTheDocument();
+  });
+
+  it("says when a code isn't a Slice or Dibs room", async () => {
+    const { user } = renderApp("/tv?room=ZZZZ");
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    for (const game of ["slice", "dibs"]) {
+      await waitFor(() => expect(FakeWebSocket.last()?.path).toBe(`/api/${game}/rooms/ZZZZ/ws`));
+      const ws = FakeWebSocket.last();
+      ws.accept();
+      act(() => ws.receive({ type: "error", error: "no_room" }));
+    }
+    expect(await screen.findByText("There's no room with that code.")).toBeInTheDocument();
   });
 });

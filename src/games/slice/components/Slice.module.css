@@ -960,58 +960,6 @@
   font-weight: 600;
 }
 
-/* A TV showing the room (Tv.tsx). In the lobby: the host's reminder that there can be one, or that one's connected. */
-.tvIcon {
-  flex: none;
-  width: 1.15em;
-  height: 1.15em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.tvCard {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-  padding: 10px 12px;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  font-size: 0.9rem;
-}
-
-.tvCard .tvIcon {
-  width: 22px;
-  height: 22px;
-  color: var(--amber);
-}
-
-.tvCardText {
-  flex: 1;
-}
-
-.tvCardText span {
-  color: var(--muted);
-}
-
-.tvOn {
-  border-color: var(--good);
-}
-
-.tvOn .tvIcon,
-.tvOn .tvCardText {
-  color: var(--good);
-}
-
-.tvDrop {
-  padding: 2px 8px;
-  border-color: transparent;
-  color: var(--muted);
-}
-
 /* With a TV, phones show just the guess box, then what just happened (the pie, answers and scores are on the TV). */
 .pieGridTv {
   grid-template-columns: minmax(0, 520px);

@@ -11,7 +11,8 @@ import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import type { Verdict } from "./Grid";
 import Play, { leaveRound } from "./Play";
-import Reveal from "./Reveal";
+import Reveal, { revealMs } from "./Reveal";
+import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import Grid from "./Grid";
 import { findPath } from "../solver";
 import Words, { useToast, type Toast } from "./Words";
@@ -76,10 +77,12 @@ export default function Room({ code, name, onExit }: Props) {
   // A reveal that plays to the end finishes with the winner's sound. A skipped one ends early, so it plays here.
   const skipped = !!room?.revealSkipped;
   const wasShowingReveal = useRef(false);
+  // (With a TV, the TV plays it.)
+  const tv = !!room?.screens;
   useEffect(() => {
-    if (wasShowingReveal.current && !showingReveal && skipped) play("winner");
+    if (wasShowingReveal.current && !showingReveal && skipped && !tv) play("winner");
     wasShowingReveal.current = showingReveal;
-  }, [showingReveal, skipped]);
+  }, [showingReveal, skipped, tv]);
   // When the clock runs out, the round stays on screen a moment with "Time's up!" over it (see Play), then what's next
   // fades in. The room has moved on by then (and dropped the deadline), so the round's last view is kept for it.
   // (Worked out while rendering, not in an effect, so the round stays on screen without a blink in between.)
@@ -139,7 +142,9 @@ export default function Room({ code, name, onExit }: Props) {
       {round && <Round room={round} you={you} send={send} toast={toast} showToast={showToast} />}
       {room.phase === "over" &&
         !round &&
-        (showingReveal ? (
+        (showingReveal && tv ? (
+          <RevealOnTv key={revealKey} room={room} onDone={markRevealed} onSkip={isHost ? () => send({ type: "skipReveal" }) : undefined} />
+        ) : showingReveal ? (
           <Reveal key={revealKey} room={room} onDone={markRevealed} onSkip={isHost ? () => send({ type: "skipReveal" }) : undefined} />
         ) : wordsKey != null && wordsKey === revealKey ? (
           <AllWords room={room} onBack={() => showWords(false)} />
@@ -211,6 +216,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             {copied ? "Copied" : "Copy link"}
           </button>
         </p>
+        <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />
       </section>
 
       <section className={ui.panel}>
@@ -356,7 +362,31 @@ function Round({
       toast={toast}
       themeCount={themeCount}
       onWord={onWord}
+      quiet={room.screens > 0}
     />
+  );
+}
+
+/**
+ * With a TV, the reveal plays there: phones wait as long as it takes (so the standings don't give it away), then show
+ * them. The host can still skip it, for everyone.
+ */
+function RevealOnTv({ room, onDone, onSkip }: { room: RoomView; onDone: () => void; onSkip?: () => void }) {
+  const [ms] = useState(() => revealMs(room.claims));
+  useEffect(() => {
+    const id = setTimeout(onDone, ms);
+    return () => clearTimeout(id);
+  }, [ms, onDone]);
+  return (
+    <section className={`${ui.panel} ${styles.onTv}`} role="status">
+      <TvIcon />
+      <p>Time's up! Watch the TV for who got what.</p>
+      {onSkip && (
+        <button className={`${ui.btn} ${styles.small}`} type="button" onClick={onSkip}>
+          Skip
+        </button>
+      )}
+    </section>
   );
 }
 

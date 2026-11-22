@@ -1,26 +1,4 @@
-/* Slice on a TV (Tv.tsx): one 960 × 540 screen, scaled to fill the TV, in Slice's colours (the .page tokens). */
-.stage {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: var(--night);
-}
-
-.canvas {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px 32px 18px;
-  overflow: hidden;
-}
-
-.connecting {
-  font: 500 1.4rem var(--f-body);
-  color: var(--muted);
-}
-
+/* Slice on a TV (Tv.tsx), inside the shared TV screen (src/lib/rooms/tv), in Slice's colours (the .page tokens). */
 .head {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -50,65 +28,6 @@
   justify-content: center;
   gap: 16px;
   text-align: center;
-}
-
-.lobbyTitle {
-  margin: 0;
-  font: 600 1.7rem var(--f-display);
-}
-
-.ways {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: stretch;
-  gap: 22px;
-  width: 100%;
-}
-
-.way {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 0;
-  padding: 18px;
-  border: 1.5px solid var(--line);
-  border-radius: 16px;
-  background: var(--field);
-  font-size: 1.2rem;
-  color: var(--muted);
-}
-
-.qr {
-  width: 160px;
-  height: 160px;
-  color: var(--chalk);
-}
-
-.or {
-  align-self: center;
-  margin: 0;
-  font: 600 1.4rem var(--f-display);
-  color: var(--muted);
-}
-
-.wayText {
-  margin: 0;
-  line-height: 1.4;
-}
-
-.wayText strong {
-  color: var(--chalk);
-}
-
-.code {
-  margin: 0;
-  font-size: 4.6rem;
-  line-height: 1;
-  letter-spacing: 0.16em;
-  /* The spacing after the last letter, so the code sits in the middle. */
-  margin-right: -0.16em;
 }
 
 .lobbyPlayers {

@@ -1,7 +1,7 @@
 // Slice on a TV (the /tv page): the room, big, for everyone to watch while their phones are the controllers. The TV
 // isn't a player and can't do anything; it only shows. It plays the room's music and every sound the whole room
 // shares, so phones only play what happens to you (useSounds.ts).
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { type PublicPlayer, type RoomView } from "../protocol";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useSliceSounds, useTicks } from "../lib/useSounds";
@@ -10,7 +10,7 @@ import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
-import QrCode from "../../../lib/QrCode";
+import { TvConnecting, TvJoin, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Hearts, { HeartLossBurst } from "./Hearts";
 import Pie, { AnswerList, MissChips } from "./Pie";
 import { describe, dot, wrongGuesses } from "./Room";
@@ -18,14 +18,10 @@ import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 import tv from "./Tv.module.css";
 
-/** The TV screen is laid out at this size, then scaled to fill the screen (see useFit). */
-const WIDTH = 960;
-const HEIGHT = 540;
-
 interface Props {
   code: string;
-  /** Back to entering a code, with why (the room's gone, or the host disconnected this TV). */
-  onExit: (message?: string) => void;
+  /** Back to entering a code: the room's gone (`no_room`), or the host disconnected this TV (`kicked`). */
+  onExit: (reason?: "no_room" | "kicked") => void;
 }
 
 export default function SliceTv({ code, onExit }: Props) {
@@ -39,17 +35,10 @@ export default function SliceTv({ code, onExit }: Props) {
     return stopMusic;
   }, [music]);
   useEffect(() => {
-    if (error) onExit(error === "kicked" ? "The host disconnected this TV." : "There's no Slice room with that code.");
+    if (error) onExit(error === "kicked" ? "kicked" : "no_room");
   }, [error, onExit]);
-  const zoom = useFit();
 
-  if (!room) {
-    return (
-      <div className={tv.stage}>
-        <p className={tv.connecting}>{status === "closed" ? "Couldn't connect to the room." : `Connecting to room ${code}…`}</p>
-      </div>
-    );
-  }
+  if (!room) return <TvConnecting code={code} failed={status === "closed"} />;
 
   return (
     <>
@@ -57,47 +46,33 @@ export default function SliceTv({ code, onExit }: Props) {
       {(room.phase === "turns" || room.phase === "reveal") && (
         <HeartLossBurst key={room.round} lives={room.lives} players={room.players} you="" />
       )}
-      <div className={tv.stage}>
-        <div className={tv.canvas} style={{ zoom, width: WIDTH, height: HEIGHT }}>
-          <header className={tv.head}>
-            <span className={tv.brand}>Slice</span>
-            {room.phase === "turns" || room.phase === "reveal" ? (
-              <span>
-                Category <span className={ui.digits}>{room.round + 1}</span> of {room.totalRounds}
-              </span>
-            ) : (
-              <span />
-            )}
-            <span className={tv.headRight}>
-              {/* The lobby shows the code big already. */}
-              {room.phase !== "lobby" && (
-                <span>
-                  Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
-                </span>
-              )}
-              <SoundToggle />
+      <TvStage>
+        <header className={tv.head}>
+          <span className={tv.brand}>Slice</span>
+          {room.phase === "turns" || room.phase === "reveal" ? (
+            <span>
+              Category <span className={ui.digits}>{room.round + 1}</span> of {room.totalRounds}
             </span>
-          </header>
-          {room.phase === "lobby" && <TvLobby room={room} />}
-          {room.phase === "turns" && <TvTurns room={room} />}
-          {room.phase === "reveal" && <TvReveal room={room} />}
-          {room.phase === "finished" && <TvFinal room={room} />}
-        </div>
-      </div>
+          ) : (
+            <span />
+          )}
+          <span className={tv.headRight}>
+            {/* The lobby shows the code big already. */}
+            {room.phase !== "lobby" && (
+              <span>
+                Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
+              </span>
+            )}
+            <SoundToggle />
+          </span>
+        </header>
+        {room.phase === "lobby" && <TvLobby room={room} />}
+        {room.phase === "turns" && <TvTurns room={room} />}
+        {room.phase === "reveal" && <TvReveal room={room} />}
+        {room.phase === "finished" && <TvFinal room={room} />}
+      </TvStage>
     </>
   );
-}
-
-/** How much to scale the WIDTH × HEIGHT screen so it fills the window without spilling over. */
-function useFit(): number {
-  const fit = () => Math.min(window.innerWidth / WIDTH, window.innerHeight / HEIGHT);
-  const [zoom, setZoom] = useState(fit);
-  useEffect(() => {
-    const onResize = () => setZoom(fit());
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return zoom;
 }
 
 function TvLobby({ room }: { room: RoomView }) {
@@ -106,23 +81,7 @@ function TvLobby({ room }: { room: RoomView }) {
   const rounds = Math.min(room.settings.rounds, room.categoryCount);
   return (
     <div className={tv.lobby}>
-      <h2 className={tv.lobbyTitle}>Join on your phone</h2>
-      {/* Two ways in, side by side: scan the room's invite link, or type the code (scanning asks a new phone for a name first). */}
-      <div className={tv.ways}>
-        <figure className={tv.way}>
-          <QrCode className={tv.qr} text={`${location.origin}/slice?room=${room.code}`} label={`QR code to join room ${room.code}`} />
-          <figcaption>Scan the QR code</figcaption>
-        </figure>
-        <p className={tv.or}>or</p>
-        <div className={tv.way}>
-          <p className={tv.wayText}>
-            Go to <strong>{location.host}/slice</strong>
-            <br />
-            and enter
-          </p>
-          <p className={`${tv.code} ${ui.digits}`}>{room.code}</p>
-        </div>
-      </div>
+      <TvJoin game="slice" code={room.code} />
       <ul className={tv.lobbyPlayers} aria-label="Players">
         {room.players.map((p) => (
           <li key={p.id} className={p.connected ? "" : styles.away}>

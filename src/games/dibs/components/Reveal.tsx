@@ -16,6 +16,13 @@ const BEST_HOLD_MS = 2200;
 /** The best word's tiles light up gold, whoever found it. */
 const GOLD = "#f2a33a";
 
+/** How long the reveal of these words takes, start to finish (milliseconds): phones wait this long while a TV plays it. */
+export function revealMs(claims: RoomView["claims"]): number {
+  let ms = 500 + 700;
+  for (const c of claims) ms += c.hidden ? BEST_INTRO_MS + c.word.length * BEST_TILE_MS + BEST_HOLD_MS : WORD_MS;
+  return ms;
+}
+
 interface Step {
   word: string;
   points: number;
@@ -30,9 +37,19 @@ interface Step {
  * in the colour of whoever called dibs on it, adding to their score. Every word gets the same time; a theme word is
  * marked in gold, with its chime. The best word comes last and gets the stage: the card goes dark, its tiles light up
  * gold slowly, then a fanfare and a shower of stars. The host can skip to the end, for everyone. Nobody sees the points
- * until now.
+ * until now. `tv`: bigger, filling a TV's screen (see Tv.tsx).
  */
-export default function Reveal({ room, onDone, onSkip }: { room: RoomView; onDone: () => void; onSkip?: () => void }) {
+export default function Reveal({
+  room,
+  onDone,
+  onSkip,
+  tv = false,
+}: {
+  room: RoomView;
+  onDone: () => void;
+  onSkip?: () => void;
+  tv?: boolean;
+}) {
   const grid = room.grid!;
   // The words to reveal, worked out once when the reveal starts. Later room updates (someone reconnecting, the host
   // changing) bring the same words in a new list: they mustn't restart the reveal, or the points it has already
@@ -117,7 +134,7 @@ export default function Reveal({ room, onDone, onSkip }: { room: RoomView; onDon
   // The best word has the stage to itself: the card goes dark, and its tiles light up gold.
   const best = intro || !!step?.hidden;
   return (
-    <section className={`${ui.panel} ${styles.reveal} ${best ? styles.revealBest : ""}`} aria-live="polite">
+    <section className={`${ui.panel} ${styles.reveal} ${best ? styles.revealBest : ""} ${tv ? styles.revealTv : ""}`} aria-live="polite">
       <span className={styles.kicker}>{best ? "And finally" : "Time's up! Here's who got what"}</span>
       <div className={styles.revealNow}>
         {intro ? (

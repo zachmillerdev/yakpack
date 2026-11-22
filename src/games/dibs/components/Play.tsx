@@ -18,22 +18,24 @@ interface Props {
   onWord: (word: string) => Verdict;
   /** Background music while the clock runs: the Daily only (with friends, everyone's phones would play it at once). */
   music?: boolean;
+  /** A TV is showing the room: it plays the countdown and "Time's up!" sounds, so this phone only plays your words'. */
+  quiet?: boolean;
 }
 
 /** One round in play: the theme and clock, messages, the word being traced, and the grid. Scores wait for the end. */
-export default function Play({ grid, startsAt, deadline, toast, themeCount, onWord, music = false }: Props) {
+export default function Play({ grid, startsAt, deadline, toast, themeCount, onWord, music = false, quiet = false }: Props) {
   const now = useNow(true);
   usePageLocked();
   // The countdown: 3, 2, 1 (a tick each), then the round starts.
   const count = now < startsAt ? Math.ceil((startsAt - now) / 1000) : 0;
   useEffect(() => {
-    if (count > 0) play("tick");
-  }, [count]);
+    if (count > 0 && !quiet) play("tick");
+  }, [count, quiet]);
   const started = count === 0;
   const [wasCounting] = useState(!started);
   useEffect(() => {
-    if (started && wasCounting) play("start");
-  }, [started, wasCounting]);
+    if (started && wasCounting && !quiet) play("start");
+  }, [started, wasCounting, quiet]);
   // Music while the clock runs (if this round has it), starting just after the "start" notes.
   const running = started && now < deadline;
   useEffect(() => {
@@ -47,8 +49,8 @@ export default function Play({ grid, startsAt, deadline, toast, themeCount, onWo
   const ranHere = useRef(false);
   useEffect(() => {
     if (running) ranHere.current = true;
-    else if (timeUp && ranHere.current) play("timesUp");
-  }, [running, timeUp]);
+    else if (timeUp && ranHere.current && !quiet) play("timesUp");
+  }, [running, timeUp, quiet]);
   const [current, setCurrent] = useState("");
   // The word just sent, kept on screen for a moment: in red, shaking, if it isn't a word.
   const [sent, setSent] = useState<{ word: string; verdict: Verdict; at: number } | null>(null);

@@ -1,0 +1,134 @@
+/* A game's TV screen (TvStage.tsx) and the host's TV card (TvCard.tsx), in the game's own colours (its .page tokens). */
+.stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 32px 18px;
+  overflow: hidden;
+}
+
+.connecting {
+  font: 500 1.4rem var(--f-body);
+  color: var(--muted);
+}
+
+/* The lobby: scan, or type the code, side by side. */
+.joinTitle {
+  margin: 0;
+  font: 600 1.7rem var(--f-display);
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 22px;
+  width: 100%;
+}
+
+.way {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.qr {
+  width: 160px;
+  height: 160px;
+  color: var(--chalk);
+}
+
+.or {
+  align-self: center;
+  margin: 0;
+  font: 600 1.4rem var(--f-display);
+  color: var(--muted);
+}
+
+.wayText {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.wayText strong {
+  color: var(--chalk);
+}
+
+.code {
+  margin: 0;
+  font-size: 4.6rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  /* The spacing after the last letter, so the code sits in the middle. */
+  margin-right: -0.16em;
+}
+
+/* The host's TV card. */
+.tvIcon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tvCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.tvCard .tvIcon {
+  width: 22px;
+  height: 22px;
+  color: var(--amber);
+}
+
+.tvCardText {
+  flex: 1;
+}
+
+.tvCardText span {
+  color: var(--muted);
+}
+
+.tvOn {
+  border-color: var(--good);
+}
+
+.tvOn .tvIcon,
+.tvOn .tvCardText {
+  color: var(--good);
+}
+
+.tvDrop {
+  padding: 2px 8px;
+  border-color: transparent;
+  color: var(--muted);
+}

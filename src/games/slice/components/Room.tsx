@@ -29,6 +29,7 @@ import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
+import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -218,7 +219,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             </li>
           ))}
         </ul>
-        <TvCard room={room} isHost={isHost} send={send} />
+        <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />
       </section>
 
       <section className={ui.panel}>
@@ -298,51 +299,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         </ActionBar>
       )}
     </>
-  );
-}
-
-/** A small TV, for the lobby's TV card and "on the TV" notes. */
-function TvIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className={styles.tvIcon} aria-hidden="true">
-      <rect x="3" y="4" width="18" height="13" rx="2" />
-      <path d="M8 21h8M12 17v4" />
-    </svg>
-  );
-}
-
-/**
- * In the lobby: the host's reminder that the room can be shown on a TV (/tv), or, once one is showing it, that it's
- * connected, which the host can undo.
- */
-function TvCard({ room, isHost, send }: { room: RoomView; isHost: boolean; send: Send }) {
-  if (room.screens > 0) {
-    return (
-      <div className={`${styles.tvCard} ${styles.tvOn}`}>
-        <TvIcon />
-        <strong className={styles.tvCardText}>TV connected</strong>
-        {isHost && (
-          <button
-            className={`${ui.btn} ${styles.tvDrop}`}
-            type="button"
-            aria-label="Disconnect TV"
-            title="Disconnect TV"
-            onClick={() => send({ type: "dropScreens" })}
-          >
-            ✕
-          </button>
-        )}
-      </div>
-    );
-  }
-  if (!isHost) return null;
-  return (
-    <div className={styles.tvCard}>
-      <TvIcon />
-      <span className={styles.tvCardText}>
-        <strong>Playing on a TV?</strong> <span>Open {location.host}/tv there</span>
-      </span>
-    </div>
   );
 }
 

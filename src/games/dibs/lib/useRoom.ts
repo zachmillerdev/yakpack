@@ -1,5 +1,5 @@
 // Dibs' room connection: the shared room socket (src/lib/rooms), with Dibs' messages.
-import { ticketStore } from "../../../lib/rooms/tickets";
+import { ticketStore, type TicketStore } from "../../../lib/rooms/tickets";
 import { useRoomSocket, type RoomConnection } from "../../../lib/rooms/useRoomSocket";
 import type { ClaimResult, ClientMessage, JoinError, RoomView } from "../protocol";
 
@@ -23,5 +23,20 @@ export function useRoom(
     onMessage: (msg) => {
       if (msg.type === "claimed") onClaimed((msg as { type: "claimed"; claim: ClaimResult }).claim);
     },
+  });
+}
+
+/** A TV has nothing to reconnect as: it just connects again as a TV. */
+const noTickets: TicketStore = { load: () => null, save: () => {}, forget: () => {} };
+
+/** A TV showing a room (see Tv.tsx): every update, as nobody in particular (`you` is empty). */
+export function useRoomScreen(code: string): RoomConnection<RoomView, ClientMessage, JoinError> {
+  return useRoomSocket<RoomView, ClientMessage, JoinError>({
+    code,
+    name: "",
+    path: `/api/dibs/rooms/${code}/ws`,
+    tickets: noTickets,
+    screenKey: () => "",
+    screen: true,
   });
 }

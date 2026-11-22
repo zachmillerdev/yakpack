@@ -60,6 +60,8 @@ export interface RoomView {
   gameId: string | null;
   /** The host skipped the end-of-round reveal: everyone goes straight to the standings. */
   revealSkipped: boolean;
+  /** How many TVs are showing the room (see /tv). While there's one, it plays the reveal and the room's sounds. */
+  screens: number;
 }
 
 export type ClientMessage =
@@ -71,6 +73,8 @@ export type ClientMessage =
   | { type: "lobby" }
   | { type: "skipReveal" }
   | { type: "kick"; playerId: string }
+  /** The host disconnects every TV showing the room. */
+  | { type: "dropScreens" }
   | { type: "leave" };
 
 export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked";

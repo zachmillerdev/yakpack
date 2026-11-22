@@ -9,7 +9,7 @@ import { dailyDay } from "../src/lib/daily/daily";
 import { pointsFor } from "../src/games/dibs/settings";
 import type { DailyToday, DibsGameResult } from "../src/lib/apiTypes";
 import type { PublicGrid, RoomView, ServerMessage } from "../src/games/dibs/protocol";
-import { call, getJson, newGuest } from "./test/helpers";
+import { call, connect, getJson, newGuest } from "./test/helpers";
 import { createRoom, drop, editRoom, join as joinRoom, readRoom, refused, roomStub, type Player } from "./test/rooms";
 
 type P = Player<RoomView>;
@@ -138,6 +138,53 @@ const skipCountdown = (code: string) => editRoom<{ startedAt: number }>("dibs", 
 
 /** The next reply to a claim. */
 const claimed = async (p: P) => (await p.next<Extract<ServerMessage, { type: "claimed" }>>((m) => m.type === "claimed")).claim;
+
+describe("a TV showing a room", () => {
+  /** Connect a TV to the room, and wait for its first look at the room (or its error). */
+  async function tv(code: string): Promise<{ client: Awaited<ReturnType<typeof connect>>; first: Record<string, unknown> }> {
+    const client = await connect(`/api/dibs/rooms/${code}/ws?screen=1`);
+    return { client, first: await client.next((m) => m.type === "state" || m.type === "error") };
+  }
+
+  it("gets every update without being a player, and phones hear it's there", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const screen = await tv(code);
+    expect(screen.first).toMatchObject({ type: "state", you: "", room: { screens: 1 } });
+    expect((screen.first.room as RoomView).players.map((p) => p.name)).toEqual(["Ann", "Bob"]);
+    await players[1].state((r) => r.screens === 1);
+    // It sees the round start and the words called, and sending anything does nothing.
+    screen.client.send({ type: "start" });
+    players[0].send({ type: "start" });
+    const view = await players[0].state((r) => r.phase === "playing");
+    await skipCountdown(code);
+    screen.client.send({ type: "claim", word: view.grid!.hidden });
+    players[1].send({ type: "claim", word: view.grid!.words[0] });
+    const seen = await screen.client.next((m) => m.type === "state" && (m.room as RoomView).claims.length === 1);
+    expect((seen.room as RoomView).claims[0].by).toBe(players[1].id);
+  });
+
+  it("isn't counted once it's gone", async () => {
+    const { code, players } = await lobby("Ann");
+    const screen = await tv(code);
+    await players[0].state((r) => r.screens === 1);
+    screen.client.ws.close(1000);
+    expect((await players[0].state((r) => r.screens === 0)).players).toHaveLength(1);
+  });
+
+  it("can be disconnected by the host, and only the host", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const screen = await tv(code);
+    await players[0].state((r) => r.screens === 1);
+    players[1].send({ type: "dropScreens" });
+    players[0].send({ type: "dropScreens" });
+    expect(await screen.client.next((m) => m.type === "error")).toMatchObject({ error: "kicked" });
+    await players[1].state((r) => r.screens === 0);
+  });
+
+  it("can't show a room that doesn't exist", async () => {
+    expect((await tv("ZZZZ")).first).toMatchObject({ type: "error", error: "no_room" });
+  });
+});
 
 describe("with friends", () => {
   it("gives each player a colour, and refuses bad names, names in use and a ninth player", async () => {
