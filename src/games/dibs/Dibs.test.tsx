@@ -656,6 +656,27 @@ describe("the reveal at the end of a round with friends", () => {
   });
 });
 
+describe("the last seconds of a round", () => {
+  /** The sounds played over the round's last 6 seconds, a second at a time (with `screens` TVs showing the room). */
+  async function lastSeconds(screens: number): Promise<string[]> {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/dibs?room=KQTR");
+    await inRoom(view({ phase: "playing", grid: GRID, startsAt: Date.now() - 54_000, deadline: Date.now() + 6_000, screens }));
+    sounds();
+    for (let i = 0; i < 7; i++) await act(() => vi.advanceTimersByTimeAsync(1_000));
+    return sounds();
+  }
+
+  it("ticks for each of the last 5 seconds, a double tick for the last, then time's up", async () => {
+    expect(await lastSeconds(0)).toEqual(["tick", "tick", "tick", "tick", "tickLast", "timesUp"]);
+  });
+
+  it("leaves the ticks to the TV when there is one", async () => {
+    expect(await lastSeconds(1)).toEqual([]);
+  });
+});
+
 describe("with a TV showing the room", () => {
   it("tells the host about TVs in the lobby, says when one's connected, and lets the host disconnect it", async () => {
     localStorage.setItem("ballpark:name", JSON.stringify("Ann"));

@@ -822,6 +822,20 @@
 .timer.low {
   background: var(--bad);
 }
+/* The last 5 seconds: the clock pops with each tick (it's re-keyed each second, so the pop runs again). */
+.timer.final {
+  animation: finalTick 0.4s ease-out;
+}
+@keyframes finalTick {
+  30% {
+    transform: scale(1.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer.final {
+    animation: none;
+  }
+}
 
 .grid {
   display: grid;

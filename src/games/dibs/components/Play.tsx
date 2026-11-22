@@ -18,8 +18,20 @@ interface Props {
   onWord: (word: string) => Verdict;
   /** Background music while the clock runs: the Daily only (with friends, everyone's phones would play it at once). */
   music?: boolean;
-  /** A TV is showing the room: it plays the countdown and "Time's up!" sounds, so this phone only plays your words'. */
+  /** A TV is showing the room: it plays the countdown, last seconds and "Time's up!", so this phone only plays your words'. */
   quiet?: boolean;
+}
+
+/** The last seconds of a round: a tick each second (a double one for the last), and the clock pulses, so "Time's up!" doesn't come out of nowhere. */
+export const FINAL_SECONDS = 5;
+
+/** The last seconds' ticks, while `active` (the round's running, and this screen plays the room's sounds). */
+export function useFinalTicks(msLeft: number, active: boolean): void {
+  const secondsLeft = Math.ceil(msLeft / 1000);
+  useEffect(() => {
+    if (!active || secondsLeft <= 0 || secondsLeft > FINAL_SECONDS) return;
+    play(secondsLeft === 1 ? "tickLast" : "tick");
+  }, [secondsLeft, active]);
 }
 
 /** One round in play: the theme and clock, messages, the word being traced, and the grid. Scores wait for the end. */
@@ -87,6 +99,8 @@ export default function Play({ grid, startsAt, deadline, toast, themeCount, onWo
   const missed = !current && sent?.verdict === "bad";
   const theme = getTheme(grid.theme);
   const left = Math.min(deadline - now, deadline - startsAt);
+  useFinalTicks(left, running && !quiet);
+  const final = running && left <= FINAL_SECONDS * 1000;
   return (
     <div className={styles.play}>
       <div className={styles.playHead}>
@@ -102,7 +116,12 @@ export default function Play({ grid, startsAt, deadline, toast, themeCount, onWo
           )}
         </div>
         <div className={styles.timerBox}>
-          <span className={`${styles.timer} ${left < 15_000 ? styles.low : ""}`} role="timer" aria-label="Time left">
+          <span
+            key={final ? Math.ceil(left / 1000) : "clock"}
+            className={`${styles.timer} ${left < 15_000 ? styles.low : ""} ${final ? styles.final : ""}`}
+            role="timer"
+            aria-label="Time left"
+          >
             {clock(left)}
           </span>
         </div>

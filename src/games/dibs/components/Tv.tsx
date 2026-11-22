@@ -1,7 +1,7 @@
 // Dibs on a TV (the /tv page): the room, big, for everyone to watch. Phones keep their own grid to trace on; the TV
 // shows the round's grid, theme and clock, how many words each player has (never which: those wait for the reveal),
-// then plays the reveal and shows the standings. It plays the room's music and shared sounds (the countdown, "Time's
-// up!", the reveal), so phones only play their own words'.
+// then plays the reveal and shows the standings. It plays the room's music and shared sounds (the countdown, the last
+// seconds' ticks, "Time's up!", the reveal), so phones only play their own words'.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
 import { HIDDEN_POINTS, TIME_UP_MS } from "../settings";
@@ -15,6 +15,7 @@ import SoundToggle from "../../ballpark/components/SoundToggle";
 import Grid from "./Grid";
 import Reveal from "./Reveal";
 import Words, { clock } from "./Words";
+import { FINAL_SECONDS, useFinalTicks } from "./Play";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 import tv from "./Tv.module.css";
@@ -151,6 +152,8 @@ function TvRound({ room }: { room: RoomView }) {
   useEffect(() => {
     if (timeUp && ranHere) play("timesUp");
   }, [timeUp, ranHere]);
+  // …and a tick for each of the last seconds.
+  useFinalTicks(Math.min(deadline - now, deadline - startsAt), started && !timeUp);
 
   if (!started) {
     return (
@@ -170,6 +173,7 @@ function TvRound({ room }: { room: RoomView }) {
   }
 
   const left = Math.min(deadline - now, deadline - startsAt);
+  const final = !timeUp && left <= FINAL_SECONDS * 1000;
   const words = new Map<string, number>();
   for (const c of room.claims) words.set(c.by, (words.get(c.by) ?? 0) + 1);
   // Most words first (a count, not points: nobody knows the score until the reveal).
@@ -189,7 +193,12 @@ function TvRound({ room }: { room: RoomView }) {
           <span className={`${styles.themeBadge} ${tv.theme}`}>
             <span aria-hidden="true">{theme?.emoji}</span> {theme?.title ?? grid.theme}
           </span>
-          <span className={`${styles.timer} ${tv.timer} ${left < 15_000 ? styles.low : ""}`} role="timer" aria-label="Time left">
+          <span
+            key={final ? Math.ceil(left / 1000) : "clock"}
+            className={`${styles.timer} ${tv.timer} ${left < 15_000 ? styles.low : ""} ${final ? styles.final : ""}`}
+            role="timer"
+            aria-label="Time left"
+          >
             {clock(left)}
           </span>
         </div>
