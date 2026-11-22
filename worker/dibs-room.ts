@@ -323,6 +323,8 @@ export class DibsRoom extends DurableObject<Env> {
       this.broadcast();
       return;
     }
+    // A TV is showing the room (maybe one that made it, see /tv): it's kept for whoever joins, until the TV goes.
+    if (room.emptySince && this.screens().length) room.emptySince = Date.now();
     if (room.emptySince && Date.now() - room.emptySince >= (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS) - 1000) {
       await this.destroy();
       return;

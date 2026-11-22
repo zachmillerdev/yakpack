@@ -636,6 +636,8 @@ export class SliceRoom extends DurableObject<Env> {
     const room = this.room;
     if (!room) return;
     const now = Date.now();
+    // A TV is showing the room (maybe one that made it, see /tv): it's kept for whoever joins, until the TV goes.
+    if (room.emptySince && this.screens().length) room.emptySince = now;
     // A daily pie is only deleted once it's finished and saved (the results then come from the database).
     if (room.emptySince && !room.players.some((p) => p.connected) && (!room.daily || room.gameId)) {
       const ttl = room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS;

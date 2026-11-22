@@ -1,6 +1,7 @@
 // The /tv page: show a room with friends on a TV (or any big screen) that everyone can see, while phones are the
-// controllers. Open it on the TV and enter the room's code. Slice and Dibs rooms: each game makes its own codes, so the
-// code is tried as a Slice room first, then as a Dibs room.
+// controllers. Open it on the TV and enter a room's code, or make a new room there: then everyone joins from their
+// phones, and the first to join is the host. Slice and Dibs rooms: each game makes its own codes, so a code is tried as
+// a Slice room first, then as a Dibs room.
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -12,8 +13,15 @@ import ui from "../games/ballpark/components/ui.module.css";
 import styles from "../games/slice/components/Slice.module.css";
 import sliceStyles from "../games/slice/Slice.module.css";
 import dibsStyles from "../games/dibs/Dibs.module.css";
+import tvStyles from "./Tv.module.css";
 
-type View = { kind: "form"; error?: string } | { kind: "show"; code: string; game: "slice" | "dibs" };
+type Game = "slice" | "dibs";
+const GAMES: { id: Game; name: string }[] = [
+  { id: "slice", name: "Slice" },
+  { id: "dibs", name: "Dibs" },
+];
+
+type View = { kind: "form"; error?: string } | { kind: "show"; code: string; game: Game };
 
 export default function Tv() {
   useDocumentTitle("TV · Yak Pack", "/icons/slice.svg");
@@ -22,6 +30,7 @@ export default function Tv() {
   // Show, as the TV can only play sound after one.
   const [code, setCode] = useState(() => (params.get("room") ?? "").toUpperCase());
   const [view, setView] = useState<View>({ kind: "form" });
+  const [creating, setCreating] = useState<Game | null>(null);
 
   const show = (e: FormEvent) => {
     e.preventDefault();
@@ -32,6 +41,24 @@ export default function Tv() {
     }
     setParams({ room: c }, { replace: true });
     setView({ kind: "show", code: c, game: "slice" });
+  };
+
+  // A new room, made here: nobody's in it yet, and the first to join from a phone is the host.
+  const create = async (game: Game) => {
+    setCreating(game);
+    setView({ kind: "form" });
+    try {
+      const res = await fetch(`/api/${game}/rooms`, { method: "POST" });
+      if (res.status === 429) throw new Error("You've created several rooms in the last minute. Wait a moment and try again.");
+      if (!res.ok) throw new Error("Couldn't create a room right now. Try again in a moment.");
+      const { code: newCode } = (await res.json()) as { code: string };
+      setCode(newCode);
+      setParams({ room: newCode }, { replace: true });
+      setView({ kind: "show", code: newCode, game });
+    } catch (err) {
+      setView({ kind: "form", error: err instanceof Error ? err.message : "Couldn't create a room right now." });
+    }
+    setCreating(null);
   };
 
   const exit = useCallback((reason?: "no_room" | "kicked") => {
@@ -68,9 +95,7 @@ export default function Tv() {
     <SliceShell>
       <section className={ui.panel}>
         <h2 className={`${ui.panelTitle} ${styles.plainTitle}`}>Show a room on this TV</h2>
-        <p className={ui.muted}>
-          Make a Slice or Dibs room on your phone, then enter its code here. Everyone plays on their phones and watches here.
-        </p>
+        <p className={ui.muted}>Everyone plays on their phones and watches here. Enter the code of a Slice or Dibs room, or start one.</p>
         <form className={styles.join} onSubmit={show}>
           <div className={styles.joinField}>
             <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="tv-code">
@@ -95,6 +120,18 @@ export default function Tv() {
             Show
           </button>
         </form>
+        <div className={tvStyles.newRoom}>
+          <span className={`${ui.label} ${styles.plainLabel}`}>New room</span>
+          <div className={tvStyles.games}>
+            {GAMES.map((g) => (
+              <button key={g.id} className={ui.btn} type="button" disabled={creating != null} onClick={() => void create(g.id)}>
+                <img src={`/icons/${g.id}.svg`} alt="" />
+                {creating === g.id ? "Starting…" : g.name}
+              </button>
+            ))}
+          </div>
+          <p className={`${ui.muted} ${tvStyles.hint}`}>The first to join from a phone is the host.</p>
+        </div>
         {view.error && (
           <p className={`${ui.error} ${styles.homeError}`} role="alert">
             {view.error}

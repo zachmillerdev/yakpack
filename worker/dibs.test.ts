@@ -10,7 +10,7 @@ import { pointsFor } from "../src/games/dibs/settings";
 import type { DailyToday, DibsGameResult } from "../src/lib/apiTypes";
 import type { PublicGrid, RoomView, ServerMessage } from "../src/games/dibs/protocol";
 import { call, connect, getJson, newGuest } from "./test/helpers";
-import { createRoom, drop, editRoom, join as joinRoom, readRoom, refused, roomStub, type Player } from "./test/rooms";
+import { createRoom, drop, editRoom, eventually, join as joinRoom, type Player, readRoom, refused, roomStub } from "./test/rooms";
 
 type P = Player<RoomView>;
 const join = (code: string, name: string, opts?: { cookie?: string; token?: string }) => joinRoom<RoomView>("dibs", code, name, opts);
@@ -179,6 +179,28 @@ describe("a TV showing a room", () => {
     players[0].send({ type: "dropScreens" });
     expect(await screen.client.next((m) => m.type === "error")).toMatchObject({ error: "kicked" });
     await players[1].state((r) => r.screens === 0);
+  });
+
+  it("keeps a room nobody's joined while it shows it (a room made on the TV), then lets it go", async () => {
+    const code = await createRoom("dibs");
+    const screen = await tv(code);
+    const longAgo = (r: { emptySince: number | null } | null) => {
+      if (r) r.emptySince = Date.now() - 60 * 60 * 1000;
+    };
+    await editRoom("dibs", code, longAgo);
+    await runDurableObjectAlarm(roomStub("dibs", code));
+    expect(await readRoom("dibs", code)).not.toBeNull();
+    // The first to join is the host.
+    const ann = await join(code, "Ann");
+    expect((await ann.state((r) => r.players.length === 1)).players[0].isHost).toBe(true);
+    ann.send({ type: "leave" });
+    // The TV's gone: the room goes too.
+    screen.client.ws.close(1000);
+    await eventually(async () => {
+      await editRoom("dibs", code, longAgo);
+      await runDurableObjectAlarm(roomStub("dibs", code));
+      return (await readRoom("dibs", code)) === null;
+    });
   });
 
   it("can't show a room that doesn't exist", async () => {

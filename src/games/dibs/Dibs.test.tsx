@@ -2,7 +2,7 @@
 // (lobby, a round with someone else calling dibs first, game over). FakeWebSocket plays the room server.
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderApp } from "../../test/render";
+import { location, renderApp } from "../../test/render";
 import { api, calls, type ApiCall } from "../../test/api";
 import { FakeWebSocket } from "../../test/socket";
 import { dailyDay } from "../../lib/daily/daily";
@@ -807,6 +807,21 @@ describe("the TV page, with a Dibs room", () => {
     // The host disconnects it: back to the code.
     act(() => ws.receive({ type: "error", error: "kicked" }));
     expect(await screen.findByText("The host disconnected this TV.")).toBeInTheDocument();
+  });
+
+  it("starts a new room here, which waits for players", async () => {
+    api({ "POST /api/dibs/rooms": { code: "NEWR" } });
+    const { user } = renderApp("/tv");
+    expect(screen.getByText("The first to join from a phone is the host.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Dibs" }));
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toContain("POST /api/dibs/rooms");
+    // Straight to the Dibs room: no need to try it as a Slice room first.
+    await waitFor(() => expect(FakeWebSocket.last()?.path).toBe("/api/dibs/rooms/NEWR/ws"));
+    expect(location.current).toBe("/tv?room=NEWR");
+    const ws = FakeWebSocket.last();
+    ws.accept();
+    act(() => ws.receive({ type: "state", you: "", room: view({ code: "NEWR", players: [], screens: 1 }) }));
+    expect(screen.getByText("Waiting for players · 5×5 grid · 2 min · a surprise theme")).toBeInTheDocument();
   });
 
   it("says when a code isn't a Slice or Dibs room", async () => {

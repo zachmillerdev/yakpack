@@ -1,0 +1,29 @@
+/* The /tv page's form: a room's code, or a new room. */
+.newRoom {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--line);
+}
+
+.games {
+  display: flex;
+  gap: 10px;
+}
+
+.games button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.games img {
+  width: 22px;
+  height: 22px;
+}
+
+.hint {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+}
