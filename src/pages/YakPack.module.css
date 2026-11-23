@@ -34,9 +34,17 @@
   color-scheme: dark;
 }
 
+/* What's picked (with the keyboard, or a TV remote's arrows): a butter ring with a soft glow, following the corners.
+   (A ring of shadow, not an outline: older TV browsers draw an outline as a plain rectangle.) */
 .page a:focus-visible {
-  outline: 2px solid var(--butter);
-  outline-offset: 3px;
+  outline: 2px solid transparent;
+  box-shadow:
+    0 0 0 2px var(--butter),
+    0 0 0 7px rgba(240, 181, 74, 0.22);
+}
+
+.footer a:focus-visible {
+  border-radius: 4px;
 }
 
 /* Prayer flags strung across the top of the page. */
@@ -208,6 +216,20 @@
   transform: translateY(-3px);
   border-color: var(--butter);
   box-shadow: 0 14px 28px -18px rgba(43, 29, 20, 0.45);
+}
+
+/* Picked: lifted like a hover, with the ring. */
+.page .card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--butter);
+  box-shadow:
+    0 0 0 1px var(--butter),
+    0 0 0 7px rgba(240, 181, 74, 0.22),
+    0 14px 28px -18px rgba(43, 29, 20, 0.45);
+}
+
+.card:focus-visible .play {
+  color: var(--butter);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -745,6 +767,19 @@
 
 .tvBanner:hover {
   border-color: var(--butter);
+}
+
+/* Picked (the first thing a TV remote's arrows land on): the ring, a warmer glow, and its button lit up. */
+.page .tvBanner:focus-visible {
+  border-color: var(--butter);
+  background: rgba(240, 181, 74, 0.13);
+  box-shadow:
+    0 0 0 1px var(--butter),
+    0 0 0 7px rgba(240, 181, 74, 0.22);
+}
+
+.tvBanner:focus-visible .tvBannerButton {
+  box-shadow: 0 0 18px rgba(240, 181, 74, 0.55);
 }
 
 .tvBannerIcon {

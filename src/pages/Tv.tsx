@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
-import { useArrowKeys } from "../lib/useArrowKeys";
+import { openKeyboard, useArrowKeys } from "../lib/useArrowKeys";
 import type { MovedMessage } from "../lib/rooms/switch";
 import { CODE_PATTERN } from "../games/slice/protocol";
 import { SliceShell } from "../games/slice/Slice";
@@ -144,6 +144,13 @@ export default function Tv() {
                   setCode(e.target.value.toUpperCase());
                   setView({ kind: "form" });
                 }}
+                // A remote's OK before there's a whole code: the keyboard, to type one (not "Room codes are 4 letters").
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" || CODE_PATTERN.test(code.trim())) return;
+                  e.preventDefault();
+                  openKeyboard(e.currentTarget);
+                }}
+                inputMode="text"
               />
               <button className={`${ui.btn} ${ui.primary}`} type="submit">
                 Show

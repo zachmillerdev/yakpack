@@ -483,7 +483,10 @@ describe("the TV page", () => {
     const { user } = renderApp("/tv");
     // No game's How to play: the game's picked here, or comes with the room.
     expect(screen.queryByRole("button", { name: "How to play" })).toBeNull();
-    await user.type(screen.getByLabelText("Room code"), "kq");
+    // A remote's OK on the box before a code is typed: no "4 letters" telling-off (the keyboard comes up instead).
+    await user.type(screen.getByLabelText("Room code"), "kq{Enter}");
+    expect(screen.queryByText("Room codes are 4 letters, like KQTR.")).toBeNull();
+    expect(screen.getByLabelText("Room code")).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Show" }));
     expect(screen.getByText("Room codes are 4 letters, like KQTR.")).toBeInTheDocument();
     await user.type(screen.getByLabelText("Room code"), "tr");

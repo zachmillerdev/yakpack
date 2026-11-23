@@ -29,6 +29,17 @@ export function useArrowKeys(start?: string): void {
   }, [start]);
 }
 
+/**
+ * Bring up the on-screen keyboard for a text box a remote's arrows moved to. A TV only shows it when the box is
+ * picked by the player, not when the arrows land on it: so on OK (Enter), the box is let go and picked again, from
+ * the press itself (with the click a tap would make).
+ */
+export function openKeyboard(input: HTMLInputElement): void {
+  input.blur();
+  input.focus();
+  input.click();
+}
+
 /** Whether the element uses this arrow itself: a text box, for moving along its text (until the caret reaches the end). */
 function keepsArrow(el: HTMLElement, direction: Direction): boolean {
   if (el instanceof HTMLSelectElement) return direction === "up" || direction === "down";
