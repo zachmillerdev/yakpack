@@ -27,9 +27,11 @@ describe("Yak Pack", () => {
     expect(location.current).toBe("/think-twice");
   });
 
-  it("offers to start a room on a TV", async () => {
+  it("says how to play on a TV (its address, opened on the TV), and links there for a TV that's already here", async () => {
     const { user } = renderApp("/");
-    await user.click(screen.getByRole("link", { name: /Start on a TV/ }));
+    const box = screen.getByRole("region", { name: "Playing together on a TV?" });
+    expect(within(box).getAllByText(`${window.location.host}/tv`).length).toBeGreaterThan(0);
+    await user.click(within(box).getByRole("link", { name: "Open it here →" }));
     expect(location.current).toBe("/tv");
   });
 

@@ -751,85 +751,248 @@
 }
 
 /* "Playing together?": a link to start a room on a TV (/tv). Hidden on small screens, which are the phones. */
-.tvBanner {
+/* Playing on a TV: a TV with the /tv address in its browser, and how it works beside it. */
+.tvBox {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin: 0 0 28px;
-  padding: 16px 20px;
-  border: 1px solid rgba(240, 181, 74, 0.45);
-  border-radius: 14px;
-  background: rgba(240, 181, 74, 0.07);
-  color: var(--ink);
-  text-decoration: none;
-  transition: border-color 0.15s ease;
+  gap: 34px;
+  margin: 0 0 30px;
+  padding: 22px 30px 22px 26px;
+  border: 1px solid rgba(240, 181, 74, 0.42);
+  border-radius: 18px;
+  background: radial-gradient(ellipse 60% 120% at 0% 50%, rgba(240, 181, 74, 0.1), transparent 70%), rgba(240, 181, 74, 0.04);
 }
 
-.tvBanner:hover {
-  border-color: var(--butter);
-}
-
-/* Picked (the first thing a TV remote's arrows land on): the ring, a warmer glow, and its button lit up. */
-.page .tvBanner:focus-visible {
-  border-color: var(--butter);
-  background: rgba(240, 181, 74, 0.13);
-  box-shadow:
-    0 0 0 1px var(--butter),
-    0 0 0 7px rgba(240, 181, 74, 0.22);
-}
-
-.tvBanner:focus-visible .tvBannerButton {
-  box-shadow: 0 0 18px rgba(240, 181, 74, 0.55);
-}
-
-.tvBannerIcon {
+.tvSet {
   flex: none;
-  width: 44px;
-  height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tvBezel {
+  width: 300px;
+  height: 170px;
+  padding: 8px;
+  border-radius: 12px;
+  background: linear-gradient(#2e3a48, #222c37);
+  box-shadow:
+    0 14px 30px -14px rgba(0, 0, 0, 0.7),
+    0 0 40px rgba(240, 181, 74, 0.12);
+}
+
+.tvScreen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #0a0f15;
+}
+
+.tvBar {
+  padding: 8px 9px;
+  background: #1a222c;
+  border-bottom: 1px solid var(--line);
+}
+
+.tvField {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1.5px solid var(--butter);
+  border-radius: 6px;
+  background: var(--snow);
+  box-shadow: 0 0 0 3px rgba(240, 181, 74, 0.18);
+  font: 600 0.85rem var(--f-mono);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tvField svg {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5;
+}
+
+.tvCaret {
+  flex: none;
+  width: 2px;
+  height: 15px;
+  margin-left: -4px;
+  background: var(--butter);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tvCaret {
+    animation: blink 1s steps(1) infinite;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Yak Pack TV's games, small: Ballpark picked, Slice and Dibs either side. */
+.tvGames {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tvGameSlice,
+.tvGameDibs {
+  width: 46px;
+  height: 56px;
+  border-radius: 7px;
+  opacity: 0.5;
+  background: #fff8ee;
+}
+
+.tvGameDibs {
+  background: #e8f4f1;
+}
+
+.tvGameBallpark {
+  width: 72px;
+  height: 72px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: rgba(240, 181, 74, 0.14);
+  border: 1px solid #24503d;
+  border-radius: 9px;
+  background: #07130e;
+}
+
+.tvGameBallpark img {
+  width: 40px;
+  height: 40px;
+}
+
+.tvStand {
+  width: 90px;
+  height: 6px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: #2e3a48;
+  position: relative;
+}
+
+.tvStand::before {
+  content: "";
+  position: absolute;
+  left: 41px;
+  bottom: 6px;
+  width: 8px;
+  height: 12px;
+  background: #222c37;
+}
+
+.tvBoxText {
+  flex: 1;
+  min-width: 0;
+}
+
+.tvBoxText h2 {
+  margin: 0 0 6px;
+  font: 700 1.55rem / 1.15 var(--f-display);
+}
+
+.tvBoxText p {
+  margin: 0;
+  max-width: 560px;
+  color: var(--muted);
+}
+
+.tvAddress {
+  font: 600 1em var(--f-mono);
+  color: var(--butter);
+  white-space: nowrap;
+}
+
+.tvBoxShort {
+  display: none;
+}
+
+p.tvHere {
+  margin-top: 14px;
+  font-size: 0.88rem;
+}
+
+.tvHere a {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 5px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--wool);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tvHere a:hover,
+.tvHere a:focus-visible {
+  border-color: var(--butter);
   color: var(--butter);
 }
 
-.tvBannerIcon svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.tvBannerText {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.tvBannerText strong {
-  font: 700 1.1rem var(--f-display);
-}
-
-.tvBannerText span {
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.tvBannerButton {
-  flex: none;
-  padding: 9px 18px;
+.page .tvHere a:focus-visible {
   border-radius: 999px;
-  background: var(--butter);
-  color: #20160a;
-  font-weight: 600;
-  font-size: 0.92rem;
 }
 
+/* A phone: stacked, said shorter, and no "Open it here" (a phone isn't the TV). */
 @media (max-width: 680px) {
-  .tvBanner {
+  .tvBox {
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 20px 16px 18px;
+    text-align: center;
+    background: radial-gradient(ellipse 120% 60% at 50% 0%, rgba(240, 181, 74, 0.1), transparent 70%), rgba(240, 181, 74, 0.04);
+  }
+
+  .tvBezel {
+    width: 250px;
+    height: 140px;
+    padding: 7px;
+  }
+
+  .tvField {
+    height: 24px;
+    font-size: 0.8rem;
+  }
+
+  .tvGameSlice,
+  .tvGameDibs {
+    width: 36px;
+    height: 44px;
+  }
+
+  .tvGameBallpark {
+    width: 56px;
+    height: 56px;
+  }
+
+  .tvBoxText h2 {
+    font-size: 1.3rem;
+  }
+
+  .tvBoxLong,
+  .tvHere {
     display: none;
+  }
+
+  .tvBoxShort {
+    display: block;
   }
 }

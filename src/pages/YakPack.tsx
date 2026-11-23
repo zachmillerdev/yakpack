@@ -5,7 +5,6 @@ import Yak from "./Yak";
 import AccountButton from "./AccountButton";
 import Pie from "../games/slice/components/Pie";
 import { PLAYER_COLORS, type PublicAnswer, type PublicPlayer } from "../games/slice/protocol";
-import { TvIcon } from "../lib/rooms/tv/TvCard";
 import { useArrowKeys } from "../lib/useArrowKeys";
 import styles from "./YakPack.module.css";
 
@@ -60,10 +59,43 @@ const SLICE_SAMPLE: PublicAnswer[] = [
   { id: "USA", label: "United States", valueText: "", points: 8, foundBy: "c" },
 ];
 
+/**
+ * A TV with the /tv address typed into its browser, and Yak Pack TV's games behind it: where the address goes.
+ * Decorative (the text beside it says the same).
+ */
+function TvPicture({ address }: { address: string }) {
+  return (
+    <div className={styles.tvSet} aria-hidden="true">
+      <div className={styles.tvBezel}>
+        <div className={styles.tvScreen}>
+          <div className={styles.tvBar}>
+            <span className={styles.tvField}>
+              <svg viewBox="0 0 24 24">
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+              {address}
+              <span className={styles.tvCaret} />
+            </span>
+          </div>
+          <div className={styles.tvGames}>
+            <span className={styles.tvGameSlice} />
+            <span className={styles.tvGameBallpark}>
+              <img src="/icons/ballpark.svg" alt="" />
+            </span>
+            <span className={styles.tvGameDibs} />
+          </div>
+        </div>
+      </div>
+      <div className={styles.tvStand} />
+    </div>
+  );
+}
+
 /** Yak Pack, at /: every game on the site. */
 export default function YakPack() {
   useDocumentTitle("Yak Pack");
-  // A TV remote's arrows move around the page, starting at "Start on a TV".
+  // A TV remote's arrows move around the page, starting at "Open it here" (/tv).
   useArrowKeys("[data-arrow-start]");
 
   return (
@@ -82,17 +114,28 @@ export default function YakPack() {
       </header>
 
       <main className={styles.main}>
-        {/* Rooms can be started on a TV (/tv), with phones as the controllers. Not on small screens: those are the phones. */}
-        <Link className={styles.tvBanner} to="/tv" data-arrow-start>
-          <span className={styles.tvBannerIcon}>
-            <TvIcon />
-          </span>
-          <span className={styles.tvBannerText}>
-            <strong>Playing together?</strong>
-            <span>Start a room on your TV. Everyone joins on their phone.</span>
-          </span>
-          <span className={styles.tvBannerButton}>Start on a TV</span>
-        </Link>
+        {/* Rooms can be shown on a TV: open /tv in the TV's browser, and everyone joins on their phone. The page can
+            be open on the TV already, so a link there too (not on a phone: a phone isn't the TV). */}
+        <section className={styles.tvBox} aria-labelledby="tv-box-title">
+          <TvPicture address={`${location.host}/tv`} />
+          <div className={styles.tvBoxText}>
+            <h2 id="tv-box-title">Playing together on a TV?</h2>
+            <p className={styles.tvBoxLong}>
+              On your TV, open its web browser and go to <span className={styles.tvAddress}>{location.host}/tv</span>. Pick a game there,
+              and everyone joins with their phone.
+            </p>
+            <p className={styles.tvBoxShort}>
+              Open <span className={styles.tvAddress}>{location.host}/tv</span> in your TV&rsquo;s web browser. Everyone joins with their
+              phone.
+            </p>
+            <p className={styles.tvHere}>
+              On the TV now?{" "}
+              <Link to="/tv" data-arrow-start>
+                Open it here →
+              </Link>
+            </p>
+          </div>
+        </section>
         <h2 className={styles.sectionLabel}>Games</h2>
         <ul className={styles.grid}>
           {GAMES.map((game) => (

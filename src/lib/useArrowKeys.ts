@@ -1,6 +1,6 @@
 // Moving around a page with a TV remote's arrows: each arrow moves to the nearest button, link or box that way, and the
 // remote's middle button presses it (a TV browser sends it as Enter). Used on the pages a TV opens: the home page (to
-// reach "Start on a TV") and /tv.
+// reach "Open it here", for /tv) and /tv.
 import { useEffect } from "react";
 
 const FOCUSABLE =
