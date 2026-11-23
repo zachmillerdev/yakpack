@@ -120,19 +120,31 @@
   color: var(--muted);
 }
 
-/* The TV: each answer on one line, so 8 fit. A long name (a tie, like "Tracy / Washington / Newman / Pacino") takes
-   a second line, with its value after it, rather than running over the points; anything longer is cut short. */
+/* The TV: each answer on one line, so 8 fit. The value gets what room the name leaves, cut short with "…" (a long
+   one, like "$236.4 million (Portrait of Elisabeth Lederer, 2025)", would push the list off the screen). A long name
+   (a tie, like "Tracy / Washington / Newman / Pacino") takes a second line, and no value, rather than running over
+   the points; anything longer is cut short too. */
 .oneLine .answer {
+  flex-wrap: nowrap;
+  line-height: 1.25;
+}
+
+.oneLine .label {
+  flex: 0 1 auto;
+  min-width: 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  line-height: 1.25;
 }
 
-.oneLine .label {
-  margin-right: 8px;
+.oneLine .value {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hidden {
