@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import { useBackToDaily } from "../../../lib/daily/useBackToDaily";
+import { useResultsBack } from "../../../lib/daily/useResultsBack";
 import type { BallparkGameResult, GameResult } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
@@ -91,7 +91,7 @@ export default function Results() {
     }
   };
 
-  const back = useBackToDaily("ballpark", { to: "/ballpark/history", label: "Your games" });
+  const back = useResultsBack("ballpark", { to: "/ballpark/history", label: "Your games" });
   if (error || !game) {
     return (
       <BallparkShell back={back}>

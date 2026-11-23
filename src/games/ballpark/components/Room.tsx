@@ -414,7 +414,11 @@ function Final({ room, you, isHost, send }: PhaseProps) {
             <span className={ui.muted}>The host can start another game.</span>
           )}
           {room.gameId && (
-            <Link className={`${ui.btn} ${styles.results}`} to={`/ballpark/results/${room.gameId}`}>
+            <Link
+              className={`${ui.btn} ${styles.results}`}
+              to={`/ballpark/results/${room.gameId}`}
+              state={{ room: `/ballpark?room=${room.code}` }}
+            >
               Game summary →
             </Link>
           )}

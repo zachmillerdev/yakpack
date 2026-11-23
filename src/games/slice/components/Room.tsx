@@ -796,7 +796,7 @@ function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           <span className={ui.muted}>The host can start another game.</span>
         )}
         {room.gameId && (
-          <Link className={`${ui.btn} ${styles.results}`} to={`/slice/results/${room.gameId}`}>
+          <Link className={`${ui.btn} ${styles.results}`} to={`/slice/results/${room.gameId}`} state={{ room: `/slice?room=${room.code}` }}>
             Game summary →
           </Link>
         )}
