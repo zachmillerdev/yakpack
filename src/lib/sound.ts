@@ -665,27 +665,33 @@ const LOOPS: Record<Exclude<LoopName, TrackName>, Loop> = {
       }
     },
   },
-  /** Slice, on a TV (Tv.tsx), in the lobby and while turns are played: island bells in a 3-3-2 rhythm over C, F, C, G, with a sing-along tune. */
+  /** Slice, on a TV (Tv.tsx), in the lobby and while turns are played: island bells in a 3-3-2 rhythm over C, F, C, G, with a sing-along tune.
+   *  30 seconds: chimes alone, then the bass, then the shaker, then everything with the tune, twice round. */
   sunnyHop: {
-    bpm: 120,
-    bars: 4,
+    bpm: 128,
+    bars: 16,
     step(v, bar, s) {
+      const c = bar % 4;
       const chord = [
         [60, 64, 67],
         [60, 65, 69],
         [60, 64, 67],
         [59, 62, 67],
-      ][bar];
-      const root = [48, 41, 48, 43][bar];
+      ][c];
+      const root = [48, 41, 48, 43][c];
       const hit = [0, 3, 6, 8, 11, 14].indexOf(s);
       if (hit >= 0) {
         bell(v, chord[hit % 2 ? 2 : 1], 0.3, 0.06);
         bell(v, chord[0], 0.3, 0.04);
       }
-      if (s === 0 || s === 8) bass(v, root, 0.3, 0.3);
-      if (s === 6 || s === 14) bass(v, root + 7, 0.2, 0.2);
-      shaker(v, hit >= 0 ? 0.03 : 0.012);
-      const note = SUNNY_TUNE[bar]?.[s];
+      if (bar >= 2) {
+        if (s === 0 || s === 8) bass(v, root, 0.3, 0.3);
+        if (s === 6 || s === 14) bass(v, root + 7, 0.2, 0.2);
+      }
+      if (bar >= 5) shaker(v, hit >= 0 ? 0.03 : 0.012);
+      // A run up into the tune.
+      if (bar === 7 && s >= 12) bell(v, [67, 69, 71, 74][s - 12], 0.2, 0.08);
+      const note = bar >= 8 ? SUNNY_TUNE[c]?.[s] : undefined;
       if (note) bell(v, note, 0.45, 0.13);
     },
   },
