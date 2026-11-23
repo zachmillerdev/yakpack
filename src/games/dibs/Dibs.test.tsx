@@ -287,7 +287,7 @@ describe("playing the Daily", () => {
     expect(screen.getByRole("grid")).toBeInTheDocument();
     expect(sounds()).toEqual(["tick", "tick", "tick", "start"]);
     // The music starts with the clock, just after the "start" notes.
-    expect(vi.mocked(startMusic).mock.calls).toEqual([["hopscotch", 0.5]]);
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["musicBox", 0.5]]);
     expect(stopMusic).not.toHaveBeenCalled();
     expect(screen.getByText("Animals")).toBeInTheDocument();
     expect(screen.getByRole("timer")).toHaveTextContent("2:00");
@@ -786,7 +786,7 @@ describe("the TV page, with a Dibs room", () => {
     expect(screen.getByText("Scan the QR code")).toBeInTheDocument();
     expect(screen.getByText("Waiting for Ann to start · 5×5 grid · 2 min · a surprise theme")).toBeInTheDocument();
     // Music the whole time…
-    expect(vi.mocked(startMusic).mock.calls).toEqual([["hopscotch", 0]]);
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["musicBox", 0]]);
     vi.mocked(startMusic).mockClear();
 
     // The countdown (with no music), with a tick each second, then the grid and how many words each player has
@@ -799,7 +799,7 @@ describe("the TV page, with a Dibs room", () => {
     await act(() => vi.advanceTimersByTimeAsync(1_500));
     expect(sounds()).toEqual(["tick", "tick", "start"]);
     // …back on just after the "start" notes.
-    expect(vi.mocked(startMusic).mock.calls).toEqual([["hopscotch", 0.5]]);
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["musicBox", 0.5]]);
     show({
       phase: "playing",
       grid: GRID,

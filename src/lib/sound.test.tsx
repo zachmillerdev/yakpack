@@ -148,13 +148,13 @@ describe("music", () => {
     vi.useRealTimers();
   });
 
-  it.each<LoopName>(["hopscotch", "sunnyHop"])("plays %s round and round until it's stopped", (name) => {
+  it.each<LoopName>(["musicBox", "sunnyHop"])("plays %s round and round until it's stopped", (name) => {
     vi.useFakeTimers();
     tap();
     startMusic(name);
-    // 40 seconds: more than twice round either loop.
+    // 100 seconds: more than twice round either loop.
     let before = oscillators();
-    listen(40);
+    listen(100);
     expect(oscillators()).toBeGreaterThan(before + 200);
     stopMusic();
     before = oscillators();
@@ -201,7 +201,7 @@ describe("music", () => {
     vi.useFakeTimers();
     tap();
     const before = oscillators();
-    startMusic("hopscotch", 0.5);
+    startMusic("musicBox", 0.5);
     listen(0.3);
     expect(oscillators()).toBe(before);
     listen(0.4);
@@ -217,7 +217,7 @@ describe("music", () => {
       return gains[0].gain as { value: number; target: number | null };
     };
     let from = FakeAudioContext.nodes.length;
-    startMusic("hopscotch");
+    startMusic("musicBox");
     listen(0.5);
     const usual = volume().value;
     expect(usual).toBeGreaterThan(0);
@@ -240,7 +240,7 @@ describe("music", () => {
   it("goes quiet while muted or in a background tab, and carries on after", () => {
     vi.useFakeTimers();
     tap();
-    startMusic("hopscotch");
+    startMusic("musicBox");
     setMuted(true);
     let before = oscillators();
     listen(1);

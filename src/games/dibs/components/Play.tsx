@@ -52,7 +52,7 @@ export default function Play({ grid, startsAt, deadline, toast, themeCount, onWo
   const running = started && now < deadline;
   useEffect(() => {
     if (!running || !music) return;
-    startMusic("hopscotch", wasCounting ? 0.5 : 0);
+    startMusic("musicBox", wasCounting ? 0.5 : 0);
     return stopMusic;
   }, [running, wasCounting, music]);
   // Time's up: the grid dims and stops taking words, under a big "Time's up!" (with its sound, if the clock ran out

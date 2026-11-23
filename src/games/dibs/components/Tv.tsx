@@ -81,7 +81,7 @@ export default function DibsTv({ code, onExit, onMoved }: Props) {
   // (Started again only when `music` changes: the round ending mustn't restart it.)
   useEffect(() => {
     if (!music) return;
-    startMusic("hopscotch", afterCountdown ? 0.5 : 0);
+    startMusic("musicBox", afterCountdown ? 0.5 : 0);
     return stopMusic;
   }, [music]); // oxlint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
