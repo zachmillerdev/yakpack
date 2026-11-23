@@ -352,12 +352,6 @@ export class BallparkRoom extends DurableObject<Env> {
         break;
       }
 
-      case "reveal":
-        // The host can end a question early, for example when someone has stopped playing on an unlimited timer.
-        if (!isHost || room.phase !== "question" || room.daily) return;
-        this.revealAnswer();
-        break;
-
       case "next":
         if (!isHost || room.phase !== "reveal") return;
         if (room.round + 1 < room.questionIds.length) {

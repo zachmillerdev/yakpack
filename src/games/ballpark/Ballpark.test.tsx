@@ -269,8 +269,7 @@ describe("in a room", () => {
     });
     expect(screen.getByText("750,000 people")).toBeInTheDocument();
     expect(screen.getByText("Waiting for 1 more player…")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Reveal now" }));
-    expect(ws.messages.at(-1)).toEqual({ type: "reveal" });
+    expect(screen.queryByRole("button", { name: "Reveal now" })).toBeNull();
   });
 
   it("picks from a list for a pick question", async () => {

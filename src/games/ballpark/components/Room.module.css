@@ -120,15 +120,7 @@
   }
 }
 
-/* "Waiting for 2 more players…", with the host's Reveal now button beside it. */
+/* "Waiting for 2 more players…" */
 .waiting {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  margin-top: 14px; /* under the field */
-}
-
-.waiting p {
-  margin: 0;
+  margin: 14px 0 0; /* under the field */
 }

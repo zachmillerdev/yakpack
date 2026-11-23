@@ -91,7 +91,6 @@ export type ClientMessage =
   | { type: "start" }
   | { type: "guess"; value: number }
   | { type: "guess"; pick: string }
-  | { type: "reveal" }
   | { type: "next" }
   | { type: "playAgain" }
   | { type: "kick"; playerId: string }

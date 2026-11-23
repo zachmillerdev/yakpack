@@ -104,7 +104,7 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
         <MovedNote by={movedBy} game="ballpark" />
       )}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "question" && <QuestionPhase room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "question" && <QuestionPhase room={room} you={you} send={send} />}
       {room.phase === "reveal" && <RevealPhase room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "finished" &&
         (room.daily ? (
@@ -256,7 +256,7 @@ function ActionBar({ children }: { children: ReactNode }) {
   return <div className={ui.actionBar}>{children}</div>;
 }
 
-function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
+function QuestionPhase({ room, you, send }: Omit<PhaseProps, "isHost">) {
   const question = room.question!;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
@@ -285,16 +285,9 @@ function QuestionPhase({ room, you, isHost, send }: PhaseProps) {
         }
       >
         {room.yourGuess != null && (
-          <div className={styles.waiting}>
-            <p className={ui.muted}>
-              Waiting for {waitingOn} more {waitingOn === 1 ? "player" : "players"}…
-            </p>
-            {isHost && waitingOn > 0 && (
-              <button className={ui.btn} type="button" onClick={() => send({ type: "reveal" })}>
-                Reveal now
-              </button>
-            )}
-          </div>
+          <p className={`${ui.muted} ${styles.waiting}`}>
+            Waiting for {waitingOn} more {waitingOn === 1 ? "player" : "players"}…
+          </p>
         )}
       </QuestionCard>
       {/* A Daily is played alone, so it has no scoreboard. */}

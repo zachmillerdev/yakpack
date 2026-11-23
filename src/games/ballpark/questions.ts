@@ -1579,7 +1579,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "women-vote-first",
     kind: "History",
-    prompt: "In what year did New Zealand become the first country to give all women the vote in national elections?",
+    prompt: "New Zealand was the first country where all women could vote in national elections. In what year did that start?",
     unit: "year",
     answer: 1893,
     answerText: "1893",

@@ -106,7 +106,7 @@ describe("playing", () => {
     expect(saved.players.find((p) => p.name === "Ann")!.score).toBe(total);
   });
 
-  it("only lets the host change settings, start, reveal and move on", async () => {
+  it("only lets the host change settings, start and move on", async () => {
     const { players } = await lobby("Ann", "Bob");
     const [ann, bob] = players;
     bob.send({ type: "settings", settings: { rounds: 15, timer: 60 } });
@@ -117,11 +117,10 @@ describe("playing", () => {
     expect(view.settings).toEqual({ rounds: 15, timer: 45 });
     expect(view.phase).toBe("lobby");
     ann.send({ type: "start" });
-    await bob.state(phase("question"));
-    bob.send({ type: "reveal" });
-    ann.send({ type: "reveal" });
-    const revealed = await bob.state(phase("reveal"));
-    expect(revealed.reveal!.results.every((r) => r.guess === null && r.points === 0)).toBe(true);
+    const { question } = await bob.state(phase("question"));
+    ann.send(guessFor(question!));
+    bob.send(guessFor(question!));
+    await bob.state(phase("reveal"));
     bob.send({ type: "next" });
     ann.send({ type: "kick", playerId: bob.id });
     expect((await ann.state((r) => r.players.length === 1)).round).toBe(0);
@@ -347,7 +346,6 @@ describe("the Daily", () => {
 
     // Host controls don't apply to a Daily.
     me.send({ type: "settings", settings: { rounds: 5, timer: 0 } });
-    me.send({ type: "reveal" });
     for (let i = 0; i < 10; i++) {
       me.send(guessFor(view.question!, 40));
       view = await me.state(phase("reveal"));
