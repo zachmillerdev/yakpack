@@ -9,7 +9,8 @@ import { TvIcon } from "../lib/rooms/tv/TvCard";
 import styles from "./YakPack.module.css";
 
 // Prayer-flag colours, in their traditional order: blue, white, red, green, yellow.
-const FLAG_COUNT = 40;
+// Enough to span a very wide screen; the rest are cut off.
+const FLAG_COUNT = 120;
 
 export function PrayerFlags() {
   return (
@@ -21,17 +22,27 @@ export function PrayerFlags() {
   );
 }
 
+const RIDGES = (
+  <>
+    <path
+      className={styles.far}
+      d="M0 120 L0 78 L90 40 L170 70 L260 22 L360 66 L450 34 L540 72 L640 18 L740 60 L830 30 L930 70 L1030 26 L1120 58 L1200 40 L1200 120 Z"
+    />
+    <path
+      className={styles.near}
+      d="M0 120 L0 96 L120 62 L210 92 L320 54 L420 94 L520 64 L610 98 L720 58 L820 96 L930 66 L1040 100 L1130 72 L1200 90 L1200 120 Z"
+    />
+  </>
+);
+
+/** The ridges three times over (the middle one mirrored, so they join up), cut to the screen's width rather than
+ *  stretched to it, so they keep their shape on a very wide screen. */
 export function Mountains() {
   return (
-    <svg className={styles.mountains} viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
-      <path
-        className={styles.far}
-        d="M0 120 L0 78 L90 40 L170 70 L260 22 L360 66 L450 34 L540 72 L640 18 L740 60 L830 30 L930 70 L1030 26 L1120 58 L1200 40 L1200 120 Z"
-      />
-      <path
-        className={styles.near}
-        d="M0 120 L0 96 L120 62 L210 92 L320 54 L420 94 L520 64 L610 98 L720 58 L820 96 L930 66 L1040 100 L1130 72 L1200 90 L1200 120 Z"
-      />
+    <svg className={styles.mountains} viewBox="0 0 3600 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      {RIDGES}
+      <g transform="translate(2400 0) scale(-1 1)">{RIDGES}</g>
+      <g transform="translate(2400 0)">{RIDGES}</g>
     </svg>
   );
 }

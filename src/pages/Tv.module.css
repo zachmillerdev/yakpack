@@ -41,13 +41,12 @@
 }
 
 .games {
-  display: flex;
-  flex-wrap: wrap;
+  /* One above the other, all the same size (three don't fit in a row). */
+  display: grid;
   gap: 10px;
 }
 
 .games button {
-  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -72,10 +71,5 @@
 
   .or {
     justify-self: center;
-  }
-
-  /* The games one above the other, rather than two and one. */
-  .games {
-    flex-direction: column;
   }
 }
