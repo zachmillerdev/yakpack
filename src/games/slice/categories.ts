@@ -2524,7 +2524,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "highest-capitals",
-    title: "Highest capital cities",
+    title: "Highest capital cities by altitude",
     topic: "geography",
     measure: "Elevation",
     list: "capital",
