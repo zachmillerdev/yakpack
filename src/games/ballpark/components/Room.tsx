@@ -401,9 +401,15 @@ function Final({ room, you, isHost, send }: PhaseProps) {
         </p>
         <div className={ui.row}>
           {isHost ? (
-            <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "playAgain" })}>
-              Play again
-            </button>
+            // Play again starts another game straight away, with the same settings; Change settings goes back to the lobby.
+            <>
+              <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
+                Play again
+              </button>
+              <button className={ui.btn} type="button" onClick={() => send({ type: "playAgain" })}>
+                Change settings
+              </button>
+            </>
           ) : (
             <span className={ui.muted}>The host can start another game.</span>
           )}

@@ -273,6 +273,23 @@ describe("playing", () => {
     expect(view.category).toBeNull();
     expect(view.gameId).toBeNull();
   });
+
+  it("plays again straight from the results, with the same settings", async () => {
+    const { players } = await lobby("Ann");
+    let view = await start(players[0], { rounds: 5, timer: 45, lives: 1 });
+    for (let round = 0; round < 5; round++) {
+      players[0].send(wrong(view));
+      view = await players[0].state(phase("reveal"));
+      players[0].send({ type: "next" });
+      view = await players[0].state((r) => r.phase !== "reveal");
+    }
+    expect(view.phase).toBe("finished");
+    players[0].send({ type: "start" });
+    view = await players[0].state(phase("turns"));
+    expect(view.round).toBe(0);
+    expect(view.gameId).toBeNull();
+    expect(view.settings).toEqual({ rounds: 5, timer: 45, lives: 1 });
+  });
 });
 
 describe("starting", () => {

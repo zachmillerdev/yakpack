@@ -757,7 +757,9 @@ function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   const ranked = sorted.length > 1;
   const places = medalPlaces(sorted.map((p) => p.score));
   const youWon = winners.some((w) => w.id === you);
-  const playAgain = useTap(() => send({ type: "playAgain" }));
+  // Play again starts another game straight away, with the same settings; Change settings goes back to the lobby.
+  const playAgain = useTap(() => send({ type: "start" }));
+  const changeSettings = useTap(() => send({ type: "playAgain" }));
 
   return (
     <section className={ui.panel}>
@@ -782,9 +784,14 @@ function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       </ol>
       <div className={`${ui.row} ${styles.finalActions}`}>
         {isHost ? (
-          <button className={`${ui.btn} ${ui.primary}`} type="button" {...playAgain}>
-            Play again
-          </button>
+          <>
+            <button className={`${ui.btn} ${ui.primary}`} type="button" {...playAgain}>
+              Play again
+            </button>
+            <button className={ui.btn} type="button" {...changeSettings}>
+              Change settings
+            </button>
+          </>
         ) : (
           <span className={ui.muted}>The host can start another game.</span>
         )}

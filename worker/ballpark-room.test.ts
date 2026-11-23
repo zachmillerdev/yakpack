@@ -168,6 +168,26 @@ describe("playing", () => {
     expect(view.gameId).toBeNull();
   });
 
+  it("plays again straight from the results, with the same settings and scores reset", async () => {
+    const { players } = await lobby("Ann");
+    const [ann] = players;
+    let view = await start(ann);
+    for (let i = 0; i < 5; i++) {
+      ann.send(guessFor(view.question!, 50));
+      await ann.state(phase("reveal"));
+      ann.send({ type: "next" });
+      view = await ann.state((r) => r.phase !== "reveal");
+    }
+    expect(view.phase).toBe("finished");
+    const settings = view.settings;
+    ann.send({ type: "start" });
+    view = await ann.state(phase("question"));
+    expect(view.round).toBe(0);
+    expect(view.players[0].score).toBe(0);
+    expect(view.gameId).toBeNull();
+    expect(view.settings).toEqual(settings);
+  });
+
   it("doesn't save a game nobody with a session played", async () => {
     const code = await createRoom("ballpark");
     const ann = await join(code, "Ann");

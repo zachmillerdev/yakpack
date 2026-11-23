@@ -346,8 +346,10 @@ describe("in a room", () => {
     );
     expect(screen.getByRole("heading", { name: "You win!" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Game summary →" })).toHaveAttribute("href", "/ballpark/results/g_1");
+    // Play again starts another game with the same settings; Change settings goes back to the lobby.
     await user.click(screen.getByRole("button", { name: "Play again" }));
-    expect(ws.messages).toEqual([{ type: "playAgain" }]);
+    await user.click(screen.getByRole("button", { name: "Change settings" }));
+    expect(ws.messages).toEqual([{ type: "start" }, { type: "playAgain" }]);
     ws.receive({
       type: "state",
       you: "p1",
