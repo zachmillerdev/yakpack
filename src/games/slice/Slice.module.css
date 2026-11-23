@@ -58,6 +58,14 @@
   border-color: var(--amber);
 }
 
+/* Scaled up to fill a TV (see SliceShell's zoom): the page in the middle of the screen. */
+.zoomed {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+}
+
 .wrap {
   max-width: 860px;
   margin: 0 auto;

@@ -72,6 +72,7 @@ export function SliceShell({
   back,
   header = true,
   howToPlay = true,
+  zoom,
 }: {
   children: ReactNode;
   banner?: boolean;
@@ -80,11 +81,13 @@ export function SliceShell({
   header?: boolean;
   /** The ? button, for Slice's How to play. Off on pages that only borrow Slice's look (/tv). */
   howToPlay?: boolean;
+  /** Scale the whole page up this much, in the middle of the screen (/tv on a TV, laid out like a laptop's page). */
+  zoom?: number;
 }) {
   useFixScrollAfterKeyboard();
   const [help, setHelp] = useState(false);
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${zoom ? styles.zoomed : ""}`} style={zoom ? { zoom, minHeight: `${100 / zoom}vh` } : undefined}>
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>

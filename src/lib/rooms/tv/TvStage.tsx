@@ -43,7 +43,7 @@ export function TvConnecting({ code, failed }: { code: string; failed: boolean }
 }
 
 /** How much to scale the WIDTH × HEIGHT screen so it fills the window without spilling over. */
-function useFit(): number {
+export function useFit(): number {
   const fit = () => Math.min(window.innerWidth / WIDTH, window.innerHeight / HEIGHT);
   const [zoom, setZoom] = useState(fit);
   useEffect(() => {

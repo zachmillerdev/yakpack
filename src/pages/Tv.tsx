@@ -9,6 +9,7 @@ import { useArrowKeys } from "../lib/useArrowKeys";
 import type { MovedMessage } from "../lib/rooms/switch";
 import { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN } from "../games/slice/protocol";
 import { SliceShell } from "../games/slice/Slice";
+import { useFit } from "../lib/rooms/tv/TvStage";
 import SliceTv from "../games/slice/components/Tv";
 import DibsTv from "../games/dibs/components/Tv";
 import BallparkTv from "../games/ballpark/components/Tv";
@@ -33,6 +34,8 @@ export default function Tv() {
   useDocumentTitle("TV · Yak Pack", "/icons/slice.svg");
   // The remote's arrows move around the page, starting at the first game to create a room of.
   useArrowKeys("[data-arrow-start]");
+  // On a TV, the page scaled up to fill the screen, as a room's screen is (laid out as it is, it's a small box at the top).
+  const fit = useFit();
   const [params, setParams] = useSearchParams();
   // The code is kept in the address (?room=), so a reload offers the same room again. It always waits for a tap on
   // Show, as the TV can only play sound after one.
@@ -46,8 +49,11 @@ export default function Tv() {
   useEffect(() => {
     if (picking) firstLetter.current?.focus();
   }, [picking]);
+  // Whether the code in the box was typed there since it was picked (on a keyboard): then OK shows the room.
+  const [typed, setTyped] = useState(false);
   const pick = (letter: string | null) => {
-    const next = letter == null ? code.slice(0, -1) : (code + letter).slice(0, CODE_LENGTH);
+    // A letter after a whole code (the last room's, say) starts a new one.
+    const next = letter == null ? code.slice(0, -1) : code.length >= CODE_LENGTH ? letter : code + letter;
     setCode(next);
     setView({ kind: "form" });
     // A whole code: on to Show.
@@ -135,7 +141,7 @@ export default function Tv() {
 
   return (
     // (In Slice's look, but not Slice's: the game is picked here or comes with the room, so no How to play.)
-    <SliceShell howToPlay={false}>
+    <SliceShell howToPlay={false} zoom={fit > 1 ? fit * 0.95 : undefined}>
       <section className={ui.panel}>
         <p className={`${ui.muted} ${tvStyles.intro}`}>Everyone plays on their phones and watches here.</p>
         {/* Two ways to start: show a room that's already been made, or make one here. */}
@@ -154,13 +160,16 @@ export default function Tv() {
                 autoCapitalize="characters"
                 placeholder="ABCD"
                 value={code}
+                onFocus={() => setTyped(false)}
                 onChange={(e) => {
+                  setTyped(true);
                   setCode(e.target.value.toUpperCase());
                   setView({ kind: "form" });
                 }}
-                // A remote's OK before there's a whole code: letters to pick it from (not "Room codes are 4 letters").
+                // A remote's OK: letters to pick the code from (a TV's keyboard doesn't come up). Enter after typing one shows it.
                 onKeyDown={(e) => {
-                  if (e.key !== "Enter" || CODE_PATTERN.test(code.trim())) return;
+                  // (A remote's OK on a code that's already there, like the last room's, is to change it.)
+                  if (e.key !== "Enter" || (typed && CODE_PATTERN.test(code.trim()))) return;
                   e.preventDefault();
                   setPicking(true);
                   firstLetter.current?.focus();

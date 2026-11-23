@@ -572,6 +572,23 @@ describe("the TV page", () => {
     expect(ws.messages).toEqual([]);
   });
 
+  it("lets a remote change the last room's code, and shows a typed one on Enter", async () => {
+    const { user } = renderApp("/tv?room=KQTR");
+    const box = screen.getByLabelText("Room code");
+    expect(box).toHaveValue("KQTR");
+    // A remote's OK on the old code: letters, and the first one starts a new code.
+    await user.click(box);
+    await user.keyboard("{Enter}");
+    const letters = screen.getByRole("group", { name: "Letters" });
+    await user.click(within(letters).getByRole("button", { name: "B" }));
+    expect(box).toHaveValue("B");
+    expect(FakeWebSocket.all).toHaveLength(0);
+    // Typed on a keyboard, Enter shows the room.
+    await user.clear(box);
+    await user.type(box, "abcd{Enter}");
+    expect(location.current).toBe("/tv?room=ABCD");
+  });
+
   it("goes back to the code when the host disconnects it", async () => {
     const { user } = renderApp("/tv?room=KQTR");
     await user.click(screen.getByRole("button", { name: "Show" }));
