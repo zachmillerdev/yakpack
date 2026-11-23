@@ -32,7 +32,7 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
       // A daily opens its results (Top % and curve); everything else, its game summary.
       to={daily && settings.day ? `/${game.gameType}/daily/${settings.day}` : `/${game.gameType}/results/${game.id}`}
     >
-      {/* Daily games get a calendar. Room games: a medal for the top 3, otherwise the place; nothing when solo. */}
+      {/* Daily games get a calendar. Room games: a medal for the top 3, otherwise the place. */}
       {daily ? (
         <span className={`${styles.medal} ${styles.daily}`} title="Daily lineup">
           <CalendarIcon />
@@ -50,7 +50,6 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
       )}
       <span className={styles.main}>
         <span className={styles.line}>
-          {/* A solo game says so in its text, so it gets no tag. */}
           {!slice && (daily || multi) && (
             <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>
               {daily ? (game.gameType === "ballpark" ? "Lineup" : "Daily") : "Friends"}
@@ -64,9 +63,7 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
                 ]
                   .filter(Boolean)
                   .join(" · ") || "Today"
-              : multi
-                ? `${ordinal(game.place!)} of ${game.playerCount}`
-                : "Solo game"}
+              : multi && `${ordinal(game.place!)} of ${game.playerCount}`}
             {!compact && count != null && (
               <span className={`${ui.muted} ${styles.rounds}`}>
                 {" "}

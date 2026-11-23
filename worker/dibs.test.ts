@@ -322,18 +322,32 @@ describe("with friends", () => {
     expect((await players[1].state((r) => r.phase === "playing")).revealSkipped).toBe(false);
   });
 
+  it("doesn't keep a game played alone", async () => {
+    const { code, players } = await lobby("Ann");
+    players[0].send({ type: "start" });
+    await players[0].state((r) => r.phase === "playing");
+    await editRoom<{ deadline: number }>("dibs", code, (r) => (r.deadline = Date.now() - 1));
+    await runDurableObjectAlarm(roomStub("dibs", code));
+    const view = await players[0].state((r) => r.phase === "over");
+    expect(view.gameId).toBeNull();
+  });
+
   it("saves two players from one browser once", async () => {
     const code = await createRoom("dibs");
     const guest = await newGuest();
     const ann = await join(code, "Ann", { cookie: guest.cookie });
     await join(code, "Bob", { cookie: guest.cookie });
+    await join(code, "Cat", { cookie: (await newGuest()).cookie });
     ann.send({ type: "start" });
     await ann.state((r) => r.phase === "playing");
     await editRoom<{ deadline: number }>("dibs", code, (r) => (r.deadline = Date.now() - 1));
     await runDurableObjectAlarm(roomStub("dibs", code));
     const view = await ann.state((r) => r.phase === "over");
     expect(view.gameId).toMatch(/^g_/);
-    expect((await savedFriendsGame(view.gameId!)).players).toEqual([{ name: "Ann", place: 1 }]);
+    expect((await savedFriendsGame(view.gameId!)).players).toEqual([
+      { name: "Ann", place: 1 },
+      { name: "Cat", place: 1 },
+    ]);
   });
 
   it("ignores claims outside a round", async () => {

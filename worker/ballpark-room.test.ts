@@ -162,6 +162,8 @@ describe("playing", () => {
       view = await ann.state((r) => r.phase !== "reveal");
     }
     expect(view.phase).toBe("finished");
+    // Played alone, so it isn't kept.
+    expect(view.gameId).toBeNull();
     ann.send({ type: "playAgain" });
     view = await ann.state(phase("lobby"));
     expect(view.players[0].score).toBe(0);

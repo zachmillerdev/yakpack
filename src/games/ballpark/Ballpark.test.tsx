@@ -179,7 +179,7 @@ describe("recent games", () => {
       "GET /api/me/games": [
         game(1, { place: 2, playerCount: 4 }),
         game(2, { settings: { rounds: 10, timer: 30, mode: "daily", day: "2026-11-14", number: 7 }, topPercent: 27 }),
-        game(3),
+        game(3, { playerCount: 2 }),
         game(4),
       ],
     });
@@ -189,7 +189,7 @@ describe("recent games", () => {
     expect(rows.map((r) => r.textContent)).toEqual([
       expect.stringMatching(/Friends2nd of 4.*401/),
       expect.stringMatching(/Lineup#7 · Top 27%.*402/),
-      expect.stringMatching(/Solo game.*403/),
+      expect.stringMatching(/Friends1st of 2.*403/),
     ]);
     expect(rows[1]).toHaveAttribute("href", "/ballpark/daily/2026-11-14");
     expect(rows[0]).toHaveAttribute("href", "/ballpark/results/g1");

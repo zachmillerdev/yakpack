@@ -882,6 +882,8 @@ export class SliceRoom extends DurableObject<Env> {
       await this.saveDaily(players[0]);
       return;
     }
+    // A game played alone isn't kept: it isn't in anyone's recent games or stats.
+    if (players.length < 2) return;
     try {
       room.gameId = await saveGameSummary(this.env, {
         gameType: "slice",

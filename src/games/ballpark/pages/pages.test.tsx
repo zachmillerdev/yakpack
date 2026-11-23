@@ -15,7 +15,7 @@ const game = (n: number, over: Partial<MyGame> = {}): MyGame => ({
   finishedAt: Date.now() - n * 60_000,
   score: n,
   place: 1,
-  playerCount: 1,
+  playerCount: 2,
   topPercent: null,
   ...over,
 });
@@ -39,18 +39,18 @@ describe("your games", () => {
     const { user } = renderApp("/ballpark/history");
     await screen.findByRole("list");
     await user.click(screen.getByRole("button", { name: "Friends" }));
-    expect(screen.getByRole("link", { name: /Solo game/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /1st of 2/ })).toBeInTheDocument();
   });
 
   it("pages through many games", async () => {
     api({ "GET /api/me/games": Array.from({ length: 25 }, (_, i) => game(i + 1)) });
     const { user } = renderApp("/ballpark/history");
     await screen.findByRole("list");
-    expect(screen.getAllByRole("link", { name: /Solo game/ })).toHaveLength(10);
+    expect(screen.getAllByRole("link", { name: /1st of 2/ })).toHaveLength(10);
     const [, next] = within(screen.getByRole("navigation", { name: "Pages" })).getAllByRole("button");
     await user.click(next);
     await user.click(next);
-    expect(screen.getAllByRole("link", { name: /Solo game/ })).toHaveLength(5);
+    expect(screen.getAllByRole("link", { name: /1st of 2/ })).toHaveLength(5);
     expect(next).toBeDisabled();
   });
 

@@ -375,7 +375,8 @@ export class OffsideRoom extends DurableObject<Env> {
     // One row per user: two players in the same browser (two tabs) share one, so only the first is saved.
     const seen = new Set<string>();
     const saved = players.filter((p) => p.userId && !seen.has(p.userId) && seen.add(p.userId));
-    if (!saved.length) return;
+    // A game played alone isn't kept: it isn't in anyone's recent games or stats.
+    if (saved.length < 2) return;
     // Each question's picks, by the player's name (that's how the results page shows them).
     const names = new Map(room.players.map((p) => [p.id, p.name]));
     try {

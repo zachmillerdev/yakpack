@@ -392,7 +392,8 @@ export class DibsRoom extends DurableObject<Env> {
     // One row per user: two players in the same browser (two tabs) share one, so only the first is saved.
     const seen = new Set<string>();
     const saved = players.filter((p) => p.userId && !seen.has(p.userId) && seen.add(p.userId));
-    if (!grid || !saved.length) return;
+    // A game played alone isn't kept: it isn't in anyone's recent games or stats.
+    if (!grid || saved.length < 2) return;
     try {
       room.gameId = await saveGameSummary(this.env, {
         gameType: GAME,

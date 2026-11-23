@@ -271,7 +271,7 @@ To try the nightly run locally: `npx wrangler dev --test-scheduled`, then open `
 The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to the Worker as `env.DB` (see `[[d1_databases]]` in `wrangler.toml`). It holds:
 
 - `users` and `sessions`: every browser gets a guest user and a session cookie (`yak_session`) on its first `GET /api/me`. The cookie holds a random token; only its SHA-256 hash is stored. Signing in with Google adds `google_sub`, `email` and `account_name` to the user (see [Signing in](#signing-in-with-google)).
-- `games` and `game_players`: one row per finished game of any kind, and who played it. Shared by every game.
+- `games` and `game_players`: one row per finished game of any kind, and who played it. Shared by every game. A game played alone in a room isn't saved (Dailies are).
 - `ballpark_questions` and `ballpark_guesses`: Ballpark's details for each game, saved by the room when the host finishes the game, in one transaction.
 - `think_twice_progress`: not used yet.
 - `daily`, `daily_plays` and `daily_counts`: daily modes, for any game (a `game` column says whose; Slice's Daily pie so far, see above).

@@ -139,6 +139,22 @@ describe("with friends", () => {
     expect(view.answers.map((a) => a.points)).toEqual([100, 100]);
   });
 
+  it("doesn't keep a game played alone", async () => {
+    const { players } = await lobby("Ann");
+    players[0].send({ type: "settings", settings: { questions: 3, seconds: 0 } });
+    await players[0].state((r) => r.settings.questions === 3);
+    players[0].send({ type: "start" });
+    let view = await players[0].state((r) => r.phase === "question");
+    for (let i = 0; i < 3; i++) {
+      players[0].send({ type: "answer", pick: FRIENDS_QUESTIONS.find((f) => f.id === view.question!.id)!.best[0] });
+      await players[0].state((r) => r.phase === "reveal" && r.index === i);
+      players[0].send({ type: "next" });
+      if (i < 2) view = await players[0].state((r) => r.phase === "question" && r.index === i + 1);
+    }
+    view = await players[0].state((r) => r.phase === "over");
+    expect(view.gameId).toBeNull();
+  });
+
   it("hides picks until everyone's in, scores them out of 100, and saves the game at the end", async () => {
     const { code, players, cookies } = await lobby("Ann", "Bob");
     players[0].send({ type: "settings", settings: { questions: 3, seconds: 30 } });

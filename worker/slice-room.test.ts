@@ -268,6 +268,9 @@ describe("playing", () => {
       view = await players[0].state((r) => r.phase !== "reveal");
     }
     expect(view.phase).toBe("finished");
+    // Played alone, so it isn't kept.
+    expect(view.gameId).toBeNull();
+    expect((await readRoom<{ gameId: string | null }>("slice", view.code))!.gameId).toBeNull();
     players[0].send({ type: "playAgain" });
     view = await players[0].state(phase("lobby"));
     expect(view.category).toBeNull();

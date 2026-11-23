@@ -596,6 +596,8 @@ export class BallparkRoom extends DurableObject<Env> {
       await this.saveDaily(players[0]);
       return;
     }
+    // A game played alone isn't kept: it isn't in anyone's recent games or stats.
+    if (players.length < 2) return;
     const userOf = new Map(players.map((p) => [p.id, p.userId!]));
     try {
       room.gameId = await saveBallparkGame(this.env, {
