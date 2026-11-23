@@ -120,21 +120,19 @@
   color: var(--muted);
 }
 
-/* The TV: each answer on one line, the value cut short if it doesn't fit. */
+/* The TV: each answer on one line, so 8 fit. A long name (a tie, like "Tracy / Washington / Newman / Pacino") takes
+   a second line, with its value after it, rather than running over the points; anything longer is cut short. */
 .oneLine .answer {
-  flex-wrap: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.25;
 }
 
 .oneLine .label {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.oneLine .value {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin-right: 8px;
 }
 
 .hidden {
