@@ -5,9 +5,8 @@ import type { MovedMessage } from "../../../lib/rooms/switch";
 import { useEffect, type ReactNode } from "react";
 import { type PublicPlayer, type RoomView } from "../protocol";
 import { useNow, useRoomScreen } from "../lib/useRoom";
-import { useCountdown, useSliceSounds, useTicks } from "../lib/useSounds";
+import { useCountdown, useSliceMusic, useSliceSounds, useTicks } from "../lib/useSounds";
 import Countdown from "./Countdown";
-import { setMusicLevel, startMusic, stopMusic } from "../../../lib/sound";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Reconnecting from "../../ballpark/components/Reconnecting";
@@ -19,10 +18,6 @@ import { describe, dot, wrongGuesses } from "./Room";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 import tv from "./Tv.module.css";
-
-/** How far the music dips, and for how long, as a category or the game ends (its banner or fanfare plays then). */
-const ENDING_MUSIC_LEVEL = 0.3;
-const ENDING_MS = 3000;
 
 interface Props {
   code: string;
@@ -39,25 +34,8 @@ export default function SliceTv({ code, onExit, onMoved }: Props) {
   }, [moved, onMoved]);
   useSliceSounds(room, "", true);
   const count = useCountdown(room?.startsAt ?? null, true);
-  // Music the whole time, apart from the 3-2-1 countdown (it starts again just after the "start" notes), and turned
-  // down for a moment as a category ends or the game does, so its sound stands out.
-  const music = !!room && count === 0;
-  const afterCountdown = !!room?.startsAt;
-  useEffect(() => {
-    if (!music) return;
-    startMusic("sunnyHop", afterCountdown ? 0.5 : 0);
-    return stopMusic;
-  }, [music]); // oxlint-disable-line react-hooks/exhaustive-deps
-  const ending = room?.phase === "reveal" || room?.phase === "finished" ? `${room.phase}-${room.round}` : "";
-  useEffect(() => {
-    if (!ending) return;
-    setMusicLevel(ENDING_MUSIC_LEVEL);
-    const up = setTimeout(() => setMusicLevel(1), ENDING_MS);
-    return () => {
-      clearTimeout(up);
-      setMusicLevel(1);
-    };
-  }, [ending]);
+  // Music the whole time.
+  useSliceMusic(room, count, true);
   useEffect(() => {
     if (error) onExit(error === "kicked" ? "kicked" : "no_room");
   }, [error, onExit]);

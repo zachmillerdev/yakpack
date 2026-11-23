@@ -1,6 +1,6 @@
 // Slice's sound effects: watches the room and plays a sound for each thing that happens (src/lib/sound.ts).
 import { useEffect, useRef } from "react";
-import { play, rightLength } from "../../../lib/sound";
+import { play, rightLength, setMusicLevel, startMusic, stopMusic } from "../../../lib/sound";
 import { FINAL_SECONDS, type RoomView } from "../protocol";
 import { useNow } from "./useRoom";
 
@@ -99,4 +99,33 @@ export function useCountdown(startsAt: number | null, sounds: boolean): number {
     }
   }, [count, sounds]);
   return count;
+}
+
+/** How far the music dips, and for how long, as a category or the game ends (its banner or fanfare plays then). */
+const ENDING_MUSIC_LEVEL = 0.3;
+const ENDING_MS = 3000;
+
+/**
+ * Slice's music (`sunnyHop`) while `on`, apart from a 3-2-1 countdown (`count`, from useCountdown): it starts again
+ * just after the "start" notes. It's turned down for a moment as a category ends or the game does, so its sound stands
+ * out. Played by a TV showing a room (the whole time) and by a daily pie (while it's played).
+ */
+export function useSliceMusic(room: RoomView | null, count: number, on: boolean): void {
+  const music = on && !!room && count === 0;
+  const afterCountdown = !!room?.startsAt;
+  useEffect(() => {
+    if (!music) return;
+    startMusic("sunnyHop", afterCountdown ? 0.5 : 0);
+    return stopMusic;
+  }, [music]); // oxlint-disable-line react-hooks/exhaustive-deps
+  const ending = music && (room.phase === "reveal" || room.phase === "finished") ? `${room.phase}-${room.round}` : "";
+  useEffect(() => {
+    if (!ending) return;
+    setMusicLevel(ENDING_MUSIC_LEVEL);
+    const up = setTimeout(() => setMusicLevel(1), ENDING_MS);
+    return () => {
+      clearTimeout(up);
+      setMusicLevel(1);
+    };
+  }, [ending]);
 }

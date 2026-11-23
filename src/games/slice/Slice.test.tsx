@@ -616,6 +616,8 @@ describe("a daily pie room", () => {
     expect(ws.path).toBe(`/api/slice/daily/${day}/ws`);
     expect(screen.getByText("Daily pie")).toBeInTheDocument();
     expect(screen.queryByText("Scoreboard")).toBeNull();
+    // Music while it's played.
+    expect(vi.mocked(startMusic).mock.calls).toEqual([["sunnyHop", 0]]);
     ws.receive({
       type: "state",
       you: "p1",
@@ -623,8 +625,23 @@ describe("a daily pie room", () => {
     });
     expect(screen.getByText("this category")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "See your results" }).length).toBeGreaterThan(0);
+    expect(vi.mocked(stopMusic)).not.toHaveBeenCalled();
     ws.receive({ type: "state", you: "p1", room: dailyView({ phase: "finished" }) });
     expect(screen.getByText(/Saving your pie/)).toBeInTheDocument();
+    expect(vi.mocked(stopMusic)).toHaveBeenCalled();
+  });
+
+  it("has no music in a room with friends", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    renderApp("/slice?room=KQTR");
+    const ws = await inRoom(view({ players: [ANN, BOB] }));
+    ws.receive({
+      type: "state",
+      you: "p1",
+      room: view({ players: [ANN, BOB], phase: "turns", category: category(countries), turn: "p1" }),
+    });
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    expect(vi.mocked(startMusic)).not.toHaveBeenCalled();
   });
 });
 

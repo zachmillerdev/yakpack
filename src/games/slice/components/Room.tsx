@@ -14,7 +14,7 @@ import {
   type TurnLogEntry,
 } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
-import { useCountdown, useSliceSounds, useTicks } from "../lib/useSounds";
+import { useCountdown, useSliceMusic, useSliceSounds, useTicks } from "../lib/useSounds";
 import Countdown from "./Countdown";
 import { useTap } from "../../ballpark/lib/useTap";
 import OptionPicker from "../../ballpark/components/OptionPicker";
@@ -66,6 +66,8 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
   useSliceSounds(room, you);
   // (With a TV showing the room, it plays the countdown's sounds.)
   const count = useCountdown(room?.startsAt ?? null, !!room && !room.screens);
+  // A daily pie has music while it's played (not a room with friends, where every phone would play it at once).
+  useSliceMusic(room, count, !!room?.daily && (room.phase === "turns" || room.phase === "reveal"));
   useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
   // Back in a room, so the home screen no longer needs to offer the one you left.
   const inRoom = !!room;
