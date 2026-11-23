@@ -625,6 +625,9 @@ describe("on a TV", () => {
     act(() => ws.receive({ type: "state", you: "", room: revealed }));
     expect(screen.getByText("? ? ?")).toBeInTheDocument();
     expect(await screen.findByText(alaska.answerText, {}, { timeout: 3000 })).toBeInTheDocument();
+    // Why, and where it's from, with the scores.
+    expect(screen.getByText(alaska.explanation)).toBeInTheDocument();
+    expect(screen.getByText(`Source: ${alaska.source.label}`)).toBeInTheDocument();
     const rows = screen.getAllByRole("row").slice(1);
     // Ranked by total: Bob first.
     expect(rows.map((r) => r.textContent)).toEqual([

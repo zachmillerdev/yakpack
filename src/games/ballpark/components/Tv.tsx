@@ -1,6 +1,6 @@
 // Ballpark on a TV (the /tv page): the room, big, for everyone to watch while their phones are the controllers. The
 // question and who's locked in (never what they guessed), then the reveal as a stadium scoreboard: the answer lights up
-// over everyone's guess, hit, points and total. It plays the room's sounds (useSounds.ts), so phones only play their own.
+// over everyone's guess, hit, points and total, with why and where it's from. It plays the room's sounds (useSounds.ts), so phones only play their own.
 import { useEffect, useState } from "react";
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
@@ -141,7 +141,7 @@ function TvQuestion({ room }: { room: RoomView }) {
   );
 }
 
-/** The scoreboard: "? ? ?", then the answer lights up over everyone's line, ranked by game total. */
+/** The scoreboard: "? ? ?", then the answer lights up over everyone's line, ranked by game total, and why. */
 function TvReveal({ room }: { room: RoomView }) {
   const question = room.question!;
   const result = room.reveal!;
@@ -164,7 +164,7 @@ function TvReveal({ room }: { room: RoomView }) {
     .sort((a, b) => b.player.score - a.player.score || b.points - a.points || a.player.name.localeCompare(b.player.name));
   const answer = lit ? result.answerText : "? ? ?";
   return (
-    <div className={tv.reveal}>
+    <div className={`${tv.reveal} ${rows.length > 6 ? tv.crowded : ""}`}>
       <p className={tv.small}>{question.prompt}</p>
       <div className={`${tv.lights} ${lit ? tv.lit : ""}`} aria-live="polite">
         <span className={tv.lightsLabel}>Answer</span>
@@ -208,6 +208,11 @@ function TvReveal({ room }: { room: RoomView }) {
           })}
         </tbody>
       </table>
+      {/* Why that's the answer, and where it's from: with the scores, once the answer's lit. */}
+      <div className={`${tv.why} ${lit ? "" : tv.hidden}`}>
+        {result.explanation && <p className={tv.whyText}>{result.explanation}</p>}
+        <p className={tv.whySource}>Source: {result.source.label}</p>
+      </div>
     </div>
   );
 }

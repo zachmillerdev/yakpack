@@ -213,8 +213,39 @@
   transition: opacity 0.4s ease-out;
 }
 
-.board.hidden {
+.board.hidden,
+.why.hidden {
   opacity: 0;
+}
+
+/* Why that's the answer, and its source, along the bottom (at most 2 lines of why, so the scoreboard keeps its room). */
+.why {
+  margin-top: auto;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  transition: opacity 0.4s ease-out;
+}
+
+.whyText {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.whySource {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .board th {
@@ -236,6 +267,36 @@
 .board.tight td {
   padding: 4px 10px;
   font-size: 1.05rem;
+}
+
+/* A full room (over 6 players): smaller lights and rows, so the why still fits under the scoreboard. */
+.reveal.crowded {
+  gap: 6px;
+}
+
+.crowded .small {
+  font-size: 1.15rem;
+}
+
+.crowded .lights {
+  min-height: 62px;
+  padding: 6px 18px;
+}
+
+.crowded .lightsText {
+  font-size: 2.6rem;
+}
+
+.crowded .lightsLong {
+  font-size: 1.9rem;
+}
+
+.crowded .board.tight td {
+  padding: 2px 10px;
+}
+
+.crowded .why {
+  padding: 7px 12px;
 }
 
 .rank {
