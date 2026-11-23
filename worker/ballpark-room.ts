@@ -28,7 +28,7 @@ import { moveRoom, movedResponse } from "./room-codes";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveBallparkGame } from "./history";
 import { finishPlayStatements, startPlay } from "./daily";
-import { DAILY_GAME, DAILY_QUESTIONS, DAILY_TIMER } from "../src/games/ballpark/dailySettings";
+import { DAILY_GAME, DAILY_TIMER, dailyQuestions } from "../src/games/ballpark/dailySettings";
 import { USER_HEADER } from "./session";
 
 interface Player {
@@ -199,7 +199,7 @@ export class BallparkRoom extends DurableObject<Env> {
     if (!userId) return { error: "no_room" };
     if (!this.room) {
       const day = url.searchParams.get("day") ?? "";
-      const questionIds = (JSON.parse(url.searchParams.get("ids") ?? "[]") as string[]).slice(0, DAILY_QUESTIONS);
+      const questionIds = (JSON.parse(url.searchParams.get("ids") ?? "[]") as string[]).slice(0, dailyQuestions(day));
       if (!day || !questionIds.length || !questionIds.every((id) => resolveQuestion(id))) return { error: "no_room" };
       this.room = {
         code: "DAY",
@@ -207,7 +207,7 @@ export class BallparkRoom extends DurableObject<Env> {
         phase: "lobby",
         hostId: null,
         players: [],
-        settings: { rounds: DAILY_QUESTIONS, timer: DAILY_TIMER },
+        settings: { rounds: questionIds.length === 10 ? 10 : 5, timer: DAILY_TIMER },
         questionIds,
         round: 0,
         deadline: null,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
-import { DAILY_MAX, DAILY_QUESTIONS, DAILY_TIMER } from "../dailySettings";
+import { DAILY_TIMER, QUESTION_MAX, dailyQuestions } from "../dailySettings";
 import { longDate } from "../../../lib/daily/daily";
 import { fetchToday, shareResults } from "../lib/dailyApi";
 import TopPill from "../../../lib/daily/TopPill";
@@ -11,7 +11,7 @@ import styles from "./DailyCard.module.css";
 import { FieldArt } from "./AtBatField";
 
 /**
- * The home screen's Daily card: today's 10 questions, the same for everyone. Play it, keep going, or (once it's done)
+ * The home screen's Daily card: today's questions, the same for everyone. Play it, keep going, or (once it's done)
  * your score, your Top % and a countdown to tomorrow's. Links to the past lineups.
  */
 export default function DailyCard() {
@@ -59,10 +59,10 @@ export default function DailyCard() {
             <h2 className={`${ui.panelTitle} ${styles.title}`}>
               {!today ? "Daily lineup" : done ? `Lineup #${today.number} · Done` : `Daily lineup #${today.number}`}
             </h2>
-            {done && play?.total != null ? (
+            {done && today && play?.total != null ? (
               <span className={styles.score}>
                 <span className={ui.digits}>{play.total}</span>
-                <small> / {DAILY_MAX}</small>
+                <small> / {dailyQuestions(today.day) * QUESTION_MAX}</small>
                 {play.top != null && <TopPill top={play.top} />}
               </span>
             ) : (
@@ -71,7 +71,7 @@ export default function DailyCard() {
             <p className={`${ui.muted} ${styles.meta}`}>
               {done && today
                 ? `Next lineup in ${countdown(today.nextAt - now)}`
-                : `${DAILY_QUESTIONS} questions, ${DAILY_TIMER}s each. One try a day.`}
+                : `${dailyQuestions(today?.day ?? "")} questions, ${DAILY_TIMER}s each. One try a day.`}
             </p>
           </div>
 

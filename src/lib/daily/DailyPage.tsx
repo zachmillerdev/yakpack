@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ComponentType, type Rea
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import type { DailyLeftover, DailyResults } from "../apiTypes";
 import { DAY_PATTERN, dailyDay, longDate, playerCount, shortDate, topPercent } from "./daily";
-import { dailyApi, scaleMax, type DailyInfo } from "./api";
+import { dailyApi, dayMax, scaleMax, type DailyInfo } from "./api";
 import DailyCurve from "./DailyCurve";
 import TopPill from "./TopPill";
 import Pager, { usePaged } from "../../games/ballpark/components/Pager";
@@ -169,13 +169,13 @@ function DailyResultsView({
               <div className={styles.resultsHead}>
                 <div className={styles.score}>
                   <span className={ui.digits}>{r.total}</span>
-                  <small>{info.max == null ? ` ${info.unit?.(r) ?? "points"}` : ` / ${info.max}`}</small>
+                  <small>{dayMax(info, r) == null ? ` ${info.unit?.(r) ?? "points"}` : ` / ${dayMax(info, r)}`}</small>
                 </div>
                 <TopPill top={top} big />
               </div>
             )}
             {/* A curve of one score says nothing, so the first player just gets the note. */}
-            {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(info.max, r.counts)} />}
+            {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(dayMax(info, r), r.counts)} />}
             <p className={styles.curveNote}>
               {top == null
                 ? `You're the first to play this ${info.noun}. Check back later to see how you compare.`

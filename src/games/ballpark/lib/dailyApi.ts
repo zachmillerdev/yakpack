@@ -1,6 +1,6 @@
 // Ballpark's Daily lineup, through the shared daily API (src/lib/daily/api.ts).
 import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
-import { DAILY_MAX } from "../dailySettings";
+import { DAILY_QUESTIONS, QUESTION_MAX } from "../dailySettings";
 
 /** "Daily lineup #142" */
 export function dailyName(number: number): string {
@@ -11,8 +11,9 @@ export const BALLPARK_DAILY_INFO: DailyInfo = {
   slug: "ballpark",
   gameName: "Ballpark",
   name: dailyName,
-  max: DAILY_MAX,
-  itemMax: 100,
+  // Days before the switch to 5 had 10 questions: their results are scored out of their own count (dayMax).
+  max: DAILY_QUESTIONS * QUESTION_MAX,
+  itemMax: QUESTION_MAX,
   noun: "lineup",
   itemWord: "question",
   past: { label: "Past lineups", path: "/ballpark/past-lineups" },

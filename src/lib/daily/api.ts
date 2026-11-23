@@ -25,7 +25,7 @@ export interface DailyInfo {
   past: { label: string; path: string };
   /**
    * On the results page, side by side: stretch the summary card to the height of the item list. Right for a short
-   * list (Slice's 5 categories); a long one (Ballpark's 10 questions) would leave the summary mostly empty.
+   * list (Slice's 5 categories); a long one would leave the summary mostly empty.
    */
   evenCards: boolean;
   /** On the results page, Top % as the headline above the score (Offside), in place of the score with Top % beside it. */
@@ -39,6 +39,14 @@ export interface DailyInfo {
 }
 
 /** The top of a score scale: the most possible, or with no limit, a little above the best score anyone's got. */
+/**
+ * The best possible total for one day's result: one item's best times the day's items when there's an item limit (so
+ * a day with more items than today's, Ballpark's old 10-question lineups, keeps its own), else the game's max.
+ */
+export function dayMax(info: DailyInfo, r: { items: unknown[] }): number | null {
+  return info.max == null ? null : info.itemMax != null && r.items.length ? info.itemMax * r.items.length : info.max;
+}
+
 export function scaleMax(max: number | null, counts: [number, number][]): number {
   if (max != null) return max;
   const best = Math.max(10, ...counts.map(([s]) => s));
@@ -81,7 +89,8 @@ export function dailyApi(info: DailyInfo) {
         const r = await fetchResults(day);
         if (r.status !== "finished") return "failed";
         const top = topPercent(r.counts, r.total);
-        const score = info.max == null ? `${r.total} points` : `${r.total}/${info.max}`;
+        const max = dayMax(info, r);
+        const score = max == null ? `${r.total} points` : `${r.total}/${max}`;
         const squares = r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("");
         const lines = info.shareText
           ? await info.shareText(r, top)

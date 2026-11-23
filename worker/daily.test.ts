@@ -197,8 +197,8 @@ describe("leftovers and results", () => {
     await startPlay(env, "ballpark", today, me.id);
     expect(await results(today)).toEqual({ status: "in_progress", day: today, number: 1 });
 
-    const scores = [100, 50, 0, 0, 0, 0, 0, 0, 0, 25];
-    await finish("ballpark", today, rival.id, [20, 20, 20, 20, 20, 20, 20, 20, 20, 20]);
+    const scores = [100, 50, 0, 0, 25];
+    await finish("ballpark", today, rival.id, [40, 40, 40, 40, 40]);
     await finish("ballpark", today, me.id, scores);
     const done = await results(today);
     if (done.status !== "finished") throw new Error(done.status);
@@ -212,7 +212,7 @@ describe("leftovers and results", () => {
     expect(done.items.map((i) => i.score)).toEqual(scores);
     expect(done.items[0].title).toBe(BALLPARK_DAILY.title(ids[0]));
     expect(done.items[0].counts.sort((a, b) => a[0] - b[0])).toEqual([
-      [20, 1],
+      [40, 1],
       [100, 1],
     ]);
   });

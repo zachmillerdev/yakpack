@@ -358,17 +358,17 @@ describe("the Daily", () => {
     return welcome<RoomView>(await connect(`/api/ballpark/daily/${today}/ws?name=Zed`, cookie));
   }
 
-  it("plays today's 10 questions in a one-player room, saves the play, and won't let you play again", async () => {
+  it("plays today's 5 questions in a one-player room, saves the play, and won't let you play again", async () => {
     const guest = await newGuest();
     const me = await openDaily(guest.cookie);
     let view = await me.state();
-    expect(view).toMatchObject({ phase: "question", code: "DAY", totalRounds: 10, settings: { rounds: 10, timer: 30 } });
+    expect(view).toMatchObject({ phase: "question", code: "DAY", totalRounds: 5, settings: { rounds: 5, timer: 30 } });
     expect(view.daily).toEqual({ day: today, number: 1, saved: false });
     expect(view.players[0].name).toBe("You");
 
     // Host controls don't apply to a Daily.
     me.send({ type: "settings", settings: { rounds: 5, timer: 0 } });
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 5; i++) {
       me.send(guessFor(view.question!, 40));
       view = await me.state(phase("reveal"));
       me.send({ type: "next" });
@@ -376,7 +376,7 @@ describe("the Daily", () => {
     }
     expect(view.phase).toBe("finished");
     expect(view.daily!.saved).toBe(true);
-    expect(view.settings).toEqual({ rounds: 10, timer: 30 });
+    expect(view.settings).toEqual({ rounds: 5, timer: 30 });
 
     const results = await getJson<DailyResults>(`/api/ballpark/daily/${today}/results`, guest.cookie);
     expect(results).toMatchObject({ status: "finished", total: view.players[0].score, gameId: view.gameId });

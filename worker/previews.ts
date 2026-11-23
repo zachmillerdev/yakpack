@@ -6,6 +6,7 @@
 // The images are in public/og/, 1200×630 (the size every app crops to).
 import type { Env } from "./env";
 import { DAILY_ROUNDS, ROUND_SECONDS } from "../src/games/her-name/settings";
+import { dailyQuestions } from "../src/games/ballpark/dailySettings";
 
 interface Preview {
   title: string;
@@ -87,7 +88,11 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
       return { ...GAMES.dibs, title: "Dibs daily", description: `The daily grid${day}: 2 minutes, the same for everyone.` };
     return daily[1] === "slice"
       ? { ...GAMES.slice, title: "Slice daily pie", description: `The daily pie${day}: 5 categories, the same for everyone.` }
-      : { ...GAMES.ballpark, title: "Ballpark daily lineup", description: `The daily lineup${day}: 10 questions, the same for everyone.` };
+      : {
+          ...GAMES.ballpark,
+          title: "Ballpark daily lineup",
+          description: `The daily lineup${day}: ${dailyQuestions(daily[2])} questions, the same for everyone.`,
+        };
   }
   if (path === "/slice/old-pies") {
     return { ...GAMES.slice, title: "Slice old pies", description: "Every daily pie so far. Play any you missed." };

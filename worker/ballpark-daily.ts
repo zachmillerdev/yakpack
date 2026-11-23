@@ -1,4 +1,4 @@
-// Ballpark's Daily, described for the shared daily code (daily.ts): 10 questions a day, from every fixed question
+// Ballpark's Daily, described for the shared daily code (daily.ts): 5 questions a day, from every fixed question
 // plus each kind of generated question (each kind as likely as any one fixed question, as in a room's games). A
 // generated kind gets its own random numbers for the day ("iq:" becomes, say, "iq:130"). The game itself runs in a
 // one-player BallparkRoom (ballpark-room.ts).

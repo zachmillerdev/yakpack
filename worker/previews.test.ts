@@ -74,6 +74,7 @@ describe("link previews", () => {
       "The daily pie for Sunday, November 15: 5 categories, the same for everyone.",
     );
     expect((await page("/ballpark/daily/2026-11-15")).description).toMatch(/^The daily lineup for Sunday, November 15: 10 questions/);
+    expect((await page("/ballpark/daily/2026-11-24")).description).toMatch(/: 5 questions/);
     expect((await page("/slice?room=KQTR")).description).toMatch(/^Room KQTR\./);
   });
 

@@ -251,7 +251,7 @@ Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`).
 Everyone gets the same puzzle each day, one try each:
 
 - **Slice's Daily pie:** 5 categories (it was 10 before November 2026), 30 seconds per guess and 3 hearts a category. Settings in `src/games/slice/dailySettings.ts`.
-- **Ballpark's Daily lineup:** 10 questions, 30 seconds each, scored out of 1,000. Settings in `src/games/ballpark/dailySettings.ts`. Questions come from every fixed question plus each kind of generated one (as likely as any one fixed question); a generated kind gets its own numbers for the day ("iq:" becomes "iq:130", see `concrete` in `worker/ballpark-daily.ts`).
+- **Ballpark's Daily lineup:** 5 questions, 30 seconds each, scored out of 500 (10 questions out of 1,000 before 2026-11-24, see `dailyQuestions`). Settings in `src/games/ballpark/dailySettings.ts`. Questions come from every fixed question plus each kind of generated one (as likely as any one fixed question); a generated kind gets its own numbers for the day ("iq:" becomes "iq:130", see `concrete` in `worker/ballpark-daily.ts`).
 
 The machinery is shared. In the browser, `src/lib/daily/`: the days, picking, percentile and curve code (`daily.ts`, tested in `daily.test.ts`), the API calls and share text (`api.ts`), the daily and past-dailies pages (`DailyPage.tsx`, each game passing its page frame, room and `DailyInfo`), their styles (`DailyPages.module.css`), and the curve and Top % pill. On the server, `worker/daily.ts` works for any game described by a `DailyGame` (`worker/slice-daily.ts`, `worker/ballpark-daily.ts`), and `worker/index.ts` serves `/api/<game>/daily…` for every game in `DAILY_GAMES`. The tables have a `game` column. Each game's room has a solo daily mode.
 
