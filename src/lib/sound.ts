@@ -53,12 +53,15 @@ export interface PlayOptions {
 
 const MUTE_KEY = "games:sound-muted";
 const MASTER_VOLUME = 0.55;
+/** Sound effects, turned up (about 4 dB) to stand out over the music. The limiter catches the loudest moments. */
+const EFFECTS_VOLUME = 1.6;
 
 let ctx: AudioContext | null = null;
 /** Whether something has been played during a tap yet (see unlock). */
 let primed = false;
 let master: GainNode | null = null;
-let reverb: ConvolverNode | null = null;
+/** The ballpark's echo, one for each audio engine (the page's, and each one sounds are recorded with). */
+const reverbs = new WeakMap<BaseAudioContext, ConvolverNode>();
 let batSound: AudioBuffer | null = null;
 let muted = readMuted();
 const listeners = new Set<() => void>();
@@ -168,9 +171,76 @@ export function play(name: SoundName, options: PlayOptions = {}): void {
   if (name !== "letter" && now - (lastPlayed.get(name) ?? -1000) < 80) return;
   lastPlayed.set(name, now);
   const out = ctx.createGain();
-  out.gain.value = options.volume ?? 1;
+  out.gain.value = EFFECTS_VOLUME * (options.volume ?? 1);
   out.connect(master);
-  SOUNDS[name]({ c: ctx, out, at: ctx.currentTime + (options.delay ?? 0), points: options.points ?? 0, step: options.step ?? 0 });
+  const at = ctx.currentTime + (options.delay ?? 0);
+  const points = options.points ?? 0;
+  const step = options.step ?? 0;
+  const key = `${name}:${points}:${step}`;
+  const recorded = effects.get(key);
+  if (recorded && typeof recorded === "object") {
+    const src = ctx.createBufferSource();
+    src.buffer = recorded;
+    src.connect(out);
+    src.start(at);
+    return;
+  }
+  // Not recorded yet: built note by note this time, and recorded for next time.
+  SOUNDS[name]({ c: ctx, out, at, points, step });
+  if (!recorded) recordEffect(key, name, points, step);
+}
+
+// ── Recording ahead of time ──────────────────────────────────────────────
+// Building a sound note by note as it plays is real work, and a slow device (a TV's browser) falls behind and
+// stutters. So each sound effect and music loop is recorded once, in the background, and played from the recording
+// after that: then the browser has next to nothing to do while it plays.
+
+/** The rate sounds are recorded at: plenty for these sounds, and less work than the usual 44,100 or 48,000. */
+const RECORD_RATE = 32_000;
+
+/** Record `seconds` of what `draw` plays from time 0, or null if this browser can't. */
+function record(seconds: number, draw: (v: Voice) => void): Promise<AudioBuffer> | null {
+  const w = window as unknown as {
+    OfflineAudioContext?: typeof OfflineAudioContext;
+    webkitOfflineAudioContext?: typeof OfflineAudioContext;
+  };
+  const Ctor = w.OfflineAudioContext ?? w.webkitOfflineAudioContext;
+  if (!Ctor) return null;
+  try {
+    const c = new Ctor(1, Math.ceil(seconds * RECORD_RATE), RECORD_RATE);
+    draw({ c, out: c.destination, at: 0, points: 0, step: 0 });
+    const done = c.startRendering();
+    // (Old Safari hands the recording to an event instead: it plays sounds note by note.)
+    return done instanceof Promise ? done : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Long enough for any sound effect, echoes and all (each is cut down to its length once it's recorded). */
+const EFFECT_SECONDS = 6;
+/** Each sound effect's recording, by name, points and step (they change how it sounds). */
+const effects = new Map<string, AudioBuffer | "recording" | "failed">();
+
+function recordEffect(key: string, name: SoundName, points: number, step: number): void {
+  effects.set(key, "recording");
+  const done = record(EFFECT_SECONDS, (v) => SOUNDS[name]({ ...v, points, step }));
+  if (!done) return void effects.set(key, "failed");
+  done.then(
+    (sound) => effects.set(key, trimmed(sound)),
+    () => effects.set(key, "failed"),
+  );
+}
+
+/** The recording without the silence after the sound, so a short sound keeps only a little memory. */
+function trimmed(sound: AudioBuffer): AudioBuffer {
+  const data = sound.getChannelData(0);
+  let end = data.length;
+  while (end > 1 && Math.abs(data[end - 1]) < 0.0001) end--;
+  if (!ctx || end > data.length - sound.sampleRate * 0.5) return sound;
+  const short = ctx.createBuffer(1, end, sound.sampleRate);
+  short.getChannelData(0).set(data.subarray(0, end));
+  return short;
 }
 
 /** How long the "right" sound runs for a slice worth `points`, so the next sound can wait for it. */
@@ -180,7 +250,8 @@ export function rightLength(points: number): number {
 
 // ── Building blocks ──────────────────────────────────────────────────────
 interface Voice {
-  c: AudioContext;
+  /** The page's audio engine, or one recording a sound ahead of time (see recordSound). */
+  c: BaseAudioContext;
   out: AudioNode;
   /** When the sound starts, in the audio clock's seconds. */
   at: number;
@@ -305,7 +376,7 @@ function noise(v: Voice, { t = 0, d = 0.1, g = 0.3, freq = 2000, to, q = 1, kind
  * hundredths of a second. None of them slide in pitch (that sounds cartoonish). This is a big swing: the pitches
  * are lower and ring longer than a standard bat's (PITCH, RING).
  */
-function bat(c: AudioContext): AudioBuffer {
+function bat(c: BaseAudioContext): AudioBuffer {
   if (batSound) return batSound;
   const PITCH = 0.74;
   const RING = 1.35;
@@ -350,7 +421,8 @@ function bat(c: AudioContext): AudioBuffer {
 }
 
 /** The ballpark's echo: a second and a half of fading noise, used as the "room" a sound rings out in. */
-function stadium(c: AudioContext): ConvolverNode {
+function stadium(c: BaseAudioContext): ConvolverNode {
+  let reverb = reverbs.get(c);
   if (reverb) return reverb;
   const length = Math.floor(c.sampleRate * 1.6);
   const impulse = c.createBuffer(2, length, c.sampleRate);
@@ -362,7 +434,8 @@ function stadium(c: AudioContext): ConvolverNode {
   reverb.buffer = impulse;
   const wet = c.createGain();
   wet.gain.value = 0.35;
-  reverb.connect(wet).connect(master!);
+  reverb.connect(wet).connect(c === ctx ? master! : c.destination);
+  reverbs.set(c, reverb);
   return reverb;
 }
 
@@ -556,6 +629,8 @@ type TrackName = "barrioBloom";
 interface Loop {
   bpm: number;
   bars: number;
+  /** How loud, as a share of MUSIC_VOLUME: notes are quieter than a recorded track, so loops are turned up to match. */
+  volume: number;
   /** Play what falls on 16th note `s` (0 to 15) of bar `bar`, at `v.at`. */
   step: (v: Voice, bar: number, s: number) => void;
 }
@@ -637,6 +712,7 @@ const LOOPS: Record<Exclude<LoopName, TrackName>, Loop> = {
   musicBox: {
     bpm: 130,
     bars: MUSIC_BOX.length,
+    volume: 2.5,
     step(v, bar, s) {
       const layers = MUSIC_BOX[bar];
       const c = bar % 4;
@@ -670,6 +746,7 @@ const LOOPS: Record<Exclude<LoopName, TrackName>, Loop> = {
   sunnyHop: {
     bpm: 128,
     bars: 16,
+    volume: 3,
     step(v, bar, s) {
       const c = bar % 4;
       const chord = [
@@ -750,11 +827,21 @@ function trackSound(c: AudioContext, track: Track): AudioBuffer | null {
 }
 
 const MUSIC_VOLUME = 0.7;
+
+/** How loud the music plays now: a loop's own volume (a track has its own, in its player), turned down by setMusicLevel. */
+function musicVolume(playing: Playing): number {
+  return MUSIC_VOLUME * playing.level * ("src" in playing.loop ? 1 : playing.loop.volume);
+}
 /** How far ahead notes are scheduled, in seconds. */
 const LOOKAHEAD = 0.12;
 
 interface Playing {
+  name: LoopName;
   loop: Loop | Track;
+  /** How long one time round is, in seconds. */
+  seconds: number;
+  /** Whether a loop is playing from its recording (see recordLoop), rather than note by note. */
+  recorded: boolean;
   /** A track's player, while it plays. */
   source: AudioBufferSourceNode | null;
   /** Where a track is up to, in seconds into the loop (kept while it's paused). */
@@ -782,8 +869,12 @@ export function startMusic(name: LoopName, delay = 0): void {
   stopMusic();
   const loop = name in TRACKS ? TRACKS[name as TrackName] : LOOPS[name as Exclude<LoopName, TrackName>];
   if ("src" in loop) fetchTrack(loop);
+  else if (!loops.has(name)) recordLoop(name, loop);
   const playing: Playing = {
+    name,
     loop,
+    seconds: "src" in loop ? loop.seconds : loopSeconds(loop),
+    recorded: false,
     source: null,
     at: 0,
     startedAt: 0,
@@ -805,7 +896,7 @@ export function startMusic(name: LoopName, delay = 0): void {
 export function setMusicLevel(level: number): void {
   if (!music) return;
   music.level = level;
-  if (music.out && ctx) music.out.gain.setTargetAtTime(MUSIC_VOLUME * level, ctx.currentTime, 0.15);
+  if (music.out && ctx) music.out.gain.setTargetAtTime(musicVolume(music), ctx.currentTime, 0.15);
 }
 
 /** Stop the loop, with a quick fade. */
@@ -823,8 +914,8 @@ function silenceMusic(playing: Playing): void {
   playing.source = null;
   playing.next = 0;
   if (!out || !ctx) return;
-  if (source && "src" in playing.loop) {
-    playing.at = Math.max(0, ctx.currentTime - playing.startedAt) % playing.loop.seconds;
+  if (source) {
+    playing.at = Math.max(0, ctx.currentTime - playing.startedAt) % playing.seconds;
     source.stop(ctx.currentTime + 0.3);
   }
   out.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
@@ -860,11 +951,14 @@ function scheduleMusic(playing: Playing): void {
   }
   if (!playing.out) {
     playing.out = ctx.createGain();
-    playing.out.gain.value = MUSIC_VOLUME * playing.level;
+    playing.out.gain.value = musicVolume(playing);
     playing.out.connect(master);
   }
   const { loop } = playing;
   if ("src" in loop) return playTrack(playing, loop, ctx, playing.out);
+  const recording = loops.get(playing.name);
+  if (recording && typeof recording === "object") return playRecording(playing, loop, recording, ctx, playing.out);
+  // Not recorded yet: note by note, for now.
   const length = 60 / loop.bpm / 4;
   // The first note, or the first after a pause (or a page so busy it fell behind): carry on from now.
   if (playing.next < ctx.currentTime) {
@@ -877,4 +971,69 @@ function scheduleMusic(playing: Playing): void {
     playing.next += length;
     playing.step++;
   }
+}
+
+/** How long one time round a loop is, in seconds. */
+function loopSeconds(loop: Loop): number {
+  return (loop.bars * 16 * 60) / loop.bpm / 4;
+}
+
+/** Long enough for the last notes of a loop to ring out: they carry on over its start (see recordLoop). */
+const LOOP_TAIL_SECONDS = 3;
+/** Each loop's recording, by name. */
+const loops = new Map<LoopName, AudioBuffer | "recording" | "failed">();
+
+/**
+ * Record a loop, once: one time round, plus its last notes ringing out, which are then added onto its start, the way
+ * they'd ring on into the next time round.
+ */
+function recordLoop(name: LoopName, loop: Loop): void {
+  loops.set(name, "recording");
+  const length = 60 / loop.bpm / 4;
+  const steps = loop.bars * 16;
+  const done = record(loopSeconds(loop) + LOOP_TAIL_SECONDS, (v) => {
+    for (let i = 0; i < steps; i++) loop.step({ ...v, at: i * length }, Math.floor(i / 16), i % 16);
+  });
+  if (!done) return void loops.set(name, "failed");
+  done.then(
+    (sound) => {
+      const data = sound.getChannelData(0);
+      const end = Math.round(loopSeconds(loop) * sound.sampleRate);
+      for (let i = end; i < data.length; i++) data[i - end] += data[i];
+      loops.set(name, sound);
+    },
+    () => loops.set(name, "failed"),
+  );
+}
+
+/** Play a loop from its recording: from where the notes have got to, or from where it was before a pause. */
+function playRecording(playing: Playing, loop: Loop, sound: AudioBuffer, c: AudioContext, out: GainNode): void {
+  if (playing.source) return;
+  const length = 60 / loop.bpm / 4;
+  const steps = loop.bars * 16;
+  let when: number;
+  let offset: number;
+  if (playing.recorded) {
+    // Back from a pause.
+    when = c.currentTime + 0.03;
+    offset = playing.at;
+  } else if (playing.next > 0) {
+    // Taking over from the notes, after the last one scheduled.
+    when = Math.max(playing.next, c.currentTime);
+    offset = (playing.step % steps) * length;
+  } else {
+    // The start (after `delay`), or where the notes had got to before a pause.
+    when = c.currentTime + (playing.step === 0 ? playing.delay : 0) + 0.03;
+    offset = (playing.step % steps) * length;
+  }
+  const source = c.createBufferSource();
+  source.buffer = sound;
+  source.loop = true;
+  source.loopStart = 0;
+  source.loopEnd = playing.seconds;
+  source.connect(out);
+  source.start(when, offset);
+  playing.source = source;
+  playing.startedAt = when - offset;
+  playing.recorded = true;
 }

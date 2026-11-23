@@ -92,3 +92,43 @@ export class FakeAudioContext {
     return Promise.resolve();
   }
 }
+
+/**
+ * A stand-in for the browser's OfflineAudioContext, which records sounds ahead of time: it takes the same nodes (counted
+ * in `made` here, not FakeAudioContext's), and "records" a sound with a little noise at the start and silence after.
+ */
+export class FakeOfflineAudioContext {
+  static made: string[] = [];
+  static recordings = 0;
+  destination = fakeNode("destination");
+  currentTime = 0;
+  constructor(
+    public numberOfChannels: number,
+    public length: number,
+    public sampleRate: number,
+  ) {
+    return new Proxy(this, {
+      get(target, key: string | symbol, receiver) {
+        if (typeof key === "string" && key.startsWith("create") && !(key in target)) {
+          return () => {
+            const kind = key.slice(6);
+            FakeOfflineAudioContext.made.push(kind);
+            return fakeNode(kind);
+          };
+        }
+        return Reflect.get(target, key, receiver);
+      },
+    });
+  }
+
+  createBuffer(channels: number, length: number, rate: number): FakeBuffer {
+    return new FakeBuffer(channels, Math.max(1, Math.floor(length)), rate);
+  }
+
+  startRendering(): Promise<FakeBuffer> {
+    FakeOfflineAudioContext.recordings += 1;
+    const sound = new FakeBuffer(this.numberOfChannels, this.length, this.sampleRate);
+    sound.getChannelData(0).fill(0.5, 0, Math.min(this.length, 100));
+    return Promise.resolve(Object.assign(sound, { duration: this.length / this.sampleRate }));
+  }
+}

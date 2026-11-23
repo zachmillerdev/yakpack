@@ -1,7 +1,7 @@
 // Sound effects (sound.ts), with a stand-in for the browser's audio engine: nothing plays before a tap, every sound
 // can be played, muting is remembered, and the same sound twice at once plays once. Then the music loops.
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { FakeAudioContext } from "../test/audio";
+import { FakeAudioContext, FakeOfflineAudioContext } from "../test/audio";
 import { isMuted, play, rightLength, setMuted, setMusicLevel, startMusic, stopMusic, type LoopName, type SoundName } from "./sound";
 
 const SOUNDS: SoundName[] = [
@@ -256,5 +256,72 @@ describe("music", () => {
     hidden.mockRestore();
     listen(1);
     expect(oscillators()).toBeGreaterThan(before);
+  });
+});
+
+describe("recording ahead of time", () => {
+  /** A fresh copy of sound.ts, in a browser that can record sounds ahead of time (nothing recorded yet). */
+  const fresh = async () => {
+    vi.resetModules();
+    vi.stubGlobal("OfflineAudioContext", FakeOfflineAudioContext);
+    FakeOfflineAudioContext.recordings = 0;
+    const sound = await import("./sound");
+    tap();
+    return sound;
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("plays a sound note by note the first time, then from its recording", async () => {
+    const sound = await fresh();
+    await pause();
+    let from = FakeAudioContext.made.length;
+    sound.play("right", { points: 30 });
+    expect(FakeAudioContext.made.slice(from)).toContain("Oscillator");
+    expect(FakeOfflineAudioContext.recordings).toBe(1);
+    await pause();
+    from = FakeAudioContext.made.length;
+    sound.play("right", { points: 30 });
+    expect(FakeAudioContext.made.slice(from)).toEqual(["Gain", "BufferSource"]);
+    // More points sound different: that's a recording of its own.
+    await pause();
+    sound.play("right", { points: 10 });
+    expect(FakeOfflineAudioContext.recordings).toBe(2);
+  });
+
+  it("records a loop once, takes over from the notes, and carries on from where it was after a pause", async () => {
+    vi.useFakeTimers();
+    const sound = await fresh();
+    const ctx = FakeAudioContext.instances.at(-1)!;
+    const count = (kind: string) => FakeAudioContext.made.filter((k) => k === kind).length;
+    const listen = async (seconds: number) => {
+      for (let t = 0; t < seconds; t += 0.025) {
+        ctx.currentTime += 0.025;
+        await vi.advanceTimersByTimeAsync(25);
+      }
+    };
+    const players = count("BufferSource");
+    sound.startMusic("sunnyHop");
+    expect(FakeOfflineAudioContext.recordings).toBe(1);
+    await listen(1);
+    // One player plays the recording, and no more notes are made.
+    expect(count("BufferSource")).toBe(players + 1);
+    const notes = count("Oscillator");
+    await listen(40);
+    expect(count("Oscillator")).toBe(notes);
+    expect(count("BufferSource")).toBe(players + 1);
+    // Muted, it stops; back on, it carries on with a new player.
+    sound.setMuted(true);
+    await listen(0.5);
+    sound.setMuted(false);
+    await listen(0.5);
+    expect(count("BufferSource")).toBe(players + 2);
+    // Started again later, it's already recorded.
+    sound.stopMusic();
+    sound.startMusic("sunnyHop");
+    expect(FakeOfflineAudioContext.recordings).toBe(1);
+    sound.stopMusic();
   });
 });
