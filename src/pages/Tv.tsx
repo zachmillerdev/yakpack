@@ -135,7 +135,6 @@ export default function Tv() {
                 maxLength={4}
                 autoComplete="off"
                 autoCapitalize="characters"
-                autoFocus
                 placeholder="ABCD"
                 value={code}
                 onChange={(e) => {
