@@ -27,7 +27,9 @@ function lay(boxes: Record<string, Box>) {
   }
 }
 
-const press = (key: string) => window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+/** A key pressed on whatever has focus. */
+const press = (key: string, init: KeyboardEventInit = {}) =>
+  (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init }));
 const focused = () => document.activeElement?.id;
 
 afterEach(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -64,10 +66,13 @@ describe("useArrowKeys", () => {
   it("starts at the first thing on the page without a starting button, and leaves arrows with modifier keys alone", () => {
     render(<Page boxes={boxes} />);
     lay(boxes);
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", shiftKey: true }));
+    press("ArrowDown", { shiftKey: true });
     expect(document.activeElement).toBe(document.body);
     press("ArrowDown");
     expect(focused()).toBe("banner");
+    // An older TV browser's arrow, known only by its number.
+    press("Unidentified", { keyCode: 40 });
+    expect(focused()).toBe("left");
   });
 
   it("lets a text box keep left and right until the caret reaches its end", () => {

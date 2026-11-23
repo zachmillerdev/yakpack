@@ -8,15 +8,23 @@ const FOCUSABLE =
 
 type Direction = "up" | "down" | "left" | "right";
 const DIRECTIONS: Record<string, Direction> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+/** The same keys by number, for older TV browsers that don't name them. */
+const KEY_CODES: Record<number, Direction> = { 37: "left", 38: "up", 39: "right", 40: "down" };
 
 /** While mounted, the arrow keys move between the page's buttons and links. The first press goes to `start` if it's there. */
 export function useArrowKeys(start?: string): void {
   useEffect(() => {
+    // A TV browser can keep the remote's keys for itself (its address bar) until the page is picked: ask for them.
+    try {
+      window.focus();
+    } catch {
+      // Not allowed: the first click on the page does it.
+    }
     const onKey = (e: KeyboardEvent) => {
-      const direction = DIRECTIONS[e.key];
+      const direction = DIRECTIONS[e.key] ?? KEY_CODES[e.keyCode];
       if (!direction || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      const from =
-        document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+      const active = document.activeElement;
+      const from = active instanceof HTMLElement && active !== document.body && active.matches(FOCUSABLE) ? active : null;
       // Typing: left and right move along the text until its end.
       if (from && keepsArrow(from, direction)) return;
       const next = from ? nearest(from, direction) : startAt(start);
@@ -24,20 +32,10 @@ export function useArrowKeys(start?: string): void {
       e.preventDefault();
       next.focus();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // (Early, before anything else on the page sees the key.)
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
   }, [start]);
-}
-
-/**
- * Bring up the on-screen keyboard for a text box a remote's arrows moved to. A TV only shows it when the box is
- * picked by the player, not when the arrows land on it: so on OK (Enter), the box is let go and picked again, from
- * the press itself (with the click a tap would make).
- */
-export function openKeyboard(input: HTMLInputElement): void {
-  input.blur();
-  input.focus();
-  input.click();
 }
 
 /** Whether the element uses this arrow itself: a text box, for moving along its text (until the caret reaches the end). */

@@ -2,12 +2,12 @@
 // controllers. Open it on the TV and enter a room's code, or make a new room there: then everyone joins from their
 // phones, and the first to join is the host. Slice, Ballpark and Dibs rooms: each game makes its own codes, so a code is
 // tried as a room of each in turn.
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
-import { openKeyboard, useArrowKeys } from "../lib/useArrowKeys";
+import { useArrowKeys } from "../lib/useArrowKeys";
 import type { MovedMessage } from "../lib/rooms/switch";
-import { CODE_PATTERN } from "../games/slice/protocol";
+import { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN } from "../games/slice/protocol";
 import { SliceShell } from "../games/slice/Slice";
 import SliceTv from "../games/slice/components/Tv";
 import DibsTv from "../games/dibs/components/Tv";
@@ -39,6 +39,20 @@ export default function Tv() {
   const [code, setCode] = useState(() => (params.get("room") ?? "").toUpperCase());
   const [view, setView] = useState<View>({ kind: "form" });
   const [creating, setCreating] = useState<Game | null>(null);
+  // Letters to pick the code from with a remote (a TV's keyboard doesn't come up for the box): shown on OK in the box.
+  const [picking, setPicking] = useState(false);
+  const firstLetter = useRef<HTMLButtonElement>(null);
+  const showButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (picking) firstLetter.current?.focus();
+  }, [picking]);
+  const pick = (letter: string | null) => {
+    const next = letter == null ? code.slice(0, -1) : (code + letter).slice(0, CODE_LENGTH);
+    setCode(next);
+    setView({ kind: "form" });
+    // A whole code: on to Show.
+    if (next.length === CODE_LENGTH) showButton.current?.focus();
+  };
 
   const show = (e: FormEvent) => {
     e.preventDefault();
@@ -144,18 +158,36 @@ export default function Tv() {
                   setCode(e.target.value.toUpperCase());
                   setView({ kind: "form" });
                 }}
-                // A remote's OK before there's a whole code: the keyboard, to type one (not "Room codes are 4 letters").
+                // A remote's OK before there's a whole code: letters to pick it from (not "Room codes are 4 letters").
                 onKeyDown={(e) => {
                   if (e.key !== "Enter" || CODE_PATTERN.test(code.trim())) return;
                   e.preventDefault();
-                  openKeyboard(e.currentTarget);
+                  setPicking(true);
+                  firstLetter.current?.focus();
                 }}
-                inputMode="text"
               />
-              <button className={`${ui.btn} ${ui.primary}`} type="submit">
+              <button ref={showButton} className={`${ui.btn} ${ui.primary}`} type="submit">
                 Show
               </button>
             </div>
+            {picking && (
+              <div className={tvStyles.letters} role="group" aria-label="Letters">
+                {[...CODE_ALPHABET].map((letter, i) => (
+                  <button
+                    key={letter}
+                    ref={i === 0 ? firstLetter : undefined}
+                    className={`${ui.btn} ${tvStyles.letter}`}
+                    type="button"
+                    onClick={() => pick(letter)}
+                  >
+                    {letter}
+                  </button>
+                ))}
+                <button className={`${ui.btn} ${tvStyles.letter}`} type="button" aria-label="Delete" onClick={() => pick(null)}>
+                  ⌫
+                </button>
+              </div>
+            )}
           </form>
           <p className={tvStyles.or}>or</p>
           <div className={tvStyles.way}>

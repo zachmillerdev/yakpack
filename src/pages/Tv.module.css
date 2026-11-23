@@ -59,6 +59,19 @@
   height: 22px;
 }
 
+/* The letters to pick a code from with a remote (shown on OK in the code box). */
+.letters {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.letter {
+  padding: 8px 0;
+  font: 600 1.05rem var(--f-mono);
+}
+
 .hint {
   margin: 2px 0 0;
   font-size: 0.9rem;

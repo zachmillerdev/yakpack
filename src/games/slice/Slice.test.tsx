@@ -483,13 +483,19 @@ describe("the TV page", () => {
     const { user } = renderApp("/tv");
     // No game's How to play: the game's picked here, or comes with the room.
     expect(screen.queryByRole("button", { name: "How to play" })).toBeNull();
-    // A remote's OK on the box before a code is typed: no "4 letters" telling-off (the keyboard comes up instead).
-    await user.type(screen.getByLabelText("Room code"), "kq{Enter}");
-    expect(screen.queryByText("Room codes are 4 letters, like KQTR.")).toBeNull();
-    expect(screen.getByLabelText("Room code")).toHaveFocus();
+    await user.type(screen.getByLabelText("Room code"), "kq");
     await user.click(screen.getByRole("button", { name: "Show" }));
     expect(screen.getByText("Room codes are 4 letters, like KQTR.")).toBeInTheDocument();
-    await user.type(screen.getByLabelText("Room code"), "tr");
+    // A remote's OK on the box before the code's whole: letters to pick the rest from (a TV's keyboard doesn't come up).
+    await user.type(screen.getByLabelText("Room code"), "{Enter}");
+    const letters = screen.getByRole("group", { name: "Letters" });
+    expect(within(letters).getByRole("button", { name: "A" })).toHaveFocus();
+    await user.click(within(letters).getByRole("button", { name: "X" }));
+    await user.click(within(letters).getByRole("button", { name: "Delete" }));
+    await user.click(within(letters).getByRole("button", { name: "T" }));
+    await user.click(within(letters).getByRole("button", { name: "R" }));
+    expect(screen.getByLabelText("Room code")).toHaveValue("KQTR");
+    expect(screen.getByRole("button", { name: "Show" })).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Show" }));
     expect(location.current).toBe("/tv?room=KQTR");
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
