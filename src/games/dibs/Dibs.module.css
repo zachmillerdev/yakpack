@@ -100,8 +100,13 @@
   color: var(--amber);
 }
 .page :focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
+  /* A ring with a soft glow, following the corners (as in every game). A ring of shadow, not an outline: older TV
+     browsers draw an outline as a plain rectangle. */
+  outline: 2px solid transparent;
+  box-shadow:
+    0 0 0 2px var(--field),
+    0 0 0 4px var(--amber),
+    0 0 0 9px rgba(15, 122, 108, 0.18);
 }
 .page h2[class*="panelTitle"] {
   text-transform: none;
