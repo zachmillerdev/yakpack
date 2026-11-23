@@ -8,7 +8,7 @@
 }
 
 .brand {
-  font: 800 1.8rem / 1 var(--f-display);
+  font: 800 2.5rem / 1 var(--f-display);
   letter-spacing: -0.02em;
   color: var(--amber);
 }
