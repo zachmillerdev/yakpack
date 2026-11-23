@@ -267,12 +267,12 @@ export default function Tv() {
       <div className={s.fit}>
         <main className={s.canvas} style={zoom ? { zoom, width: WIDTH, height: HEIGHT } : undefined}>
           <header className={s.head}>
-            <Link className={`${s.pill} ${s.home}`} to="/">
-              ‹ Home
-            </Link>
-            <Yak className={s.yak} />
+            {/* The name is the way back to Yak Pack (on a TV there's little reason to go back). */}
             <h1 className={s.brand}>
-              Yak Pack <span className={s.badge}>TV</span>
+              <Link className={s.home} to="/" title="Back to Yak Pack">
+                <Yak className={s.yak} />
+                Yak Pack <span className={s.badge}>TV</span>
+              </Link>
             </h1>
             <button className={s.pill} type="button" aria-expanded={entering} onClick={toggleEntering}>
               {entering ? "Create a new room" : "Already have a room?"}
