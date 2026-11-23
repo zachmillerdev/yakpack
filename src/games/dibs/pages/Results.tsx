@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import { useResultsBack } from "../../../lib/daily/useResultsBack";
+import { useBackToDaily } from "../../../lib/daily/useBackToDaily";
 import type { DibsGameResult } from "../../../lib/apiTypes";
 import { longDate } from "../../../lib/daily/daily";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
@@ -27,7 +27,7 @@ export default function Results() {
     fetchGame(id).then(setGame, () => setFailed(true));
   }, [id]);
 
-  const back = useResultsBack("dibs", { to: "/dibs", label: "Dibs" });
+  const back = useBackToDaily("dibs", { to: "/dibs", label: "Dibs" });
   const dailyPage = back.to.startsWith("/dibs/daily/") ? back.to : null;
   if (!game) {
     return (

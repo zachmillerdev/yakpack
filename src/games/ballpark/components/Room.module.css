@@ -106,13 +106,6 @@
   margin: 0 0 18px;
 }
 
-/* "Game summary →", a link that looks like the buttons beside it. */
-.results {
-  display: inline-block;
-  text-decoration: none;
-  color: var(--chalk) !important;
-}
-
 /* During a question, phones skip the scoreboard to keep the page short. */
 @media (max-width: 680px) {
   .desktopOnly {

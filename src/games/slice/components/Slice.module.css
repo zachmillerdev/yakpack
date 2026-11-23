@@ -583,13 +583,6 @@
   margin-top: 18px;
 }
 
-/* "Game summary →", a link that looks like the buttons beside it. */
-.results {
-  display: inline-block;
-  text-decoration: none;
-  color: var(--chalk) !important;
-}
-
 /* The banner at the top of a finished category, saying what ended it. */
 .over {
   margin: 14px 0 6px;

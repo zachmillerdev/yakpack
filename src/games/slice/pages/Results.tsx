@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import { useResultsBack } from "../../../lib/daily/useResultsBack";
+import { useBackToDaily } from "../../../lib/daily/useBackToDaily";
 import type { GameResult, SliceGameResult } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
@@ -53,7 +53,7 @@ export default function Results() {
     }
   };
 
-  const back = useResultsBack("slice", { to: "/slice/history", label: "Your games" });
+  const back = useBackToDaily("slice", { to: "/slice/history", label: "Your games" });
   if (error || !game) {
     return (
       <SliceShell back={back}>

@@ -345,7 +345,8 @@ describe("in a room", () => {
       }),
     );
     expect(screen.getByRole("heading", { name: "You win!" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Game summary →" })).toHaveAttribute("href", "/ballpark/results/g_1");
+    // The summary is in Your games; the room's results don't link to it.
+    expect(screen.queryByRole("link", { name: /Game summary/ })).toBeNull();
     // Play again starts another game with the same settings; Change settings goes back to the lobby.
     await user.click(screen.getByRole("button", { name: "Play again" }));
     await user.click(screen.getByRole("button", { name: "Change settings" }));

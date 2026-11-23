@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router";
 import { LISTS } from "../lists";
 import { compactText } from "../match";
 import {
@@ -794,11 +793,6 @@ function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           </>
         ) : (
           <span className={ui.muted}>The host can start another game.</span>
-        )}
-        {room.gameId && (
-          <Link className={`${ui.btn} ${styles.results}`} to={`/slice/results/${room.gameId}`} state={{ room: `/slice?room=${room.code}` }}>
-            Game summary →
-          </Link>
         )}
       </div>
     </section>
