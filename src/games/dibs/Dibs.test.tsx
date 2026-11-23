@@ -846,7 +846,6 @@ describe("the TV page, with a Dibs room", () => {
   it("starts a new room here, which waits for players", async () => {
     api({ "POST /api/dibs/rooms": { code: "NEWR" } });
     const { user } = renderApp("/tv");
-    expect(screen.getByText(/The first to join becomes the host\./)).toBeInTheDocument();
     // One game at a time: the remote's arrows on Create room switch games (left from the first goes round to the last).
     const create = screen.getByRole("button", { name: "Create room" });
     expect(create).toHaveAccessibleDescription("Slice");

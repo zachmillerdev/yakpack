@@ -375,7 +375,6 @@ export default function Tv() {
                 {view.error}
               </p>
             )}
-            <p className={s.hint}>Everyone plays on their phones and watches here. The first to join becomes the host.</p>
           </footer>
         </main>
       </div>

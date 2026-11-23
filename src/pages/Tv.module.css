@@ -301,7 +301,7 @@
   color: #173b36;
 }
 
-/* Under the games: which one's picked, any error, and how it works. */
+/* Under the games: which one's picked, and any error. */
 .foot {
   display: flex;
   flex-direction: column;
@@ -328,12 +328,6 @@
 .dots .on {
   width: 22px;
   background: var(--butter);
-}
-
-.hint {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
 }
 
 .error {
