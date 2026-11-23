@@ -291,6 +291,44 @@ describe("recording ahead of time", () => {
     expect(FakeOfflineAudioContext.recordings).toBe(2);
   });
 
+  it("records a round's sounds ahead, every step of them, once, so the first play is from a recording", async () => {
+    const sound = await fresh();
+    sound.prepare(["letter", "word", "notWord"]);
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    await pause();
+    // 11 letters, words of 3 to 6 letters, and the buzz.
+    expect(FakeOfflineAudioContext.recordings).toBe(16);
+    sound.prepare(["letter"]);
+    await pause();
+    expect(FakeOfflineAudioContext.recordings).toBe(16);
+    // A 9-letter word sounds like a 6-letter one: the same recording.
+    const from = FakeAudioContext.made.length;
+    sound.play("word", { step: 9 });
+    sound.play("letter", { step: 30 });
+    expect(FakeAudioContext.made.slice(from)).toEqual(["Gain", "BufferSource", "Gain", "BufferSource"]);
+    expect(FakeOfflineAudioContext.recordings).toBe(16);
+  });
+
+  it("keeps the speaker awake with a looping hiss until let go, starting once there's sound", async () => {
+    vi.resetModules();
+    const sound = await import("./sound");
+    const sources = () => FakeAudioContext.nodes.filter((n) => n.kind === "BufferSource" && n.loop === true);
+    const before = sources().length;
+    const release = sound.keepAwake();
+    expect(sources().length).toBe(before);
+    tap();
+    expect(sources().length).toBe(before + 1);
+    // Two holds share the one hiss; it stops when both let go (letting go twice counts once), and the next hold
+    // starts a new one.
+    const second = sound.keepAwake();
+    release();
+    release();
+    expect(sources().length).toBe(before + 1);
+    second();
+    sound.keepAwake()();
+    expect(sources().length).toBe(before + 2);
+  });
+
   it("records a loop once, takes over from the notes, and carries on from where it was after a pause", async () => {
     vi.useFakeTimers();
     const sound = await fresh();

@@ -133,6 +133,7 @@ function unlock(): void {
       silence.connect(ctx.destination);
       silence.start(0);
     }
+    syncAwake();
   } catch {
     ctx = null;
   }
@@ -175,7 +176,7 @@ export function play(name: SoundName, options: PlayOptions = {}): void {
   out.connect(master);
   const at = ctx.currentTime + (options.delay ?? 0);
   const points = options.points ?? 0;
-  const step = options.step ?? 0;
+  const step = soundStep(name, options.step ?? 0);
   const key = `${name}:${points}:${step}`;
   const recorded = effects.get(key);
   if (recorded && typeof recorded === "object") {
@@ -221,15 +222,98 @@ function record(seconds: number, draw: (v: Voice) => void): Promise<AudioBuffer>
 const EFFECT_SECONDS = 6;
 /** Each sound effect's recording, by name, points and step (they change how it sounds). */
 const effects = new Map<string, AudioBuffer | "recording" | "failed">();
+/** Each recording under way, for prepare to wait on. */
+const whenRecorded = new Map<string, Promise<unknown>>();
 
 function recordEffect(key: string, name: SoundName, points: number, step: number): void {
   effects.set(key, "recording");
   const done = record(EFFECT_SECONDS, (v) => SOUNDS[name]({ ...v, points, step }));
   if (!done) return void effects.set(key, "failed");
-  done.then(
+  const finished = done.then(
     (sound) => effects.set(key, trimmed(sound)),
     () => effects.set(key, "failed"),
   );
+  whenRecorded.set(key, finished);
+  void finished.finally(() => whenRecorded.delete(key));
+}
+
+/**
+ * Record sounds now, so the first time each one plays it's already a recording: built note by note during a busy
+ * moment, a sound can come out late on a phone. Each step of a stepped sound (Dibs' letters and words) is recorded,
+ * one sound after another so the recording doesn't get in the way of anything playing meanwhile.
+ */
+export function prepare(names: SoundName[]): void {
+  const todo = names.flatMap((name) => stepsOf(name).map((step) => ({ name, step, key: `${name}:0:${step}` })));
+  let chain: Promise<unknown> = Promise.resolve();
+  for (const { name, step, key } of todo) {
+    chain = chain.then(() => {
+      if (effects.has(key)) return;
+      recordEffect(key, name, 0, step);
+      const pending = effects.get(key);
+      return pending === "recording" ? whenRecorded.get(key) : undefined;
+    });
+  }
+}
+
+/** Every step a sound can take (most have just the one, 0). */
+function stepsOf(name: SoundName): number[] {
+  if (name === "letter") return LETTER_SCALE.map((_, i) => i);
+  if (name === "word" || name === "themeWord") return [3, 4, 5, 6];
+  return [0];
+}
+
+/** The step a sound is recorded under: steps that sound the same (a 7-letter word and a 6-letter one) share one. */
+function soundStep(name: SoundName, step: number): number {
+  if (name === "letter") return Math.max(0, Math.min(step, LETTER_SCALE.length - 1));
+  if (name === "word" || name === "themeWord") return Math.min(6, Math.max(3, step));
+  return step;
+}
+
+// ── Keeping the speaker awake ──────────────────────────────────────────────
+// A phone switches its speaker off after a few seconds of silence, and the next sound waits for it to wake (a
+// noticeable delay). So while a game needs quick sounds with long gaps between them (a Dibs round on a phone, with the
+// music on the TV), an inaudible hiss keeps it on.
+let awakeHolds = 0;
+let awakeSound: AudioBufferSourceNode | null = null;
+
+/** Keep the speaker awake until the returned function is called. */
+export function keepAwake(): () => void {
+  awakeHolds++;
+  syncAwake();
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    awakeHolds--;
+    syncAwake();
+  };
+}
+
+/** Start or stop the hiss to match: on while anything wants it and the engine is up. */
+function syncAwake(): void {
+  if (awakeHolds > 0 && !awakeSound && ctx) {
+    try {
+      const hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = hiss.getChannelData(0);
+      // About -100 dB: far too quiet to hear, but not the exact silence a phone might notice and switch off for.
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.00001;
+      awakeSound = ctx.createBufferSource();
+      awakeSound.buffer = hiss;
+      awakeSound.loop = true;
+      awakeSound.connect(ctx.destination);
+      awakeSound.start();
+    } catch {
+      awakeSound = null;
+    }
+  } else if (awakeHolds <= 0 && awakeSound) {
+    try {
+      awakeSound.stop();
+      awakeSound.disconnect();
+    } catch {
+      // Already stopped.
+    }
+    awakeSound = null;
+  }
 }
 
 /** The recording without the silence after the sound, so a short sound keeps only a little memory. */
@@ -237,10 +321,15 @@ function trimmed(sound: AudioBuffer): AudioBuffer {
   const data = sound.getChannelData(0);
   let end = data.length;
   while (end > 1 && Math.abs(data[end - 1]) < 0.0001) end--;
-  if (!ctx || end > data.length - sound.sampleRate * 0.5) return sound;
-  const short = ctx.createBuffer(1, end, sound.sampleRate);
-  short.getChannelData(0).set(data.subarray(0, end));
-  return short;
+  if (end > data.length - sound.sampleRate * 0.5) return sound;
+  try {
+    // (Recorded before the first tap, there's no engine yet to make the buffer with.)
+    const short = ctx ? ctx.createBuffer(1, end, sound.sampleRate) : new AudioBuffer({ length: end, sampleRate: sound.sampleRate });
+    short.getChannelData(0).set(data.subarray(0, end));
+    return short;
+  } catch {
+    return sound;
+  }
 }
 
 /** How long the "right" sound runs for a slice worth `points`, so the next sound can wait for it. */

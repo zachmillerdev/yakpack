@@ -4,7 +4,7 @@ import { getTheme } from "../themes";
 import { useNow } from "../lib/useRoom";
 import Grid, { type Verdict } from "./Grid";
 import { clock, type Toast } from "./Words";
-import { play, startMusic, stopMusic } from "../../../lib/sound";
+import { keepAwake, play, prepare, startMusic, stopMusic, type SoundName } from "../../../lib/sound";
 import styles from "../Dibs.module.css";
 
 interface Props {
@@ -34,10 +34,30 @@ export function useFinalTicks(msLeft: number, active: boolean): void {
   }, [secondsLeft, active]);
 }
 
+/** The sounds a round can make. */
+const ROUND_SOUNDS: SoundName[] = [
+  "letter",
+  "word",
+  "themeWord",
+  "hiddenWord",
+  "alreadyFound",
+  "notWord",
+  "tick",
+  "tickLast",
+  "start",
+  "timesUp",
+];
+
 /** One round in play: the theme and clock, messages, the word being traced, and the grid. Scores wait for the end. */
 export default function Play({ grid, startsAt, deadline, toast, themeCount, onWord, music = false, quiet = false }: Props) {
   const now = useNow(true);
   usePageLocked();
+  // Every sound of the round recorded during the countdown, and the speaker kept awake between them (with the music
+  // on a TV, a phone is otherwise silent for seconds at a time): both make a sound come out late.
+  useEffect(() => {
+    prepare(ROUND_SOUNDS);
+    return keepAwake();
+  }, []);
   // The countdown: 3, 2, 1 (a tick each), then the round starts.
   const count = now < startsAt ? Math.ceil((startsAt - now) / 1000) : 0;
   useEffect(() => {
