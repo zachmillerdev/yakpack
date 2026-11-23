@@ -1,31 +1,360 @@
-/* The /tv page's form: show a room that's already been made (by its code), or create one. */
-.intro {
-  margin: 0 0 16px;
+/* The /tv page's start screen (before a room is shown), in Yak Pack's night colours (YakPack.module.css's .page), with
+   each game's card in that game's own look. On a TV it's laid out at 960 × 540 and scaled to fill the screen, like a
+   room's screen; on a phone the games are listed one above the other. */
+.screen {
+  /* The shared form parts (ui.module.css) read these names: Yak Pack's colours. */
+  --night: #0e131a;
+  --field: #161e28;
+  --field-2: #1b2532;
+  --chalk: #f1ebe3;
+  --amber: #f0b54a;
+  --amber-soft: rgba(240, 181, 74, 0.2);
+  --on-amber: #0e131a;
+  --bad: #ff8a75;
+  --label-font: 500 0.9rem var(--f-body);
+  --label-case: none;
+  --label-spacing: 0;
+  --label-color: var(--ink);
+
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--sky), var(--snow) 70%);
 }
 
-/* The two ways side by side, with "or" between them; one above the other on a phone. */
-.ways {
-  display: grid;
-  /* (minmax: a column never grows past its share for what's inside it.) */
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: start;
-  gap: 18px;
+/* What's picked (with a remote's arrows or the keyboard): Yak Pack's butter ring, following the corners. (A ring of
+   shadow, not an outline: older TV browsers draw an outline as a plain rectangle.) */
+.screen :focus-visible {
+  outline: 2px solid transparent;
+  box-shadow:
+    0 0 0 2px var(--snow),
+    0 0 0 4px var(--butter),
+    0 0 0 10px rgba(240, 181, 74, 0.25);
 }
 
-.way {
+/* The mountains along the bottom, behind everything. */
+.ridges {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.fit {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 18px;
-  border: 1.5px solid var(--line);
-  border-radius: 16px;
-  background: var(--field);
+  gap: 10px;
+  padding: 14px 38px 18px;
 }
 
-.wayTitle {
-  margin: 0 0 6px;
-  font-size: 1.15rem;
+/* Home, the yak and the name, and "Already have a room?". */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font: 500 0.85rem var(--f-body);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pill:hover {
+  border-color: var(--butter);
+}
+
+.home {
+  color: var(--muted);
+}
+
+.yak {
+  width: 42px;
+  height: auto;
+  margin-left: 6px;
+}
+
+.brand {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font: 800 1.8rem / 1 var(--f-display);
+  letter-spacing: -0.03em;
+  color: var(--wool);
+  white-space: nowrap;
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--butter);
+  color: var(--snow);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+/* The games, one at a time: the one picked in the middle, the ones either side faded. */
+.carousel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.arrow {
+  width: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 2rem / 1 var(--f-body);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 22px;
+  text-align: center;
+}
+
+.feat {
+  width: 384px;
+  height: 280px;
+  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.6);
+}
+
+.peek {
+  width: 163px;
+  height: 200px;
+  gap: 6px;
+  opacity: 0.42;
+  cursor: pointer;
+}
+
+.icon {
+  width: 66px;
+  height: 66px;
+}
+
+.peek .icon {
+  width: 52px;
+  height: 52px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 3.3rem;
+  line-height: 1;
+}
+
+.peek .cardTitle {
+  font-size: 1.6rem;
+}
+
+.tagline {
+  margin: 0;
+  max-width: 290px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.create {
+  margin-top: 6px;
+  padding: 10px 30px;
+  border: 0;
+  border-radius: 12px;
+  font: 600 1rem var(--f-body);
+  cursor: pointer;
+}
+
+.create:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Each game's card in its own look (the colours and fonts of its pages). */
+.slice {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(208, 70, 34, 0.08) 1px, transparent 0) 0 0 / 16px 16px,
+    #fff8ee;
+  color: #8b7360;
+}
+.slice .cardTitle {
+  font-family: "Fredoka", "Trebuchet MS", sans-serif;
+  font-weight: 700;
+  color: #e2552f;
+}
+.slice .create {
+  background: #d04622;
+  color: #fff;
+}
+
+.ballpark {
+  background: radial-gradient(ellipse 90% 50% at 50% -10%, rgba(255, 244, 214, 0.16), transparent 70%), #07130e;
+  border: 1px solid #24503d;
+  color: #9cb5a8;
+}
+.ballpark .cardTitle {
+  font-family: "Oswald", "Arial Narrow", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #f1f5ee;
+}
+.ballpark .cardTitle span {
+  color: #ffb935;
+}
+.ballpark .create {
+  background: #ffb935;
+  color: #07130e;
+}
+
+.dibs {
+  background: #e8f4f1;
+  color: #5a7f78;
+  font-family: "Rubik", system-ui, sans-serif;
+}
+.dibs .cardTitle {
+  font-family: "Rubik", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f7a6c;
+}
+.dibs .cardTitle span {
+  color: #f2a33a;
+}
+.dibs .create {
+  background: #0f7a6c;
+  border-bottom: 3px solid #0a5a50;
+  color: #fff;
+  font-family: "Rubik", system-ui, sans-serif;
+}
+
+/* A little touch of each game in the card's corner. */
+.deco {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+}
+
+.score {
+  padding: 4px 9px;
+  border: 1px solid #24503d;
+  border-radius: 6px;
+  background: #0e271d;
+  font: 600 0.8rem var(--f-mono);
+  letter-spacing: 0.1em;
+  color: #ffb935;
+}
+
+.tiles {
+  display: flex;
+  gap: 5px;
+  transform: rotate(6deg);
+}
+
+.tiles span {
+  width: 25px;
+  height: 25px;
+  border: 1px solid #d8cbb0;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: #fffdf7;
+  font:
+    700 0.9rem / 21px "Rubik",
+    sans-serif;
+  color: #173b36;
+}
+
+/* Under the games: which one's picked, any error, and how it works. */
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+}
+
+.dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--line);
+  transition:
+    width 0.25s,
+    background 0.25s;
+}
+
+.dots .on {
+  width: 22px;
+  background: var(--butter);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.error {
+  font-size: 1rem;
+}
+
+/* Already have a room: its code, typed or picked a letter at a time with a remote. */
+.codePanel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.codeCard {
+  width: 520px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.codeTitle {
+  margin: 0 0 4px;
+  font: 700 1.4rem var(--f-display);
 }
 
 .codeRow {
@@ -33,38 +362,16 @@
   gap: 10px;
 }
 
-.or {
-  /* Level with the two titles (the boxes are different heights). */
-  margin: 0;
-  padding-top: 19px;
-  font: 600 1.2rem var(--f-display);
-  color: var(--muted);
+.codeRow input {
+  flex: 1;
 }
 
-.games {
-  /* One above the other, all the same size (three don't fit in a row). */
-  display: grid;
-  gap: 10px;
-}
-
-.games button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.games img {
-  width: 22px;
-  height: 22px;
-}
-
-/* The letters to pick a code from with a remote (shown on OK in the code box). */
+/* The letters to pick a code from with a remote (a TV's keyboard doesn't come up for the box). */
 .letters {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .letter {
@@ -72,19 +379,45 @@
   font: 600 1.05rem var(--f-mono);
 }
 
-.hint {
-  margin: 2px 0 0;
-  font-size: 0.9rem;
+/* A phone (or a small window): no slider, the games one above the other, each with its button. */
+.narrow .canvas {
+  width: 100%;
+  max-width: 520px;
+  gap: 16px;
+  padding: 16px 16px 32px;
 }
 
-@media (max-width: 680px) {
-  .ways {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
+.narrow .fit {
+  align-items: flex-start;
+}
 
-  .or {
-    justify-self: center;
-    padding-top: 0;
-  }
+.narrow .head {
+  flex-wrap: wrap;
+}
+
+.narrow .brand {
+  font-size: 1.5rem;
+}
+
+.narrow .yak {
+  width: 34px;
+  margin-left: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.narrow .card {
+  padding: 26px 20px 22px;
+}
+
+.narrow .cardTitle {
+  font-size: 2.6rem;
+}
+
+.narrow .letters {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }

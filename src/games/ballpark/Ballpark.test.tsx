@@ -641,7 +641,8 @@ describe("on a TV", () => {
     const ws = await onTv();
     act(() => ws.receive({ type: "state", you: "", room: view({ screens: 1 }) }));
     await userEvent.click(screen.getByRole("button", { name: "Leave" }));
-    expect(screen.getByRole("heading", { name: "Show a room on this TV" })).toBeInTheDocument();
+    // Back to the games, with Ballpark (the room's game) picked.
+    expect(screen.getByRole("button", { name: "Create room" })).toHaveAccessibleDescription("Ballpark");
     expect(ws.readyState).toBe(FakeWebSocket.CLOSED);
     // Nothing was sent: closing is how the room hears it's gone.
     expect(ws.messages).toEqual([]);

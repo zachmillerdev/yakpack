@@ -38,8 +38,13 @@ export function useArrowKeys(start?: string): void {
   }, [start]);
 }
 
-/** Whether the element uses this arrow itself: a text box, for moving along its text (until the caret reaches the end). */
+/**
+ * Whether the element uses this arrow itself: a text box, for moving along its text (until the caret reaches the end),
+ * or one that says so with `data-keep-arrows` (like "left right", for /tv's games slider).
+ */
 function keepsArrow(el: HTMLElement, direction: Direction): boolean {
+  const kept = el.dataset.keepArrows;
+  if (kept) return kept.split(" ").includes(direction);
   if (el instanceof HTMLSelectElement) return direction === "up" || direction === "down";
   if (el instanceof HTMLTextAreaElement) return true;
   if (!(el instanceof HTMLInputElement) || direction === "up" || direction === "down") return false;

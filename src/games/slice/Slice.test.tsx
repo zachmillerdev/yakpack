@@ -484,6 +484,9 @@ describe("the TV page", () => {
     const { user } = renderApp("/tv");
     // No game's How to play: the game's picked here, or comes with the room.
     expect(screen.queryByRole("button", { name: "How to play" })).toBeNull();
+    // The games first; a code is behind "Already have a room?", which opens on the letters (for a remote).
+    await user.click(screen.getByRole("button", { name: "Already have a room?" }));
+    expect(within(screen.getByRole("group", { name: "Letters" })).getByRole("button", { name: "A" })).toHaveFocus();
     await user.type(screen.getByLabelText("Room code"), "kq");
     await user.click(screen.getByRole("button", { name: "Show" }));
     expect(screen.getByText("Room codes are 4 letters, like KQTR.")).toBeInTheDocument();
@@ -600,7 +603,8 @@ describe("the TV page", () => {
     ws.accept();
     ws.receive({ type: "error", error: "kicked" });
     expect(await screen.findByText("The host disconnected this TV.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show" })).toBeInTheDocument();
+    // Back to the games, with Slice (the room's game) picked.
+    expect(screen.getByRole("button", { name: "Create room", description: "Slice" })).toBeInTheDocument();
   });
 
   it("follows the room when the host switches it to Dibs", async () => {

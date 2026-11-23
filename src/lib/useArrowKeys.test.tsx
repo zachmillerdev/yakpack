@@ -90,4 +90,18 @@ describe("useArrowKeys", () => {
     press("ArrowLeft");
     expect(focused()).toBe("box");
   });
+
+  it("leaves the arrows an element keeps (data-keep-arrows) to it", () => {
+    render(<Page boxes={boxes} start="#left" />);
+    lay(boxes);
+    document.getElementById("left")!.dataset.keepArrows = "left right";
+    press("ArrowDown");
+    expect(focused()).toBe("left");
+    // Kept: nothing moves (the element does what it likes with it).
+    press("ArrowRight");
+    expect(focused()).toBe("left");
+    // Not kept: up still moves.
+    press("ArrowUp");
+    expect(focused()).toBe("banner");
+  });
 });
