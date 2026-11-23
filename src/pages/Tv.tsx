@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { useArrowKeys } from "../lib/useArrowKeys";
 import type { MovedMessage } from "../lib/rooms/switch";
 import { CODE_PATTERN } from "../games/slice/protocol";
 import { SliceShell } from "../games/slice/Slice";
@@ -30,6 +31,8 @@ type View = { kind: "form"; error?: string } | { kind: "show"; code: string; gam
 
 export default function Tv() {
   useDocumentTitle("TV · Yak Pack", "/icons/slice.svg");
+  // The remote's arrows move around the page, starting at the first game to create a room of.
+  useArrowKeys("[data-arrow-start]");
   const [params, setParams] = useSearchParams();
   // The code is kept in the address (?room=), so a reload offers the same room again. It always waits for a tap on
   // Show, as the TV can only play sound after one.
@@ -152,7 +155,14 @@ export default function Tv() {
             <h2 className={`${ui.panelTitle} ${styles.plainTitle} ${tvStyles.wayTitle}`}>Create a new room</h2>
             <div className={tvStyles.games}>
               {GAMES.map((g) => (
-                <button key={g.id} className={ui.btn} type="button" disabled={creating != null} onClick={() => void create(g.id)}>
+                <button
+                  key={g.id}
+                  className={ui.btn}
+                  type="button"
+                  disabled={creating != null}
+                  onClick={() => void create(g.id)}
+                  data-arrow-start={g.id === GAMES[0].id || undefined}
+                >
                   <img src={`/icons/${g.id}.svg`} alt="" />
                   {creating === g.id ? "Starting…" : g.name}
                 </button>

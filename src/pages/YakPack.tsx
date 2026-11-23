@@ -6,6 +6,7 @@ import AccountButton from "./AccountButton";
 import Pie from "../games/slice/components/Pie";
 import { PLAYER_COLORS, type PublicAnswer, type PublicPlayer } from "../games/slice/protocol";
 import { TvIcon } from "../lib/rooms/tv/TvCard";
+import { useArrowKeys } from "../lib/useArrowKeys";
 import styles from "./YakPack.module.css";
 
 // Prayer-flag colours, in their traditional order: blue, white, red, green, yellow.
@@ -62,6 +63,8 @@ const SLICE_SAMPLE: PublicAnswer[] = [
 /** Yak Pack, at /: every game on the site. */
 export default function YakPack() {
   useDocumentTitle("Yak Pack");
+  // A TV remote's arrows move around the page, starting at "Start on a TV".
+  useArrowKeys("[data-arrow-start]");
 
   return (
     <div className={styles.page}>
@@ -80,7 +83,7 @@ export default function YakPack() {
 
       <main className={styles.main}>
         {/* Rooms can be started on a TV (/tv), with phones as the controllers. Not on small screens: those are the phones. */}
-        <Link className={styles.tvBanner} to="/tv">
+        <Link className={styles.tvBanner} to="/tv" data-arrow-start>
           <span className={styles.tvBannerIcon}>
             <TvIcon />
           </span>
