@@ -86,6 +86,8 @@ export class DibsRoom extends DurableObject<Env> {
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
+    // Whether there's a room here (not one that's moved to another game): for /tv, before it shows the room.
+    if (url.pathname.endsWith("/exists")) return new Response(this.room && !this.room.movedTo ? "yes" : "no");
     if (url.pathname.endsWith("/init") && request.method === "POST") {
       // (A room that's moved to another game is free again: switching back keeps the code.)
       if (this.room && !this.room.movedTo) return new Response("taken", { status: 409 });

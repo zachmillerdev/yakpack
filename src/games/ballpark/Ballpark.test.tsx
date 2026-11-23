@@ -581,13 +581,12 @@ describe("while a game's going", () => {
 describe("on a TV", () => {
   /** The /tv page showing room KQTR, found as a Ballpark room (it's tried as a Slice room first). */
   async function onTv(): Promise<FakeWebSocket> {
+    api({ "GET /api/rooms/KQTR": { game: "ballpark" } });
     const { user } = renderApp("/tv?room=KQTR");
     await user.click(screen.getByRole("button", { name: "Show" }));
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
-    const slice = FakeWebSocket.last();
-    slice.accept();
-    act(() => slice.receive({ type: "error", error: "no_room" }));
-    await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/ballpark/rooms/KQTR/ws"));
+    expect(FakeWebSocket.all).toHaveLength(1);
+    expect(FakeWebSocket.last().path).toBe("/api/ballpark/rooms/KQTR/ws");
     const ws = FakeWebSocket.last();
     expect(ws.params.get("screen")).toBe("1");
     ws.accept();

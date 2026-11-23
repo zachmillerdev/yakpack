@@ -1,7 +1,7 @@
 // The /tv page: show a room with friends on a TV (or any big screen) that everyone can see, while phones are the
 // controllers. Open it on the TV and enter a room's code, or make a new room there: then everyone joins from their
 // phones, and the first to join is the host. Slice, Ballpark and Dibs rooms: each game makes its own codes, so a code is
-// tried as a room of each in turn.
+// looked up first (GET /api/rooms/:code) to find which game's room it is.
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -21,7 +21,7 @@ import ballparkStyles from "../games/ballpark/Ballpark.module.css";
 import tvStyles from "./Tv.module.css";
 
 type Game = "slice" | "ballpark" | "dibs";
-/** The games with a TV screen, in Yak Pack's order (also the order a code is tried in). */
+/** The games with a TV screen, in Yak Pack's order. */
 const GAMES: { id: Game; name: string }[] = [
   { id: "slice", name: "Slice" },
   { id: "ballpark", name: "Ballpark" },
@@ -60,15 +60,30 @@ export default function Tv() {
     if (next.length === CODE_LENGTH) showButton.current?.focus();
   };
 
-  const show = (e: FormEvent) => {
+  // Looking up which game's room the code is, before showing it (this page stays put until there's a room to show).
+  const [finding, setFinding] = useState(false);
+  const show = async (e: FormEvent) => {
     e.preventDefault();
     const c = code.trim().toUpperCase();
     if (!CODE_PATTERN.test(c)) {
       setView({ kind: "form", error: "Room codes are 4 letters, like KQTR." });
       return;
     }
-    setParams({ room: c }, { replace: true });
-    setView({ kind: "show", code: c, game: "slice" });
+    setFinding(true);
+    setView({ kind: "form" });
+    try {
+      const res = await fetch(`/api/rooms/${c}`);
+      if (res.status === 404) throw new Error("There's no room with that code.");
+      if (!res.ok) throw new Error("Couldn't find the room right now. Try again in a moment.");
+      const { game } = (await res.json()) as { game: string };
+      const found = GAMES.find((g) => g.id === game);
+      if (!found) throw new Error("That room is playing a game that isn't on TV.");
+      setParams({ room: c }, { replace: true });
+      setView({ kind: "show", code: c, game: found.id });
+    } catch (err) {
+      setView({ kind: "form", error: err instanceof Error ? err.message : "Couldn't find the room right now." });
+    }
+    setFinding(false);
   };
 
   // A new room, made here: nobody's in it yet, and the first to join from a phone is the host.
@@ -90,16 +105,9 @@ export default function Tv() {
   };
 
   const exit = useCallback((reason?: "no_room" | "kicked") => {
-    setView((v) => {
-      // Not a room of this game: maybe of the next.
-      const next = v.kind === "show" && reason === "no_room" ? GAMES[GAMES.findIndex((g) => g.id === v.game) + 1] : undefined;
-      return v.kind === "show" && next
-        ? { ...v, game: next.id }
-        : {
-            kind: "form",
-            error:
-              reason === "kicked" ? "The host disconnected this TV." : reason === "no_room" ? "There's no room with that code." : undefined,
-          };
+    setView({
+      kind: "form",
+      error: reason === "kicked" ? "The host disconnected this TV." : reason === "no_room" ? "There's no room with that code." : undefined,
     });
   }, []);
   // The host switched the room to another game: show that game's room (usually with the same code).
@@ -146,7 +154,7 @@ export default function Tv() {
         <p className={`${ui.muted} ${tvStyles.intro}`}>Everyone plays on their phones and watches here.</p>
         {/* Two ways to start: show a room that's already been made, or make one here. */}
         <div className={tvStyles.ways}>
-          <form className={tvStyles.way} onSubmit={show}>
+          <form className={tvStyles.way} onSubmit={(e) => void show(e)}>
             <h2 className={`${ui.panelTitle} ${styles.plainTitle} ${tvStyles.wayTitle}`}>Show a room on this TV</h2>
             <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="tv-code">
               Room code
@@ -175,8 +183,8 @@ export default function Tv() {
                   firstLetter.current?.focus();
                 }}
               />
-              <button ref={showButton} className={`${ui.btn} ${ui.primary}`} type="submit">
-                Show
+              <button ref={showButton} className={`${ui.btn} ${ui.primary}`} type="submit" disabled={finding}>
+                {finding ? "Finding…" : "Show"}
               </button>
             </div>
             {picking && (

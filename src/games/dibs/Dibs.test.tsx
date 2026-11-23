@@ -763,22 +763,14 @@ describe("with a TV showing the room", () => {
 describe("the TV page, with a Dibs room", () => {
   it("finds the room, then shows its lobby, the round's word counts, the reveal and the standings", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
+    api({ "GET /api/rooms/KQTR": { game: "dibs" } });
     const { user } = renderApp("/tv?room=KQTR");
     await user.click(screen.getByRole("button", { name: "Show" }));
-    // Not a Slice room…
+    // Looked up first: straight to the Dibs room.
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
-    const slice = FakeWebSocket.last();
-    expect(slice.path).toBe("/api/slice/rooms/KQTR/ws");
-    slice.accept();
-    act(() => slice.receive({ type: "error", error: "no_room" }));
-    // Not a Ballpark room either.
-    await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/ballpark/rooms/KQTR/ws"));
-    const ballpark = FakeWebSocket.last();
-    ballpark.accept();
-    act(() => ballpark.receive({ type: "error", error: "no_room" }));
-    // …so a Dibs one.
-    await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws"));
+    expect(FakeWebSocket.all).toHaveLength(1);
     const ws = FakeWebSocket.last();
+    expect(ws.path).toBe("/api/dibs/rooms/KQTR/ws");
     expect(ws.params.get("screen")).toBe("1");
     ws.accept();
     const show = (room: Partial<RoomView>) => act(() => ws.receive({ type: "state", you: "", room: view({ screens: 1, ...room }) }));
@@ -866,15 +858,17 @@ describe("the TV page, with a Dibs room", () => {
     expect(screen.getByText("Waiting for players · 5×5 grid · 2 min · a surprise theme")).toBeInTheDocument();
   });
 
-  it("says when a code isn't a Slice, Ballpark or Dibs room", async () => {
+  it("says when a code isn't a room, or is one of a game that isn't on TV, without leaving the page", async () => {
     const { user } = renderApp("/tv?room=ZZZZ");
     await user.click(screen.getByRole("button", { name: "Show" }));
-    for (const game of ["slice", "ballpark", "dibs"]) {
-      await waitFor(() => expect(FakeWebSocket.last()?.path).toBe(`/api/${game}/rooms/ZZZZ/ws`));
-      const ws = FakeWebSocket.last();
-      ws.accept();
-      act(() => ws.receive({ type: "error", error: "no_room" }));
-    }
     expect(await screen.findByText("There's no room with that code.")).toBeInTheDocument();
+    expect(FakeWebSocket.all).toHaveLength(0);
+    api({ "GET /api/rooms/ZZZZ": { game: "offside" } });
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    expect(await screen.findByText("That room is playing a game that isn't on TV.")).toBeInTheDocument();
+    api({ "GET /api/rooms/ZZZZ": new Response("", { status: 500 }) });
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    expect(await screen.findByText("Couldn't find the room right now. Try again in a moment.")).toBeInTheDocument();
+    expect(FakeWebSocket.all).toHaveLength(0);
   });
 });

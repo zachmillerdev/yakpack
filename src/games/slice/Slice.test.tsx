@@ -480,6 +480,7 @@ describe("with a TV showing the room", () => {
 
 describe("the TV page", () => {
   it("shows a room's lobby, its categories as they're played, and the winner", async () => {
+    api({ "GET /api/rooms/KQTR": { game: "slice" } });
     const { user } = renderApp("/tv");
     // No game's How to play: the game's picked here, or comes with the room.
     expect(screen.queryByRole("button", { name: "How to play" })).toBeNull();
@@ -584,12 +585,14 @@ describe("the TV page", () => {
     expect(box).toHaveValue("B");
     expect(FakeWebSocket.all).toHaveLength(0);
     // Typed on a keyboard, Enter shows the room.
+    api({ "GET /api/rooms/ABCD": { game: "slice" } });
     await user.clear(box);
     await user.type(box, "abcd{Enter}");
     expect(location.current).toBe("/tv?room=ABCD");
   });
 
   it("goes back to the code when the host disconnects it", async () => {
+    api({ "GET /api/rooms/KQTR": { game: "slice" } });
     const { user } = renderApp("/tv?room=KQTR");
     await user.click(screen.getByRole("button", { name: "Show" }));
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
@@ -601,6 +604,7 @@ describe("the TV page", () => {
   });
 
   it("follows the room when the host switches it to Dibs", async () => {
+    api({ "GET /api/rooms/KQTR": { game: "slice" } });
     const { user } = renderApp("/tv?room=KQTR");
     await user.click(screen.getByRole("button", { name: "Show" }));
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
@@ -613,6 +617,7 @@ describe("the TV page", () => {
   });
 
   it("says so if the room's gone to a game that isn't on TV (it was away when the host switched)", async () => {
+    api({ "GET /api/rooms/KQTR": { game: "slice" } });
     const { user } = renderApp("/tv?room=KQTR");
     await user.click(screen.getByRole("button", { name: "Show" }));
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
