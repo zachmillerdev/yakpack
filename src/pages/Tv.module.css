@@ -8,7 +8,7 @@
   display: grid;
   /* (minmax: a column never grows past its share for what's inside it.) */
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: stretch;
+  align-items: start;
   gap: 18px;
 }
 
@@ -34,8 +34,9 @@
 }
 
 .or {
-  align-self: center;
+  /* Level with the two titles (the boxes are different heights). */
   margin: 0;
+  padding-top: 19px;
   font: 600 1.2rem var(--f-display);
   color: var(--muted);
 }
@@ -71,5 +72,6 @@
 
   .or {
     justify-self: center;
+    padding-top: 0;
   }
 }
