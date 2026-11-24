@@ -821,26 +821,6 @@
   stroke-width: 2.5;
 }
 
-.tvCaret {
-  flex: none;
-  width: 2px;
-  height: 15px;
-  margin-left: -4px;
-  background: var(--butter);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tvCaret {
-    animation: blink 1s steps(1) infinite;
-  }
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
 /* Yak Pack TV's games, small: Ballpark picked, Slice and Dibs either side. */
 .tvGames {
   flex: 1;

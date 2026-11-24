@@ -75,7 +75,6 @@ function TvPicture({ address }: { address: string }) {
                 <path d="M8 11V7a4 4 0 0 1 8 0v4" />
               </svg>
               {address}
-              <span className={styles.tvCaret} />
             </span>
           </div>
           <div className={styles.tvGames}>
