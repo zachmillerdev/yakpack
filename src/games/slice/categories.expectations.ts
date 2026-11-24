@@ -199,8 +199,8 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Dixie D'Amelio", "Will Smith", "The Rock", "Selena Gomez", "Beast"],
   },
   "longest-reigning-monarchs": {
-    ok: { "elizabeth ii": "Elizabeth II", "elizabeth 2": "Elizabeth II", "queen elizabeth ii": "Elizabeth II", "elizabeth the second": "Elizabeth II", victoria: "Victoria", "queen victoria": "Victoria", "george iii": "George III", "george 3": "George III", "henry iii": "Henry III", "edward iii": "Edward III", "elizabeth i": "Elizabeth I", "elizabeth 1": "Elizabeth I", "henry vi": "Henry VI", "henry viii": "Henry VIII", "henry 8": "Henry VIII", "henry the eighth": "Henry VIII" },
-    no: ["Elizabeth", "Henry", "George", "Edward", "Henry VII", "Henry 7", "George II", "Elizabeth III", "Charles III", "Queen Elizabeth"],
+    ok: { "elizabeth ii": "Elizabeth II", "elizabeth 2": "Elizabeth II", "queen elizabeth ii": "Elizabeth II", "elizabeth the second": "Elizabeth II", victoria: "Victoria", "queen victoria": "Victoria", "george iii": "George III", "george 3": "George III", "henry iii": "Henry III", "edward iii": "Edward III", "elizabeth i": "Elizabeth I", "elizabeth 1": "Elizabeth I", elizabeth: "Elizabeth I", "queen elizabeth": "Elizabeth I", "henry vi": "Henry VI", "henry viii": "Henry VIII", "henry 8": "Henry VIII", "henry the eighth": "Henry VIII" },
+    no: ["Henry", "George", "Edward", "Henry VII", "Henry 7", "George II", "Elizabeth III", "Charles III"],
   },
   "baby-boy-names-2025": { ok: { liam: "Liam", noah: "Noah", oliver: "Oliver", theodore: "Theodore", MATEO: "Mateo" }, no: ["Lian", "Olivier", "Theo", "Henri", "Jame", "Elias", "Matteo"] },
   "baby-girl-names-2025": { ok: { olivia: "Olivia", charlotte: "Charlotte", emma: "Emma", sophia: "Sophia", mia: "Mia" }, no: ["Sophie", "Sofia", "Emily", "Amelie", "Isabel", "Evelynn"] },

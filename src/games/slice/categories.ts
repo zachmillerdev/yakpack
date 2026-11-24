@@ -2238,7 +2238,7 @@ const DATA: CategoryData[] = [
       { id: "george-iii", label: "George III", value: 59.26, valueText: "59 years", aliases: ["King George III", "George 3", "George the Third", "King George 3"] },
       { id: "henry-iii", label: "Henry III", value: 56.05, valueText: "56 years", aliases: ["Henry 3", "Henry the Third", "King Henry III", "King Henry 3"] },
       { id: "edward-iii", label: "Edward III", value: 50.4, valueText: "50 years", aliases: ["Edward 3", "Edward the Third", "King Edward III", "King Edward 3"] },
-      { id: "elizabeth-i", label: "Elizabeth I", value: 44.35, valueText: "44 years", aliases: ["Queen Elizabeth I", "Elizabeth 1", "Elizabeth the First", "Queen Elizabeth the First", "Queen Elizabeth 1"] },
+      { id: "elizabeth-i", label: "Elizabeth I", value: 44.35, valueText: "44 years", aliases: ["Elizabeth", "Queen Elizabeth", "Queen Elizabeth I", "Elizabeth 1", "Elizabeth the First", "Queen Elizabeth the First", "Queen Elizabeth 1"] },
       { id: "henry-vi", label: "Henry VI", value: 38.95, valueText: "38 years", aliases: ["Henry 6", "Henry the Sixth", "King Henry VI", "King Henry 6"] },
       { id: "henry-viii", label: "Henry VIII", value: 37.77, valueText: "37 years", aliases: ["King Henry VIII", "Henry 8", "Henry the Eighth", "King Henry 8", "King Henry the Eighth"] },
     ],
