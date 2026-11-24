@@ -716,6 +716,18 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { kareem: "Kareem Abdul-Jabbar", "kareem abdul jabbar": "Kareem Abdul-Jabbar", "michael jordan": "Michael Jordan", jordan: "Michael Jordan", "bill russell": "Bill Russell", "wilt chamberlain": "Wilt Chamberlain", wilt: "Wilt Chamberlain", lebron: "LeBron James", "lebron james": "LeBron James", "larry bird": "Bird / Magic / Jokić / Moses Malone", "magic johnson": "Bird / Magic / Jokić / Moses Malone", jokic: "Bird / Magic / Jokić / Moses Malone", "nikola jokić": "Bird / Magic / Jokić / Moses Malone", "moses malone": "Bird / Magic / Jokić / Moses Malone" },
     no: ["Karl Malone", "Malone", "Stephen Curry", "Tim Duncan", "Shai Gilgeous-Alexander", "Giannis Antetokounmpo", "Kobe Bryant", "Shaquille O'Neal", "Steve Nash", "Kevin Durant"],
   },
+  "chicago-suburbs": {
+    ok: { aurora: "Aurora", joliet: "Joliet", naperville: "Naperville", napervile: "Naperville", elgin: "Elgin", waukegan: "Waukegan", cicero: "Cicero", schaumburg: "Schaumburg", schaumberg: "Schaumburg", evanston: "Evanston" },
+    no: ["Arlington Heights", "Bolingbrook", "Oak Park", "Skokie", "Rockford", "Gary", "Chicago", "Oak Lawn"],
+  },
+  "europe-airports": {
+    ok: { heathrow: "London Heathrow", lhr: "London Heathrow", istanbul: "Istanbul", "charles de gaulle": "Paris Charles de Gaulle", cdg: "Paris Charles de Gaulle", paris: "Paris Charles de Gaulle", schiphol: "Amsterdam Schiphol", amsterdam: "Amsterdam Schiphol", madrid: "Madrid–Barajas", frankfurt: "Frankfurt", barcelona: "Barcelona–El Prat", fiumicino: "Rome Fiumicino", rome: "Rome Fiumicino" },
+    no: ["Gatwick", "Munich", "Sheremetyevo", "Dublin", "Lisbon", "Orly", "Zurich", "Stansted", "Moscow"],
+  },
+  "africa-rivers": {
+    ok: { nile: "Nile", "the nile": "Nile", congo: "Congo", zaire: "Congo", niger: "Niger", zambezi: "Zambezi", zambesi: "Zambezi", orange: "Orange", ubangi: "Ubangi", kasai: "Kasai", limpopo: "Limpopo", "limpopo river": "Limpopo" },
+    no: ["Blue Nile", "Senegal", "Volta", "Benue", "Vaal", "Okavango", "Amazon", "Chari"],
+  },
 };
 
 /**
@@ -1439,5 +1451,9 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "f1-titles-by-country": {
     ok: { "United Kingdom": "United Kingdom", Germany: "Germany", Austria: "Australia / Austria / Finland / France / Netherlands", Netherlands: "Australia / Austria / Finland / France / Netherlands", Finland: "Australia / Austria / Finland / France / Netherlands" },
     no: ["Italy", "United States", "Spain", "Canada", "New Zealand"],
+  },
+  "fastest-home-internet": {
+    ok: { Singapore: "Singapore", "United Arab Emirates": "United Arab Emirates", Iceland: "Iceland" },
+    no: ["Switzerland", "Denmark", "Romania", "South Korea", "Japan"],
   },
 };
