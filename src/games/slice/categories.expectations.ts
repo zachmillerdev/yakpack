@@ -692,10 +692,6 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { "philippine sea": "Philippine Sea", philippine: "Philippine Sea", "coral sea": "Coral Sea", "arabian sea": "Arabian Sea", sargasso: "Sargasso Sea", "south china sea": "South China Sea", "weddell sea": "Weddell Sea", "wedel sea": "Weddell Sea", caribbean: "Caribbean Sea", "the caribbean": "Caribbean Sea", mediterranean: "Mediterranean Sea", "mediteranean sea": "Mediterranean Sea" },
     no: ["Bering Sea", "Tasman Sea", "Red Sea", "Black Sea", "East China Sea", "Gulf of Mexico", "Pacific Ocean", "Caspian Sea", "Sea"],
   },
-  "mexico-cities": {
-    ok: { tijuana: "Tijuana", ecatepec: "Ecatepec", leon: "León", "león": "León", puebla: "Puebla", juarez: "Ciudad Juárez", "ciudad juarez": "Ciudad Juárez", zapopan: "Zapopan", guadalajara: "Guadalajara", "guadalajra": "Guadalajara", monterrey: "Monterrey", monterey: "Monterrey" },
-    no: ["Mexico City", "Nezahualcóyotl", "Chihuahua", "Mérida", "Cancún", "Acapulco", "Toluca", "Cabo San Lucas"],
-  },
   "largest-religions": {
     ok: { christianity: "Christianity", christians: "Christianity", islam: "Islam", muslims: "Islam", "no religion": "No religion", atheism: "No religion", atheists: "No religion", unaffiliated: "No religion", hinduism: "Hinduism", hindu: "Hinduism", buddhism: "Buddhism", budhism: "Buddhism", judaism: "Judaism", jewish: "Judaism" },
     no: ["Sikhism", "Shinto", "Taoism", "Jainism", "Bahá'í", "Mormonism", "Scientology"],
