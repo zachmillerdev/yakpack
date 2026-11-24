@@ -881,7 +881,7 @@ describe("the TV page, with a Dibs room", () => {
     expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
     // The music carries on through the reveal, quieter.
     expect(vi.mocked(startMusic)).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(setMusicLevel)).toHaveBeenLastCalledWith(0.3);
+    expect(vi.mocked(setMusicLevel)).toHaveBeenLastCalledWith(0.7);
     await act(() => vi.advanceTimersByTimeAsync(9_000));
     expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
     expect(vi.mocked(setMusicLevel)).toHaveBeenLastCalledWith(1);

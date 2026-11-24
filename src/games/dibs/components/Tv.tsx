@@ -23,7 +23,7 @@ import styles from "../Dibs.module.css";
 import tv from "./Tv.module.css";
 
 /** How loud the music is during the reveal, as a share of usual. */
-const REVEAL_MUSIC_LEVEL = 0.3;
+const REVEAL_MUSIC_LEVEL = 0.7;
 
 interface Props {
   code: string;

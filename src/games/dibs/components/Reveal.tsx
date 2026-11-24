@@ -13,6 +13,9 @@ const WORD_MS = 700;
 const BEST_INTRO_MS = 1400;
 const BEST_TILE_MS = 140;
 const BEST_HOLD_MS = 2200;
+/** How loud each letter's knock is as a word is traced, as a share of a letter you trace yourself (a bit under: they
+ * come quickly, a word after another). */
+const LETTER_VOLUME = 0.7;
 /** How much faster the reveal plays once the host taps Faster. */
 export const FAST = 2;
 /** The best word's tiles light up gold, whoever found it. */
@@ -108,7 +111,7 @@ export default function Reveal({
         for (let t = 1; t <= step.path.length; t++) {
           if (cancelled) return;
           setTiles(t);
-          play("letter", { step: t - 1, volume: 0.3 });
+          play("letter", { step: t - 1, volume: LETTER_VOLUME });
           await wait(perTile);
         }
         // Skipped while the last letter was tracing: no chime after the reveal has closed.
@@ -116,7 +119,7 @@ export default function Reveal({
         setScores((s) => ({ ...s, [step.by]: (s[step.by] ?? 0) + step.points }));
         // A theme word gets its chime and a few of the theme's emoji; the best word, its fanfare and a shower of stars.
         if (step.hidden) play("hiddenWord");
-        else if (step.theme) play("themeWord", { step: step.path.length, volume: 0.6 });
+        else if (step.theme) play("themeWord", { step: step.path.length });
         if (step.hidden || step.theme) setBurst({ emoji: step.hidden ? "⭐" : themeEmoji, at: Date.now() });
         // The tracing counts toward the word's time, so every word takes WORD_MS.
         await wait(step.hidden ? gap : Math.max(90, gap - perTile * step.path.length));
