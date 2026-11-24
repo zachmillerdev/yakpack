@@ -29,7 +29,7 @@ describe("Yak Pack", () => {
 
   it("says how to play on a TV (its address, opened on the TV), and links there for a TV that's already here", async () => {
     const { user } = renderApp("/");
-    const box = screen.getByRole("region", { name: "Playing together on a TV?" });
+    const box = screen.getByRole("region", { name: "Playing on a TV?" });
     expect(within(box).getAllByText(`${window.location.host}/tv`).length).toBeGreaterThan(0);
     await user.click(within(box).getByRole("link", { name: "Open it here →" }));
     expect(location.current).toBe("/tv");

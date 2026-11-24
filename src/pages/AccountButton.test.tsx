@@ -48,7 +48,7 @@ it("doesn't offer to sign in on a TV's browser", async () => {
     "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/79.0 Safari/537.36",
   );
   renderApp("/");
-  expect(await screen.findByRole("heading", { name: "Playing together on a TV?" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Playing on a TV?" })).toBeInTheDocument();
   await waitFor(() => expect(calls.some((c) => c.path === "/api/me")).toBe(true));
   expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
   vi.restoreAllMocks();
