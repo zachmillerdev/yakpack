@@ -17,6 +17,7 @@ export const MAX_ANSWERS = 8;
  */
 export const TOPICS = {
   films: "Films at the box office",
+  "actor-films": "One actor's or director's films",
   "artist-songs": "An artist's top songs",
   music: "Music charts and artists",
   screen: "TV, film and books (not box office)",
@@ -31,6 +32,7 @@ export const TOPICS = {
   cities: "Cities",
   nature: "Mountains, lakes, rivers, islands",
   science: "Science and the body",
+  space: "Space",
   history: "Presidents, rulers and history",
   travel: "Travel and landmarks",
   business: "Companies, brands and cars",
@@ -510,7 +512,7 @@ const DATA: CategoryData[] = [
   {
     id: "largest-moons",
     title: "Largest moons in the Solar System by diameter",
-    topic: "science",
+    topic: "space",
     measure: "Diameter",
     list: "moon",
     answers: [
@@ -1816,7 +1818,7 @@ const DATA: CategoryData[] = [
   {
     id: "planets",
     title: "Largest planets in the Solar System by diameter",
-    topic: "science",
+    topic: "space",
     measure: "Diameter",
     answers: [
       { id: "jupiter", label: "Jupiter", value: 139820, valueText: "139,820 km across" },
@@ -1833,7 +1835,7 @@ const DATA: CategoryData[] = [
   {
     id: "brightest-stars",
     title: "Brightest stars in the night sky",
-    topic: "science",
+    topic: "space",
     measure: "Apparent magnitude",
     answers: [
       { id: "sirius", label: "Sirius", value: 3.8371, valueText: "magnitude -1.46" },
@@ -2057,7 +2059,7 @@ const DATA: CategoryData[] = [
   {
     id: "highest-grossing-actors",
     title: "Actors whose films have earned the most",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office, leading roles",
     people: true,
     answers: [
@@ -3700,7 +3702,7 @@ const DATA: CategoryData[] = [
   {
     id: "nolan-films",
     title: "Christopher Nolan's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     answers: [
       { id: "the-odyssey", label: "The Odyssey", value: 1686, valueText: "$1.69 billion", aliases: ["Odyssey"] },
@@ -5829,7 +5831,7 @@ const DATA: CategoryData[] = [
   {
     id: "spielberg-box-office",
     title: "Steven Spielberg's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     answers: [
       { id: "jurassic-park", label: "Jurassic Park", value: 1103.1, valueText: "$1.10 billion", aliases: ["Jurassic Park 1"] },
@@ -5847,7 +5849,7 @@ const DATA: CategoryData[] = [
   {
     id: "tom-cruise-box-office",
     title: "Tom Cruise's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6023,7 +6025,7 @@ const DATA: CategoryData[] = [
   {
     id: "tom-hanks-box-office",
     title: "Tom Hanks's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6042,7 +6044,7 @@ const DATA: CategoryData[] = [
   {
     id: "will-smith-box-office",
     title: "Will Smith's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6060,7 +6062,7 @@ const DATA: CategoryData[] = [
   {
     id: "brad-pitt-box-office",
     title: "Brad Pitt's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6078,7 +6080,7 @@ const DATA: CategoryData[] = [
   {
     id: "matt-damon-box-office",
     title: "Matt Damon's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6096,7 +6098,7 @@ const DATA: CategoryData[] = [
   {
     id: "keanu-reeves-box-office",
     title: "Keanu Reeves's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6115,7 +6117,7 @@ const DATA: CategoryData[] = [
   {
     id: "julia-roberts-box-office",
     title: "Julia Roberts's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6133,7 +6135,7 @@ const DATA: CategoryData[] = [
   {
     id: "jim-carrey-box-office",
     title: "Jim Carrey's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6151,7 +6153,7 @@ const DATA: CategoryData[] = [
   {
     id: "arnold-schwarzenegger-box-office",
     title: "Arnold Schwarzenegger's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6169,7 +6171,7 @@ const DATA: CategoryData[] = [
   {
     id: "dwayne-johnson-box-office",
     title: "Dwayne Johnson's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6188,7 +6190,7 @@ const DATA: CategoryData[] = [
   {
     id: "denzel-washington-box-office",
     title: "Denzel Washington's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6206,7 +6208,7 @@ const DATA: CategoryData[] = [
   {
     id: "meryl-streep-box-office",
     title: "Meryl Streep's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6225,7 +6227,7 @@ const DATA: CategoryData[] = [
   {
     id: "adam-sandler-box-office",
     title: "Adam Sandler's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6244,7 +6246,7 @@ const DATA: CategoryData[] = [
   {
     id: "bruce-willis-box-office",
     title: "Bruce Willis's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6263,7 +6265,7 @@ const DATA: CategoryData[] = [
   {
     id: "leonardo-dicaprio-box-office",
     title: "Leonardo DiCaprio's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6281,7 +6283,7 @@ const DATA: CategoryData[] = [
   {
     id: "harrison-ford-box-office",
     title: "Harrison Ford's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6300,7 +6302,7 @@ const DATA: CategoryData[] = [
   {
     id: "sandra-bullock-box-office",
     title: "Sandra Bullock's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6319,7 +6321,7 @@ const DATA: CategoryData[] = [
   {
     id: "margot-robbie-box-office",
     title: "Margot Robbie's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6338,7 +6340,7 @@ const DATA: CategoryData[] = [
   {
     id: "johnny-depp-box-office",
     title: "Johnny Depp's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6356,7 +6358,7 @@ const DATA: CategoryData[] = [
   {
     id: "jennifer-lawrence-box-office",
     title: "Jennifer Lawrence's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6488,7 +6490,7 @@ const DATA: CategoryData[] = [
   {
     id: "scarlett-johansson-box-office",
     title: "Scarlett Johansson's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6507,7 +6509,7 @@ const DATA: CategoryData[] = [
   {
     id: "zendaya-box-office",
     title: "Zendaya's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
@@ -6526,7 +6528,7 @@ const DATA: CategoryData[] = [
   {
     id: "ryan-reynolds-box-office",
     title: "Ryan Reynolds's highest-grossing films",
-    topic: "films",
+    topic: "actor-films",
     measure: "Worldwide box office",
     noShortcuts: true,
     answers: [
