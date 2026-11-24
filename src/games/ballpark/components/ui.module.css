@@ -280,9 +280,19 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: color-mix(in srgb, var(--night) 82%, transparent);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
+}
+
+/* The page's own colour, mostly see-through, behind the box. (A layer with opacity rather than color-mix, which
+   older TV browsers don't know.) */
+.reconnecting::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--night);
+  opacity: 0.82;
 }
 
 .reconnectingBox {

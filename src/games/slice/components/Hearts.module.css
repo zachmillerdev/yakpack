@@ -144,8 +144,9 @@
 
 .burstHeart {
   position: relative;
+  /* (A height as well as aspect-ratio: older TV browsers don't know aspect-ratio, and would draw it 0 tall.) */
   width: min(46vw, 200px);
-  aspect-ratio: 1;
+  height: min(46vw, 200px);
 }
 
 .burstHalf {
