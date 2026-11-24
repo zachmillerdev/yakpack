@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import type { Me } from "../lib/apiTypes";
 import { ensureSession } from "../lib/session";
+import { isTvBrowser } from "../lib/tvBrowser";
 import styles from "./AccountButton.module.css";
 
 /**
  * Sign in with Google, in the corner of the Yak Pack page (see worker/auth.ts). Signed out: a "Sign in" button that goes
- * to Google and comes back here. Signed in: your initial, with a menu (who you're signed in as, and sign out).
+ * to Google and comes back here. Signed in: your initial, with a menu (who you're signed in as, and sign out). Not
+ * offered on a TV's browser: a TV only shows rooms (see /tv), and signing in with a remote is no fun.
  */
 export default function AccountButton() {
   const [me, setMe] = useState<Me | null>(null);
@@ -45,6 +47,7 @@ export default function AccountButton() {
   if (!me) return null;
 
   if (!me.account) {
+    if (isTvBrowser()) return null;
     return (
       <div className={styles.account}>
         <a className={styles.signIn} href={`/api/auth/google?return=${encodeURIComponent(here)}`}>

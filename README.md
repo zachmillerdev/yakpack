@@ -196,7 +196,7 @@ The screens. These render the real app (`src/test/render.tsx` puts `App` in a me
 - `src/lib/sound.test.tsx`, `src/lib/session.test.tsx`, `src/games/ballpark/lib/viewport.test.tsx`: sound effects, the guest session, and the phone keyboard fix.
 - `src/games/her-name/HerName.test.tsx`, `women.test.ts`, `data.test.ts`: Her name's screens (a whole roll call with the clock faked, sharing, results, Name them all) on a small made-up list; name matching; and checks on the real list (famous names that must match, categories that must be big enough).
 - `src/games/dibs/Dibs.test.tsx`, `solver.test.ts`, `data.test.ts`: Dibs' screens (the home cards, a Daily played to the end, a room's lobby, round and game over); finding words in a grid; and checks on the real data (every grid's hidden word can be traced, no blocked word can, enough theme words, themes catch the right words).
-- `src/pages/AccountButton.test.tsx`: the sign-in button, the failed message, the account menu and signing out.
+- `src/pages/AccountButton.test.tsx`: the sign-in button (not on a TV), the failed message, the account menu and signing out.
 
 The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: a local D1 database with every migration applied (`test/setup.ts`), real Durable Objects, and the rate limits. Each test file starts with an empty database, shared by the tests in that file. `test/helpers.ts` makes guests (with session cookies) and WebSocket clients; `test/rooms.ts` joins rooms and reaches into a room's Durable Object (to move a clock into the past, then run its alarm). The Claude API key is a stand-in (`test-key`), so no test can call the real API; grading tests fake Claude's replies.
 
@@ -336,7 +336,7 @@ Domains: `wrangler.toml` lists yakpack.fun and www.yakpack.fun (which the Worker
 
 ## Signing in with Google
 
-Everyone starts as a guest. Signing in (top-right of the home page) lets your games follow you to other devices and browsers. It's Google's sign-in flow with PKCE, in `worker/auth.ts`:
+Everyone starts as a guest. Signing in (top-right of the home page) lets your games follow you to other devices and browsers. It isn't offered on a TV's own browser (spotted by its user agent, `src/lib/tvBrowser.ts`): a TV only shows rooms. It's Google's sign-in flow with PKCE, in `worker/auth.ts`:
 
 - `GET /api/auth/google?return=/page` sends the browser to Google, with a one-time `state` and PKCE verifier kept in a short-lived cookie (`yak_signin`).
 - `GET /api/auth/google/callback` checks `state`, trades the code for Google's ID token (server to server, with `GOOGLE_CLIENT_SECRET`), checks it's for this app and current, then goes back to the page (or adds `?signin=failed`).

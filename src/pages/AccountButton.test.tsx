@@ -42,3 +42,14 @@ it("signs out, and reloads as a fresh guest", async () => {
   await waitFor(() => expect(reload).toHaveBeenCalled());
   expect(calls.some((c) => c.method === "POST" && c.path === "/api/auth/signout")).toBe(true);
 });
+
+it("doesn't offer to sign in on a TV's browser", async () => {
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+    "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/79.0 Safari/537.36",
+  );
+  renderApp("/");
+  expect(await screen.findByRole("heading", { name: "Playing together on a TV?" })).toBeInTheDocument();
+  await waitFor(() => expect(calls.some((c) => c.path === "/api/me")).toBe(true));
+  expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
+  vi.restoreAllMocks();
+});
