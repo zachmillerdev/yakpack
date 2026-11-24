@@ -15,7 +15,8 @@
     "format:check": "prettier --check .",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "tv": "node scripts/tv/browser.mjs"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",

@@ -17,6 +17,11 @@ const herNameWomen: number = JSON.parse(readFileSync(new URL("./src/games/her-na
 export default defineConfig({
   plugins: [react()],
   define: { __SLICE_CATEGORY_COUNT__: JSON.stringify(sliceCategoryCount), __HER_NAME_WOMEN__: JSON.stringify(herNameWomen) },
+  build: {
+    // TV browsers are old (LG's are Chromium 87, see README "Testing on a TV"): keep the CSS fallbacks they need, like
+    // `min-height: 100vh` before `100dvh`, which the build drops for newer browsers alone.
+    cssTarget: ["chrome87", "edge111", "firefox114", "safari16.4"],
+  },
   server: {
     // `npm run dev` runs the app on 5173 and the Worker (wrangler dev) on 8787; send /api requests (including
     // Ballpark's WebSockets) there.
