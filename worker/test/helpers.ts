@@ -51,7 +51,9 @@ export async function connect(path: string, cookie?: string): Promise<Client> {
   const closed = new Promise<{ code: number; reason: string }>((r) => (resolveClosed = r));
   ws.accept();
   ws.addEventListener("message", (e) => {
-    messages.push(JSON.parse(e.data as string));
+    // (Everything is JSON apart from the answer to a ping.)
+    const data = e.data as string;
+    messages.push(data === "pong" ? data : JSON.parse(data));
     for (const w of waiters) w();
   });
   ws.addEventListener("close", (e) => resolveClosed({ code: e.code, reason: e.reason }));

@@ -36,6 +36,7 @@ import { saveGameSummary } from "./history";
 import { finishPlayStatements, startPlay } from "./daily";
 import { DAILY_CATEGORIES, DAILY_GAME, DAILY_LIVES, DAILY_TIMER } from "../src/games/slice/dailySettings";
 import { USER_HEADER } from "./session";
+import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 
 interface Player {
   id: string;
@@ -118,8 +119,6 @@ const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 const HOST_GRACE_MS = 60 * 1000;
 /** With unlimited time, how long to wait for someone who dropped out on their turn before skipping them. */
 const DISCONNECTED_TURN_GRACE_MS = 20 * 1000;
-/** The tag on a TV's connection (see /tv), where a player's connection has their id. */
-const SCREEN = "screen";
 
 function shuffle<T>(items: T[]): T[] {
   const a = [...items];
@@ -211,7 +210,7 @@ export class SliceRoom extends DurableObject<Env> {
   }
 
   /** A TV joining the room (see /tv). Only rooms with friends: not a daily pie. */
-  private connectScreen(): Response {
+  private async connectScreen(): Promise<Response> {
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     if (!this.room || this.room.daily) {
@@ -220,9 +219,10 @@ export class SliceRoom extends DurableObject<Env> {
       server.close(4000, "no_room");
       return new Response(null, { status: 101, webSocket: client });
     }
-    this.ctx.acceptWebSocket(server, [SCREEN]);
+    acceptScreen(this.ctx, server);
     // Everyone hears about it: phones show less while a TV is showing the room.
     this.broadcast();
+    await this.save(); // (To check on it now and then.)
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -668,6 +668,8 @@ export class SliceRoom extends DurableObject<Env> {
   async alarm(): Promise<void> {
     const room = this.room;
     if (!room) return;
+    // A TV that stopped pinging (switched off, say) is gone.
+    if (dropSilentScreens(this.ctx)) this.broadcast();
     const now = Date.now();
     // A TV is showing the room (maybe one that made it, see /tv): it's kept for whoever joins, until the TV goes.
     if (room.emptySince && this.screens().length) room.emptySince = now;
@@ -984,6 +986,7 @@ export class SliceRoom extends DurableObject<Env> {
     if (room.emptySince && (!room.daily || room.gameId)) {
       times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
     }
+    if (this.screens().length) times.push(nextScreenCheck());
     if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
     else await this.ctx.storage.deleteAlarm();
   }

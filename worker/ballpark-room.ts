@@ -30,6 +30,7 @@ import { saveBallparkGame } from "./history";
 import { finishPlayStatements, startPlay } from "./daily";
 import { DAILY_GAME, DAILY_TIMER, dailyQuestions } from "../src/games/ballpark/dailySettings";
 import { USER_HEADER } from "./session";
+import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 
 interface Player {
   id: string;
@@ -96,8 +97,6 @@ const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
 const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 /** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
 const HOST_GRACE_MS = 60 * 1000;
-/** The tag on a TV's connection (see /tv), where a player's connection has their id. */
-const SCREEN = "screen";
 
 export class BallparkRoom extends DurableObject<Env> {
   private room: RoomState | null = null;
@@ -173,7 +172,7 @@ export class BallparkRoom extends DurableObject<Env> {
   }
 
   /** A TV joining the room (see /tv). Not a Daily: that's one person's own game. */
-  private connectScreen(): Response {
+  private async connectScreen(): Promise<Response> {
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     if (!this.room || this.room.daily) {
@@ -182,9 +181,10 @@ export class BallparkRoom extends DurableObject<Env> {
       server.close(4000, "no_room");
       return new Response(null, { status: 101, webSocket: client });
     }
-    this.ctx.acceptWebSocket(server, [SCREEN]);
+    acceptScreen(this.ctx, server);
     // Everyone hears about it: phones leave the room's sounds to the TV.
     this.broadcast();
+    await this.save(); // (To check on it now and then.)
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -495,6 +495,8 @@ export class BallparkRoom extends DurableObject<Env> {
   async alarm(): Promise<void> {
     const room = this.room;
     if (!room) return;
+    // A TV that stopped pinging (switched off, say) is gone.
+    if (dropSilentScreens(this.ctx)) this.broadcast();
     const now = Date.now();
     // A TV is showing the room (maybe one that made it, see /tv): it's kept for whoever joins, until the TV goes.
     if (room.emptySince && this.screens().length) room.emptySince = now;
@@ -696,6 +698,7 @@ export class BallparkRoom extends DurableObject<Env> {
     if (room.emptySince && (!room.daily || room.gameId)) {
       times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
     }
+    if (this.screens().length) times.push(nextScreenCheck());
     if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
     else await this.ctx.storage.deleteAlarm();
   }

@@ -26,6 +26,7 @@ import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveGameSummary } from "./history";
 import { bestMissed, gridById, publicGrid, randomGrid, wordPoints } from "./dibs-data";
 import { USER_HEADER } from "./session";
+import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 
 interface Player {
   id: string;
@@ -72,8 +73,6 @@ const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
 const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 /** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
 const HOST_GRACE_MS = 60 * 1000;
-/** The tag on a TV's connection (see /tv), where a player's connection has their id. */
-const SCREEN = "screen";
 
 export class DibsRoom extends DurableObject<Env> {
   private room: RoomState | null = null;
@@ -138,7 +137,7 @@ export class DibsRoom extends DurableObject<Env> {
   }
 
   /** A TV joining the room (see /tv). */
-  private connectScreen(): Response {
+  private async connectScreen(): Promise<Response> {
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     if (!this.room) {
@@ -147,9 +146,10 @@ export class DibsRoom extends DurableObject<Env> {
       server.close(4000, "no_room");
       return new Response(null, { status: 101, webSocket: client });
     }
-    this.ctx.acceptWebSocket(server, [SCREEN]);
+    acceptScreen(this.ctx, server);
     // Everyone hears about it: phones leave the reveal and the room's sounds to the TV.
     this.broadcast();
+    await this.save(); // (To check on it now and then.)
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -352,6 +352,8 @@ export class DibsRoom extends DurableObject<Env> {
   async alarm(): Promise<void> {
     const room = this.room;
     if (!room) return;
+    // A TV that stopped pinging (switched off, say) is gone.
+    if (dropSilentScreens(this.ctx)) this.broadcast();
     if (room.phase === "playing" && room.deadline && Date.now() >= room.deadline) {
       await this.endRound();
       await this.save();
@@ -444,6 +446,7 @@ export class DibsRoom extends DurableObject<Env> {
     const host = room.players.find((p) => p.id === room.hostId);
     if (host && !host.connected && host.awayAt && Date.now() - host.awayAt < HOST_GRACE_MS) times.push(host.awayAt + HOST_GRACE_MS);
     if (room.emptySince) times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
+    if (this.screens().length) times.push(nextScreenCheck());
     if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
     else await this.ctx.storage.deleteAlarm();
   }
