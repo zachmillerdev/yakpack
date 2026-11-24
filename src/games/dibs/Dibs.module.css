@@ -866,6 +866,21 @@
     background 0.08s,
     transform 0.08s;
 }
+/* Older browsers without aspect-ratio (TVs before about 2023): a tile is kept square by an empty piece as tall as the
+   tile is wide (padding in % goes by the width). */
+@supports not (aspect-ratio: 1) {
+  .tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tile::before,
+  .faceDown span::before {
+    content: "";
+    display: block;
+    padding-top: 100%;
+  }
+}
 .six .tile {
   border-radius: 10px;
   font-size: clamp(1.2rem, 6vw, 1.6rem);
