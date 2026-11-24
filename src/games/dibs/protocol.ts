@@ -61,6 +61,8 @@ export interface RoomView {
   gameId: string | null;
   /** The host skipped the end-of-round reveal: everyone goes straight to the standings. */
   revealSkipped: boolean;
+  /** The host sped up the end-of-round reveal: the rest of it plays twice as fast, for everyone. */
+  revealFast: boolean;
   /** How many TVs are showing the room (see /tv). While there's one, it plays the reveal and the room's sounds. */
   screens: number;
 }
@@ -73,6 +75,7 @@ export type ClientMessage =
   /** Back to the lobby (to change the settings). */
   | { type: "lobby" }
   | { type: "skipReveal" }
+  | { type: "speedReveal" }
   | { type: "kick"; playerId: string }
   /** The host disconnects every TV showing the room. */
   | { type: "dropScreens" }

@@ -12,7 +12,7 @@ import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import type { Verdict } from "./Grid";
 import Play, { leaveRound } from "./Play";
-import Reveal, { revealMs } from "./Reveal";
+import Reveal, { FAST, RevealButtons, revealMs } from "./Reveal";
 import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import Grid from "./Grid";
 import { findPath } from "../solver";
@@ -142,6 +142,13 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   };
 
   const round = room.phase === "playing" ? room : room.phase === "over" ? ending : null;
+  // The host's Faster (once) and Skip, for the reveal, here or on the TV.
+  const revealControls = isHost
+    ? {
+        onSkip: () => send({ type: "skipReveal" }),
+        onFaster: room.revealFast ? undefined : () => send({ type: "speedReveal" }),
+      }
+    : {};
   return (
     <div className={`${styles.roomColumn} ${round ? styles.playScreen : ""}`}>
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
@@ -154,9 +161,9 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {room.phase === "over" &&
         !round &&
         (showingReveal && tv ? (
-          <RevealOnTv key={revealKey} room={room} onDone={markRevealed} onSkip={isHost ? () => send({ type: "skipReveal" }) : undefined} />
+          <RevealOnTv key={revealKey} room={room} onDone={markRevealed} {...revealControls} />
         ) : showingReveal ? (
-          <Reveal key={revealKey} room={room} onDone={markRevealed} onSkip={isHost ? () => send({ type: "skipReveal" }) : undefined} />
+          <Reveal key={revealKey} room={room} onDone={markRevealed} {...revealControls} />
         ) : wordsKey != null && wordsKey === revealKey ? (
           <AllWords room={room} onBack={() => showWords(false)} />
         ) : (
@@ -388,23 +395,36 @@ function Round({
 
 /**
  * With a TV, the reveal plays there: phones wait as long as it takes (so the standings don't give it away), then show
- * them. The host can still skip it, for everyone.
+ * them. The host can still speed it up or skip it, for everyone.
  */
-function RevealOnTv({ room, onDone, onSkip }: { room: RoomView; onDone: () => void; onSkip?: () => void }) {
-  const [ms] = useState(() => revealMs(room.claims));
+function RevealOnTv({
+  room,
+  onDone,
+  onSkip,
+  onFaster,
+}: {
+  room: RoomView;
+  onDone: () => void;
+  onSkip?: () => void;
+  onFaster?: () => void;
+}) {
+  // When the reveal ends: sped up part way, what's left of it takes half as long, as on the TV.
+  const [end, setEnd] = useState(() => Date.now() + revealMs(room.claims));
+  const fast = room.revealFast;
+  const [wasFast, setWasFast] = useState(fast);
+  if (fast !== wasFast) {
+    setWasFast(fast);
+    if (fast) setEnd((e) => Date.now() + Math.max(0, e - Date.now()) / FAST);
+  }
   useEffect(() => {
-    const id = setTimeout(onDone, ms);
+    const id = setTimeout(onDone, Math.max(0, end - Date.now()));
     return () => clearTimeout(id);
-  }, [ms, onDone]);
+  }, [end, onDone]);
   return (
     <section className={`${ui.panel} ${styles.onTv}`} role="status">
       <TvIcon />
       <p>Time's up! Watch the TV for who got what.</p>
-      {onSkip && (
-        <button className={`${ui.btn} ${styles.small}`} type="button" onClick={onSkip}>
-          Skip
-        </button>
-      )}
+      <RevealButtons onFaster={onFaster} onSkip={onSkip} />
     </section>
   );
 }

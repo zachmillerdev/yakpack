@@ -1511,6 +1511,13 @@
   font-size: 1.5rem;
 }
 
+/* The host's Faster and Skip, under the reveal (or the phone's "Watch the TV"). */
+.revealButtons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
 /* A phone, with a TV playing the reveal. */
 .onTv {
   display: flex;

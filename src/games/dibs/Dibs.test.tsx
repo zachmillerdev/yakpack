@@ -387,6 +387,7 @@ const view = (over: Partial<RoomView> = {}): RoomView => ({
   missed: [],
   gameId: null,
   revealSkipped: false,
+  revealFast: false,
   screens: 0,
   ...over,
 });
@@ -656,13 +657,38 @@ describe("the reveal at the end of a round with friends", () => {
     expect(screen.queryByText("This game is open in another tab.")).not.toBeInTheDocument();
   });
 
-  it("doesn't offer Skip to anyone but the host", async () => {
+  it("doesn't offer Faster or Skip to anyone but the host", async () => {
     sessionStorage.clear();
     localStorage.setItem("ballpark:name", JSON.stringify("Bob"));
     renderApp("/dibs?room=KQTR");
     await inRoom(over, "p2");
     expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Skip" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Faster/ })).not.toBeInTheDocument();
+  });
+
+  it("lets the host speed up the rest of the reveal, once, for everyone", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    sessionStorage.clear();
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/dibs?room=KQTR");
+    const ws = await inRoom(over);
+    const started = Date.now();
+    const score = (name: string) => screen.getByText(name, { selector: "li > span" }).closest("li")!.querySelector("b")!.textContent;
+    // Faster asks the room, which tells everyone; then it's used up.
+    await user.click(screen.getByRole("button", { name: /Faster/ }));
+    expect(ws.messages.at(-1)).toEqual({ type: "speedReveal" });
+    ws.receive({ type: "state", you: "p1", room: { ...over, revealFast: true } });
+    expect(screen.queryByRole("button", { name: /Faster/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
+    // Twice as fast: GOAT is in by 1.1 seconds (1.6 at the usual speed)…
+    await act(() => vi.advanceTimersByTimeAsync(started + 1_100 - Date.now()));
+    expect([score("Ann"), score("Bob")]).toEqual(["4", "2"]);
+    // …and the whole reveal takes about 3.6 seconds, not 6.8.
+    await act(() => vi.advanceTimersByTimeAsync(started + 3_000 - Date.now()));
+    expect(screen.queryByRole("heading", { name: "Bob wins! 🎉" })).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
   });
 
   it("ends everyone's reveal when the host skips, without a word's chime after it", async () => {
@@ -759,6 +785,38 @@ describe("with a TV showing the room", () => {
     expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
     expect(sounds()).not.toContain("winner");
   });
+
+  it("waits half as long for the rest of the TV's reveal once the host speeds it up", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    sessionStorage.clear();
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/dibs?room=KQTR");
+    const over = view({
+      phase: "over",
+      grid: GRID,
+      claims: [
+        { word: "dogs", by: "p2", points: 20, theme: true, hidden: true },
+        { word: "cat", by: "p1", points: 2, theme: true, hidden: false },
+      ],
+      players: [
+        { ...ANN, score: 2 },
+        { ...BOB, score: 20 },
+      ],
+      screens: 1,
+    });
+    const ws = await inRoom(over);
+    const started = Date.now();
+    // The TV's reveal takes 6.06 seconds. A second in, the host speeds it up: the other 5.06 take 2.53.
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    await user.click(screen.getByRole("button", { name: /Faster/ }));
+    expect(ws.messages).toEqual([{ type: "speedReveal" }]);
+    act(() => ws.receive({ type: "state", you: "p1", room: { ...over, revealFast: true } }));
+    expect(screen.queryByRole("button", { name: /Faster/ })).not.toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(started + 3_300 - Date.now()));
+    expect(screen.queryByRole("heading", { name: "Bob wins! 🎉" })).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(started + 4_000 - Date.now()));
+    expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+  });
 });
 
 describe("the TV page, with a Dibs room", () => {
@@ -835,6 +893,37 @@ describe("the TV page, with a Dibs room", () => {
     // The host disconnects it: back to the games.
     act(() => ws.receive({ type: "error", error: "kicked" }));
     expect(await screen.findByText("The host disconnected this TV.")).toBeInTheDocument();
+  });
+
+  it("plays the reveal twice as fast once the host speeds it up", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { ws } = await showOnTv("dibs");
+    const started = Date.now();
+    act(() =>
+      ws.receive({
+        type: "state",
+        you: "",
+        room: view({
+          phase: "over",
+          grid: GRID,
+          claims: [
+            { word: "dogs", by: "p2", points: 20, theme: true, hidden: true },
+            { word: "cat", by: "p1", points: 2, theme: true, hidden: false },
+          ],
+          players: [
+            { ...ANN, score: 2 },
+            { ...BOB, score: 20 },
+          ],
+          revealFast: true,
+          screens: 1,
+        }),
+      }),
+    );
+    expect(screen.getByText("Time's up! Here's who got what")).toBeInTheDocument();
+    // About 3 seconds, not 6.
+    await act(() => vi.advanceTimersByTimeAsync(started + 4_000 - Date.now()));
+    expect(screen.queryByText("Time's up! Here's who got what")).toBeNull();
+    expect(screen.getByText("Waiting for Ann to start the next game…")).toBeInTheDocument();
   });
 
   it("starts a new room here, which waits for players", async () => {

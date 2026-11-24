@@ -13,6 +13,8 @@ const WORD_MS = 700;
 const BEST_INTRO_MS = 1400;
 const BEST_TILE_MS = 140;
 const BEST_HOLD_MS = 2200;
+/** How much faster the reveal plays once the host taps Faster. */
+export const FAST = 2;
 /** The best word's tiles light up gold, whoever found it. */
 const GOLD = "#f2a33a";
 
@@ -36,18 +38,21 @@ interface Step {
  * The end of a round with friends, before the standings: every word called, lowest points first, traced on the grid
  * in the colour of whoever called dibs on it, adding to their score. Every word gets the same time; a theme word is
  * marked in gold, with its chime. The best word comes last and gets the stage: the card goes dark, its tiles light up
- * gold slowly, then a fanfare and a shower of stars. The host can skip to the end, for everyone. Nobody sees the points
- * until now. `tv`: bigger, filling a TV's screen (see Tv.tsx).
+ * gold slowly, then a fanfare and a shower of stars. The host can speed up the rest (`fast`), or skip to the end, for
+ * everyone. Nobody sees the points until now. `tv`: bigger, filling a TV's screen (see Tv.tsx).
  */
 export default function Reveal({
   room,
   onDone,
   onSkip,
+  onFaster,
   tv = false,
 }: {
   room: RoomView;
   onDone: () => void;
   onSkip?: () => void;
+  /** The host's Faster button, until it's been used. */
+  onFaster?: () => void;
   tv?: boolean;
 }) {
   const grid = room.grid!;
@@ -78,10 +83,15 @@ export default function Reveal({
   useEffect(() => {
     done.current = onDone;
   }, [onDone]);
+  // Read at every wait, so sped up part way the rest of the words come faster.
+  const speed = useRef(1);
+  useEffect(() => {
+    speed.current = room.revealFast ? FAST : 1;
+  }, [room.revealFast]);
 
   useEffect(() => {
     let cancelled = false;
-    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms / speed.current));
     void (async () => {
       await wait(500);
       for (const [i, step] of steps.entries()) {
@@ -205,12 +215,27 @@ export default function Reveal({
           ))}
         </ol>
       </div>
-      {/* Only the host can skip, and it skips for everyone (the room tells every player). */}
+      {/* Only the host can speed it up or skip it, and it does so for everyone (the room tells every player). */}
+      <RevealButtons onFaster={onFaster} onSkip={onSkip} />
+    </section>
+  );
+}
+
+/** The host's controls for the reveal, here or (with a TV) on the phone: Faster (once), and Skip. */
+export function RevealButtons({ onFaster, onSkip }: { onFaster?: () => void; onSkip?: () => void }) {
+  if (!onFaster && !onSkip) return null;
+  return (
+    <div className={styles.revealButtons}>
+      {onFaster && (
+        <button className={`${ui.btn} ${styles.small}`} type="button" onClick={onFaster}>
+          Faster ⏩
+        </button>
+      )}
       {onSkip && (
         <button className={`${ui.btn} ${styles.small}`} type="button" onClick={onSkip}>
           Skip
         </button>
       )}
-    </section>
+    </div>
   );
 }
