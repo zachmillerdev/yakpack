@@ -206,7 +206,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   "baby-girl-names-2025": { ok: { olivia: "Olivia", charlotte: "Charlotte", emma: "Emma", sophia: "Sophia", mia: "Mia" }, no: ["Sophie", "Sofia", "Emily", "Amelie", "Isabel", "Evelynn"] },
   "mens-names-century": { ok: { james: "James", michael: "Michael", john: "John", william: "William", joseph: "Joseph" }, no: ["Jon", "Micheal", "Rob", "Dave", "Will", "Richie"] },
   "womens-names-century": { ok: { mary: "Mary", patricia: "Patricia", jennifer: "Jennifer", elizabeth: "Elizabeth", jessica: "Jessica" }, no: ["Marie", "Jenny", "Lynda", "Elisabeth", "Susanne", "Jessie"] },
-  "common-surnames": { ok: { smith: "Smith", johnson: "Johnson", williams: "Williams", garcia: "Garcia", davis: "Davis" }, no: ["Smyth", "Johnston", "William", "Browne", "Davies", "Wilson"] },
+  "common-surnames": { ok: { smith: "Smith", johnson: "Johnson", williams: "Williams", garcia: "Garcia", rodriguez: "Rodriguez" }, no: ["Smyth", "Johnston", "William", "Browne", "Davis", "Wilson"] },
 
   // ── Places and nature ──
   "tallest-mountains": {
