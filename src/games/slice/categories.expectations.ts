@@ -744,6 +744,32 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { katrina: "Katrina", "hurricane harvey": "Harvey", "superstorm sandy": "Sandy", helene: "Helene", "hurricane irma": "Irma" },
     no: ["andrew", "ike", "milton", "michael", "wilma"],
   },
+  "grown-fruits": {
+    ok: { banana: "Bananas", watermelon: "Watermelons", apples: "Apples", mango: "Mangoes", clementines: "Tangerines", mandarins: "Tangerines", plantain: "Plantains", grapes: "Grapes" },
+    no: ["pineapples", "peaches", "pears", "lemons", "strawberries", "coconut"],
+  },
+  "grown-vegetables": {
+    ok: { tomato: "Tomatoes", onion: "Onions", cucumber: "Cucumbers", aubergine: "Eggplants", "bell peppers": "Peppers", carrot: "Carrots", mushrooms: "Mushrooms", cabbage: "Cabbages" },
+    no: ["potatoes", "lettuce", "spinach", "broccoli", "garlic", "pumpkin"],
+  },
+
+
+  "tonight-show-hosts": {
+    ok: { carson: "Johnny Carson", "jay leno": "Jay Leno", fallon: "Jimmy Fallon", "jack paar": "Jack Paar", "steve allen": "Steve Allen", conan: "Conan O'Brien" },
+    no: ["david letterman", "jimmy kimmel", "ernie kovacs", "seth meyers", "arsenio hall"],
+  },
+  "christmas-songs": {
+    ok: { "all i want for christmas": "All I Want for Christmas Is You", "last christmas": "Last Christmas", "santa tell me": "Santa Tell Me", "jingle bell rock": "Jingle Bell Rock", "rocking around the christmas tree": "Rockin' Around the Christmas Tree", "its beginning to look a lot like christmas": "It's Beginning to Look a Lot Like Christmas", mistletoe: "Mistletoe" },
+    no: ["feliz navidad", "let it snow", "sleigh ride", "happy xmas", "white christmas", "holly jolly christmas"],
+  },
+  "sports-card-players": {
+    ok: { "michael jordan": "Michael Jordan", kobe: "Kobe Bryant", "mickey mantle": "Mickey Mantle", "honus wagner": "Honus Wagner", "babe ruth": "Babe Ruth", lebron: "LeBron James", "aaron judge": "Aaron Judge", "luka doncic": "Luka Dončić" },
+    no: ["patrick mahomes", "mike trout", "wayne gretzky", "tom brady", "lionel messi"],
+  },
+  "school-team-names": {
+    ok: { eagles: "Eagles", tiger: "Tigers", bulldogs: "Bulldogs", panther: "Panthers", wildcats: "Wildcats", warriors: "Warriors", lions: "Lions", cougar: "Cougars" },
+    no: ["knights", "hawks", "mustangs", "raiders", "bears", "trojans"],
+  },
 };
 
 /**
@@ -1492,5 +1518,17 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "deadliest-quake-countries": {
     ok: { China: "China", Haiti: "Haiti", Turkmenistan: "Turkmenistan" },
     no: ["Turkey", "Iran", "Mexico", "India", "Syria"],
+  },
+  "rail-networks": {
+    ok: { "United States": "United States", China: "China", "South Africa": "South Africa", Australia: "Australia" },
+    no: ["Brazil", "France", "Japan", "Argentina", "Mexico"],
+  },
+  "road-networks": {
+    ok: { India: "India", "United States": "United States", Japan: "Japan", Canada: "Canada" },
+    no: ["Australia", "Mexico", "Germany", "Indonesia", "Spain"],
+  },
+  "students-abroad": {
+    ok: { China: "China", India: "India", Nigeria: "Nigeria", Uzbekistan: "Uzbekistan", "United States": "United States" },
+    no: ["France", "Syria", "Nepal", "Iran", "South Korea"],
   },
 };
