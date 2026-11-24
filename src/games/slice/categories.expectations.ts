@@ -688,6 +688,38 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { harvard: "Harvard", "yale university": "Yale", stanford: "Stanford", princeton: "Princeton", mit: "MIT", "massachusetts institute of technology": "MIT", "university of texas": "University of Texas System", "ut austin": "University of Texas System", upenn: "Penn", "university of pennsylvania": "Penn", "texas a&m": "Texas A&M System", tamu: "Texas A&M System" },
     no: ["Texas", "Penn State", "Michigan", "University of Michigan", "Columbia", "Notre Dame", "Duke", "Northwestern", "University of California", "Caltech"],
   },
+  "largest-seas": {
+    ok: { "philippine sea": "Philippine Sea", philippine: "Philippine Sea", "coral sea": "Coral Sea", "arabian sea": "Arabian Sea", sargasso: "Sargasso Sea", "south china sea": "South China Sea", "weddell sea": "Weddell Sea", "wedel sea": "Weddell Sea", caribbean: "Caribbean Sea", "the caribbean": "Caribbean Sea", mediterranean: "Mediterranean Sea", "mediteranean sea": "Mediterranean Sea" },
+    no: ["Bering Sea", "Tasman Sea", "Red Sea", "Black Sea", "East China Sea", "Gulf of Mexico", "Pacific Ocean", "Caspian Sea", "Sea"],
+  },
+  "mexico-cities": {
+    ok: { tijuana: "Tijuana", ecatepec: "Ecatepec", leon: "León", "león": "León", puebla: "Puebla", juarez: "Ciudad Juárez", "ciudad juarez": "Ciudad Juárez", zapopan: "Zapopan", guadalajara: "Guadalajara", "guadalajra": "Guadalajara", monterrey: "Monterrey", monterey: "Monterrey" },
+    no: ["Mexico City", "Nezahualcóyotl", "Chihuahua", "Mérida", "Cancún", "Acapulco", "Toluca", "Cabo San Lucas"],
+  },
+  "largest-religions": {
+    ok: { christianity: "Christianity", christians: "Christianity", islam: "Islam", muslims: "Islam", "no religion": "No religion", atheism: "No religion", atheists: "No religion", unaffiliated: "No religion", hinduism: "Hinduism", hindu: "Hinduism", buddhism: "Buddhism", budhism: "Buddhism", judaism: "Judaism", jewish: "Judaism" },
+    no: ["Sikhism", "Shinto", "Taoism", "Jainism", "Bahá'í", "Mormonism", "Scientology"],
+  },
+  "largest-university-campuses": {
+    ok: { "texas a&m": "Texas A&M", tamu: "Texas A&M", ucf: "UCF", "university of central florida": "UCF", "ohio state": "Ohio State", "the ohio state university": "Ohio State", "university of florida": "University of Florida", uf: "University of Florida", florida: "University of Florida", uiuc: "Illinois", "university of illinois": "Illinois", "university of minnesota": "Minnesota", purdue: "Purdue", fiu: "FIU", "florida international": "FIU" },
+    no: ["Arizona State", "ASU", "UT Austin", "University of Texas", "Penn State", "Michigan State", "Rutgers", "Florida State", "Texas", "University of Michigan"],
+  },
+  "certified-albums": {
+    ok: { thriller: "Thriller", "eagles greatest hits": "Their Greatest Hits (1971–1975)", "their greatest hits": "Their Greatest Hits (1971–1975)", "hotel california": "Hotel California", "back in black": "Back in Black", "come on over": "Come On Over", "led zeppelin iv": "Led Zeppelin IV", "led zeppelin 4": "Led Zeppelin IV", rumours: "Rumours", rumors: "Rumours", "21": "21", "adele 21": "21" },
+    no: ["The Bodyguard", "The Dark Side of the Moon", "Bad", "Abbey Road", "Metallica", "Jagged Little Pill", "Nevermind", "25", "Greatest Hits", "Led Zeppelin"],
+  },
+  "most-expensive-films": {
+    ok: { "jurassic world dominion": "Jurassic World Dominion", dominion: "Jurassic World Dominion", "force awakens": "Star Wars: The Force Awakens", "episode 7": "Star Wars: The Force Awakens", "rise of skywalker": "Star Wars: The Rise of Skywalker", "fallen kingdom": "Jurassic World: Fallen Kingdom", "deadpool and wolverine": "Deadpool & Wolverine", "deadpool 3": "Deadpool & Wolverine", "fast x": "Fast X", "fast 10": "Fast X", "on stranger tides": "Pirates of the Caribbean: On Stranger Tides", "pirates of the caribbean 4": "Pirates of the Caribbean: On Stranger Tides", "age of ultron": "Avengers: Age of Ultron", "avengers 2": "Avengers: Age of Ultron" },
+    no: ["Jurassic World", "Avatar", "Avengers: Endgame", "Star Wars", "Pirates of the Caribbean", "The Last Jedi", "Titanic", "Avengers", "Deadpool", "Infinity War", "At World's End"],
+  },
+  "simpsons-lines": {
+    ok: { homer: "Homer", "homer simpson": "Homer", marge: "Marge", bart: "Bart", lisa: "Lisa", "mr burns": "Mr. Burns", burns: "Mr. Burns", moe: "Moe", skinner: "Principal Skinner", "principal skinner": "Principal Skinner", flanders: "Ned Flanders", "ned flanders": "Ned Flanders", ned: "Ned Flanders" },
+    no: ["Maggie", "Grampa", "Abe Simpson", "Chief Wiggum", "Krusty", "Milhouse", "Apu", "Smithers", "Ralph", "Simpson"],
+  },
+  "nba-mvps": {
+    ok: { kareem: "Kareem Abdul-Jabbar", "kareem abdul jabbar": "Kareem Abdul-Jabbar", "michael jordan": "Michael Jordan", jordan: "Michael Jordan", "bill russell": "Bill Russell", "wilt chamberlain": "Wilt Chamberlain", wilt: "Wilt Chamberlain", lebron: "LeBron James", "lebron james": "LeBron James", "larry bird": "Bird / Magic / Jokić / Moses Malone", "magic johnson": "Bird / Magic / Jokić / Moses Malone", jokic: "Bird / Magic / Jokić / Moses Malone", "nikola jokić": "Bird / Magic / Jokić / Moses Malone", "moses malone": "Bird / Magic / Jokić / Moses Malone" },
+    no: ["Karl Malone", "Malone", "Stephen Curry", "Tim Duncan", "Shai Gilgeous-Alexander", "Giannis Antetokounmpo", "Kobe Bryant", "Shaquille O'Neal", "Steve Nash", "Kevin Durant"],
+  },
 };
 
 /**
@@ -1391,5 +1423,25 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "nuclear-reactors": {
     ok: { "United States": "United States", China: "China", France: "France", Japan: "Japan / Ukraine", Ukraine: "Japan / Ukraine" },
     no: ["United Kingdom", "Spain", "Sweden", "Germany", "Pakistan"],
+  },
+  "elephant-countries": {
+    ok: { Botswana: "Botswana", Gabon: "Gabon", India: "India" },
+    no: ["Namibia", "Mozambique", "Uganda", "Sri Lanka", "Thailand"],
+  },
+  "populous-states-1790": {
+    ok: { Virginia: "Virginia", Pennsylvania: "Pennsylvania", Connecticut: "Connecticut" },
+    no: ["New Jersey", "New Hampshire", "Georgia", "Maine", "Delaware"],
+  },
+  "national-parks-by-state": {
+    ok: { California: "California", Alaska: "Alaska", Washington: "Washington" },
+    no: ["Hawaii", "Texas", "Wyoming", "New Mexico", "Montana"],
+  },
+  "meat-per-person": {
+    ok: { "United States": "United States", Australia: "Australia", Canada: "Canada" },
+    no: ["Russia", "United Kingdom", "Germany", "Mongolia", "South Korea"],
+  },
+  "f1-titles-by-country": {
+    ok: { "United Kingdom": "United Kingdom", Germany: "Germany", Austria: "Australia / Austria / Finland / France / Netherlands", Netherlands: "Australia / Austria / Finland / France / Netherlands", Finland: "Australia / Austria / Finland / France / Netherlands" },
+    no: ["Italy", "United States", "Spain", "Canada", "New Zealand"],
   },
 };
