@@ -728,6 +728,22 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { nile: "Nile", "the nile": "Nile", congo: "Congo", zaire: "Congo", niger: "Niger", zambezi: "Zambezi", zambesi: "Zambezi", orange: "Orange", ubangi: "Ubangi", kasai: "Kasai", limpopo: "Limpopo", "limpopo river": "Limpopo" },
     no: ["Blue Nile", "Senegal", "Volta", "Benue", "Vaal", "Okavango", "Amazon", "Chari"],
   },
+  "hottest-us-cities": {
+    ok: { phoenix: "Phoenix", mesa: "Mesa", vegas: "Las Vegas", "san antonio": "San Antonio", jacksonvile: "Jacksonville" },
+    no: ["dallas", "el paso", "miami", "fort worth", "los angeles"],
+  },
+  "rainiest-us-cities": {
+    ok: { memphis: "Memphis", nyc: "New York", "new york city": "New York", raleigh: "Raleigh", louisvile: "Louisville" },
+    no: ["seattle", "baltimore", "philadelphia", "portland", "miami", "new orleans"],
+  },
+  "snowiest-us-cities": {
+    ok: { syracuse: "Syracuse", rochester: "Rochester", boulder: "Boulder", "south bend": "South Bend", worchester: "Worcester" },
+    no: ["cleveland", "ann arbor", "albany", "denver", "minneapolis", "erie"],
+  },
+  "costliest-hurricanes": {
+    ok: { katrina: "Katrina", "hurricane harvey": "Harvey", "superstorm sandy": "Sandy", helene: "Helene", "hurricane irma": "Irma" },
+    no: ["andrew", "ike", "milton", "michael", "wilma"],
+  },
 };
 
 /**
@@ -788,6 +804,7 @@ export const ARTIST_SONGS_OUTSIDE_TOP_8: Record<string, string[]> = {
  * ones that must not. Every pick-list category needs an entry, with at least 3 `no`: the real answers just below the
  * top 8 and common wrong guesses. `ok` covers tied answers, where several options share one slice.
  */
+
 export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "populous-countries": {
     ok: {"India":"India","China":"China","United States":"United States"},
@@ -1455,5 +1472,25 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "fastest-home-internet": {
     ok: { Singapore: "Singapore", "United Arab Emirates": "United Arab Emirates", Iceland: "Iceland" },
     no: ["Switzerland", "Denmark", "Romania", "South Korea", "Japan"],
+  },
+  "record-highs": {
+    ok: { "United States": "United States", Kuwait: "Kuwait", Mexico: "Saudi Arabia / Mexico", "Saudi Arabia": "Saudi Arabia / Mexico" },
+    no: ["Oman", "Algeria", "India", "Egypt", "Australia"],
+  },
+  "hurricane-states": {
+    ok: { Florida: "Florida", "North Carolina": "North Carolina", Mississippi: "Mississippi" },
+    no: ["New York", "Virginia", "Massachusetts", "Hawaii", "California"],
+  },
+  "lightning-states": {
+    ok: { Texas: "Texas", Arkansas: "Arkansas", Nebraska: "Nebraska" },
+    no: ["Georgia", "Alabama", "South Dakota", "Missouri", "Arizona"],
+  },
+  "big-quake-countries": {
+    ok: { Chile: "Chile", Indonesia: "Indonesia", "Papua New Guinea": "Papua New Guinea" },
+    no: ["Philippines", "New Zealand", "Tonga", "Ecuador", "China"],
+  },
+  "deadliest-quake-countries": {
+    ok: { China: "China", Haiti: "Haiti", Turkmenistan: "Turkmenistan" },
+    no: ["Turkey", "Iran", "Mexico", "India", "Syria"],
   },
 };
