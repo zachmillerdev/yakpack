@@ -770,6 +770,30 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { eagles: "Eagles", tiger: "Tigers", bulldogs: "Bulldogs", panther: "Panthers", wildcats: "Wildcats", warriors: "Warriors", lions: "Lions", cougar: "Cougars" },
     no: ["knights", "hawks", "mustangs", "raiders", "bears", "trojans"],
   },
+  "world-surnames": {
+    ok: { wang: "Wang", lee: "Li", zhang: "Zhang", chen: "Chen", liu: "Liu", devi: "Devi", yang: "Yang", huang: "Huang" },
+    no: ["singh", "kumar", "smith", "nguyen", "garcia", "kim"],
+  },
+  "china-surnames": {
+    ok: { wang: "Wang", li: "Li", zhang: "Zhang", liu: "Liu", chan: "Chen", yang: "Yang", huang: "Huang", wu: "Wu" },
+    no: ["xu", "zhao", "zhou", "sun", "ma", "kim"],
+  },
+  "korea-surnames": {
+    ok: { kim: "Kim", lee: "Lee", yi: "Lee", park: "Park", jung: "Jeong", choi: "Choi", cho: "Cho", kang: "Kang", jang: "Jang" },
+    no: ["yoon", "lim", "shin", "han", "wang", "nguyen"],
+  },
+  "hispanic-surnames": {
+    ok: { garcia: "Garcia", "rodríguez": "Rodriguez", martinez: "Martinez", hernandez: "Hernandez", lopez: "Lopez", gonzales: "Gonzalez", perez: "Perez", sanchez: "Sanchez" },
+    no: ["ramirez", "torres", "flores", "rivera", "gomez", "diaz"],
+  },
+  "nyc-dog-names": {
+    ok: { luna: "Luna", bella: "Bella", coco: "Coco", max: "Max", milo: "Milo", charlie: "Charlie", teddy: "Teddy", lola: "Lola" },
+    no: ["rocky", "daisy", "lucy", "leo", "bailey", "buddy"],
+  },
+  "president-first-names": {
+    ok: { james: "James", jimmy: "James", john: "John", bill: "William", george: "George", andrew: "Andrew / Franklin / Thomas", franklin: "Andrew / Franklin / Thomas", thomas: "Andrew / Franklin / Thomas" },
+    no: ["benjamin", "abraham", "theodore", "richard", "joe", "donald"],
+  },
 };
 
 /**
