@@ -794,6 +794,26 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { james: "James", jimmy: "James", john: "John", bill: "William", george: "George", andrew: "Andrew / Franklin / Thomas", franklin: "Andrew / Franklin / Thomas", thomas: "Andrew / Franklin / Thomas" },
     no: ["benjamin", "abraham", "theodore", "richard", "joe", "donald"],
   },
+  "dow-worst-years": {
+    ok: { "1931": "1931", "1907": "1907", "2008": "2008", "1930": "1930", "1914": "1914", "1974": "1974" },
+    no: ["1929", "1932", "1987", "2002", "1903", "2022"],
+  },
+  "nasdaq-worst-years": {
+    ok: { "2008": "2008", "2000": "2000", "1974": "1974", "2022": "2022", "2002": "2002", "1990": "1990" },
+    no: ["2007", "2009", "2020", "1987", "1984", "1975"],
+  },
+  "non-us-companies": {
+    ok: { tsmc: "TSMC", "taiwan semiconductor": "TSMC", aramco: "Saudi Aramco", samsung: "Samsung", hynix: "SK Hynix", asml: "ASML", ccb: "China Construction Bank", tencent: "Tencent" },
+    no: ["roche", "nestle", "toyota", "lvmh", "alibaba", "icbc", "novo nordisk"],
+  },
+  "most-employees": {
+    ok: { walmart: "Walmart", amazon: "Amazon", byd: "BYD", jd: "JD.com", "hon hai": "Foxconn", accenture: "Accenture", vw: "Volkswagen", tcs: "Tata Consultancy Services" },
+    no: ["dhl", "home depot", "ups", "mcdonalds", "target", "infosys"],
+  },
+  "crypto-after-bitcoin": {
+    ok: { ethereum: "Ethereum", eth: "Ethereum", tether: "Tether", binance: "BNB", "usd coin": "USDC", ripple: "XRP", solana: "Solana", tron: "TRON" },
+    no: ["bitcoin", "dogecoin", "cardano", "monero", "litecoin", "zcash"],
+  },
 };
 
 /**
