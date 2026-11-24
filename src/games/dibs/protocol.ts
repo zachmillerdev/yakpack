@@ -87,7 +87,7 @@ export type ClaimResult = { word: string; result: "yours" | "taken" | "not_in_gr
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }
-  | { type: "state"; room: RoomView; you: string }
+  | { type: "state"; room: RoomView; you: string; now?: number }
   | { type: "claimed"; claim: ClaimResult }
   | { type: "error"; error: JoinError }
   | { type: "notice"; message: string }

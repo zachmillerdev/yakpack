@@ -9,6 +9,7 @@ import { HIDDEN_POINTS, TIME_UP_MS } from "../settings";
 import { getTheme } from "../themes";
 import { findPath } from "../solver";
 import { useNow, useRoomScreen } from "../lib/useRoom";
+import { serverNow } from "../../../lib/rooms/clock";
 import { play, setMusicLevel, startMusic, stopMusic } from "../../../lib/sound";
 import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../ballpark/components/Reconnecting";
@@ -48,12 +49,12 @@ export default function DibsTv({ code, onExit, onMoved }: Props) {
   if (room?.phase === "playing" && lastRound !== room) setLastRound(room);
   if (room && room.phase !== "playing" && lastRound) {
     setLastRound(null);
-    const end = lastRound.deadline && Math.min(lastRound.deadline, Date.now());
-    if (room.phase === "over" && end && Date.now() < end + TIME_UP_MS) setEnding({ ...lastRound, deadline: end });
+    const end = lastRound.deadline && Math.min(lastRound.deadline, serverNow());
+    if (room.phase === "over" && end && serverNow() < end + TIME_UP_MS) setEnding({ ...lastRound, deadline: end });
   }
   useEffect(() => {
     if (!ending?.deadline) return;
-    const id = setTimeout(() => setEnding(null), Math.max(0, ending.deadline + TIME_UP_MS - Date.now()));
+    const id = setTimeout(() => setEnding(null), Math.max(0, ending.deadline + TIME_UP_MS - serverNow()));
     return () => clearTimeout(id);
   }, [ending]);
 

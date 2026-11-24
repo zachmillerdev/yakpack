@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { play, rightLength, setMusicLevel, startMusic, stopMusic } from "../../../lib/sound";
 import { FINAL_SECONDS, type RoomView } from "../protocol";
 import { useNow } from "./useRoom";
+import { serverNow } from "../../../lib/rooms/clock";
 
 /** Things that happen to other players are quieter than your own, so a room full of phones isn't a chorus. */
 const OTHERS_VOLUME = 0.5;
@@ -86,7 +87,7 @@ export function useTicks(secondsLeft: number | null, active: boolean): void {
  */
 export function useCountdown(startsAt: number | null, sounds: boolean): number {
   // (The clock may not have ticked since the lobby: never count from an older time than now.)
-  const now = Math.max(useNow(startsAt != null && Date.now() < startsAt), Date.now());
+  const now = Math.max(useNow(startsAt != null && serverNow() < startsAt), serverNow());
   const count = startsAt && now < startsAt ? Math.ceil((startsAt - now) / 1000) : 0;
   const counted = useRef(false);
   useEffect(() => {

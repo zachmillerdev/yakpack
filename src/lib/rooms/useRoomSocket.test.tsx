@@ -4,6 +4,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useNow, useRoomSocket } from "./useRoomSocket";
 import { ticketStore } from "./tickets";
+import { resetClock } from "./clock";
 import { FakeWebSocket } from "../../test/socket";
 
 interface View {
@@ -38,7 +39,10 @@ function joinAs(ws: FakeWebSocket, screen = "lobby:0", you = "p1") {
 }
 
 beforeEach(() => vi.useFakeTimers());
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  resetClock();
+});
 
 describe("connecting", () => {
   it("gets a session first, then joins with the name, and keeps the room's state", async () => {
@@ -303,4 +307,18 @@ it("useNow ticks while active", async () => {
   const stopped = result.current;
   await wait(1000);
   expect(result.current).toBe(stopped);
+});
+
+it("useNow counts on the server's clock, even when this device's is off", async () => {
+  const { result } = connect();
+  await wait();
+  const ws = FakeWebSocket.last();
+  ws.accept();
+  // The server is 3 seconds ahead of this device.
+  ws.receive({ type: "state", room: { screen: "lobby:0" }, you: "p1", now: Date.now() + 3000 });
+  expect(result.current.status).toBe("open");
+  const now = renderHook(() => useNow(true));
+  expect(now.result.current - Date.now()).toBe(3000);
+  await wait(250);
+  expect(now.result.current - Date.now()).toBe(3000);
 });

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { serverNow } from "../../../lib/rooms/clock";
 import styles from "./TimerBar.module.css";
 
 interface Props {
@@ -24,7 +25,7 @@ function Bar({ deadline, totalSeconds }: Props) {
   // Worked out once, when the bar first appears: changing these mid-animation would make it jump.
   const [style] = useState(() => {
     const totalMs = totalSeconds * 1000;
-    const leftMs = Math.max(0, Math.min(totalMs, deadline - Date.now()));
+    const leftMs = Math.max(0, Math.min(totalMs, deadline - serverNow()));
     return {
       "--start": leftMs / totalMs,
       "--duration": `${leftMs}ms`,

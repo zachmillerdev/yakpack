@@ -713,7 +713,7 @@ export class BallparkRoom extends DurableObject<Env> {
       const playerId = tag === SCREEN ? "" : tag;
       if (playerId && !room.players.some((p) => p.id === playerId)) continue;
       try {
-        ws.send(JSON.stringify({ type: "state", room: this.view(playerId, gone), you: playerId } satisfies ServerMessage));
+        ws.send(JSON.stringify({ type: "state", room: this.view(playerId, gone), you: playerId, now: Date.now() } satisfies ServerMessage));
       } catch {
         // The socket is closing; its close handler will tidy up.
       }

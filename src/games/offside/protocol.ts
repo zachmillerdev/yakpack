@@ -82,6 +82,6 @@ export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progre
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }
-  | { type: "state"; room: RoomView; you: string }
+  | { type: "state"; room: RoomView; you: string; now?: number }
   | { type: "error"; error: JoinError }
   | MovedMessage;

@@ -452,7 +452,7 @@ export class DibsRoom extends DurableObject<Env> {
       const tag = this.ctx.getTags(ws)[0];
       if (tag !== SCREEN && !room.players.some((p) => p.id === tag)) continue;
       try {
-        ws.send(JSON.stringify({ type: "state", room: view, you: tag === SCREEN ? "" : tag } satisfies ServerMessage));
+        ws.send(JSON.stringify({ type: "state", room: view, you: tag === SCREEN ? "" : tag, now: Date.now() } satisfies ServerMessage));
       } catch {
         // Closing; its close handler tidies up.
       }

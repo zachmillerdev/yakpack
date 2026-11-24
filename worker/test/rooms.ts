@@ -9,6 +9,8 @@ export interface StateMsg<View> {
   type: "state";
   room: View;
   you: string;
+  /** The server's clock as it was sent. */
+  now?: number;
 }
 
 /** A new room's code. */

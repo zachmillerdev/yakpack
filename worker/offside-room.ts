@@ -440,7 +440,7 @@ export class OffsideRoom extends DurableObject<Env> {
       const playerId = this.ctx.getTags(ws)[0];
       if (!room.players.some((p) => p.id === playerId)) continue;
       try {
-        ws.send(JSON.stringify({ type: "state", room: view, you: playerId } satisfies ServerMessage));
+        ws.send(JSON.stringify({ type: "state", room: view, you: playerId, now: Date.now() } satisfies ServerMessage));
       } catch {
         // Closing; its close handler tidies up.
       }

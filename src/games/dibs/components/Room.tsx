@@ -3,6 +3,7 @@ import { PLAYER_COLORS, type ClaimResult, type JoinError, type PublicPlayer, typ
 import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES, TIME_UP_MS } from "../settings";
 import { getTheme } from "../themes";
 import { useRoom } from "../lib/useRoom";
+import { serverNow } from "../../../lib/rooms/clock";
 import { statsChanged } from "../lib/api";
 import { play } from "../../../lib/sound";
 import Reconnecting from "../../ballpark/components/Reconnecting";
@@ -99,12 +100,12 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   if (room && room.phase !== "playing" && lastRound) {
     setLastRound(null);
     // (A round that ended early, its clock cut short: time's up from now.)
-    const end = lastRound.deadline && Math.min(lastRound.deadline, Date.now());
-    if (room.phase === "over" && end && Date.now() < end + TIME_UP_MS) setEnding({ ...lastRound, deadline: end });
+    const end = lastRound.deadline && Math.min(lastRound.deadline, serverNow());
+    if (room.phase === "over" && end && serverNow() < end + TIME_UP_MS) setEnding({ ...lastRound, deadline: end });
   }
   useEffect(() => {
     if (!ending?.deadline) return;
-    const id = setTimeout(() => setEnding(null), Math.max(0, ending.deadline + TIME_UP_MS - Date.now()));
+    const id = setTimeout(() => setEnding(null), Math.max(0, ending.deadline + TIME_UP_MS - serverNow()));
     return () => clearTimeout(id);
   }, [ending]);
   // A round's over: your games and places have changed, so the home page asks for them afresh.
@@ -376,7 +377,7 @@ function Round({
     <Play
       grid={grid}
       startsAt={room.startsAt ?? 0}
-      deadline={room.deadline ?? Date.now()}
+      deadline={room.deadline ?? serverNow()}
       toast={toast}
       themeCount={themeCount}
       onWord={onWord}

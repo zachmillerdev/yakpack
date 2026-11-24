@@ -2,6 +2,7 @@
 // phones are prone to. Shared by every game with rooms (Ballpark, Slice).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ensureSession } from "../session";
+import { serverNow, syncClock } from "./clock";
 import { PING, PONG } from "./heartbeat";
 import type { MovedMessage } from "./switch";
 import type { TicketStore } from "./tickets";
@@ -12,7 +13,7 @@ export type ConnectionStatus = "connecting" | "open" | "reconnecting" | "replace
 /** What every game's room server can send. */
 export type ServerMessage<View, Err> =
   | { type: "welcome"; playerId: string; token: string }
-  | { type: "state"; room: View; you: string }
+  | { type: "state"; room: View; you: string; /** The server's clock as it was sent (see clock.ts). */ now?: number }
   | { type: "error"; error: Err }
   | { type: "notice"; message: string }
   | MovedMessage;
@@ -214,6 +215,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
           tickets.save(code, { name: ticket?.name ?? name, token: msg.token });
           setYou(msg.playerId);
         } else if (msg.type === "state") {
+          if (typeof msg.now === "number") syncClock(msg.now);
           latest.current = msg.room;
           setRoom(msg.room);
           setYou(msg.you);
@@ -361,12 +363,12 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
   return { room, you, status, error, notice, sending, send, leave, playHere, moved };
 }
 
-/** The current time, updated a few times a second while `active`. For countdowns. */
+/** The time on the room server's clock (see clock.ts), updated a few times a second while `active`. For countdowns. */
 export function useNow(active: boolean): number {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(serverNow);
   useEffect(() => {
     if (!active) return;
-    const id = setInterval(() => setNow(Date.now()), 250);
+    const id = setInterval(() => setNow(serverNow()), 250);
     return () => clearInterval(id);
   }, [active]);
   return now;

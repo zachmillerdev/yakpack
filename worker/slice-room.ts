@@ -1002,7 +1002,7 @@ export class SliceRoom extends DurableObject<Env> {
       if (tag !== SCREEN && !room.players.some((p) => p.id === tag)) continue;
       try {
         // A TV isn't anyone: its "you" is empty.
-        ws.send(JSON.stringify({ type: "state", room: view, you: tag === SCREEN ? "" : tag } satisfies ServerMessage));
+        ws.send(JSON.stringify({ type: "state", room: view, you: tag === SCREEN ? "" : tag, now: Date.now() } satisfies ServerMessage));
       } catch {
         // The socket is closing; its close handler will tidy up.
       }
