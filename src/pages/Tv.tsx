@@ -7,6 +7,7 @@ import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useArrowKeys } from "../lib/useArrowKeys";
 import type { MovedMessage } from "../lib/rooms/switch";
 import { HEIGHT, WIDTH, useFit } from "../lib/rooms/tv/TvStage";
+import { useKeepAwake } from "../lib/rooms/tv/keepAwake";
 import SliceTv from "../games/slice/components/Tv";
 import DibsTv from "../games/dibs/components/Tv";
 import BallparkTv from "../games/ballpark/components/Tv";
@@ -70,6 +71,8 @@ export default function Tv() {
   const fit = useFit();
   const narrow = window.innerWidth < NARROW;
   const [view, setView] = useState<View>({ kind: "form" });
+  // Nobody touches the remote during a game: keep the TV from turning its screen off.
+  useKeepAwake(view.kind === "show");
   const [creating, setCreating] = useState<Game | null>(null);
   // The remote's arrows move around the page, starting at the picked game's Create room.
   useArrowKeys("[data-arrow-start]");
