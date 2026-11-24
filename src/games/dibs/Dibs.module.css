@@ -1518,6 +1518,29 @@
   justify-content: center;
 }
 
+/* The host's Normal / Fast: two halves of one pill, the chosen one filled. */
+.speed {
+  display: inline-flex;
+  border: 2px solid var(--amber);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.speed button {
+  border: 0;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--amber);
+  background: var(--field);
+  cursor: pointer;
+}
+.speed button[aria-pressed="true"] {
+  color: var(--on-amber);
+  background: var(--amber);
+  cursor: default;
+}
+
 /* A phone, with a TV playing the reveal. */
 .onTv {
   display: flex;

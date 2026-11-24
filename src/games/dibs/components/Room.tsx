@@ -142,11 +142,11 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   };
 
   const round = room.phase === "playing" ? room : room.phase === "over" ? ending : null;
-  // The host's Faster (once) and Skip, for the reveal, here or on the TV.
+  // The host's Normal / Fast and Skip, for the reveal, here or on the TV.
   const revealControls = isHost
     ? {
         onSkip: () => send({ type: "skipReveal" }),
-        onFaster: room.revealFast ? undefined : () => send({ type: "speedReveal" }),
+        onSpeed: (fast: boolean) => send({ type: "revealSpeed", fast }),
       }
     : {};
   return (
@@ -395,26 +395,30 @@ function Round({
 
 /**
  * With a TV, the reveal plays there: phones wait as long as it takes (so the standings don't give it away), then show
- * them. The host can still speed it up or skip it, for everyone.
+ * them. The host can still change its speed or skip it, for everyone.
  */
 function RevealOnTv({
   room,
   onDone,
   onSkip,
-  onFaster,
+  onSpeed,
 }: {
   room: RoomView;
   onDone: () => void;
   onSkip?: () => void;
-  onFaster?: () => void;
+  onSpeed?: (fast: boolean) => void;
 }) {
-  // When the reveal ends: sped up part way, what's left of it takes half as long, as on the TV.
-  const [end, setEnd] = useState(() => Date.now() + revealMs(room.claims));
+  // When the reveal ends: it starts at the room's speed, and changed part way, what's left of it takes half (or twice)
+  // as long, as on the TV.
+  const [end, setEnd] = useState(() => Date.now() + revealMs(room.claims) / (room.revealFast ? FAST : 1));
   const fast = room.revealFast;
   const [wasFast, setWasFast] = useState(fast);
   if (fast !== wasFast) {
     setWasFast(fast);
-    if (fast) setEnd((e) => Date.now() + Math.max(0, e - Date.now()) / FAST);
+    setEnd((e) => {
+      const left = Math.max(0, e - Date.now());
+      return Date.now() + (fast ? left / FAST : left * FAST);
+    });
   }
   useEffect(() => {
     const id = setTimeout(onDone, Math.max(0, end - Date.now()));
@@ -424,7 +428,7 @@ function RevealOnTv({
     <section className={`${ui.panel} ${styles.onTv}`} role="status">
       <TvIcon />
       <p>Time's up! Watch the TV for who got what.</p>
-      <RevealButtons onFaster={onFaster} onSkip={onSkip} />
+      <RevealButtons fast={room.revealFast} onSpeed={onSpeed} onSkip={onSkip} />
     </section>
   );
 }

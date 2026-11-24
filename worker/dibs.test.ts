@@ -304,25 +304,45 @@ describe("with friends", () => {
     expect(view.grid).toBeNull();
   });
 
-  it.each([
-    ["skip", "skipReveal", "revealSkipped"],
-    ["speed up", "speedReveal", "revealFast"],
-  ] as const)("lets only the host %s the reveal, for everyone, until the next round", async (_, type, flag) => {
+  it("lets only the host skip the reveal, for everyone, until the next round", async () => {
     const { code, players } = await lobby("Ann", "Bob");
     players[0].send({ type: "start" });
     await players[0].state((r) => r.phase === "playing");
-    players[0].send({ type }); // not while playing
+    players[0].send({ type: "skipReveal" }); // not while playing
     await editRoom<{ deadline: number }>("dibs", code, (r) => (r.deadline = Date.now() - 1));
     await runDurableObjectAlarm(roomStub("dibs", code));
-    expect((await players[1].state((r) => r.phase === "over"))[flag]).toBe(false);
-    players[1].send({ type }); // not the host
+    expect((await players[1].state((r) => r.phase === "over")).revealSkipped).toBe(false);
+    players[1].send({ type: "skipReveal" }); // not the host
     // (Messages are handled in order: once the host's settings change is back, Bob's message has been turned down.)
     players[0].send({ type: "settings", settings: { size: 6, seconds: 120 } });
-    expect((await players[1].state((r) => r.settings.size === 6))[flag]).toBe(false);
-    players[0].send({ type });
-    expect((await players[1].state((r) => r[flag]))[flag]).toBe(true);
+    expect((await players[1].state((r) => r.settings.size === 6)).revealSkipped).toBe(false);
+    players[0].send({ type: "skipReveal" });
+    expect((await players[1].state((r) => r.revealSkipped)).revealSkipped).toBe(true);
     players[0].send({ type: "playAgain" });
-    expect((await players[1].state((r) => r.phase === "playing"))[flag]).toBe(false);
+    expect((await players[1].state((r) => r.phase === "playing")).revealSkipped).toBe(false);
+  });
+
+  it("lets only the host set the reveal speed, for everyone, and keeps it for later rounds", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const fast = async (check: (r: RoomView) => boolean) => (await players[1].state(check)).revealFast;
+    expect(await fast(() => true)).toBe(false);
+    players[1].send({ type: "revealSpeed", fast: true }); // not the host
+    players[0].send({ type: "revealSpeed", fast: "yes" as unknown as boolean }); // not a speed
+    // (Messages are handled in order: once the host's settings change is back, the others have been turned down.)
+    players[0].send({ type: "settings", settings: { size: 6, seconds: 120 } });
+    expect(await fast((r) => r.settings.size === 6)).toBe(false);
+    players[0].send({ type: "revealSpeed", fast: true });
+    expect(await fast((r) => r.revealFast)).toBe(true);
+    // Still fast after a round, and the next.
+    for (let round = 0; round < 2; round++) {
+      players[0].send({ type: round ? "playAgain" : "start" });
+      expect(await fast((r) => r.phase === "playing")).toBe(true);
+      await editRoom<{ deadline: number }>("dibs", code, (r) => (r.deadline = Date.now() - 1));
+      await runDurableObjectAlarm(roomStub("dibs", code));
+      expect(await fast((r) => r.phase === "over")).toBe(true);
+    }
+    players[0].send({ type: "revealSpeed", fast: false });
+    expect(await fast((r) => !r.revealFast)).toBe(false);
   });
 
   it("doesn't keep a game played alone", async () => {

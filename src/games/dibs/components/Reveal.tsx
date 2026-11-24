@@ -16,7 +16,7 @@ const BEST_HOLD_MS = 2200;
 /** How loud each letter's knock is as a word is traced, as a share of a letter you trace yourself (a bit under: they
  * come quickly, a word after another). */
 const LETTER_VOLUME = 0.7;
-/** How much faster the reveal plays once the host taps Faster. */
+/** How much faster the reveal plays when the host sets it to Fast. */
 export const FAST = 2;
 /** The best word's tiles light up gold, whoever found it. */
 const GOLD = "#f2a33a";
@@ -41,21 +41,21 @@ interface Step {
  * The end of a round with friends, before the standings: every word called, lowest points first, traced on the grid
  * in the colour of whoever called dibs on it, adding to their score. Every word gets the same time; a theme word is
  * marked in gold, with its chime. The best word comes last and gets the stage: the card goes dark, its tiles light up
- * gold slowly, then a fanfare and a shower of stars. The host can speed up the rest (`fast`), or skip to the end, for
- * everyone. Nobody sees the points until now. `tv`: bigger, filling a TV's screen (see Tv.tsx).
+ * gold slowly, then a fanfare and a shower of stars. The host can set it to play fast (the rest of it, and later
+ * reveals too), or skip to the end, for everyone. Nobody sees the points until now. `tv`: bigger, filling a TV's screen (see Tv.tsx).
  */
 export default function Reveal({
   room,
   onDone,
   onSkip,
-  onFaster,
+  onSpeed,
   tv = false,
 }: {
   room: RoomView;
   onDone: () => void;
   onSkip?: () => void;
-  /** The host's Faster button, until it's been used. */
-  onFaster?: () => void;
+  /** The host's Normal / Fast toggle. */
+  onSpeed?: (fast: boolean) => void;
   tv?: boolean;
 }) {
   const grid = room.grid!;
@@ -86,7 +86,7 @@ export default function Reveal({
   useEffect(() => {
     done.current = onDone;
   }, [onDone]);
-  // Read at every wait, so sped up part way the rest of the words come faster.
+  // Read at every wait, so changed part way the rest of the words come at the new speed.
   const speed = useRef(1);
   useEffect(() => {
     speed.current = room.revealFast ? FAST : 1;
@@ -218,21 +218,25 @@ export default function Reveal({
           ))}
         </ol>
       </div>
-      {/* Only the host can speed it up or skip it, and it does so for everyone (the room tells every player). */}
-      <RevealButtons onFaster={onFaster} onSkip={onSkip} />
+      {/* Only the host can change the speed or skip it, and it does so for everyone (the room tells every player). */}
+      <RevealButtons fast={room.revealFast} onSpeed={onSpeed} onSkip={onSkip} />
     </section>
   );
 }
 
-/** The host's controls for the reveal, here or (with a TV) on the phone: Faster (once), and Skip. */
-export function RevealButtons({ onFaster, onSkip }: { onFaster?: () => void; onSkip?: () => void }) {
-  if (!onFaster && !onSkip) return null;
+/** The host's controls for the reveal, here or (with a TV) on the phone: Normal / Fast, and Skip. */
+export function RevealButtons({ fast, onSpeed, onSkip }: { fast: boolean; onSpeed?: (fast: boolean) => void; onSkip?: () => void }) {
+  if (!onSpeed && !onSkip) return null;
   return (
     <div className={styles.revealButtons}>
-      {onFaster && (
-        <button className={`${ui.btn} ${styles.small}`} type="button" onClick={onFaster}>
-          Faster ⏩
-        </button>
+      {onSpeed && (
+        <div className={styles.speed} role="group" aria-label="Reveal speed">
+          {[false, true].map((f) => (
+            <button key={String(f)} type="button" aria-pressed={fast === f} onClick={() => fast !== f && onSpeed(f)}>
+              {f ? "Fast" : "Normal"}
+            </button>
+          ))}
+        </div>
       )}
       {onSkip && (
         <button className={`${ui.btn} ${styles.small}`} type="button" onClick={onSkip}>

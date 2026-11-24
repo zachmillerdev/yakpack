@@ -61,7 +61,7 @@ interface RoomState {
   gameId: string | null;
   /** The host skipped this round's reveal (for everyone). */
   revealSkipped?: boolean;
-  /** The host sped up this round's reveal (for everyone). */
+  /** The host set reveals to play fast (for everyone), until they set them back: it carries over to later rounds. */
   revealFast?: boolean;
   /** Set when the room opens to switch from another game: the name of that room's host, who's host here too. */
   reservedHost?: string | null;
@@ -262,9 +262,9 @@ export class DibsRoom extends DurableObject<Env> {
         room.revealSkipped = true;
         break;
       }
-      case "speedReveal": {
-        if (!isHost || room.phase !== "over") return;
-        room.revealFast = true;
+      case "revealSpeed": {
+        if (!isHost || typeof msg.fast !== "boolean") return;
+        room.revealFast = msg.fast;
         break;
       }
       case "lobby": {
@@ -384,7 +384,6 @@ export class DibsRoom extends DurableObject<Env> {
     room.claims = [];
     room.gameId = null;
     room.revealSkipped = false;
-    room.revealFast = false;
     room.players = room.players.filter((p) => !p.left);
     for (const p of room.players) p.score = 0;
     room.phase = "playing";
@@ -489,7 +488,7 @@ export class DibsRoom extends DurableObject<Env> {
       missed: over && grid ? bestMissed(grid, claimed) : [],
       gameId: over ? room.gameId : null,
       revealSkipped: over && !!room.revealSkipped,
-      revealFast: over && !!room.revealFast,
+      revealFast: !!room.revealFast,
       screens: this.screens(gone).length,
     };
   }
