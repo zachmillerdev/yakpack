@@ -79,15 +79,14 @@
   background: var(--flag-yellow);
 }
 
+/* A gentle sway all the time, and every 9 seconds a gust that blows through from left to right, lifting each
+   flag for a moment. Out of step, so the string doesn't move as one. */
 @media (prefers-reduced-motion: no-preference) {
   .flags span {
-    animation: sway 3.2s ease-in-out infinite alternate;
-  }
-  .flags span:nth-child(3n + 1) {
-    animation-delay: -1.1s;
-  }
-  .flags span:nth-child(3n + 2) {
-    animation-delay: -2.2s;
+    animation:
+      sway 3.2s ease-in-out infinite alternate,
+      gust 9s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.37s), calc(var(--i, 0) * 0.06s);
   }
 }
 
@@ -97,6 +96,28 @@
   }
   to {
     transform: rotate(4deg);
+  }
+}
+
+/* Uses scale and translate, not transform, so it adds to the sway rather than replacing it. */
+@keyframes gust {
+  0%,
+  70%,
+  100% {
+    scale: 1 1;
+    translate: 0 0;
+  }
+  76% {
+    scale: 1 0.7;
+    translate: 3px 0;
+  }
+  80% {
+    scale: 1 0.82;
+    translate: 1px 0;
+  }
+  86% {
+    scale: 1 0.74;
+    translate: 2px 0;
   }
 }
 
@@ -111,8 +132,8 @@
   margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 28px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+  gap: 12px;
+  padding: 18px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
 }
 
 .yak {
@@ -121,11 +142,20 @@
   height: auto;
 }
 
+/* The header is as small as Yak Pack TV's, so the games show without scrolling. */
+.heroInner .yak {
+  width: 46px;
+}
+
+.hero .mountains {
+  height: clamp(36px, 6vw, 72px);
+}
+
 .title {
   margin: 0;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: clamp(2.4rem, 8vw, 4.2rem);
+  font-size: 1.8rem;
   line-height: 0.95;
   letter-spacing: -0.03em;
   color: var(--wool);
@@ -133,8 +163,8 @@
 }
 
 .tagline {
-  margin: 10px 0 0;
-  font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+  margin: 4px 0 0;
+  font-size: 0.95rem;
   color: var(--ink);
 }
 
@@ -492,13 +522,6 @@
 .notFound a {
   color: var(--wool);
   font-weight: 600;
-}
-
-@media (max-width: 480px) {
-  .heroInner {
-    gap: 14px;
-    padding-top: 28px;
-  }
 }
 
 /* Slice preview: the game's own pie (components/Pie.tsx) on a bakery counter, with Slice's colours. */

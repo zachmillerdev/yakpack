@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import { GAMES, type Game } from "../games";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -16,7 +17,8 @@ export function PrayerFlags() {
   return (
     <div className={styles.flags} aria-hidden="true">
       {Array.from({ length: FLAG_COUNT }, (_, i) => (
-        <span key={i} />
+        // Its place in the string, so a gust reaches each flag a moment after the one before.
+        <span key={i} style={{ "--i": i } as CSSProperties} />
       ))}
     </div>
   );
