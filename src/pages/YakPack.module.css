@@ -3,7 +3,9 @@
 .page {
   --sky: #141c26;
   --snow: #0e131a;
-  --ridge-far: #1e2a37;
+  --ridge-far: #2a3747;
+  --ridge-mid: #1c2633;
+  --ridge-snow: #c9d2dc;
   --ink: #f1ebe3;
   --wool: #c79c76;
   --butter: #f0b54a;
@@ -133,7 +135,7 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 18px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+  padding: 18px max(16px, env(safe-area-inset-right, 0px)) 18px max(16px, env(safe-area-inset-left, 0px));
 }
 
 .brand {
@@ -161,6 +163,8 @@
 
 .hero .mountains {
   height: clamp(36px, 6vw, 72px);
+  /* Past the sky by a pixel, so no line of sky shows under the mountains. */
+  margin-bottom: -1px;
 }
 
 /* Under the name, lined up with it (past the yak). */
@@ -178,6 +182,13 @@
 }
 .far {
   fill: var(--ridge-far);
+}
+.snow {
+  fill: var(--ridge-snow);
+  opacity: 0.6;
+}
+.mid {
+  fill: var(--ridge-mid);
 }
 /* The near ridge is the page colour, so the mountains run straight into the games section. */
 .near {

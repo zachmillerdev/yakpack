@@ -24,15 +24,26 @@ export function PrayerFlags() {
   );
 }
 
+// Three ridges, fading into the sky: the far one's tallest peaks have snow, and the near one is the page colour.
 const RIDGES = (
   <>
     <path
       className={styles.far}
-      d="M0 120 L0 78 L90 40 L170 70 L260 22 L360 66 L450 34 L540 72 L640 18 L740 60 L830 30 L930 70 L1030 26 L1120 58 L1200 40 L1200 120 Z"
+      d="M0 120 L0 46 L70 30 L130 44 L220 8 L300 38 L380 26 L470 46 L560 14 L640 40 L720 22 L820 48 L900 18 L990 42 L1080 4 L1160 36 L1200 28 L1200 120 Z"
+    />
+    <g className={styles.snow}>
+      <path d="M220 8 L268 26 L254 24 L244 30 L232 25 L220 31 L208 25 L196 29 L186 24 L175 26 Z" />
+      <path d="M560 14 L609 30 L596 28 L586 34 L574 29 L561 35 L549 29 L537 33 L526 28 L515 30 Z" />
+      <path d="M900 18 L952 32 L939 30 L928 36 L915 31 L901 37 L888 31 L877 35 L868 31 L863 32 Z" />
+      <path d="M1080 4 L1130 24 L1116 22 L1105 28 L1092 23 L1080 29 L1067 23 L1054 27 L1043 22 L1033 24 Z" />
+    </g>
+    <path
+      className={styles.mid}
+      d="M0 120 L0 70 L100 48 L170 66 L280 36 L390 72 L500 50 L590 74 L700 40 L810 70 L920 50 L1030 76 L1130 46 L1200 62 L1200 120 Z"
     />
     <path
       className={styles.near}
-      d="M0 120 L0 96 L120 62 L210 92 L320 54 L420 94 L520 64 L610 98 L720 58 L820 96 L930 66 L1040 100 L1130 72 L1200 90 L1200 120 Z"
+      d="M0 120 L0 98 L90 80 L180 96 L300 74 L400 100 L520 84 L620 102 L740 80 L860 100 L980 82 L1090 100 L1200 86 L1200 120 Z"
     />
   </>
 );
