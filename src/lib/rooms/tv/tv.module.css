@@ -115,10 +115,6 @@
   flex: 1;
 }
 
-.tvCardText span {
-  color: var(--muted);
-}
-
 .tvOn {
   border-color: var(--good);
 }

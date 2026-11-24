@@ -55,29 +55,11 @@
   padding: 14px 38px 18px;
 }
 
-/* Home, the yak and the name, and "Already have a room?". */
+/* The yak and the name (a link home). */
 .head {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 16px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-  font: 500 0.85rem var(--f-body);
-  color: var(--ink);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.pill:hover {
-  border-color: var(--butter);
 }
 
 /* Yak Pack's name, a link home. */
@@ -334,53 +316,6 @@
   font-size: 1rem;
 }
 
-/* Already have a room: its code, typed or picked a letter at a time with a remote. */
-.codePanel {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.codeCard {
-  width: 520px;
-  max-width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 22px 24px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--card);
-}
-
-.codeTitle {
-  margin: 0 0 4px;
-  font: 700 1.4rem var(--f-display);
-}
-
-.codeRow {
-  display: flex;
-  gap: 10px;
-}
-
-.codeRow input {
-  flex: 1;
-}
-
-/* The letters to pick a code from with a remote (a TV's keyboard doesn't come up for the box). */
-.letters {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.letter {
-  padding: 8px 0;
-  font: 600 1.05rem var(--f-mono);
-}
-
 /* A phone (or a small window): no slider, the games one above the other, each with its button. */
 .narrow .canvas {
   width: 100%;
@@ -417,8 +352,4 @@
 
 .narrow .cardTitle {
   font-size: 2.6rem;
-}
-
-.narrow .letters {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
 }

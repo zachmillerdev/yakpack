@@ -3,7 +3,7 @@
 // the room, only to a game with a TV screen (Slice, Ballpark, Dibs).
 import { describe, expect, it } from "vitest";
 import type { MovedMessage } from "../src/lib/rooms/switch";
-import { call, connect, getJson, newGuest } from "./test/helpers";
+import { connect, newGuest } from "./test/helpers";
 import { createRoom, editRoom, join, roomStub, type Game, type Player } from "./test/rooms";
 
 interface View {
@@ -155,21 +155,3 @@ async function createRoomWithCode(game: Game, code: string): Promise<void> {
   const res = await roomStub(game, code).fetch(`https://room/init?code=${code}`, { method: "POST" });
   expect(res.ok).toBe(true);
 }
-
-describe("looking up a room by its code (for /tv)", () => {
-  it("says which game's room a code is, and nothing for a code that isn't one (or a room that's moved on)", async () => {
-    for (const game of ["slice", "ballpark", "dibs", "offside"] as const) {
-      const code = await createRoom(game);
-      expect(await getJson(`/api/rooms/${code.toLowerCase()}`)).toEqual({ game });
-    }
-    const code = await createRoom("dibs");
-    await editRoom<{ movedTo: MovedMessage | null }>(
-      "dibs",
-      code,
-      (r) => (r.movedTo = { type: "moved", game: "offside", code, by: "Ann" }),
-    );
-    expect((await call(`/api/rooms/${code}`)).status).toBe(404);
-    expect((await call("/api/rooms/ZZZZ")).status).toBe(404);
-    expect((await call("/api/rooms/NOPE1")).status).toBe(404);
-  });
-});

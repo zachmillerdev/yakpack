@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { renderApp, location } from "../../test/render";
 import { api, calls } from "../../test/api";
 import { FakeWebSocket } from "../../test/socket";
+import { showOnTv } from "../../test/tv";
 import type { PublicPlayer, RoomView } from "./protocol";
 import { resolveQuestion } from "./generated";
 import type { DailyToday, MyGame } from "../../lib/apiTypes";
@@ -579,17 +580,11 @@ describe("while a game's going", () => {
 });
 
 describe("on a TV", () => {
-  /** The /tv page showing room KQTR, found as a Ballpark room (it's tried as a Slice room first). */
+  /** The /tv page showing a new Ballpark room, KQTR. */
   async function onTv(): Promise<FakeWebSocket> {
-    api({ "GET /api/rooms/KQTR": { game: "ballpark" } });
-    const { user } = renderApp("/tv?room=KQTR");
-    await user.click(screen.getByRole("button", { name: "Show" }));
-    await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
+    const { ws } = await showOnTv("ballpark");
     expect(FakeWebSocket.all).toHaveLength(1);
-    expect(FakeWebSocket.last().path).toBe("/api/ballpark/rooms/KQTR/ws");
-    const ws = FakeWebSocket.last();
     expect(ws.params.get("screen")).toBe("1");
-    ws.accept();
     return ws;
   }
 
@@ -651,21 +646,20 @@ describe("on a TV", () => {
     expect(ws.messages).toEqual([]);
   });
 
-  it("tells the host when the TV has gone, and offers one again", async () => {
+  it("tells the host when the TV has gone", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     renderApp("/ballpark?room=KQTR");
     const ws = await inRoom(view({ screens: 1 }));
     expect(screen.getByText("TV connected")).toBeInTheDocument();
     act(() => ws.receive({ type: "state", you: "p1", room: view({ screens: 0 }) }));
     expect(screen.queryByText("TV connected")).toBeNull();
-    expect(screen.getByText("Playing on a TV?")).toBeInTheDocument();
   });
 
-  it("tells the host's phone a TV can show the room, and lets the host disconnect it", async () => {
+  it("tells the host's phone when a TV's connected, and lets the host disconnect it", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     const { user } = renderApp("/ballpark?room=KQTR");
     const ws = await inRoom();
-    expect(screen.getByText("Playing on a TV?")).toBeInTheDocument();
+    expect(screen.queryByText("TV connected")).toBeNull();
     act(() => ws.receive({ type: "state", you: "p1", room: view({ screens: 1 }) }));
     expect(screen.getByText("TV connected")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Disconnect TV" }));

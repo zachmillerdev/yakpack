@@ -1,7 +1,6 @@
 // Yak Pack server, at yakpack.fun. Cloudflare serves the built React app (dist/) directly; this Worker handles
 // /api/* and the pages' link previews:
 //   POST /api/grade                       Think Twice: grades an answer with the Claude API
-//   GET  /api/rooms/:code                 Which game's room a code is (for /tv)
 //   POST /api/ballpark/rooms              Ballpark: creates a multiplayer room and returns its code
 //   GET  /api/ballpark/rooms/:code/ws     Ballpark: joins a room (WebSocket), handled by the BallparkRoom Durable Object
 //   POST /api/slice/rooms                 Slice: creates a room
@@ -337,23 +336,6 @@ export default {
         console.error("Daily error", err);
         return json({ error: "server_error" }, 500);
       }
-    }
-
-    // Which game a room code is a room of (for /tv, which takes any game's code): { game }, or 404.
-    const lookup = pathname.match(/^\/api\/rooms\/([A-Za-z]+)$/);
-    if (lookup) {
-      const code = lookup[1].toUpperCase();
-      if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);
-      const games = Object.keys(ROOM_GAMES) as RoomGame[];
-      const found = await Promise.all(
-        games.map(async (game) => {
-          const rooms = ROOM_GAMES[game](env);
-          const res = await rooms.get(rooms.idFromName(code)).fetch("https://room/exists");
-          return (await res.text()) === "yes";
-        }),
-      );
-      const game = games.find((_, i) => found[i]);
-      return game ? json({ game }) : json({ error: "no_room" }, 404);
     }
 
     const create = pathname.match(/^\/api\/(ballpark|slice|dibs|offside)\/rooms$/);

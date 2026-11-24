@@ -1,4 +1,4 @@
-// On the host's phone, in a room's lobby: a TV can show the room (see TvStage.tsx).
+// On the phones, in a room's lobby: whether a TV is showing the room (see TvStage.tsx).
 import ui from "../../../games/ballpark/components/ui.module.css";
 import tv from "./tv.module.css";
 
@@ -12,30 +12,19 @@ export function TvIcon() {
 }
 
 /**
- * The host's reminder that the room can be shown on a TV (/tv), or, once one is showing it, that it's connected,
- * which the host can undo (`onDrop`). Other players only see it once a TV is connected.
+ * Once a TV is showing the room (made on the TV, at /tv), that it's connected, which the host can undo (`onDrop`).
  */
 export function TvCard({ screens, isHost, onDrop }: { screens: number; isHost: boolean; onDrop: () => void }) {
-  if (screens > 0) {
-    return (
-      <div className={`${tv.tvCard} ${tv.tvOn}`}>
-        <TvIcon />
-        <strong className={tv.tvCardText}>TV connected</strong>
-        {isHost && (
-          <button className={`${ui.btn} ${tv.tvDrop}`} type="button" aria-label="Disconnect TV" title="Disconnect TV" onClick={onDrop}>
-            ✕
-          </button>
-        )}
-      </div>
-    );
-  }
-  if (!isHost) return null;
+  if (screens === 0) return null;
   return (
-    <div className={tv.tvCard}>
+    <div className={`${tv.tvCard} ${tv.tvOn}`}>
       <TvIcon />
-      <span className={tv.tvCardText}>
-        <strong>Playing on a TV?</strong> <span>Open {location.host}/tv there</span>
-      </span>
+      <strong className={tv.tvCardText}>TV connected</strong>
+      {isHost && (
+        <button className={`${ui.btn} ${tv.tvDrop}`} type="button" aria-label="Disconnect TV" title="Disconnect TV" onClick={onDrop}>
+          ✕
+        </button>
+      )}
     </div>
   );
 }

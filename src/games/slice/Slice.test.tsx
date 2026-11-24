@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderApp, location } from "../../test/render";
 import { api, calls } from "../../test/api";
 import { FakeWebSocket } from "../../test/socket";
+import { showOnTv } from "../../test/tv";
 import type { PublicAnswer, PublicCategory, PublicPlayer, RoomView } from "./protocol";
 import { getCategory, type Category } from "./categories";
 import type { DailyToday } from "../../lib/apiTypes";
@@ -426,22 +427,22 @@ describe("in a room", () => {
 });
 
 describe("with a TV showing the room", () => {
-  it("tells the host about TVs in the lobby, says when one's connected, and lets the host disconnect it", async () => {
+  it("tells the host when a TV's connected, and lets the host disconnect it", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom();
-    expect(screen.getByText("Playing on a TV?")).toBeInTheDocument();
+    expect(screen.queryByText("TV connected")).toBeNull();
     ws.receive({ type: "state", you: "p1", room: view({ screens: 1 }) });
     expect(screen.getByText("TV connected")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Disconnect TV" }));
     expect(ws.messages).toEqual([{ type: "dropScreens" }]);
   });
 
-  it("doesn't tell other players about TVs until one's connected, and only the host can disconnect it", async () => {
+  it("tells other players when a TV's connected, and only the host can disconnect it", async () => {
     localStorage.setItem("ballpark:name", '"Bob"');
     renderApp("/slice?room=KQTR");
     const ws = await inRoom(view(), "p2");
-    expect(screen.queryByText("Playing on a TV?")).toBeNull();
+    expect(screen.queryByText("TV connected")).toBeNull();
     ws.receive({ type: "state", you: "p2", room: view({ screens: 1 }) });
     expect(screen.getByText("TV connected")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Disconnect TV" })).toBeNull();
@@ -480,33 +481,10 @@ describe("with a TV showing the room", () => {
 
 describe("the TV page", () => {
   it("shows a room's lobby, its categories as they're played, and the winner", async () => {
-    api({ "GET /api/rooms/KQTR": { game: "slice" } });
-    const { user } = renderApp("/tv");
-    // No game's How to play: the game's picked here, or comes with the room.
-    expect(screen.queryByRole("button", { name: "How to play" })).toBeNull();
-    // The games first; a code is behind "Already have a room?", which opens on the letters (for a remote).
-    await user.click(screen.getByRole("button", { name: "Already have a room?" }));
-    expect(within(screen.getByRole("group", { name: "Letters" })).getByRole("button", { name: "A" })).toHaveFocus();
-    await user.type(screen.getByLabelText("Room code"), "kq");
-    await user.click(screen.getByRole("button", { name: "Show" }));
-    expect(screen.getByText("Room codes are 4 letters, like KQTR.")).toBeInTheDocument();
-    // A remote's OK on the box before the code's whole: letters to pick the rest from (a TV's keyboard doesn't come up).
-    await user.type(screen.getByLabelText("Room code"), "{Enter}");
-    const letters = screen.getByRole("group", { name: "Letters" });
-    expect(within(letters).getByRole("button", { name: "A" })).toHaveFocus();
-    await user.click(within(letters).getByRole("button", { name: "X" }));
-    await user.click(within(letters).getByRole("button", { name: "Delete" }));
-    await user.click(within(letters).getByRole("button", { name: "T" }));
-    await user.click(within(letters).getByRole("button", { name: "R" }));
-    expect(screen.getByLabelText("Room code")).toHaveValue("KQTR");
-    expect(screen.getByRole("button", { name: "Show" })).toHaveFocus();
-    await user.click(screen.getByRole("button", { name: "Show" }));
-    expect(location.current).toBe("/tv?room=KQTR");
-    await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
-    const ws = FakeWebSocket.last();
-    expect(ws.path).toBe("/api/slice/rooms/KQTR/ws");
+    const { ws } = await showOnTv("slice");
     expect(ws.params.get("screen")).toBe("1");
-    ws.accept();
+    // No game's How to play: the TV only watches.
+    expect(screen.queryByRole("button", { name: "How to play" })).toBeNull();
     ws.receive({ type: "state", you: "", room: view({ screens: 1 }) });
     expect(screen.getByText("Scan the QR code")).toBeInTheDocument();
     // A QR code of the invite link, drawn once its encoder has loaded.
@@ -576,31 +554,8 @@ describe("the TV page", () => {
     expect(ws.messages).toEqual([]);
   });
 
-  it("lets a remote change the last room's code, and shows a typed one on Enter", async () => {
-    const { user } = renderApp("/tv?room=KQTR");
-    const box = screen.getByLabelText("Room code");
-    expect(box).toHaveValue("KQTR");
-    // A remote's OK on the old code: letters, and the first one starts a new code.
-    await user.click(box);
-    await user.keyboard("{Enter}");
-    const letters = screen.getByRole("group", { name: "Letters" });
-    await user.click(within(letters).getByRole("button", { name: "B" }));
-    expect(box).toHaveValue("B");
-    expect(FakeWebSocket.all).toHaveLength(0);
-    // Typed on a keyboard, Enter shows the room.
-    api({ "GET /api/rooms/ABCD": { game: "slice" } });
-    await user.clear(box);
-    await user.type(box, "abcd{Enter}");
-    expect(location.current).toBe("/tv?room=ABCD");
-  });
-
-  it("goes back to the code when the host disconnects it", async () => {
-    api({ "GET /api/rooms/KQTR": { game: "slice" } });
-    const { user } = renderApp("/tv?room=KQTR");
-    await user.click(screen.getByRole("button", { name: "Show" }));
-    await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
-    const ws = FakeWebSocket.last();
-    ws.accept();
+  it("goes back to the games when the host disconnects it", async () => {
+    const { ws } = await showOnTv("slice");
     ws.receive({ type: "error", error: "kicked" });
     expect(await screen.findByText("The host disconnected this TV.")).toBeInTheDocument();
     // Back to the games, with Slice (the room's game) picked.
@@ -608,12 +563,7 @@ describe("the TV page", () => {
   });
 
   it("follows the room when the host switches it to Dibs", async () => {
-    api({ "GET /api/rooms/KQTR": { game: "slice" } });
-    const { user } = renderApp("/tv?room=KQTR");
-    await user.click(screen.getByRole("button", { name: "Show" }));
-    await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
-    const ws = FakeWebSocket.last();
-    ws.accept();
+    const { ws } = await showOnTv("slice");
     ws.receive({ type: "state", you: "", room: view({ screens: 1 }) });
     act(() => ws.receive({ type: "moved", game: "dibs", code: "KQTR", by: "Ann" }));
     await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws"));
@@ -621,12 +571,7 @@ describe("the TV page", () => {
   });
 
   it("says so if the room's gone to a game that isn't on TV (it was away when the host switched)", async () => {
-    api({ "GET /api/rooms/KQTR": { game: "slice" } });
-    const { user } = renderApp("/tv?room=KQTR");
-    await user.click(screen.getByRole("button", { name: "Show" }));
-    await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
-    const ws = FakeWebSocket.last();
-    ws.accept();
+    const { ws } = await showOnTv("slice");
     act(() => ws.receive({ type: "moved", game: "offside", code: "KQTR", by: "Ann" }));
     expect(await screen.findByText("That room switched to a game that isn't on TV.")).toBeInTheDocument();
   });
