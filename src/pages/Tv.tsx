@@ -69,6 +69,16 @@ export default function Tv() {
   // On a TV, the page scaled up to fill the screen, as a room's screen is (laid out at 960 × 540).
   const fit = useFit();
   const narrow = window.innerWidth < NARROW;
+  // Where the games start (below the flags, the name and the mountains), so they're scaled to fit the space left.
+  // (Measured whenever the games are shown, as they're not while a room is.)
+  const [fitTop, setFitTop] = useState(0);
+  const fitRef = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const measure = () => setFitTop(el.getBoundingClientRect().top);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
   const [view, setView] = useState<View>({ kind: "form" });
   const [creating, setCreating] = useState<Game | null>(null);
   // The remote's arrows move around the page, starting at the picked game's Create room.
@@ -185,25 +195,27 @@ export default function Tv() {
 
   const before = (index + GAMES.length - 1) % GAMES.length;
   const after = (index + 1) % GAMES.length;
-  const zoom = narrow ? undefined : fit * 0.94;
+  // Scaled to fit below the flags, the name and the mountains.
+  const zoom = narrow ? undefined : Math.min(fit, (window.innerHeight - fitTop) / HEIGHT) * 0.94;
   return (
     <div className={`${yak.page} ${s.screen} ${narrow ? s.narrow : ""}`}>
       <PrayerFlags />
-      <div className={s.ridges}>
+      {/* Yak Pack's name and the mountains, as on the homepage (not scaled with the games, so they stay put going
+          between them). The name is the way back to Yak Pack (on a TV there's little reason to go back). */}
+      <header className={yak.hero}>
+        <div className={yak.brandBar}>
+          <h1 className={yak.brand}>
+            <Link className={s.home} to="/" title="Back to Yak Pack">
+              <Yak className={yak.brandYak} />
+              Yak Pack <span className={s.badge}>TV</span>
+            </Link>
+          </h1>
+          <p className={yak.tagline}>A herd of games for curious minds</p>
+        </div>
         <Mountains />
-      </div>
-      <div className={s.fit}>
+      </header>
+      <div className={s.fit} ref={fitRef}>
         <main className={s.canvas} style={zoom ? { zoom, width: WIDTH, height: HEIGHT } : undefined}>
-          <header className={s.head}>
-            {/* The name is the way back to Yak Pack (on a TV there's little reason to go back). */}
-            <h1 className={s.brand}>
-              <Link className={s.home} to="/" title="Back to Yak Pack">
-                <Yak className={s.yak} />
-                Yak Pack <span className={s.badge}>TV</span>
-              </Link>
-            </h1>
-          </header>
-
           {narrow ? (
             <div className={s.list}>{GAMES.map((_, at) => card(at, "list"))}</div>
           ) : (

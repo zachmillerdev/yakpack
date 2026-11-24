@@ -71,13 +71,13 @@ export default function YakPack() {
     <div className={styles.page}>
       <PrayerFlags />
       <header className={styles.hero}>
-        <div className={styles.heroInner}>
+        <div className={styles.brandBar}>
           <AccountButton />
-          <Yak className={styles.yak} />
-          <div>
-            <h1 className={styles.title}>Yak Pack</h1>
-            <p className={styles.tagline}>A herd of games for curious minds</p>
-          </div>
+          <h1 className={styles.brand}>
+            <Yak className={styles.brandYak} />
+            Yak Pack
+          </h1>
+          <p className={styles.tagline}>A herd of games for curious minds</p>
         </div>
         <Mountains />
       </header>

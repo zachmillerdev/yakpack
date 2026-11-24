@@ -18,7 +18,7 @@
 
   position: relative;
   overflow: hidden;
-  background: linear-gradient(var(--sky), var(--snow) 70%);
+  background: var(--snow);
 }
 
 /* What's picked (with a remote's arrows or the keyboard): Yak Pack's butter ring, following the corners. (A ring of
@@ -29,15 +29,6 @@
     0 0 0 2px var(--snow),
     0 0 0 4px var(--butter),
     0 0 0 10px rgba(240, 181, 74, 0.25);
-}
-
-/* The mountains along the bottom, behind everything. */
-.ridges {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
 }
 
 .fit {
@@ -55,13 +46,6 @@
   padding: 14px 38px 18px;
 }
 
-/* The yak and the name (a link home). */
-.head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
 /* Yak Pack's name, a link home. */
 .home {
   display: inline-flex;
@@ -72,24 +56,6 @@
   border-radius: 12px;
   color: inherit;
   text-decoration: none;
-}
-
-.yak {
-  flex: none;
-  width: 42px;
-  height: auto;
-}
-
-.brand {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0;
-  font: 800 1.8rem / 1 var(--f-display);
-  letter-spacing: -0.03em;
-  color: var(--wool);
-  white-space: nowrap;
 }
 
 .badge {
@@ -326,18 +292,6 @@
 
 .narrow .fit {
   align-items: flex-start;
-}
-
-.narrow .head {
-  flex-wrap: wrap;
-}
-
-.narrow .brand {
-  font-size: 1.5rem;
-}
-
-.narrow .yak {
-  width: 34px;
 }
 
 .list {

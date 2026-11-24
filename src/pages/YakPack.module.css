@@ -126,14 +126,31 @@
   background: var(--sky);
 }
 
-.heroInner {
+/* Yak Pack's name, with the yak: the same size and in the same place here and on /tv (Tv.tsx), so it stays put going
+   between them. */
+.brandBar {
   position: relative;
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
+  padding: 18px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+}
+
+.brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 18px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+  margin: 0;
+  font: 800 1.8rem / 1 var(--f-display);
+  letter-spacing: -0.03em;
+  color: var(--wool);
+  white-space: nowrap;
+}
+
+.brandYak {
+  flex: none;
+  width: 46px;
+  height: auto;
 }
 
 .yak {
@@ -142,28 +159,13 @@
   height: auto;
 }
 
-/* The header is as small as Yak Pack TV's, so the games show without scrolling. */
-.heroInner .yak {
-  width: 46px;
-}
-
 .hero .mountains {
   height: clamp(36px, 6vw, 72px);
 }
 
-.title {
-  margin: 0;
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 1.8rem;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  color: var(--wool);
-  text-wrap: balance;
-}
-
+/* Under the name, lined up with it (past the yak). */
 .tagline {
-  margin: 4px 0 0;
+  margin: 4px 0 0 58px;
   font-size: 0.95rem;
   color: var(--ink);
 }
