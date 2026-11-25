@@ -6,8 +6,7 @@ import { fetchDailyOverview } from "../lib/daily/api";
 import { dailyDay } from "../lib/daily/daily";
 import { FROM_HOME } from "../lib/daily/useBackToDaily";
 import { ensureSession } from "../lib/session";
-import { loadName, saveName } from "../lib/rooms/tickets";
-import { CODE_PATTERN, cleanName } from "../games/ballpark/protocol";
+import { CODE_PATTERN } from "../games/ballpark/protocol";
 import styles from "./YakPack.module.css";
 
 /** The games with a daily, in Yak Pack's order. */
@@ -72,12 +71,10 @@ export function TodaysPuzzles() {
 
 /**
  * Host or join a room, and the TV. A new room starts as Slice; the host picks the game in its lobby (the Game bar,
- * src/lib/rooms/GameSwitch.tsx). Creating one asks for your name first if this browser doesn't know it yet.
+ * src/lib/rooms/GameSwitch.tsx). No name needed: without one, the room gives you one to change in the lobby.
  */
 export function PlayWithFriends() {
   const navigate = useNavigate();
-  const [name, setName] = useState(loadName);
-  const [askName, setAskName] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -86,13 +83,6 @@ export function PlayWithFriends() {
 
   const create = async (e?: FormEvent) => {
     e?.preventDefault();
-    const n = cleanName(name);
-    if (!n) {
-      setAskName(true);
-      if (askName) setCreateError("Enter a name so other players know who you are.");
-      return;
-    }
-    saveName(n);
     setCreating(true);
     setCreateError(null);
     try {
@@ -142,26 +132,6 @@ export function PlayWithFriends() {
         <form className={styles.friendsCard} onSubmit={create} aria-labelledby="host-title">
           <h3 id="host-title">Host a game</h3>
           <p>Start a room, then pick the game together.</p>
-          {askName && (
-            <>
-              <label className={styles.fieldLabel} htmlFor="home-name">
-                Your name
-              </label>
-              <input
-                id="home-name"
-                className={styles.nameInput}
-                maxLength={20}
-                autoComplete="nickname"
-                placeholder="e.g. Alex"
-                autoFocus
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setCreateError(null);
-                }}
-              />
-            </>
-          )}
           <button className={styles.createRoom} type="submit" disabled={creating}>
             {creating ? "Creating…" : "Create a room"}
           </button>

@@ -6,6 +6,7 @@ import { getCategory, type Category } from "../src/games/slice/categories";
 import { LISTS } from "../src/games/slice/lists";
 import { dailyDay } from "../src/lib/daily/daily";
 import type { DailyResults, SliceGameResult } from "../src/lib/apiTypes";
+import { DEFAULT_NAMES } from "../src/lib/rooms/names";
 import { connect, getJson, newGuest } from "./test/helpers";
 import { createRoom, drop, editRoom, eventually, join as joinRoom, type Player, readRoom, refused, roomStub, welcome } from "./test/rooms";
 
@@ -133,9 +134,20 @@ describe("joining", () => {
 
   it("refuses bad names, names in use and a ninth player", async () => {
     const { code } = await lobby("Ann", "Bob", "Cat", "Dee", "Eve", "Fay", "Gus", "Hal");
-    expect(await refused("slice", code, "")).toBe("bad_name");
     expect(await refused("slice", code, "ANN")).toBe("name_taken");
     expect(await refused("slice", code, "Ivy")).toBe("room_full");
+  });
+
+  it("gives someone who joins without a name one of its own, which they can change in the lobby", async () => {
+    const { code, players } = await lobby("Ann");
+    const yak = await join(code, "");
+    const given = (await yak.state((r) => r.players.length === 2)).players.find((p) => p.id === yak.id)!.name;
+    expect(DEFAULT_NAMES).toContain(given);
+    // Someone else's name is refused (the lobby says so before sending); a new one is cleaned up and shown to everyone.
+    yak.send({ type: "rename", name: "ann" });
+    yak.send({ type: "rename", name: "  Zed  " });
+    const view = await players[0].state((r) => r.players.some((p) => p.name === "Zed"));
+    expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed"]);
   });
 
   it("lets someone join mid-category, last in the turn order, with full lives", async () => {

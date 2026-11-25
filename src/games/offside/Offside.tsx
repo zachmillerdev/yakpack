@@ -34,7 +34,8 @@ export default function Offside() {
     // (Arriving from a room that switched to this game: as the same name, saying who switched.)
     if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
     const name = tickets.load(linkedCode)?.name ?? loadName();
-    return name ? { kind: "room", code: linkedCode, name } : { kind: "home", invite: linkedCode };
+    // With no name yet, the room gives you one ("Shy Yak"), to change in the lobby.
+    return { kind: "room", code: linkedCode, name };
   });
   const enterRoom = useCallback(
     (code: string, name: string) => {

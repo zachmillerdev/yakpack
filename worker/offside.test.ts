@@ -1,5 +1,6 @@
 // Offside: the Daily (offside.ts, played in the browser and scored here).
 import { env, runDurableObjectAlarm } from "cloudflare:test";
+import { DEFAULT_NAMES } from "../src/lib/rooms/names";
 import { describe, expect, it } from "vitest";
 import { OFFSIDE_DAILY } from "./offside-daily";
 import { ensureDays } from "./daily";
@@ -121,6 +122,18 @@ describe("with friends", () => {
     view = await players[0].state((r) => r.settings.seconds === 0);
     expect(view.settings).toEqual({ questions: 3, seconds: 0 });
     expect(await refused("offside", code, "ann")).toBe("name_taken");
+  });
+
+  it("gives someone who joins without a name one of its own, which they can change in the lobby", async () => {
+    const { code, players } = await lobby("Ann");
+    const yak = await join(code, "");
+    const given = (await yak.state((r) => r.players.length === 2)).players.find((p) => p.id === yak.id)!.name;
+    expect(DEFAULT_NAMES).toContain(given);
+    // Someone else's name is refused (the lobby says so before sending); a new one is cleaned up and shown to everyone.
+    yak.send({ type: "rename", name: "ann" });
+    yak.send({ type: "rename", name: "  Zed  " });
+    const view = await players[0].state((r) => r.players.some((p) => p.name === "Zed"));
+    expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed"]);
   });
 
   it("waits for everyone with no time limit", async () => {

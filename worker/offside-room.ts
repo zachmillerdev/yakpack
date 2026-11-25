@@ -22,6 +22,7 @@ import {
 import { ANSWER_SECONDS, GAME, MAX_PLAYERS, QUESTION_COUNTS, answerPoints } from "../src/games/offside/settings";
 import { FRIENDS_QUESTIONS, getPlayer, knows, type Question } from "../src/games/offside/data";
 import type { Env } from "./env";
+import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveGameSummary } from "./history";
@@ -150,7 +151,12 @@ export class OffsideRoom extends DurableObject<Env> {
       room.emptySince = null;
       return { player: returning };
     }
-    if (!name) return { error: "bad_name" };
+    // No name picked: a default one ("Shy Yak"), which they can change in the lobby. The same browser connecting again
+    // before its welcome arrived gets the one it was just given (the same-name check below takes it over).
+    if (!name) {
+      const mine = userId ? room.players.find((p) => p.userId === userId && p.connected && isDefaultName(p.name)) : undefined;
+      name = mine?.name ?? defaultName(room.players.map((p) => p.name));
+    }
     const sameName = room.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
     if (sameName && ((userId && sameName.userId === userId) || !sameName.connected)) {
       // The same person again (another tab, a lost ticket), or someone who dropped out coming back: their spot back.
@@ -240,6 +246,13 @@ export class OffsideRoom extends DurableObject<Env> {
         room.movedTo = moved;
         await this.save();
         return;
+      }
+      case "rename": {
+        if (room.phase !== "lobby") return;
+        const name = cleanName(typeof msg.name === "string" ? msg.name : "");
+        if (!name || room.players.some((p) => p.id !== player.id && p.name.toLowerCase() === name.toLowerCase())) return;
+        player.name = name;
+        break;
       }
       case "kick": {
         if (!isHost || msg.playerId === player.id) return;

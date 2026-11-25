@@ -24,12 +24,9 @@ export default function InvitePanel({ code, message, className = "", onJoin, onD
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    // No name is fine: the room gives you one, which you can change in the lobby.
     const n = cleanName(name);
-    if (!n) {
-      setError("Enter a name so other players know who you are.");
-      return;
-    }
-    saveName(n);
+    if (n) saveName(n);
     onJoin(n);
   };
 

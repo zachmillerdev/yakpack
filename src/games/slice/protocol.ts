@@ -138,6 +138,8 @@ export type ClientMessage =
   | { type: "dropScreens" }
   /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
   | SwitchGameMessage
+  /** In the lobby: change your own name (src/lib/rooms/names.ts gives one to anyone who joins without). */
+  | { type: "rename"; name: string }
   | { type: "leave" };
 
 /** Why you couldn't join or were removed. */

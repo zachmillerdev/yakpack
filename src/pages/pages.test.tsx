@@ -87,17 +87,12 @@ describe("Yak Pack", () => {
     await waitFor(() => expect(location.current).toBe("/slice?room=KQTR"));
   });
 
-  it("asks for a name first if it doesn't know yours", async () => {
+  it("creates a room without asking for a name (the room gives one, to change in the lobby)", async () => {
     api({ "POST /api/slice/rooms": { code: "KQTR" } });
     const { user } = renderApp("/");
-    const create = screen.getByRole("button", { name: "Create a room" });
-    await user.click(create);
-    expect(location.current).toBe("/");
-    await user.click(create);
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name so other players know who you are.");
-    await user.type(screen.getByLabelText("Your name"), "Bob{Enter}");
+    await user.click(screen.getByRole("button", { name: "Create a room" }));
     await waitFor(() => expect(location.current).toBe("/slice?room=KQTR"));
-    expect(localStorage.getItem("ballpark:name")).toBe('"Bob"');
+    expect(screen.queryByLabelText("Your name")).not.toBeInTheDocument();
   });
 
   it("says when a room can't be created", async () => {
@@ -120,8 +115,7 @@ describe("Yak Pack", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("No room with that code.");
     await user.clear(code);
     await user.type(code, "qetc{Enter}");
-    await screen.findByRole("heading", { name: /^Join room/ });
-    expect(location.current).toBe("/dibs?room=QETC");
+    await waitFor(() => expect(location.current).toBe("/dibs?room=QETC"));
   });
 
   it("says how to play on a TV (its address, opened on the TV), and links there for a TV that's already here", async () => {

@@ -1,5 +1,6 @@
 // Dibs: the Daily (dibs.ts, played in the browser and checked here) and rooms with friends (dibs-room.ts).
 import { env, runDurableObjectAlarm } from "cloudflare:test";
+import { DEFAULT_NAMES } from "../src/lib/rooms/names";
 import { describe, expect, it } from "vitest";
 import { DIBS_DAILY } from "./dibs-daily";
 import { THEMES } from "../src/games/dibs/themes";
@@ -209,16 +210,27 @@ describe("a TV showing a room", () => {
 });
 
 describe("with friends", () => {
-  it("gives each player a colour, and refuses bad names, names in use and a ninth player", async () => {
+  it("gives each player a colour, and refuses names in use and a ninth player", async () => {
     const { code, players } = await lobby("Ann", "Bob", "Cat", "Dee", "Eve", "Fay", "Gus", "Hal");
     const view = await players[0].state((r) => r.players.length === 8);
     expect(view.players.map((p) => p.color)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(view.players[0].isHost).toBe(true);
     expect(view.settings).toEqual({ size: 5, seconds: 120 });
     expect(view.grid).toBeNull();
-    expect(await refused("dibs", code, "")).toBe("bad_name");
     expect(await refused("dibs", code, "ANN")).toBe("name_taken");
     expect(await refused("dibs", code, "Ivy")).toBe("room_full");
+  });
+
+  it("gives someone who joins without a name one of its own, which they can change in the lobby", async () => {
+    const { code, players } = await lobby("Ann");
+    const yak = await join(code, "");
+    const given = (await yak.state((r) => r.players.length === 2)).players.find((p) => p.id === yak.id)!.name;
+    expect(DEFAULT_NAMES).toContain(given);
+    // Someone else's name is refused (the lobby says so before sending); a new one is cleaned up and shown to everyone.
+    yak.send({ type: "rename", name: "ann" });
+    yak.send({ type: "rename", name: "  Zed  " });
+    const view = await players[0].state((r) => r.players.some((p) => p.name === "Zed"));
+    expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed"]);
   });
 
   it("lets only the host change settings, to allowed sizes and times", async () => {

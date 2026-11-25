@@ -4,7 +4,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { renderApp, location } from "../../test/render";
-import { api, calls } from "../../test/api";
+import { api } from "../../test/api";
 import { FakeWebSocket } from "../../test/socket";
 import { showOnTv } from "../../test/tv";
 import type { PublicPlayer, RoomView } from "./protocol";
@@ -48,11 +48,12 @@ async function inRoom(room: RoomView = view(), you = "p1"): Promise<FakeWebSocke
 }
 
 describe("the home page", () => {
-  it("asks for a name before creating a room", async () => {
+  it("creates a room without a name too (the room gives one)", async () => {
+    api({ "POST /api/ballpark/rooms": { code: "KQTR" } });
     const { user } = renderApp("/ballpark");
     await user.click(screen.getByRole("button", { name: "Create a room" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
-    expect(calls.some((c) => c.path === "/api/ballpark/rooms")).toBe(false);
+    expect((await inRoom()).params.get("name")).toBe("");
+    expect(localStorage.getItem("ballpark:name")).toBeNull();
   });
 
   it("creates a room and goes into it", async () => {
@@ -87,25 +88,39 @@ describe("the home page", () => {
     expect(ws.path).toBe("/api/ballpark/rooms/KQTR/ws");
   });
 
-  it("offers to join a room from an invite link, asking for a name", async () => {
-    const { user } = renderApp("/ballpark?room=kqtr");
-    expect(screen.getByRole("heading", { name: "Join room KQTR" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Join room" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
-    await user.type(screen.getByLabelText("Your name"), "Cat");
-    await user.click(screen.getByRole("button", { name: "Join room" }));
-    expect((await inRoom(view(), "p2")).params.get("name")).toBe("Cat");
-  });
-
-  it("goes straight into an invite link's room with a name saved from before, or can decline", async () => {
+  it("goes straight into an invite link's room, under a name saved from before or none", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     const first = renderApp("/ballpark?room=KQTR");
     expect((await inRoom()).params.get("name")).toBe("Ann");
     first.unmount();
 
     localStorage.removeItem("ballpark:name");
-    const { user } = renderApp("/ballpark?room=ABCD");
-    await user.click(screen.getByRole("button", { name: "Create your own room instead" }));
+    renderApp("/ballpark?room=abcd");
+    const ws = await inRoom(view({ code: "ABCD" }), "p2");
+    expect(ws.path).toBe("/api/ballpark/rooms/ABCD/ws");
+    expect(ws.params.get("name")).toBe("");
+  });
+
+  it("offers the same room under another name when yours is taken, or your own room instead", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/ballpark?room=KQTR");
+    await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
+    FakeWebSocket.last().accept();
+    FakeWebSocket.last().receive({ type: "error", error: "name_taken" });
+    expect(await screen.findByRole("heading", { name: "Join room KQTR" })).toBeInTheDocument();
+    await user.clear(screen.getByLabelText("Your name"));
+    await user.type(screen.getByLabelText("Your name"), "Cat");
+    await user.click(screen.getByRole("button", { name: "Join room" }));
+    expect((await inRoom(view(), "p2")).params.get("name")).toBe("Cat");
+  });
+
+  it("can turn down an invite and start its own room", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/ballpark?room=KQTR");
+    await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
+    FakeWebSocket.last().accept();
+    FakeWebSocket.last().receive({ type: "error", error: "name_taken" });
+    await user.click(await screen.findByRole("button", { name: "Create your own room instead" }));
     expect(screen.getByRole("heading", { name: "Start a game" })).toBeInTheDocument();
   });
 });

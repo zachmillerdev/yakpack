@@ -199,12 +199,10 @@ describe("the home screen", () => {
     expect(localStorage.getItem("dibs:card")).toBeNull();
   });
 
-  it("creates a room and asks for a name first", async () => {
+  it("creates a room under your name", async () => {
     api({ "GET /api/dibs/daily": todayInfo(), "POST /api/dibs/rooms": { code: "KQTR" } });
     const { user } = renderApp("/dibs");
-    await user.click(await screen.findByRole("button", { name: "Create a room" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
-    await user.type(screen.getByLabelText("Your name"), "Zach");
+    await user.type(await screen.findByLabelText("Your name"), "Zach");
     await user.click(screen.getByRole("button", { name: "Create a room" }));
     await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
     expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws");
@@ -224,14 +222,12 @@ describe("the home screen", () => {
     expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws");
   });
 
-  it("asks just for a name when opened from an invite link", async () => {
+  it("goes straight into an invite link's room, without a name if you've never picked one", async () => {
     api({ "GET /api/dibs/daily": todayInfo() });
-    const { user } = renderApp("/dibs?room=KQTR");
-    expect(await screen.findByRole("heading", { name: "Join room KQTR" })).toBeInTheDocument();
-    await user.type(screen.getByLabelText("Your name"), "Bob");
-    await user.click(screen.getByRole("button", { name: "Join room" }));
+    renderApp("/dibs?room=KQTR");
     await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
-    expect(FakeWebSocket.last().params.get("name")).toBe("Bob");
+    expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws");
+    expect(FakeWebSocket.last().params.get("name")).toBe("");
   });
 });
 

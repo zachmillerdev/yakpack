@@ -89,15 +89,13 @@ describe("the home page", () => {
     expect(await screen.findByText("No games yet. Games you finish show up here.")).toBeInTheDocument();
   });
 
-  it("creates a room and goes into it", async () => {
+  it("creates a room and goes into it, even without a name (the room gives one)", async () => {
     api({ "POST /api/slice/rooms": { code: "KQTR" } });
     const { user } = renderApp("/slice");
     await user.click(screen.getByRole("button", { name: "Create a room" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
-    await user.type(screen.getByLabelText("Your name"), "Ann");
-    await user.click(screen.getByRole("button", { name: "Create a room" }));
     const ws = await inRoom();
     expect(ws.path).toBe("/api/slice/rooms/KQTR/ws");
+    expect(ws.params.get("name")).toBe("");
     expect(location.current).toBe("/slice?room=KQTR");
   });
 
@@ -125,11 +123,9 @@ describe("the home page", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("offers to join a room from an invite link", async () => {
-    const { user } = renderApp("/slice?room=KQTR");
-    await user.type(screen.getByLabelText("Your name"), "Cat");
-    await user.click(screen.getByRole("button", { name: "Join room" }));
-    expect((await inRoom(view(), "p2")).params.get("name")).toBe("Cat");
+  it("goes straight into an invite link's room, without a name if you've never picked one", async () => {
+    renderApp("/slice?room=KQTR");
+    expect((await inRoom(view(), "p2")).params.get("name")).toBe("");
   });
 });
 
@@ -175,6 +171,32 @@ describe("the Daily pie card", () => {
 });
 
 describe("in a room", () => {
+  it("lets you change your name in the lobby, nudging you while it's the one the room gave you", async () => {
+    const { user } = renderApp("/slice?room=KQTR");
+    const ws = await inRoom(view({ players: [ANN, { ...BOB, name: "Shy Yak" }] }), "p2");
+    const edit = screen.getByRole("button", { name: "Change your name" });
+    expect(edit.className).toMatch(/nudge/);
+    await user.click(edit);
+    const field = screen.getByRole("textbox", { name: "Your name" });
+    expect(field).toHaveValue("");
+    await user.type(field, "ann{Enter}");
+    expect(screen.getByRole("alert")).toHaveTextContent("Someone here already has that name.");
+    await user.clear(field);
+    await user.type(field, "Cat{Enter}");
+    expect(ws.messages).toEqual([{ type: "rename", name: "Cat" }]);
+    expect(localStorage.getItem("ballpark:name")).toBe('"Cat"');
+    // Your own name, once picked: Edit is quieter, and the field starts with it. Escape keeps it as it was.
+    ws.receive({ type: "state", room: view({ players: [ANN, { ...BOB, name: "Cat" }] }), you: "p2" });
+    await user.click(await screen.findByRole("button", { name: "Change your name" }));
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Your name" })).toHaveValue("Cat");
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: "Change your name" }).className).not.toMatch(/nudge/);
+    await user.click(screen.getByRole("button", { name: "Change your name" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(ws.messages).toHaveLength(1);
+  });
+
   it("shows the lobby, and lets the host pick settings, remove players and start", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     const { user } = renderApp("/slice?room=KQTR");

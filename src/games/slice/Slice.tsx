@@ -29,11 +29,12 @@ export default function Slice() {
 
   const [screen, setScreen] = useState<Screen>(() => {
     if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
-    // Already in this room (reconnecting), or invited with a name saved from an earlier game: go straight in.
+    // Already in this room (reconnecting), or invited: go straight in.
     // (Arriving from a room that switched to this game: as the same name, saying who switched.)
     if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
     const name = tickets.load(linkedCode)?.name ?? loadName();
-    return name ? { kind: "room", code: linkedCode, name } : { kind: "home", invite: linkedCode };
+    // With no name yet, the room gives you one ("Shy Yak"), to change in the lobby.
+    return { kind: "room", code: linkedCode, name };
   });
 
   const enterRoom = useCallback(

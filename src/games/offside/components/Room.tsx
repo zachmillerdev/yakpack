@@ -11,6 +11,7 @@ import OptionPicker from "../../ballpark/components/OptionPicker";
 import { LimitBar } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
+import YourName from "../../../lib/rooms/YourName";
 import styles from "../Offside.module.css";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -36,7 +37,8 @@ interface Props {
 /** A room with friends: the lobby, then a question at a time (everyone picks a player), its reveal, and the standings. */
 export default function Room({ code, name, onExit, movedBy }: Props) {
   const { room, you, status, error, send, leave, playHere, moved } = useRoom(code, name);
-  useFollowMove(moved, name);
+  // As the name you have now (you may have changed it in the lobby, or been given one).
+  useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   // "Ann switched to {game}", until the first game starts.
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
@@ -135,12 +137,25 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         <ul className={styles.roster}>
           {room.players.map((p) => (
             <li key={p.id} className={p.connected ? "" : styles.away}>
-              <span>
-                {p.name}
-                {p.isHost && <span className={styles.tag}>Host</span>}
-                {p.id === you && <span className={styles.tag}>You</span>}
-                {!p.connected && <span className={styles.tag}>Away</span>}
-              </span>
+              {p.id === you ? (
+                <YourName
+                  name={p.name}
+                  tags={
+                    <>
+                      {p.isHost && <span className={styles.tag}>Host</span>}
+                      <span className={styles.tag}>You</span>
+                    </>
+                  }
+                  others={room.players.filter((o) => o.id !== you).map((o) => o.name)}
+                  onRename={(name) => send({ type: "rename", name })}
+                />
+              ) : (
+                <span>
+                  {p.name}
+                  {p.isHost && <span className={styles.tag}>Host</span>}
+                  {!p.connected && <span className={styles.tag}>Away</span>}
+                </span>
+              )}
               {isHost && p.id !== you && (
                 <button className={`${ui.btn} ${ui.small}`} type="button" onClick={() => send({ type: "kick", playerId: p.id })}>
                   Remove

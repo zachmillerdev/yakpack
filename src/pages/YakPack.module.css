@@ -913,32 +913,6 @@
   margin-bottom: 12px;
 }
 
-.fieldLabel {
-  display: block;
-  margin: 0 0 6px;
-  font: 500 0.72rem var(--f-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.nameInput {
-  display: block;
-  width: 100%;
-  margin: 0 0 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--snow);
-  color: var(--ink);
-  font: 500 1rem var(--f-body);
-}
-
-.nameInput:focus {
-  outline: none;
-  border-color: var(--butter);
-}
-
 .createRoom {
   padding: 10px 20px;
   border: 0;

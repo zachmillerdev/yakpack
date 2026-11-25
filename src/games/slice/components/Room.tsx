@@ -31,6 +31,7 @@ import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
+import YourName from "../../../lib/rooms/YourName";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -59,7 +60,8 @@ interface Props {
 
 export default function Room({ code, name, onExit, daily, onFinished, movedBy }: Props) {
   const { room, you, status, error, notice, sending, send, leave, playHere, moved } = useRoom(code, name, daily);
-  useFollowMove(moved, name);
+  // As the name you have now (you may have changed it in the lobby, or been given one).
+  useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   // "Ann switched to Slice", until the first game starts.
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
@@ -233,12 +235,26 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           {room.players.map((p) => (
             <li key={p.id} className={`${styles.player} ${p.id === you ? styles.you : ""} ${p.connected ? "" : styles.away}`}>
               {dot(p)}
-              <span className={styles.playerName}>
-                {p.name}
-                {p.isHost && <span className={styles.tag}>Host</span>}
-                {p.id === you && <span className={styles.tag}>You</span>}
-                {!p.connected && <span className={styles.tag}>Away</span>}
-              </span>
+              {p.id === you ? (
+                <YourName
+                  name={p.name}
+                  nameClass={styles.playerName}
+                  tags={
+                    <>
+                      {p.isHost && <span className={styles.tag}>Host</span>}
+                      <span className={styles.tag}>You</span>
+                    </>
+                  }
+                  others={room.players.filter((o) => o.id !== you).map((o) => o.name)}
+                  onRename={(name) => send({ type: "rename", name })}
+                />
+              ) : (
+                <span className={styles.playerName}>
+                  {p.name}
+                  {p.isHost && <span className={styles.tag}>Host</span>}
+                  {!p.connected && <span className={styles.tag}>Away</span>}
+                </span>
+              )}
               {isHost && p.id !== you && (
                 <button className={`${ui.btn} ${ui.danger}`} type="button" onClick={() => send({ type: "kick", playerId: p.id })}>
                   Remove

@@ -23,19 +23,15 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
 
-  const needName = (): string | null => {
+  // No name is fine: the room gives you one ("Shy Yak"), which you can change in the lobby.
+  const needName = (): string => {
     const n = cleanName(name);
-    if (!n) {
-      setError("Enter a name so other players know who you are.");
-      return null;
-    }
-    saveName(n);
+    if (n) saveName(n);
     return n;
   };
 
   const create = async () => {
     const n = needName();
-    if (!n) return;
     setCreating(true);
     setError(null);
     try {
@@ -53,7 +49,6 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
   const join = (e: FormEvent) => {
     e.preventDefault();
     const n = needName();
-    if (!n) return;
     const c = code.trim().toUpperCase();
     if (!CODE_PATTERN.test(c)) {
       setError("Room codes are 4 letters, like KQTR.");

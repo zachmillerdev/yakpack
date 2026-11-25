@@ -24,6 +24,7 @@ import {
   PONG,
 } from "../src/games/ballpark/protocol";
 import type { Env } from "./env";
+import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveBallparkGame } from "./history";
@@ -257,7 +258,12 @@ export class BallparkRoom extends DurableObject<Env> {
       return { player: returning };
     }
 
-    if (!name) return { error: "bad_name" };
+    // No name picked: a default one ("Shy Yak"), which they can change in the lobby. The same browser connecting again
+    // before its welcome arrived gets the one it was just given (the same-name check below takes it over).
+    if (!name) {
+      const mine = userId ? room.players.find((p) => p.userId === userId && p.connected && isDefaultName(p.name)) : undefined;
+      name = mine?.name ?? defaultName(room.players.map((p) => p.name));
+    }
     const sameName = room.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
     // The same browser (same session) joining again under its own name, without its secret token: a second
     // connection made before the first one's welcome arrived (React does this in development), a cleared ticket,
@@ -400,6 +406,13 @@ export class BallparkRoom extends DurableObject<Env> {
         }
         break;
 
+      case "rename": {
+        if (room.phase !== "lobby" || room.daily) return;
+        const name = cleanName(typeof msg.name === "string" ? msg.name : "");
+        if (!name || room.players.some((p) => p.id !== player.id && p.name.toLowerCase() === name.toLowerCase())) return;
+        player.name = name;
+        break;
+      }
       case "kick": {
         if (!isHost || msg.playerId === player.id || room.daily) return;
         const target = room.players.find((p) => p.id === msg.playerId);

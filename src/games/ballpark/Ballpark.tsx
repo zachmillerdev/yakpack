@@ -34,7 +34,8 @@ export default function Ballpark() {
     // Already in this room (a refresh, or reopening the tab), or invited with a name saved from an earlier game:
     // go straight in.
     const name = loadTicket(linkedCode)?.name ?? loadName();
-    return name ? { kind: "room", code: linkedCode, name } : { kind: "home", invite: linkedCode };
+    // With no name yet, the room gives you one ("Shy Yak"), to change in the lobby.
+    return { kind: "room", code: linkedCode, name };
   });
 
   const enterRoom = useCallback(

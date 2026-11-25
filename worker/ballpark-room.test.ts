@@ -1,5 +1,6 @@
 // Ballpark rooms (ballpark-room.ts): joining, playing, timers, leaving, saving, and the one-player Daily rooms.
 import { env, runDurableObjectAlarm } from "cloudflare:test";
+import { DEFAULT_NAMES } from "../src/lib/rooms/names";
 import { describe, expect, it } from "vitest";
 import type { PublicQuestion, RoomView } from "../src/games/ballpark/protocol";
 import { PICKERS } from "../src/games/ballpark/pickers";
@@ -52,12 +53,23 @@ describe("joining", () => {
     expect((await bob.state()).players).toHaveLength(2);
   });
 
-  it("refuses a missing name, a name in use, and a ninth player", async () => {
+  it("refuses a name in use, and a ninth player", async () => {
     const { code } = await lobby("Ann", "Bob", "Cat", "Dee", "Eve", "Fay", "Gus");
-    expect(await refused("ballpark", code, "   ")).toBe("bad_name");
     expect(await refused("ballpark", code, "ann")).toBe("name_taken");
     await join(code, "Hal");
     expect(await refused("ballpark", code, "Ivy")).toBe("room_full");
+  });
+
+  it("gives someone who joins without a name one of its own, which they can change in the lobby", async () => {
+    const { code, players } = await lobby("Ann");
+    const yak = await join(code, "");
+    const given = (await yak.state((r) => r.players.length === 2)).players.find((p) => p.id === yak.id)!.name;
+    expect(DEFAULT_NAMES).toContain(given);
+    // Someone else's name is refused (the lobby says so before sending); a new one is cleaned up and shown to everyone.
+    yak.send({ type: "rename", name: "ann" });
+    yak.send({ type: "rename", name: "  Zed  " });
+    const view = await players[0].state((r) => r.players.some((p) => p.name === "Zed"));
+    expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed"]);
   });
 
   it("lets a player back in with their token, or the same session under the same name", async () => {

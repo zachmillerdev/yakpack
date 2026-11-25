@@ -47,7 +47,8 @@ interface Props {
 
 export default function Room({ code, name, onExit, daily, onFinished, movedBy }: Props) {
   const { room, you, status, error, send, leave, playHere, moved } = useRoom(code, name, daily);
-  useFollowMove(moved, name);
+  // As the name you have now (you may have changed it in the lobby, or been given one).
+  useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   // "Ann switched to {game}", until the first game starts.
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
@@ -195,6 +196,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
         title={`Players: ${room.players.length} of ${MAX_PLAYERS}`}
         lobby
         onKick={isHost ? (playerId) => send({ type: "kick", playerId }) : undefined}
+        onRename={room.daily ? undefined : (name) => send({ type: "rename", name })}
       />
 
       <section className={ui.panel}>
