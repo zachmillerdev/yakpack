@@ -9,7 +9,8 @@ import NATIONS_JSON from "./nations.json";
  * What a player is (see `traits` in scripts/offside/build.mjs): n nations (codes from nations.json), p main position
  * (letters: G goalkeeper, D defender, M midfielder, F forward; a winger is MF), b birth year, h height in cm, s first and
  * last Premier League seasons (2004 for 2004–05), d the decades they played here (a bit each, from the 1990s), w and e
- * the years they won the World Cup and the Euros. A missing n, p, b or h means the article doesn't say.
+ * the years they won the World Cup and the Euros, wf and ws the years they played in a World Cup final and semi-final
+ * (started or came on). A missing n, p, b or h means the article doesn't say.
  */
 export interface Traits {
   n?: string[];
@@ -20,9 +21,11 @@ export interface Traits {
   d?: number;
   w?: number[];
   e?: number[];
+  wf?: number[];
+  ws?: number[];
 }
 
-export type Trait = "nation" | "position" | "born" | "height" | "played" | "worldCup" | "euros";
+export type Trait = "nation" | "position" | "born" | "height" | "played" | "worldCup" | "euros" | "worldCupFinal" | "worldCupSemi";
 
 /** A filter: a nation or position (`is`), or a range (`from` up to but not including `to`): years, or inches for height. */
 export interface Filter {
@@ -77,6 +80,11 @@ export function fits(t: Traits, f: Filter): boolean {
       return !!t.w?.length;
     case "euros":
       return !!t.e?.length;
+    case "worldCupFinal":
+      return !!t.wf?.length;
+    // Playing in the final counts as getting there, even for someone who missed the semi.
+    case "worldCupSemi":
+      return !!(t.ws?.length || t.wf?.length);
   }
 }
 
@@ -104,6 +112,10 @@ export function filterLabel(f: Filter): string {
       return "World Cup winners";
     case "euros":
       return "Euros winners";
+    case "worldCupFinal":
+      return "Played in a World Cup final";
+    case "worldCupSemi":
+      return "Played in a World Cup semi";
   }
 }
 
@@ -111,7 +123,7 @@ export function filterLabel(f: Filter): string {
 export function filterIcon(f: Filter): string {
   if (f.trait === "nation") return nation(f.is!).flag ?? "🏳️";
   if (f.trait === "position") return POSITIONS[f.is!].icon;
-  return { born: "🎂", height: "📏", played: "📅", worldCup: "🏆", euros: "🏆" }[f.trait];
+  return { born: "🎂", height: "📏", played: "📅", worldCup: "🏆", euros: "🏆", worldCupFinal: "🏟️", worldCupSemi: "🏟️" }[f.trait];
 }
 
 /** The heading over the column showing each pick's trait. */
@@ -124,6 +136,8 @@ export function filterHeading(f: Filter): string {
     played: "PL years",
     worldCup: "World Cup",
     euros: "Euros",
+    worldCupFinal: "WC final",
+    worldCupSemi: "WC semi",
   }[f.trait];
 }
 
@@ -151,5 +165,11 @@ export function traitText(t: Traits, f: Filter): string {
       return t.w?.length ? t.w.join(", ") : "No";
     case "euros":
       return t.e?.length ? t.e.join(", ") : "No";
+    case "worldCupFinal":
+      return t.wf?.length ? t.wf.join(", ") : "No";
+    case "worldCupSemi": {
+      const years = [...new Set([...(t.ws ?? []), ...(t.wf ?? [])])].sort();
+      return years.length ? years.join(", ") : "No";
+    }
   }
 }

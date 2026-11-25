@@ -170,6 +170,14 @@
     "trait": "worldCup"
   },
   {
+    "id": "world-cup-final",
+    "trait": "worldCupFinal"
+  },
+  {
+    "id": "world-cup-semi",
+    "trait": "worldCupSemi"
+  },
+  {
     "id": "euros-winners",
     "trait": "euros"
   }

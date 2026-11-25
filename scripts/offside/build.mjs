@@ -21,6 +21,8 @@ import {
   heightCm,
   honours,
   internationals,
+  lineup,
+  matches,
   nations,
   playerOfTheMonth,
   positions,
@@ -39,6 +41,7 @@ const CACHE = path.join(HERE, ".cache");
 const PAGES = path.join(CACHE, "wikipedia-pages.json");
 const SEASON_PAGES = path.join(CACHE, "season-pages.json");
 const AWARD_PAGES = path.join(CACHE, "award-pages.json");
+const WORLD_CUP_PAGES = path.join(CACHE, "world-cup-pages.json");
 /** The award lists: Player of the Month, and the PFA Team of the Year, one article per decade. */
 const POTM = "Premier League Player of the Month";
 const TOTY = [
@@ -67,7 +70,8 @@ const FILTERS = JSON.parse(fs.readFileSync(path.join(HERE, "../../src/games/offs
 /**
  * What a player is, for rounds with a filter ("Spanish players only"), kept compact: n nations, p positions (G, D, M, F),
  * b the year they were born, h height in cm, s their first and last Premier League seasons, d the decades they played in
- * the Premier League (a bit each from the 1990s), w and e the years they won the World Cup and the Euros. Left out when
+ * the Premier League (a bit each from the 1990s), w and e the years they won the World Cup and the Euros (wf and ws, the
+ * World Cup finals and semi-finals they played in, are added later from the match line-ups). Left out when
  * the article doesn't say (nations, positions, birth year, height): the player then sits out rounds that need it.
  */
 function traits(text, seasons) {
@@ -95,6 +99,8 @@ function fits(t, f) {
   if (f.trait === "played") return [0, 1, 2, 3, 4].some((i) => t.d & (1 << i) && between(1990 + 10 * i));
   if (f.trait === "worldCup") return !!t.w?.length;
   if (f.trait === "euros") return !!t.e?.length;
+  if (f.trait === "worldCupFinal") return !!t.wf?.length;
+  if (f.trait === "worldCupSemi") return !!(t.ws?.length || t.wf?.length);
   throw new Error(`Unknown filter ${f.id}`);
 }
 /** Whether the article says enough for the filter: a player who isn't known sits out its rounds. */
@@ -449,6 +455,51 @@ for (const [stat, list] of Object.entries(winners)) {
     `${stat}: ${list.length} awards, ${missed.length} to players not in the game${missed.length ? ` (${missed.join(", ")})` : ""}`,
   );
 }
+// The World Cup finals and semi-finals each player played in (started, or came on), from the line-ups in Wikipedia's
+// "2018 FIFA World Cup final" and "2018 FIFA World Cup knockout stage" articles, or a semi-final's own article when it
+// has one. From 1982: no one from an earlier World Cup played in the Premier League. Line-ups link players by any name
+// that leads to their article, so those that aren't a player's title are looked up (redirects). Cached; --refresh asks again.
+const cupYears = [];
+for (let y = 1982; y <= thisSeason + 1; y += 4) cupYears.push(y);
+const cupCache =
+  !process.argv.includes("--refresh") && fs.existsSync(WORLD_CUP_PAGES)
+    ? JSON.parse(fs.readFileSync(WORLD_CUP_PAGES, "utf8"))
+    : { pages: {}, aliases: {} };
+async function cupPages(titles) {
+  const toFetch = titles.filter((t) => !(t in cupCache.pages));
+  if (toFetch.length) for (const [t, p] of Object.entries(await fetchPages(toFetch))) cupCache.pages[t] = p.text;
+  return titles.map((t) => cupCache.pages[t]);
+}
+const finals = await cupPages(cupYears.map((y) => `${y} FIFA World Cup final`));
+const knockouts = await cupPages(cupYears.map((y) => `${y} FIFA World Cup knockout stage`));
+const semis = cupYears.map((_, i) => (knockouts[i] ? matches(knockouts[i], /Semi-?finals?/) : []));
+// A semi-final with its own article ("Brazil v Germany (2014 FIFA World Cup)") has its line-ups there.
+const own = semis.flat().filter((m) => m.main && lineup(m.text).length < 22);
+const ownTexts = await cupPages(own.map((m) => m.main));
+const played = { wf: [], ws: [] }; // [year, linked title]
+cupYears.forEach((y, i) => {
+  if (finals[i]) for (const t of lineup(finals[i])) played.wf.push([y, t]);
+  for (const m of semis[i]) {
+    const text = own.includes(m) ? ownTexts[own.indexOf(m)] : m.text;
+    for (const t of lineup(text ?? "")) played.ws.push([y, t]);
+  }
+});
+const cupLinks = [...new Set([...played.wf, ...played.ws].map(([, t]) => t))];
+const cupToLook = cupLinks.filter((t) => !byId.has(t) && !(t in cupCache.aliases));
+if (cupToLook.length) for (const [t, p] of Object.entries(await fetchPages(cupToLook))) cupCache.aliases[t] = p.title;
+fs.writeFileSync(WORLD_CUP_PAGES, JSON.stringify(cupCache));
+for (const [key, list] of Object.entries(played)) {
+  const games = cupYears.filter((y) => list.some(([x]) => x === y)).length;
+  let matched = 0;
+  for (const [y, t] of list) {
+    const p = byId.get(t) ?? byId.get(cupCache.aliases[t]);
+    if (!p) continue;
+    matched++;
+    p.traits[key] = [...new Set([...(p.traits[key] ?? []), y])].sort();
+  }
+  console.log(`${key}: ${list.length} appearances in ${games} World Cups, ${matched} by players in the game`);
+}
+
 const DAILY = [
   ["goals", "titles", [0, 1, 2, 3, 4, 5, 6]],
   ["games", "titles", [0, 1, 2, 3, 4, 5, 6]],
@@ -570,10 +621,25 @@ const DAILY_ONLY = [
       "played-1990s",
       "played-2020s",
       "world-cup-winners",
+      "world-cup-final",
+      "world-cup-semi",
       "euros-winners",
     ],
   ],
-  ["games", [...NATIONS_BIG, "goalkeepers", "forwards", "born-1990s", "under-5ft8", "played-2020s", "world-cup-winners"]],
+  [
+    "games",
+    [
+      ...NATIONS_BIG,
+      "goalkeepers",
+      "forwards",
+      "born-1990s",
+      "under-5ft8",
+      "played-2020s",
+      "world-cup-winners",
+      "world-cup-final",
+      "world-cup-semi",
+    ],
+  ],
 ];
 const FRIENDS_ONLY = [
   [
@@ -591,6 +657,8 @@ const FRIENDS_ONLY = [
       "played-2010s",
       "played-2020s",
       "world-cup-winners",
+      "world-cup-final",
+      "world-cup-semi",
       "euros-winners",
     ],
   ],
@@ -605,6 +673,8 @@ const FRIENDS_ONLY = [
       "under-5ft8",
       "played-2020s",
       "world-cup-winners",
+      "world-cup-final",
+      "world-cup-semi",
       "euros-winners",
     ],
   ],

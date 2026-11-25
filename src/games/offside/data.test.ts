@@ -17,7 +17,7 @@ import {
   ruleText,
   teamResult,
 } from "./data";
-import { FILTERS, filterLabel, getFilter } from "./filters";
+import { FILTERS, filterLabel, fits, getFilter } from "./filters";
 import { TEAM_SIZE, count, penalty, pickBand, score, shortCount } from "./settings";
 import {
   LEAGUES_ABROAD,
@@ -26,6 +26,8 @@ import {
   clubSpells,
   heightCm,
   honourCount,
+  lineup,
+  matches,
   nations,
   playerOfTheMonth,
   positions,
@@ -110,6 +112,11 @@ describe("traits", () => {
     ["Gary Neville", { p: "D" }],
     ["Peter Crouch", { h: 201 }],
     ["Clint Dempsey", { n: ["USA"] }],
+    // World Cup finals and semis played in: on the bench in the 1998 final doesn't count.
+    ["Thierry Henry", { wf: [2006], ws: [1998, 2006] }],
+    ["Robin van Persie", { wf: [2010], ws: [2010, 2014] }],
+    ["Harry Kane", { ws: [2018, 2026] }],
+    ["Paul Gascoigne", { ws: [1990] }],
   ])("%s is right", (id, traits) => {
     expect(getPlayer(id)!.traits).toMatchObject(traits);
   });
@@ -181,8 +188,18 @@ describe("questions", () => {
 
   it("has filter rounds of every kind, in the Daily and with friends", () => {
     const kinds = (qs: typeof DAILY_QUESTIONS) => new Set(qs.map((q) => filterOf(q)?.trait).filter(Boolean));
-    expect([...kinds(DAILY_QUESTIONS)].sort()).toEqual(["born", "euros", "height", "nation", "played", "position", "worldCup"]);
-    expect(kinds(FRIENDS_QUESTIONS).size).toBe(7);
+    expect([...kinds(DAILY_QUESTIONS)].sort()).toEqual([
+      "born",
+      "euros",
+      "height",
+      "nation",
+      "played",
+      "position",
+      "worldCup",
+      "worldCupFinal",
+      "worldCupSemi",
+    ]);
+    expect(kinds(FRIENDS_QUESTIONS).size).toBe(9);
     expect(FILTERS.every((f) => getFilter(f.id) === f)).toBe(true);
   });
 });
@@ -234,6 +251,8 @@ describe("labels", () => {
         "Played in the 2000s",
         "World Cup winners",
         "Euros winners",
+        "Played in a World Cup final",
+        "Played in a World Cup semi",
       ]),
     );
   });
@@ -252,6 +271,13 @@ describe("labels", () => {
     expect(ruleCell(getPlayer("Alan Shearer")!, { filter: "played-2000s" })).toBe("1992–2006");
     expect(ruleCell(torres, { filter: "world-cup-winners" })).toBe("2010");
     expect(ruleCell(getPlayer("Alan Shearer")!, { filter: "world-cup-winners" })).toBe("No");
+    // Playing in the final counts as playing in a semi, even having missed the semi (Fàbregas in 2010).
+    const cesc = getPlayer("Cesc Fàbregas")!;
+    expect(ruleCell(cesc, { filter: "world-cup-final" })).toBe("2010");
+    expect(ruleCell(cesc, { filter: "world-cup-semi" })).toBe("2010");
+    expect(fits(cesc.traits, getFilter("world-cup-semi")!)).toBe(true);
+    expect(ruleCell(getPlayer("Harry Kane")!, { filter: "world-cup-final" })).toBe("No");
+    expect(ruleCell(getPlayer("Robin van Persie")!, { filter: "world-cup-semi" })).toBe("2010, 2014");
     expect(ruleCell(torres, { limited: "titles", limit: 0 })).toBe("0");
   });
 
@@ -366,6 +392,48 @@ describe("reading Wikipedia's tables", () => {
   it("reads the Player of the Month winners, by the article each name leads to", () => {
     const list = `\n==List of winners==\n|{{sortname|Jürgen|Klinsmann}}\n|{{sortname||Edu|dab=footballer, born 1978}}\n|{{sortname|Alan|Smith|Alan Smith (footballer, born 1980)}}\n==Multiple winners==\n|{{sortname|Not|Counted}}\n`;
     expect(playerOfTheMonth(list)).toEqual(["Jürgen Klinsmann", "Edu (footballer, born 1978)", "Alan Smith (footballer, born 1980)"]);
+  });
+
+  it("reads who played in a match: starters and subs who came on, not the unused bench", () => {
+    const table = `{| style="font-size:90%"
+|-
+|GK ||'''1''' ||[[Hugo Lloris]] ([[Captain (association football)|c]])
+|-
+|{{abbr|LB|Left-back}} ||'''4''' ||[[Benedikt Höwedes]] || {{yel|34}}
+|-
+|CF ||'''9''' ||[[Olivier Giroud]] || || {{suboff|85}}
+|-
+|colspan=3|'''Substitutes:'''
+|-
+|MF ||'''15'''||[[Steven Nzonzi]] || || {{subon|85}}
+|-
+|GK ||'''16'''||[[Steve Mandanda]]
+|-
+|colspan=3|'''Manager:'''
+|-
+|colspan=3|[[Didier Deschamps]]
+|}`;
+    expect(lineup(table)).toEqual(["Hugo Lloris", "Benedikt Höwedes", "Olivier Giroud", "Steven Nzonzi"]);
+  });
+
+  it("finds a round's matches, and a match's own article", () => {
+    const article = `
+==Quarter-finals==
+===A vs B===
+x
+==Semi-finals==
+Intro.
+===Brazil vs Germany===
+{{main|Brazil v Germany (2014 FIFA World Cup)}}
+===Netherlands vs Argentina===
+|GK ||'''1''' ||[[Jasper Cillessen]]
+==Match for third place==
+===C vs D===
+`;
+    const found = matches(article, /Semi-?finals?/);
+    expect(found.map((m) => m.main)).toEqual(["Brazil v Germany (2014 FIFA World Cup)", null]);
+    expect(lineup(found[1].text)).toEqual(["Jasper Cillessen"]);
+    expect(matches(article, /Final/)).toEqual([]);
   });
 
   it("reads the PFA Team of the Year's Premier League picks, not the lower divisions'", () => {

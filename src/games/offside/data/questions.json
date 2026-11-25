@@ -628,6 +628,20 @@
       "bestScore": 472
     },
     {
+      "id": "goals-only-world-cup-final",
+      "most": "goals",
+      "filter": "world-cup-final",
+      "best": ["Sergio Agüero", "Thierry Henry", "Robin van Persie", "Olivier Giroud", "Fernando Torres"],
+      "bestScore": 678
+    },
+    {
+      "id": "goals-only-world-cup-semi",
+      "most": "goals",
+      "filter": "world-cup-semi",
+      "best": ["Harry Kane", "Sergio Agüero", "Thierry Henry", "Jamie Vardy", "Robin van Persie"],
+      "bestScore": 861
+    },
+    {
       "id": "goals-only-euros-winners",
       "most": "goals",
       "filter": "euros-winners",
@@ -751,6 +765,20 @@
       "filter": "world-cup-winners",
       "best": ["Hugo Lloris", "Cesc Fàbregas", "David Silva", "Patrick Vieira", "Pepe Reina"],
       "bestScore": 1624
+    },
+    {
+      "id": "games-only-world-cup-final",
+      "most": "games",
+      "filter": "world-cup-final",
+      "best": ["Hugo Lloris", "Cesc Fàbregas", "William Gallas", "Patrick Vieira", "Pablo Zabaleta"],
+      "bestScore": 1642
+    },
+    {
+      "id": "games-only-world-cup-semi",
+      "most": "games",
+      "filter": "world-cup-semi",
+      "best": ["Ashley Young", "Jordan Henderson", "Kyle Walker", "Raheem Sterling", "Jordan Pickford"],
+      "bestScore": 2167
     }
   ],
   "friends": [
@@ -1368,6 +1396,20 @@
       "bestScore": 175
     },
     {
+      "id": "goals-only-world-cup-final",
+      "most": "goals",
+      "filter": "world-cup-final",
+      "best": ["Sergio Agüero"],
+      "bestScore": 184
+    },
+    {
+      "id": "goals-only-world-cup-semi",
+      "most": "goals",
+      "filter": "world-cup-semi",
+      "best": ["Harry Kane"],
+      "bestScore": 213
+    },
+    {
       "id": "goals-only-euros-winners",
       "most": "goals",
       "filter": "euros-winners",
@@ -1478,6 +1520,20 @@
       "filter": "world-cup-winners",
       "best": ["Hugo Lloris"],
       "bestScore": 361
+    },
+    {
+      "id": "games-only-world-cup-final",
+      "most": "games",
+      "filter": "world-cup-final",
+      "best": ["Hugo Lloris"],
+      "bestScore": 361
+    },
+    {
+      "id": "games-only-world-cup-semi",
+      "most": "games",
+      "filter": "world-cup-semi",
+      "best": ["Ashley Young"],
+      "bestScore": 485
     },
     {
       "id": "games-only-euros-winners",

@@ -643,3 +643,34 @@ export function heightCm(text) {
   else if (c) cm = Number(c[1]);
   return cm && cm >= 150 && cm <= 210 ? Math.round(cm) : null;
 }
+
+/**
+ * Who played in a match, from its line-up tables (in a World Cup knockout-stage or final article): each row's linked
+ * player, as written in the link (a redirect, sometimes). Starters count, and substitutes only if they came on
+ * ({{subon}}): some articles list the unused ones too.
+ */
+export function lineup(text) {
+  const out = new Set();
+  let bench = false;
+  for (const line of text.split("\n")) {
+    if (line.startsWith("{|")) bench = false;
+    else if (/'''\s*(?:Substitut|Manager|Coach|Head coach)/i.test(line)) bench = true;
+    // |GK ||'''1''' ||[[Hugo Lloris]] (or the position as {{abbr|LB|Left-back}})
+    const m = line.match(/^\|\s*(?:\{\{\s*abbr\s*\|\s*[A-Z]{2,3}\s*\|[^}]*\}\}|[A-Z]{2,3})\s*\|\|[^|]*\|\|\s*(?:'')?\[\[([^\]|#]+)/);
+    if (m && (!bench || /\{\{\s*sub\s*on/i.test(line))) out.add(m[1].trim());
+  }
+  return [...out];
+}
+
+/**
+ * The matches under a level-2 heading ("==Semi-finals=="): each ===match=== section's text, and the match's own
+ * article when it has one ({{main|Brazil v Germany (2014 FIFA World Cup)}}), where its line-ups are then.
+ */
+export function matches(article, heading) {
+  const m = article.match(new RegExp(`\\n==\\s*${heading.source}\\s*==[^\\n]*\\n([\\s\\S]*?)(?=\\n==[^=]|$)`, "i"));
+  if (!m) return [];
+  return m[1]
+    .split(/\n(?====[^=])/)
+    .filter((s) => s.startsWith("==="))
+    .map((text) => ({ text, main: text.match(/\{\{\s*main(?: article)?\s*\|\s*([^|}]+)/i)?.[1].trim() ?? null }));
+}
