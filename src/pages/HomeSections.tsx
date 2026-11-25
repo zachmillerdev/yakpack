@@ -1,5 +1,5 @@
 // The top of Yak Pack's home page: Today's puzzles (every game's daily) and Play with friends (rooms, and the TV).
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import type { DailyOverview } from "../lib/apiTypes";
 import { fetchDailyOverview } from "../lib/daily/api";
@@ -30,13 +30,6 @@ export function TodaysPuzzles() {
     fetchDailyOverview().then(setOverview, () => {});
   }, []);
 
-  // On a phone the row reorders once the statuses arrive (see the CSS); the browser would keep the old first icon
-  // in view, so start the row from the beginning again.
-  const row = useRef<HTMLUListElement>(null);
-  useLayoutEffect(() => {
-    if (row.current) row.current.scrollLeft = 0;
-  }, [overview]);
-
   // Until the server answers, every tile is there (today's day is known here), just without its status.
   const day = overview?.day ?? dailyDay();
   const status = (slug: string) => overview?.games.find((g) => g.game === slug)?.status;
@@ -54,14 +47,14 @@ export function TodaysPuzzles() {
         )}
       </div>
       <p className={styles.todaySub}>New every day, same for everyone.</p>
-      {/* Phones only: how many are done, over a row of icons you swipe through (done ones last). */}
+      {/* Phones only: how many are done, over a row of icons you swipe through. */}
       <div className={styles.todayProgress} aria-hidden="true">
         <span>
           <i style={{ width: `${(done / DAILY_GAMES.length) * 100}%` }} />
         </span>
         {`${done} of ${DAILY_GAMES.length} done`}
       </div>
-      <ul className={styles.todayGrid} ref={row}>
+      <ul className={styles.todayGrid}>
         {DAILY_GAMES.map(({ slug, name }) => {
           const s = status(slug);
           return (

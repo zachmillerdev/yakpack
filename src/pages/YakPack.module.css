@@ -1034,8 +1034,8 @@
 
 /* A phone: the daily tiles stand up, the cards stack, and no "Open it here" (a phone isn't the TV). */
 @media (max-width: 680px) {
-  /* Today's puzzles: how many are done, then one row of icons that scrolls sideways: any you're partway through first, the ones you've done last.
-     The last icon in view is cut off and fades out, to show there are more. */
+  /* Today's puzzles: how many are done, then one row of icons (in the games' order) that scrolls sideways. The last
+     icon in view is cut off and fades out, to show there are more. */
   .todayProgress {
     display: flex;
     align-items: center;
@@ -1082,14 +1082,6 @@
     flex: none;
     width: 62px;
     scroll-snap-align: start;
-  }
-
-  .todayGrid .started {
-    order: -1;
-  }
-
-  .todayGrid .finished {
-    order: 2;
   }
 
   .todayTile {
