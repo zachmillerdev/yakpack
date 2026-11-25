@@ -232,18 +232,13 @@ function DailyResultsView({
               {info.name(r.number)} · {longDate(r.day)}
             </span>
             {Badge && <Badge r={r} />}
-            {info.topFirst ? (
-              <>
-                {top != null && (
-                  <div className={styles.topHeadline}>
-                    <TopPill top={top} big />
-                  </div>
-                )}
+            {info.bareScore ? (
+              <div className={styles.bareScore}>
                 <div className={styles.score}>
                   <span className={ui.digits}>{r.total.toLocaleString("en-US")}</span>
-                  <small> {info.unit?.(r) ?? "points"}</small>
                 </div>
-              </>
+                <TopPill top={top} big />
+              </div>
             ) : (
               <div className={styles.resultsHead}>
                 <div className={styles.score}>

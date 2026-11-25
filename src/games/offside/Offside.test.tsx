@@ -196,10 +196,11 @@ describe("the results", () => {
     renderApp(`/offside/daily/${day}`);
   }
 
-  it("leads with Top %, then your score in goals, your team and the best possible team", async () => {
+  it("shows the score with Top % beside it, then your team and the best possible team", async () => {
     showResults(1, 947);
-    expect((await screen.findAllByText(/^Top \d+%$/)).length).toBeGreaterThan(0);
-    expect(screen.getByText("Premier League goals")).toBeInTheDocument();
+    // Just the number, with Top % beside it: the question's chips say what it counts.
+    const [pill] = await screen.findAllByText(/^Top \d+%$/);
+    expect(pill.parentElement!.textContent).toMatch(/^947Top \d+%$/);
     expect(await screen.findByText("Your team")).toBeInTheDocument();
     expect(screen.getByText("Best possible team")).toBeInTheDocument();
     expect(screen.getByText("Total").nextElementSibling!.textContent).toBe("947");

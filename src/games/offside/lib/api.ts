@@ -4,7 +4,7 @@ import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
 import type { OffsideGameResult } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
 import type { Round } from "../data";
-import { STATS, pickBand, type Stat } from "../settings";
+import { pickBand } from "../settings";
 import { statOf } from "../data";
 
 /** "Daily lineup #12" */
@@ -23,11 +23,9 @@ export const OFFSIDE_DAILY_INFO: DailyInfo = {
   itemWord: "round",
   past: { label: "Past lineups", path: "/offside/past-lineups" },
   evenCards: false,
-  topFirst: true,
-  unit: (r) => {
-    const most = r.items[0]?.id.split("-")[0];
-    return most && most in STATS ? STATS[most as Stat].many : "points";
-  },
+  // Just the number, with Top % beside it: the question's chips, just above, say what it counts ("Premier League goals
+  // in one season" after the number was a mouthful).
+  bareScore: true,
   // "Offside #12 · Top 8%", then a square per pick for how good it was, or 🚩 for an offside one. No numbers or
   // names: they'd give the question away.
   shareText: async (r, top) => {

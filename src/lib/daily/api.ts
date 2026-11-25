@@ -28,8 +28,11 @@ export interface DailyInfo {
    * list (Slice's 5 categories); a long one would leave the summary mostly empty.
    */
   evenCards: boolean;
-  /** On the results page, Top % as the headline above the score (Offside), in place of the score with Top % beside it. */
-  topFirst?: boolean;
+  /**
+   * On the results page, the total alone with Top % right beside it (Offside: the question's chips, just above, say
+   * what it counts), in place of the total with its unit or max and Top % at the far side.
+   */
+  bareScore?: boolean;
   /** What the total is counted in, for the results page ("goals"), in place of "points". */
   unit?: (r: Extract<DailyResults, { status: "finished" }>) => string;
   /** The results page's button to the full game ("See answers"). */

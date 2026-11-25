@@ -431,7 +431,11 @@
   color: var(--on-amber, #1d1300) !important;
 }
 
-/* Top % as the headline, above the score (a game with topFirst, like Offside). */
-.topHeadline {
-  margin: 10px 0 6px;
+/* The total alone, Top % right beside it (a game with bareScore, like Offside). */
+.bareScore {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
 }
