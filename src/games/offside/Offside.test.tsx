@@ -128,7 +128,7 @@ describe("playing the Daily", () => {
     expect(screen.getAllByText("🇪🇸")).toHaveLength(2);
     await pick("Thierry Henry");
     expect(await screen.findByText("🚩 Offside!")).toBeInTheDocument();
-    expect(screen.getByText("Picks that don't fit score nothing.")).toBeInTheDocument();
+    expect(screen.queryByText(/score nothing/)).not.toBeInTheDocument();
     expect(screen.getByText("🇫🇷").className).toMatch(/pickLimitedOver/);
     expect(screen.getByText("175").className).toMatch(/pickVoid/);
   });

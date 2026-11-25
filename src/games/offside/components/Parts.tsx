@@ -39,7 +39,6 @@ export function RuleBar({ q, used = 0, team = false }: { q: Shown; used?: number
             </>
           )}
         </span>
-        {over && <span className={styles.limitRule}>Picks that don't fit score nothing.</span>}
       </div>
     );
   }
