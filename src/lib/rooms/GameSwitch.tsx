@@ -2,6 +2,7 @@
 // game's room, and the note there saying who switched.
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { FROM_HOME, useFromHome } from "../daily/useBackToDaily";
 import { SWITCH_GAMES, type MovedMessage, type SwitchGame } from "./switch";
 import ui from "../../games/ballpark/components/ui.module.css";
 import styles from "./GameSwitch.module.css";
@@ -107,20 +108,33 @@ export function GameSwitch({
   );
 }
 
-/** How a page is opened after a move: who you are, and who switched. */
+/** How a page is opened after a move: who you are, and who switched (and FROM_HOME's `from`, if the room was). */
 interface MoveState {
   name: string;
   movedBy: string;
+  from?: string;
 }
 
 /** Once the room's moved to another game, go to that game's room, as the same name. */
 export function useFollowMove(moved: MovedMessage | null, name: string): void {
   const navigate = useNavigate();
+  const fromHome = useOpenedFromHome();
   useEffect(() => {
     if (!moved) return;
-    const state: MoveState = { name, movedBy: moved.by };
+    // A room opened from Yak Pack's home page still leaves to it after a switch.
+    const state: MoveState = { name, movedBy: moved.by, ...(fromHome ? FROM_HOME : {}) };
     void navigate(`/${moved.game}?room=${moved.code}`, { replace: true, state });
-  }, [moved, name, navigate]);
+  }, [moved, name, navigate, fromHome]);
+}
+
+/**
+ * Whether this game's page was opened from Yak Pack's home page (Create a room or Join there, with FROM_HOME), so
+ * leaving the room goes back there. Read once: entering and leaving a room change the address and lose the state.
+ */
+export function useOpenedFromHome(): boolean {
+  const fromHome = useFromHome();
+  const [opened] = useState(fromHome);
+  return opened;
 }
 
 /** On a game's page: arrived by a move (useFollowMove), so the name to join as, and who switched. */

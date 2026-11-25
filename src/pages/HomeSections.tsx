@@ -101,7 +101,7 @@ export function PlayWithFriends() {
       if (res.status === 429) throw new Error("You've created several rooms in the last minute. Wait a moment and try again.");
       if (!res.ok) throw new Error("Couldn't create a room right now. Try again in a moment.");
       const { code: newCode } = (await res.json()) as { code: string };
-      void navigate(`/slice?room=${newCode}`);
+      void navigate(`/slice?room=${newCode}`, { state: FROM_HOME });
     } catch (err) {
       setCreateError(err instanceof Error ? err.message : "Couldn't create a room right now.");
       setCreating(false);
@@ -125,7 +125,7 @@ export function PlayWithFriends() {
       }
       if (!res.ok) throw new Error(String(res.status));
       const { game } = (await res.json()) as { game: string };
-      void navigate(`/${game}?room=${c}`);
+      void navigate(`/${game}?room=${c}`, { state: FROM_HOME });
     } catch {
       setError("Couldn't check that code. Try again.");
     } finally {

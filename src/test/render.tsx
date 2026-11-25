@@ -4,12 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router";
 import App from "../App";
 
-/** Where the app is now (path and query), kept up to date as it navigates. */
-export const location = { current: "" };
+/** Where the app is now (path and query, and the link state it was opened with), kept up to date as it navigates. */
+export const location: { current: string; state?: unknown } = { current: "" };
 
 function TrackLocation() {
   const l = useLocation();
   location.current = l.pathname + l.search;
+  location.state = l.state;
   return null;
 }
 

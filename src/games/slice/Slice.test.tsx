@@ -440,6 +440,33 @@ describe("in a room", () => {
     expect(screen.getByLabelText("Join with a code")).toHaveValue("KQTR");
   });
 
+  it("goes back to Yak Pack's home page when you leave a room made there", async () => {
+    api({ "POST /api/slice/rooms": { code: "KQTR" } });
+    const { user } = renderApp("/");
+    await user.click(screen.getByRole("button", { name: "Create a room" }));
+    await inRoom();
+    await user.click(screen.getByRole("button", { name: "Leave room" }));
+    await waitFor(() => expect(location.current).toBe("/"));
+  });
+
+  it("still goes back there after the room switches game", async () => {
+    api({ "POST /api/slice/rooms": { code: "KQTR" } });
+    const { user } = renderApp("/");
+    await user.click(screen.getByRole("button", { name: "Create a room" }));
+    const ws = await inRoom();
+    act(() => ws.receive({ type: "moved", game: "dibs", code: "KQTR", by: "Ann" }));
+    await waitFor(() => expect(location.current).toBe("/dibs?room=KQTR"));
+    expect(location.state).toMatchObject({ from: "/", name: "Ann" });
+  });
+
+  it("stays on Slice's page when you leave a room opened from a link", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/slice?room=KQTR");
+    await inRoom();
+    await user.click(screen.getByRole("button", { name: "Leave room" }));
+    expect(location.current).toBe("/slice");
+  });
+
   it("goes back home when the room's full, saying so", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     renderApp("/slice?room=KQTR");
