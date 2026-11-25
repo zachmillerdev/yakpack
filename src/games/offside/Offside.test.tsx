@@ -11,6 +11,7 @@ import { api, calls, type ApiCall } from "../../test/api";
 import { dailyDay } from "../../lib/daily/daily";
 import type { DailyResults, DailyToday, OffsideGameResult } from "../../lib/apiTypes";
 import { getPlayer } from "./data";
+import { OFFSIDE_DAILY_INFO } from "./lib/api";
 
 const day = dailyDay();
 const QUESTION = { id: "goals-titles-1", most: "goals", limited: "titles", limit: 1 };
@@ -206,6 +207,13 @@ describe("the results", () => {
     expect((await screen.findByText("260")).className).toMatch(/pickVoid/);
     expect(screen.getByText("Total").nextElementSibling!.textContent).toBe("687");
     expect(screen.queryByText("−260")).toBeNull();
+  });
+
+  it("shares a square per pick, with a flag for an offside one, and no numbers or names", async () => {
+    showResults(0, 687, [false, true, false, false, false]);
+    const r = { status: "finished", day, number: 3, total: 687, counts: [], items: [], gameId: "g_9" } satisfies DailyResults;
+    // Shearer is offside; the rest are all at least 75% of the best team's average pick.
+    expect(await OFFSIDE_DAILY_INFO.shareText!(r, 8)).toEqual(["Offside #3 · Top 8%", "🟩🚩🟩🟩🟩"]);
   });
 });
 

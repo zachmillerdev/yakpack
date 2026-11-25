@@ -28,17 +28,17 @@ export const OFFSIDE_DAILY_INFO: DailyInfo = {
     const most = r.items[0]?.id.split("-")[0];
     return most && most in STATS ? STATS[most as Stat].many : "points";
   },
-  // "Offside #12 · Top 8%", then a square per pick (how good it was; an offside pick is 🟥) and 🚩
-  // if the team was offside. No numbers or names: they'd give the question away.
+  // "Offside #12 · Top 8%", then a square per pick for how good it was, or 🚩 for an offside one. No numbers or
+  // names: they'd give the question away.
   shareText: async (r, top) => {
     const head = `Offside #${r.number}${top != null ? ` · Top ${top}%` : ""}`;
     if (!r.gameId) return [head];
     const g = await fetchGame(r.gameId);
     const average = g.bestScore / g.best.length;
     const squares = g.picks
-      .map((p, i) => ({ high: "🟩", middle: "🟨", low: "🟥" })[pickBand(g.offsidePicks[i] ? 0 : statOf(p, g.question), average)])
+      .map((p, i) => (g.offsidePicks[i] ? "🚩" : { high: "🟩", middle: "🟨", low: "🟥" }[pickBand(statOf(p, g.question), average)]))
       .join("");
-    return [head, `${squares}${g.offside ? " 🚩" : ""}`];
+    return [head, squares];
   },
 };
 
