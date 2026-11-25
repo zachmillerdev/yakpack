@@ -19,8 +19,8 @@ import {
   type ServerMessage,
   type Settings,
 } from "../src/games/offside/protocol";
-import { ANSWER_SECONDS, GAME, MAX_PLAYERS, QUESTION_COUNTS, answerPoints } from "../src/games/offside/settings";
-import { FRIENDS_QUESTIONS, getPlayer, knows, type Question } from "../src/games/offside/data";
+import { ANSWER_SECONDS, GAME, MAX_PLAYERS, QUESTION_COUNTS } from "../src/games/offside/settings";
+import { FRIENDS_QUESTIONS, filterOf, getPlayer, knows, pickPoints, roundOf, type Question } from "../src/games/offside/data";
 import type { Env } from "./env";
 import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
@@ -346,8 +346,12 @@ export class OffsideRoom extends DurableObject<Env> {
     const ids = FRIENDS_QUESTIONS.map((q) => q.id);
     const fresh = shuffle(ids.filter((id) => !room.asked.includes(id)));
     const old = shuffle(ids.filter((id) => room.asked.includes(id)));
-    // One question per pairing (most goals with a titles limit, say) before any pairing comes back with another limit.
-    const pairing = (id: string) => id.split("-").slice(0, 2).join("-");
+    // One question per pairing (most goals with a titles limit, or with a nation filter, say) before any pairing comes
+    // back with another limit or filter.
+    const pairing = (id: string) => {
+      const q = question(id)!;
+      return `${q.most}-${filterOf(q)?.trait ?? q.limited}`;
+    };
     const order = [...fresh, ...old];
     const firsts = order.filter((id, i) => order.findIndex((o) => pairing(o) === pairing(id)) === i);
     room.questions = [...firsts, ...order.filter((id) => !firsts.includes(id))].slice(0, room.settings.questions);
@@ -379,7 +383,7 @@ export class OffsideRoom extends DurableObject<Env> {
     if (!q) return;
     for (const p of room.players) {
       const pick = room.picks[p.id] ? getPlayer(room.picks[p.id]) : undefined;
-      if (pick) p.score += answerPoints(pick[q.most], pick[q.limited], q.limit, q.bestScore);
+      if (pick) p.score += pickPoints(pick, q);
     }
   }
 
@@ -471,15 +475,15 @@ export class OffsideRoom extends DurableObject<Env> {
     const picks = room.phase === "over" ? (room.history[room.index] ?? {}) : room.picks;
     const shown = (id: string) => {
       const p = getPlayer(id);
-      return p && q ? { id: p.id, name: p.name, most: p[q.most], limited: p[q.limited] } : null;
+      return p && q ? { id: p.id, name: p.name, most: p[q.most], ...(q.limited ? { limited: p[q.limited] } : {}) } : null;
     };
     const answers: Answer[] =
       showing && q
         ? room.players
             .filter((p) => !p.left)
             .map((p) => {
-              const pick = picks[p.id] ? shown(picks[p.id]) : null;
-              return { playerId: p.id, pick, points: pick ? answerPoints(pick.most, pick.limited, q.limit, q.bestScore) : 0 };
+              const player = picks[p.id] ? getPlayer(picks[p.id]) : undefined;
+              return { playerId: p.id, pick: player ? shown(player.id) : null, points: player ? pickPoints(player, q) : 0 };
             })
             .sort((a, b) => b.points - a.points)
         : [];
@@ -499,7 +503,7 @@ export class OffsideRoom extends DurableObject<Env> {
         })),
       index: room.index,
       count: inGame ? room.questions.length : room.settings.questions,
-      question: q ? { id: q.id, most: q.most, limited: q.limited, limit: q.limit } : null,
+      question: q ? roundOf(q) : null,
       deadline: room.phase === "question" ? room.deadline : null,
       answers,
       best: showing && q ? shown(q.best[0]) : null,

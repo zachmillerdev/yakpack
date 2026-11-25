@@ -1,14 +1,34 @@
 // Offside's data (built by scripts/offside/build.mjs from Wikipedia) and scoring rules. After a rebuild, these check the
 // well-known players still match their official Premier League numbers, and every question's best answer is right.
 import { describe, expect, it } from "vitest";
-import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getPlayer, knows, questionTitle, roundOptions } from "./data";
+import {
+  DAILY_QUESTIONS,
+  FRIENDS_QUESTIONS,
+  PLAYERS,
+  filterOf,
+  getDailyQuestion,
+  getPlayer,
+  knows,
+  pickFits,
+  pickPoints,
+  questionTitle,
+  roundOptions,
+  ruleCell,
+  ruleText,
+  teamResult,
+} from "./data";
+import { FILTERS, filterLabel, getFilter } from "./filters";
 import { TEAM_SIZE, count, penalty, pickBand, score, shortCount } from "./settings";
 import {
   LEAGUES_ABROAD,
+  birthYear,
   careerTotals,
   clubSpells,
+  heightCm,
   honourCount,
+  nations,
   playerOfTheMonth,
+  positions,
   premierLeagueSeasons,
   premierLeagueTitles,
   seasonEurope,
@@ -61,10 +81,70 @@ describe("players", () => {
 describe("unknown stats", () => {
   it("leaves a player out of rounds that need a stat their article doesn't give", () => {
     const missing = PLAYERS.find((p) => p.unknown?.includes("europe"))!;
-    const round = { most: "goals" as const, limited: "europe" as const };
+    const round = { most: "goals" as const, limited: "europe" as const, limit: 0 };
     expect(knows(missing, round)).toBe(false);
     expect(roundOptions(round).some((o) => o.id === missing.id)).toBe(false);
-    expect(roundOptions({ most: "goals", limited: "titles" }).some((o) => o.id === missing.id)).toBe(true);
+    expect(roundOptions({ most: "goals", limited: "titles", limit: 0 }).some((o) => o.id === missing.id)).toBe(true);
+  });
+
+  it("leaves a player out of filter rounds their article can't settle, but lists everyone else, fitting or not", () => {
+    const tall = { most: "goals" as const, filter: "6ft3-or-taller" };
+    const unknown = PLAYERS.find((p) => p.traits.h == null)!;
+    expect(knows(unknown, tall)).toBe(false);
+    const options = new Set(roundOptions(tall).map((o) => o.id));
+    expect(options.has(unknown.id)).toBe(false);
+    expect(options.has("Peter Crouch")).toBe(true);
+    expect(options.has("Jermain Defoe")).toBe(true);
+  });
+});
+
+describe("traits", () => {
+  it.each([
+    ["Alan Shearer", { n: ["ENG"], p: "F", b: 1970, h: 183, s: [1992, 2005] }],
+    ["Fernando Torres", { n: ["ESP"], p: "F", b: 1984, w: [2010], e: [2008, 2012] }],
+    // Born in Brazil, played for Spain: both. Born in England, played for Ireland: both.
+    ["Diego Costa", { n: ["BRA", "ESP"] }],
+    ["Kevin Kilbane", { n: ["ENG", "IRL"] }],
+    // A winger is a midfielder and a forward; a full-back is a defender; the main position is the first listed.
+    ["Aaron Lennon", { p: "MF", h: 165 }],
+    ["Gary Neville", { p: "D" }],
+    ["Peter Crouch", { h: 201 }],
+    ["Clint Dempsey", { n: ["USA"] }],
+  ])("%s is right", (id, traits) => {
+    expect(getPlayer(id)!.traits).toMatchObject(traits);
+  });
+
+  it("knows most players' nations, positions, birth years and heights", () => {
+    const share = (has: (p: (typeof PLAYERS)[number]) => boolean) => PLAYERS.filter(has).length / PLAYERS.length;
+    expect(share((p) => !!p.traits.n?.length)).toBeGreaterThan(0.99);
+    expect(share((p) => !!p.traits.p)).toBeGreaterThan(0.99);
+    expect(share((p) => p.traits.b != null)).toBeGreaterThan(0.99);
+    expect(share((p) => p.traits.h != null)).toBeGreaterThan(0.95);
+  });
+
+  it("reads a nation from categories and national teams, leaving out youth teams and clubs", () => {
+    const table = [
+      { code: "ESP", categories: ["Spanish"], teams: ["Spain"] },
+      { code: "BRA", categories: ["Brazilian"], teams: ["Brazil"] },
+    ];
+    const text = `| nationalteam1 = [[Spain national under-21 football team|Spain U21]]
+| nationalteam2 = [[Brazil national football team|Brazil]]
+[[Category:Spanish footballers]]
+[[Category:Real Madrid CF footballers]]`;
+    expect(nations(text, table)).toEqual(["BRA", "ESP"]);
+    expect(nations("[[Category:Real Madrid CF footballers]]", table)).toEqual([]);
+  });
+
+  it("reads a main position, a birth year and a height in any of the infobox's ways of writing them", () => {
+    expect(positions("| position = [[Defender (association football)#Centre-back|Centre-back]], [[Midfielder]]")).toBe("D");
+    expect(positions("| position = [[Winger (association football)|Winger]]")).toBe("MF");
+    expect(positions("| position = \n| other = x")).toBe("");
+    expect(birthYear("| birth_date = {{birth date and age|df=yes|1984|3|20}}")).toBe(1984);
+    expect(heightCm("| height = {{convert|1.86|m|order=flip}}<ref>x</ref>")).toBe(186);
+    expect(heightCm("| height = 1.75 m")).toBe(175);
+    expect(heightCm("| height = {{height|ft=6|in=2}}")).toBe(188);
+    expect(heightCm("| height = 5 ft 7 in")).toBe(170);
+    expect(heightCm("| height = \n| position = x")).toBeNull();
   });
 });
 
@@ -75,27 +155,50 @@ describe("questions", () => {
       const team = q.best.map((id) => getPlayer(id)!);
       expect(team, q.id).toHaveLength(TEAM_SIZE);
       expect(new Set(q.best).size, q.id).toBe(TEAM_SIZE);
-      expect(
-        team.reduce((n, p) => n + p[q.limited], 0),
-        q.id,
-      ).toBeLessThanOrEqual(q.limit);
-      expect(
-        team.reduce((n, p) => n + p[q.most], 0),
-        q.id,
-      ).toBe(q.bestScore);
+      const result = teamResult(team, q);
+      expect(result.offside, q.id).toBe(false);
+      expect(result.score, q.id).toBe(q.bestScore);
+      // With a filter, nobody left out who'd do better than the team's weakest.
+      if (filterOf(q)) {
+        const weakest = Math.min(...team.map((p) => p[q.most]));
+        const better = PLAYERS.filter((p) => knows(p, q) && pickFits(p, q) && !q.best.includes(p.id) && p[q.most] > weakest);
+        expect(
+          better.map((p) => p.name),
+          q.id,
+        ).toEqual([]);
+      }
     }
   });
 
   it("has the best single player for each question with friends", () => {
     for (const q of FRIENDS_QUESTIONS) {
-      const most = Math.max(...PLAYERS.filter((p) => knows(p, q) && p[q.limited] <= q.limit).map((p) => p[q.most]));
+      const ok = PLAYERS.filter((p) => knows(p, q) && (filterOf(q) ? pickFits(p, q) : p[q.limited!] <= q.limit!));
+      const most = Math.max(...ok.map((p) => p[q.most]));
       expect(q.bestScore, q.id).toBe(most);
       expect(getPlayer(q.best[0])![q.most], q.id).toBe(most);
     }
   });
+
+  it("has filter rounds of every kind, in the Daily and with friends", () => {
+    const kinds = (qs: typeof DAILY_QUESTIONS) => new Set(qs.map((q) => filterOf(q)?.trait).filter(Boolean));
+    expect([...kinds(DAILY_QUESTIONS)].sort()).toEqual(["born", "euros", "height", "nation", "played", "position", "worldCup"]);
+    expect(kinds(FRIENDS_QUESTIONS).size).toBe(7);
+    expect(FILTERS.every((f) => getFilter(f.id) === f)).toBe(true);
+  });
 });
 
 describe("scoring", () => {
+  it("counts nothing for picks that don't fit a filter, and says the team's offside", () => {
+    const q = getDailyQuestion("goals-only-spanish")!;
+    const team = ["Fernando Torres", "David Silva", "Diego Costa", "Juan Mata", "Thierry Henry"].map((id) => getPlayer(id)!);
+    const result = teamResult(team, q);
+    expect(result).toMatchObject({ used: 1, offside: true, total: result.score + 175 });
+    // With friends: 0 for a pick that doesn't fit, out of 100 against the best otherwise.
+    const friends = FRIENDS_QUESTIONS.find((f) => f.id === "goals-only-spanish")!;
+    expect(pickPoints(getPlayer("Thierry Henry")!, friends)).toBe(0);
+    expect(pickPoints(getPlayer("Fernando Torres")!, friends)).toBe(100);
+  });
+
   it("takes a quarter off for each one over a small limit", () => {
     expect(penalty(3, 3)).toBe(0);
     expect(penalty(4, 3)).toBe(0.25);
@@ -118,6 +221,40 @@ describe("scoring", () => {
 });
 
 describe("labels", () => {
+  it("says a round's rule: a max, or a filter", () => {
+    expect(ruleText({ limited: "titles", limit: 3 })).toBe("Max 3 Premier League titles");
+    expect(ruleText({ filter: "spanish" })).toBe("Spanish players only");
+    expect(FILTERS.map((f) => filterLabel(f))).toEqual(
+      expect.arrayContaining([
+        "Defenders only",
+        "Born in the 1990s",
+        "Born before 1970",
+        "Under 5′8″",
+        "6′3″ or taller",
+        "Played in the 2000s",
+        "World Cup winners",
+        "Euros winners",
+      ]),
+    );
+  });
+
+  it("shows what a pick is, in the filter's column", () => {
+    const torres = getPlayer("Fernando Torres")!;
+    const costa = getPlayer("Diego Costa")!;
+    expect(ruleCell(torres, { filter: "spanish" })).toBe("🇪🇸");
+    expect(ruleCell(costa, { filter: "brazilian" })).toBe("🇧🇷");
+    expect(ruleCell(costa, { filter: "spanish" })).toBe("🇪🇸");
+    expect(ruleCell(torres, { filter: "defenders" })).toBe("FWD");
+    expect(ruleCell(getPlayer("Aaron Lennon")!, { filter: "midfielders" })).toBe("Winger");
+    expect(ruleCell(torres, { filter: "born-1990s" })).toBe("1984");
+    expect(ruleCell(getPlayer("Peter Crouch")!, { filter: "under-5ft8" })).toBe("6′7″");
+    expect(ruleCell(torres, { filter: "played-2000s" })).toBe("2007–14");
+    expect(ruleCell(getPlayer("Alan Shearer")!, { filter: "played-2000s" })).toBe("1992–2006");
+    expect(ruleCell(torres, { filter: "world-cup-winners" })).toBe("2010");
+    expect(ruleCell(getPlayer("Alan Shearer")!, { filter: "world-cup-winners" })).toBe("No");
+    expect(ruleCell(torres, { limited: "titles", limit: 0 })).toBe("0");
+  });
+
   it("says what a number is in a few words, one or many", () => {
     expect(shortCount(208, "goals")).toBe("208 PL goals");
     expect(shortCount(1, "clubs")).toBe("1 PL club");

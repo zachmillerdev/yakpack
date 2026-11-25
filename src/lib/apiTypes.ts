@@ -1,5 +1,6 @@
 // The shapes of the site's API responses, shared by the Worker (which sends them) and the pages (which read them).
-import type { Stat as OffsideStat } from "../games/offside/settings";
+import type { Player as OffsidePlayerData, Round as OffsideRound } from "../games/offside/data";
+import type { ShownPick as OffsidePick } from "../games/offside/protocol";
 
 /** GET /api/me */
 export interface Me {
@@ -120,12 +121,12 @@ export interface DibsStats {
   third: number;
 }
 
-/** One player in an Offside game, with every stat (the round says which two count). */
-export type OffsidePlayer = { id: string; name: string } & Record<OffsideStat, number>;
+/** One player in an Offside game, with every stat and trait (the round says which count). */
+export type OffsidePlayer = OffsidePlayerData;
 
 /**
- * One Offside Daily: the question, your team in pick order, your score (after any penalty for going over), and the
- * best possible team.
+ * One Offside Daily: the question, your team in pick order, your score (after any penalty for going over the limit, or
+ * less the picks that don't fit its filter), and the best possible team.
  */
 export interface OffsideGameResult {
   id: string;
@@ -135,12 +136,16 @@ export interface OffsideGameResult {
   number: number;
   finishedAt: number;
   isYou: boolean;
-  question: { id: string; most: OffsideStat; limited: OffsideStat; limit: number };
+  question: OffsideRound;
   picks: OffsidePlayer[];
-  /** Your team's total before any penalty, how much of the limit it used, and your score. */
+  /**
+   * Your team's total before any penalty, how much of the limit it used (with a filter: how many picks don't fit), your
+   * score, and whether it was offside.
+   */
   total: number;
   used: number;
   score: number;
+  offside: boolean;
   best: OffsidePlayer[];
   bestScore: number;
 }
@@ -153,10 +158,10 @@ export interface OffsideFriendsResult {
   finishedAt: number;
   players: { name: string; score: number; place: number; isYou: boolean }[];
   questions: {
-    question: { id: string; most: OffsideStat; limited: OffsideStat; limit: number };
-    best: { id: string; name: string; most: number; limited: number } | null;
+    question: OffsideRound;
+    best: OffsidePick | null;
     /** Best first. */
-    answers: { name: string; pick: { id: string; name: string; most: number; limited: number } | null; points: number }[];
+    answers: { name: string; pick: OffsidePick | null; points: number }[];
   }[];
 }
 

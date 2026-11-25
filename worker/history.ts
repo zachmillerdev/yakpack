@@ -13,8 +13,8 @@ import type {
   OffsidePlayer,
   SliceGameResult,
 } from "../src/lib/apiTypes";
-import { FRIENDS_QUESTIONS, getDailyQuestion, getPlayer } from "../src/games/offside/data";
-import { GAME as OFFSIDE, STAT_KEYS, answerPoints, score as offsideScore } from "../src/games/offside/settings";
+import { FRIENDS_QUESTIONS, getDailyQuestion, getPlayer, pickPoints, roundOf, teamResult } from "../src/games/offside/data";
+import { GAME as OFFSIDE, STAT_KEYS } from "../src/games/offside/settings";
 import { bestMissed, gridById, scoringGrid, wordPoints } from "./dibs-data";
 import { DAILY_SECONDS } from "../src/games/dibs/settings";
 import type { Env } from "./env";
@@ -422,10 +422,9 @@ function offsideGame(loaded: Loaded, viewer: User | null): OffsideGameResult | O
   if (!player || !question) return null;
   // A player who has since left the list (a rebuild that couldn't read their article) shows with no stats.
   const shown = (id: string): OffsidePlayer =>
-    getPlayer(id) ?? ({ id, name: id, ...Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) } as OffsidePlayer);
+    getPlayer(id) ?? ({ id, name: id, traits: {}, ...Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) } as OffsidePlayer);
   const picks = settings.picks.map(shown);
-  const total = picks.reduce((n, p) => n + p[question.most], 0);
-  const used = picks.reduce((n, p) => n + p[question.limited], 0);
+  const result = teamResult(picks, question);
   return {
     id: game.id,
     gameType: OFFSIDE,
@@ -434,16 +433,9 @@ function offsideGame(loaded: Loaded, viewer: User | null): OffsideGameResult | O
     number: settings.number,
     finishedAt: game.finished_at,
     isYou: viewer?.id === player.user_id,
-    question: {
-      id: question.id,
-      most: question.most as "goals" | "games",
-      limited: question.limited as "titles" | "games" | "clubs",
-      limit: question.limit,
-    },
+    question: roundOf(question),
     picks,
-    total,
-    used,
-    score: offsideScore(total, used, question.limit),
+    ...result,
     best: question.best.map(shown),
     bestScore: question.bestScore,
   };
@@ -463,15 +455,15 @@ function offsideFriendsGame({ game, players }: Loaded, viewer: User | null): Off
       if (!q) return [];
       const shown = (pid: string) => {
         const p = getPlayer(pid);
-        return p ? { id: p.id, name: p.name, most: p[q.most], limited: p[q.limited] } : null;
+        return p ? { id: p.id, name: p.name, most: p[q.most], ...(q.limited ? { limited: p[q.limited] } : {}) } : null;
       };
       const answers = players.map(({ display_name: name }) => {
-        const pick = picks[name] ? shown(picks[name]) : null;
-        return { name, pick, points: pick ? answerPoints(pick.most, pick.limited, q.limit, q.bestScore) : 0 };
+        const player = picks[name] ? getPlayer(picks[name]) : undefined;
+        return { name, pick: player ? shown(player.id) : null, points: player ? pickPoints(player, q) : 0 };
       });
       return [
         {
-          question: { id: q.id, most: q.most, limited: q.limited, limit: q.limit },
+          question: roundOf(q),
           best: shown(q.best[0]),
           answers: answers.sort((a, b) => b.points - a.points),
         },

@@ -4,8 +4,18 @@ import { DEFAULT_NAMES } from "../src/lib/rooms/names";
 import { describe, expect, it } from "vitest";
 import { OFFSIDE_DAILY } from "./offside-daily";
 import { ensureDays } from "./daily";
-import { DAILY_QUESTIONS, FRIENDS_QUESTIONS, PLAYERS, getDailyQuestion, getPlayer, knows } from "../src/games/offside/data";
-import { answerPoints, score } from "../src/games/offside/settings";
+import {
+  FRIENDS_QUESTIONS,
+  PLAYERS,
+  filterOf,
+  getDailyQuestion,
+  getPlayer,
+  knows,
+  pickFits,
+  pickPoints,
+  teamResult,
+  type Question,
+} from "../src/games/offside/data";
 import { dailyDay } from "../src/lib/daily/daily";
 import type { DailyToday, OffsideFriendsResult, OffsideGameResult } from "../src/lib/apiTypes";
 import type { RoomView } from "../src/games/offside/protocol";
@@ -65,26 +75,39 @@ describe("the Daily", () => {
     expect(game.picks.map((p) => p.id)).toEqual(q.best);
   });
 
-  it("takes points off a team that goes over the limit", async () => {
+  it.each(["goals-titles-1", "goals-only-spanish"])("takes points off a team that's offside (%s)", async (id) => {
     const ann = await newGuest();
-    await post(`/api/offside/daily/${day}/start`, ann.cookie);
-    const { question } = (await getJson<{ question: { id: string } }>(`/api/offside/daily/${day}/question`, ann.cookie)) as {
-      question: { id: string };
-    };
-    const q = getDailyQuestion(question.id)!;
-    // The 5 players with the most of what's limited: well over any limit.
-    const heavy = DAILY_QUESTIONS.flatMap((d) => d.best)
-      .filter((id, i, all) => all.indexOf(id) === i)
-      .map((id) => getPlayer(id)!)
-      .filter((p) => knows(p, q))
-      .sort((a, b) => b[q.limited] - a[q.limited])
-      .slice(0, 5);
-    const total = heavy.reduce((n, p) => n + p[q.most], 0);
-    const used = heavy.reduce((n, p) => n + p[q.limited], 0);
-    const res = await post(`/api/offside/daily/${day}/finish`, ann.cookie, { picks: heavy.map((p) => p.id) });
-    expect(((await res.json()) as { total: number }).total).toBe(score(total, used, q.limit));
+    await getJson(`/api/offside/daily/${day}/question`, ann.cookie);
+    const { item_ids } = (await env.DB.prepare("SELECT item_ids FROM daily WHERE game = 'offside' AND day = ?").bind(day).first<{
+      item_ids: string;
+    }>())!;
+    await env.DB.prepare("UPDATE daily SET item_ids = ? WHERE game = 'offside' AND day = ?")
+      .bind(JSON.stringify([id]), day)
+      .run();
+    try {
+      const q = getDailyQuestion(id)!;
+      // Over the limit, or (with a filter) two picks that don't fit, among the best team's first three.
+      const picks = [...q.best.slice(0, 3), ...offsidePicks(q, 2).map((p) => p.id)];
+      const res = await post(`/api/offside/daily/${day}/finish`, ann.cookie, { picks });
+      const result = teamResult(
+        picks.map((p) => getPlayer(p)!),
+        q,
+      );
+      expect(result.offside).toBe(true);
+      expect(((await res.json()) as { total: number }).total).toBe(result.score);
+      if (filterOf(q)) expect(result.score).toBe(q.best.slice(0, 3).reduce((n, p) => n + getPlayer(p)![q.most], 0));
+    } finally {
+      await env.DB.prepare("UPDATE daily SET item_ids = ? WHERE game = 'offside' AND day = ?").bind(item_ids, day).run();
+    }
   });
 });
+
+/** Players offside for a question, each with something of what counts: well over its limit, or not fitting its filter. */
+function offsidePicks(q: Question, n: number) {
+  return PLAYERS.filter((p) => knows(p, q) && p[q.most] > 0 && !q.best.includes(p.id))
+    .filter((p) => (filterOf(q) ? !pickFits(p, q) : p[q.limited!] > q.limit! + 1))
+    .slice(0, n);
+}
 
 // ── With friends ─────────────────────────────────────────────────────────
 
@@ -101,11 +124,6 @@ async function lobby(...names: string[]): Promise<{ code: string; players: P[]; 
     players.push(await join(code, name, { cookie: guest.cookie }));
   }
   return { code, players, cookies };
-}
-
-/** A player well over the question's limit (for testing the penalty), with something of what counts. */
-function overPick(q: (typeof FRIENDS_QUESTIONS)[number]) {
-  return PLAYERS.find((p) => knows(p, q) && p[q.limited] > q.limit + 1 && p[q.most] > 0)!;
 }
 
 describe("with friends", () => {
@@ -185,17 +203,17 @@ describe("with friends", () => {
       ids.push(shown.id);
       const q = FRIENDS_QUESTIONS.find((f) => f.id === shown.id)!;
       expect(shown).not.toHaveProperty("best");
-      // Ann picks the best answer; Bob picks someone over the limit.
+      // Ann picks the best answer; Bob picks someone offside (over the limit, or not fitting the filter).
       players[0].send({ type: "answer", pick: "Nobody FC" });
       players[0].send({ type: "answer", pick: q.best[0] });
       view = await players[1].state((r) => r.players[0].answered);
       expect(view.answers).toEqual([]);
-      const bob = overPick(q);
+      const bob = offsidePicks(q, 1)[0];
       players[1].send({ type: "answer", pick: bob.id });
       view = await players[0].state((r) => r.phase === "reveal" && r.index === i);
       expect(view.answers.map((a) => [a.playerId, a.points])).toEqual([
         [players[0].id, 100],
-        [players[1].id, answerPoints(bob[q.most], bob[q.limited], q.limit, q.bestScore)],
+        [players[1].id, pickPoints(bob, q)],
       ]);
       expect(view.best?.id).toBe(q.best[0]);
       // Only the host moves on.
@@ -205,8 +223,12 @@ describe("with friends", () => {
     }
     view = await players[0].state((r) => r.phase === "over");
     expect(new Set(ids).size).toBe(3);
-    // Different pairings (not "most goals, 0 titles" then "most goals, 1 title").
-    expect(new Set(ids.map((id) => id.split("-").slice(0, 2).join("-"))).size).toBe(3);
+    // Different pairings (not "most goals, 0 titles" then "most goals, 1 title", nor two nation filters).
+    const pairing = (id: string) => {
+      const q = FRIENDS_QUESTIONS.find((f) => f.id === id)!;
+      return `${q.most}-${filterOf(q)?.trait ?? q.limited}`;
+    };
+    expect(new Set(ids.map(pairing)).size).toBe(3);
     expect(view.players[0].score).toBe(300);
     expect(view.gameId).toMatch(/^g_/);
 

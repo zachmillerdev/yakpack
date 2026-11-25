@@ -423,6 +423,334 @@
       "limit": 1,
       "best": ["James Milner", "Gareth Barry", "Emile Heskey", "Mark Schwarzer", "Phil Neville"],
       "bestScore": 2846
+    },
+    {
+      "id": "goals-only-english",
+      "most": "goals",
+      "filter": "english",
+      "best": ["Alan Shearer", "Harry Kane", "Wayne Rooney", "Andy Cole", "Frank Lampard"],
+      "bestScore": 1045
+    },
+    {
+      "id": "goals-only-scottish",
+      "most": "goals",
+      "filter": "scottish",
+      "best": ["Duncan Ferguson", "Kevin Gallacher", "Steven Fletcher (footballer)", "Gary McAllister", "Paul Dickov"],
+      "bestScore": 261
+    },
+    {
+      "id": "goals-only-welsh",
+      "most": "goals",
+      "filter": "welsh",
+      "best": ["Ryan Giggs", "Craig Bellamy", "Gary Speed", "Mark Hughes", "John Hartson"],
+      "bestScore": 390
+    },
+    {
+      "id": "goals-only-irish",
+      "most": "goals",
+      "filter": "irish",
+      "best": ["Robbie Keane", "Niall Quinn", "Shane Long", "Damien Duff", "Jonathan Walters"],
+      "bestScore": 338
+    },
+    {
+      "id": "goals-only-french",
+      "most": "goals",
+      "filter": "french",
+      "best": ["Thierry Henry", "Nicolas Anelka", "Didier Drogba", "Olivier Giroud", "Louis Saha"],
+      "bestScore": 579
+    },
+    {
+      "id": "goals-only-dutch",
+      "most": "goals",
+      "filter": "dutch",
+      "best": ["Robin van Persie", "Jimmy Floyd Hasselbaink", "Ruud van Nistelrooy", "Dennis Bergkamp", "Dirk Kuyt"],
+      "bestScore": 504
+    },
+    {
+      "id": "goals-only-spanish",
+      "most": "goals",
+      "filter": "spanish",
+      "best": ["Fernando Torres", "David Silva", "Diego Costa", "Juan Mata", "Cesc Fàbregas"],
+      "bestScore": 300
+    },
+    {
+      "id": "goals-only-brazilian",
+      "most": "goals",
+      "filter": "brazilian",
+      "best": ["Roberto Firmino", "Gabriel Jesus", "Richarlison", "Diego Costa", "Philippe Coutinho"],
+      "bestScore": 336
+    },
+    {
+      "id": "goals-only-german",
+      "most": "goals",
+      "filter": "german",
+      "best": ["Kai Havertz", "İlkay Gündoğan", "Pascal Groß", "Mesut Özil", "Jürgen Klinsmann"],
+      "bestScore": 188
+    },
+    {
+      "id": "goals-only-portuguese",
+      "most": "goals",
+      "filter": "portuguese",
+      "best": ["Cristiano Ronaldo", "Bruno Fernandes", "Diogo Jota", "Bernardo Silva", "Luís Boa Morte"],
+      "bestScore": 315
+    },
+    {
+      "id": "goals-only-argentine",
+      "most": "goals",
+      "filter": "argentine",
+      "best": ["Sergio Agüero", "Carlos Tevez", "Alexis Mac Allister", "Manuel Lanzini", "Enzo Fernández"],
+      "bestScore": 344
+    },
+    {
+      "id": "goals-only-belgian",
+      "most": "goals",
+      "filter": "belgian",
+      "best": ["Romelu Lukaku", "Christian Benteke", "Eden Hazard", "Kevin De Bruyne", "Leandro Trossard"],
+      "bestScore": 416
+    },
+    {
+      "id": "goals-only-norwegian",
+      "most": "goals",
+      "filter": "norwegian",
+      "best": ["Erling Haaland", "Ole Gunnar Solskjær", "Joshua King (footballer, born 1992)", "Steffen Iversen", "John Carew"],
+      "bestScore": 343
+    },
+    {
+      "id": "goals-only-danish",
+      "most": "goals",
+      "filter": "danish",
+      "best": ["Christian Eriksen", "Nicklas Bendtner", "Claus Jensen", "Rasmus Højlund", "Philip Billing"],
+      "bestScore": 133
+    },
+    {
+      "id": "goals-only-nigerian",
+      "most": "goals",
+      "filter": "nigerian",
+      "best": ["Yakubu (footballer)", "Nwankwo Kanu", "Shola Ameobi", "Kelechi Iheanacho", "Alex Iwobi"],
+      "bestScore": 270
+    },
+    {
+      "id": "goals-only-italian",
+      "most": "goals",
+      "filter": "italian",
+      "best": ["Paolo Di Canio", "Gianfranco Zola", "Fabrizio Ravanelli", "Graziano Pellè", "Gianluca Vialli"],
+      "bestScore": 194
+    },
+    {
+      "id": "goals-only-swedish",
+      "most": "goals",
+      "filter": "swedish",
+      "best": ["Alexander Isak", "Freddie Ljungberg", "Sebastian Larsson", "Dejan Kulusevski", "Johan Elmander"],
+      "bestScore": 179
+    },
+    {
+      "id": "goals-only-defenders",
+      "most": "goals",
+      "filter": "defenders",
+      "best": ["Dion Dublin", "James Milner", "John Terry", "Matthew Taylor (footballer, born 1981)", "David Unsworth"],
+      "bestScore": 286
+    },
+    {
+      "id": "goals-only-midfielders",
+      "most": "goals",
+      "filter": "midfielders",
+      "best": ["Mohamed Salah", "Frank Lampard", "Raheem Sterling", "Steven Gerrard", "Sadio Mané"],
+      "bestScore": 724
+    },
+    {
+      "id": "goals-only-born-before-1970",
+      "most": "goals",
+      "filter": "born-before-1970",
+      "best": ["Les Ferdinand", "Teddy Sheringham", "Ian Wright", "Dion Dublin", "Matt Le Tissier"],
+      "bestScore": 620
+    },
+    {
+      "id": "goals-only-born-1970s",
+      "most": "goals",
+      "filter": "born-1970s",
+      "best": ["Alan Shearer", "Andy Cole", "Frank Lampard", "Thierry Henry", "Robbie Fowler"],
+      "bestScore": 962
+    },
+    {
+      "id": "goals-only-born-1980s",
+      "most": "goals",
+      "filter": "born-1980s",
+      "best": ["Wayne Rooney", "Sergio Agüero", "Jermain Defoe", "Jamie Vardy", "Robin van Persie"],
+      "bestScore": 843
+    },
+    {
+      "id": "goals-only-born-1990s",
+      "most": "goals",
+      "filter": "born-1990s",
+      "best": ["Harry Kane", "Mohamed Salah", "Son Heung-min", "Raheem Sterling", "Romelu Lukaku"],
+      "bestScore": 777
+    },
+    {
+      "id": "goals-only-born-2000s",
+      "most": "goals",
+      "filter": "born-2000s",
+      "best": ["Erling Haaland", "Phil Foden", "Bukayo Saka", "Cole Palmer", "João Pedro (footballer, born 2001)"],
+      "bestScore": 345
+    },
+    {
+      "id": "goals-only-under-5ft8",
+      "most": "goals",
+      "filter": "under-5ft8",
+      "best": ["Jermain Defoe", "Paul Scholes", "Kevin Phillips (English footballer)", "Carlos Tevez", "Tony Cottee"],
+      "bestScore": 523
+    },
+    {
+      "id": "goals-only-6ft3-or-taller",
+      "most": "goals",
+      "filter": "6ft3-or-taller",
+      "best": ["Erling Haaland", "Romelu Lukaku", "Peter Crouch", "Emmanuel Adebayor", "Chris Wood (footballer, born 1991)"],
+      "bestScore": 539
+    },
+    {
+      "id": "goals-only-played-1990s",
+      "most": "goals",
+      "filter": "played-1990s",
+      "best": ["Alan Shearer", "Andy Cole", "Frank Lampard", "Thierry Henry", "Robbie Fowler"],
+      "bestScore": 962
+    },
+    {
+      "id": "goals-only-played-2020s",
+      "most": "goals",
+      "filter": "played-2020s",
+      "best": ["Harry Kane", "Mohamed Salah", "Sergio Agüero", "Jamie Vardy", "Son Heung-min"],
+      "bestScore": 862
+    },
+    {
+      "id": "goals-only-world-cup-winners",
+      "most": "goals",
+      "filter": "world-cup-winners",
+      "best": ["Thierry Henry", "Olivier Giroud", "Fernando Torres", "Robert Pires", "David Silva"],
+      "bestScore": 472
+    },
+    {
+      "id": "goals-only-euros-winners",
+      "most": "goals",
+      "filter": "euros-winners",
+      "best": ["Thierry Henry", "Nicolas Anelka", "Cristiano Ronaldo", "Fernando Torres", "Robert Pires"],
+      "bestScore": 550
+    },
+    {
+      "id": "games-only-english",
+      "most": "games",
+      "filter": "english",
+      "best": ["James Milner", "Gareth Barry", "Frank Lampard", "David James (footballer, born 1970)", "Emile Heskey"],
+      "bestScore": 3008
+    },
+    {
+      "id": "games-only-scottish",
+      "most": "games",
+      "filter": "scottish",
+      "best": ["Andy Robertson", "Darren Fletcher", "Gary McAllister", "James McArthur", "Paul Telfer (footballer)"],
+      "bestScore": 1648
+    },
+    {
+      "id": "games-only-welsh",
+      "most": "games",
+      "filter": "welsh",
+      "best": ["Ryan Giggs", "Gary Speed", "Robbie Savage", "Ben Davies (footballer, born 1993)", "Simon Davies (footballer, born 1979)"],
+      "bestScore": 2134
+    },
+    {
+      "id": "games-only-irish",
+      "most": "games",
+      "filter": "irish",
+      "best": ["Shay Given", "John O'Shea", "Richard Dunne", "Damien Duff", "Stephen Carr"],
+      "bestScore": 2096
+    },
+    {
+      "id": "games-only-french",
+      "most": "games",
+      "filter": "french",
+      "best": ["Sylvain Distin", "Nicolas Anelka", "Hugo Lloris", "Steed Malbranque", "Gaël Clichy"],
+      "bestScore": 1855
+    },
+    {
+      "id": "games-only-dutch",
+      "most": "games",
+      "filter": "dutch",
+      "best": ["George Boateng", "Virgil van Dijk", "Dennis Bergkamp", "Edwin van der Sar", "Jimmy Floyd Hasselbaink"],
+      "bestScore": 1648
+    },
+    {
+      "id": "games-only-spanish",
+      "most": "games",
+      "filter": "spanish",
+      "best": ["David de Gea", "Cesc Fàbregas", "César Azpilicueta", "David Silva", "Pepe Reina"],
+      "bestScore": 1720
+    },
+    {
+      "id": "games-only-brazilian",
+      "most": "games",
+      "filter": "brazilian",
+      "best": [
+        "Willian (footballer, born 1988)",
+        "Ederson (footballer, born 1993)",
+        "Richarlison",
+        "Alisson Becker",
+        "Fernandinho (footballer, born May 1985)"
+      ],
+      "bestScore": 1408
+    },
+    {
+      "id": "games-only-german",
+      "most": "games",
+      "filter": "german",
+      "best": ["Robert Huth", "Jeffrey Schlupp", "Dietmar Hamann", "Bernd Leno", "Pascal Groß"],
+      "bestScore": 1386
+    },
+    {
+      "id": "games-only-portuguese",
+      "most": "games",
+      "filter": "portuguese",
+      "best": ["Bernardo Silva", "Luís Boa Morte", "Bruno Fernandes", "Cristiano Ronaldo", "Diogo Jota"],
+      "bestScore": 1265
+    },
+    {
+      "id": "games-only-goalkeepers",
+      "most": "games",
+      "filter": "goalkeepers",
+      "best": ["David James (footballer, born 1970)", "Mark Schwarzer", "Shay Given", "Brad Friedel", "Jussi Jääskeläinen"],
+      "bestScore": 2423
+    },
+    {
+      "id": "games-only-forwards",
+      "most": "games",
+      "filter": "forwards",
+      "best": ["Emile Heskey", "Jermain Defoe", "Wayne Rooney", "Ashley Young", "Peter Crouch"],
+      "bestScore": 2456
+    },
+    {
+      "id": "games-only-born-1990s",
+      "most": "games",
+      "filter": "born-1990s",
+      "best": ["Jordan Henderson", "Kyle Walker", "James Ward-Prowse", "David de Gea", "Danny Welbeck"],
+      "bestScore": 2159
+    },
+    {
+      "id": "games-only-under-5ft8",
+      "most": "games",
+      "filter": "under-5ft8",
+      "best": ["Paul Scholes", "Jermain Defoe", "Leighton Baines", "Aaron Lennon", "Nick Barmby"],
+      "bestScore": 2174
+    },
+    {
+      "id": "games-only-played-2020s",
+      "most": "games",
+      "filter": "played-2020s",
+      "best": ["James Milner", "Ashley Young", "Jordan Henderson", "Kyle Walker", "James Ward-Prowse"],
+      "bestScore": 2479
+    },
+    {
+      "id": "games-only-world-cup-winners",
+      "most": "games",
+      "filter": "world-cup-winners",
+      "best": ["Hugo Lloris", "Cesc Fàbregas", "David Silva", "Patrick Vieira", "Pepe Reina"],
+      "bestScore": 1624
     }
   ],
   "friends": [
@@ -849,6 +1177,314 @@
       "limit": 0,
       "best": ["Gareth Barry"],
       "bestScore": 653
+    },
+    {
+      "id": "goals-only-scottish",
+      "most": "goals",
+      "filter": "scottish",
+      "best": ["Duncan Ferguson"],
+      "bestScore": 68
+    },
+    {
+      "id": "goals-only-welsh",
+      "most": "goals",
+      "filter": "welsh",
+      "best": ["Ryan Giggs"],
+      "bestScore": 109
+    },
+    {
+      "id": "goals-only-irish",
+      "most": "goals",
+      "filter": "irish",
+      "best": ["Robbie Keane"],
+      "bestScore": 126
+    },
+    {
+      "id": "goals-only-french",
+      "most": "goals",
+      "filter": "french",
+      "best": ["Thierry Henry"],
+      "bestScore": 175
+    },
+    {
+      "id": "goals-only-dutch",
+      "most": "goals",
+      "filter": "dutch",
+      "best": ["Robin van Persie"],
+      "bestScore": 144
+    },
+    {
+      "id": "goals-only-spanish",
+      "most": "goals",
+      "filter": "spanish",
+      "best": ["Fernando Torres"],
+      "bestScore": 85
+    },
+    {
+      "id": "goals-only-brazilian",
+      "most": "goals",
+      "filter": "brazilian",
+      "best": ["Roberto Firmino"],
+      "bestScore": 82
+    },
+    {
+      "id": "goals-only-german",
+      "most": "goals",
+      "filter": "german",
+      "best": ["Kai Havertz"],
+      "bestScore": 46
+    },
+    {
+      "id": "goals-only-portuguese",
+      "most": "goals",
+      "filter": "portuguese",
+      "best": ["Cristiano Ronaldo"],
+      "bestScore": 103
+    },
+    {
+      "id": "goals-only-argentine",
+      "most": "goals",
+      "filter": "argentine",
+      "best": ["Sergio Agüero"],
+      "bestScore": 184
+    },
+    {
+      "id": "goals-only-belgian",
+      "most": "goals",
+      "filter": "belgian",
+      "best": ["Romelu Lukaku"],
+      "bestScore": 121
+    },
+    {
+      "id": "goals-only-norwegian",
+      "most": "goals",
+      "filter": "norwegian",
+      "best": ["Erling Haaland"],
+      "bestScore": 121
+    },
+    {
+      "id": "goals-only-danish",
+      "most": "goals",
+      "filter": "danish",
+      "best": ["Christian Eriksen"],
+      "bestScore": 55
+    },
+    {
+      "id": "goals-only-nigerian",
+      "most": "goals",
+      "filter": "nigerian",
+      "best": ["Yakubu (footballer)"],
+      "bestScore": 95
+    },
+    {
+      "id": "goals-only-italian",
+      "most": "goals",
+      "filter": "italian",
+      "best": ["Paolo Di Canio"],
+      "bestScore": 66
+    },
+    {
+      "id": "goals-only-swedish",
+      "most": "goals",
+      "filter": "swedish",
+      "best": ["Alexander Isak"],
+      "bestScore": 64
+    },
+    {
+      "id": "goals-only-defenders",
+      "most": "goals",
+      "filter": "defenders",
+      "best": ["Dion Dublin"],
+      "bestScore": 111
+    },
+    {
+      "id": "goals-only-midfielders",
+      "most": "goals",
+      "filter": "midfielders",
+      "best": ["Mohamed Salah"],
+      "bestScore": 193
+    },
+    {
+      "id": "goals-only-born-before-1970",
+      "most": "goals",
+      "filter": "born-before-1970",
+      "best": ["Les Ferdinand"],
+      "bestScore": 149
+    },
+    {
+      "id": "goals-only-born-1980s",
+      "most": "goals",
+      "filter": "born-1980s",
+      "best": ["Wayne Rooney"],
+      "bestScore": 208
+    },
+    {
+      "id": "goals-only-born-1990s",
+      "most": "goals",
+      "filter": "born-1990s",
+      "best": ["Harry Kane"],
+      "bestScore": 213
+    },
+    {
+      "id": "goals-only-born-2000s",
+      "most": "goals",
+      "filter": "born-2000s",
+      "best": ["Erling Haaland"],
+      "bestScore": 121
+    },
+    {
+      "id": "goals-only-under-5ft8",
+      "most": "goals",
+      "filter": "under-5ft8",
+      "best": ["Jermain Defoe"],
+      "bestScore": 162
+    },
+    {
+      "id": "goals-only-6ft3-or-taller",
+      "most": "goals",
+      "filter": "6ft3-or-taller",
+      "best": ["Erling Haaland"],
+      "bestScore": 121
+    },
+    {
+      "id": "goals-only-played-2010s",
+      "most": "goals",
+      "filter": "played-2010s",
+      "best": ["Harry Kane"],
+      "bestScore": 213
+    },
+    {
+      "id": "goals-only-played-2020s",
+      "most": "goals",
+      "filter": "played-2020s",
+      "best": ["Harry Kane"],
+      "bestScore": 213
+    },
+    {
+      "id": "goals-only-world-cup-winners",
+      "most": "goals",
+      "filter": "world-cup-winners",
+      "best": ["Thierry Henry"],
+      "bestScore": 175
+    },
+    {
+      "id": "goals-only-euros-winners",
+      "most": "goals",
+      "filter": "euros-winners",
+      "best": ["Thierry Henry"],
+      "bestScore": 175
+    },
+    {
+      "id": "games-only-scottish",
+      "most": "games",
+      "filter": "scottish",
+      "best": ["Andy Robertson"],
+      "bestScore": 341
+    },
+    {
+      "id": "games-only-welsh",
+      "most": "games",
+      "filter": "welsh",
+      "best": ["Ryan Giggs"],
+      "bestScore": 632
+    },
+    {
+      "id": "games-only-irish",
+      "most": "games",
+      "filter": "irish",
+      "best": ["Shay Given"],
+      "bestScore": 451
+    },
+    {
+      "id": "games-only-french",
+      "most": "games",
+      "filter": "french",
+      "best": ["Sylvain Distin"],
+      "bestScore": 469
+    },
+    {
+      "id": "games-only-dutch",
+      "most": "games",
+      "filter": "dutch",
+      "best": ["George Boateng"],
+      "bestScore": 383
+    },
+    {
+      "id": "games-only-spanish",
+      "most": "games",
+      "filter": "spanish",
+      "best": ["David de Gea"],
+      "bestScore": 415
+    },
+    {
+      "id": "games-only-brazilian",
+      "most": "games",
+      "filter": "brazilian",
+      "best": ["Willian (footballer, born 1988)"],
+      "bestScore": 327
+    },
+    {
+      "id": "games-only-german",
+      "most": "games",
+      "filter": "german",
+      "best": ["Robert Huth"],
+      "bestScore": 321
+    },
+    {
+      "id": "games-only-portuguese",
+      "most": "games",
+      "filter": "portuguese",
+      "best": ["Bernardo Silva"],
+      "bestScore": 304
+    },
+    {
+      "id": "games-only-goalkeepers",
+      "most": "games",
+      "filter": "goalkeepers",
+      "best": ["David James (footballer, born 1970)"],
+      "bestScore": 572
+    },
+    {
+      "id": "games-only-forwards",
+      "most": "games",
+      "filter": "forwards",
+      "best": ["Emile Heskey"],
+      "bestScore": 516
+    },
+    {
+      "id": "games-only-born-1990s",
+      "most": "games",
+      "filter": "born-1990s",
+      "best": ["Jordan Henderson"],
+      "bestScore": 468
+    },
+    {
+      "id": "games-only-born-2000s",
+      "most": "games",
+      "filter": "born-2000s",
+      "best": ["Bukayo Saka"],
+      "bestScore": 233
+    },
+    {
+      "id": "games-only-under-5ft8",
+      "most": "games",
+      "filter": "under-5ft8",
+      "best": ["Paul Scholes"],
+      "bestScore": 499
+    },
+    {
+      "id": "games-only-world-cup-winners",
+      "most": "games",
+      "filter": "world-cup-winners",
+      "best": ["Hugo Lloris"],
+      "bestScore": 361
+    },
+    {
+      "id": "games-only-euros-winners",
+      "most": "games",
+      "filter": "euros-winners",
+      "best": ["Nicolas Anelka"],
+      "bestScore": 364
     }
   ]
 }

@@ -27,3 +27,7 @@ export function seasonName(year: number): string;
 export function clubSpells(
   text: string,
 ): { link: string; club: string; from: number; to: number; apps: number | null; goals: number | null }[];
+export function nations(text: string, table: { code: string; categories: string[]; teams: string[] }[]): string[];
+export function positions(text: string): string;
+export function birthYear(text: string): number | null;
+export function heightCm(text: string): number | null;

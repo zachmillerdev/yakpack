@@ -1,0 +1,986 @@
+[
+  {
+    "code": "ENG",
+    "name": "England",
+    "adjective": "English",
+    "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "categories": ["English"],
+    "teams": ["England"]
+  },
+  {
+    "code": "SCO",
+    "name": "Scotland",
+    "adjective": "Scottish",
+    "flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+    "categories": ["Scottish"],
+    "teams": ["Scotland"]
+  },
+  {
+    "code": "WAL",
+    "name": "Wales",
+    "adjective": "Welsh",
+    "flag": "🏴󠁧󠁢󠁷󠁬󠁳󠁿",
+    "categories": ["Welsh"],
+    "teams": ["Wales"]
+  },
+  {
+    "code": "NIR",
+    "name": "Northern Ireland",
+    "adjective": "Northern Irish",
+    "flag": null,
+    "categories": ["Northern Ireland", "Northern Irish"],
+    "teams": ["Northern Ireland"]
+  },
+  {
+    "code": "IRL",
+    "name": "Ireland",
+    "adjective": "Irish",
+    "flag": "🇮🇪",
+    "categories": ["Irish", "Republic of Ireland"],
+    "teams": ["Ireland", "Republic of Ireland"]
+  },
+  {
+    "code": "FRA",
+    "name": "France",
+    "adjective": "French",
+    "flag": "🇫🇷",
+    "categories": ["French"],
+    "teams": ["France"]
+  },
+  {
+    "code": "NED",
+    "name": "Netherlands",
+    "adjective": "Dutch",
+    "flag": "🇳🇱",
+    "categories": ["Dutch"],
+    "teams": ["Netherlands"]
+  },
+  {
+    "code": "ESP",
+    "name": "Spain",
+    "adjective": "Spanish",
+    "flag": "🇪🇸",
+    "categories": ["Spanish"],
+    "teams": ["Spain"]
+  },
+  {
+    "code": "BRA",
+    "name": "Brazil",
+    "adjective": "Brazilian",
+    "flag": "🇧🇷",
+    "categories": ["Brazilian"],
+    "teams": ["Brazil"]
+  },
+  {
+    "code": "GER",
+    "name": "Germany",
+    "adjective": "German",
+    "flag": "🇩🇪",
+    "categories": ["East German", "German", "West German"],
+    "teams": ["East Germany", "Germany", "West Germany"]
+  },
+  {
+    "code": "POR",
+    "name": "Portugal",
+    "adjective": "Portuguese",
+    "flag": "🇵🇹",
+    "categories": ["Portuguese"],
+    "teams": ["Portugal"]
+  },
+  {
+    "code": "ARG",
+    "name": "Argentina",
+    "adjective": "Argentine",
+    "flag": "🇦🇷",
+    "categories": ["Argentine", "Argentinian"],
+    "teams": ["Argentina"]
+  },
+  {
+    "code": "BEL",
+    "name": "Belgium",
+    "adjective": "Belgian",
+    "flag": "🇧🇪",
+    "categories": ["Belgian"],
+    "teams": ["Belgium"]
+  },
+  {
+    "code": "NGA",
+    "name": "Nigeria",
+    "adjective": "Nigerian",
+    "flag": "🇳🇬",
+    "categories": ["Nigerian"],
+    "teams": ["Nigeria"]
+  },
+  {
+    "code": "NOR",
+    "name": "Norway",
+    "adjective": "Norwegian",
+    "flag": "🇳🇴",
+    "categories": ["Norwegian"],
+    "teams": ["Norway"]
+  },
+  {
+    "code": "ITA",
+    "name": "Italy",
+    "adjective": "Italian",
+    "flag": "🇮🇹",
+    "categories": ["Italian"],
+    "teams": ["Italy"]
+  },
+  {
+    "code": "DEN",
+    "name": "Denmark",
+    "adjective": "Danish",
+    "flag": "🇩🇰",
+    "categories": ["Danish"],
+    "teams": ["Denmark"]
+  },
+  {
+    "code": "SWE",
+    "name": "Sweden",
+    "adjective": "Swedish",
+    "flag": "🇸🇪",
+    "categories": ["Swedish"],
+    "teams": ["Sweden"]
+  },
+  {
+    "code": "SEN",
+    "name": "Senegal",
+    "adjective": "Senegalese",
+    "flag": "🇸🇳",
+    "categories": ["Senegalese"],
+    "teams": ["Senegal"]
+  },
+  {
+    "code": "JAM",
+    "name": "Jamaica",
+    "adjective": "Jamaican",
+    "flag": "🇯🇲",
+    "categories": ["Jamaican"],
+    "teams": ["Jamaica"]
+  },
+  {
+    "code": "CIV",
+    "name": "Ivory Coast",
+    "adjective": "Ivorian",
+    "flag": "🇨🇮",
+    "categories": ["Ivorian"],
+    "teams": ["Ivory Coast"]
+  },
+  {
+    "code": "SUI",
+    "name": "Switzerland",
+    "adjective": "Swiss",
+    "flag": "🇨🇭",
+    "categories": ["Swiss"],
+    "teams": ["Switzerland"]
+  },
+  {
+    "code": "USA",
+    "name": "United States",
+    "adjective": "American",
+    "flag": "🇺🇸",
+    "categories": ["American"],
+    "teams": ["United States"]
+  },
+  {
+    "code": "AUS",
+    "name": "Australia",
+    "adjective": "Australian",
+    "flag": "🇦🇺",
+    "categories": ["Australian"],
+    "teams": ["Australia"]
+  },
+  {
+    "code": "CAN",
+    "name": "Canada",
+    "adjective": "Canadian",
+    "flag": "🇨🇦",
+    "categories": ["Canadian"],
+    "teams": ["Canada"]
+  },
+  {
+    "code": "COD",
+    "name": "DR Congo",
+    "adjective": "DR Congo",
+    "flag": "🇨🇩",
+    "categories": ["DR Congo", "Democratic Republic of the Congo"],
+    "teams": ["Congo DR", "DR Congo"]
+  },
+  {
+    "code": "CGO",
+    "name": "Congo",
+    "adjective": "Congolese",
+    "flag": "🇨🇬",
+    "categories": ["Congolese", "Republic of the Congo"],
+    "teams": ["Congo"]
+  },
+  {
+    "code": "MAR",
+    "name": "Morocco",
+    "adjective": "Moroccan",
+    "flag": "🇲🇦",
+    "categories": ["Moroccan"],
+    "teams": ["Morocco"]
+  },
+  {
+    "code": "COL",
+    "name": "Colombia",
+    "adjective": "Colombian",
+    "flag": "🇨🇴",
+    "categories": ["Colombian"],
+    "teams": ["Colombia"]
+  },
+  {
+    "code": "CRO",
+    "name": "Croatia",
+    "adjective": "Croatian",
+    "flag": "🇭🇷",
+    "categories": ["Croatian"],
+    "teams": ["Croatia"]
+  },
+  {
+    "code": "CMR",
+    "name": "Cameroon",
+    "adjective": "Cameroonian",
+    "flag": "🇨🇲",
+    "categories": ["Cameroonian"],
+    "teams": ["Cameroon"]
+  },
+  {
+    "code": "GHA",
+    "name": "Ghana",
+    "adjective": "Ghanaian",
+    "flag": "🇬🇭",
+    "categories": ["Ghanaian"],
+    "teams": ["Ghana"]
+  },
+  {
+    "code": "SRB",
+    "name": "Serbia",
+    "adjective": "Serbian",
+    "flag": "🇷🇸",
+    "categories": ["Serbian"],
+    "teams": ["Serbia"]
+  },
+  {
+    "code": "MLI",
+    "name": "Mali",
+    "adjective": "Malian",
+    "flag": "🇲🇱",
+    "categories": ["Malian"],
+    "teams": ["Mali"]
+  },
+  {
+    "code": "FIN",
+    "name": "Finland",
+    "adjective": "Finnish",
+    "flag": "🇫🇮",
+    "categories": ["Finnish"],
+    "teams": ["Finland"]
+  },
+  {
+    "code": "URU",
+    "name": "Uruguay",
+    "adjective": "Uruguayan",
+    "flag": "🇺🇾",
+    "categories": ["Uruguayan"],
+    "teams": ["Uruguay"]
+  },
+  {
+    "code": "CZE",
+    "name": "Czech Republic",
+    "adjective": "Czech",
+    "flag": "🇨🇿",
+    "categories": ["Czech"],
+    "teams": ["Czech Republic"]
+  },
+  {
+    "code": "ISL",
+    "name": "Iceland",
+    "adjective": "Icelandic",
+    "flag": "🇮🇸",
+    "categories": ["Icelandic"],
+    "teams": ["Iceland"]
+  },
+  {
+    "code": "JPN",
+    "name": "Japan",
+    "adjective": "Japanese",
+    "flag": "🇯🇵",
+    "categories": ["Japanese"],
+    "teams": ["Japan"]
+  },
+  {
+    "code": "POL",
+    "name": "Poland",
+    "adjective": "Polish",
+    "flag": "🇵🇱",
+    "categories": ["Polish"],
+    "teams": ["Poland"]
+  },
+  {
+    "code": "TUR",
+    "name": "Turkey",
+    "adjective": "Turkish",
+    "flag": "🇹🇷",
+    "categories": ["Turkish"],
+    "teams": ["Turkey"]
+  },
+  {
+    "code": "GRE",
+    "name": "Greece",
+    "adjective": "Greek",
+    "flag": "🇬🇷",
+    "categories": ["Greek"],
+    "teams": ["Greece"]
+  },
+  {
+    "code": "KOR",
+    "name": "South Korea",
+    "adjective": "South Korean",
+    "flag": "🇰🇷",
+    "categories": ["South Korean"],
+    "teams": ["South Korea"]
+  },
+  {
+    "code": "AUT",
+    "name": "Austria",
+    "adjective": "Austrian",
+    "flag": "🇦🇹",
+    "categories": ["Austrian"],
+    "teams": ["Austria"]
+  },
+  {
+    "code": "EGY",
+    "name": "Egypt",
+    "adjective": "Egyptian",
+    "flag": "🇪🇬",
+    "categories": ["Egyptian"],
+    "teams": ["Egypt"]
+  },
+  {
+    "code": "UKR",
+    "name": "Ukraine",
+    "adjective": "Ukrainian",
+    "flag": "🇺🇦",
+    "categories": ["Ukrainian"],
+    "teams": ["Ukraine"]
+  },
+  {
+    "code": "TRI",
+    "name": "Trinidad and Tobago",
+    "adjective": "Trinidadian",
+    "flag": "🇹🇹",
+    "categories": ["Trinidad and Tobago", "Trinidadian"],
+    "teams": ["Trinidad and Tobago"]
+  },
+  {
+    "code": "ECU",
+    "name": "Ecuador",
+    "adjective": "Ecuadorian",
+    "flag": "🇪🇨",
+    "categories": ["Ecuadorian"],
+    "teams": ["Ecuador"]
+  },
+  {
+    "code": "ALG",
+    "name": "Algeria",
+    "adjective": "Algerian",
+    "flag": "🇩🇿",
+    "categories": ["Algerian"],
+    "teams": ["Algeria"]
+  },
+  {
+    "code": "ROU",
+    "name": "Romania",
+    "adjective": "Romanian",
+    "flag": "🇷🇴",
+    "categories": ["Romanian"],
+    "teams": ["Romania"]
+  },
+  {
+    "code": "RUS",
+    "name": "Russia",
+    "adjective": "Russian",
+    "flag": "🇷🇺",
+    "categories": ["Russian"],
+    "teams": ["Russia"]
+  },
+  {
+    "code": "ISR",
+    "name": "Israel",
+    "adjective": "Israeli",
+    "flag": "🇮🇱",
+    "categories": ["Israeli"],
+    "teams": ["Israel"]
+  },
+  {
+    "code": "PAR",
+    "name": "Paraguay",
+    "adjective": "Paraguayan",
+    "flag": "🇵🇾",
+    "categories": ["Paraguayan"],
+    "teams": ["Paraguay"]
+  },
+  {
+    "code": "CHI",
+    "name": "Chile",
+    "adjective": "Chilean",
+    "flag": "🇨🇱",
+    "categories": ["Chilean"],
+    "teams": ["Chile"]
+  },
+  {
+    "code": "BIH",
+    "name": "Bosnia and Herzegovina",
+    "adjective": "Bosnian",
+    "flag": "🇧🇦",
+    "categories": ["Bosnia and Herzegovina", "Bosnian"],
+    "teams": ["Bosnia and Herzegovina"]
+  },
+  {
+    "code": "MEX",
+    "name": "Mexico",
+    "adjective": "Mexican",
+    "flag": "🇲🇽",
+    "categories": ["Mexican"],
+    "teams": ["Mexico"]
+  },
+  {
+    "code": "RSA",
+    "name": "South Africa",
+    "adjective": "South African",
+    "flag": "🇿🇦",
+    "categories": ["South African"],
+    "teams": ["South Africa"]
+  },
+  {
+    "code": "HUN",
+    "name": "Hungary",
+    "adjective": "Hungarian",
+    "flag": "🇭🇺",
+    "categories": ["Hungarian"],
+    "teams": ["Hungary"]
+  },
+  {
+    "code": "CUW",
+    "name": "Curaçao",
+    "adjective": "Curaçaoan",
+    "flag": "🇨🇼",
+    "categories": ["Curaçaoan"],
+    "teams": ["Curaçao"]
+  },
+  {
+    "code": "BUL",
+    "name": "Bulgaria",
+    "adjective": "Bulgarian",
+    "flag": "🇧🇬",
+    "categories": ["Bulgarian"],
+    "teams": ["Bulgaria"]
+  },
+  {
+    "code": "CRC",
+    "name": "Costa Rica",
+    "adjective": "Costa Rican",
+    "flag": "🇨🇷",
+    "categories": ["Costa Rican"],
+    "teams": ["Costa Rica"]
+  },
+  {
+    "code": "ZIM",
+    "name": "Zimbabwe",
+    "adjective": "Zimbabwean",
+    "flag": "🇿🇼",
+    "categories": ["Zimbabwean"],
+    "teams": ["Zimbabwe"]
+  },
+  {
+    "code": "TUN",
+    "name": "Tunisia",
+    "adjective": "Tunisian",
+    "flag": "🇹🇳",
+    "categories": ["Tunisian"],
+    "teams": ["Tunisia"]
+  },
+  {
+    "code": "NZL",
+    "name": "New Zealand",
+    "adjective": "New Zealand",
+    "flag": "🇳🇿",
+    "categories": ["New Zealand"],
+    "teams": ["New Zealand"]
+  },
+  {
+    "code": "SVK",
+    "name": "Slovakia",
+    "adjective": "Slovak",
+    "flag": "🇸🇰",
+    "categories": ["Slovak"],
+    "teams": ["Slovakia"]
+  },
+  {
+    "code": "GAB",
+    "name": "Gabon",
+    "adjective": "Gabonese",
+    "flag": "🇬🇦",
+    "categories": ["Gabonese"],
+    "teams": ["Gabon"]
+  },
+  {
+    "code": "BFA",
+    "name": "Burkina Faso",
+    "adjective": "Burkinabe",
+    "flag": "🇧🇫",
+    "categories": ["Burkinabe"],
+    "teams": ["Burkina Faso"]
+  },
+  {
+    "code": "IRN",
+    "name": "Iran",
+    "adjective": "Iranian",
+    "flag": "🇮🇷",
+    "categories": ["Iranian"],
+    "teams": ["Iran"]
+  },
+  {
+    "code": "PER",
+    "name": "Peru",
+    "adjective": "Peruvian",
+    "flag": "🇵🇪",
+    "categories": ["Peruvian"],
+    "teams": ["Peru"]
+  },
+  {
+    "code": "BEN",
+    "name": "Benin",
+    "adjective": "Beninese",
+    "flag": "🇧🇯",
+    "categories": ["Beninese"],
+    "teams": ["Benin"]
+  },
+  {
+    "code": "ALB",
+    "name": "Albania",
+    "adjective": "Albanian",
+    "flag": "🇦🇱",
+    "categories": ["Albanian"],
+    "teams": ["Albania"]
+  },
+  {
+    "code": "KOS",
+    "name": "Kosovo",
+    "adjective": "Kosovan",
+    "flag": "🇽🇰",
+    "categories": ["Kosovan"],
+    "teams": ["Kosovo"]
+  },
+  {
+    "code": "MTQ",
+    "name": "Martinique",
+    "adjective": "Martiniquais",
+    "flag": "🇲🇶",
+    "categories": ["Martiniquais"],
+    "teams": ["Martinique"]
+  },
+  {
+    "code": "GRN",
+    "name": "Grenada",
+    "adjective": "Grenadian",
+    "flag": "🇬🇩",
+    "categories": ["Grenadian"],
+    "teams": ["Grenada"]
+  },
+  {
+    "code": "HON",
+    "name": "Honduras",
+    "adjective": "Honduran",
+    "flag": "🇭🇳",
+    "categories": ["Honduran"],
+    "teams": ["Honduras"]
+  },
+  {
+    "code": "SLE",
+    "name": "Sierra Leone",
+    "adjective": "Sierra Leonean",
+    "flag": "🇸🇱",
+    "categories": ["Sierra Leonean"],
+    "teams": ["Sierra Leone"]
+  },
+  {
+    "code": "VEN",
+    "name": "Venezuela",
+    "adjective": "Venezuelan",
+    "flag": "🇻🇪",
+    "categories": ["Venezuelan"],
+    "teams": ["Venezuela"]
+  },
+  {
+    "code": "GLP",
+    "name": "Guadeloupe",
+    "adjective": "Guadeloupean",
+    "flag": "🇬🇵",
+    "categories": ["Guadeloupean"],
+    "teams": ["Guadeloupe"]
+  },
+  {
+    "code": "EST",
+    "name": "Estonia",
+    "adjective": "Estonian",
+    "flag": "🇪🇪",
+    "categories": ["Estonian"],
+    "teams": ["Estonia"]
+  },
+  {
+    "code": "GUY",
+    "name": "Guyana",
+    "adjective": "Guyanese",
+    "flag": "🇬🇾",
+    "categories": ["Guyanese"],
+    "teams": ["Guyana"]
+  },
+  {
+    "code": "GEO",
+    "name": "Georgia",
+    "adjective": "Georgian",
+    "flag": "🇬🇪",
+    "categories": ["Georgian"],
+    "teams": ["Georgia"]
+  },
+  {
+    "code": "HAI",
+    "name": "Haiti",
+    "adjective": "Haitian",
+    "flag": "🇭🇹",
+    "categories": ["Haitian"],
+    "teams": ["Haiti"]
+  },
+  {
+    "code": "ZAM",
+    "name": "Zambia",
+    "adjective": "Zambian",
+    "flag": "🇿🇲",
+    "categories": ["Zambian"],
+    "teams": ["Zambia"]
+  },
+  {
+    "code": "GAM",
+    "name": "Gambia",
+    "adjective": "Gambian",
+    "flag": "🇬🇲",
+    "categories": ["Gambian"],
+    "teams": ["Gambia", "The Gambia"]
+  },
+  {
+    "code": "SVN",
+    "name": "Slovenia",
+    "adjective": "Slovenian",
+    "flag": "🇸🇮",
+    "categories": ["Slovenian"],
+    "teams": ["Slovenia"]
+  },
+  {
+    "code": "TOG",
+    "name": "Togo",
+    "adjective": "Togolese",
+    "flag": "🇹🇬",
+    "categories": ["Togolese"],
+    "teams": ["Togo"]
+  },
+  {
+    "code": "BRB",
+    "name": "Barbados",
+    "adjective": "Barbadian",
+    "flag": "🇧🇧",
+    "categories": ["Barbadian"],
+    "teams": ["Barbados"]
+  },
+  {
+    "code": "GIB",
+    "name": "Gibraltar",
+    "adjective": "Gibraltarian",
+    "flag": "🇬🇮",
+    "categories": ["Gibraltarian"],
+    "teams": ["Gibraltar"]
+  },
+  {
+    "code": "KEN",
+    "name": "Kenya",
+    "adjective": "Kenyan",
+    "flag": "🇰🇪",
+    "categories": ["Kenyan"],
+    "teams": ["Kenya"]
+  },
+  {
+    "code": "GUF",
+    "name": "French Guiana",
+    "adjective": "French Guianan",
+    "flag": "🇬🇫",
+    "categories": ["French Guianan"],
+    "teams": ["French Guiana"]
+  },
+  {
+    "code": "BDI",
+    "name": "Burundi",
+    "adjective": "Burundian",
+    "flag": "🇧🇮",
+    "categories": ["Burundian"],
+    "teams": ["Burundi"]
+  },
+  {
+    "code": "LVA",
+    "name": "Latvia",
+    "adjective": "Latvian",
+    "flag": "🇱🇻",
+    "categories": ["Latvian"],
+    "teams": ["Latvia"]
+  },
+  {
+    "code": "CHN",
+    "name": "China",
+    "adjective": "Chinese",
+    "flag": "🇨🇳",
+    "categories": ["Chinese"],
+    "teams": ["China", "China PR"]
+  },
+  {
+    "code": "OMA",
+    "name": "Oman",
+    "adjective": "Omani",
+    "flag": "🇴🇲",
+    "categories": ["Omani"],
+    "teams": ["Oman"]
+  },
+  {
+    "code": "BLR",
+    "name": "Belarus",
+    "adjective": "Belarusian",
+    "flag": "🇧🇾",
+    "categories": ["Belarusian"],
+    "teams": ["Belarus"]
+  },
+  {
+    "code": "GNB",
+    "name": "Guinea-Bissau",
+    "adjective": "Bissau-Guinean",
+    "flag": "🇬🇼",
+    "categories": ["Bissau-Guinean"],
+    "teams": ["Guinea-Bissau"]
+  },
+  {
+    "code": "EQG",
+    "name": "Equatorial Guinea",
+    "adjective": "Equatoguinean",
+    "flag": "🇬🇶",
+    "categories": ["Equatoguinean"],
+    "teams": ["Equatorial Guinea"]
+  },
+  {
+    "code": "GUI",
+    "name": "Guinea",
+    "adjective": "Guinean",
+    "flag": "🇬🇳",
+    "categories": ["Guinean"],
+    "teams": ["Guinea"]
+  },
+  {
+    "code": "ARM",
+    "name": "Armenia",
+    "adjective": "Armenian",
+    "flag": "🇦🇲",
+    "categories": ["Armenian"],
+    "teams": ["Armenia"]
+  },
+  {
+    "code": "ATG",
+    "name": "Antigua and Barbuda",
+    "adjective": "Antiguan",
+    "flag": "🇦🇬",
+    "categories": ["Antigua and Barbuda", "Antiguan"],
+    "teams": ["Antigua and Barbuda"]
+  },
+  {
+    "code": "BAN",
+    "name": "Bangladesh",
+    "adjective": "Bangladeshi",
+    "flag": "🇧🇩",
+    "categories": ["Bangladeshi"],
+    "teams": ["Bangladesh"]
+  },
+  {
+    "code": "IDN",
+    "name": "Indonesia",
+    "adjective": "Indonesian",
+    "flag": "🇮🇩",
+    "categories": ["Indonesian"],
+    "teams": ["Indonesia"]
+  },
+  {
+    "code": "SEY",
+    "name": "Seychelles",
+    "adjective": "Seychellois",
+    "flag": "🇸🇨",
+    "categories": ["Seychellois"],
+    "teams": ["Seychelles"]
+  },
+  {
+    "code": "ANG",
+    "name": "Angola",
+    "adjective": "Angolan",
+    "flag": "🇦🇴",
+    "categories": ["Angolan"],
+    "teams": ["Angola"]
+  },
+  {
+    "code": "DOM",
+    "name": "Dominican Republic",
+    "adjective": "Dominican",
+    "flag": "🇩🇴",
+    "categories": ["Dominican", "Dominican Republic"],
+    "teams": ["Dominican Republic"]
+  },
+  {
+    "code": "PHI",
+    "name": "Philippines",
+    "adjective": "Filipino",
+    "flag": "🇵🇭",
+    "categories": ["Filipino"],
+    "teams": ["Philippines"]
+  },
+  {
+    "code": "MKD",
+    "name": "North Macedonia",
+    "adjective": "Macedonian",
+    "flag": "🇲🇰",
+    "categories": ["Macedonian"],
+    "teams": ["Macedonia", "North Macedonia"]
+  },
+  {
+    "code": "UZB",
+    "name": "Uzbekistan",
+    "adjective": "Uzbekistani",
+    "flag": "🇺🇿",
+    "categories": ["Uzbekistani"],
+    "teams": ["Uzbekistan"]
+  },
+  {
+    "code": "MOZ",
+    "name": "Mozambique",
+    "adjective": "Mozambican",
+    "flag": "🇲🇿",
+    "categories": ["Mozambican"],
+    "teams": ["Mozambique"]
+  },
+  {
+    "code": "MNE",
+    "name": "Montenegro",
+    "adjective": "Montenegrin",
+    "flag": "🇲🇪",
+    "categories": ["Montenegrin"],
+    "teams": ["Montenegro"]
+  },
+  {
+    "code": "CUB",
+    "name": "Cuba",
+    "adjective": "Cuban",
+    "flag": "🇨🇺",
+    "categories": ["Cuban"],
+    "teams": ["Cuba"]
+  },
+  {
+    "code": "MTN",
+    "name": "Mauritania",
+    "adjective": "Mauritanian",
+    "flag": "🇲🇷",
+    "categories": ["Mauritanian"],
+    "teams": ["Mauritania"]
+  },
+  {
+    "code": "CYP",
+    "name": "Cyprus",
+    "adjective": "Cypriot",
+    "flag": "🇨🇾",
+    "categories": ["Cypriot"],
+    "teams": ["Cyprus"]
+  },
+  {
+    "code": "PAK",
+    "name": "Pakistan",
+    "adjective": "Pakistani",
+    "flag": "🇵🇰",
+    "categories": ["Pakistani"],
+    "teams": ["Pakistan"]
+  },
+  {
+    "code": "GUA",
+    "name": "Guatemala",
+    "adjective": "Guatemalan",
+    "flag": "🇬🇹",
+    "categories": ["Guatemalan"],
+    "teams": ["Guatemala"]
+  },
+  {
+    "code": "LBR",
+    "name": "Liberia",
+    "adjective": "Liberian",
+    "flag": "🇱🇷",
+    "categories": ["Liberian"],
+    "teams": ["Liberia"]
+  },
+  {
+    "code": "SUR",
+    "name": "Suriname",
+    "adjective": "Surinamese",
+    "flag": "🇸🇷",
+    "categories": ["Surinamese"],
+    "teams": ["Suriname"]
+  },
+  {
+    "code": "NCL",
+    "name": "New Caledonia",
+    "adjective": "New Caledonian",
+    "flag": "🇳🇨",
+    "categories": ["New Caledonian"],
+    "teams": ["New Caledonia"]
+  },
+  {
+    "code": "CHA",
+    "name": "Chad",
+    "adjective": "Chadian",
+    "flag": "🇹🇩",
+    "categories": ["Chadian"],
+    "teams": ["Chad"]
+  },
+  {
+    "code": "SAM",
+    "name": "Samoa",
+    "adjective": "Samoan",
+    "flag": "🇼🇸",
+    "categories": ["Samoan"],
+    "teams": ["Samoa"]
+  },
+  {
+    "code": "JEY",
+    "name": "Jersey",
+    "adjective": "Jersey",
+    "flag": "🇯🇪",
+    "categories": ["Jersey"],
+    "teams": ["Jersey"]
+  },
+  {
+    "code": "GGY",
+    "name": "Guernsey",
+    "adjective": "Guernsey",
+    "flag": "🇬🇬",
+    "categories": ["Guernsey"],
+    "teams": ["Guernsey"]
+  },
+  {
+    "code": "IMN",
+    "name": "Isle of Man",
+    "adjective": "Manx",
+    "flag": "🇮🇲",
+    "categories": ["Manx"],
+    "teams": ["Isle of Man"]
+  }
+]

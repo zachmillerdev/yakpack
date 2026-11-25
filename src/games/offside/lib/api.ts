@@ -3,14 +3,15 @@
 import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
 import type { OffsideGameResult } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
-import type { Question } from "../data";
+import type { Round } from "../data";
 import { STATS, pickBand, type Stat } from "../settings";
+import { counted } from "../data";
 
 /** "Daily #12" */
 export const dailyName = (number: number) => `Daily #${number}`;
 
 /** A Daily's question as the browser gets it: no best answer until the results. */
-export type ShownQuestion = Omit<Question, "best" | "bestScore">;
+export type ShownQuestion = Round;
 
 export const OFFSIDE_DAILY_INFO: DailyInfo = {
   slug: "offside",
@@ -27,15 +28,15 @@ export const OFFSIDE_DAILY_INFO: DailyInfo = {
     const most = r.items[0]?.id.split("-")[0];
     return most && most in STATS ? STATS[most as Stat].many : "points";
   },
-  // "Offside #12 · Top 8%", then a square per pick (how good it was) and 🚩 if the team went over. No numbers or
-  // names: they'd give the question away.
+  // "Offside #12 · Top 8%", then a square per pick (how good it was; a pick that doesn't fit the filter is 🟥) and 🚩
+  // if the team was offside. No numbers or names: they'd give the question away.
   shareText: async (r, top) => {
     const head = `Offside #${r.number}${top != null ? ` · Top ${top}%` : ""}`;
     if (!r.gameId) return [head];
     const g = await fetchGame(r.gameId);
     const average = g.bestScore / g.best.length;
-    const squares = g.picks.map((p) => ({ high: "🟩", middle: "🟨", low: "🟥" })[pickBand(p[g.question.most], average)]).join("");
-    return [head, `${squares}${g.used > g.question.limit ? " 🚩" : ""}`];
+    const squares = g.picks.map((p) => ({ high: "🟩", middle: "🟨", low: "🟥" })[pickBand(counted(p, g.question), average)]).join("");
+    return [head, `${squares}${g.offside ? " 🚩" : ""}`];
   },
 };
 

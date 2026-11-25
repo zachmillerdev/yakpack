@@ -1,0 +1,176 @@
+[
+  {
+    "id": "english",
+    "trait": "nation",
+    "is": "ENG"
+  },
+  {
+    "id": "scottish",
+    "trait": "nation",
+    "is": "SCO"
+  },
+  {
+    "id": "welsh",
+    "trait": "nation",
+    "is": "WAL"
+  },
+  {
+    "id": "irish",
+    "trait": "nation",
+    "is": "IRL"
+  },
+  {
+    "id": "french",
+    "trait": "nation",
+    "is": "FRA"
+  },
+  {
+    "id": "dutch",
+    "trait": "nation",
+    "is": "NED"
+  },
+  {
+    "id": "spanish",
+    "trait": "nation",
+    "is": "ESP"
+  },
+  {
+    "id": "brazilian",
+    "trait": "nation",
+    "is": "BRA"
+  },
+  {
+    "id": "german",
+    "trait": "nation",
+    "is": "GER"
+  },
+  {
+    "id": "portuguese",
+    "trait": "nation",
+    "is": "POR"
+  },
+  {
+    "id": "argentine",
+    "trait": "nation",
+    "is": "ARG"
+  },
+  {
+    "id": "belgian",
+    "trait": "nation",
+    "is": "BEL"
+  },
+  {
+    "id": "norwegian",
+    "trait": "nation",
+    "is": "NOR"
+  },
+  {
+    "id": "danish",
+    "trait": "nation",
+    "is": "DEN"
+  },
+  {
+    "id": "nigerian",
+    "trait": "nation",
+    "is": "NGA"
+  },
+  {
+    "id": "italian",
+    "trait": "nation",
+    "is": "ITA"
+  },
+  {
+    "id": "swedish",
+    "trait": "nation",
+    "is": "SWE"
+  },
+  {
+    "id": "goalkeepers",
+    "trait": "position",
+    "is": "G"
+  },
+  {
+    "id": "defenders",
+    "trait": "position",
+    "is": "D"
+  },
+  {
+    "id": "midfielders",
+    "trait": "position",
+    "is": "M"
+  },
+  {
+    "id": "forwards",
+    "trait": "position",
+    "is": "F"
+  },
+  {
+    "id": "born-before-1970",
+    "trait": "born",
+    "to": 1970
+  },
+  {
+    "id": "born-1970s",
+    "trait": "born",
+    "from": 1970,
+    "to": 1980
+  },
+  {
+    "id": "born-1980s",
+    "trait": "born",
+    "from": 1980,
+    "to": 1990
+  },
+  {
+    "id": "born-1990s",
+    "trait": "born",
+    "from": 1990,
+    "to": 2000
+  },
+  {
+    "id": "born-2000s",
+    "trait": "born",
+    "from": 2000
+  },
+  {
+    "id": "under-5ft8",
+    "trait": "height",
+    "to": 68
+  },
+  {
+    "id": "6ft3-or-taller",
+    "trait": "height",
+    "from": 75
+  },
+  {
+    "id": "played-1990s",
+    "trait": "played",
+    "from": 1990,
+    "to": 2000
+  },
+  {
+    "id": "played-2000s",
+    "trait": "played",
+    "from": 2000,
+    "to": 2010
+  },
+  {
+    "id": "played-2010s",
+    "trait": "played",
+    "from": 2010,
+    "to": 2020
+  },
+  {
+    "id": "played-2020s",
+    "trait": "played",
+    "from": 2020
+  },
+  {
+    "id": "world-cup-winners",
+    "trait": "worldCup"
+  },
+  {
+    "id": "euros-winners",
+    "trait": "euros"
+  }
+]

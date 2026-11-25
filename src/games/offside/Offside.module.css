@@ -312,6 +312,9 @@
     font-size: 1rem;
   }
 }
+.ruleIcon {
+  margin-right: 0.2em;
+}
 .limitUsed {
   font: 600 0.9rem var(--f-mono);
   white-space: nowrap;
@@ -426,9 +429,19 @@
   padding: 2px 7px;
   white-space: nowrap;
 }
+/* A filter's column: what the player is (a flag, "DEF", "1994"), plain unless it doesn't fit. */
+.pickTrait {
+  background: none;
+  color: var(--pitch-dark);
+}
 .pickLimitedOver {
   color: #8a1323;
   background: var(--bad-soft);
+}
+/* A pick that doesn't fit the filter: its number counts for nothing. */
+.pickVoid {
+  text-decoration: line-through;
+  opacity: 0.45;
 }
 .empty {
   grid-template-columns: 26px 1fr;

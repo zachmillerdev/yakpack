@@ -12,3 +12,6 @@ migrations/
 # Her name's women list: built by scripts/her-name/build.mjs as one compact line.
 src/games/her-name/data/women.json
 src/games/dibs/data/
+
+# Offside's players: built by scripts/offside/build.mjs, one player per line.
+src/games/offside/data/players.json

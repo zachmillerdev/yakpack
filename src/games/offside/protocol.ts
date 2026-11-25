@@ -2,7 +2,8 @@
 import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
 export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
-import type { ANSWER_SECONDS, QUESTION_COUNTS, Stat } from "./settings";
+import type { ANSWER_SECONDS, QUESTION_COUNTS } from "./settings";
+import type { Round } from "./data";
 
 export interface Settings {
   questions: (typeof QUESTION_COUNTS)[number];
@@ -23,20 +24,15 @@ export interface PublicPlayer {
   answered: boolean;
 }
 
-/** A question as shown: what to get the most of, and the limit for the one player you pick. */
-export interface ShownQuestion {
-  id: string;
-  most: Stat;
-  limited: Stat;
-  limit: number;
-}
+/** A question as shown: what to get the most of, and its rule (a limit for the one player you pick, or a filter). */
+export type ShownQuestion = Round;
 
-/** A footballer and the stats that matter for the question. */
+/** A footballer, the stat that counts and (in a round with a limit) the limited one. Their traits are in the browser's data. */
 export interface ShownPick {
   id: string;
   name: string;
   most: number;
-  limited: number;
+  limited?: number;
 }
 
 /** One player's answer, at the reveal: who they picked (null if they didn't answer) and the points it scored. */

@@ -578,3 +578,68 @@ export function teamOfTheYear(article) {
     for (const row of m[1].matchAll(/!\s*scope="?row"?\s*\|[^\n]*?\[\[([^|\]]+)/g)) out.push(row[1].trim());
   return out;
 }
+
+/** An infobox field's raw value (`| position = …`), up to the line's end, or null. */
+const infobox = (text, name) => text.match(new RegExp(`\\|[ \\t]*${name}[ \\t]*=[ \\t]*([^\\n]*)`))?.[1].trim() || null;
+
+/**
+ * A player's nations, as codes from `table` (src/games/offside/nations.json): from their nationality categories
+ * ("Spanish footballers", "American soccer players") and the senior national teams in their infobox, so a player born in
+ * one country who played for another counts for both. Club categories and nations not in the table are left out.
+ */
+export function nations(text, table) {
+  const byCategory = new Map(table.flatMap((n) => n.categories.map((c) => [c, n.code])));
+  const byTeam = new Map(table.flatMap((n) => n.teams.map((t) => [t, n.code])));
+  const out = new Set();
+  for (const m of text.matchAll(
+    /\[\[Category:([^\]|]+?) (?:men's )?(?:association footballers|footballers|soccer players)(?:\|[^\]]*)?\]\]/g,
+  )) {
+    const code = byCategory.get(m[1].trim());
+    if (code) out.add(code);
+  }
+  for (const m of text.matchAll(/\|\s*national_?team\d+\s*=\s*\[\[([^|\]]+?) national (?:association |men's )?(?:football|soccer) team/g)) {
+    if (/under-?\d|\bU-?\d{2}\b|olympic|\bB\b|youth|amateur/i.test(m[1])) continue;
+    const code = byTeam.get(m[1].replace(/ men's$/, "").trim());
+    if (code) out.add(code);
+  }
+  return [...out].sort();
+}
+
+/**
+ * A player's main position (the first in their infobox), as letters: G (goalkeeper), D (defender), M (midfielder), F
+ * (forward). A winger is both a midfielder and a forward. Empty when the infobox doesn't say.
+ */
+export function positions(text) {
+  // The main position: the first listed ("Striker, centre-back" is a forward).
+  const v = plain(infobox(text, "position") ?? "")
+    .toLowerCase()
+    .split(/,|\/|\band\b|\bor\b|<br|\n/)[0];
+  const out = new Set();
+  if (/goal\s*keeper|keeper/.test(v)) out.add("G");
+  if (/defender|back\b|centre[- ]half|sweeper|libero/.test(v)) out.add("D");
+  if (/midfield|winger|wide/.test(v)) out.add("M");
+  if (/forward|striker|winger/.test(v)) out.add("F");
+  return ["G", "D", "M", "F"].filter((p) => out.has(p)).join("");
+}
+
+/** The year a player was born, from their infobox's birth date, or null. */
+export function birthYear(text) {
+  const y = (infobox(text, "birth_date") ?? "").match(/\b(18[6-9]\d|19\d{2}|20[0-2]\d)\b/);
+  return y ? Number(y[1]) : null;
+}
+
+/** A player's height in centimetres, from their infobox (written in metres, centimetres, or feet and inches), or null. */
+export function heightCm(text) {
+  const v = (infobox(text, "height") ?? "").replace(/<ref[^>]*\/>|<ref[^>]*>[\s\S]*?(?:<\/ref>|$)/g, "");
+  let cm = null;
+  const m = v.match(/m\s*=\s*(\d\.\d{1,2})/) ?? v.match(/(\d\.\d{1,2})\s*(?:\|\s*)?m\b/);
+  const ftIn =
+    v.match(/ft\s*=\s*(\d)\s*\|\s*in\s*=\s*(\d+(?:\.\d+)?)/) ??
+    v.match(/(\d)\s*\|\s*ft\s*\|\s*(\d+(?:\.\d+)?)\s*\|\s*in/) ??
+    v.match(/(\d)\s*(?:ft|feet|′|')\s*(\d+(?:\.\d+)?)\s*(?:in|inches|″|")/);
+  const c = v.match(/(\d{3})\s*(?:\|\s*)?cm/);
+  if (m) cm = Number(m[1]) * 100;
+  else if (ftIn) cm = (Number(ftIn[1]) * 12 + Number(ftIn[2])) * 2.54;
+  else if (c) cm = Number(c[1]);
+  return cm && cm >= 150 && cm <= 210 ? Math.round(cm) : null;
+}

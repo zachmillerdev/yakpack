@@ -32,9 +32,10 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
         </div>
         <ol>
           <li>
-            Pick Premier League players to get the most of one stat <strong>without going over the limit</strong> on another.
+            Pick Premier League players to get the most of one stat. Each round has one rule: <strong>a max</strong> on another stat, or{" "}
+            <strong>one kind of player</strong> ("Spanish players only").
           </li>
-          <li>Go over and you're offside: your score drops.</li>
+          <li>Break it and you're offside: go over the max and your score drops; a pick that doesn't fit scores nothing.</li>
           <li>
             <strong>Daily:</strong> pick {TEAM_SIZE} players. Each pick is final.
           </li>

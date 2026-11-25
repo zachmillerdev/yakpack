@@ -14,12 +14,16 @@ import { fileURLToPath } from "node:url";
 import {
   HONOURS,
   LEAGUES_ABROAD,
+  birthYear,
   careerTotals,
   clubSpells,
   honourCount,
+  heightCm,
   honours,
   internationals,
+  nations,
   playerOfTheMonth,
+  positions,
   premierLeagueSeasons,
   premierLeagueTitles,
   seasonEurope,
@@ -56,6 +60,45 @@ const MIN_GAMES = 20;
 const FAMOUS_VIEWS = 500;
 const VIEWS = path.join(CACHE, "page-views.json");
 const TEAM = 5;
+/** The nations a player can be from, and the filters a round can have instead of a limit (see filters.ts). */
+const NATIONS = JSON.parse(fs.readFileSync(path.join(HERE, "../../src/games/offside/nations.json"), "utf8"));
+const FILTERS = JSON.parse(fs.readFileSync(path.join(HERE, "../../src/games/offside/filters.json"), "utf8"));
+
+/**
+ * What a player is, for rounds with a filter ("Spanish players only"), kept compact: n nations, p positions (G, D, M, F),
+ * b the year they were born, h height in cm, s their first and last Premier League seasons, d the decades they played in
+ * the Premier League (a bit each from the 1990s), w and e the years they won the World Cup and the Euros. Left out when
+ * the article doesn't say (nations, positions, birth year, height): the player then sits out rounds that need it.
+ */
+function traits(text, seasons) {
+  const years = seasons.filter((s) => s.apps > 0).map((s) => s.season);
+  const t = {
+    n: nations(text, NATIONS),
+    p: positions(text),
+    b: birthYear(text),
+    h: heightCm(text),
+    s: [Math.min(...years), Math.max(...years)],
+    d: years.reduce((bits, y) => bits | (1 << Math.max(0, Math.floor((y - 1990) / 10))), 0),
+    w: honours(text, /FIFA World Cup/) ?? [],
+    e: honours(text, /(?:UEFA )?(?:European Championship|Euro \d{4})/) ?? [],
+  };
+  return Object.fromEntries(Object.entries(t).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && !v.length)));
+}
+
+/** Keep in step with `fits` in src/games/offside/filters.ts (data.test.ts checks every best answer with it). */
+function fits(t, f) {
+  if (f.trait === "nation") return !!t.n?.includes(f.is);
+  if (f.trait === "position") return !!t.p?.includes(f.is);
+  const between = (v) => v != null && v >= (f.from ?? -Infinity) && v < (f.to ?? Infinity);
+  if (f.trait === "born") return between(t.b);
+  if (f.trait === "height") return between(t.h == null ? null : Math.round(t.h / 2.54));
+  if (f.trait === "played") return [0, 1, 2, 3, 4].some((i) => t.d & (1 << i) && between(1990 + 10 * i));
+  if (f.trait === "worldCup") return !!t.w?.length;
+  if (f.trait === "euros") return !!t.e?.length;
+  throw new Error(`Unknown filter ${f.id}`);
+}
+/** Whether the article says enough for the filter: a player who isn't known sits out its rounds. */
+const knowsTrait = (t, f) => ({ nation: !!t.n, position: !!t.p, born: t.b != null, height: t.h != null })[f.trait] ?? true;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -146,6 +189,7 @@ for (const [title, text] of Object.entries(pages)) {
     // No Honours section: no honours.
     ...Object.fromEntries(Object.entries(HONOURS).map(([key, name]) => [key, honours(text, name)?.length ?? 0])),
     titlesAbroad: honourCount(text, LEAGUES_ABROAD) ?? 0,
+    traits: traits(text, seasons),
   });
 }
 // Famous players with fewer than MIN_GAMES games: their articles' page views, from Wikipedia's API (60 days at a time, 50
@@ -280,6 +324,7 @@ for (const { title, text, spells } of candidates) {
     ...internationals(text),
     ...Object.fromEntries(Object.entries(HONOURS).map(([key, name]) => [key, honours(text, name)?.length ?? 0])),
     titlesAbroad: honourCount(text, LEAGUES_ABROAD) ?? 0,
+    traits: traits(text, seasons),
   });
   added++;
 }
@@ -504,17 +549,105 @@ for (const [most, limited, limits] of FRIENDS) {
     questions.friends.push({ id: `${most}-${limited}-${limit}`, most, limited, limit, best: [p.id], bestScore: p[most] });
   }
 }
+
+// Rounds with a filter instead of a limit ("most goals, Spanish players only"): the best answer is simply the top of the
+// filtered list. Anyone can be picked (a pick that doesn't fit scores nothing), but only players the article says enough
+// about. A filter that doesn't change the best answer, or leaves too few players to choose from, is skipped.
+const NATIONS_BIG = ["english", "scottish", "welsh", "irish", "french", "dutch", "spanish", "brazilian", "german", "portuguese"];
+const NATIONS_MORE = ["argentine", "belgian", "norwegian", "danish", "nigerian", "italian", "swedish"];
+const BORN = ["born-before-1970", "born-1970s", "born-1980s", "born-1990s", "born-2000s"];
+const DAILY_ONLY = [
+  [
+    "goals",
+    [
+      ...NATIONS_BIG,
+      ...NATIONS_MORE,
+      "defenders",
+      "midfielders",
+      ...BORN,
+      "under-5ft8",
+      "6ft3-or-taller",
+      "played-1990s",
+      "played-2020s",
+      "world-cup-winners",
+      "euros-winners",
+    ],
+  ],
+  ["games", [...NATIONS_BIG, "goalkeepers", "forwards", "born-1990s", "under-5ft8", "played-2020s", "world-cup-winners"]],
+];
+const FRIENDS_ONLY = [
+  [
+    "goals",
+    [
+      ...NATIONS_BIG,
+      ...NATIONS_MORE,
+      "defenders",
+      "midfielders",
+      ...BORN,
+      "under-5ft8",
+      "6ft3-or-taller",
+      "played-1990s",
+      "played-2000s",
+      "played-2010s",
+      "played-2020s",
+      "world-cup-winners",
+      "euros-winners",
+    ],
+  ],
+  [
+    "games",
+    [
+      ...NATIONS_BIG,
+      "goalkeepers",
+      "forwards",
+      "born-1990s",
+      "born-2000s",
+      "under-5ft8",
+      "played-2020s",
+      "world-cup-winners",
+      "euros-winners",
+    ],
+  ],
+];
+const MIN_POOL = 30;
+const top = (pool, most, n) => [...pool].sort((a, b) => b[most] - a[most] || a.name.localeCompare(b.name)).slice(0, n);
+for (const [list, size, out] of [
+  [DAILY_ONLY, TEAM, questions.daily],
+  [FRIENDS_ONLY, 1, questions.friends],
+]) {
+  for (const [most, ids] of list) {
+    const all = players.filter((p) => p[most] != null);
+    const unfiltered = top(all, most, size).reduce((n, p) => n + p[most], 0);
+    for (const id of ids) {
+      const f = FILTERS.find((x) => x.id === id);
+      if (!f) throw new Error(`No filter ${id}`);
+      const pool = all.filter((p) => knowsTrait(p.traits, f) && fits(p.traits, f));
+      const best = top(pool, most, size);
+      const bestScore = best.reduce((n, p) => n + p[most], 0);
+      if (pool.length < MIN_POOL || bestScore === unfiltered) {
+        console.log(`Skipped ${most}-only-${id}: ${pool.length} players, best ${bestScore}`);
+        continue;
+      }
+      out.push({ id: `${most}-only-${id}`, most, filter: id, best: best.map((p) => p.id), bestScore });
+    }
+  }
+}
+for (const q of [...questions.daily, ...questions.friends].filter((q) => q.filter))
+  console.log(
+    `${q.id.padEnd(32)} best ${String(q.bestScore).padStart(5)}: ${q.best.map((id) => players.find((p) => p.id === id).name).join(", ")}`,
+  );
 for (const q of [...questions.daily, ...questions.friends].slice(0, 99))
   console.log(
     `${q.id.padEnd(18)} best ${String(q.bestScore).padStart(5)}: ${q.best.map((id) => players.find((p) => p.id === id).name).join(", ")}`,
   );
 
 fs.mkdirSync(OUT, { recursive: true });
-// Compact: [id, name, ...STATS]; the name is left out (null) when it's the same as the id, and a stat is null when the
-// article doesn't give it.
+// Compact: [id, name, ...STATS, traits]; the name is left out (null) when it's the same as the id, and a stat is null when
+// the article doesn't give it.
+// One player per line (Prettier leaves it alone: see .prettierignore).
 fs.writeFileSync(
   path.join(OUT, "players.json"),
-  JSON.stringify(players.map((p) => [p.id, p.name === p.id ? null : p.name, ...STATS.map((s) => p[s])])),
+  `[\n${players.map((p) => JSON.stringify([p.id, p.name === p.id ? null : p.name, ...STATS.map((s) => p[s]), p.traits])).join(",\n")}\n]\n`,
 );
 fs.writeFileSync(path.join(OUT, "questions.json"), JSON.stringify(questions, null, 1));
 console.log("Wrote players.json and questions.json");

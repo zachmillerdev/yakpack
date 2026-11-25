@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import type { Answer, JoinError, RoomView, Settings, ShownPick } from "../protocol";
-import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS, count, penalty, shortCount } from "../settings";
+import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS, penalty } from "../settings";
 import { getPlayer, questionTitle, roundOptions } from "../data";
 import { useNow, useRoom } from "../lib/useRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import OptionPicker from "../../ballpark/components/OptionPicker";
-import { LimitBar } from "./Parts";
+import { RuleBar, bestLine, pickIsOffside, pickSummary, ruleTitle } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import YourName from "../../../lib/rooms/YourName";
@@ -252,7 +252,7 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
       <QuestionHead room={room} right={timed ? `0:${String(left).padStart(2, "0")}` : undefined} />
       <div style={{ marginTop: 10 }}>
         {/* Your pick's numbers (and so how it scores) stay hidden until the reveal, like everyone else's. */}
-        <LimitBar q={q} />
+        <RuleBar q={q} />
       </div>
       {answered && !changing ? (
         <div className={styles.locked}>
@@ -301,7 +301,7 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
 function AnswerRow({ answer, room, you }: { answer: Answer; room: RoomView; you: string }) {
   const q = room.question!;
   const who = room.players.find((p) => p.id === answer.playerId);
-  const over = !!answer.pick && answer.pick.limited > q.limit;
+  const over = !!answer.pick && pickIsOffside(answer.pick, q);
   return (
     <li className={`${styles.answer} ${over ? styles.answerOver : ""}`}>
       <span className={styles.answerWho}>
@@ -319,8 +319,8 @@ function PickStats({ pick, room }: { pick: ShownPick; room: RoomView }) {
   const q = room.question!;
   return (
     <span className={styles.answerStats}>
-      {shortCount(pick.most, q.most)} · {shortCount(pick.limited, q.limited)}
-      {pick.limited > q.limit && ` · −${Math.round(penalty(pick.limited, q.limit) * 100)}%`}
+      {pickSummary(pick, q)}
+      {q.limited && (pick.limited ?? 0) > q.limit && ` · −${Math.round(penalty(pick.limited ?? 0, q.limit) * 100)}%`}
     </span>
   );
 }
@@ -335,7 +335,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
         <QuestionHead room={room} />
         <div style={{ marginTop: 10 }}>
           <div className={styles.limit}>
-            <span className={styles.limitTitle}>Limit: {count(q.limit, q.limited)}</span>
+            <span className={styles.limitTitle}>{ruleTitle(q)}</span>
           </div>
         </div>
         <ul className={styles.answers}>
@@ -346,9 +346,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
         {room.best && (
           <div className={styles.fyi} style={{ marginTop: 12 }}>
             <span className={styles.kicker}>Best answer</span>
-            <p className={styles.fyiTeam}>
-              {room.best.name} · {count(room.best.most, q.most)}, {count(room.best.limited, q.limited)}
-            </p>
+            <p className={styles.fyiTeam}>{bestLine(room.best, q)}</p>
           </div>
         )}
         <div className={styles.startRow}>

@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
 import type { OffsideGameResult } from "../../../lib/apiTypes";
 import type { Finished } from "../../../lib/daily/DailyPage";
+import { counted, getDailyQuestion, pickFits, ruleCell, ruleHeading, type Rule } from "../data";
+import { getFilter } from "../filters";
 import { STATS, TEAM_SIZE, count, penalty, pickBand, type Stat } from "../settings";
 import { fetchGame } from "../lib/api";
 import { QuestionChips } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Offside.module.css";
 
-/** "goals-titles-3" → the question's parts. */
-export function parseQuestionId(id: string): { most: Stat; limited: Stat; limit: number } | null {
-  const [most, limited, limit] = id.split("-");
-  return most in STATS && limited in STATS && /^\d+$/.test(limit)
-    ? { most: most as Stat, limited: limited as Stat, limit: Number(limit) }
-    : null;
+/** "goals-titles-3" or "goals-only-spanish" → the question's parts (for a question since retired, too). */
+export function parseQuestionId(id: string): ({ most: Stat } & Rule) | null {
+  const known = getDailyQuestion(id);
+  if (known) return known;
+  const [most, limited, ...rest] = id.split("-");
+  if (!(most in STATS)) return null;
+  if (limited === "only") return getFilter(rest.join("-")) ? { most: most as Stat, filter: rest.join("-") } : null;
+  return limited in STATS && /^\d+$/.test(rest[0] ?? "") ? { most: most as Stat, limited: limited as Stat, limit: Number(rest[0]) } : null;
 }
 
 /** Under the day's name on the results' score card: the question, as chips. */
@@ -23,7 +27,7 @@ export function DailyQuestion({ r }: { r: Finished }) {
 
 /**
  * The results' detail: your team, a square per pick for how good it was (against the best team's average pick), the
- * total and any offside penalty. Then, underneath, the best possible team.
+ * total and any offside penalty (with a filter, the picks that don't fit). Then, underneath, the best possible team.
  */
 export default function DailyDetail({ r }: { r: Finished }) {
   const [game, setGame] = useState<OffsideGameResult | null>(null);
@@ -48,7 +52,6 @@ export default function DailyDetail({ r }: { r: Finished }) {
   }
   const { question: q } = game;
   const average = game.bestScore / TEAM_SIZE;
-  const over = game.used > q.limit;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <section className={ui.panel}>
@@ -57,30 +60,35 @@ export default function DailyDetail({ r }: { r: Finished }) {
           <li className={`${styles.teamRow} ${styles.teamHead}`}>
             <span />
             <span>{STATS[q.most].short}</span>
-            <span>{STATS[q.limited].short}</span>
+            <span>{ruleHeading(q)}</span>
           </li>
-          {game.picks.map((p) => (
-            <li key={p.id} className={styles.teamRow}>
-              <span className={styles.teamName}>
-                <i className={`${styles.square} ${styles[pickBand(p[q.most], average)]}`} aria-hidden="true" />
-                {p.name}
-              </span>
-              <span className={styles.teamStats}>{p[q.most].toLocaleString("en-US")}</span>
-              <span className={styles.teamStats}>{p[q.limited].toLocaleString("en-US")}</span>
-            </li>
-          ))}
+          {game.picks.map((p) => {
+            const misfit = !pickFits(p, q);
+            return (
+              <li key={p.id} className={styles.teamRow}>
+                <span className={styles.teamName}>
+                  <i className={`${styles.square} ${styles[pickBand(counted(p, q), average)]}`} aria-hidden="true" />
+                  {p.name}
+                </span>
+                <span className={`${styles.teamStats} ${misfit ? styles.pickVoid : ""}`}>{p[q.most].toLocaleString("en-US")}</span>
+                <span className={`${styles.teamStats} ${misfit ? styles.teamOver : ""}`}>{ruleCell(p, q)}</span>
+              </li>
+            );
+          })}
         </ul>
         <div className={`${styles.teamRow} ${styles.teamTotal}`}>
           <span className={styles.teamName}>Total</span>
           <span>{game.total.toLocaleString("en-US")}</span>
-          <span className={over ? styles.teamOver : ""}>{game.used.toLocaleString("en-US")}</span>
+          {/* With a limit, how much of it the team used (red if over). */}
+          <span className={game.offside && q.limited ? styles.teamOver : ""}>{q.limited ? game.used.toLocaleString("en-US") : ""}</span>
         </div>
-        {/* Offside: what going over cost, then the score that counts. */}
-        {over && (
+        {/* Offside: what it cost (a share for going over, or the picks that don't fit), then the score that counts. */}
+        {game.offside && (
           <>
             <div className={`${styles.teamRow} ${styles.teamPenalty}`}>
               <span className={styles.teamName}>
-                <span className={styles.offsideTag}>🚩 Offside</span> −{Math.round(penalty(game.used, q.limit) * 100)}%
+                <span className={styles.offsideTag}>🚩 Offside</span>
+                {q.limited ? ` −${Math.round(penalty(game.used, q.limit) * 100)}%` : ""}
               </span>
               <span>−{(game.total - game.score).toLocaleString("en-US")}</span>
               <span />
@@ -96,11 +104,13 @@ export default function DailyDetail({ r }: { r: Finished }) {
       <div className={styles.fyi}>
         <span className={styles.kicker}>Best possible team</span>
         <p className={styles.fyiTeam}>
-          {game.best.map((p) => p.name).join(", ")} · {count(game.bestScore, q.most)},{" "}
-          {count(
-            game.best.reduce((n, p) => n + p[q.limited], 0),
-            q.limited,
-          )}
+          {game.best.map((p) => p.name).join(", ")} · {count(game.bestScore, q.most)}
+          {q.limited
+            ? `, ${count(
+                game.best.reduce((n, p) => n + p[q.limited], 0),
+                q.limited,
+              )}`
+            : ""}
         </p>
       </div>
     </div>

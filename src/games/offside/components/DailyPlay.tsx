@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import OptionPicker from "../../ballpark/components/OptionPicker";
-import { getPlayer, questionTitle, roundOptions } from "../data";
+import { getPlayer, pickFits, questionTitle, roundOptions, teamResult } from "../data";
 import { TEAM_SIZE } from "../settings";
 import { dailyName, finishDaily, loadPicks, savePicks, startDaily, type ShownQuestion } from "../lib/api";
-import { EmptyPick, LimitBar, PickHead, PickRow, ordinal } from "./Parts";
+import { EmptyPick, PickHead, PickRow, RuleBar, ordinal } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Offside.module.css";
 
 /**
  * One day's Daily: pick 5 players, one at a time. Each pick is final and shows its numbers as soon as it's added; the
- * limit bar fills up (and turns red if you go over). After the 5th, the team is saved and the results take over.
+ * limit bar fills up (and turns red if you go over), or with a filter, a pick that doesn't fit turns it red. After the
+ * 5th, the team is saved and the results take over.
  */
 export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyRoomProps) {
   const [game, setGame] = useState<{ question: ShownQuestion; number: number } | null>(null);
@@ -93,7 +94,7 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
 
   const q = game.question;
   let running = 0;
-  const used = team.reduce((n, p) => n + p[q.limited], 0);
+  const { used } = teamResult(team, q);
   return (
     <div className={styles.play}>
       <div className={styles.playTop}>
@@ -106,7 +107,7 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
         <h2 className={styles.question}>{questionTitle(q)}</h2>
         <p className={styles.hint}>Pick {TEAM_SIZE} players. Each pick is final.</p>
       </div>
-      <LimitBar q={q} used={used} team />
+      <RuleBar q={q} used={used} team />
       {/* The search stays put under the limit, and the team fills in below it, so the question never scrolls away. */}
       {!full && (
         <div>
@@ -128,21 +129,12 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
         </div>
       )}
       <ol className={styles.picks}>
-        {team.length > 0 && <PickHead most={q.most} limited={q.limited} />}
+        {team.length > 0 && <PickHead q={q} />}
         {team.map((p, i) => {
-          running += p[q.limited];
-          return (
-            <PickRow
-              key={p.id}
-              n={i + 1}
-              name={p.name}
-              most={q.most}
-              limited={q.limited}
-              stats={p}
-              over={running > q.limit && p[q.limited] > 0}
-              fresh={fresh === p.id}
-            />
-          );
+          // Red: the pick that took the team over the limit (and any after it), or one that doesn't fit the filter.
+          if (q.limited) running += p[q.limited];
+          const over = q.limited ? running > q.limit && p[q.limited] > 0 : !pickFits(p, q);
+          return <PickRow key={p.id} n={i + 1} q={q} player={p} over={over} fresh={fresh === p.id} />;
         })}
         {Array.from({ length: TEAM_SIZE - picks.length }, (_, i) => (
           <EmptyPick key={i} n={picks.length + i + 1} />

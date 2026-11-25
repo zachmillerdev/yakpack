@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import type { OffsideFriendsResult, OffsideGameResult } from "../../../lib/apiTypes";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
-import { count, shortCount } from "../settings";
-import { questionTitle } from "../data";
+import { questionTitle, ruleText } from "../data";
+import { bestLine, pickIsOffside, pickSummary } from "../components/Parts";
 import { CODE_PATTERN } from "../protocol";
 import { OffsideShell } from "../Offside";
 import ui from "../../ballpark/components/ui.module.css";
@@ -79,27 +79,19 @@ export default function Results() {
         <section key={i} className={ui.panel}>
           <span className={styles.kicker}>Round {i + 1}</span>
           <h3 className={styles.cardTitle} style={{ fontSize: "1.25rem" }}>
-            {questionTitle(q)}, {count(q.limit, q.limited)} max
+            {questionTitle(q)}, {ruleText(q).replace(/^Max/, "max")}
           </h3>
           <ul className={styles.answers}>
             {answers.map((a) => (
-              <li key={a.name} className={`${styles.answer} ${a.pick && a.pick.limited > q.limit ? styles.answerOver : ""}`}>
+              <li key={a.name} className={`${styles.answer} ${a.pick && pickIsOffside(a.pick, q) ? styles.answerOver : ""}`}>
                 <span className={styles.answerWho}>{a.name}</span>
                 <span className={styles.answerPts}>{a.points}</span>
                 <span className={styles.answerPick}>{a.pick?.name ?? "No answer"}</span>
-                {a.pick && (
-                  <span className={styles.answerStats}>
-                    {shortCount(a.pick.most, q.most)} · {shortCount(a.pick.limited, q.limited)}
-                  </span>
-                )}
+                {a.pick && <span className={styles.answerStats}>{pickSummary(a.pick, q)}</span>}
               </li>
             ))}
           </ul>
-          {best && (
-            <p className={styles.fyiTeam}>
-              Best answer: {best.name} · {count(best.most, q.most)}, {count(best.limited, q.limited)}
-            </p>
-          )}
+          {best && <p className={styles.fyiTeam}>Best answer: {bestLine(best, q)}</p>}
         </section>
       ))}
     </OffsideShell>

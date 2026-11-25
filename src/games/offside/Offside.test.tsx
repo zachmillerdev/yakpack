@@ -41,7 +41,7 @@ describe("the home screen", () => {
     renderApp("/offside");
     expect(document.title).toBe("Offside · Yak Pack");
     expect(await screen.findByRole("heading", { name: "Daily Offside #3" })).toBeInTheDocument();
-    expect(await screen.findByText("1 Premier League title max")).toBeInTheDocument();
+    expect(await screen.findByText("Max 1 Premier League title")).toBeInTheDocument();
     expect(screen.getByText("Most Premier League goals")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", `/offside/daily/${day}`);
     expect(screen.getByText(/2-day streak/)).toBeInTheDocument();
@@ -74,7 +74,7 @@ describe("playing the Daily", () => {
     });
     renderApp(`/offside/daily/${day}`);
     expect(await screen.findByRole("heading", { name: "Most Premier League goals" })).toBeInTheDocument();
-    expect(screen.getByText("Limit: 1 Premier League title")).toBeInTheDocument();
+    expect(screen.getByText("Max 1 Premier League title")).toBeInTheDocument();
 
     await pick("Harry Kane");
     expect(await screen.findByText("Harry Kane")).toBeInTheDocument();
@@ -98,6 +98,25 @@ describe("playing the Daily", () => {
     await pick("Robbie Fowler");
     await waitFor(() => expect(saved).toEqual({ picks: ["Harry Kane", "Alan Shearer", "Wayne Rooney", "Jermain Defoe", "Robbie Fowler"] }));
     expect(localStorage.getItem(`offside:daily:${day}`)).toBeNull();
+  });
+
+  it("with a filter, lists everyone, but a pick that doesn't fit is offside and counts for nothing", async () => {
+    api({
+      [`POST /api/offside/daily/${day}/start`]: { question: { id: "goals-only-spanish", most: "goals", filter: "spanish" }, number: 3 },
+      [`GET /api/offside/daily/${day}/results`]: { status: "in_progress", day, number: 3 },
+    });
+    renderApp(`/offside/daily/${day}`);
+    expect((await screen.findByText("Spanish players only")).textContent).toBe("🇪🇸 Spanish players only");
+    await pick("Fernando Torres");
+    expect(await screen.findByText("Fernando Torres")).toBeInTheDocument();
+    // The filter's column: what each pick is.
+    expect(screen.getByText("Nation")).toBeInTheDocument();
+    expect(screen.getAllByText("🇪🇸")).toHaveLength(2);
+    await pick("Thierry Henry");
+    expect(await screen.findByText("🚩 Offside!")).toBeInTheDocument();
+    expect(screen.getByText("Picks that don't fit score nothing.")).toBeInTheDocument();
+    expect(screen.getByText("🇫🇷").className).toMatch(/pickLimitedOver/);
+    expect(screen.getByText("175").className).toMatch(/pickVoid/);
   });
 
   it("carries on where you left off after a reload", async () => {
@@ -144,6 +163,7 @@ describe("the results", () => {
         total: 947,
         used,
         score,
+        offside: used > 1,
         best,
         bestScore: 947,
       } satisfies OffsideGameResult,
@@ -266,7 +286,7 @@ describe("a room with friends", () => {
     const asking = view({ phase: "question", question: Q, deadline: Date.now() + 20_000 });
     const ws = await inRoom(asking);
     expect(screen.getByRole("heading", { name: "Most Premier League goals" })).toBeInTheDocument();
-    expect(screen.getByText("Limit: 0 Premier League titles")).toBeInTheDocument();
+    expect(screen.getByText("Max 0 Premier League titles")).toBeInTheDocument();
     expect(screen.getByText("Round 1 of 5")).toBeInTheDocument();
 
     await pick("Harry Kane");
@@ -310,6 +330,33 @@ describe("a room with friends", () => {
     api({ "GET /api/games/g_3": { id: "g_3", gameType: "offside", mode: "friends", finishedAt: Date.now(), players: [], questions: [] } });
     await user.click(screen.getByRole("link", { name: "Every round and pick →" }));
     expect(await screen.findByRole("link", { name: "← Room KQTR" })).toHaveAttribute("href", "/offside?room=KQTR");
+  });
+
+  it("in a filter round, shows what each pick is, and marks one that doesn't fit offside", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/offside?room=KQTR");
+    const FQ = { id: "goals-only-spanish", most: "goals" as const, filter: "spanish" };
+    const ws = await inRoom(view({ phase: "question", question: FQ, deadline: Date.now() + 20_000 }));
+    expect(screen.getByText("Spanish players only").textContent).toBe("🇪🇸 Spanish players only");
+    const torres = { id: "Fernando Torres", name: "Fernando Torres", most: 85 };
+    const henry = { id: "Thierry Henry", name: "Thierry Henry", most: 175 };
+    ws.receive({
+      type: "state",
+      you: "p1",
+      room: view({
+        phase: "reveal",
+        question: FQ,
+        answers: [
+          { playerId: "p1", pick: torres, points: 100 },
+          { playerId: "p2", pick: henry, points: 0 },
+        ],
+        best: torres,
+      }),
+    });
+    expect(await screen.findByText("85 PL goals · 🇪🇸")).toBeInTheDocument();
+    expect(screen.getByText("175 PL goals · 🇫🇷")).toBeInTheDocument();
+    expect(screen.getAllByText("🚩 Offside")).toHaveLength(1);
+    expect(screen.getByText("Fernando Torres · 85 Premier League goals")).toBeInTheDocument();
   });
 
   it("shows a saved game with friends: the standings, and each question's picks", async () => {
