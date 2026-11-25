@@ -30,16 +30,6 @@ describe("Yak Pack", () => {
     expect(location.current).toBe("/think-twice");
   });
 
-  it("shows each card's ways to play", () => {
-    renderApp("/");
-    const cards = screen.getAllByRole("link", { name: /Play →/ });
-    const modes = (i: number) => within(within(cards[i]).getByRole("list", { name: "Ways to play" })).getAllByRole("listitem");
-    expect(modes(0).map((m) => m.textContent)).toEqual(["Daily", "Friends", "TV"]);
-    expect(modes(3).map((m) => m.textContent)).toEqual(["Daily", "Friends"]);
-    expect(modes(4).map((m) => m.textContent)).toEqual(["Daily", "Solo"]);
-    expect(modes(5).map((m) => m.textContent)).toEqual(["Solo"]);
-  });
-
   it("shows today's puzzles, with what you've played and your streak, each opening its daily", async () => {
     const day = dailyDay();
     const overview: DailyOverview = {
@@ -66,6 +56,8 @@ describe("Yak Pack", () => {
       "Her name: Play",
     ]);
     expect(tiles[4]).toHaveAttribute("href", `/her-name/daily/${day}`);
+    // On a phone: how many are done, over the row of icons.
+    expect(within(box).getByText("1 of 5 done")).toBeInTheDocument();
     await user.click(tiles[2]);
     expect(location.current).toBe(`/dibs/daily/${day}`);
   });

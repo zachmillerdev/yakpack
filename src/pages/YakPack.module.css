@@ -354,6 +354,7 @@
 }
 
 .play {
+  margin-left: auto;
   font-weight: 600;
   color: var(--wool);
 }
@@ -844,11 +845,20 @@
   text-decoration: none;
 }
 
-.todayTile img {
+.todayIcon {
   flex: none;
+  display: flex;
+}
+
+.todayTile img {
   width: 30px;
   height: 30px;
   border-radius: 9px;
+}
+
+/* Phones only (see the media query at the end). */
+.todayProgress {
+  display: none;
 }
 
 .todayName {
@@ -864,11 +874,11 @@
   color: var(--butter);
 }
 
-.todayTile.done {
+.finished .todayTile {
   border-color: rgba(127, 209, 155, 0.4);
 }
 
-.todayTile.done small {
+.finished .todayTile small {
   color: #7fd19b;
 }
 
@@ -1022,46 +1032,133 @@
   border-radius: 999px;
 }
 
-/* Each card's ways to play, with the daily picked out. */
-.modes {
-  list-style: none;
-  margin: 0 auto 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.modes li {
-  padding: 3px 9px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font: 500 0.72rem var(--f-mono);
-  color: var(--muted);
-}
-
-.modes .daily {
-  border-color: rgba(240, 181, 74, 0.5);
-  color: var(--butter);
-}
-
 /* A phone: the daily tiles stand up, the cards stack, and no "Open it here" (a phone isn't the TV). */
 @media (max-width: 680px) {
+  /* Today's puzzles: how many are done, then one row of icons that scrolls sideways: any you're partway through first, the ones you've done last.
+     The last icon in view is cut off and fades out, to show there are more. */
+  .todayProgress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    font: 500 0.75rem var(--f-mono);
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .todayProgress span {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .todayProgress i {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--butter);
+    transition: width 0.3s;
+  }
+
   .todayGrid {
-    gap: 6px;
+    display: flex;
+    gap: 10px;
+    margin: 0 -16px;
+    padding: 8px 16px 2px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 16px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+  }
+
+  .todayGrid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .todayGrid li {
+    flex: none;
+    width: 62px;
+    scroll-snap-align: start;
+  }
+
+  .todayGrid .started {
+    order: -1;
+  }
+
+  .todayGrid .finished {
+    order: 2;
   }
 
   .todayTile {
     flex-direction: column;
     gap: 6px;
-    padding: 10px 2px;
-    font-size: 0.76rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.74rem;
     text-align: center;
+    white-space: nowrap;
   }
 
   .todayTile small {
-    margin-left: 0;
-    font-size: 0.64rem;
+    display: none;
+  }
+
+  /* The icon in a ring: butter to play, dashed once started, green with a tick when done. */
+  .todayIcon {
+    position: relative;
+    justify-content: center;
+    align-items: center;
+    width: 56px;
+    height: 56px;
+    border: 2px solid var(--butter);
+    border-radius: 16px;
+    background: var(--card);
+  }
+
+  .todayTile img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .started .todayIcon {
+    border-style: dashed;
+  }
+
+  .finished .todayIcon {
+    border-color: #7fd19b;
+  }
+
+  .finished .todayIcon::after {
+    content: "✓";
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #7fd19b;
+    color: var(--snow);
+    font: 700 12px/1 var(--f-body);
+  }
+
+  .todayTile:hover,
+  .page .todayTile:focus-visible {
+    border-color: transparent;
+  }
+
+  .todayTile:hover .todayIcon,
+  .todayTile:focus-visible .todayIcon {
+    transform: translateY(-2px);
+  }
+
+  .finished .todayName {
+    color: var(--muted);
   }
 
   .friendsCards {

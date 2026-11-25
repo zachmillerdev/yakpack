@@ -128,13 +128,6 @@ function GameCard({ game }: { game: Game }) {
           ))}
         </ul>
         <div className={styles.cardFoot}>
-          <ul className={styles.modes} aria-label="Ways to play">
-            {game.modes.map((m) => (
-              <li key={m} className={m === "Daily" ? styles.daily : ""}>
-                {m}
-              </li>
-            ))}
-          </ul>
           {progress && (
             <span className={styles.progress}>
               <span className={styles.bar} aria-hidden="true">

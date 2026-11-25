@@ -1,5 +1,5 @@
 // The top of Yak Pack's home page: Today's puzzles (every game's daily) and Play with friends (rooms, and the TV).
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import type { DailyOverview } from "../lib/apiTypes";
 import { fetchDailyOverview } from "../lib/daily/api";
@@ -30,10 +30,18 @@ export function TodaysPuzzles() {
     fetchDailyOverview().then(setOverview, () => {});
   }, []);
 
+  // On a phone the row reorders once the statuses arrive (see the CSS); the browser would keep the old first icon
+  // in view, so start the row from the beginning again.
+  const row = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    if (row.current) row.current.scrollLeft = 0;
+  }, [overview]);
+
   // Until the server answers, every tile is there (today's day is known here), just without its status.
   const day = overview?.day ?? dailyDay();
   const status = (slug: string) => overview?.games.find((g) => g.game === slug)?.status;
   const streak = overview?.streak ?? 0;
+  const done = overview?.games.filter((g) => g.status === "finished").length ?? 0;
 
   return (
     <section className={styles.today} aria-labelledby="today-title">
@@ -45,19 +53,28 @@ export function TodaysPuzzles() {
           </span>
         )}
       </div>
-      <p className={styles.todaySub}>Five quick games. New every day, same for everyone.</p>
-      <ul className={styles.todayGrid}>
+      <p className={styles.todaySub}>New every day, same for everyone.</p>
+      {/* Phones only: how many are done, over a row of icons you swipe through (done ones last). */}
+      <div className={styles.todayProgress} aria-hidden="true">
+        <span>
+          <i style={{ width: `${(done / DAILY_GAMES.length) * 100}%` }} />
+        </span>
+        {`${done} of ${DAILY_GAMES.length} done`}
+      </div>
+      <ul className={styles.todayGrid} ref={row}>
         {DAILY_GAMES.map(({ slug, name }) => {
           const s = status(slug);
           return (
-            <li key={slug}>
+            <li key={slug} className={s ? styles[s] : undefined}>
               <Link
-                className={`${styles.todayTile} ${s === "finished" ? styles.done : ""}`}
+                className={styles.todayTile}
                 to={`/${slug}/daily/${day}`}
                 state={FROM_HOME}
                 aria-label={s ? `${name}: ${STATUS_LABEL[s].replace(" ✓", "")}` : name}
               >
-                <img src={`/icons/${slug}.svg`} alt="" />
+                <span className={styles.todayIcon}>
+                  <img src={`/icons/${slug}.svg`} alt="" />
+                </span>
                 <span className={styles.todayName}>{name}</span>
                 <small>{s ? STATUS_LABEL[s] : " "}</small>
               </Link>
@@ -178,7 +195,7 @@ export function PlayWithFriends() {
           <path d="M16 3l-4 4-4-4" />
         </svg>
         <p>
-          On a TV? Open <span className={styles.tvAddress}>{location.host}/tv</span> in its browser. Everyone joins by phone.
+          On a TV? Open <span className={styles.tvAddress}>{location.host}/tv</span>
         </p>
         <Link className={styles.tvHere} to="/tv" data-arrow-start>
           Open it here →
