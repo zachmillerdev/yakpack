@@ -3,7 +3,6 @@ import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
 import { longDate } from "../../../lib/daily/daily";
 import TopPill from "../../../lib/daily/TopPill";
-import { count } from "../settings";
 import { dailyName, fetchQuestion, fetchToday, shareResults, type ShownQuestion } from "../lib/api";
 import { QuestionChips } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
@@ -11,7 +10,8 @@ import styles from "../Offside.module.css";
 
 /**
  * The home screen's Daily lineup card: a pitch, today's name, and Play (the question stays hidden until you've
- * started). Once you've played: your score, Top %, the question as chips, and See results and Share.
+ * started). Once you've played: your score (just the number: the chips under it say what it counts), Top %, the
+ * question as chips, and See results and Share.
  */
 export default function DailyCard() {
   const [today, setToday] = useState<DailyToday | null>(null);
@@ -57,7 +57,7 @@ export default function DailyCard() {
             <span className={styles.kicker}>{today ? longDate(today.day) : " "}</span>
             {done && play?.total != null && question ? (
               <div className={styles.dailyScore}>
-                {count(play.total, question.most)} {play.top != null && <TopPill top={play.top} />}
+                {play.total.toLocaleString("en-US")} {play.top != null && <TopPill top={play.top} />}
               </div>
             ) : (
               <h2 className={styles.cardTitle}>{today ? dailyName(today.number) : "Daily lineup"}</h2>
@@ -94,10 +94,8 @@ export default function DailyCard() {
           </>
         )}
         <div className={styles.foot}>
-          <span className={ui.muted}>
-            {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
-            {today ? `${today.players.toLocaleString("en-US")} played today` : ""}
-          </span>
+          {/* Just the streak: how many played today took too much room on a phone. */}
+          <span className={ui.muted}>{today && today.streak > 0 ? `🔥 ${today.streak}-day streak` : ""}</span>
           <Link className={styles.textLink} to="/offside/past-lineups">
             Past lineups →
           </Link>

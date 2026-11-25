@@ -46,7 +46,9 @@ describe("the home screen", () => {
     expect(await screen.findByRole("heading", { name: "Daily lineup #3" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", `/offside/daily/${day}`);
     expect(screen.getByRole("link", { name: "Past lineups →" })).toHaveAttribute("href", "/offside/past-lineups");
-    expect(screen.getByText(/2-day streak/)).toBeInTheDocument();
+    // The streak, but not how many played (no room on a phone).
+    expect(screen.getByText("🔥 2-day streak")).toBeInTheDocument();
+    expect(screen.queryByText(/played today/)).toBeNull();
     expect(screen.queryByText("Most Premier League goals")).toBeNull();
     expect(calls.some((c) => c.path.endsWith("/question"))).toBe(false);
   });
@@ -68,7 +70,9 @@ describe("the home screen", () => {
       [`GET /api/offside/daily/${day}/question`]: { question: QUESTION, number: 3 },
     });
     renderApp("/offside");
-    expect(await screen.findByText("947 Premier League goals")).toBeInTheDocument();
+    // Just the number: the question's chips say what it counts.
+    expect((await screen.findByText("Top 8%")).parentElement!.textContent).toBe("947 Top 8%");
+    expect(screen.queryByText(/947 Premier League goals/)).toBeNull();
     expect(screen.getByRole("link", { name: "See results" })).toBeInTheDocument();
   });
 });
