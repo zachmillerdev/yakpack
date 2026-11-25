@@ -127,8 +127,10 @@ describe("playing the Daily", () => {
     expect(screen.getByText("Nation")).toBeInTheDocument();
     expect(screen.getAllByText("🇪🇸")).toHaveLength(2);
     await pick("Thierry Henry");
+    // "Offside!" for a moment, then the rule again (the box stays red).
     expect(await screen.findByText("🚩 Offside!")).toBeInTheDocument();
-    expect(screen.queryByText(/score nothing/)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("🚩 Offside!")).not.toBeInTheDocument(), { timeout: 3000 });
+    expect(screen.getByText("Spanish players only").closest("[role=status]")!.className).toMatch(/over/);
     expect(screen.getByText("🇫🇷").className).toMatch(/pickLimitedOver/);
     expect(screen.getByText("175").className).toMatch(/pickVoid/);
   });

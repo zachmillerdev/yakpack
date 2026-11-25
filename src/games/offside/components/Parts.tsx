@@ -1,5 +1,6 @@
 // Small pieces shared by Offside's screens: the question as chips, the rule bar, and a picked player's row.
 import { bestSeasonName, filterOf, getPlayer, ruleCell, ruleHeading, ruleText, pickFits, statOf, type Player, type Ruled } from "../data";
+import { useEffect, useRef, useState } from "react";
 import type { ShownPick } from "../protocol";
 import { filterIcon, filterLabel } from "../filters";
 import { STATS, count, penalty, shortCount } from "../settings";
@@ -25,12 +26,13 @@ export function QuestionChips({ q }: { q: Shown }) {
  */
 export function RuleBar({ q, used = 0, team = false }: { q: Shown; used?: number; team?: boolean }) {
   const f = filterOf(q);
+  const flash = useFlash(f ? used : 0);
   if (f) {
     const over = used > 0;
     return (
       <div className={`${styles.limit} ${over ? styles.over : ""}`} role="status">
         <span className={styles.limitTitle}>
-          {over ? (
+          {flash ? (
             "🚩 Offside!"
           ) : (
             <>
@@ -77,6 +79,24 @@ export function RuleBar({ q, used = 0, team = false }: { q: Shown; used?: number
         ))}
     </div>
   );
+}
+
+/** How long "Offside!" shows when a pick doesn't fit the filter, before the rule comes back (in red). */
+export const OFFSIDE_FLASH_MS = 2000;
+
+/** True for a moment each time `misfits` goes up (not on first showing, after a reload). */
+function useFlash(misfits: number): boolean {
+  const [flash, setFlash] = useState(false);
+  const last = useRef(misfits);
+  useEffect(() => {
+    const more = misfits > last.current;
+    last.current = misfits;
+    if (!more) return;
+    setFlash(true);
+    const t = setTimeout(() => setFlash(false), OFFSIDE_FLASH_MS);
+    return () => clearTimeout(t);
+  }, [misfits]);
+  return flash;
 }
 
 /** The rule in a heading: "Max 3 Premier League titles", or the filter with its icon ("🇪🇸 Spanish players only"). */
