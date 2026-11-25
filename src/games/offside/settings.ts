@@ -98,16 +98,16 @@ export const STATS: Record<Stat, { short: string; shortOne?: string; one: string
   tenGoalSeasons: {
     short: "10+ seasons",
     shortOne: "10+ season",
-    one: "season with 10+ PL goals",
-    many: "seasons with 10+ PL goals",
-    most: "seasons with 10+ PL goals",
+    one: "season with 10+ Premier League goals",
+    many: "seasons with 10+ Premier League goals",
+    most: "seasons with 10+ Premier League goals",
   },
   bestSeason: {
     short: "PL goals",
     shortOne: "PL goal",
-    one: "PL goal in one season",
-    many: "PL goals in one season",
-    most: "PL goals in one season",
+    one: "Premier League goal in one season",
+    many: "Premier League goals in one season",
+    most: "Premier League goals in one season",
   },
 };
 

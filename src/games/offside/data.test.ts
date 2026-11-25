@@ -298,8 +298,8 @@ describe("seasons", () => {
     expect(label("under-21")).toBe("Before turning 21");
     expect(label("over-33")).toBe("After turning 33");
     expect(label("title-seasons")).toBe("Title-winning seasons only");
-    expect(questionTitle({ most: "bestSeason" })).toBe("Most PL goals in one season");
-    expect(questionTitle({ most: "tenGoalSeasons" })).toBe("Most seasons with 10+ PL goals");
+    expect(questionTitle({ most: "bestSeason" })).toBe("Most Premier League goals in one season");
+    expect(questionTitle({ most: "tenGoalSeasons" })).toBe("Most seasons with 10+ Premier League goals");
   });
 });
 
