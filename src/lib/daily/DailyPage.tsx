@@ -118,7 +118,7 @@ export function DailyPage({ info, Shell, Room, Detail, Badge }: PageProps) {
 
   if (intro.show && results.status === "not_played") {
     return (
-      <Shell back={back}>
+      <Shell back={back} logo={false}>
         <div className={styles.intro}>
           <section className={ui.panel}>
             <span className={styles.kicker}>{info.name(results.number)}</span>
