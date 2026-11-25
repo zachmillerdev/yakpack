@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import {
   HONOURS,
   LEAGUES_ABROAD,
+  birthMonthDay,
   birthYear,
   careerTotals,
   clubSpells,
@@ -71,7 +72,8 @@ const FILTERS = JSON.parse(fs.readFileSync(path.join(HERE, "../../src/games/offs
  * What a player is, for rounds with a filter ("Spanish players only"), kept compact: n nations, p positions (G, D, M, F),
  * b the year they were born, h height in cm, s their first and last Premier League seasons, d the decades they played in
  * the Premier League (a bit each from the 1990s), w and e the years they won the World Cup and the Euros (wf and ws, the
- * World Cup finals and semi-finals they played in, are added later from the match line-ups). Left out when
+ * World Cup finals and semi-finals they played in, are added later from the match line-ups), bd the day they were born
+ * (1024 for 24 October), and y their Premier League seasons (added at the end: see `seasonRows`). Left out when
  * the article doesn't say (nations, positions, birth year, height): the player then sits out rounds that need it.
  */
 function traits(text, seasons) {
@@ -80,6 +82,7 @@ function traits(text, seasons) {
     n: nations(text, NATIONS),
     p: positions(text),
     b: birthYear(text),
+    bd: birthMonthDay(text),
     h: heightCm(text),
     s: [Math.min(...years), Math.max(...years)],
     d: years.reduce((bits, y) => bits | (1 << Math.max(0, Math.floor((y - 1990) / 10))), 0),
@@ -105,6 +108,33 @@ function fits(t, f) {
 }
 /** Whether the article says enough for the filter: a player who isn't known sits out its rounds. */
 const knowsTrait = (t, f) => ({ nation: !!t.n, position: !!t.p, born: t.b != null, height: t.h != null })[f.trait] ?? true;
+
+/**
+ * A player's Premier League seasons, one row per season and club ({ season, club, apps, goals }), with two rows for the same
+ * club in one season (a loan back) added together. Only seasons they played in.
+ */
+function seasonRows(seasons) {
+  const by = new Map();
+  for (const s of seasons) {
+    if (!s.apps) continue;
+    const key = `${s.season}|${s.club}`;
+    const row = by.get(key) ?? { season: s.season, club: s.club, apps: 0, goals: 0 };
+    row.apps += s.apps;
+    row.goals += s.goals;
+    by.set(key, row);
+  }
+  return [...by.values()].sort((a, b) => a.season - b.season || a.club.localeCompare(b.club));
+}
+
+/** Goals in each season (all clubs together). */
+const goalsBySeason = (rows) => {
+  const by = new Map();
+  for (const r of rows) by.set(r.season, (by.get(r.season) ?? 0) + r.goals);
+  return [...by.values()];
+};
+
+/** How old a player was when a season started (1 August), from their birth year and day (1 January if unknown). */
+const ageAt = (t, season) => season - t.b - ((t.bd ?? 101) > 801 ? 1 : 0);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -187,7 +217,8 @@ for (const [title, text] of Object.entries(pages)) {
     goals: seasons.reduce((n, s) => n + s.goals, 0),
     games,
     titles: premierLeagueTitles(text)?.length ?? 0,
-    clubs: new Set(seasons.map((s) => s.club)).size,
+    // Unknown when the table leaves out the club.
+    clubs: seasons.some((s) => !s.club) ? null : new Set(seasons.map((s) => s.club)).size,
     seasons: new Set(seasons.map((s) => s.season)).size,
     // Unknown (null) when the table doesn't have them: those players sit out rounds that use them.
     ...careerTotals(text),
@@ -196,6 +227,8 @@ for (const [title, text] of Object.entries(pages)) {
     ...Object.fromEntries(Object.entries(HONOURS).map(([key, name]) => [key, honours(text, name)?.length ?? 0])),
     titlesAbroad: honourCount(text, LEAGUES_ABROAD) ?? 0,
     traits: traits(text, seasons),
+    rows: seasonRows(seasons),
+    titleYears: premierLeagueTitles(text) ?? [],
   });
 }
 // Famous players with fewer than MIN_GAMES games: their articles' page views, from Wikipedia's API (60 days at a time, 50
@@ -321,7 +354,8 @@ for (const { title, text, spells } of candidates) {
     goals: seasons.reduce((n, s) => n + s.goals, 0),
     games,
     titles: premierLeagueTitles(text)?.length ?? 0,
-    clubs: new Set(seasons.map((s) => s.club)).size,
+    // Unknown when the table leaves out the club.
+    clubs: seasons.some((s) => !s.club) ? null : new Set(seasons.map((s) => s.club)).size,
     seasons: new Set(seasons.map((s) => s.season)).size,
     europeApps: null,
     europeGoals: null,
@@ -331,6 +365,8 @@ for (const { title, text, spells } of candidates) {
     ...Object.fromEntries(Object.entries(HONOURS).map(([key, name]) => [key, honours(text, name)?.length ?? 0])),
     titlesAbroad: honourCount(text, LEAGUES_ABROAD) ?? 0,
     traits: traits(text, seasons),
+    rows: seasonRows(seasons),
+    titleYears: premierLeagueTitles(text) ?? [],
   });
   added++;
 }
@@ -365,8 +401,13 @@ const STATS = [
   "titlesAbroad",
   "potm",
   "toty",
+  "tenGoalSeasons",
+  "bestSeason",
 ];
 for (const p of players) {
+  const goals = goalsBySeason(p.rows);
+  p.tenGoalSeasons = goals.filter((g) => g >= 10).length;
+  p.bestSeason = Math.max(0, ...goals);
   p.europe = p.europeApps;
   delete p.europeApps;
 }
@@ -500,6 +541,40 @@ for (const [key, list] of Object.entries(played)) {
   console.log(`${key}: ${list.length} appearances in ${games} World Cups, ${matched} by players in the game`);
 }
 
+// Each season's champions, from the players' Honours sections: the club most of that season's title winners played
+// for. The season under way has none yet.
+const champions = {};
+for (let y = 1992; y < thisSeason; y++) {
+  const votes = new Map();
+  for (const p of players)
+    if (p.titleYears.includes(y)) for (const r of p.rows) if (r.season === y) votes.set(r.club, (votes.get(r.club) ?? 0) + 1);
+  const [club, n] = [...votes].reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0]);
+  if (n < 5) throw new Error(`No champions for ${seasonName(y)}`);
+  champions[y] = club;
+}
+console.log(
+  `Champions: ${Object.entries(champions)
+    .map(([y, c]) => `${y} ${c}`)
+    .join(", ")}`,
+);
+
+/**
+ * Rounds that count only some seasons ("2014–15 only", "Man Utd, 2004–05 to 2009–10", "Before turning 21", "Title-winning
+ * seasons only"): a player's rows in it. Keep in step with `windowRows` in src/games/offside/filters.ts.
+ */
+function windowRows(p, f) {
+  if (f.trait === "window") return p.rows.filter((r) => r.season >= f.from && r.season < f.to && (!f.club || r.club === f.club));
+  if (f.trait === "age")
+    return p.traits.b == null
+      ? []
+      : p.rows.filter((r) => ageAt(p.traits, r.season) >= (f.from ?? 0) && ageAt(p.traits, r.season) < (f.to ?? 99));
+  if (f.trait === "titleSeasons") return p.rows.filter((r) => champions[r.season] === r.club);
+  return null;
+}
+const isWindow = (f) => ["window", "age", "titleSeasons"].includes(f.trait);
+for (const f of FILTERS.filter((f) => f.club))
+  if (!players.some((p) => p.rows.some((r) => r.club === f.club))) throw new Error(`No club ${f.club}`);
+
 const DAILY = [
   ["goals", "titles", [0, 1, 2, 3, 4, 5, 6]],
   ["games", "titles", [0, 1, 2, 3, 4, 5, 6]],
@@ -523,6 +598,8 @@ const DAILY = [
   ["goals", "potm", [0, 1, 2]],
   ["toty", "titles", [0, 2]],
   ["games", "toty", [0, 1]],
+  ["tenGoalSeasons", "titles", [0, 1]],
+  ["bestSeason", "titles", [0, 1]],
 ];
 const FRIENDS = [
   ["goals", "titles", [0, 1, 2]],
@@ -555,6 +632,8 @@ const FRIENDS = [
   ["toty", "titles", [0, 1]],
   ["toty", "goals", [10, 25]],
   ["games", "toty", [0]],
+  ["tenGoalSeasons", "titles", [0]],
+  ["bestSeason", "titles", [0]],
 ];
 
 /** The best team of `size` under the limit: most `most`, with the total `limited` at most `limit`. Exact (by DP). */
@@ -607,7 +686,17 @@ for (const [most, limited, limits] of FRIENDS) {
 const NATIONS_BIG = ["english", "scottish", "welsh", "irish", "french", "dutch", "spanish", "brazilian", "german", "portuguese"];
 const NATIONS_MORE = ["argentine", "belgian", "norwegian", "danish", "nigerian", "italian", "swedish"];
 const BORN = ["born-before-1970", "born-1970s", "born-1980s", "born-1990s", "born-2000s"];
+// Rounds that count only some seasons: single seasons (goals only: too many players play all 38 games), 3, 5 and 10
+// seasons, a big club's era, by age, and title-winning seasons.
+const SINGLE_SEASONS = FILTERS.filter((f) => f.trait === "window" && f.to - f.from === 1).map((f) => f.id);
+const SPANS = FILTERS.filter((f) => (f.trait === "window" && f.to - f.from > 1) || f.trait === "age" || f.trait === "titleSeasons").map(
+  (f) => f.id,
+);
+const BEST_SEASON = [...NATIONS_BIG, "defenders", "midfielders", "under-5ft8", "born-1990s"];
 const DAILY_ONLY = [
+  ["goals", [...SINGLE_SEASONS, ...SPANS]],
+  ["games", SPANS],
+  ["bestSeason", BEST_SEASON],
   [
     "goals",
     [
@@ -642,6 +731,9 @@ const DAILY_ONLY = [
   ],
 ];
 const FRIENDS_ONLY = [
+  ["goals", [...SINGLE_SEASONS, ...SPANS]],
+  ["games", SPANS],
+  ["bestSeason", BEST_SEASON],
   [
     "goals",
     [
@@ -680,21 +772,27 @@ const FRIENDS_ONLY = [
   ],
 ];
 const MIN_POOL = 30;
-const top = (pool, most, n) => [...pool].sort((a, b) => b[most] - a[most] || a.name.localeCompare(b.name)).slice(0, n);
+const top = (pool, value, n) => [...pool].sort((a, b) => value(b) - value(a) || a.name.localeCompare(b.name)).slice(0, n);
 for (const [list, size, out] of [
   [DAILY_ONLY, TEAM, questions.daily],
   [FRIENDS_ONLY, 1, questions.friends],
 ]) {
   for (const [most, ids] of list) {
     const all = players.filter((p) => p[most] != null);
-    const unfiltered = top(all, most, size).reduce((n, p) => n + p[most], 0);
+    const whole = (p) => p[most];
+    const unfiltered = top(all, whole, size).reduce((n, p) => n + whole(p), 0);
     for (const id of ids) {
       const f = FILTERS.find((x) => x.id === id);
       if (!f) throw new Error(`No filter ${id}`);
-      const pool = all.filter((p) => knowsTrait(p.traits, f) && fits(p.traits, f));
-      const best = top(pool, most, size);
-      const bestScore = best.reduce((n, p) => n + p[most], 0);
-      if (pool.length < MIN_POOL || bestScore === unfiltered) {
+      // A round that counts only some seasons: what a player did in them, and anyone who played in them fits.
+      const windowed = isWindow(f);
+      if (windowed && most !== "goals" && most !== "games") throw new Error(`${id} counts goals or games only`);
+      const key = most === "games" ? "apps" : "goals";
+      const value = windowed ? (p) => windowRows(p, f).reduce((n, r) => n + r[key], 0) : whole;
+      const pool = all.filter((p) => (windowed ? windowRows(p, f).length > 0 : knowsTrait(p.traits, f) && fits(p.traits, f)));
+      const best = top(pool, value, size);
+      const bestScore = best.reduce((n, p) => n + value(p), 0);
+      if (pool.length < MIN_POOL || (!windowed && bestScore === unfiltered)) {
         console.log(`Skipped ${most}-only-${id}: ${pool.length} players, best ${bestScore}`);
         continue;
       }
@@ -711,6 +809,11 @@ for (const q of [...questions.daily, ...questions.friends].slice(0, 99))
     `${q.id.padEnd(18)} best ${String(q.bestScore).padStart(5)}: ${q.best.map((id) => players.find((p) => p.id === id).name).join(", ")}`,
   );
 
+// Each player's seasons, compact: four numbers a row, [season − 1992, club (its place in clubs.json), games, goals].
+const clubs = [...new Set(players.flatMap((p) => p.rows.map((r) => r.club)))].sort();
+const clubIndex = new Map(clubs.map((c, i) => [c, i]));
+for (const p of players) p.traits.y = p.rows.flatMap((r) => [r.season - 1992, clubIndex.get(r.club), r.apps, r.goals]);
+
 fs.mkdirSync(OUT, { recursive: true });
 // Compact: [id, name, ...STATS, traits]; the name is left out (null) when it's the same as the id, and a stat is null when
 // the article doesn't give it.
@@ -720,4 +823,8 @@ fs.writeFileSync(
   `[\n${players.map((p) => JSON.stringify([p.id, p.name === p.id ? null : p.name, ...STATS.map((s) => p[s]), p.traits])).join(",\n")}\n]\n`,
 );
 fs.writeFileSync(path.join(OUT, "questions.json"), JSON.stringify(questions, null, 1));
+fs.writeFileSync(
+  path.join(OUT, "clubs.json"),
+  JSON.stringify({ clubs, champions: Object.fromEntries(Object.entries(champions).map(([y, c]) => [y, clubIndex.get(c)])) }, null, 1),
+);
 console.log("Wrote players.json and questions.json");

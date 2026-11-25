@@ -20,7 +20,8 @@ import {
   type Settings,
 } from "../src/games/offside/protocol";
 import { ANSWER_SECONDS, GAME, MAX_PLAYERS, QUESTION_COUNTS } from "../src/games/offside/settings";
-import { FRIENDS_QUESTIONS, filterOf, getPlayer, knows, pickPoints, roundOf, type Question } from "../src/games/offside/data";
+import { isSingleSeason } from "../src/games/offside/filters";
+import { FRIENDS_QUESTIONS, filterOf, getPlayer, knows, pickPoints, roundOf, statOf, type Question } from "../src/games/offside/data";
 import type { Env } from "./env";
 import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
@@ -399,7 +400,10 @@ export class OffsideRoom extends DurableObject<Env> {
     // back with another limit or filter.
     const pairing = (id: string) => {
       const q = question(id)!;
-      return `${q.most}-${filterOf(q)?.trait ?? q.limited}`;
+      const f = filterOf(q);
+      // Seasons rounds are three kinds: one season, a few, and a club's era.
+      const kind = f?.trait === "window" ? (f.club ? "club" : isSingleSeason(f) ? "season" : "seasons") : f?.trait;
+      return `${q.most}-${kind ?? q.limited}`;
     };
     const order = [...fresh, ...old];
     const firsts = order.filter((id, i) => order.findIndex((o) => pairing(o) === pairing(id)) === i);
@@ -528,7 +532,7 @@ export class OffsideRoom extends DurableObject<Env> {
     const picks = room.phase === "over" ? (room.history[room.index] ?? {}) : room.picks;
     const shown = (id: string) => {
       const p = getPlayer(id);
-      return p && q ? { id: p.id, name: p.name, most: p[q.most], ...(q.limited ? { limited: p[q.limited] } : {}) } : null;
+      return p && q ? { id: p.id, name: p.name, most: statOf(p, q), ...(q.limited ? { limited: p[q.limited] } : {}) } : null;
     };
     const answers: Answer[] =
       showing && q

@@ -3,7 +3,20 @@
 import PLAYERS_JSON from "./data/players.json";
 import QUESTIONS_JSON from "./data/questions.json";
 import { STATS, STAT_KEYS, answerPoints, count, score, type Stat } from "./settings";
-import { filterLabel, fits, getFilter, knowsTrait, traitText, filterHeading, type Filter, type Traits } from "./filters";
+import {
+  filterHeading,
+  filterLabel,
+  fits,
+  getFilter,
+  isWindow,
+  knowsTrait,
+  seasonName,
+  seasonRows,
+  traitText,
+  windowValue,
+  type Filter,
+  type Traits,
+} from "./filters";
 
 /** A footballer and their stats (see STATS). A stat the article doesn't give is 0 here, and listed in `unknown`. */
 export type Player = {
@@ -56,6 +69,23 @@ export const roundOf = ({ best: _best, bestScore: _bestScore, ...round }: Questi
 /** A round's filter, or null for one with a limit. */
 export const filterOf = (q: Rule): Filter | null => (q.filter != null ? (getFilter(q.filter) ?? null) : null);
 
+/**
+ * What a pick counts for in a round: the stat it asks for, or in a round counting only some seasons ("2014–15 only"),
+ * what they did in those seasons.
+ */
+export function statOf(p: Player, q: Ruled): number {
+  const f = filterOf(q);
+  return f && isWindow(f) ? windowValue(p.traits, f, q.most) : p[q.most];
+}
+
+/** The season a player scored the most goals in ("1994–95"), for rounds asking for the most goals in one season. */
+export function bestSeasonName(p: Player): string | null {
+  const by = new Map<number, number>();
+  for (const r of seasonRows(p.traits)) by.set(r.season, (by.get(r.season) ?? 0) + r.goals);
+  const best = [...by].reduce<[number, number] | null>((a, b) => (!a || b[1] > a[1] ? b : a), null);
+  return best ? seasonName(best[0]) : null;
+}
+
 /** Whether a player can be picked for a round: what it counts, and its limit or filter, are known. */
 export function knows(p: Player, q: Ruled): boolean {
   if (p.unknown?.includes(q.most)) return false;
@@ -93,10 +123,10 @@ export const ruleCell = (p: Player, q: Rule) => {
  * don't fit count for nothing.
  */
 export function teamResult(team: Player[], q: Ruled): { total: number; used: number; score: number; offside: boolean } {
-  const total = team.reduce((n, p) => n + p[q.most], 0);
+  const total = team.reduce((n, p) => n + statOf(p, q), 0);
   if (filterOf(q)) {
     const misfits = team.filter((p) => !pickFits(p, q));
-    return { total, used: misfits.length, score: total - misfits.reduce((n, p) => n + p[q.most], 0), offside: misfits.length > 0 };
+    return { total, used: misfits.length, score: total - misfits.reduce((n, p) => n + statOf(p, q), 0), offside: misfits.length > 0 };
   }
   const used = team.reduce((n, p) => n + p[q.limited!], 0);
   return { total, used, score: score(total, used, q.limit!), offside: used > q.limit! };
@@ -104,12 +134,12 @@ export function teamResult(team: Player[], q: Ruled): { total: number; used: num
 
 /** With friends: a pick's points out of 100, against the best answer (see answerPoints). A pick that doesn't fit scores 0. */
 export function pickPoints(p: Player, q: Question): number {
-  if (filterOf(q)) return pickFits(p, q) ? answerPoints(p[q.most], 0, 0, q.bestScore) : 0;
+  if (filterOf(q)) return pickFits(p, q) ? answerPoints(statOf(p, q), 0, 0, q.bestScore) : 0;
   return answerPoints(p[q.most], p[q.limited!], q.limit!, q.bestScore);
 }
 
 /** What a pick adds to a team: what it counts, or nothing if it doesn't fit the filter. */
-export const counted = (p: Player, q: Ruled) => (pickFits(p, q) ? p[q.most] : 0);
+export const counted = (p: Player, q: Ruled) => (pickFits(p, q) ? statOf(p, q) : 0);
 
 /** Whether a single pick is offside: over the limit on its own, or not fitting the filter. */
 export const pickOffside = (p: Player, q: Rule) => (filterOf(q) ? !pickFits(p, q) : p[q.limited!] > q.limit!);

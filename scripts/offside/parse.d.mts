@@ -33,3 +33,4 @@ export function birthYear(text: string): number | null;
 export function heightCm(text: string): number | null;
 export function lineup(text: string): string[];
 export function matches(article: string, heading: RegExp): { text: string; main: string | null }[];
+export function birthMonthDay(text: string): number | null;

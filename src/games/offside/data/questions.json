@@ -425,6 +425,554 @@
       "bestScore": 2846
     },
     {
+      "id": "tenGoalSeasons-titles-0",
+      "most": "tenGoalSeasons",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Jermain Defoe", "Robbie Fowler", "Robbie Keane", "Son Heung-min", "Harry Kane"],
+      "bestScore": 42
+    },
+    {
+      "id": "tenGoalSeasons-titles-1",
+      "most": "tenGoalSeasons",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Jermain Defoe", "Alan Shearer", "Robbie Keane", "Son Heung-min", "Harry Kane"],
+      "bestScore": 46
+    },
+    {
+      "id": "bestSeason-titles-0",
+      "most": "bestSeason",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Robbie Fowler", "Les Ferdinand", "Harry Kane", "Kevin Phillips (English footballer)", "Luis Suárez (Uruguayan footballer)"],
+      "bestScore": 144
+    },
+    {
+      "id": "bestSeason-titles-1",
+      "most": "bestSeason",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Alan Shearer", "Robbie Fowler", "Harry Kane", "Kevin Phillips (English footballer)", "Luis Suárez (Uruguayan footballer)"],
+      "bestScore": 153
+    },
+    {
+      "id": "goals-only-season-2010",
+      "most": "goals",
+      "filter": "season-2010",
+      "best": ["Carlos Tevez", "Dimitar Berbatov", "Robin van Persie", "Darren Bent", "Peter Odemwingie"],
+      "bestScore": 90
+    },
+    {
+      "id": "goals-only-season-2011",
+      "most": "goals",
+      "filter": "season-2011",
+      "best": ["Robin van Persie", "Wayne Rooney", "Sergio Agüero", "Clint Dempsey", "Emmanuel Adebayor"],
+      "bestScore": 114
+    },
+    {
+      "id": "goals-only-season-2012",
+      "most": "goals",
+      "filter": "season-2012",
+      "best": ["Robin van Persie", "Luis Suárez (Uruguayan footballer)", "Gareth Bale", "Christian Benteke", "Michu"],
+      "bestScore": 107
+    },
+    {
+      "id": "goals-only-season-2013",
+      "most": "goals",
+      "filter": "season-2013",
+      "best": ["Luis Suárez (Uruguayan footballer)", "Daniel Sturridge", "Yaya Touré", "Sergio Agüero", "Wayne Rooney"],
+      "bestScore": 106
+    },
+    {
+      "id": "goals-only-season-2014",
+      "most": "goals",
+      "filter": "season-2014",
+      "best": ["Sergio Agüero", "Harry Kane", "Diego Costa", "Charlie Austin", "Alexis Sánchez"],
+      "bestScore": 101
+    },
+    {
+      "id": "goals-only-season-2015",
+      "most": "goals",
+      "filter": "season-2015",
+      "best": ["Harry Kane", "Jamie Vardy", "Sergio Agüero", "Romelu Lukaku", "Riyad Mahrez"],
+      "bestScore": 108
+    },
+    {
+      "id": "goals-only-season-2016",
+      "most": "goals",
+      "filter": "season-2016",
+      "best": ["Harry Kane", "Romelu Lukaku", "Alexis Sánchez", "Diego Costa", "Sergio Agüero"],
+      "bestScore": 118
+    },
+    {
+      "id": "goals-only-season-2017",
+      "most": "goals",
+      "filter": "season-2017",
+      "best": ["Mohamed Salah", "Harry Kane", "Sergio Agüero", "Jamie Vardy", "Raheem Sterling"],
+      "bestScore": 121
+    },
+    {
+      "id": "goals-only-season-2018",
+      "most": "goals",
+      "filter": "season-2018",
+      "best": ["Mohamed Salah", "Pierre-Emerick Aubameyang", "Sadio Mané", "Sergio Agüero", "Jamie Vardy"],
+      "bestScore": 105
+    },
+    {
+      "id": "goals-only-season-2019",
+      "most": "goals",
+      "filter": "season-2019",
+      "best": ["Jamie Vardy", "Danny Ings", "Pierre-Emerick Aubameyang", "Raheem Sterling", "Mohamed Salah"],
+      "bestScore": 106
+    },
+    {
+      "id": "goals-only-season-2020",
+      "most": "goals",
+      "filter": "season-2020",
+      "best": ["Harry Kane", "Mohamed Salah", "Bruno Fernandes", "Patrick Bamford", "Son Heung-min"],
+      "bestScore": 97
+    },
+    {
+      "id": "goals-only-season-2021",
+      "most": "goals",
+      "filter": "season-2021",
+      "best": ["Mohamed Salah", "Son Heung-min", "Cristiano Ronaldo", "Harry Kane", "Sadio Mané"],
+      "bestScore": 97
+    },
+    {
+      "id": "goals-only-season-2022",
+      "most": "goals",
+      "filter": "season-2022",
+      "best": ["Erling Haaland", "Harry Kane", "Ivan Toney", "Mohamed Salah", "Callum Wilson"],
+      "bestScore": 123
+    },
+    {
+      "id": "goals-only-season-2023",
+      "most": "goals",
+      "filter": "season-2023",
+      "best": ["Erling Haaland", "Cole Palmer", "Alexander Isak", "Dominic Solanke", "Ollie Watkins"],
+      "bestScore": 108
+    },
+    {
+      "id": "goals-only-season-2024",
+      "most": "goals",
+      "filter": "season-2024",
+      "best": ["Mohamed Salah", "Alexander Isak", "Erling Haaland", "Bryan Mbeumo", "Chris Wood (footballer, born 1991)"],
+      "bestScore": 114
+    },
+    {
+      "id": "goals-only-season-2025",
+      "most": "goals",
+      "filter": "season-2025",
+      "best": ["Erling Haaland", "Igor Thiago", "Antoine Semenyo", "Ollie Watkins", "João Pedro (footballer, born 2001)"],
+      "bestScore": 97
+    },
+    {
+      "id": "goals-only-seasons-2013-2016",
+      "most": "goals",
+      "filter": "seasons-2013-2016",
+      "best": ["Sergio Agüero", "Harry Kane", "Olivier Giroud", "Romelu Lukaku", "Wayne Rooney"],
+      "bestScore": 242
+    },
+    {
+      "id": "goals-only-seasons-2016-2019",
+      "most": "goals",
+      "filter": "seasons-2016-2019",
+      "best": ["Harry Kane", "Sergio Agüero", "Mohamed Salah", "Romelu Lukaku", "Jamie Vardy"],
+      "bestScore": 296
+    },
+    {
+      "id": "goals-only-seasons-2019-2022",
+      "most": "goals",
+      "filter": "seasons-2019-2022",
+      "best": ["Mohamed Salah", "Harry Kane", "Jamie Vardy", "Son Heung-min", "Sadio Mané"],
+      "bestScore": 271
+    },
+    {
+      "id": "goals-only-seasons-2022-2025",
+      "most": "goals",
+      "filter": "seasons-2022-2025",
+      "best": ["Erling Haaland", "Mohamed Salah", "Alexander Isak", "Ollie Watkins", "Bryan Mbeumo"],
+      "bestScore": 293
+    },
+    {
+      "id": "goals-only-seasons-2000-2005",
+      "most": "goals",
+      "filter": "seasons-2000-2005",
+      "best": ["Thierry Henry", "Jimmy Floyd Hasselbaink", "Alan Shearer", "Ruud van Nistelrooy", "Michael Owen"],
+      "bestScore": 420
+    },
+    {
+      "id": "goals-only-seasons-2005-2010",
+      "most": "goals",
+      "filter": "seasons-2005-2010",
+      "best": ["Wayne Rooney", "Cristiano Ronaldo", "Didier Drogba", "Darren Bent", "Frank Lampard"],
+      "bestScore": 373
+    },
+    {
+      "id": "goals-only-seasons-2010-2015",
+      "most": "goals",
+      "filter": "seasons-2010-2015",
+      "best": ["Robin van Persie", "Wayne Rooney", "Sergio Agüero", "Luis Suárez (Uruguayan footballer)", "Daniel Sturridge"],
+      "bestScore": 377
+    },
+    {
+      "id": "goals-only-seasons-2015-2020",
+      "most": "goals",
+      "filter": "seasons-2015-2020",
+      "best": ["Harry Kane", "Sergio Agüero", "Jamie Vardy", "Sadio Mané", "Mohamed Salah"],
+      "bestScore": 466
+    },
+    {
+      "id": "goals-only-seasons-2020-2025",
+      "most": "goals",
+      "filter": "seasons-2020-2025",
+      "best": ["Mohamed Salah", "Erling Haaland", "Ollie Watkins", "Son Heung-min", "Harry Kane"],
+      "bestScore": 415
+    },
+    {
+      "id": "goals-only-seasons-1995-2005",
+      "most": "goals",
+      "filter": "seasons-1995-2005",
+      "best": ["Alan Shearer", "Thierry Henry", "Andy Cole", "Michael Owen", "Robbie Fowler"],
+      "bestScore": 661
+    },
+    {
+      "id": "goals-only-seasons-2005-2015",
+      "most": "goals",
+      "filter": "seasons-2005-2015",
+      "best": ["Wayne Rooney", "Robin van Persie", "Frank Lampard", "Darren Bent", "Emmanuel Adebayor"],
+      "bestScore": 618
+    },
+    {
+      "id": "goals-only-seasons-2015-2025",
+      "most": "goals",
+      "filter": "seasons-2015-2025",
+      "best": ["Harry Kane", "Mohamed Salah", "Jamie Vardy", "Son Heung-min", "Sergio Agüero"],
+      "bestScore": 746
+    },
+    {
+      "id": "goals-only-man-utd-2004-2010",
+      "most": "goals",
+      "filter": "man-utd-2004-2010",
+      "best": ["Wayne Rooney", "Cristiano Ronaldo", "Ruud van Nistelrooy", "Paul Scholes", "Ryan Giggs"],
+      "bestScore": 243
+    },
+    {
+      "id": "goals-only-arsenal-2001-2006",
+      "most": "goals",
+      "filter": "arsenal-2001-2006",
+      "best": ["Thierry Henry", "Robert Pires", "Freddie Ljungberg", "Dennis Bergkamp", "Sylvain Wiltord"],
+      "bestScore": 271
+    },
+    {
+      "id": "goals-only-chelsea-2004-2010",
+      "most": "goals",
+      "filter": "chelsea-2004-2010",
+      "best": ["Didier Drogba", "Frank Lampard", "Nicolas Anelka", "Joe Cole", "Salomon Kalou"],
+      "bestScore": 250
+    },
+    {
+      "id": "goals-only-liverpool-2017-2024",
+      "most": "goals",
+      "filter": "liverpool-2017-2024",
+      "best": ["Mohamed Salah", "Sadio Mané", "Roberto Firmino", "Diogo Jota", "Darwin Núñez"],
+      "bestScore": 354
+    },
+    {
+      "id": "goals-only-man-city-2016-2025",
+      "most": "goals",
+      "filter": "man-city-2016-2025",
+      "best": ["Erling Haaland", "Raheem Sterling", "Sergio Agüero", "Kevin De Bruyne", "Phil Foden"],
+      "bestScore": 378
+    },
+    {
+      "id": "goals-only-spurs-2014-2021",
+      "most": "goals",
+      "filter": "spurs-2014-2021",
+      "best": ["Harry Kane", "Son Heung-min", "Dele Alli", "Christian Eriksen", "Erik Lamela"],
+      "bestScore": 344
+    },
+    {
+      "id": "goals-only-under-21",
+      "most": "goals",
+      "filter": "under-21",
+      "best": ["Robbie Fowler", "Michael Owen", "Wayne Rooney", "Chris Sutton", "Romelu Lukaku"],
+      "bestScore": 250
+    },
+    {
+      "id": "goals-only-over-33",
+      "most": "goals",
+      "filter": "over-33",
+      "best": ["Teddy Sheringham", "Jamie Vardy", "Frank Lampard", "Les Ferdinand", "Gianfranco Zola"],
+      "bestScore": 205
+    },
+    {
+      "id": "goals-only-title-seasons",
+      "most": "goals",
+      "filter": "title-seasons",
+      "best": ["Sergio Agüero", "Ryan Giggs", "Ole Gunnar Solskjær", "Cristiano Ronaldo", "Erling Haaland"],
+      "bestScore": 354
+    },
+    {
+      "id": "games-only-seasons-2013-2016",
+      "most": "games",
+      "filter": "seasons-2013-2016",
+      "best": ["José Fonte", "Hugo Lloris", "David de Gea", "Simon Mignolet", "Ashley Williams (footballer)"],
+      "bestScore": 542
+    },
+    {
+      "id": "games-only-seasons-2016-2019",
+      "most": "games",
+      "filter": "seasons-2016-2019",
+      "best": ["Ben Foster (footballer)", "César Azpilicueta", "Łukasz Fabiański", "Andros Townsend", "David de Gea"],
+      "bestScore": 559
+    },
+    {
+      "id": "games-only-seasons-2019-2022",
+      "most": "games",
+      "filter": "seasons-2019-2022",
+      "best": ["Conor Coady", "Kasper Schmeichel", "Dwight McNeil", "James Ward-Prowse", "Aaron Ramsdale"],
+      "bestScore": 559
+    },
+    {
+      "id": "games-only-seasons-2022-2025",
+      "most": "games",
+      "filter": "seasons-2022-2025",
+      "best": ["Jordan Pickford", "Maximilian Kilman", "Bernd Leno", "Ollie Watkins", "Declan Rice"],
+      "bestScore": 560
+    },
+    {
+      "id": "games-only-seasons-2000-2005",
+      "most": "games",
+      "filter": "seasons-2000-2005",
+      "best": ["Shay Given", "Frank Lampard", "Sami Hyypiä", "Dean Kiely", "Thierry Henry"],
+      "bestScore": 891
+    },
+    {
+      "id": "games-only-seasons-2005-2010",
+      "most": "games",
+      "filter": "seasons-2005-2010",
+      "best": ["Brad Friedel", "Pepe Reina", "Jamie Carragher", "Gareth Barry", "Jussi Jääskeläinen"],
+      "bestScore": 913
+    },
+    {
+      "id": "games-only-seasons-2010-2015",
+      "most": "games",
+      "filter": "seasons-2010-2015",
+      "best": ["Joe Hart", "Tim Howard", "Ryan Shawcross", "Jonathan Walters", "Jordan Henderson"],
+      "bestScore": 892
+    },
+    {
+      "id": "games-only-seasons-2015-2020",
+      "most": "games",
+      "filter": "seasons-2015-2020",
+      "best": ["César Azpilicueta", "David de Gea", "Georginio Wijnaldum", "Jamie Vardy", "Kasper Schmeichel"],
+      "bestScore": 901
+    },
+    {
+      "id": "games-only-seasons-2020-2025",
+      "most": "games",
+      "filter": "seasons-2020-2025",
+      "best": ["Ollie Watkins", "Bruno Fernandes", "Emiliano Martínez", "Tomáš Souček", "James Tarkowski"],
+      "bestScore": 907
+    },
+    {
+      "id": "games-only-seasons-1995-2005",
+      "most": "games",
+      "filter": "seasons-1995-2005",
+      "best": [
+        "Gary Speed",
+        "Gareth Southgate",
+        "Paul Telfer (footballer)",
+        "David James (footballer, born 1970)",
+        "Chris Perry (English footballer)"
+      ],
+      "bestScore": 1609
+    },
+    {
+      "id": "games-only-seasons-2005-2015",
+      "most": "games",
+      "filter": "seasons-2005-2015",
+      "best": ["Gareth Barry", "Leighton Baines", "Tim Howard", "Peter Crouch", "Sylvain Distin"],
+      "bestScore": 1655
+    },
+    {
+      "id": "games-only-seasons-2015-2025",
+      "most": "games",
+      "filter": "seasons-2015-2025",
+      "best": ["Son Heung-min", "James Ward-Prowse", "Jordan Pickford", "Jamie Vardy", "Łukasz Fabiański"],
+      "bestScore": 1602
+    },
+    {
+      "id": "games-only-man-utd-2004-2010",
+      "most": "games",
+      "filter": "man-utd-2004-2010",
+      "best": ["Wayne Rooney", "Rio Ferdinand", "Ryan Giggs", "Cristiano Ronaldo", "John O'Shea"],
+      "bestScore": 864
+    },
+    {
+      "id": "games-only-arsenal-2001-2006",
+      "most": "games",
+      "filter": "arsenal-2001-2006",
+      "best": ["Thierry Henry", "Robert Pires", "Dennis Bergkamp", "Lauren (Cameroonian footballer)", "Ashley Cole"],
+      "bestScore": 749
+    },
+    {
+      "id": "games-only-chelsea-2004-2010",
+      "most": "games",
+      "filter": "chelsea-2004-2010",
+      "best": ["Frank Lampard", "John Terry", "Petr Čech", "Didier Drogba", "Joe Cole"],
+      "bestScore": 900
+    },
+    {
+      "id": "games-only-liverpool-2017-2024",
+      "most": "games",
+      "filter": "liverpool-2017-2024",
+      "best": ["Mohamed Salah", "Trent Alexander-Arnold", "Andy Robertson", "Alisson Becker", "Virgil van Dijk"],
+      "bestScore": 1085
+    },
+    {
+      "id": "games-only-man-city-2016-2025",
+      "most": "games",
+      "filter": "man-city-2016-2025",
+      "best": ["Ederson (footballer, born 1993)", "Bernardo Silva", "Kevin De Bruyne", "İlkay Gündoğan", "Kyle Walker"],
+      "bestScore": 1235
+    },
+    {
+      "id": "games-only-spurs-2014-2021",
+      "most": "games",
+      "filter": "spurs-2014-2021",
+      "best": ["Hugo Lloris", "Harry Kane", "Eric Dier", "Christian Eriksen", "Son Heung-min"],
+      "bestScore": 1065
+    },
+    {
+      "id": "games-only-under-21",
+      "most": "games",
+      "filter": "under-21",
+      "best": ["Wayne Rooney", "Cesc Fàbregas", "James Milner", "Bukayo Saka", "Joe Cole"],
+      "bestScore": 704
+    },
+    {
+      "id": "games-only-over-33",
+      "most": "games",
+      "filter": "over-33",
+      "best": ["Brad Friedel", "Mark Schwarzer", "David James (footballer, born 1970)", "Edwin van der Sar", "Neville Southall"],
+      "bestScore": 1223
+    },
+    {
+      "id": "games-only-title-seasons",
+      "most": "games",
+      "filter": "title-seasons",
+      "best": ["Ryan Giggs", "Paul Scholes", "Gary Neville", "Denis Irwin", "Ederson (footballer, born 1993)"],
+      "bestScore": 1339
+    },
+    {
+      "id": "bestSeason-only-english",
+      "most": "bestSeason",
+      "filter": "english",
+      "best": ["Alan Shearer", "Andy Cole", "Harry Kane", "Kevin Phillips (English footballer)", "Robbie Fowler"],
+      "bestScore": 156
+    },
+    {
+      "id": "bestSeason-only-scottish",
+      "most": "bestSeason",
+      "filter": "scottish",
+      "best": ["Kevin Gallacher", "Charlie Adam", "Steven Fletcher (footballer)", "Duncan Ferguson", "Gary McAllister"],
+      "bestScore": 62
+    },
+    {
+      "id": "bestSeason-only-welsh",
+      "most": "bestSeason",
+      "filter": "welsh",
+      "best": ["Gareth Bale", "John Hartson", "Mark Hughes", "Ian Rush", "Craig Bellamy"],
+      "bestScore": 78
+    },
+    {
+      "id": "bestSeason-only-irish",
+      "most": "bestSeason",
+      "filter": "irish",
+      "best": ["Patrick Bamford", "Robbie Keane", "Niall Quinn", "Kevin Doyle (footballer)", "Shane Long"],
+      "bestScore": 70
+    },
+    {
+      "id": "bestSeason-only-french",
+      "most": "bestSeason",
+      "filter": "french",
+      "best": ["Thierry Henry", "Didier Drogba", "Pierre-Emerick Aubameyang", "Bryan Mbeumo", "Louis Saha"],
+      "bestScore": 121
+    },
+    {
+      "id": "bestSeason-only-dutch",
+      "most": "bestSeason",
+      "filter": "dutch",
+      "best": ["Robin van Persie", "Ruud van Nistelrooy", "Jimmy Floyd Hasselbaink", "Dennis Bergkamp", "Dirk Kuyt"],
+      "bestScore": 107
+    },
+    {
+      "id": "bestSeason-only-spanish",
+      "most": "bestSeason",
+      "filter": "spanish",
+      "best": ["Fernando Torres", "Diego Costa", "Michu", "Cesc Fàbregas", "Fernando Llorente"],
+      "bestScore": 92
+    },
+    {
+      "id": "bestSeason-only-brazilian",
+      "most": "bestSeason",
+      "filter": "brazilian",
+      "best": ["Igor Thiago", "Diego Costa", "Gabriel Martinelli", "João Pedro (footballer, born 2001)", "Matheus Cunha"],
+      "bestScore": 87
+    },
+    {
+      "id": "bestSeason-only-german",
+      "most": "bestSeason",
+      "filter": "german",
+      "best": ["Jürgen Klinsmann", "Uwe Rösler", "İlkay Gündoğan", "Kai Havertz", "Kevin Schade"],
+      "bestScore": 72
+    },
+    {
+      "id": "bestSeason-only-portuguese",
+      "most": "bestSeason",
+      "filter": "portuguese",
+      "best": ["Cristiano Ronaldo", "Bruno Fernandes", "Diogo Jota", "Beto (footballer, born 1998)", "Luís Boa Morte"],
+      "bestScore": 82
+    },
+    {
+      "id": "bestSeason-only-defenders",
+      "most": "bestSeason",
+      "filter": "defenders",
+      "best": ["Dion Dublin", "Matthew Taylor (footballer, born 1981)", "Chris Bart-Williams", "Joleon Lescott", "Stuart Pearce"],
+      "bestScore": 52
+    },
+    {
+      "id": "bestSeason-only-midfielders",
+      "most": "bestSeason",
+      "filter": "midfielders",
+      "best": ["Mohamed Salah", "Matt Le Tissier", "Alexis Sánchez", "Cole Palmer", "Frank Lampard"],
+      "bestScore": 125
+    },
+    {
+      "id": "bestSeason-only-under-5ft8",
+      "most": "bestSeason",
+      "filter": "under-5ft8",
+      "best": [
+        "Kevin Phillips (English footballer)",
+        "Alexis Sánchez",
+        "Carlos Tevez",
+        "Andrew Johnson (footballer, born 1981)",
+        "Bryan Mbeumo"
+      ],
+      "bestScore": 118
+    },
+    {
+      "id": "bestSeason-only-born-1990s",
+      "most": "bestSeason",
+      "filter": "born-1990s",
+      "best": ["Mohamed Salah", "Harry Kane", "Romelu Lukaku", "Alexander Isak", "Son Heung-min"],
+      "bestScore": 133
+    },
+    {
       "id": "goals-only-english",
       "most": "goals",
       "filter": "english",
@@ -1205,6 +1753,526 @@
       "limit": 0,
       "best": ["Gareth Barry"],
       "bestScore": 653
+    },
+    {
+      "id": "tenGoalSeasons-titles-0",
+      "most": "tenGoalSeasons",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Jermain Defoe"],
+      "bestScore": 10
+    },
+    {
+      "id": "bestSeason-titles-0",
+      "most": "bestSeason",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Luis Suárez (Uruguayan footballer)"],
+      "bestScore": 31
+    },
+    {
+      "id": "goals-only-season-2010",
+      "most": "goals",
+      "filter": "season-2010",
+      "best": ["Carlos Tevez"],
+      "bestScore": 20
+    },
+    {
+      "id": "goals-only-season-2011",
+      "most": "goals",
+      "filter": "season-2011",
+      "best": ["Robin van Persie"],
+      "bestScore": 30
+    },
+    {
+      "id": "goals-only-season-2012",
+      "most": "goals",
+      "filter": "season-2012",
+      "best": ["Robin van Persie"],
+      "bestScore": 26
+    },
+    {
+      "id": "goals-only-season-2013",
+      "most": "goals",
+      "filter": "season-2013",
+      "best": ["Luis Suárez (Uruguayan footballer)"],
+      "bestScore": 31
+    },
+    {
+      "id": "goals-only-season-2014",
+      "most": "goals",
+      "filter": "season-2014",
+      "best": ["Sergio Agüero"],
+      "bestScore": 26
+    },
+    {
+      "id": "goals-only-season-2015",
+      "most": "goals",
+      "filter": "season-2015",
+      "best": ["Harry Kane"],
+      "bestScore": 25
+    },
+    {
+      "id": "goals-only-season-2016",
+      "most": "goals",
+      "filter": "season-2016",
+      "best": ["Harry Kane"],
+      "bestScore": 29
+    },
+    {
+      "id": "goals-only-season-2017",
+      "most": "goals",
+      "filter": "season-2017",
+      "best": ["Mohamed Salah"],
+      "bestScore": 32
+    },
+    {
+      "id": "goals-only-season-2018",
+      "most": "goals",
+      "filter": "season-2018",
+      "best": ["Mohamed Salah"],
+      "bestScore": 22
+    },
+    {
+      "id": "goals-only-season-2019",
+      "most": "goals",
+      "filter": "season-2019",
+      "best": ["Jamie Vardy"],
+      "bestScore": 23
+    },
+    {
+      "id": "goals-only-season-2020",
+      "most": "goals",
+      "filter": "season-2020",
+      "best": ["Harry Kane"],
+      "bestScore": 23
+    },
+    {
+      "id": "goals-only-season-2021",
+      "most": "goals",
+      "filter": "season-2021",
+      "best": ["Mohamed Salah"],
+      "bestScore": 23
+    },
+    {
+      "id": "goals-only-season-2022",
+      "most": "goals",
+      "filter": "season-2022",
+      "best": ["Erling Haaland"],
+      "bestScore": 36
+    },
+    {
+      "id": "goals-only-season-2023",
+      "most": "goals",
+      "filter": "season-2023",
+      "best": ["Erling Haaland"],
+      "bestScore": 27
+    },
+    {
+      "id": "goals-only-season-2024",
+      "most": "goals",
+      "filter": "season-2024",
+      "best": ["Mohamed Salah"],
+      "bestScore": 29
+    },
+    {
+      "id": "goals-only-season-2025",
+      "most": "goals",
+      "filter": "season-2025",
+      "best": ["Erling Haaland"],
+      "bestScore": 27
+    },
+    {
+      "id": "goals-only-seasons-2013-2016",
+      "most": "goals",
+      "filter": "seasons-2013-2016",
+      "best": ["Sergio Agüero"],
+      "bestScore": 67
+    },
+    {
+      "id": "goals-only-seasons-2016-2019",
+      "most": "goals",
+      "filter": "seasons-2016-2019",
+      "best": ["Harry Kane"],
+      "bestScore": 76
+    },
+    {
+      "id": "goals-only-seasons-2019-2022",
+      "most": "goals",
+      "filter": "seasons-2019-2022",
+      "best": ["Mohamed Salah"],
+      "bestScore": 64
+    },
+    {
+      "id": "goals-only-seasons-2022-2025",
+      "most": "goals",
+      "filter": "seasons-2022-2025",
+      "best": ["Erling Haaland"],
+      "bestScore": 85
+    },
+    {
+      "id": "goals-only-seasons-2000-2005",
+      "most": "goals",
+      "filter": "seasons-2000-2005",
+      "best": ["Thierry Henry"],
+      "bestScore": 120
+    },
+    {
+      "id": "goals-only-seasons-2005-2010",
+      "most": "goals",
+      "filter": "seasons-2005-2010",
+      "best": ["Wayne Rooney"],
+      "bestScore": 80
+    },
+    {
+      "id": "goals-only-seasons-2010-2015",
+      "most": "goals",
+      "filter": "seasons-2010-2015",
+      "best": ["Robin van Persie"],
+      "bestScore": 96
+    },
+    {
+      "id": "goals-only-seasons-2015-2020",
+      "most": "goals",
+      "filter": "seasons-2015-2020",
+      "best": ["Harry Kane"],
+      "bestScore": 119
+    },
+    {
+      "id": "goals-only-seasons-2020-2025",
+      "most": "goals",
+      "filter": "seasons-2020-2025",
+      "best": ["Mohamed Salah"],
+      "bestScore": 111
+    },
+    {
+      "id": "goals-only-seasons-1995-2005",
+      "most": "goals",
+      "filter": "seasons-1995-2005",
+      "best": ["Alan Shearer"],
+      "bestScore": 169
+    },
+    {
+      "id": "goals-only-seasons-2005-2015",
+      "most": "goals",
+      "filter": "seasons-2005-2015",
+      "best": ["Wayne Rooney"],
+      "bestScore": 159
+    },
+    {
+      "id": "goals-only-seasons-2015-2025",
+      "most": "goals",
+      "filter": "seasons-2015-2025",
+      "best": ["Harry Kane"],
+      "bestScore": 189
+    },
+    {
+      "id": "goals-only-man-utd-2004-2010",
+      "most": "goals",
+      "filter": "man-utd-2004-2010",
+      "best": ["Wayne Rooney"],
+      "bestScore": 91
+    },
+    {
+      "id": "goals-only-arsenal-2001-2006",
+      "most": "goals",
+      "filter": "arsenal-2001-2006",
+      "best": ["Thierry Henry"],
+      "bestScore": 130
+    },
+    {
+      "id": "goals-only-chelsea-2004-2010",
+      "most": "goals",
+      "filter": "chelsea-2004-2010",
+      "best": ["Didier Drogba"],
+      "bestScore": 84
+    },
+    {
+      "id": "goals-only-liverpool-2017-2024",
+      "most": "goals",
+      "filter": "liverpool-2017-2024",
+      "best": ["Mohamed Salah"],
+      "bestScore": 155
+    },
+    {
+      "id": "goals-only-man-city-2016-2025",
+      "most": "goals",
+      "filter": "man-city-2016-2025",
+      "best": ["Erling Haaland"],
+      "bestScore": 85
+    },
+    {
+      "id": "goals-only-spurs-2014-2021",
+      "most": "goals",
+      "filter": "spurs-2014-2021",
+      "best": ["Harry Kane"],
+      "bestScore": 163
+    },
+    {
+      "id": "goals-only-under-21",
+      "most": "goals",
+      "filter": "under-21",
+      "best": ["Robbie Fowler"],
+      "bestScore": 65
+    },
+    {
+      "id": "goals-only-over-33",
+      "most": "goals",
+      "filter": "over-33",
+      "best": ["Teddy Sheringham"],
+      "bestScore": 59
+    },
+    {
+      "id": "goals-only-title-seasons",
+      "most": "goals",
+      "filter": "title-seasons",
+      "best": ["Sergio Agüero"],
+      "bestScore": 86
+    },
+    {
+      "id": "games-only-seasons-2013-2016",
+      "most": "games",
+      "filter": "seasons-2013-2016",
+      "best": ["José Fonte"],
+      "bestScore": 110
+    },
+    {
+      "id": "games-only-seasons-2016-2019",
+      "most": "games",
+      "filter": "seasons-2016-2019",
+      "best": ["Ben Foster (footballer)"],
+      "bestScore": 113
+    },
+    {
+      "id": "games-only-seasons-2019-2022",
+      "most": "games",
+      "filter": "seasons-2019-2022",
+      "best": ["Conor Coady"],
+      "bestScore": 113
+    },
+    {
+      "id": "games-only-seasons-2022-2025",
+      "most": "games",
+      "filter": "seasons-2022-2025",
+      "best": ["Jordan Pickford"],
+      "bestScore": 113
+    },
+    {
+      "id": "games-only-seasons-2000-2005",
+      "most": "games",
+      "filter": "seasons-2000-2005",
+      "best": ["Shay Given"],
+      "bestScore": 184
+    },
+    {
+      "id": "games-only-seasons-2005-2010",
+      "most": "games",
+      "filter": "seasons-2005-2010",
+      "best": ["Brad Friedel"],
+      "bestScore": 190
+    },
+    {
+      "id": "games-only-seasons-2010-2015",
+      "most": "games",
+      "filter": "seasons-2010-2015",
+      "best": ["Joe Hart"],
+      "bestScore": 181
+    },
+    {
+      "id": "games-only-seasons-2015-2020",
+      "most": "games",
+      "filter": "seasons-2015-2020",
+      "best": ["César Azpilicueta"],
+      "bestScore": 186
+    },
+    {
+      "id": "games-only-seasons-2020-2025",
+      "most": "games",
+      "filter": "seasons-2020-2025",
+      "best": ["Ollie Watkins"],
+      "bestScore": 184
+    },
+    {
+      "id": "games-only-seasons-1995-2005",
+      "most": "games",
+      "filter": "seasons-1995-2005",
+      "best": ["Gary Speed"],
+      "bestScore": 338
+    },
+    {
+      "id": "games-only-seasons-2005-2015",
+      "most": "games",
+      "filter": "seasons-2005-2015",
+      "best": ["Gareth Barry"],
+      "bestScore": 343
+    },
+    {
+      "id": "games-only-seasons-2015-2025",
+      "most": "games",
+      "filter": "seasons-2015-2025",
+      "best": ["Son Heung-min"],
+      "bestScore": 333
+    },
+    {
+      "id": "games-only-man-utd-2004-2010",
+      "most": "games",
+      "filter": "man-utd-2004-2010",
+      "best": ["Wayne Rooney"],
+      "bestScore": 189
+    },
+    {
+      "id": "games-only-arsenal-2001-2006",
+      "most": "games",
+      "filter": "arsenal-2001-2006",
+      "best": ["Thierry Henry"],
+      "bestScore": 171
+    },
+    {
+      "id": "games-only-chelsea-2004-2010",
+      "most": "games",
+      "filter": "chelsea-2004-2010",
+      "best": ["Frank Lampard"],
+      "bestScore": 207
+    },
+    {
+      "id": "games-only-liverpool-2017-2024",
+      "most": "games",
+      "filter": "liverpool-2017-2024",
+      "best": ["Mohamed Salah"],
+      "bestScore": 250
+    },
+    {
+      "id": "games-only-man-city-2016-2025",
+      "most": "games",
+      "filter": "man-city-2016-2025",
+      "best": ["Ederson (footballer, born 1993)"],
+      "bestScore": 276
+    },
+    {
+      "id": "games-only-spurs-2014-2021",
+      "most": "games",
+      "filter": "spurs-2014-2021",
+      "best": ["Hugo Lloris"],
+      "bestScore": 234
+    },
+    {
+      "id": "games-only-under-21",
+      "most": "games",
+      "filter": "under-21",
+      "best": ["Wayne Rooney"],
+      "bestScore": 167
+    },
+    {
+      "id": "games-only-over-33",
+      "most": "games",
+      "filter": "over-33",
+      "best": ["Brad Friedel"],
+      "bestScore": 316
+    },
+    {
+      "id": "games-only-title-seasons",
+      "most": "games",
+      "filter": "title-seasons",
+      "best": ["Ryan Giggs"],
+      "bestScore": 395
+    },
+    {
+      "id": "bestSeason-only-english",
+      "most": "bestSeason",
+      "filter": "english",
+      "best": ["Alan Shearer"],
+      "bestScore": 34
+    },
+    {
+      "id": "bestSeason-only-scottish",
+      "most": "bestSeason",
+      "filter": "scottish",
+      "best": ["Kevin Gallacher"],
+      "bestScore": 16
+    },
+    {
+      "id": "bestSeason-only-welsh",
+      "most": "bestSeason",
+      "filter": "welsh",
+      "best": ["Gareth Bale"],
+      "bestScore": 21
+    },
+    {
+      "id": "bestSeason-only-irish",
+      "most": "bestSeason",
+      "filter": "irish",
+      "best": ["Patrick Bamford"],
+      "bestScore": 17
+    },
+    {
+      "id": "bestSeason-only-french",
+      "most": "bestSeason",
+      "filter": "french",
+      "best": ["Thierry Henry"],
+      "bestScore": 30
+    },
+    {
+      "id": "bestSeason-only-dutch",
+      "most": "bestSeason",
+      "filter": "dutch",
+      "best": ["Robin van Persie"],
+      "bestScore": 30
+    },
+    {
+      "id": "bestSeason-only-spanish",
+      "most": "bestSeason",
+      "filter": "spanish",
+      "best": ["Fernando Torres"],
+      "bestScore": 24
+    },
+    {
+      "id": "bestSeason-only-brazilian",
+      "most": "bestSeason",
+      "filter": "brazilian",
+      "best": ["Igor Thiago"],
+      "bestScore": 22
+    },
+    {
+      "id": "bestSeason-only-german",
+      "most": "bestSeason",
+      "filter": "german",
+      "best": ["Jürgen Klinsmann"],
+      "bestScore": 20
+    },
+    {
+      "id": "bestSeason-only-portuguese",
+      "most": "bestSeason",
+      "filter": "portuguese",
+      "best": ["Cristiano Ronaldo"],
+      "bestScore": 31
+    },
+    {
+      "id": "bestSeason-only-defenders",
+      "most": "bestSeason",
+      "filter": "defenders",
+      "best": ["Dion Dublin"],
+      "bestScore": 18
+    },
+    {
+      "id": "bestSeason-only-midfielders",
+      "most": "bestSeason",
+      "filter": "midfielders",
+      "best": ["Mohamed Salah"],
+      "bestScore": 32
+    },
+    {
+      "id": "bestSeason-only-under-5ft8",
+      "most": "bestSeason",
+      "filter": "under-5ft8",
+      "best": ["Kevin Phillips (English footballer)"],
+      "bestScore": 30
+    },
+    {
+      "id": "bestSeason-only-born-1990s",
+      "most": "bestSeason",
+      "filter": "born-1990s",
+      "best": ["Mohamed Salah"],
+      "bestScore": 32
     },
     {
       "id": "goals-only-scottish",

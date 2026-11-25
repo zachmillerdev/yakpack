@@ -446,6 +446,12 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* The season of a best-season pick ("1994–95"), under the name. */
+.pickSeason {
+  display: block;
+  font: 500 0.75rem var(--f-body);
+  color: var(--muted);
+}
 .pickMost {
   justify-self: end;
   font: 600 0.95rem var(--f-mono);

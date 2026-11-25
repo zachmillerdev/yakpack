@@ -13,7 +13,7 @@ import type {
   OffsidePlayer,
   SliceGameResult,
 } from "../src/lib/apiTypes";
-import { FRIENDS_QUESTIONS, getDailyQuestion, getPlayer, pickPoints, roundOf, teamResult } from "../src/games/offside/data";
+import { FRIENDS_QUESTIONS, getDailyQuestion, getPlayer, pickPoints, roundOf, statOf, teamResult } from "../src/games/offside/data";
 import { GAME as OFFSIDE, STAT_KEYS } from "../src/games/offside/settings";
 import { bestMissed, gridById, scoringGrid, wordPoints } from "./dibs-data";
 import { DAILY_SECONDS } from "../src/games/dibs/settings";
@@ -455,7 +455,7 @@ function offsideFriendsGame({ game, players }: Loaded, viewer: User | null): Off
       if (!q) return [];
       const shown = (pid: string) => {
         const p = getPlayer(pid);
-        return p ? { id: p.id, name: p.name, most: p[q.most], ...(q.limited ? { limited: p[q.limited] } : {}) } : null;
+        return p ? { id: p.id, name: p.name, most: statOf(p, q), ...(q.limited ? { limited: p[q.limited] } : {}) } : null;
       };
       const answers = players.map(({ display_name: name }) => {
         const player = picks[name] ? getPlayer(picks[name]) : undefined;

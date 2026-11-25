@@ -1,5 +1,5 @@
 // Small pieces shared by Offside's screens: the question as chips, the rule bar, and a picked player's row.
-import { filterOf, getPlayer, ruleCell, ruleHeading, ruleText, pickFits, type Player, type Ruled } from "../data";
+import { bestSeasonName, filterOf, getPlayer, ruleCell, ruleHeading, ruleText, pickFits, statOf, type Player, type Ruled } from "../data";
 import type { ShownPick } from "../protocol";
 import { filterIcon, filterLabel } from "../filters";
 import { STATS, count, penalty, shortCount } from "../settings";
@@ -140,8 +140,11 @@ export function PickRow({
   return (
     <li className={`${styles.pick} ${fresh ? styles.added : ""}`}>
       <span className={styles.pickN}>{n}</span>
-      <span className={styles.pickName}>{player.name}</span>
-      <span className={`${styles.pickMost} ${misfit ? styles.pickVoid : ""}`}>{player[q.most].toLocaleString("en-US")}</span>
+      <span className={styles.pickName}>
+        {player.name}
+        {q.most === "bestSeason" && <small className={styles.pickSeason}>{bestSeasonName(player)}</small>}
+      </span>
+      <span className={`${styles.pickMost} ${misfit ? styles.pickVoid : ""}`}>{statOf(player, q).toLocaleString("en-US")}</span>
       <span className={`${styles.pickLimited} ${filtered ? styles.pickTrait : ""} ${over || misfit ? styles.pickLimitedOver : ""}`}>
         {ruleCell(player, q)}
       </span>

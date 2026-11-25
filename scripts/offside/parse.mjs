@@ -98,7 +98,28 @@ const seasonOf = (texts) => {
   }
   return null;
 };
-const clubOf = (texts) => texts[0].replace(/\s*\((?:loan|on loan)\)/i, "").trim();
+/** Short or misspelt club names in some tables, and what they're called everywhere else. */
+const CLUB_NAMES = {
+  "AFC Bournemouth": "Bournemouth",
+  Birmingham: "Birmingham City",
+  Blackburn: "Blackburn Rovers",
+  Bolton: "Bolton Wanderers",
+  Huddersfield: "Huddersfield Town",
+  "Queens ParkRangers": "Queens Park Rangers",
+  Tottenham: "Tottenham Hotspur",
+  TottenhamHotspur: "Tottenham Hotspur",
+  "West Brom": "West Bromwich Albion",
+  Wigan: "Wigan Athletic",
+  Wolverhampton: "Wolverhampton Wanderers",
+};
+/** A row's club, by its usual name; "" when the table puts something else first (a season: the club's cell is missing). */
+const clubOf = (texts) => {
+  const club = texts[0]
+    .replace(/\s*\((?:on )?loan[^)]*\)/i, "")
+    .replace(/^\|/, "")
+    .trim();
+  return SEASON.test(club) ? "" : (CLUB_NAMES[club] ?? club);
+};
 
 /**
  * Premier League seasons from an article: [{ season: 2004 (for 2004–05), club, apps, goals }], [] if the table has no
@@ -532,12 +553,13 @@ export function clubSpells(text) {
     const from = Number(m[1]);
     const to = m[2] ? Number(m[2]) : /[–-]\s*$/.test(plain(y)) ? new Date().getFullYear() : from;
     const n = (v) => plain(v ?? "").match(/^\(?(\d+)/)?.[1];
+    const name = plain(club)
+      .replace(/^→\s*/, "")
+      .replace(/\s*\((?:on )?loan\)/i, "")
+      .trim();
     out.push({
       link: link.trim(),
-      club: plain(club)
-        .replace(/^→\s*/, "")
-        .replace(/\s*\((?:on )?loan\)/i, "")
-        .trim(),
+      club: CLUB_NAMES[name] ?? name,
       from,
       to,
       apps: n(caps.get(i)) == null ? null : Number(n(caps.get(i))),
@@ -626,6 +648,25 @@ export function positions(text) {
 export function birthYear(text) {
   const y = (infobox(text, "birth_date") ?? "").match(/\b(18[6-9]\d|19\d{2}|20[0-2]\d)\b/);
   return y ? Number(y[1]) : null;
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/**
+ * The day of the year a player was born, as month × 100 + day (1024 for 24 October), from their infobox's birth date
+ * ({{birth date and age|1985|10|24}}, or written out: "24 October 1985", "October 24, 1985"), or null.
+ */
+export function birthMonthDay(text) {
+  const v = infobox(text, "birth_date") ?? "";
+  const t = v.match(/\|\s*(?:18|19|20)\d{2}\s*\|\s*(\d{1,2})\s*\|\s*(\d{1,2})\b/);
+  if (t) return Number(t[1]) * 100 + Number(t[2]);
+  const written =
+    v.match(/\b(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?,?\s+(?:18|19|20)\d{2}/) ??
+    v.match(/\b([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(?:18|19|20)\d{2}/);
+  if (!written) return null;
+  const [day, month] = /^\d/.test(written[1]) ? [written[1], written[2]] : [written[2], written[1]];
+  const m = MONTHS.indexOf(month.toLowerCase());
+  return m < 0 ? null : (m + 1) * 100 + Number(day);
 }
 
 /** A player's height in centimetres, from their infobox (written in metres, centimetres, or feet and inches), or null. */

@@ -36,13 +36,15 @@ export const STAT_KEYS = [
   "titlesAbroad",
   "potm",
   "toty",
+  "tenGoalSeasons",
+  "bestSeason",
 ] as const;
 export type Stat = (typeof STAT_KEYS)[number];
 
 /**
  * How each stat is shown: a short label ("PL goals", "career goals": headings capitalise the first letter), one and many ("1 international cap", "3 Premier League titles"), and what a round asks for the most of ("Most
  * Premier League goals"). Goals, appearances, titles, clubs and seasons are Premier League only, and so are the Player of the
- * Month awards and PFA Team of the Year picks; the rest are a whole career's (European games, career games and goals in all
+ * Month awards and PFA Team of the Year picks, seasons with 10 or more goals and the most goals in one season; the rest are a whole career's (European games, career games and goals in all
  * competitions, international caps, cups, league titles in other countries and awards).
  */
 export const STATS: Record<Stat, { short: string; shortOne?: string; one: string; many: string; most: string }> = {
@@ -92,6 +94,20 @@ export const STATS: Record<Stat, { short: string; shortOne?: string; one: string
   },
   potm: { short: "POTM awards", one: "Player of the Month award", many: "Player of the Month awards", most: "Player of the Month awards" },
   toty: { short: "TOTY picks", one: "Team of the Year pick", many: "Team of the Year picks", most: "PFA Team of the Year picks" },
+  tenGoalSeasons: {
+    short: "10+ seasons",
+    shortOne: "10+ season",
+    one: "season with 10+ PL goals",
+    many: "seasons with 10+ PL goals",
+    most: "seasons with 10+ PL goals",
+  },
+  bestSeason: {
+    short: "PL goals",
+    shortOne: "PL goal",
+    one: "PL goal in one season",
+    many: "PL goals in one season",
+    most: "PL goals in one season",
+  },
 };
 
 /** "184 PL goals", "1 PL club": a number with its short heading, where there's no room for headings. */

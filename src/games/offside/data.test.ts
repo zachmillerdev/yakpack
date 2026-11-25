@@ -14,6 +14,8 @@ import {
   questionTitle,
   roundOptions,
   ruleCell,
+  statOf,
+  bestSeasonName,
   ruleText,
   teamResult,
 } from "./data";
@@ -21,6 +23,7 @@ import { FILTERS, filterLabel, fits, getFilter } from "./filters";
 import { TEAM_SIZE, count, penalty, pickBand, score, shortCount } from "./settings";
 import {
   LEAGUES_ABROAD,
+  birthMonthDay,
   birthYear,
   careerTotals,
   clubSpells,
@@ -167,8 +170,8 @@ describe("questions", () => {
       expect(result.score, q.id).toBe(q.bestScore);
       // With a filter, nobody left out who'd do better than the team's weakest.
       if (filterOf(q)) {
-        const weakest = Math.min(...team.map((p) => p[q.most]));
-        const better = PLAYERS.filter((p) => knows(p, q) && pickFits(p, q) && !q.best.includes(p.id) && p[q.most] > weakest);
+        const weakest = Math.min(...team.map((p) => statOf(p, q)));
+        const better = PLAYERS.filter((p) => knows(p, q) && pickFits(p, q) && !q.best.includes(p.id) && statOf(p, q) > weakest);
         expect(
           better.map((p) => p.name),
           q.id,
@@ -180,26 +183,29 @@ describe("questions", () => {
   it("has the best single player for each question with friends", () => {
     for (const q of FRIENDS_QUESTIONS) {
       const ok = PLAYERS.filter((p) => knows(p, q) && (filterOf(q) ? pickFits(p, q) : p[q.limited!] <= q.limit!));
-      const most = Math.max(...ok.map((p) => p[q.most]));
+      const most = Math.max(...ok.map((p) => statOf(p, q)));
       expect(q.bestScore, q.id).toBe(most);
-      expect(getPlayer(q.best[0])![q.most], q.id).toBe(most);
+      expect(statOf(getPlayer(q.best[0])!, q), q.id).toBe(most);
     }
   });
 
   it("has filter rounds of every kind, in the Daily and with friends", () => {
     const kinds = (qs: typeof DAILY_QUESTIONS) => new Set(qs.map((q) => filterOf(q)?.trait).filter(Boolean));
     expect([...kinds(DAILY_QUESTIONS)].sort()).toEqual([
+      "age",
       "born",
       "euros",
       "height",
       "nation",
       "played",
       "position",
+      "titleSeasons",
+      "window",
       "worldCup",
       "worldCupFinal",
       "worldCupSemi",
     ]);
-    expect(kinds(FRIENDS_QUESTIONS).size).toBe(9);
+    expect(kinds(FRIENDS_QUESTIONS).size).toBe(12);
     expect(FILTERS.every((f) => getFilter(f.id) === f)).toBe(true);
   });
 });
@@ -234,6 +240,65 @@ describe("scoring", () => {
     expect(pickBand(160, 200)).toBe("high");
     expect(pickBand(100, 200)).toBe("middle");
     expect(pickBand(40, 200)).toBe("low");
+  });
+});
+
+describe("seasons", () => {
+  const round = (filter: string, most: "goals" | "games" = "goals") => ({ most, filter }) as const;
+
+  it("counts only the round's seasons, at any club or one", () => {
+    const aguero = getPlayer("Sergio Agüero")!;
+    expect(statOf(aguero, round("season-2014"))).toBe(26);
+    expect(ruleCell(aguero, round("season-2014"))).toBe("Man City");
+    const rooney = getPlayer("Wayne Rooney")!;
+    expect(statOf(rooney, round("man-utd-2004-2010"))).toBe(91);
+    expect(ruleCell(rooney, round("man-utd-2004-2010"))).toBe("2004–10");
+    expect(statOf(getPlayer("Alan Shearer")!, round("title-seasons"))).toBe(34);
+    expect(ruleCell(getPlayer("Ryan Giggs")!, round("title-seasons"))).toBe("13");
+  });
+
+  it("makes a pick who didn't play in the seasons offside, scoring nothing", () => {
+    const suarez = getPlayer("Luis Suárez (Uruguayan footballer)")!;
+    const q = round("season-2014");
+    expect(pickFits(suarez, q)).toBe(false);
+    expect(ruleCell(suarez, q)).toBe("—");
+    expect(teamResult([suarez, getPlayer("Sergio Agüero")!], q)).toMatchObject({ total: 26, score: 26, offside: true });
+  });
+
+  it("counts by age on 1 August, from the birth day", () => {
+    // Born 24 October 1985: 16 when 2002–03 started, still 20 when 2006–07 did.
+    const rooney = getPlayer("Wayne Rooney")!;
+    expect(rooney.traits.bd).toBe(1024);
+    expect(ruleCell(rooney, round("under-21"))).toBe("2002–07");
+    expect(statOf(getPlayer("Robbie Fowler")!, round("under-21"))).toBeGreaterThan(60);
+    expect(statOf(getPlayer("Teddy Sheringham")!, round("over-33"))).toBeGreaterThan(50);
+  });
+
+  it("knows each player's best season and seasons with 10+ goals", () => {
+    const shearer = getPlayer("Alan Shearer")!;
+    expect(shearer.bestSeason).toBe(34);
+    expect(bestSeasonName(shearer)).toBe("1994–95");
+    expect(shearer.tenGoalSeasons).toBe(11);
+    expect(getPlayer("Erling Haaland")!.bestSeason).toBe(36);
+  });
+
+  it("reads a birth day however the infobox writes it", () => {
+    expect(birthMonthDay("| birth_date = {{birth date and age|df=yes|1984|3|20}}")).toBe(320);
+    expect(birthMonthDay("| birth_date = 24 October 1985")).toBe(1024);
+    expect(birthMonthDay("| birth_date = October 24, 1985 (age 40)")).toBe(1024);
+    expect(birthMonthDay("| birth_date = 1985")).toBeNull();
+  });
+
+  it("names the rounds", () => {
+    const label = (id: string) => filterLabel(getFilter(id)!);
+    expect(label("season-2014")).toBe("2014–15 only");
+    expect(label("seasons-2005-2015")).toBe("2005–06 to 2014–15");
+    expect(label("man-utd-2004-2010")).toBe("Man Utd, 2004–05 to 2009–10");
+    expect(label("under-21")).toBe("Before turning 21");
+    expect(label("over-33")).toBe("After turning 33");
+    expect(label("title-seasons")).toBe("Title-winning seasons only");
+    expect(questionTitle({ most: "bestSeason" })).toBe("Most PL goals in one season");
+    expect(questionTitle({ most: "tenGoalSeasons" })).toBe("Most seasons with 10+ PL goals");
   });
 });
 

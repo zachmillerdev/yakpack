@@ -180,5 +180,229 @@
   {
     "id": "euros-winners",
     "trait": "euros"
+  },
+  {
+    "id": "season-2010",
+    "trait": "window",
+    "from": 2010,
+    "to": 2011
+  },
+  {
+    "id": "season-2011",
+    "trait": "window",
+    "from": 2011,
+    "to": 2012
+  },
+  {
+    "id": "season-2012",
+    "trait": "window",
+    "from": 2012,
+    "to": 2013
+  },
+  {
+    "id": "season-2013",
+    "trait": "window",
+    "from": 2013,
+    "to": 2014
+  },
+  {
+    "id": "season-2014",
+    "trait": "window",
+    "from": 2014,
+    "to": 2015
+  },
+  {
+    "id": "season-2015",
+    "trait": "window",
+    "from": 2015,
+    "to": 2016
+  },
+  {
+    "id": "season-2016",
+    "trait": "window",
+    "from": 2016,
+    "to": 2017
+  },
+  {
+    "id": "season-2017",
+    "trait": "window",
+    "from": 2017,
+    "to": 2018
+  },
+  {
+    "id": "season-2018",
+    "trait": "window",
+    "from": 2018,
+    "to": 2019
+  },
+  {
+    "id": "season-2019",
+    "trait": "window",
+    "from": 2019,
+    "to": 2020
+  },
+  {
+    "id": "season-2020",
+    "trait": "window",
+    "from": 2020,
+    "to": 2021
+  },
+  {
+    "id": "season-2021",
+    "trait": "window",
+    "from": 2021,
+    "to": 2022
+  },
+  {
+    "id": "season-2022",
+    "trait": "window",
+    "from": 2022,
+    "to": 2023
+  },
+  {
+    "id": "season-2023",
+    "trait": "window",
+    "from": 2023,
+    "to": 2024
+  },
+  {
+    "id": "season-2024",
+    "trait": "window",
+    "from": 2024,
+    "to": 2025
+  },
+  {
+    "id": "season-2025",
+    "trait": "window",
+    "from": 2025,
+    "to": 2026
+  },
+  {
+    "id": "seasons-2013-2016",
+    "trait": "window",
+    "from": 2013,
+    "to": 2016
+  },
+  {
+    "id": "seasons-2016-2019",
+    "trait": "window",
+    "from": 2016,
+    "to": 2019
+  },
+  {
+    "id": "seasons-2019-2022",
+    "trait": "window",
+    "from": 2019,
+    "to": 2022
+  },
+  {
+    "id": "seasons-2022-2025",
+    "trait": "window",
+    "from": 2022,
+    "to": 2025
+  },
+  {
+    "id": "seasons-2000-2005",
+    "trait": "window",
+    "from": 2000,
+    "to": 2005
+  },
+  {
+    "id": "seasons-2005-2010",
+    "trait": "window",
+    "from": 2005,
+    "to": 2010
+  },
+  {
+    "id": "seasons-2010-2015",
+    "trait": "window",
+    "from": 2010,
+    "to": 2015
+  },
+  {
+    "id": "seasons-2015-2020",
+    "trait": "window",
+    "from": 2015,
+    "to": 2020
+  },
+  {
+    "id": "seasons-2020-2025",
+    "trait": "window",
+    "from": 2020,
+    "to": 2025
+  },
+  {
+    "id": "seasons-1995-2005",
+    "trait": "window",
+    "from": 1995,
+    "to": 2005
+  },
+  {
+    "id": "seasons-2005-2015",
+    "trait": "window",
+    "from": 2005,
+    "to": 2015
+  },
+  {
+    "id": "seasons-2015-2025",
+    "trait": "window",
+    "from": 2015,
+    "to": 2025
+  },
+  {
+    "id": "man-utd-2004-2010",
+    "trait": "window",
+    "club": "Manchester United",
+    "from": 2004,
+    "to": 2010
+  },
+  {
+    "id": "arsenal-2001-2006",
+    "trait": "window",
+    "club": "Arsenal",
+    "from": 2001,
+    "to": 2006
+  },
+  {
+    "id": "chelsea-2004-2010",
+    "trait": "window",
+    "club": "Chelsea",
+    "from": 2004,
+    "to": 2010
+  },
+  {
+    "id": "liverpool-2017-2024",
+    "trait": "window",
+    "club": "Liverpool",
+    "from": 2017,
+    "to": 2024
+  },
+  {
+    "id": "man-city-2016-2025",
+    "trait": "window",
+    "club": "Manchester City",
+    "from": 2016,
+    "to": 2025
+  },
+  {
+    "id": "spurs-2014-2021",
+    "trait": "window",
+    "club": "Tottenham Hotspur",
+    "from": 2014,
+    "to": 2021
+  },
+  {
+    "id": "under-21",
+    "trait": "age",
+    "to": 21
+  },
+  {
+    "id": "over-33",
+    "trait": "age",
+    "from": 33
+  },
+  {
+    "id": "title-seasons",
+    "trait": "titleSeasons"
   }
 ]

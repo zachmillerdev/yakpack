@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { OffsideGameResult } from "../../../lib/apiTypes";
 import type { Finished } from "../../../lib/daily/DailyPage";
-import { counted, getDailyQuestion, pickFits, ruleCell, ruleHeading, type Rule } from "../data";
+import { counted, getDailyQuestion, pickFits, ruleCell, ruleHeading, statOf, type Rule } from "../data";
 import { getFilter } from "../filters";
 import { STATS, TEAM_SIZE, count, penalty, pickBand, type Stat } from "../settings";
 import { fetchGame } from "../lib/api";
@@ -70,7 +70,7 @@ export default function DailyDetail({ r }: { r: Finished }) {
                   <i className={`${styles.square} ${styles[pickBand(counted(p, q), average)]}`} aria-hidden="true" />
                   {p.name}
                 </span>
-                <span className={`${styles.teamStats} ${misfit ? styles.pickVoid : ""}`}>{p[q.most].toLocaleString("en-US")}</span>
+                <span className={`${styles.teamStats} ${misfit ? styles.pickVoid : ""}`}>{statOf(p, q).toLocaleString("en-US")}</span>
                 <span className={`${styles.teamStats} ${misfit ? styles.teamOver : ""}`}>{ruleCell(p, q)}</span>
               </li>
             );
