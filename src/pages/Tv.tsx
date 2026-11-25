@@ -1,7 +1,7 @@
 // The /tv page: show a room with friends on a TV (or any big screen) that everyone can see, while phones are the
-// controllers. Open it on the TV and make a new room there (the games one at a time, picked with the remote's arrows):
-// then everyone joins from their phones, and the first to join is the host. Slice, Ballpark, Dibs and Offside.
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+// controllers. Open it on the TV and make a new room there (every game on one screen: pick one with the remote's
+// arrows, or the mouse, and press it): then everyone joins from their phones, and the first to join is the host. Slice, Ballpark, Dibs and Offside.
+import { useCallback, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useArrowKeys } from "../lib/useArrowKeys";
@@ -68,8 +68,10 @@ const GAMES: { id: Game; name: string; title: ReactNode; tagline: string; deco: 
   },
 ];
 
-/** Narrower than this (a phone), the games are listed one above the other instead of scaled up one at a time. */
+/** Narrower than this (a phone), the games are listed one above the other instead of scaled up to fill a TV. */
 const NARROW = 700;
+/** Up to this many games sit in one row on a TV; more take two rows of smaller cards. */
+const ONE_ROW = 5;
 
 type View = { kind: "form"; error?: string } | { kind: "show"; code: string; game: Game };
 
@@ -90,13 +92,13 @@ export default function Tv() {
   }, []);
   const [view, setView] = useState<View>({ kind: "form" });
   const [creating, setCreating] = useState<Game | null>(null);
-  // The remote's arrows move around the page, starting at the picked game's Create room.
+  // The remote's arrows move between the games, starting at the one the last room played (or the first).
   useArrowKeys("[data-arrow-start]");
-  // The game picked in the slider (and the one the last room played, after leaving it).
-  const [index, setIndex] = useState(0);
+  const [last, setLast] = useState(0);
 
   // A new room, made here: nobody's in it yet, and the first to join from a phone is the host.
   const create = async (game: Game) => {
+    if (creating) return;
     setCreating(game);
     setView({ kind: "form" });
     try {
@@ -105,7 +107,7 @@ export default function Tv() {
       if (!res.ok) throw new Error("Couldn't create a room right now. Try again in a moment.");
       const { code } = (await res.json()) as { code: string };
       setView({ kind: "show", code, game });
-      setIndex(GAMES.findIndex((g) => g.id === game));
+      setLast(GAMES.findIndex((g) => g.id === game));
     } catch (err) {
       setView({ kind: "form", error: err instanceof Error ? err.message : "Couldn't create a room right now." });
     }
@@ -128,21 +130,8 @@ export default function Tv() {
       return;
     }
     setView({ kind: "show", code: moved.code, game });
-    setIndex(GAMES.findIndex((g) => g.id === game));
+    setLast(GAMES.findIndex((g) => g.id === game));
   }, []);
-
-  const slide = useSlide(index);
-  const flip = (by: number) => {
-    slide.from(by);
-    setIndex((i) => (i + by + GAMES.length) % GAMES.length);
-  };
-  // The remote's left and right on Create room switch games (rather than moving off it).
-  const flipKey = (e: KeyboardEvent) => {
-    const by = e.key === "ArrowLeft" || e.keyCode === 37 ? -1 : e.key === "ArrowRight" || e.keyCode === 39 ? 1 : 0;
-    if (!by || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    flip(by);
-  };
 
   if (view.kind === "show") {
     return view.game === "slice" ? (
@@ -164,57 +153,34 @@ export default function Tv() {
     );
   }
 
-  const card = (at: number, place: "feat" | "peek" | "list", ref?: (el: HTMLDivElement | null) => void) => {
-    const game = GAMES[at];
-    const titleId = `tv-${game.id}-${place}`;
-    if (place === "peek") {
-      // A faded neighbour: a click moves to it (a remote's arrows do it from Create room), so it's not focusable.
-      const by = at === (index + 1) % GAMES.length ? 1 : -1;
-      return (
-        <div ref={ref} className={`${s.card} ${s.peek} ${s[game.id]}`} aria-hidden="true" onClick={() => flip(by)}>
-          <img className={s.icon} src={`/icons/${game.id}.svg`} alt="" />
-          <div className={s.cardTitle}>{game.title}</div>
-        </div>
-      );
-    }
-    return (
-      <div ref={ref} className={`${s.card} ${place === "feat" ? s.feat : ""} ${s[game.id]}`}>
-        <span aria-hidden="true">{game.deco}</span>
-        <img className={s.icon} src={`/icons/${game.id}.svg`} alt="" />
-        <h2 className={s.cardTitle} aria-label={game.name}>
-          {game.title}
-        </h2>
-        {/* (What Create room makes, for a screen reader: the game's name.) */}
-        <span id={titleId} hidden>
-          {game.name}
-        </span>
-        <p className={s.tagline}>{game.tagline}</p>
-        <button
-          className={s.create}
-          type="button"
-          aria-describedby={titleId}
-          disabled={creating != null}
-          onClick={() => void create(game.id)}
-          data-arrow-start={place === "feat" || at === 0 || undefined}
-          // In the slider, left and right switch games.
-          data-keep-arrows={place === "feat" ? "left right" : undefined}
-          onKeyDown={place === "feat" ? flipKey : undefined}
-        >
-          {creating === game.id ? "Starting…" : "Create room"}
-        </button>
-      </div>
-    );
-  };
+  // Each game is a card: the whole card makes its room. On a computer, pointing at a card picks it, as the remote's
+  // arrows do, so only one card ever looks picked (and the arrows carry on from it).
+  const card = (game: (typeof GAMES)[number], at: number) => (
+    <button
+      key={game.id}
+      type="button"
+      className={`${s.card} ${s[game.id]}`}
+      aria-label={game.name}
+      aria-describedby="tv-create"
+      aria-busy={creating === game.id || undefined}
+      onClick={() => void create(game.id)}
+      onMouseEnter={narrow ? undefined : (e) => e.currentTarget.focus({ preventScroll: true })}
+      data-arrow-start={at === last || undefined}
+    >
+      <span aria-hidden="true">{game.deco}</span>
+      <img className={s.icon} src={`/icons/${game.id}.svg`} alt="" />
+      <span className={s.cardTitle}>{game.title}</span>
+      <span className={s.tagline}>{creating === game.id ? "Starting…" : game.tagline}</span>
+    </button>
+  );
 
-  const before = (index + GAMES.length - 1) % GAMES.length;
-  const after = (index + 1) % GAMES.length;
   // Scaled to fit below the flags, the name and the mountains.
   const zoom = narrow ? undefined : Math.min(fit, (window.innerHeight - fitTop) / HEIGHT) * 0.94;
   return (
     <div className={`${yak.page} ${s.screen} ${narrow ? s.narrow : ""}`}>
       <PrayerFlags />
-      {/* Yak Pack's name and the mountains, as on the homepage (not scaled with the games, so they stay put going
-          between them). The name is the way back to Yak Pack (on a TV there's little reason to go back). */}
+      {/* Yak Pack's name and the mountains, as on the homepage (not scaled with the games). The name is the way back
+          to Yak Pack (on a TV there's little reason to go back). */}
       <header className={yak.hero}>
         <div className={yak.brandBar}>
           <h1 className={yak.brand}>
@@ -229,30 +195,14 @@ export default function Tv() {
       </header>
       <div className={s.fit} ref={fitRef}>
         <main className={s.canvas} style={zoom ? { zoom, width: WIDTH, height: HEIGHT } : undefined}>
-          {narrow ? (
-            <div className={s.list}>{GAMES.map((_, at) => card(at, "list"))}</div>
-          ) : (
-            <div className={s.carousel} role="group" aria-label="Games">
-              <button className={s.arrow} type="button" tabIndex={-1} aria-hidden="true" onClick={() => flip(-1)}>
-                ‹
-              </button>
-              {card(before, "peek", slide.before)}
-              {card(index, "feat", slide.feat)}
-              {card(after, "peek", slide.after)}
-              <button className={s.arrow} type="button" tabIndex={-1} aria-hidden="true" onClick={() => flip(1)}>
-                ›
-              </button>
-            </div>
-          )}
-
+          {/* (What pressing a game does, for a screen reader.) */}
+          <span id="tv-create" hidden>
+            Create room
+          </span>
+          <div className={`${s.games} ${GAMES.length > ONE_ROW ? s.twoRows : ""}`} role="group" aria-label="Games">
+            {GAMES.map(card)}
+          </div>
           <footer className={s.foot}>
-            {!narrow && (
-              <div className={s.dots} aria-hidden="true">
-                {GAMES.map((g, at) => (
-                  <span key={g.id} className={at === index ? s.on : undefined} />
-                ))}
-              </div>
-            )}
             {view.error && (
               <p className={`${ui.error} ${s.error}`} role="alert">
                 {view.error}
@@ -263,50 +213,4 @@ export default function Tv() {
       </div>
     </div>
   );
-}
-
-/**
- * The slider's movement: when the picked game changes, it slides in from the side it came from and grows into place,
- * and its neighbours drift in after it. (Not where motion is turned down, or in a browser without animations.)
- */
-function useSlide(index: number) {
-  const els = useRef<{ before: HTMLDivElement | null; feat: HTMLDivElement | null; after: HTMLDivElement | null }>({
-    before: null,
-    feat: null,
-    after: null,
-  });
-  const by = useRef(0);
-  useLayoutEffect(() => {
-    const dir = by.current;
-    by.current = 0;
-    const { feat, before, after } = els.current;
-    if (!dir || !feat || typeof feat.animate !== "function") return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const timing = { duration: 320, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" };
-    feat.animate(
-      [
-        { transform: `translateX(${dir * 210}px) scale(0.6)`, opacity: 0.4 },
-        { transform: "none", opacity: 1 },
-      ],
-      timing,
-    );
-    for (const el of [before, after]) {
-      el?.animate(
-        [
-          { transform: `translateX(${dir * 130}px)`, opacity: 0 },
-          { transform: "none", opacity: 0.42 },
-        ],
-        timing,
-      );
-    }
-  }, [index]);
-  return {
-    /** About to move this way (1 for the next game, -1 for the one before). */
-    from: (dir: number) => {
-      by.current = dir;
-    },
-    before: (el: HTMLDivElement | null) => void (els.current.before = el),
-    feat: (el: HTMLDivElement | null) => void (els.current.feat = el),
-    after: (el: HTMLDivElement | null) => void (els.current.after = el),
-  };
 }

@@ -1,6 +1,6 @@
 /* The /tv page's start screen (before a room is shown), in Yak Pack's night colours (YakPack.module.css's .page), with
-   each game's card in that game's own look. On a TV it's laid out at 960 × 540 and scaled to fill the screen, like a
-   room's screen; on a phone the games are listed one above the other. */
+   every game's card in that game's own look. On a TV it's laid out at 960 × 540 and scaled to fill the screen, like a
+   room's screen, with the cards in a row; on a phone they're listed one above the other. */
 .screen {
   /* The shared form parts (ui.module.css) read these names: Yak Pack's colours. */
   --night: #0e131a;
@@ -68,25 +68,17 @@
   line-height: 1;
 }
 
-/* The games, one at a time: the one picked in the middle, the ones either side faded. */
-.carousel {
+/* Every game at once: one row (two rows of smaller cards once there are more than fit in one). */
+.games {
   flex: 1;
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-content: center;
   justify-content: center;
-  gap: 24px;
+  gap: 20px;
 }
 
-.arrow {
-  width: 30px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 600 2rem / 1 var(--f-body);
-  color: var(--muted);
-  cursor: pointer;
-}
-
+/* A game: the whole card is the button that makes its room. */
 .card {
   position: relative;
   overflow: hidden;
@@ -95,23 +87,48 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 20px;
+  flex: 1;
+  max-width: 230px;
+  height: 300px;
+  padding: 20px 14px;
+  border: 0;
   border-radius: 22px;
+  font: inherit;
   text-align: center;
-}
-
-.feat {
-  width: 384px;
-  height: 280px;
-  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.6);
-}
-
-.peek {
-  width: 163px;
-  height: 200px;
-  gap: 6px;
-  opacity: 0.42;
   cursor: pointer;
+  transition:
+    transform 0.18s,
+    opacity 0.18s;
+}
+
+.twoRows .card {
+  flex-basis: 150px;
+  max-width: 160px;
+  height: 205px;
+  gap: 6px;
+  padding: 14px 10px;
+}
+
+/* The picked game (by the remote's arrows, the keyboard, or the mouse pointing at it) grows and gets Yak Pack's
+   ring; while one's picked, the others step back. */
+.screen .card:focus {
+  transform: scale(1.07);
+  z-index: 1;
+  outline: 2px solid transparent;
+  box-shadow:
+    0 0 0 2px var(--snow),
+    0 0 0 4px var(--butter),
+    0 0 0 10px rgba(240, 181, 74, 0.25);
+}
+
+.games:focus-within .card:not(:focus) {
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
 }
 
 .icon {
@@ -119,40 +136,28 @@
   height: 66px;
 }
 
-.peek .icon {
-  width: 52px;
-  height: 52px;
-}
-
 .cardTitle {
   margin: 0;
-  font-size: 3.3rem;
+  font-size: 2.3rem;
   line-height: 1;
 }
 
-.peek .cardTitle {
-  font-size: 1.6rem;
+.twoRows .cardTitle {
+  font-size: 1.7rem;
+}
+
+.twoRows .icon {
+  width: 50px;
+  height: 50px;
 }
 
 .tagline {
-  margin: 0;
-  max-width: 290px;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   line-height: 1.4;
 }
 
-.create {
-  margin-top: 6px;
-  padding: 10px 30px;
-  border: 0;
-  border-radius: 12px;
-  font: 600 1rem var(--f-body);
-  cursor: pointer;
-}
-
-.create:disabled {
-  opacity: 0.6;
-  cursor: default;
+.twoRows .tagline {
+  font-size: 0.75rem;
 }
 
 /* Each game's card in its own look (the colours and fonts of its pages). */
@@ -166,10 +171,6 @@
   font-family: "Fredoka", "Trebuchet MS", sans-serif;
   font-weight: 700;
   color: #e2552f;
-}
-.slice .create {
-  background: #d04622;
-  color: #fff;
 }
 
 .ballpark {
@@ -187,10 +188,6 @@
 .ballpark .cardTitle span {
   color: #ffb935;
 }
-.ballpark .create {
-  background: #ffb935;
-  color: #07130e;
-}
 
 .dibs {
   background: #e8f4f1;
@@ -206,12 +203,6 @@
 .dibs .cardTitle span {
   color: #f2a33a;
 }
-.dibs .create {
-  background: #0f7a6c;
-  border-bottom: 3px solid #0a5a50;
-  color: #fff;
-  font-family: "Rubik", system-ui, sans-serif;
-}
 
 .offside {
   background: repeating-linear-gradient(90deg, #eef6ea 0 28px, #e6f1e1 28px 56px);
@@ -223,17 +214,12 @@
   letter-spacing: -0.02em;
   color: #145c33;
 }
-.offside .create {
-  background: #1c7a44;
-  border-bottom: 3px solid #145c33;
-  color: #fff;
-}
 
 /* A little touch of each game in the card's corner. */
 .deco {
   position: absolute;
-  top: 16px;
-  right: 18px;
+  top: 12px;
+  right: 12px;
 }
 
 .score {
@@ -265,7 +251,7 @@
   color: #173b36;
 }
 
-/* Under the games: which one's picked, and any error. */
+/* Under the games: any error. */
 .foot {
   display: flex;
   flex-direction: column;
@@ -274,31 +260,11 @@
   text-align: center;
 }
 
-.dots {
-  display: flex;
-  gap: 8px;
-}
-
-.dots span {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: var(--line);
-  transition:
-    width 0.25s,
-    background 0.25s;
-}
-
-.dots .on {
-  width: 22px;
-  background: var(--butter);
-}
-
 .error {
   font-size: 1rem;
 }
 
-/* A phone (or a small window): no slider, the games one above the other, each with its button. */
+/* A phone (or a small window): the games one above the other. */
 .narrow .canvas {
   width: 100%;
   max-width: 520px;
@@ -310,13 +276,15 @@
   align-items: flex-start;
 }
 
-.list {
-  display: flex;
+.narrow .games {
   flex-direction: column;
   gap: 14px;
 }
 
 .narrow .card {
+  flex: none;
+  max-width: none;
+  height: auto;
   padding: 26px 20px 22px;
 }
 
@@ -335,4 +303,13 @@
   letter-spacing: 0.06em;
   color: #6e5200;
   transform: rotate(8deg);
+}
+
+/* (On a phone, a tapped card makes its room straight away: no growing, and the others don't step back.) */
+.narrow .card:focus {
+  transform: none;
+}
+
+.narrow .games:focus-within .card:not(:focus) {
+  opacity: 1;
 }

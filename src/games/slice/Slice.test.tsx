@@ -610,8 +610,8 @@ describe("the TV page", () => {
     const { ws } = await showOnTv("slice");
     ws.receive({ type: "error", error: "kicked" });
     expect(await screen.findByText("The host disconnected this TV.")).toBeInTheDocument();
-    // Back to the games, with Slice (the room's game) picked.
-    expect(screen.getByRole("button", { name: "Create room", description: "Slice" })).toBeInTheDocument();
+    // Back to the games, where the remote's first arrow goes to Slice (the room's game).
+    expect(screen.getByRole("button", { name: "Slice", description: "Create room" })).toHaveAttribute("data-arrow-start");
   });
 
   it("follows the room when the host switches it to Dibs", async () => {

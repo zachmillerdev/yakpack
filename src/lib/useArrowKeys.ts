@@ -40,7 +40,7 @@ export function useArrowKeys(start?: string): void {
 
 /**
  * Whether the element uses this arrow itself: a text box, for moving along its text (until the caret reaches the end),
- * or one that says so with `data-keep-arrows` (like "left right", for /tv's games slider).
+ * or one that says so with `data-keep-arrows` (like "left right", for a slider that uses them).
  */
 function keepsArrow(el: HTMLElement, direction: Direction): boolean {
   const kept = el.dataset.keepArrows;

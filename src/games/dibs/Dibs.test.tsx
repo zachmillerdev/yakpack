@@ -968,18 +968,14 @@ describe("the TV page, with a Dibs room", () => {
   it("starts a new room here, which waits for players", async () => {
     api({ "POST /api/dibs/rooms": { code: "NEWR" } });
     const { user } = renderApp("/tv");
-    // One game at a time: the remote's arrows on Create room switch games (left from the first goes round to the last).
-    const create = screen.getByRole("button", { name: "Create room" });
-    expect(create).toHaveAccessibleDescription("Slice");
-    create.focus();
-    await user.keyboard("{ArrowRight}");
-    expect(create).toHaveAccessibleDescription("Ballpark");
-    expect(create).toHaveFocus();
-    await user.keyboard("{ArrowLeft}{ArrowLeft}");
-    expect(create).toHaveAccessibleDescription("Offside");
-    await user.keyboard("{ArrowLeft}");
-    expect(create).toHaveAccessibleDescription("Dibs");
-    await user.click(create);
+    // Every game at once, each a card that makes its room. The remote's first arrow goes to the first game, and
+    // pointing at a card with the mouse picks it, as the remote does.
+    const card = (name: string) => screen.getByRole("button", { name, description: "Create room" });
+    expect(["Slice", "Ballpark", "Dibs", "Offside"].map(card)).toHaveLength(4);
+    expect(card("Slice")).toHaveAttribute("data-arrow-start");
+    await user.hover(card("Offside"));
+    expect(card("Offside")).toHaveFocus();
+    await user.click(card("Dibs"));
     expect(calls.map((c) => `${c.method} ${c.path}`)).toContain("POST /api/dibs/rooms");
     await waitFor(() => expect(FakeWebSocket.last()?.path).toBe("/api/dibs/rooms/NEWR/ws"));
     // Not in the address: a reload goes back to the games, for a new room.
