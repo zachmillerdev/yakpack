@@ -13,8 +13,7 @@ import Room from "./components/Room";
 import styles from "./Slice.module.css";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 
-/** On the home screen, `invite` is a room code to offer joining (from a ?room= link, or after a failed join). */
-type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
+type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
 
 /**
  * Slice: name the answers in a category, each worth its slice of 100 points. Play in a room of up to 8.
@@ -46,19 +45,16 @@ export default function Slice() {
   );
 
   const goHome = useCallback(
-    (message?: string, retry?: boolean) => {
+    (message?: string) => {
       setParams({}, { replace: true });
-      // If only the name was the problem (taken, say), keep offering the same room.
-      setScreen((s) => ({ kind: "home", message, invite: retry && s.kind === "room" ? s.code : undefined }));
+      setScreen({ kind: "home", message });
     },
     [setParams],
   );
 
   return (
     <SliceShell banner={screen.kind === "home"} header={screen.kind !== "room"}>
-      {screen.kind === "home" && (
-        <Home key={screen.message ?? screen.invite ?? "home"} invite={screen.invite} message={screen.message} onEnterRoom={enterRoom} />
-      )}
+      {screen.kind === "home" && <Home key={screen.message ?? "home"} message={screen.message} onEnterRoom={enterRoom} />}
       {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} movedBy={screen.movedBy} onExit={goHome} />}
     </SliceShell>
   );

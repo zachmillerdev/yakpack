@@ -286,7 +286,8 @@ export class BallparkRoom extends DurableObject<Env> {
         room.emptySince = null;
         return { player: sameName };
       }
-      return { error: "name_taken" };
+      // Someone here already has that name: a default one instead ("Shy Yak"), to change in the lobby.
+      name = defaultName(room.players.map((p) => p.name));
     }
     // Anyone with the code can join mid-game and play from the current question. Players who left mid-game
     // don't take up a place.

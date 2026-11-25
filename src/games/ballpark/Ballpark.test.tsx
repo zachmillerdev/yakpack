@@ -100,29 +100,6 @@ describe("the home page", () => {
     expect(ws.path).toBe("/api/ballpark/rooms/ABCD/ws");
     expect(ws.params.get("name")).toBe("");
   });
-
-  it("offers the same room under another name when yours is taken, or your own room instead", async () => {
-    localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/ballpark?room=KQTR");
-    await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
-    FakeWebSocket.last().accept();
-    FakeWebSocket.last().receive({ type: "error", error: "name_taken" });
-    expect(await screen.findByRole("heading", { name: "Join room KQTR" })).toBeInTheDocument();
-    await user.clear(screen.getByLabelText("Your name"));
-    await user.type(screen.getByLabelText("Your name"), "Cat");
-    await user.click(screen.getByRole("button", { name: "Join room" }));
-    expect((await inRoom(view(), "p2")).params.get("name")).toBe("Cat");
-  });
-
-  it("can turn down an invite and start its own room", async () => {
-    localStorage.setItem("ballpark:name", '"Ann"');
-    const { user } = renderApp("/ballpark?room=KQTR");
-    await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
-    FakeWebSocket.last().accept();
-    FakeWebSocket.last().receive({ type: "error", error: "name_taken" });
-    await user.click(await screen.findByRole("button", { name: "Create your own room instead" }));
-    expect(screen.getByRole("heading", { name: "Start a game" })).toBeInTheDocument();
-  });
 });
 
 it("explains how to play", async () => {
@@ -418,10 +395,9 @@ describe("in a room", () => {
   });
 
   it.each([
-    ["name_taken", "Someone in that room already has that name", true],
-    ["kicked", "The host removed you from the room.", false],
-    ["no_room", "There's no room with that code", false],
-  ])("goes back home when refused (%s), saying why", async (error, message, offersRoomAgain) => {
+    ["kicked", "The host removed you from the room."],
+    ["no_room", "There's no room with that code"],
+  ])("goes back home when refused (%s), saying why", async (error, message) => {
     localStorage.setItem("ballpark:name", '"Ann"');
     renderApp("/ballpark?room=KQTR");
     await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
@@ -429,7 +405,7 @@ describe("in a room", () => {
     ws.accept();
     ws.receive({ type: "error", error });
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
-    expect(!!screen.queryByRole("heading", { name: "Join room KQTR" })).toBe(offersRoomAgain);
+    expect(screen.getByRole("heading", { name: "Start a game" })).toBeInTheDocument();
   });
 
   it("copies the room's link", async () => {

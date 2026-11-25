@@ -16,8 +16,7 @@ import { Flag } from "./components/Flag";
 import styles from "./Offside.module.css";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 
-/** On the home screen, `invite` is a room code to offer joining (from a ?room= link, or after a failed join). */
-type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
+type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
 
 /**
  * Offside: get the biggest number you can (Premier League goals, games) without going over a limit on another
@@ -45,9 +44,9 @@ export default function Offside() {
     [setParams],
   );
   const goHome = useCallback(
-    (message?: string, retry?: boolean) => {
+    (message?: string) => {
       setParams({}, { replace: true });
-      setScreen((s) => ({ kind: "home", message, invite: retry && s.kind === "room" ? s.code : undefined }));
+      setScreen({ kind: "home", message });
     },
     [setParams],
   );
@@ -58,8 +57,8 @@ export default function Offside() {
         <div className={styles.homeGrid}>
           <DailyCard />
           <FriendsCard
-            key={screen.message ?? screen.invite ?? "home"}
-            invite={screen.invite}
+            key={screen.message ?? "home"}
+
             message={screen.message}
             onEnterRoom={enterRoom}
           />

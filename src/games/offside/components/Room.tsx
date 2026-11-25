@@ -16,10 +16,8 @@ import styles from "../Offside.module.css";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
-  name_taken: "Someone in that room already has that name. Pick a different one.",
   room_full: `That room is full (${MAX_PLAYERS} players).`,
   game_in_progress: "That room's game has already started.",
-  bad_name: "Enter a name first.",
   kicked: "The host removed you from the room.",
 };
 
@@ -28,8 +26,8 @@ type Send = ReturnType<typeof useRoom>["send"];
 interface Props {
   code: string;
   name: string;
-  /** Back to the home screen, with a message if joining failed. `retry`: the room's fine, only the name wasn't. */
-  onExit: (message?: string, retry?: boolean) => void;
+  /** Back to the home screen, with a message if joining failed. */
+  onExit: (message?: string) => void;
   /** Arrived from a room that switched to this game: who switched (see GameSwitch.tsx). */
   movedBy?: string;
 }
@@ -48,7 +46,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
     if (inRoom) forgetLeftRoom("offside:left");
   }, [inRoom]);
   useEffect(() => {
-    if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
+    if (error) onExit(JOIN_ERROR_MESSAGES[error]);
   }, [error, onExit]);
 
   if (!room || !you) {

@@ -371,7 +371,8 @@ export class SliceRoom extends DurableObject<Env> {
         room.emptySince = null;
         return { player: sameName };
       }
-      return { error: "name_taken" };
+      // Someone here already has that name: a default one instead ("Shy Yak"), to change in the lobby.
+      name = defaultName(room.players.map((p) => p.name));
     }
     // Players who left mid-game don't take up a place.
     if (room.players.filter((p) => !p.left).length >= MAX_PLAYERS) return { error: "room_full" };

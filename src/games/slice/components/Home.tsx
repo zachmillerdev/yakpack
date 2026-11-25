@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
-import InvitePanel from "../../ballpark/components/InvitePanel";
 import RecentGames from "../../ballpark/components/RecentGames";
 import TodaysPie from "./TodaysPie";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, cleanName } from "../protocol";
@@ -8,18 +7,15 @@ import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 
 interface Props {
-  /** A room to offer joining: from a ?room= link with no saved name, or after a join failed over the name. */
-  invite?: string;
   message?: string | null;
   onEnterRoom: (code: string, name: string) => void;
 }
 
-/** Slice's home screen: the Daily pie, then create or join a room. With an invite, it asks just for a name to join. */
-export default function Home({ invite: invitedCode, message, onEnterRoom }: Props) {
+/** Slice's home screen: the Daily pie, then create or join a room. */
+export default function Home({ message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
   // The room you just left mid-game, ready to rejoin with one tap on Join.
   const [code, setCode] = useState(() => loadLeftRoom("slice:left"));
-  const [invite, setInvite] = useState(invitedCode);
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
 
@@ -60,83 +56,70 @@ export default function Home({ invite: invitedCode, message, onEnterRoom }: Prop
   return (
     <div className={styles.homeGrid}>
       <TodaysPie className={styles.homeDaily} />
-      {invite ? (
-        <InvitePanel
-          code={invite}
-          message={message}
-          className={styles.homePlay}
-          onJoin={(n) => onEnterRoom(invite, n)}
-          onDecline={() => {
-            setInvite(undefined);
-            setError(null);
-          }}
-        />
-      ) : (
-        <section className={`${ui.panel} ${styles.homePlay}`}>
-          <h2 className={`${ui.panelTitle} ${styles.plainTitle}`}>Start a game</h2>
-          <p className={ui.muted}>Play alone, or invite up to {MAX_PLAYERS - 1} friends.</p>
-          <div className={styles.ways}>
-            <div className={ui.stack}>
-              <div>
-                <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="player-name">
-                  Your name
-                </label>
-                <input
-                  id="player-name"
-                  className={`${ui.input} ${styles.full}`}
-                  maxLength={NAME_MAX_LENGTH}
-                  autoComplete="nickname"
-                  placeholder="e.g. Alex"
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    setError(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !creating) void create();
-                  }}
-                />
-              </div>
-              <div>
-                <button className={`${ui.btn} ${ui.primary} ${styles.createBtn}`} type="button" disabled={creating} onClick={create}>
-                  {creating ? "Creating…" : "Create a room"}
-                </button>
-              </div>
+      <section className={`${ui.panel} ${styles.homePlay}`}>
+        <h2 className={`${ui.panelTitle} ${styles.plainTitle}`}>Start a game</h2>
+        <p className={ui.muted}>Play alone, or invite up to {MAX_PLAYERS - 1} friends.</p>
+        <div className={styles.ways}>
+          <div className={ui.stack}>
+            <div>
+              <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="player-name">
+                Your name
+              </label>
+              <input
+                id="player-name"
+                className={`${ui.input} ${styles.full}`}
+                maxLength={NAME_MAX_LENGTH}
+                autoComplete="nickname"
+                placeholder="e.g. Alex"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !creating) void create();
+                }}
+              />
             </div>
-            <p className={ui.or} aria-hidden="true">
-              or
-            </p>
-            <form className={styles.join} onSubmit={join}>
-              <div className={styles.joinField}>
-                <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="room-code">
-                  Join with a code
-                </label>
-                <input
-                  id="room-code"
-                  className={`${ui.input} ${ui.code} ${styles.full}`}
-                  maxLength={4}
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  placeholder="ABCD"
-                  value={code}
-                  onChange={(e) => {
-                    setCode(e.target.value.toUpperCase());
-                    setError(null);
-                  }}
-                />
-              </div>
-              <button className={ui.btn} type="submit">
-                Join
+            <div>
+              <button className={`${ui.btn} ${ui.primary} ${styles.createBtn}`} type="button" disabled={creating} onClick={create}>
+                {creating ? "Creating…" : "Create a room"}
               </button>
-            </form>
+            </div>
           </div>
-          {error && (
-            <p className={`${ui.error} ${styles.homeError}`} role="alert">
-              {error}
-            </p>
-          )}
-        </section>
-      )}
+          <p className={ui.or} aria-hidden="true">
+            or
+          </p>
+          <form className={styles.join} onSubmit={join}>
+            <div className={styles.joinField}>
+              <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="room-code">
+                Join with a code
+              </label>
+              <input
+                id="room-code"
+                className={`${ui.input} ${ui.code} ${styles.full}`}
+                maxLength={4}
+                autoComplete="off"
+                autoCapitalize="characters"
+                placeholder="ABCD"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value.toUpperCase());
+                  setError(null);
+                }}
+              />
+            </div>
+            <button className={ui.btn} type="submit">
+              Join
+            </button>
+          </form>
+        </div>
+        {error && (
+          <p className={`${ui.error} ${styles.homeError}`} role="alert">
+            {error}
+          </p>
+        )}
+      </section>
 
       <div className={styles.homeRecent}>
         <RecentGames gameType="slice" />

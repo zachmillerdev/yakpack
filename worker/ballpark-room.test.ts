@@ -53,23 +53,27 @@ describe("joining", () => {
     expect((await bob.state()).players).toHaveLength(2);
   });
 
-  it("refuses a name in use, and a ninth player", async () => {
+  it("refuses a ninth player", async () => {
     const { code } = await lobby("Ann", "Bob", "Cat", "Dee", "Eve", "Fay", "Gus");
-    expect(await refused("ballpark", code, "ann")).toBe("name_taken");
     await join(code, "Hal");
     expect(await refused("ballpark", code, "Ivy")).toBe("room_full");
   });
 
-  it("gives someone who joins without a name one of its own, which they can change in the lobby", async () => {
+  it("gives a default name to anyone who joins without one, or under a name in use, which they can change in the lobby", async () => {
     const { code, players } = await lobby("Ann");
     const yak = await join(code, "");
     const given = (await yak.state((r) => r.players.length === 2)).players.find((p) => p.id === yak.id)!.name;
     expect(DEFAULT_NAMES).toContain(given);
+    // Someone else joining under a name that's taken (on another device): a default one too.
+    const second = await join(code, "ann");
+    const secondName = (await second.state((r) => r.players.length === 3)).players.find((p) => p.id === second.id)!.name;
+    expect(DEFAULT_NAMES).toContain(secondName);
+    expect(secondName).not.toBe(given);
     // Someone else's name is refused (the lobby says so before sending); a new one is cleaned up and shown to everyone.
     yak.send({ type: "rename", name: "ann" });
     yak.send({ type: "rename", name: "  Zed  " });
     const view = await players[0].state((r) => r.players.some((p) => p.name === "Zed"));
-    expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed"]);
+    expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed", secondName]);
   });
 
   it("lets a player back in with their token, or the same session under the same name", async () => {

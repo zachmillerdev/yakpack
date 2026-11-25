@@ -189,7 +189,8 @@ export class DibsRoom extends DurableObject<Env> {
       room.emptySince = null;
       return { player: sameName };
     }
-    if (sameName) return { error: "name_taken" };
+    // Someone here already has that name: a default one instead ("Shy Yak"), to change in the lobby.
+    if (sameName) name = defaultName(room.players.map((p) => p.name));
     if (room.players.filter((p) => !p.left).length >= MAX_PLAYERS) return { error: "room_full" };
     const taken = new Set(room.players.map((p) => p.color));
     const player: Player = {

@@ -80,7 +80,7 @@ export type ClientMessage =
   | { type: "rename"; name: string }
   | { type: "leave" };
 
-export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked";
+export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked";
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }

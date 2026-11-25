@@ -210,27 +210,31 @@ describe("a TV showing a room", () => {
 });
 
 describe("with friends", () => {
-  it("gives each player a colour, and refuses names in use and a ninth player", async () => {
+  it("gives each player a colour, and refuses a ninth player", async () => {
     const { code, players } = await lobby("Ann", "Bob", "Cat", "Dee", "Eve", "Fay", "Gus", "Hal");
     const view = await players[0].state((r) => r.players.length === 8);
     expect(view.players.map((p) => p.color)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(view.players[0].isHost).toBe(true);
     expect(view.settings).toEqual({ size: 5, seconds: 120 });
     expect(view.grid).toBeNull();
-    expect(await refused("dibs", code, "ANN")).toBe("name_taken");
     expect(await refused("dibs", code, "Ivy")).toBe("room_full");
   });
 
-  it("gives someone who joins without a name one of its own, which they can change in the lobby", async () => {
+  it("gives a default name to anyone who joins without one, or under a name in use, which they can change in the lobby", async () => {
     const { code, players } = await lobby("Ann");
     const yak = await join(code, "");
     const given = (await yak.state((r) => r.players.length === 2)).players.find((p) => p.id === yak.id)!.name;
     expect(DEFAULT_NAMES).toContain(given);
+    // Someone else joining under a name that's taken (on another device): a default one too.
+    const second = await join(code, "ann");
+    const secondName = (await second.state((r) => r.players.length === 3)).players.find((p) => p.id === second.id)!.name;
+    expect(DEFAULT_NAMES).toContain(secondName);
+    expect(secondName).not.toBe(given);
     // Someone else's name is refused (the lobby says so before sending); a new one is cleaned up and shown to everyone.
     yak.send({ type: "rename", name: "ann" });
     yak.send({ type: "rename", name: "  Zed  " });
     const view = await players[0].state((r) => r.players.some((p) => p.name === "Zed"));
-    expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed"]);
+    expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed", secondName]);
   });
 
   it("lets only the host change settings, to allowed sizes and times", async () => {

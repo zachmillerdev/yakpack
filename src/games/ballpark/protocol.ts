@@ -103,7 +103,7 @@ export type ClientMessage =
   | { type: "leave" };
 
 /** Why you couldn't join or were removed ("finished": a Daily you've already played). */
-export type JoinError = "no_room" | "name_taken" | "room_full" | "game_in_progress" | "bad_name" | "kicked" | "finished";
+export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked" | "finished";
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }

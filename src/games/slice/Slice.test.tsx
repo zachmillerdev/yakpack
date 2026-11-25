@@ -440,14 +440,14 @@ describe("in a room", () => {
     expect(screen.getByLabelText("Join with a code")).toHaveValue("KQTR");
   });
 
-  it("goes back home when the name's taken, offering the room again", async () => {
+  it("goes back home when the room's full, saying so", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     renderApp("/slice?room=KQTR");
     await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
     FakeWebSocket.last().accept();
-    FakeWebSocket.last().receive({ type: "error", error: "name_taken" });
-    expect(await screen.findByRole("heading", { name: "Join room KQTR" })).toBeInTheDocument();
-    expect(screen.getByRole("alert")).toHaveTextContent("already has that name");
+    FakeWebSocket.last().receive({ type: "error", error: "room_full" });
+    expect(await screen.findByRole("alert")).toHaveTextContent("That room is full");
+    expect(screen.getByRole("heading", { name: "Start a game" })).toBeInTheDocument();
   });
 });
 

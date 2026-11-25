@@ -21,10 +21,8 @@ import styles from "./Room.module.css";
 
 export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
-  name_taken: "Someone in that room already has that name. Pick a different one.",
   room_full: `That room is full (${MAX_PLAYERS} players).`,
   game_in_progress: "That room's game has already started. Ask the host to let you know when the next one begins.",
-  bad_name: "Enter a name first.",
   kicked: "The host removed you from the room.",
   finished: "You've already played this Daily.",
 };
@@ -32,11 +30,8 @@ export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
 interface Props {
   code: string;
   name: string;
-  /**
-   * Called when you leave, or when the server refuses or removes you. `retry`: the room's fine, only the name
-   * wasn't (taken, say), so the home screen can offer the same room again.
-   */
-  onExit: (message?: string, retry?: boolean) => void;
+  /** Called when you leave, or when the server refuses or removes you (with why). */
+  onExit: (message?: string) => void;
   /** A Daily: the day (like "2026-11-15") to play, alone, in your own room. */
   daily?: string;
   /** A Daily, once it's over and saved (or already finished before). */
@@ -62,7 +57,7 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
 
   useEffect(() => {
     if (error === "finished" && onFinished) onFinished();
-    else if (error) onExit(JOIN_ERROR_MESSAGES[error], error === "name_taken" || error === "bad_name");
+    else if (error) onExit(JOIN_ERROR_MESSAGES[error]);
   }, [error, onExit, onFinished]);
 
   // A Daily goes to its results page once the game's over and saved.

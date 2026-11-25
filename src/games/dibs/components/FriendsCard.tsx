@@ -2,23 +2,19 @@ import { useState, type FormEvent } from "react";
 import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
 import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../protocol";
 import { MAX_PLAYERS } from "../settings";
-import InvitePanel from "../../ballpark/components/InvitePanel";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 
 interface Props {
-  /** A room to offer joining: from a ?room= link with no saved name, or after a join failed over the name. */
-  invite?: string;
   message?: string | null;
   onEnterRoom: (code: string, name: string) => void;
 }
 
-/** The home screen's Play with friends card: your name, then create a room or join one with its code (like Slice's). With an invite, just a name to join. */
-export default function FriendsCard({ invite: invitedCode, message, onEnterRoom }: Props) {
+/** The home screen's Play with friends card: your name, then create a room or join one with its code (like Slice's). */
+export default function FriendsCard({ message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
   // The room you just left mid-game, ready to rejoin with one tap on Join.
   const [code, setCode] = useState(() => loadLeftRoom("dibs:left"));
-  const [invite, setInvite] = useState(invitedCode);
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
 
@@ -55,20 +51,6 @@ export default function FriendsCard({ invite: invitedCode, message, onEnterRoom 
     }
     onEnterRoom(c, n);
   };
-
-  if (invite) {
-    return (
-      <InvitePanel
-        code={invite}
-        message={message}
-        onJoin={(n) => onEnterRoom(invite, n)}
-        onDecline={() => {
-          setInvite(undefined);
-          setError(null);
-        }}
-      />
-    );
-  }
 
   return (
     <section className={ui.panel}>

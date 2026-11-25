@@ -10,7 +10,7 @@ import { dailyDay } from "../src/lib/daily/daily";
 import type { DailyToday, OffsideFriendsResult, OffsideGameResult } from "../src/lib/apiTypes";
 import type { RoomView } from "../src/games/offside/protocol";
 import { call, getJson, newGuest } from "./test/helpers";
-import { createRoom, editRoom, join as joinRoom, refused, roomStub, type Player } from "./test/rooms";
+import { createRoom, editRoom, join as joinRoom, roomStub, type Player } from "./test/rooms";
 
 const post = (path: string, cookie: string, body?: unknown) =>
   call(path, {
@@ -109,8 +109,8 @@ function overPick(q: (typeof FRIENDS_QUESTIONS)[number]) {
 }
 
 describe("with friends", () => {
-  it("lets only the host change settings, to allowed counts and times, and refuses names in use", async () => {
-    const { code, players } = await lobby("Ann", "Bob");
+  it("lets only the host change settings, to allowed counts and times", async () => {
+    const { players } = await lobby("Ann", "Bob");
     let view = await players[0].state((r) => r.players.length === 2);
     expect(view.settings).toEqual({ questions: 5, seconds: 30 });
     players[1].send({ type: "settings", settings: { questions: 10, seconds: 60 } });
@@ -121,19 +121,23 @@ describe("with friends", () => {
     players[0].send({ type: "settings", settings: { questions: 3, seconds: 0 } });
     view = await players[0].state((r) => r.settings.seconds === 0);
     expect(view.settings).toEqual({ questions: 3, seconds: 0 });
-    expect(await refused("offside", code, "ann")).toBe("name_taken");
   });
 
-  it("gives someone who joins without a name one of its own, which they can change in the lobby", async () => {
+  it("gives a default name to anyone who joins without one, or under a name in use, which they can change in the lobby", async () => {
     const { code, players } = await lobby("Ann");
     const yak = await join(code, "");
     const given = (await yak.state((r) => r.players.length === 2)).players.find((p) => p.id === yak.id)!.name;
     expect(DEFAULT_NAMES).toContain(given);
+    // Someone else joining under a name that's taken (on another device): a default one too.
+    const second = await join(code, "ann");
+    const secondName = (await second.state((r) => r.players.length === 3)).players.find((p) => p.id === second.id)!.name;
+    expect(DEFAULT_NAMES).toContain(secondName);
+    expect(secondName).not.toBe(given);
     // Someone else's name is refused (the lobby says so before sending); a new one is cleaned up and shown to everyone.
     yak.send({ type: "rename", name: "ann" });
     yak.send({ type: "rename", name: "  Zed  " });
     const view = await players[0].state((r) => r.players.some((p) => p.name === "Zed"));
-    expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed"]);
+    expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed", secondName]);
   });
 
   it("waits for everyone with no time limit", async () => {

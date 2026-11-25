@@ -262,10 +262,10 @@ describe("errors and leaving", () => {
     await wait();
     const ws = FakeWebSocket.last();
     ws.accept();
-    ws.receive({ type: "error", error: "name_taken" });
+    ws.receive({ type: "error", error: "room_full" });
     ws.drop(4000);
     await wait(20_000);
-    expect(result.current).toMatchObject({ error: "name_taken", status: "closed" });
+    expect(result.current).toMatchObject({ error: "room_full", status: "closed" });
     expect(FakeWebSocket.all).toHaveLength(1);
     expect(tickets.load("KQTR")).toBeNull();
   });
