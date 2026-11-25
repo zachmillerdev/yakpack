@@ -2,7 +2,18 @@
 // can be played, muting is remembered, and the same sound twice at once plays once. Then the music loops.
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { FakeAudioContext, FakeOfflineAudioContext } from "../test/audio";
-import { isMuted, play, rightLength, setMuted, setMusicLevel, startMusic, stopMusic, type LoopName, type SoundName } from "./sound";
+import {
+  isMuted,
+  onsideStep,
+  play,
+  rightLength,
+  setMuted,
+  setMusicLevel,
+  startMusic,
+  stopMusic,
+  type LoopName,
+  type SoundName,
+} from "./sound";
 
 const SOUNDS: SoundName[] = [
   "join",
@@ -33,6 +44,11 @@ const SOUNDS: SoundName[] = [
   "hiddenWord",
   "alreadyFound",
   "notWord",
+  "kickOff",
+  "flagUp",
+  "onside",
+  "drumRoll",
+  "fullTime",
 ];
 
 const tap = () => window.dispatchEvent(new Event("click"));
@@ -130,6 +146,10 @@ describe("sound", () => {
 
   it("gives a bigger slice a longer run of notes", () => {
     expect(rightLength(40)).toBeGreaterThan(rightLength(5));
+  });
+
+  it('gives a better Offside pick a bigger "yes"', () => {
+    expect([0, 35, 36, 75, 76, 100].map(onsideStep)).toEqual([0, 0, 1, 1, 2, 2]);
   });
 });
 

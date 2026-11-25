@@ -37,7 +37,13 @@ export type SoundName =
   | "themeWord"
   | "hiddenWord"
   | "alreadyFound"
-  | "notWord";
+  | "notWord"
+  // Offside
+  | "kickOff"
+  | "flagUp"
+  | "onside"
+  | "drumRoll"
+  | "fullTime";
 
 export interface PlayOptions {
   /** 0 to 1. Things that happen to other players are played quieter than your own. */
@@ -47,7 +53,8 @@ export interface PlayOptions {
   /** For "right": the points scored. A bigger slice gets a longer run of notes. */
   points?: number;
   /** For Dibs' "letter": which letter of the word this is (0 for the first), so each one climbs a step higher. For
-   * "word" and "themeWord": the word's length, so a longer word gets a longer run. */
+   * "word" and "themeWord": the word's length, so a longer word gets a longer run. For Offside's "onside": how good
+   * the pick was (see onsideStep). */
   step?: number;
 }
 
@@ -258,6 +265,7 @@ export function prepare(names: SoundName[]): void {
 /** Every step a sound can take (most have just the one, 0). */
 function stepsOf(name: SoundName): number[] {
   if (name === "letter") return LETTER_SCALE.map((_, i) => i);
+  if (name === "onside") return [0, 1, 2];
   if (name === "word" || name === "themeWord") return [3, 4, 5, 6];
   return [0];
 }
@@ -545,6 +553,63 @@ function hit(v: Voice, { t = 0, g = 1, echo = false, lowpass }: { t?: number; g?
   src.start(v.at + t);
 }
 
+/**
+ * A referee's pea whistle: a high tone warbled fast by the pea rattling inside (about 30 times a second), which also
+ * flutters its loudness, with a breathy edge. `d`: how long the blast is held.
+ */
+function whistle(v: Voice, { t = 0, d = 0.3, g = 0.22 }: { t?: number; d?: number; g?: number }): void {
+  const f = 2950;
+  const t0 = v.at + t;
+  const osc = v.c.createOscillator();
+  osc.type = "triangle";
+  osc.frequency.value = f;
+  const pea = v.c.createOscillator();
+  pea.frequency.value = 31;
+  const warble = v.c.createGain();
+  warble.gain.value = 170;
+  pea.connect(warble).connect(osc.frequency);
+  const flutter = v.c.createGain();
+  flutter.gain.value = 0.25;
+  const amp = v.c.createGain();
+  amp.gain.value = 0.75;
+  pea.connect(flutter).connect(amp.gain);
+  const env = v.c.createGain();
+  env.gain.setValueAtTime(0.0001, t0);
+  env.gain.linearRampToValueAtTime(g, t0 + 0.02);
+  env.gain.setValueAtTime(g, t0 + Math.max(0.03, d - 0.04));
+  env.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+  const soften = v.c.createBiquadFilter();
+  soften.type = "lowpass";
+  soften.frequency.value = 5200;
+  osc.connect(amp).connect(soften).connect(env).connect(v.out);
+  osc.start(t0);
+  pea.start(t0);
+  osc.stop(t0 + d + 0.05);
+  pea.stop(t0 + d + 0.05);
+  noise(v, { t, d, g: g * 0.35, freq: f, q: 6, swell: 0.02 });
+}
+
+/** A crowd cheering: wide noise around voices' range, swelling in, with a hiss of hands on top. */
+function crowd(v: Voice, { t = 0, d = 1.2, g = 0.3, swell = 0.25 }: { t?: number; d?: number; g?: number; swell?: number }): void {
+  noise(v, { t, d, g, freq: 900, q: 0.6, swell });
+  noise(v, { t: t + 0.05, d: d * 0.9, g: g * 0.3, freq: 2800, kind: "highpass", swell: swell * 1.2 });
+}
+
+/** A snare roll: a tap every 28ms for `d` seconds, getting louder. */
+function roll(v: Voice, { t = 0, d = 0.6, g = 0.32 }: { t?: number; d?: number; g?: number }): void {
+  const taps = Math.floor(d / 0.028);
+  for (let i = 0; i < taps; i++) {
+    const level = g * (0.35 + (0.65 * i) / taps);
+    noise(v, { t: t + i * 0.028, d: 0.04, g: level, freq: 3500, kind: "highpass" });
+    part(v, { f: 200, t: t + i * 0.028, d: 0.03, g: level * 0.3 });
+  }
+}
+
+/** Offside's "onside" call for a pick worth `points` (out of 100): 0 for a so-so pick, 1 for a good one, 2 for a great one. */
+export function onsideStep(points: number): number {
+  return points > 75 ? 2 : points > 35 ? 1 : 0;
+}
+
 /** A sharp crack: a heart breaking. */
 function crack(v: Voice, t = 0, g = 0.5): void {
   noise(v, { t, d: 0.07, g, freq: 3500, kind: "highpass" });
@@ -704,6 +769,49 @@ const SOUNDS: Record<SoundName, (v: Voice) => void> = {
   notWord: (v) => part(v, { f: 110, d: 0.22, g: 0.35, type: "sawtooth", lowpass: 900 }),
   /** Way off: a slide-whistle drop. */
   wayOff: (v) => part(v, { f: 880, to: 196, d: 0.75, g: 0.34 }),
+
+  // Offside (on the TV)
+  /** The game starts: the referee's one long blast. */
+  kickOff: (v) => whistle(v, { d: 0.75 }),
+  /** A pick called offside: two sharp blasts (the flag's up), then a low thud. */
+  flagUp: (v) => {
+    whistle(v, { d: 0.13 });
+    whistle(v, { t: 0.2, d: 0.13 });
+    part(v, { f: 140, to: 70, t: 0.42, d: 0.22, g: 0.55 });
+    noise(v, { t: 0.42, d: 0.08, g: 0.25, freq: 700, q: 0.8 });
+  },
+  /** A pick called onside: the flag stays down (a soft flick), then a bright "yes", higher and longer for a better pick. */
+  onside: (v) => {
+    noise(v, { d: 0.12, g: 0.4, freq: 900, to: 3000, q: 0.7 });
+    run(
+      v,
+      [
+        [74, 79],
+        [76, 81],
+        [79, 84, 88],
+      ][Math.min(2, v.step)],
+      0.09,
+      0.3,
+      0.26,
+      0.1,
+    );
+  },
+  /** The best answer: a quick snare roll, then a thump and a chord as it shows (0.68s in). */
+  drumRoll: (v) => {
+    roll(v, { d: 0.65 });
+    part(v, { f: 90, to: 45, t: 0.68, d: 0.25, g: 0.75 });
+    noise(v, { t: 0.68, d: 0.5, g: 0.1, freq: 7000, kind: "highpass" });
+    for (const n of [72, 76, 79, 84]) wood(v, { f: midi(n), t: 0.68, d: 0.9, g: 0.2 });
+  },
+  /** Full time: short, short, long, then the winner's chord and a cheer as the long blast ends (1.15s in). */
+  fullTime: (v) => {
+    whistle(v, { d: 0.16 });
+    whistle(v, { t: 0.26, d: 0.16 });
+    whistle(v, { t: 0.52, d: 0.6 });
+    const after = { ...v, at: v.at + 1.15 };
+    SOUNDS.winner(after);
+    crowd(after, { t: 0.3, d: 1.6, g: 0.22, swell: 0.3 });
+  },
 };
 
 // ── Music ────────────────────────────────────────────────────────────────

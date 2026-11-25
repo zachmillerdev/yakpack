@@ -3,7 +3,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { showOnTv } from "../../test/tv";
-import { varMs } from "./lib/var";
+import { BEST_MS, varMs } from "./lib/var";
 import { location, renderApp } from "../../test/render";
 import { FakeWebSocket } from "../../test/socket";
 import type { RoomView } from "./protocol";
@@ -12,6 +12,13 @@ import { dailyDay } from "../../lib/daily/daily";
 import type { DailyResults, DailyToday, OffsideGameResult } from "../../lib/apiTypes";
 import { getPlayer } from "./data";
 import { OFFSIDE_DAILY_INFO } from "./lib/api";
+import { play } from "../../lib/sound";
+
+// Sound effects: recorded rather than played, to check which one each moment gets.
+vi.mock("../../lib/sound", async (original) => ({
+  ...(await original<typeof import("../../lib/sound")>()),
+  play: vi.fn<typeof import("../../lib/sound").play>(),
+}));
 
 const day = dailyDay();
 const QUESTION = { id: "goals-titles-1", most: "goals", limited: "titles", limit: 1 };
@@ -435,6 +442,7 @@ describe("on a TV", () => {
 
   it("shows the lobby, who's picked, then checks each pick like VAR, then the scoreboard and the winner", async () => {
     const { ws } = await showOnTv("offside");
+    vi.mocked(play).mockClear();
     expect(ws.params.get("screen")).toBe("1");
     act(() => ws.receive({ type: "state", you: "", room: view({ screens: 1 }) }));
     expect(screen.getByRole("heading", { name: "Join on your phone" })).toBeInTheDocument();
@@ -459,7 +467,9 @@ describe("on a TV", () => {
     expect(screen.getByText("Ann picked")).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1200));
     expect(screen.getByText("✓ Onside · +100")).toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(varMs(2) - 3700 + 200));
+    // The best answer, then the scoreboard.
+    act(() => vi.advanceTimersByTime(varMs(2) - BEST_MS - 3700 + 200));
+    act(() => vi.advanceTimersByTime(BEST_MS));
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows.map((r) => r.textContent)).toEqual([
       expect.stringMatching(/^1Ann.*Harry Kane2130\+100100$/),
@@ -468,6 +478,15 @@ describe("on a TV", () => {
 
     act(() => ws.receive({ type: "state", you: "", room: view({ phase: "over", players: [{ ...ANN, score: 100 }, BOB], screens: 1 }) }));
     expect(screen.getByRole("heading", { name: "Ann wins! 🎉" })).toBeInTheDocument();
+    // Offside's own sounds: the kick-off whistle, the flag for Rooney, a big "yes" for Kane (100 points), the drum roll
+    // for the best answer, and the full-time whistle.
+    expect(vi.mocked(play).mock.calls.map(([name, o]) => (o?.step ? `${name}:${o.step}` : name))).toEqual([
+      "kickOff",
+      "flagUp",
+      "onside:2",
+      "drumRoll",
+      "fullTime",
+    ]);
   });
 
   it("leaves the reveal to the TV, with the host's Next round on the phone", async () => {

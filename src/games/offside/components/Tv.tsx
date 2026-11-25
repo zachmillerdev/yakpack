@@ -10,7 +10,7 @@ import { getPlayer, questionTitle, ruleCell, ruleHeading, type Round } from "../
 import { CALL_MS, CHECK_MS, checkOrder, varMs } from "../lib/var";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useTicks } from "../../ballpark/lib/useSounds";
-import { play } from "../../../lib/sound";
+import { onsideStep, play, prepare } from "../../../lib/sound";
 import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
@@ -74,16 +74,23 @@ export default function OffsideTv({ code, onExit, onMoved }: Props) {
   );
 }
 
-/** The room's sounds: someone joining, a round starting, and the winner. (The reveal plays its own, as it goes.) */
+/** Offside's own sounds, recorded ahead of time so a TV's slow browser doesn't stutter the first time each plays. */
+const OFFSIDE_SOUNDS = ["kickOff", "flagUp", "onside", "drumRoll", "fullTime"] as const;
+
+/**
+ * The room's sounds: someone joining, the kick-off whistle, the next round, and the full-time whistle. (The reveal
+ * plays its own, as it goes.)
+ */
 function useRoomSounds(room: RoomView | null): void {
   const previous = useRef<RoomView | null>(null);
+  useEffect(() => prepare([...OFFSIDE_SOUNDS]), []);
   useEffect(() => {
     const before = previous.current;
     previous.current = room;
     if (!room || !before || before === room) return;
     if (room.phase === "lobby" && before.phase === "lobby" && room.players.length > before.players.length) play("join");
-    else if (room.phase === "question" && before.phase !== "question") play(before.phase === "reveal" ? "next" : "start");
-    else if (room.phase === "over" && before.phase !== "over") play("winner");
+    else if (room.phase === "question" && before.phase !== "question") play(before.phase === "reveal" ? "next" : "kickOff");
+    else if (room.phase === "over" && before.phase !== "over") play("fullTime");
   }, [room]);
 }
 
@@ -194,10 +201,12 @@ function TvReveal({ room }: { room: RoomView }) {
   useEffect(() => {
     if (!called || lastCall.current === called) return;
     lastCall.current = called;
-    if (called.pick) play(pickIsOffside(called.pick, q) ? "out" : "right");
+    if (!called.pick) return;
+    if (pickIsOffside(called.pick, q)) play("flagUp");
+    else play("onside", { step: onsideStep(called.points) });
   }, [called, q]);
   useEffect(() => {
-    if (showingBest) play("batCrack");
+    if (showingBest) play("drumRoll");
   }, [showingBest]);
 
   if (done) return <TvBoard room={room} />;
