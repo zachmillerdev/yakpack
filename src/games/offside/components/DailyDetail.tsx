@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import type { OffsideGameResult } from "../../../lib/apiTypes";
 import type { Finished } from "../../../lib/daily/DailyPage";
-import { counted, getDailyQuestion, pickFits, ruleCell, ruleHeading, statOf, type Rule } from "../data";
+import { getDailyQuestion, ruleCell, ruleHeading, statOf, type Rule } from "../data";
 import { getFilter } from "../filters";
-import { STATS, TEAM_SIZE, count, penalty, pickBand, type Stat } from "../settings";
+import { STATS, TEAM_SIZE, count, pickBand, type Stat } from "../settings";
 import { fetchGame } from "../lib/api";
 import { QuestionChips } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
@@ -26,8 +26,8 @@ export function DailyQuestion({ r }: { r: Finished }) {
 }
 
 /**
- * The results' detail: your team, a square per pick for how good it was (against the best team's average pick), the
- * total and any offside penalty (with a filter, the picks that don't fit). Then, underneath, the best possible team.
+ * The results' detail: your team, a square per pick for how good it was (against the best team's average pick), and the
+ * total (offside picks are struck through and count for nothing). Then, underneath, the best possible team.
  */
 export default function DailyDetail({ r }: { r: Finished }) {
   const [game, setGame] = useState<OffsideGameResult | null>(null);
@@ -62,44 +62,27 @@ export default function DailyDetail({ r }: { r: Finished }) {
             <span>{STATS[q.most].short}</span>
             <span>{ruleHeading(q)}</span>
           </li>
-          {game.picks.map((p) => {
-            const misfit = !pickFits(p, q);
+          {game.picks.map((p, i) => {
+            const offside = game.offsidePicks[i];
             return (
               <li key={p.id} className={styles.teamRow}>
                 <span className={styles.teamName}>
-                  <i className={`${styles.square} ${styles[pickBand(counted(p, q), average)]}`} aria-hidden="true" />
+                  <i className={`${styles.square} ${styles[pickBand(offside ? 0 : statOf(p, q), average)]}`} aria-hidden="true" />
                   {p.name}
                 </span>
-                <span className={`${styles.teamStats} ${misfit ? styles.pickVoid : ""}`}>{statOf(p, q).toLocaleString("en-US")}</span>
-                <span className={`${styles.teamStats} ${misfit ? styles.teamOver : ""}`}>{ruleCell(p, q)}</span>
+                <span className={`${styles.teamStats} ${offside ? styles.pickVoid : ""}`}>{statOf(p, q).toLocaleString("en-US")}</span>
+                <span className={`${styles.teamStats} ${offside ? styles.teamOver : ""}`}>{ruleCell(p, q)}</span>
               </li>
             );
           })}
         </ul>
+        {/* The score: offside picks (struck through) count for nothing. */}
         <div className={`${styles.teamRow} ${styles.teamTotal}`}>
           <span className={styles.teamName}>Total</span>
-          <span>{game.total.toLocaleString("en-US")}</span>
-          {/* With a limit, how much of it the team used (red if over). */}
-          <span className={game.offside && q.limited ? styles.teamOver : ""}>{q.limited ? game.used.toLocaleString("en-US") : ""}</span>
+          <span>{game.score.toLocaleString("en-US")}</span>
+          {/* With a limit, how much of it the onside picks used. */}
+          <span>{q.limited ? game.used.toLocaleString("en-US") : ""}</span>
         </div>
-        {/* Offside: what it cost (a share for going over, or the picks that don't fit), then the score that counts. */}
-        {game.offside && (
-          <>
-            <div className={`${styles.teamRow} ${styles.teamPenalty}`}>
-              <span className={styles.teamName}>
-                <span className={styles.offsideTag}>🚩 Offside</span>
-                {q.limited ? ` −${Math.round(penalty(game.used, q.limit) * 100)}%` : ""}
-              </span>
-              <span>−{(game.total - game.score).toLocaleString("en-US")}</span>
-              <span />
-            </div>
-            <div className={`${styles.teamRow} ${styles.teamTotal}`}>
-              <span className={styles.teamName}>Score</span>
-              <span>{game.score.toLocaleString("en-US")}</span>
-              <span />
-            </div>
-          </>
-        )}
       </section>
       <div className={styles.fyi}>
         <span className={styles.kicker}>Best possible team</span>

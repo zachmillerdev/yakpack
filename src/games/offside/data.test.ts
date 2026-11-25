@@ -20,7 +20,7 @@ import {
   teamResult,
 } from "./data";
 import { FILTERS, filterLabel, fits, getFilter } from "./filters";
-import { TEAM_SIZE, count, penalty, pickBand, score, shortCount } from "./settings";
+import { TEAM_SIZE, answerPoints, count, pickBand, shortCount } from "./settings";
 import {
   LEAGUES_ABROAD,
   birthMonthDay,
@@ -222,18 +222,19 @@ describe("scoring", () => {
     expect(pickPoints(getPlayer("Fernando Torres")!, friends)).toBe(100);
   });
 
-  it("takes a quarter off for each one over a small limit", () => {
-    expect(penalty(3, 3)).toBe(0);
-    expect(penalty(4, 3)).toBe(0.25);
-    expect(penalty(10, 3)).toBe(1);
-    expect(penalty(2, 0)).toBe(0.5);
-  });
-
-  it("takes off the share you went over by under a big limit, rounding the score to a whole number", () => {
-    expect(penalty(1100, 1000)).toBeCloseTo(0.1);
-    expect(penalty(2500, 1000)).toBe(1);
-    expect(score(838, 1271, 1000)).toBe(611);
-    expect(score(500, 900, 1000)).toBe(500);
+  it("counts nothing for the pick that would go over a limit, nor its share of the limit", () => {
+    const q = { most: "goals", limited: "titles", limit: 3 } as const;
+    // Kane 0 titles, Rooney 5 (over on his own), Giggs 13, Lampard 3, Shearer 1: Lampard fits, so Shearer is over.
+    const team = ["Harry Kane", "Wayne Rooney", "Ryan Giggs", "Frank Lampard", "Alan Shearer"].map((id) => getPlayer(id)!);
+    const result = teamResult(team, q);
+    expect(result.offsidePicks).toEqual([false, true, true, false, true]);
+    expect(result).toMatchObject({ used: 3, offside: true, score: 213 + 177 });
+    // With friends: over the limit scores 0, under it out of 100 against the best.
+    const friends = FRIENDS_QUESTIONS.find((f) => f.limited === "titles" && f.limit === 0)!;
+    expect(pickPoints(getPlayer("Wayne Rooney")!, friends)).toBe(0);
+    expect(pickPoints(getPlayer(friends.best[0])!, friends)).toBe(100);
+    expect(answerPoints(50, 200)).toBe(25);
+    expect(answerPoints(10, 0)).toBe(0);
   });
 
   it("colours a pick by how it compares with the best team's average pick", () => {

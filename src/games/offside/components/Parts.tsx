@@ -1,9 +1,8 @@
 // Small pieces shared by Offside's screens: the question as chips, the rule bar, and a picked player's row.
 import { bestSeasonName, filterOf, getPlayer, ruleCell, ruleHeading, ruleText, pickFits, statOf, type Player, type Ruled } from "../data";
-import { useEffect, useRef, useState } from "react";
 import type { ShownPick } from "../protocol";
 import { filterIcon, filterLabel } from "../filters";
-import { STATS, count, penalty, shortCount } from "../settings";
+import { STATS, count, shortCount } from "../settings";
 import styles from "../Offside.module.css";
 
 type Shown = Ruled;
@@ -20,83 +19,54 @@ export function QuestionChips({ q }: { q: Shown }) {
 
 /**
  * The round's rule, the loudest thing on the screen: referee yellow. With a limit, how much of it is used, filling up
- * as you pick (a small limit as boxes, one per title or club; a big one as a bar). With a filter, just the filter.
- * Offside, flag red: "🚩 Offside!" and what it costs. `used`: how much of the limit the team's used, or (with a
- * filter) how many picks don't fit. `team`: a Daily's team (with friends, picks stay hidden until the reveal).
+ * as you pick (a small limit as boxes, one per title or club; a big one as a bar). With a filter, just the filter. It
+ * stays yellow: an offside pick shows on its row, and in a Daily as a toast (`OffsideToast`). `used`: how much of the
+ * limit the team's onside picks used. `team`: a Daily's team (with friends, picks stay hidden until the reveal).
  */
 export function RuleBar({ q, used = 0, team = false }: { q: Shown; used?: number; team?: boolean }) {
   const f = filterOf(q);
-  const flash = useFlash(f ? used : 0);
   if (f) {
-    const over = used > 0;
     return (
-      <div className={`${styles.limit} ${over ? styles.over : ""}`} role="status">
+      <div className={styles.limit}>
         <span className={styles.limitTitle}>
-          {flash ? (
-            "🚩 Offside!"
-          ) : (
-            <>
-              <span className={styles.ruleIcon}>{filterIcon(f)} </span>
-              {filterLabel(f)}
-            </>
-          )}
+          <span className={styles.ruleIcon}>{filterIcon(f)} </span>
+          {filterLabel(f)}
         </span>
       </div>
     );
   }
+  // With a limit, the team's onside picks never go over it (an offside pick's share doesn't count), so the meter stays full.
   const limit = q.limit!;
   const meter = team;
-  const over = used > limit;
-  const cost = Math.round(penalty(used, limit) * 100);
-  const small = limit > 0 && limit <= 12 && Math.max(used, limit) <= 16;
+  const small = limit > 0 && limit <= 12;
   return (
-    <div className={`${styles.limit} ${over ? styles.over : ""}`} role="status">
-      <span className={styles.limitTitle}>{over ? "🚩 Offside!" : `Max ${count(limit, q.limited!)}`}</span>
+    <div className={styles.limit}>
+      <span className={styles.limitTitle}>Max {count(limit, q.limited!)}</span>
       {/* How much is used sits beside the rule, so a long limit ("Max 200 international caps") gets the whole line. */}
       <div className={styles.limitHead}>
-        <span className={styles.limitRule}>{!over && team ? "For your whole team" : ""}</span>
+        <span className={styles.limitRule}>{team ? "For your whole team" : ""}</span>
         {meter && (
           <span className={styles.limitUsed}>
             {used.toLocaleString("en-US")} / {limit.toLocaleString("en-US")}
-            {over ? ` · −${cost}%` : ""}
           </span>
         )}
       </div>
       {meter &&
         (small ? (
           <div className={styles.pips} aria-hidden="true">
-            {Array.from({ length: Math.max(used, limit) }, (_, i) => (
-              <i key={i} className={i < Math.min(used, limit) ? styles.pipOn : i >= limit ? styles.pipOver : ""} />
+            {Array.from({ length: limit }, (_, i) => (
+              <i key={i} className={i < used ? styles.pipOn : ""} />
             ))}
           </div>
         ) : (
           limit > 0 && (
             <div className={styles.meter} aria-hidden="true">
-              <i style={{ width: `${(100 * Math.min(used, limit)) / Math.max(used, limit)}%` }} />
-              {over && <i className={styles.pipOver} style={{ width: `${(100 * (used - limit)) / used}%` }} />}
+              <i style={{ width: `${(100 * Math.min(used, limit)) / limit}%` }} />
             </div>
           )
         ))}
     </div>
   );
-}
-
-/** How long "Offside!" shows when a pick doesn't fit the filter, before the rule comes back (in red). */
-export const OFFSIDE_FLASH_MS = 2000;
-
-/** True for a moment each time `misfits` goes up (not on first showing, after a reload). */
-function useFlash(misfits: number): boolean {
-  const [flash, setFlash] = useState(false);
-  const last = useRef(misfits);
-  useEffect(() => {
-    const more = misfits > last.current;
-    last.current = misfits;
-    if (!more) return;
-    setFlash(true);
-    const t = setTimeout(() => setFlash(false), OFFSIDE_FLASH_MS);
-    return () => clearTimeout(t);
-  }, [misfits]);
-  return flash;
 }
 
 /** The rule in a heading: "Max 3 Premier League titles", or the filter with its icon ("🇪🇸 Spanish players only"). */
@@ -138,24 +108,23 @@ export function PickHead({ q }: { q: Shown }) {
 
 /**
  * A picked player: their number in the team, name, the stat that counts and the rule's column (their number of the
- * limited stat, or what they are). Red when offside: the number that took you over, or a trait that doesn't fit (whose
- * stat is then struck through: it counts for nothing).
+ * limited stat, or what they are). Offside (over the limit, or not fitting the filter): the column is red and the stat
+ * struck through, since it counts for nothing.
  */
 export function PickRow({
   n,
   q,
   player,
-  over = false,
+  offside = false,
   fresh = false,
 }: {
   n: number;
   q: Shown;
   player: Player;
-  over?: boolean;
+  offside?: boolean;
   fresh?: boolean;
 }) {
   const filtered = !!filterOf(q);
-  const misfit = filtered && !pickFits(player, q);
   return (
     <li className={`${styles.pick} ${fresh ? styles.added : ""}`}>
       <span className={styles.pickN}>{n}</span>
@@ -163,8 +132,8 @@ export function PickRow({
         {player.name}
         {q.most === "bestSeason" && <small className={styles.pickSeason}>{bestSeasonName(player)}</small>}
       </span>
-      <span className={`${styles.pickMost} ${misfit ? styles.pickVoid : ""}`}>{statOf(player, q).toLocaleString("en-US")}</span>
-      <span className={`${styles.pickLimited} ${filtered ? styles.pickTrait : ""} ${over || misfit ? styles.pickLimitedOver : ""}`}>
+      <span className={`${styles.pickMost} ${offside ? styles.pickVoid : ""}`}>{statOf(player, q).toLocaleString("en-US")}</span>
+      <span className={`${styles.pickLimited} ${filtered ? styles.pickTrait : ""} ${offside ? styles.pickLimitedOver : ""}`}>
         {ruleCell(player, q)}
       </span>
     </li>
@@ -182,3 +151,18 @@ export function EmptyPick({ n }: { n: number }) {
 }
 
 export const ordinal = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
+
+/** How long the Offside toast shows. */
+export const OFFSIDE_TOAST_MS = 2000;
+
+/**
+ * "🚩 Offside! Thierry Henry scores nothing", at the bottom of the screen for a moment (`OFFSIDE_TOAST_MS`) after an
+ * offside pick.
+ */
+export function OffsideToast({ name }: { name: string }) {
+  return (
+    <div className={styles.toast} role="alert">
+      🚩 Offside! {name} scores nothing
+    </div>
+  );
+}

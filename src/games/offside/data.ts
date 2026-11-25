@@ -2,7 +2,7 @@
 // Shared by the browser and the server.
 import PLAYERS_JSON from "./data/players.json";
 import QUESTIONS_JSON from "./data/questions.json";
-import { STATS, STAT_KEYS, answerPoints, count, score, type Stat } from "./settings";
+import { STATS, STAT_KEYS, answerPoints, count, type Stat } from "./settings";
 import {
   filterHeading,
   filterLabel,
@@ -118,28 +118,42 @@ export const ruleCell = (p: Player, q: Rule) => {
 };
 
 /**
- * A Daily team's numbers: its `total` (every pick), how much of the limit it `used` (with a filter: how many picks don't
- * fit), its `score` and whether it's `offside`. Over a limit, the score shrinks (see `score`); with a filter, picks that
- * don't fit count for nothing.
+ * Which of a Daily team's picks (in pick order) are offside: one that doesn't fit the filter, or one that would take the
+ * team over the limit. An offside pick scores nothing, and its share of the limit doesn't count, so the next pick has the
+ * same room the offside one had.
  */
-export function teamResult(team: Player[], q: Ruled): { total: number; used: number; score: number; offside: boolean } {
-  const total = team.reduce((n, p) => n + statOf(p, q), 0);
-  if (filterOf(q)) {
-    const misfits = team.filter((p) => !pickFits(p, q));
-    return { total, used: misfits.length, score: total - misfits.reduce((n, p) => n + statOf(p, q), 0), offside: misfits.length > 0 };
-  }
-  const used = team.reduce((n, p) => n + p[q.limited!], 0);
-  return { total, used, score: score(total, used, q.limit!), offside: used > q.limit! };
+export function offsidePicks(team: Player[], q: Ruled): boolean[] {
+  if (filterOf(q)) return team.map((p) => !pickFits(p, q));
+  let used = 0;
+  return team.map((p) => {
+    if (used + p[q.limited!] > q.limit!) return true;
+    used += p[q.limited!];
+    return false;
+  });
 }
 
-/** With friends: a pick's points out of 100, against the best answer (see answerPoints). A pick that doesn't fit scores 0. */
-export function pickPoints(p: Player, q: Question): number {
-  if (filterOf(q)) return pickFits(p, q) ? answerPoints(statOf(p, q), 0, 0, q.bestScore) : 0;
-  return answerPoints(p[q.most], p[q.limited!], q.limit!, q.bestScore);
+/**
+ * A Daily team's numbers: its `total` (every pick, onside or not), how much of the limit its onside picks `used` (with a
+ * filter: how many picks don't fit), which picks are offside (`offsidePicks`) and whether any is, and its `score`: the
+ * onside picks' total.
+ */
+export function teamResult(
+  team: Player[],
+  q: Ruled,
+): { total: number; used: number; offsidePicks: boolean[]; offside: boolean; score: number } {
+  const off = offsidePicks(team, q);
+  const onside = team.filter((_, i) => !off[i]);
+  return {
+    total: team.reduce((n, p) => n + statOf(p, q), 0),
+    used: filterOf(q) ? off.filter(Boolean).length : onside.reduce((n, p) => n + p[q.limited!], 0),
+    offsidePicks: off,
+    offside: off.some(Boolean),
+    score: onside.reduce((n, p) => n + statOf(p, q), 0),
+  };
 }
 
-/** What a pick adds to a team: what it counts, or nothing if it doesn't fit the filter. */
-export const counted = (p: Player, q: Ruled) => (pickFits(p, q) ? statOf(p, q) : 0);
+/** With friends: a pick's points out of 100, against the best answer (see answerPoints). An offside pick scores 0. */
+export const pickPoints = (p: Player, q: Question) => (pickOffside(p, q) ? 0 : answerPoints(statOf(p, q), q.bestScore));
 
 /** Whether a single pick is offside: over the limit on its own, or not fitting the filter. */
 export const pickOffside = (p: Player, q: Rule) => (filterOf(q) ? !pickFits(p, q) : p[q.limited!] > q.limit!);

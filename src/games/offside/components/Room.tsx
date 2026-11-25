@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import type { Answer, JoinError, RoomView, Settings, ShownPick } from "../protocol";
-import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS, penalty } from "../settings";
+import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS } from "../settings";
 import { getPlayer, questionTitle, roundOptions } from "../data";
 import { useNow, useRoom } from "../lib/useRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
@@ -320,12 +320,7 @@ function AnswerRow({ answer, room, you }: { answer: Answer; room: RoomView; you:
 
 function PickStats({ pick, room }: { pick: ShownPick; room: RoomView }) {
   const q = room.question!;
-  return (
-    <span className={styles.answerStats}>
-      {pickSummary(pick, q)}
-      {q.limited && (pick.limited ?? 0) > q.limit && ` · −${Math.round(penalty(pick.limited ?? 0, q.limit) * 100)}%`}
-    </span>
-  );
+  return <span className={styles.answerStats}>{pickSummary(pick, q)}</span>;
 }
 
 function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {

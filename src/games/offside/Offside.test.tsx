@@ -101,10 +101,15 @@ describe("playing the Daily", () => {
 
     await pick("Alan Shearer");
     expect(await screen.findByText("Alan Shearer")).toBeInTheDocument();
-    // Rooney's 5 titles take the team to 6, over the limit of 1: offside, at 25% a title.
+    // Rooney's 5 titles would take the team over the limit of 1: he's offside and scores nothing, and his titles don't count.
     await pick("Wayne Rooney");
-    expect(await screen.findByText("🚩 Offside!")).toBeInTheDocument();
-    expect(screen.getByText("6 / 1 · −100%")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("🚩 Offside! Wayne Rooney scores nothing");
+    expect(screen.getByText("1 / 1")).toBeInTheDocument();
+    expect(screen.getByText("208").className).toMatch(/pickVoid/);
+    expect(screen.getByText("208").nextElementSibling!.className).toMatch(/pickLimitedOver/);
+    // The toast goes after a moment; the rule stays as it was.
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull(), { timeout: 3000 });
+    expect(screen.getByText("Max 1 Premier League title")).toBeInTheDocument();
     // Each pick is kept, so a reload carries on.
     expect(JSON.parse(localStorage.getItem(`offside:daily:${day}`)!)).toEqual(["Harry Kane", "Alan Shearer", "Wayne Rooney"]);
 
@@ -127,10 +132,8 @@ describe("playing the Daily", () => {
     expect(screen.getByText("Nation")).toBeInTheDocument();
     expect(screen.getAllByText("🇪🇸")).toHaveLength(2);
     await pick("Thierry Henry");
-    // "Offside!" for a moment, then the rule again (the box stays red).
-    expect(await screen.findByText("🚩 Offside!")).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText("🚩 Offside!")).not.toBeInTheDocument(), { timeout: 3000 });
-    expect(screen.getByText("Spanish players only").closest("[role=status]")!.className).toMatch(/over/);
+    expect(await screen.findByRole("alert")).toHaveTextContent("🚩 Offside! Thierry Henry scores nothing");
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull(), { timeout: 3000 });
     expect(screen.getByText("🇫🇷").className).toMatch(/pickLimitedOver/);
     expect(screen.getByText("175").className).toMatch(/pickVoid/);
   });
@@ -149,8 +152,8 @@ describe("playing the Daily", () => {
 });
 
 describe("the results", () => {
-  // A finished Daily: 947 goals, with `used` titles (the limit is 1) and the score after any penalty.
-  function showResults(used: number, score: number) {
+  // A finished Daily: 947 goals, with `used` titles (the limit is 1), which picks were offside, and the score.
+  function showResults(used: number, score: number, offsidePicks = [false, false, false, false, false]) {
     const picks = ["Harry Kane", "Alan Shearer", "Jermain Defoe", "Robbie Fowler", "Les Ferdinand"].map(player);
     const best = ["Jermain Defoe", "Alan Shearer", "Robbie Fowler", "Les Ferdinand", "Harry Kane"].map(player);
     api({
@@ -179,7 +182,8 @@ describe("the results", () => {
         total: 947,
         used,
         score,
-        offside: used > 1,
+        offsidePicks,
+        offside: offsidePicks.some(Boolean),
         best,
         bestScore: 947,
       } satisfies OffsideGameResult,
@@ -193,16 +197,15 @@ describe("the results", () => {
     expect(screen.getByText("Premier League goals")).toBeInTheDocument();
     expect(await screen.findByText("Your team")).toBeInTheDocument();
     expect(screen.getByText("Best possible team")).toBeInTheDocument();
-    expect(screen.queryByText("🚩 Offside")).toBeNull();
+    expect(screen.getByText("Total").nextElementSibling!.textContent).toBe("947");
   });
 
-  it("takes what going offside cost off the total, under the team", async () => {
-    // 2 titles under a limit of 1: a quarter off.
-    showResults(2, 710);
-    expect(await screen.findByText("🚩 Offside")).toBeInTheDocument();
-    expect(screen.getByText("−237")).toBeInTheDocument();
-    expect(screen.getByText("Score")).toBeInTheDocument();
-    expect(screen.getByText("710")).toBeInTheDocument();
+  it("strikes through offside picks and leaves them out of the total", async () => {
+    // Shearer's title would have gone over the limit of 1 (say): his 260 goals count for nothing.
+    showResults(0, 687, [false, true, false, false, false]);
+    expect((await screen.findByText("260")).className).toMatch(/pickVoid/);
+    expect(screen.getByText("Total").nextElementSibling!.textContent).toBe("687");
+    expect(screen.queryByText("−260")).toBeNull();
   });
 });
 

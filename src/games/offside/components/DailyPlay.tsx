@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import OptionPicker from "../../ballpark/components/OptionPicker";
-import { getPlayer, pickFits, questionTitle, roundOptions, teamResult } from "../data";
+import { getPlayer, offsidePicks as offsideOf, questionTitle, roundOptions, teamResult } from "../data";
 import { TEAM_SIZE } from "../settings";
 import { dailyName, finishDaily, loadPicks, savePicks, startDaily, type ShownQuestion } from "../lib/api";
-import { EmptyPick, PickHead, PickRow, RuleBar, ordinal } from "./Parts";
+import { EmptyPick, OFFSIDE_TOAST_MS, OffsideToast, PickHead, PickRow, RuleBar, ordinal } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Offside.module.css";
 
 /**
  * One day's Daily: pick 5 players, one at a time. Each pick is final and shows its numbers as soon as it's added; the
- * limit bar fills up (and turns red if you go over), or with a filter, a pick that doesn't fit turns it red. After the
- * 5th, the team is saved and the results take over.
+ * limit bar fills up. An offside pick (over the limit, or not fitting the filter) is struck through, with a toast saying
+ * it scores nothing. After the 5th, the team is saved and the results take over.
  */
 export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyRoomProps) {
   const [game, setGame] = useState<{ question: ShownQuestion; number: number } | null>(null);
@@ -23,6 +23,13 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
   );
   const [saving, setSaving] = useState<"saving" | "failed" | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
+  // The latest offside pick, for the toast: a new object each time, so the toast's timer starts again.
+  const [offsidePick, setOffsidePick] = useState<{ name: string } | null>(null);
+  useEffect(() => {
+    if (!offsidePick) return;
+    const t = setTimeout(() => setOffsidePick(null), OFFSIDE_TOAST_MS);
+    return () => clearTimeout(t);
+  }, [offsidePick]);
 
   const save = useCallback(
     async (team: string[]) => {
@@ -71,6 +78,14 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
     setPicks(next);
     savePicks(day, next);
     setFresh(id);
+    if (
+      question &&
+      offsideOf(
+        next.map((p) => getPlayer(p)!),
+        question,
+      ).at(-1)
+    )
+      setOffsidePick({ name: getPlayer(id)!.name });
     if (next.length === TEAM_SIZE) void save(next);
   };
 
@@ -93,8 +108,7 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
   }
 
   const q = game.question;
-  let running = 0;
-  const { used } = teamResult(team, q);
+  const { used, offsidePicks } = teamResult(team, q);
   return (
     <div className={styles.play}>
       <div className={styles.playTop}>
@@ -108,6 +122,7 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
         <p className={styles.hint}>Pick {TEAM_SIZE} players. Each pick is final.</p>
       </div>
       <RuleBar q={q} used={used} team />
+      {offsidePick && <OffsideToast name={offsidePick.name} />}
       {/* The search stays put under the limit, and the team fills in below it, so the question never scrolls away. */}
       {!full && (
         <div>
@@ -130,12 +145,9 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
       )}
       <ol className={styles.picks}>
         {team.length > 0 && <PickHead q={q} />}
-        {team.map((p, i) => {
-          // Red: the pick that took the team over the limit (and any after it), or one that doesn't fit the filter.
-          if (q.limited) running += p[q.limited];
-          const over = q.limited ? running > q.limit && p[q.limited] > 0 : !pickFits(p, q);
-          return <PickRow key={p.id} n={i + 1} q={q} player={p} over={over} fresh={fresh === p.id} />;
-        })}
+        {team.map((p, i) => (
+          <PickRow key={p.id} n={i + 1} q={q} player={p} offside={offsidePicks[i]} fresh={fresh === p.id} />
+        ))}
         {Array.from({ length: TEAM_SIZE - picks.length }, (_, i) => (
           <EmptyPick key={i} n={picks.length + i + 1} />
         ))}

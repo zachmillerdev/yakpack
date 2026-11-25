@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import { PLAYER_COLORS, type Answer, type PublicPlayer, type RoomView, type ShownPick } from "../protocol";
-import { STATS, penalty, shortCount } from "../settings";
+import { STATS, shortCount } from "../settings";
 import { getPlayer, questionTitle, ruleCell, ruleHeading, type Round } from "../data";
 import { CALL_MS, CHECK_MS, checkOrder, varMs } from "../lib/var";
 import { useNow, useRoomScreen } from "../lib/useRoom";
@@ -258,17 +258,11 @@ function TvReveal({ room }: { room: RoomView }) {
   );
 }
 
-/** The call on a pick: given (its points), offside (and what it costs), or no pick. */
+/** The call on a pick: onside (its points), offside (nothing), or no pick. */
 function Call({ answer, q }: { answer: Answer; q: Round }) {
   if (!answer.pick) return <span className={`${tv.call} ${tv.callNone}`}>No pick · +0</span>;
   if (!pickIsOffside(answer.pick, q)) return <span className={`${tv.call} ${tv.callOn}`}>✓ Onside · +{answer.points}</span>;
-  // What going over cost, unless it cost everything.
-  const cost = q.limited && answer.points > 0 ? ` · −${Math.round(penalty(answer.pick.limited ?? 0, q.limit) * 100)}%` : "";
-  return (
-    <span className={`${tv.call} ${tv.callOff}`}>
-      🚩 Offside{cost} · +{answer.points}
-    </span>
-  );
+  return <span className={`${tv.call} ${tv.callOff}`}>🚩 Offside · +{answer.points}</span>;
 }
 
 /** After the check: the best answer, and everyone's pick and points, ranked by total. */

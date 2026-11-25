@@ -1,5 +1,6 @@
 // Offside's rules, shared by the browser and the server: get the biggest number you can of one stat (goals, appearances)
-// without going over a limit on another (titles, caps, clubs). Go over and you're offside: your score shrinks.
+// without going over a limit on another (titles, caps, clubs), or breaking a filter. A pick that does is offside: it
+// scores nothing.
 
 /** Its name in the database (games.game_type, daily.game) and its address (/offside). */
 export const GAME = "offside";
@@ -120,23 +121,6 @@ export function shortCount(n: number, stat: Stat) {
 export const count = (n: number, stat: Stat) => `${n.toLocaleString("en-US")} ${n === 1 ? STATS[stat].one : STATS[stat].many}`;
 
 /**
- * How much of your score going over the limit costs, from 0 to 1. Under a small limit (titles, clubs) each one over
- * costs a quarter; under a big one (games) it's the share you went over by: 10% over costs 10%, double costs it all.
- */
-export function penalty(used: number, limit: number): number {
-  const over = Math.max(0, used - limit);
-  if (!over) return 0;
-  return Math.min(1, limit < SMALL_LIMIT ? over * PER_ONE_OVER : over / limit);
-}
-
-/** Limits under this cost PER_ONE_OVER for each one over (see penalty). */
-export const SMALL_LIMIT = 5;
-export const PER_ONE_OVER = 0.25;
-
-/** Your score: the total, less the penalty for going over, to the nearest whole number. */
-export const score = (total: number, used: number, limit: number) => Math.round(total * (1 - penalty(used, limit)));
-
-/**
  * How good one pick was, for its square: against the best possible team's average pick. 🟩 at least 75% of it, 🟨 at
  * least 40%, 🟥 less.
  */
@@ -145,11 +129,8 @@ export function pickBand(value: number, bestAverage: number): "high" | "middle" 
   return share >= 0.75 ? "high" : share >= 0.4 ? "middle" : "low";
 }
 
-/**
- * With friends: an answer's points, out of 100. Its number (less any penalty for going over the limit) against the best
- * possible answer's: the best answer scores 100.
- */
-export function answerPoints(value: number, used: number, limit: number, best: number): number {
+/** With friends: an onside answer's points, out of 100: its number against the best possible answer's (which scores 100). */
+export function answerPoints(value: number, best: number): number {
   if (best <= 0) return 0;
-  return Math.min(100, Math.round((100 * score(value, used, limit)) / best));
+  return Math.min(100, Math.round((100 * value) / best));
 }

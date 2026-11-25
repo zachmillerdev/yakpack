@@ -125,8 +125,8 @@ export interface DibsStats {
 export type OffsidePlayer = OffsidePlayerData;
 
 /**
- * One Offside Daily: the question, your team in pick order, your score (after any penalty for going over the limit, or
- * less the picks that don't fit its filter), and the best possible team.
+ * One Offside Daily: the question, your team in pick order, your score (offside picks score nothing), and the best
+ * possible team.
  */
 export interface OffsideGameResult {
   id: string;
@@ -139,13 +139,15 @@ export interface OffsideGameResult {
   question: OffsideRound;
   picks: OffsidePlayer[];
   /**
-   * Your team's total before any penalty, how much of the limit it used (with a filter: how many picks don't fit), your
-   * score, and whether it was offside.
+   * Your team's total (every pick), how much of the limit its onside picks used (with a filter: how many picks don't
+   * fit), which picks were offside and whether any was, and your score (as saved: games from before offside picks
+   * scored nothing kept the old penalty).
    */
   total: number;
   used: number;
-  score: number;
+  offsidePicks: boolean[];
   offside: boolean;
+  score: number;
   best: OffsidePlayer[];
   bestScore: number;
 }
