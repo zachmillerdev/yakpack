@@ -193,6 +193,15 @@ export interface DailyToday {
   streak: number;
 }
 
+/** GET /api/daily: today's daily in every game, for Yak Pack's home page. */
+export interface DailyOverview {
+  day: string;
+  /** In Yak Pack's order. `game` is the game's address, like "her-name". */
+  games: { game: string; number: number; status: "not_played" | "started" | "finished" }[];
+  /** Days in a row you've finished at least one daily on its day (today, or up to yesterday if you haven't yet today). */
+  streak: number;
+}
+
 /** GET /api/<game>/daily/leftovers: every day so far (today's included), newest first, with your play if you've played it. */
 export interface DailyLeftover {
   day: string;

@@ -14,8 +14,11 @@ beforeEach(() => {
   vi.stubGlobal("WebSocket", FakeWebSocket);
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // Requests already on their way (a page's own, once GET /api/me is back) reach the fake API, not the network.
+  vi.useRealTimers();
+  await new Promise((ok) => setTimeout(ok, 0));
   FakeWebSocket.all = [];
   resetApi();
   forgetSession();

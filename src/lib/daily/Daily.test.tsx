@@ -61,6 +61,27 @@ describe.each([
     expect(await screen.findByRole("link", { name: `← ${name}` })).toHaveAttribute("href", `/${game}/daily/${past}`);
   });
 
+  it("goes back to Yak Pack's home page when opened from there, through See answers and back too", async () => {
+    api({
+      [`GET /api/${game}/daily/${today}/results`]: finished(today, items),
+      "GET /api/daily": { day: today, games: [{ game, number: 9, status: "finished" }], streak: 1 },
+      "GET /api/games/g_9": new Response("", { status: 404 }),
+    });
+    const { user } = renderApp("/");
+    await user.click(await screen.findByRole("link", { name: `${game === "slice" ? "Slice" : "Ballpark"}: Done` }));
+    expect(await screen.findByRole("link", { name: "← Yak Pack" })).toHaveAttribute("href", "/");
+    await user.click(screen.getByRole("link", { name: "See answers" }));
+    await user.click(await screen.findByRole("link", { name: `← ${name}` }));
+    await user.click(await screen.findByRole("link", { name: "← Yak Pack" }));
+    expect(location.current).toBe("/");
+  });
+
+  it("goes back to the game's page otherwise", async () => {
+    api({ [`GET /api/${game}/daily/${past}/results`]: finished(past, items) });
+    renderApp(`/${game}/daily/${past}`);
+    expect(await screen.findByRole("link", { name: `← ${game === "slice" ? "Slice" : "Ballpark"}` })).toHaveAttribute("href", `/${game}`);
+  });
+
   it("shares your results as text with a square for each item", async () => {
     api({ [`GET /api/${game}/daily/${past}/results`]: finished(past, items) });
     const { user } = renderApp(`/${game}/daily/${past}`);
@@ -96,6 +117,7 @@ describe.each([
       [`GET /api/${game}/daily/${today}/results`]: () =>
         status === "finished" ? finished(today, items) : { status, day: today, number: 9 },
     });
+    localStorage.setItem(`${game}:daily-intro-seen`, "1");
     renderApp(`/${game}/daily/${today}`);
     await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
     const ws = FakeWebSocket.last();
@@ -104,6 +126,34 @@ describe.each([
     status = "finished";
     ws.receive({ type: "error", error: "finished" });
     expect(await screen.findByText("640")).toBeInTheDocument();
+  });
+
+  it("shows how it works before your first one, and starts only when you tap Start", async () => {
+    api({
+      [`GET /api/${game}/daily/${today}/results`]: { status: "not_played", day: today, number: 9 },
+      [`GET /api/${game}/daily/leftovers`]: [{ day: today, number: 9, play: null }],
+    });
+    const { user } = renderApp(`/${game}/daily/${today}`);
+    expect(await screen.findByRole("heading", { name: "How it works" })).toBeInTheDocument();
+    expect(screen.getByText(name)).toBeInTheDocument();
+    expect(FakeWebSocket.all).toHaveLength(0);
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
+    expect(localStorage.getItem(`${game}:daily-intro-seen`)).toBe("1");
+  });
+
+  it("skips how it works for someone who's played one before", async () => {
+    api({
+      [`GET /api/${game}/daily/${today}/results`]: { status: "not_played", day: today, number: 9 },
+      [`GET /api/${game}/daily/leftovers`]: [
+        { day: today, number: 9, play: null },
+        { day: past, number: 8, play: { finished: true, total: 300, top: 50 } },
+      ],
+    });
+    renderApp(`/${game}/daily/${today}`);
+    await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
+    expect(screen.queryByRole("heading", { name: "How it works" })).not.toBeInTheDocument();
+    expect(localStorage.getItem(`${game}:daily-intro-seen`)).toBe("1");
   });
 
   it("has nothing for a day that isn't out, or isn't a day", async () => {

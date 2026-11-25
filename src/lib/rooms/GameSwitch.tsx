@@ -7,58 +7,103 @@ import ui from "../../games/ballpark/components/ui.module.css";
 import styles from "./GameSwitch.module.css";
 
 /**
- * The host's Game card, at the bottom of the lobby: a tile for each game, the current one marked "Playing". Picking
- * another moves the whole room there. `tv`: a TV's showing the room, so games without a TV screen are off ("Not on
- * TV"). `titleClass`: the game's own panel-heading style.
+ * The lobby's Game bar, at the top: the game being played, for everyone. The host also gets Change, which opens a
+ * sheet with a tile for each game (the current one marked "Playing"); picking another moves the whole room there. It's
+ * one line however many games there are. `tv`: a TV's showing the room, so games without a TV screen are off ("Not on
+ * TV"). `titleClass`: the game's own panel-heading style, for the sheet's title.
  */
 export function GameSwitch({
   current,
+  isHost,
   tv = false,
   titleClass,
   onSwitch,
 }: {
   current: SwitchGame;
+  isHost: boolean;
   tv?: boolean;
   titleClass: string;
   onSwitch: (game: SwitchGame) => void;
 }) {
+  const [open, setOpen] = useState(false);
   const [switching, setSwitching] = useState<SwitchGame | null>(null);
+  const game = SWITCH_GAMES.find((g) => g.id === current)!;
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <section className={ui.panel}>
-      <h3 className={titleClass}>Game</h3>
-      <ul className={styles.tiles}>
-        {SWITCH_GAMES.map((g) => {
-          const playing = g.id === current;
-          const noTv = tv && !g.tv && !playing;
-          return (
-            <li key={g.id}>
-              <button
-                type="button"
-                className={`${styles.tile} ${playing ? styles.current : ""} ${noTv ? styles.off : ""}`}
-                aria-pressed={playing}
-                disabled={playing || noTv || switching != null}
-                onClick={() => {
-                  setSwitching(g.id);
-                  onSwitch(g.id);
-                }}
-              >
-                <img src={`/icons/${g.id}.svg`} alt="" />
-                <span>
-                  {g.name}
-                  {playing ? (
-                    <small>Playing</small>
-                  ) : noTv ? (
-                    <small>Not on TV</small>
-                  ) : switching === g.id ? (
-                    <small>Switching…</small>
-                  ) : null}
-                </span>
+    <>
+      <section className={`${ui.panel} ${styles.bar}`} aria-label="Game">
+        <img src={`/icons/${game.id}.svg`} alt="" />
+        <p>
+          <span className={styles.barLabel}>Game</span>
+          <strong>{game.name}</strong>
+        </p>
+        {isHost && (
+          <button className={ui.btn} type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            Change
+          </button>
+        )}
+      </section>
+      {open && (
+        <div className={styles.sheetBack} onClick={() => setOpen(false)}>
+          <section
+            className={`${ui.panel} ${styles.sheet}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="game-sheet-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={styles.sheetHead}>
+              <h3 id="game-sheet-title" className={titleClass}>
+                Pick a game
+              </h3>
+              <button className={styles.close} type="button" aria-label="Close" onClick={() => setOpen(false)}>
+                ×
               </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+            </div>
+            <p className={ui.muted}>Everyone in the room moves with you.</p>
+            <ul className={styles.tiles}>
+              {SWITCH_GAMES.map((g) => {
+                const playing = g.id === current;
+                const noTv = tv && !g.tv && !playing;
+                return (
+                  <li key={g.id}>
+                    <button
+                      type="button"
+                      className={`${styles.tile} ${playing ? styles.current : ""} ${noTv ? styles.off : ""}`}
+                      aria-pressed={playing}
+                      disabled={playing || noTv || switching != null}
+                      onClick={() => {
+                        setSwitching(g.id);
+                        onSwitch(g.id);
+                      }}
+                    >
+                      <img src={`/icons/${g.id}.svg`} alt="" />
+                      <span>
+                        {g.name}
+                        {playing ? (
+                          <small>Playing</small>
+                        ) : noTv ? (
+                          <small>Not on TV</small>
+                        ) : switching === g.id ? (
+                          <small>Switching…</small>
+                        ) : null}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </div>
+      )}
+    </>
   );
 }
 

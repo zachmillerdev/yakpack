@@ -11,6 +11,7 @@ import FriendsCard from "./components/FriendsCard";
 import StatsCard from "./components/StatsCard";
 import Room from "./components/Room";
 import styles from "./Dibs.module.css";
+import type { BackLink } from "../../lib/daily/useBackToDaily";
 
 /** On the home screen, `invite` is a room code to offer joining (from a ?room= link, or after a failed join). */
 type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
@@ -83,7 +84,7 @@ export function DibsShell({
 }: {
   children: ReactNode;
   banner?: boolean;
-  back?: { to: string; label: string };
+  back?: BackLink;
   header?: boolean;
   /** Left out under just a back link ("All words", opened from a room). */
   logo?: boolean;
@@ -94,7 +95,7 @@ export function DibsShell({
       <div className={styles.wrap}>
         {header && (
           <header className={banner ? "" : styles.compact}>
-            <Link className={styles.back} to={back?.to ?? "/"}>
+            <Link className={styles.back} to={back?.to ?? "/"} state={back?.state}>
               ← {back?.label ?? "Yak Pack"}
             </Link>
             {logo && (

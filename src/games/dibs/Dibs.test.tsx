@@ -1,7 +1,7 @@
 // Dibs' screens: the home cards, playing a Daily (typing words, then saving), its results, and a room with friends
 // (lobby, a round with someone else calling dibs first, game over). FakeWebSocket plays the room server.
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { location, renderApp } from "../../test/render";
 import { api, calls, type ApiCall } from "../../test/api";
 import { FakeWebSocket } from "../../test/socket";
@@ -236,6 +236,9 @@ describe("the home screen", () => {
 });
 
 describe("playing the Daily", () => {
+  // A returning player: How it works (before your first daily) is tested in src/lib/daily/Daily.test.tsx.
+  beforeEach(() => localStorage.setItem("dibs:daily-intro-seen", "1"));
+
   it("checks typed words, keeps score, and saves your words when time's up", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     let saved: unknown = null;
@@ -423,7 +426,8 @@ describe("a room with friends", () => {
     localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
     const { user } = renderApp("/dibs?room=KQTR");
     const ws = await inRoom(view());
-    const card = within(screen.getByRole("heading", { name: "Game" }).closest("section")!);
+    await user.click(screen.getByRole("button", { name: "Change" }));
+    const card = within(screen.getByRole("dialog", { name: "Pick a game" }));
     expect(card.getByRole("button", { name: /Dibs/ })).toHaveAttribute("aria-pressed", "true");
     await user.click(card.getByRole("button", { name: /Slice/ }));
     expect(ws.messages).toEqual([{ type: "switchGame", game: "slice" }]);
@@ -432,7 +436,7 @@ describe("a room with friends", () => {
     await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/slice/rooms/KQTR/ws"));
   });
 
-  it("shows who switched the room to Dibs, and no game switch to other players", async () => {
+  it("shows who switched the room to Dibs, and only the host can change the game", async () => {
     localStorage.setItem("ballpark:name", JSON.stringify("Bob"));
     renderApp("/slice?room=KQTR");
     await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
@@ -442,7 +446,8 @@ describe("a room with friends", () => {
     await waitFor(() => expect(FakeWebSocket.last()).not.toBe(old));
     await inRoom(view(), "p2");
     expect(screen.getByRole("status")).toHaveTextContent("Ann switched to Dibs.");
-    expect(screen.queryByRole("heading", { name: "Game" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Game" })).toHaveTextContent("Dibs");
+    expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
   });
 
   it("calls dibs on words, says when someone was faster, and shows the standings", async () => {

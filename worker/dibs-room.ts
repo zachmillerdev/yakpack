@@ -21,7 +21,7 @@ import {
 } from "../src/games/dibs/protocol";
 import { COUNTDOWN_SECONDS, GAME, MAX_PLAYERS, ROUND_SECONDS, SIZES } from "../src/games/dibs/settings";
 import type { Env } from "./env";
-import { moveRoom, movedResponse } from "./room-codes";
+import { moveRoom, movedResponse, openResponse } from "./room-codes";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveGameSummary } from "./history";
 import { bestMissed, gridById, publicGrid, randomGrid, wordPoints } from "./dibs-data";
@@ -87,6 +87,8 @@ export class DibsRoom extends DurableObject<Env> {
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
+    // Is there a room here to join? (The home page's Join box asks every game's rooms: findRoom in room-codes.ts.)
+    if (url.pathname === "/open") return openResponse(this.room);
     if (url.pathname.endsWith("/init") && request.method === "POST") {
       // (A room that's moved to another game is free again: switching back keeps the code.)
       if (this.room && !this.room.movedTo) return new Response("taken", { status: 409 });

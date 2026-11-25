@@ -190,6 +190,48 @@
   text-decoration: underline;
 }
 
+/* ── How it works (before your first daily) ─────────────────────────────── */
+.intro {
+  display: grid;
+  gap: 16px;
+  max-width: 460px;
+  width: 100%;
+  margin: 8px auto 0;
+}
+
+.intro ul {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  line-height: 1.4;
+}
+
+/* The icon sits centred on the first line of text, whether the text takes one line or two. */
+.intro li span {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  /* One line of the text (1.4 times its size), in the icon's own bigger size. */
+  height: calc(1.4em / 1.25);
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+.intro > button {
+  padding: 14px;
+  font-size: 17px;
+}
+
 /* ── Results ──────────────────────────────────────────────────────────── */
 .resultsGrid {
   display: grid;

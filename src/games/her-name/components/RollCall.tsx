@@ -60,7 +60,7 @@ function useNow(on: boolean): number {
  * each a category; name as many women in it as you can, scoring by how well known each is. After each round, the
  * most famous ones you missed. Once the last round ends, it's saved, and the page shows your results.
  */
-export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
+export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRoomProps) {
   const [women, setWomen] = useState<Women | null>(null);
   const [progress, setProgressState] = useState<Progress | null>(() => loadProgress(day));
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +150,7 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
   const top = (
     <div className={styles.topBar}>
       <button className={`${styles.back} ${styles.backBtn}`} type="button" onClick={onExit}>
-        ← Her name
+        ← {exitLabel}
       </button>
       <div className={styles.topTools}>
         <span className={ui.muted}>

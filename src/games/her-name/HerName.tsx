@@ -5,6 +5,7 @@ import { useFixScrollAfterKeyboard } from "../ballpark/lib/viewport";
 import RollCallCard from "./components/RollCallCard";
 import NameThemAllCard from "./components/NameThemAllCard";
 import styles from "./HerName.module.css";
+import type { BackLink } from "../../lib/daily/useBackToDaily";
 
 /**
  * Her name: how many women can you name? The Daily roll call (2 timed rounds, each a category, scored by how well
@@ -32,7 +33,7 @@ export function HerNameShell({
 }: {
   children: ReactNode;
   banner?: boolean;
-  back?: { to: string; label: string };
+  back?: BackLink;
   header?: boolean;
 }) {
   useFixScrollAfterKeyboard();
@@ -41,7 +42,7 @@ export function HerNameShell({
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
-            <Link className={styles.back} to={back?.to ?? "/"}>
+            <Link className={styles.back} to={back?.to ?? "/"} state={back?.state}>
               ← {back?.label ?? "Yak Pack"}
             </Link>
             <div className={styles.titleRow}>

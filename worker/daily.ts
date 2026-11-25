@@ -17,7 +17,7 @@ import {
   topPercent,
   type ScoreCounts,
 } from "../src/lib/daily/daily";
-import type { DailyLeftover, DailyPlay, DailyResults, DailyToday } from "../src/lib/apiTypes";
+import type { DailyLeftover, DailyOverview, DailyPlay, DailyResults, DailyToday } from "../src/lib/apiTypes";
 import type { DailyGame } from "../src/lib/daily/daily";
 
 export type { DailyGame };
@@ -199,6 +199,26 @@ export async function today(env: Env, g: DailyGame, user: User | null): Promise<
   };
 }
 
+/**
+ * GET /api/daily: today's daily in each game (by its address, like "her-name"), whether you've played it, and your
+ * Yak Pack streak. For the home page's Today's puzzles. A game whose daily can't be picked is left out.
+ */
+export async function overview(env: Env, games: [string, DailyGame][], user: User | null): Promise<DailyOverview> {
+  const day = dailyDay();
+  const [rows, streak] = await Promise.all([
+    Promise.all(
+      games.map(async ([slug, g]) => {
+        const [row, play] = await Promise.all([getDay(env, g, day), myPlay(env, g.game, day, user)]);
+        if (!row) return null;
+        const status: DailyOverview["games"][number]["status"] = play?.finished_at != null ? "finished" : play ? "started" : "not_played";
+        return { game: slug, number: row.number, status };
+      }),
+    ),
+    user ? streakOf(env, null, user, day) : 0,
+  ]);
+  return { day, games: rows.filter((r) => r != null), streak };
+}
+
 function toPlay(row: PlayRow, totals: ScoreCounts | null): DailyPlay {
   const finished = row.finished_at != null && row.total != null;
   return {
@@ -209,12 +229,15 @@ function toPlay(row: PlayRow, totals: ScoreCounts | null): DailyPlay {
   };
 }
 
-/** Days in a row, up to today (or yesterday, if today's isn't done yet), that you finished the daily on its day. */
-async function streakOf(env: Env, game: string, user: User, today: string): Promise<number> {
+/**
+ * Days in a row, up to today (or yesterday, if today's isn't done yet), that you finished the daily on its day. With
+ * `game` null, any game's daily counts (Yak Pack's streak: at least one daily a day).
+ */
+async function streakOf(env: Env, game: string | null, user: User, today: string): Promise<number> {
   const { results } = await env.DB.prepare(
-    "SELECT day FROM daily_plays WHERE game = ? AND user_id = ? AND on_time = 1 AND finished_at IS NOT NULL AND day <= ? ORDER BY day DESC LIMIT 1000",
+    `SELECT DISTINCT day FROM daily_plays WHERE ${game == null ? "" : "game = ? AND "}user_id = ? AND on_time = 1 AND finished_at IS NOT NULL AND day <= ? ORDER BY day DESC LIMIT 1000`,
   )
-    .bind(game, user.id, today)
+    .bind(...(game == null ? [] : [game]), user.id, today)
     .all<{ day: string }>();
   const days = new Set(results.map((r) => r.day));
   let day = days.has(today) ? today : addDays(today, -1);

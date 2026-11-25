@@ -227,8 +227,9 @@ describe("in a room", () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     const { user } = renderApp("/ballpark?room=KQTR");
     const ws = await inRoom();
-    const card = within(screen.getByRole("heading", { name: "Game" }).closest("section")!);
-    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["Slice", "BallparkPlaying", "Dibs", "Offside"]);
+    await user.click(screen.getByRole("button", { name: "Change" }));
+    const card = within(screen.getByRole("dialog", { name: "Pick a game" }));
+    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["×", "Slice", "BallparkPlaying", "Dibs", "Offside"]);
     await user.click(card.getByRole("button", { name: /Offside/ }));
     expect(ws.messages).toEqual([{ type: "switchGame", game: "offside" }]);
     act(() => ws.receive({ type: "moved", game: "offside", code: "KQTR", by: "Ann" }));
@@ -243,7 +244,8 @@ describe("in a room", () => {
     await inRoom(view(), "p2");
     expect(screen.getByText("Waiting for Ann to start the game…")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Start game" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Game" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Game" })).toHaveTextContent("Ballpark");
+    expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
     expect(screen.getByRole("button", { name: "10" })).toBeDisabled();
   });
 

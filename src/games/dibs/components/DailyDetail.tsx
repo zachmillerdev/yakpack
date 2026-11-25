@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import type { DibsGameResult } from "../../../lib/apiTypes";
 import type { Finished } from "../../../lib/daily/DailyPage";
+import { FROM_HOME, useFromHome } from "../../../lib/daily/useBackToDaily";
 import { HIDDEN_POINTS } from "../settings";
 import { getTheme } from "../themes";
 import { fetchGame } from "../lib/api";
@@ -26,6 +27,7 @@ export default function DailyDetail({ r }: { r: Finished }) {
   const [game, setGame] = useState<DibsGameResult | null>(null);
   const [failed, setFailed] = useState(false);
   const here = useLocation().pathname;
+  const fromHome = useFromHome();
   useEffect(() => {
     if (r.gameId) fetchGame(r.gameId).then(setGame, () => setFailed(true));
   }, [r.gameId]);
@@ -60,7 +62,11 @@ export default function DailyDetail({ r }: { r: Finished }) {
           </div>
         )}
         {r.gameId && (
-          <Link className={`${styles.textLink} ${styles.allWordsLink}`} to={`/dibs/results/${r.gameId}`} state={{ daily: here }}>
+          <Link
+            className={`${styles.textLink} ${styles.allWordsLink}`}
+            to={`/dibs/results/${r.gameId}`}
+            state={{ daily: here, ...(fromHome ? FROM_HOME : {}) }}
+          >
             All words →
           </Link>
         )}

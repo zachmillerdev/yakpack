@@ -111,11 +111,17 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
 
   return (
     <>
+      <GameSwitch
+        current="offside"
+        isHost={isHost}
+        titleClass={`${styles.kicker} ${styles.cardKicker}`}
+        onSwitch={(game) => send({ type: "switchGame", game })}
+      />
       <section className={ui.panel}>
         <span className={styles.kicker}>Room code</span>
         <p className={styles.bigCode}>{room.code}</p>
         <p className={ui.muted}>
-          Friends can join from the Offside page with this code, or a link.{" "}
+          Friends can join with this code on Yak Pack's home page, or a link.{" "}
           <button className={`${ui.btn} ${ui.small}`} type="button" onClick={copy}>
             {copied ? "Copied" : "Copy link"}
           </button>
@@ -195,13 +201,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           )}
         </div>
       </section>
-      {isHost && (
-        <GameSwitch
-          current="offside"
-          titleClass={`${styles.kicker} ${styles.cardKicker}`}
-          onSwitch={(game) => send({ type: "switchGame", game })}
-        />
-      )}
     </>
   );
 }

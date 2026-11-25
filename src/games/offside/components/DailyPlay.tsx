@@ -12,7 +12,7 @@ import styles from "../Offside.module.css";
  * One day's Daily: pick 5 players, one at a time. Each pick is final and shows its numbers as soon as it's added; the
  * limit bar fills up (and turns red if you go over). After the 5th, the team is saved and the results take over.
  */
-export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
+export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyRoomProps) {
   const [game, setGame] = useState<{ question: ShownQuestion; number: number } | null>(null);
   const [failed, setFailed] = useState(false);
   const [picks, setPicks] = useState<string[]>(() =>
@@ -98,7 +98,7 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
     <div className={styles.play}>
       <div className={styles.playTop}>
         <button className={`${ui.btn} ${ui.small}`} type="button" onClick={onExit}>
-          ← Offside
+          ← {exitLabel}
         </button>
         <span className={styles.kicker}>{dailyName(game.number)}</span>
       </div>

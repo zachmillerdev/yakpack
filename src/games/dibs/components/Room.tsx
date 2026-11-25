@@ -225,11 +225,18 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
 
   return (
     <>
+      <GameSwitch
+        current="dibs"
+        isHost={isHost}
+        tv={room.screens > 0}
+        titleClass={styles.panelLabel}
+        onSwitch={(game) => send({ type: "switchGame", game })}
+      />
       <section className={ui.panel}>
         <span className={ui.label}>Room code</span>
         <p className={styles.bigCode}>{room.code}</p>
         <p className={`${ui.muted} ${styles.flush}`}>
-          Friends can join from the Dibs page with this code, or with this link: <span className={styles.linkText}>{link}</span>{" "}
+          Friends can join with this code on Yak Pack's home page, or with this link: <span className={styles.linkText}>{link}</span>{" "}
           <button className={`${ui.btn} ${styles.small}`} type="button" onClick={copy}>
             {copied ? "Copied" : "Copy link"}
           </button>
@@ -314,14 +321,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           )}
         </div>
       </section>
-      {isHost && (
-        <GameSwitch
-          current="dibs"
-          tv={room.screens > 0}
-          titleClass={styles.panelLabel}
-          onSwitch={(game) => send({ type: "switchGame", game })}
-        />
-      )}
       {isHost && (
         <div className={ui.actionBar}>
           <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={start}>

@@ -170,11 +170,18 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
 
   return (
     <>
+      <GameSwitch
+        current="ballpark"
+        isHost={isHost}
+        tv={room.screens > 0}
+        titleClass={ui.label}
+        onSwitch={(game) => send({ type: "switchGame", game })}
+      />
       <section className={`${ui.panel} ${styles.lobby}`}>
         <span className={ui.label}>Room code</span>
         <p className={`${styles.bigCode} ${ui.digits}`}>{room.code}</p>
         <p className={ui.muted}>
-          Friends can join from the Ballpark page with this code, or with this link: <span className={styles.link}>{link}</span>{" "}
+          Friends can join with this code on Yak Pack's home page, or with this link: <span className={styles.link}>{link}</span>{" "}
           <button className={`${ui.btn} ${styles.copy}`} type="button" onClick={copy}>
             {copied ? "Copied" : "Copy link"}
           </button>
@@ -227,14 +234,6 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
           )}
         </div>
       </section>
-      {isHost && (
-        <GameSwitch
-          current="ballpark"
-          tv={room.screens > 0}
-          titleClass={ui.label}
-          onSwitch={(game) => send({ type: "switchGame", game })}
-        />
-      )}
       {isHost && (
         <ActionBar>
           <button className={`${ui.btn} ${ui.primary}`} type="button" {...startTap}>

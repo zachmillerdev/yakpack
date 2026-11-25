@@ -14,6 +14,7 @@ import DailyCard from "./components/DailyCard";
 import HelpSheet from "./components/HelpSheet";
 import { Flag } from "./components/Flag";
 import styles from "./Offside.module.css";
+import type { BackLink } from "../../lib/daily/useBackToDaily";
 
 /** On the home screen, `invite` is a room code to offer joining (from a ?room= link, or after a failed join). */
 type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
@@ -78,7 +79,7 @@ export function OffsideShell({
 }: {
   children: ReactNode;
   banner?: boolean;
-  back?: { to: string; label: string };
+  back?: BackLink;
   header?: boolean;
   logo?: boolean;
 }) {
@@ -89,7 +90,7 @@ export function OffsideShell({
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
-            <Link className={styles.back} to={back?.to ?? "/"}>
+            <Link className={styles.back} to={back?.to ?? "/"} state={back?.state}>
               ← {back?.label ?? "Yak Pack"}
             </Link>
             <button className={daily.helpBtn} type="button" aria-label="How to play" title="How to play" onClick={() => setHelp(true)}>

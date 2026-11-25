@@ -1,4 +1,92 @@
-/* The lobby's Game card (GameSwitch.tsx), in the game's own colours. Tiles wrap, so more games just add tiles. */
+/* The lobby's Game bar and its sheet of games (GameSwitch.tsx), in the game's own colours. */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.bar img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.bar p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font: 700 1.15rem / 1.15 var(--f-display);
+}
+
+.barLabel {
+  font: 500 0.72rem var(--f-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The sheet: up from the bottom on a phone, in the middle on a bigger screen. */
+.sheetBack {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(10, 8, 6, 0.45);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 20px 20px 0 0;
+  padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 681px) {
+  .sheetBack {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .sheet {
+    border-radius: 20px;
+  }
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sheetHead h3 {
+  margin: 0;
+}
+
+.sheet > p {
+  margin: 2px 0 14px;
+}
+
+.close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Tiles wrap, so more games just add tiles. */
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));

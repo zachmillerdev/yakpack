@@ -10,9 +10,10 @@ import TopPill from "./TopPill";
 import Pager, { usePaged } from "../../games/ballpark/components/Pager";
 import ui from "../../games/ballpark/components/ui.module.css";
 import styles from "./DailyPages.module.css";
+import { FROM_HOME, useFromHome, type BackLink } from "./useBackToDaily";
 
 /** A game's page frame (SliceShell, BallparkShell). `logo: false` leaves out the game's name under the back link, if it can. */
-export type Shell = ComponentType<{ children: ReactNode; back?: { to: string; label: string }; header?: boolean; logo?: boolean }>;
+export type Shell = ComponentType<{ children: ReactNode; back?: BackLink; header?: boolean; logo?: boolean }>;
 
 export type Finished = Extract<DailyResults, { status: "finished" }>;
 
@@ -33,6 +34,8 @@ interface PageProps {
 export interface DailyRoomProps {
   day: string;
   onExit: () => void;
+  /** Where onExit goes, for a "← …" button: the game's name, or "Yak Pack" when the daily was opened from there. */
+  exitLabel: string;
   onFinished: () => void;
 }
 
@@ -48,8 +51,10 @@ export function DailyPage({ info, Shell, Room, Detail, Badge }: PageProps) {
   const navigate = useNavigate();
   const api = useMemo(() => dailyApi(info), [info]);
   const isToday = day === dailyDay();
-  const home = `/${info.slug}`;
-  const back = { to: home, label: info.gameName };
+  // Back (and Leave) go where you came from: Yak Pack's home page, or else the game's page.
+  const fromHome = useFromHome();
+  const home = fromHome ? "/" : `/${info.slug}`;
+  const back = { to: home, label: fromHome ? "Yak Pack" : info.gameName };
   const [results, setResults] = useState<DailyResults | null>(null);
   const [failed, setFailed] = useState(false);
   const valid = DAY_PATTERN.test(day);
@@ -73,6 +78,7 @@ export function DailyPage({ info, Shell, Room, Detail, Badge }: PageProps) {
     if (valid) void api.fetchResults(day).then(setResults, () => setFailed(true));
   }, [api, day, valid]);
 
+  const intro = useFirstIntro(info, api, results);
   const finished = useCallback(() => void load(), [load]);
   const exit = useCallback(() => navigate(home), [navigate, home]);
 
@@ -92,7 +98,7 @@ export function DailyPage({ info, Shell, Room, Detail, Badge }: PageProps) {
   }
 
   // The results (and the moment before them) skip the game's name: the results say which game it is.
-  if (!results) {
+  if (!results || intro.checking) {
     return (
       <Shell back={back} logo={false}>
         <section className={ui.panel}>
@@ -110,12 +116,84 @@ export function DailyPage({ info, Shell, Room, Detail, Badge }: PageProps) {
     );
   }
 
+  if (intro.show && results.status === "not_played") {
+    return (
+      <Shell back={back}>
+        <div className={styles.intro}>
+          <section className={ui.panel}>
+            <span className={styles.kicker}>{info.name(results.number)}</span>
+            <h2 className={styles.cardTitle}>How it works</h2>
+            <ul>
+              {info.intro?.map(([icon, text]) => (
+                <li key={text}>
+                  <span aria-hidden="true">{icon}</span>
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={intro.start} autoFocus>
+            Start
+          </button>
+        </div>
+      </Shell>
+    );
+  }
+
   // Not played yet, or not finished: play (or carry on).
   return (
     <Shell header={false}>
-      <Room key={day} day={day} onExit={exit} onFinished={finished} />
+      <Room key={day} day={day} onExit={exit} exitLabel={back.label} onFinished={finished} />
     </Shell>
   );
+}
+
+const introKey = (slug: string) => `${slug}:daily-intro-seen`;
+
+function introSeen(slug: string): boolean {
+  try {
+    return localStorage.getItem(introKey(slug)) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberIntro(slug: string) {
+  try {
+    localStorage.setItem(introKey(slug), "1");
+  } catch {
+    // Private mode and the like: it just shows again next time.
+  }
+}
+
+/**
+ * Whether to show the game's How it works before its daily: only before your first one. This browser remembers once
+ * you've tapped Start; for a player from before (or on another device), any daily they've played counts too, so a
+ * regular never sees it.
+ */
+function useFirstIntro(info: DailyInfo, api: ReturnType<typeof dailyApi>, results: DailyResults | null) {
+  const wanted = !!info.intro && results?.status === "not_played" && !introSeen(info.slug);
+  const [played, setPlayed] = useState<boolean | null>(null);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    if (!wanted || played != null) return;
+    api.fetchLeftovers().then(
+      (days) => {
+        const any = days.some((d) => d.play);
+        if (any) rememberIntro(info.slug);
+        setPlayed(any);
+      },
+      () => setPlayed(false),
+    );
+  }, [api, info.slug, played, wanted]);
+
+  const start = useCallback(() => {
+    rememberIntro(info.slug);
+    setStarted(true);
+  }, [info.slug]);
+
+  return { checking: wanted && played == null && !started, show: wanted && played === false && !started, start };
 }
 
 function DailyResultsView({
@@ -136,6 +214,7 @@ function DailyResultsView({
   const [open, setOpen] = useState<number | null>(null);
   const [shared, setShared] = useState<string | null>(null);
   const here = useLocation().pathname;
+  const fromHome = useFromHome();
   const players = playerCount(r.counts);
   const top = topPercent(r.counts, r.total);
   const share = async () => {
@@ -190,7 +269,7 @@ function DailyResultsView({
               <Link
                 className={`${ui.btn} ${styles.linkBtn}`}
                 to={`/${info.slug}/results/${r.gameId}`}
-                state={{ daily: here, dailyName: info.name(r.number) }}
+                state={{ daily: here, dailyName: info.name(r.number), ...(fromHome ? FROM_HOME : {}) }}
               >
                 {info.answersLabel ?? "See answers"}
               </Link>

@@ -202,7 +202,8 @@ describe("in a room", () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom();
-    const card = within(screen.getByRole("heading", { name: "Game" }).closest("section")!);
+    await user.click(screen.getByRole("button", { name: "Change" }));
+    const card = within(screen.getByRole("dialog", { name: "Pick a game" }));
     expect(card.getByRole("button", { name: /Slice/ })).toHaveAttribute("aria-pressed", "true");
     await user.click(card.getByRole("button", { name: /Dibs/ }));
     expect(ws.messages).toEqual([{ type: "switchGame", game: "dibs" }]);
@@ -216,9 +217,10 @@ describe("in a room", () => {
 
   it("with a TV showing the room, only switches to games on TV", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
-    renderApp("/slice?room=KQTR");
+    const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom();
-    const card = () => within(screen.getByRole("heading", { name: "Game" }).closest("section")!);
+    await user.click(screen.getByRole("button", { name: "Change" }));
+    const card = () => within(screen.getByRole("dialog", { name: "Pick a game" }));
     expect(card().getByRole("button", { name: /Offside/ })).toBeEnabled();
     act(() => ws.receive({ type: "state", you: "p1", room: view({ screens: 1 }) }));
     expect(card().getByRole("button", { name: /Offside/ })).toBeDisabled();
@@ -227,11 +229,12 @@ describe("in a room", () => {
     expect(card().getByRole("button", { name: /Dibs/ })).toBeEnabled();
   });
 
-  it("only shows the game switch to the host", async () => {
+  it("shows everyone the game, and only the host can change it", async () => {
     localStorage.setItem("ballpark:name", '"Bob"');
     renderApp("/slice?room=KQTR");
     await inRoom(view(), "p2");
-    expect(screen.queryByRole("heading", { name: "Game" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Game" })).toHaveTextContent("Slice");
+    expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
   });
 
   it("follows a room that's switched from Dibs, saying who switched", async () => {

@@ -212,8 +212,9 @@ describe("a room with friends", () => {
     const ws = await inRoom(view(), "p2");
     expect(ws.path).toBe("/api/offside/rooms/KQTR/ws");
     expect(screen.getByRole("status")).toHaveTextContent("Ann switched to Offside.");
-    // Only the host gets the Game card.
-    expect(screen.queryByRole("heading", { name: "Game" })).toBeNull();
+    // Only the host can change the game.
+    expect(screen.getByRole("region", { name: "Game" })).toHaveTextContent("Offside");
+    expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
     act(() =>
       ws.receive({
         type: "state",
@@ -226,7 +227,8 @@ describe("a room with friends", () => {
         }),
       }),
     );
-    const card = within(screen.getByRole("heading", { name: "Game" }).closest("section")!);
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    const card = within(screen.getByRole("dialog", { name: "Pick a game" }));
     expect(card.getByRole("button", { name: /Offside/ })).toHaveAttribute("aria-pressed", "true");
   });
 

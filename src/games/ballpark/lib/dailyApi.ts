@@ -1,6 +1,6 @@
 // Ballpark's Daily lineup, through the shared daily API (src/lib/daily/api.ts).
 import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
-import { DAILY_QUESTIONS, QUESTION_MAX } from "../dailySettings";
+import { DAILY_QUESTIONS, DAILY_TIMER, QUESTION_MAX } from "../dailySettings";
 
 /** "Daily lineup #142" */
 export function dailyName(number: number): string {
@@ -18,6 +18,11 @@ export const BALLPARK_DAILY_INFO: DailyInfo = {
   itemWord: "question",
   past: { label: "Past lineups", path: "/ballpark/past-lineups" },
   evenCards: false,
+  intro: [
+    ["🔢", "Every answer is a number. Guess as close as you can."],
+    ["⚾", `The closer you get, the more you score, up to ${QUESTION_MAX}.`],
+    ["⏱️", `${DAILY_QUESTIONS} questions, ${DAILY_TIMER} seconds each.`],
+  ],
 };
 
 export const { fetchToday, fetchLeftovers, fetchResults, shareResults } = dailyApi(BALLPARK_DAILY_INFO);

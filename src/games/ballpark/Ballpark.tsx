@@ -10,6 +10,7 @@ import HelpSheet from "./components/HelpSheet";
 import daily from "../../lib/daily/DailyPages.module.css";
 import { useFixScrollAfterKeyboard } from "./lib/viewport";
 import styles from "./Ballpark.module.css";
+import type { BackLink } from "../../lib/daily/useBackToDaily";
 
 /** On the home screen, `invite` is a room code to offer joining (from a ?room= link, or after a failed join). */
 type Screen = { kind: "home"; message?: string; invite?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
@@ -65,7 +66,7 @@ export default function Ballpark() {
 
 interface ShellProps {
   children: ReactNode;
-  back?: { to: string; label: string };
+  back?: BackLink;
   /** Show the big Ballpark title on phones too. Only the Ballpark home page does; elsewhere phones get just the back link, to save space. */
   banner?: boolean;
   /** In a room, the room's own row (code and Leave room, at the bottom) takes the header's place. */
@@ -85,7 +86,7 @@ export function BallparkShell({ children, back = { to: "/", label: "Yak Pack" },
               ?
             </button>
             <div>
-              <Link className={styles.back} to={back.to}>
+              <Link className={styles.back} to={back.to} state={back.state}>
                 ← {back.label}
               </Link>
               <h1 className={styles.title}>

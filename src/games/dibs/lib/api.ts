@@ -4,6 +4,7 @@ import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
 import type { DibsGameResult, DibsStats } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
 import type { PublicGrid } from "../protocol";
+import { DAILY_SECONDS, MIN_WORD } from "../settings";
 
 /** "Daily #12" */
 export const dailyName = (number: number) => `Daily #${number}`;
@@ -19,6 +20,11 @@ export const DIBS_DAILY_INFO: DailyInfo = {
   past: { label: "Past dailies", path: "/dibs/past-dailies" },
   evenCards: true,
   answersLabel: "All words",
+  intro: [
+    ["👆", `Drag across touching letters to make words of ${MIN_WORD} or more.`],
+    ["⭐", "Longer words score more. Theme words count double."],
+    ["⏱️", `${DAILY_SECONDS / 60} minutes. Find the best word for a big bonus.`],
+  ],
   // Two lines: "Dibs #12 · 31 points · Top 18%", then "14 words · ⭐ hidden word". No words: they'd spoil it.
   shareText: async (r, top) => {
     const head = `Dibs #${r.number} · ${r.total} points${top != null ? ` · Top ${top}%` : ""}`;

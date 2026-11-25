@@ -5,6 +5,8 @@
 //   GET  /api/ballpark/rooms/:code/ws     Ballpark: joins a room (WebSocket), handled by the BallparkRoom Durable Object
 //   POST /api/slice/rooms                 Slice: creates a room
 //   GET  /api/slice/rooms/:code/ws        Slice: joins a room (WebSocket), handled by the SliceRoom Durable Object
+//   GET  /api/daily                       Today's daily in every game, whether you've played each, and your streak
+//   GET  /api/rooms/:code                 Which game has an open room with this code: {game} (the home page's Join box)
 //   GET  /api/:game/daily                 Slice, Ballpark, Her name, Dibs or Offside: today's daily, your play of it, and your streak
 //   GET  /api/:game/daily/leftovers       Every earlier daily, newest first, with your plays
 //   GET  /api/:game/daily/:day/results    Your result for one day's daily, with everyone's score counts
@@ -28,7 +30,7 @@
 // A nightly scheduled run (see `scheduled` below and [triggers] in wrangler.toml) picks the coming week of each daily.
 import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
 import { CODE_PATTERN } from "../src/games/ballpark/protocol";
-import { openRoom } from "./room-codes";
+import { findRoom, openRoom } from "./room-codes";
 import type { Me } from "../src/lib/apiTypes";
 import type { Env } from "./env";
 import { gameResult, myGames } from "./history";
@@ -43,6 +45,7 @@ import {
   getDay,
   hasFinished,
   leftovers,
+  overview as dailyOverview,
   results as dailyResults,
   today as dailyToday,
 } from "./daily";
@@ -324,6 +327,26 @@ export default {
         console.error("Offside error", err);
         return json({ error: "server_error" }, 500);
       }
+    }
+
+    if (pathname === "/api/daily") {
+      try {
+        // In Yak Pack's order.
+        const games = (["slice", "ballpark", "dibs", "offside", "her-name"] as const).map(
+          (g) => [g, DAILY_GAMES[g].daily] as [string, DailyGame],
+        );
+        return json(await dailyOverview(env, games, await currentUser(request, env)));
+      } catch (err) {
+        console.error("Daily error", err);
+        return json({ error: "server_error" }, 500);
+      }
+    }
+
+    const lookup = pathname.match(/^\/api\/rooms\/([A-Za-z]+)$/);
+    if (lookup) {
+      const code = lookup[1].toUpperCase();
+      const game = CODE_PATTERN.test(code) ? await findRoom(env, code) : null;
+      return game ? json({ game, code }) : json({ error: "no_room" }, 404);
     }
 
     const daily = pathname.match(/^\/api\/(ballpark|slice|her-name|dibs|offside)\/daily(\/.*)?$/);

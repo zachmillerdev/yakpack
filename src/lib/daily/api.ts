@@ -1,6 +1,6 @@
 // Reading a game's dailies from the server (GET /api/<game>/daily…, see worker/index.ts), and sharing a result.
 // Each game sets this up with its own DailyInfo (Slice's in src/games/slice/lib/dailyApi.ts).
-import type { DailyLeftover, DailyResults, DailyToday } from "../apiTypes";
+import type { DailyLeftover, DailyOverview, DailyResults, DailyToday } from "../apiTypes";
 import { ensureSession } from "../session";
 import { withTimeout } from "../timeout";
 import { topBand, topPercent } from "./daily";
@@ -36,6 +36,11 @@ export interface DailyInfo {
   answersLabel?: string;
   /** The whole share text above the link, in place of the usual (name, score and Top %, a square per item). */
   shareText?: (r: Extract<DailyResults, { status: "finished" }>, top: number | null) => Promise<string[]>;
+  /**
+   * How it works, shown before your first daily in this game (an icon and a line each), so its clock doesn't start
+   * before you know the rules. Left out when the game has its own start screen (Her name) or no clock (Offside).
+   */
+  intro?: [icon: string, text: string][];
 }
 
 /** The top of a score scale: the most possible, or with no limit, a little above the best score anyone's got. */
@@ -72,6 +77,9 @@ async function get<T>(path: string): Promise<T> {
     }
   }
 }
+
+/** Today's daily in every game, whether you've played each, and your streak (Yak Pack's Today's puzzles). */
+export const fetchDailyOverview = () => get<DailyOverview>("/api/daily");
 
 export function dailyApi(info: DailyInfo) {
   const base = `/api/${info.slug}/daily`;

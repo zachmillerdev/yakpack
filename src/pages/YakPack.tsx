@@ -4,6 +4,7 @@ import { GAMES, type Game } from "../games";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import Yak from "./Yak";
 import AccountButton from "./AccountButton";
+import { PlayWithFriends, TodaysPuzzles } from "./HomeSections";
 import Pie from "../games/slice/components/Pie";
 import { PLAYER_COLORS, type PublicAnswer, type PublicPlayer } from "../games/slice/protocol";
 import { useArrowKeys } from "../lib/useArrowKeys";
@@ -75,7 +76,7 @@ const SLICE_SAMPLE: PublicAnswer[] = [
 /** Yak Pack, at /: every game on the site. */
 export default function YakPack() {
   useDocumentTitle("Yak Pack");
-  // A TV remote's arrows move around the page, starting at "Open it here" (/tv).
+  // A TV remote's arrows move around the page, starting at "Open it here" (/tv), in Play with friends.
   useArrowKeys("[data-arrow-start]");
 
   return (
@@ -94,26 +95,9 @@ export default function YakPack() {
       </header>
 
       <main className={styles.main}>
-        {/* Rooms can be shown on a TV: open /tv in the TV's browser, and everyone joins on their phone. The page can
-            be open on the TV already, so a link there too (not on a phone: a phone isn't the TV). */}
-        <section className={styles.tvBox} aria-labelledby="tv-box-title">
-          <span className={styles.tvIcon} aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="7" width="18" height="13" rx="2" />
-              <path d="M16 3l-4 4-4-4" />
-            </svg>
-          </span>
-          <div className={styles.tvBoxText}>
-            <h2 id="tv-box-title">Playing on a TV?</h2>
-            <p>
-              Open <span className={styles.tvAddress}>{location.host}/tv</span> in its browser. Everyone joins by phone.
-            </p>
-          </div>
-          <Link className={styles.tvHere} to="/tv" data-arrow-start>
-            Open it here →
-          </Link>
-        </section>
-        <h2 className={styles.sectionLabel}>Games</h2>
+        <TodaysPuzzles />
+        <PlayWithFriends />
+        <h2 className={styles.sectionLabel}>All games</h2>
         <ul className={styles.grid}>
           {GAMES.map((game) => (
             <li key={game.slug}>
@@ -144,15 +128,20 @@ function GameCard({ game }: { game: Game }) {
           ))}
         </ul>
         <div className={styles.cardFoot}>
-          {progress ? (
+          <ul className={styles.modes} aria-label="Ways to play">
+            {game.modes.map((m) => (
+              <li key={m} className={m === "Daily" ? styles.daily : ""}>
+                {m}
+              </li>
+            ))}
+          </ul>
+          {progress && (
             <span className={styles.progress}>
               <span className={styles.bar} aria-hidden="true">
                 <span style={{ width: `${(progress.done / progress.total) * 100}%` }} />
               </span>
               {progress.done}/{progress.total} solved
             </span>
-          ) : (
-            <span />
           )}
           <span className={styles.play}>Play →</span>
         </div>

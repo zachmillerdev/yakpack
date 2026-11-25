@@ -3,7 +3,7 @@
 // the room, only to a game with a TV screen (Slice, Ballpark, Dibs).
 import { describe, expect, it } from "vitest";
 import type { MovedMessage } from "../src/lib/rooms/switch";
-import { connect, newGuest } from "./test/helpers";
+import { call, connect, getJson, newGuest } from "./test/helpers";
 import { createRoom, editRoom, join, roomStub, type Game, type Player } from "./test/rooms";
 
 interface View {
@@ -92,6 +92,22 @@ describe("switching a room to another game", () => {
     players[0].send({ type: "switchGame", game: "slice" });
     expect(await moved(players[0])).toMatchObject({ game: "slice", code });
     expect(players[0].messages.filter((m) => (m as { type: string }).type === "moved")).toHaveLength(1);
+  });
+});
+
+describe("finding a room by its code (the home page's Join box)", () => {
+  it("says which game has an open room with the code, following it when it switches", async () => {
+    const { code, players } = await lobby("dibs", "Ann");
+    expect(await getJson(`/api/rooms/${code.toLowerCase()}`)).toEqual({ game: "dibs", code });
+    players[0].send({ type: "switchGame", game: "ballpark" });
+    await moved(players[0]);
+    await join<View>("ballpark", code, "Ann");
+    expect(await getJson(`/api/rooms/${code}`)).toEqual({ game: "ballpark", code });
+  });
+
+  it("says when there's no room with the code", async () => {
+    expect((await call("/api/rooms/QQQQ")).status).toBe(404);
+    expect((await call("/api/rooms/ab")).status).toBe(404);
   });
 });
 

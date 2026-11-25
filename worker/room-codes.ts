@@ -1,7 +1,7 @@
 // Opening rooms: a fresh code for a new room (POST /api/<game>/rooms), or, when a room switches to another game
 // (src/lib/rooms/switch.ts), the same code in that game's rooms if it's free there.
 import { CODE_ALPHABET, CODE_LENGTH } from "../src/games/ballpark/protocol";
-import { canSwitchTo, type MovedMessage, type SwitchGame } from "../src/lib/rooms/switch";
+import { SWITCH_GAMES, canSwitchTo, type MovedMessage, type SwitchGame } from "../src/lib/rooms/switch";
 import type { Env } from "./env";
 
 /** Each switchable game's rooms. */
@@ -26,6 +26,26 @@ export async function openRoom(rooms: DurableObjectNamespace, opts: { code?: str
     if (res.ok) return code;
   }
   return null;
+}
+
+/** A room's answer to GET …/open: 204 if there's a room with friends here to join, else 404 (none, a daily, or moved). */
+export function openResponse(room: { movedTo?: unknown; daily?: unknown } | null): Response {
+  return new Response(null, { status: room && !room.movedTo && !room.daily ? 204 : 404 });
+}
+
+/**
+ * Which game has an open room with this code (the home page's Join box), or null. A room that's switched games leaves
+ * only a pointer behind, so at most one game answers.
+ */
+export async function findRoom(env: Env, code: string): Promise<SwitchGame | null> {
+  const open = await Promise.all(
+    SWITCH_GAMES.map(async ({ id }) => {
+      const rooms = switchRooms(env, id);
+      const res = await rooms.get(rooms.idFromName(code)).fetch("https://room/open");
+      return res.status === 204 ? id : null;
+    }),
+  );
+  return open.find((id) => id != null) ?? null;
 }
 
 /** The close code for a connection to a room that's moved to another game. */

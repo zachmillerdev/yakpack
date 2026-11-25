@@ -6,7 +6,7 @@ import { SLICE_DAILY } from "./slice-daily";
 import { getCategory } from "../src/games/slice/categories";
 import { BALLPARK_DAILY } from "./ballpark-daily";
 import { REPEAT_WINDOW_DAYS, addDays, dailyDay } from "../src/lib/daily/daily";
-import type { DailyLeftover, DailyResults, DailyToday } from "../src/lib/apiTypes";
+import type { DailyLeftover, DailyOverview, DailyResults, DailyToday } from "../src/lib/apiTypes";
 import { connect, getJson, newGuest } from "./test/helpers";
 
 const today = dailyDay();
@@ -168,6 +168,45 @@ describe("streaks", () => {
       .bind(addDays(today, -1), other.id)
       .run();
     expect(await streak(other.cookie)).toBe(1);
+  });
+});
+
+describe("today in every game (Yak Pack's home page)", () => {
+  const overview = (cookie?: string) => getJson<DailyOverview>("/api/daily", cookie);
+
+  it("lists each game's daily in Yak Pack's order, with whether you've played it", async () => {
+    const me = await newGuest();
+    await finish("slice", today, me.id, [50, 50, 50, 50, 50]);
+    await ensureDays(env, BALLPARK_DAILY, today, 1);
+    await startPlay(env, "ballpark", today, me.id);
+    const body = await overview(me.cookie);
+    expect(body.day).toBe(today);
+    expect(body.games.map((g) => [g.game, g.status])).toEqual([
+      ["slice", "finished"],
+      ["ballpark", "started"],
+      ["dibs", "not_played"],
+      ["offside", "not_played"],
+      ["her-name", "not_played"],
+    ]);
+    expect(body.games.every((g) => g.number === 1)).toBe(true);
+    expect(body.streak).toBe(1);
+  });
+
+  it("counts a streak of days with any daily finished on its day", async () => {
+    const me = await newGuest();
+    await finish("slice", addDays(today, -2), me.id, [10]);
+    await finish("ballpark", addDays(today, -1), me.id, [10]);
+    // Two the same day count once.
+    await finish("slice", addDays(today, -1), me.id, [10]);
+    expect((await overview(me.cookie)).streak).toBe(0); // (Played late: not on their days.)
+    await env.DB.prepare("UPDATE daily_plays SET on_time = 1 WHERE user_id = ?").bind(me.id).run();
+    expect((await overview(me.cookie)).streak).toBe(2);
+  });
+
+  it("works before you've played anything", async () => {
+    const body = await overview();
+    expect(body.games.map((g) => g.status)).toEqual(Array(5).fill("not_played"));
+    expect(body.streak).toBe(0);
   });
 });
 
