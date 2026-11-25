@@ -64,8 +64,6 @@ const MASTER_VOLUME = 0.55;
 const EFFECTS_VOLUME = 1.6;
 
 let ctx: AudioContext | null = null;
-/** Whether something has been played during a tap yet (see unlock). */
-let primed = false;
 let master: GainNode | null = null;
 /** The ballpark's echo, one for each audio engine (the page's, and each one sounds are recorded with). */
 const reverbs = new WeakMap<BaseAudioContext, ConvolverNode>();
@@ -129,17 +127,15 @@ function unlock(): void {
       trim.gain.value = 0.66;
       master.connect(limiter).connect(trim).connect(ctx.destination);
     }
-    // iPhones only switch sound on once something has actually been played during a tap: play a moment of silence.
-    // On the first tap too, even if the engine says it's running: after a reload it often starts that way (you've
-    // played here before), but stays silent until something plays during a tap.
-    if (ctx.state !== "running" || !primed) {
-      void ctx.resume();
-      primed = true;
-      const silence = ctx.createBufferSource();
-      silence.buffer = ctx.createBuffer(1, 1, 22050);
-      silence.connect(ctx.destination);
-      silence.start(0);
-    }
+    // iPhones only switch sound on once something has actually been played during a tap, so every tap plays a moment
+    // of silence. Every tap, not just the first: after a reload the engine often says it's running but stays silent,
+    // and one try doesn't always take (it's what tapping the sound toggle twice used to fix). Made at the engine's own
+    // rate, so it isn't converted first.
+    void ctx.resume();
+    const silence = ctx.createBufferSource();
+    silence.buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate / 100), ctx.sampleRate);
+    silence.connect(ctx.destination);
+    silence.start(0);
     syncAwake();
   } catch {
     ctx = null;

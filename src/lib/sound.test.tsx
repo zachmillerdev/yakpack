@@ -66,12 +66,11 @@ describe("sound", () => {
     tap();
     expect(FakeAudioContext.made).toContain("Gain");
     expect(FakeAudioContext.made).toContain("DynamicsCompressor");
-    // A moment of silence plays on that first tap, even though the engine started out running (as it often does after
-    // a reload): iPhones only switch sound on once something has played during a tap.
+    // A moment of silence plays on every tap, even though the engine started out running (as it often does after a
+    // reload): iPhones only switch sound on once something has played during a tap, and one try doesn't always take.
     expect(FakeAudioContext.made.filter((k) => k === "BufferSource")).toHaveLength(1);
-    // Later taps don't need it while sound is on.
     tap();
-    expect(FakeAudioContext.made.filter((k) => k === "BufferSource")).toHaveLength(1);
+    expect(FakeAudioContext.made.filter((k) => k === "BufferSource")).toHaveLength(2);
   });
 
   it.each(SOUNDS)("plays %s", (name) => {
