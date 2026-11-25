@@ -7,13 +7,12 @@ import styles from "../Offside.module.css";
 
 type Shown = Ruled;
 
-/** The question at a glance: "Most Premier League goals", "Max 3 Premier League titles" (or "Spanish players only"), "5 players". */
-export function QuestionChips({ q, team }: { q: Shown; team?: number }) {
+/** The question at a glance: "Most Premier League goals", "Max 3 Premier League titles" (or "Spanish players only"). */
+export function QuestionChips({ q }: { q: Shown }) {
   return (
     <div className={styles.chips}>
       <span className={`${styles.chip} ${styles.chipMost}`}>Most {STATS[q.most].most}</span>
       <span className={`${styles.chip} ${styles.chipLimit}`}>{ruleText(q)}</span>
-      {team && <span className={styles.chip}>{team} players</span>}
     </div>
   );
 }

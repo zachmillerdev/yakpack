@@ -35,18 +35,30 @@ async function pick(name: string) {
 }
 
 describe("the home screen", () => {
-  it("shows today's question and Play", async () => {
+  it("shows today's lineup and Play, but not its question until you've started", async () => {
     api({
       "GET /api/offside/daily": todayInfo(null, 2),
       [`GET /api/offside/daily/${day}/question`]: { question: QUESTION, number: 3 },
     });
     renderApp("/offside");
     expect(document.title).toBe("Offside · Yak Pack");
-    expect(await screen.findByRole("heading", { name: "Daily Offside #3" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Daily lineup #3" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", `/offside/daily/${day}`);
+    expect(screen.getByRole("link", { name: "Past lineups →" })).toHaveAttribute("href", "/offside/past-lineups");
+    expect(screen.getByText(/2-day streak/)).toBeInTheDocument();
+    expect(screen.queryByText("Most Premier League goals")).toBeNull();
+    expect(calls.some((c) => c.path.endsWith("/question"))).toBe(false);
+  });
+
+  it("shows the question once you've started", async () => {
+    api({
+      "GET /api/offside/daily": todayInfo({ total: null, finished: false, top: null }),
+      [`GET /api/offside/daily/${day}/question`]: { question: QUESTION, number: 3 },
+    });
+    renderApp("/offside");
     expect(await screen.findByText("Max 1 Premier League title")).toBeInTheDocument();
     expect(screen.getByText("Most Premier League goals")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Play" })).toHaveAttribute("href", `/offside/daily/${day}`);
-    expect(screen.getByText(/2-day streak/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Keep picking" })).toBeInTheDocument();
   });
 
   it("shows your score and Top % once you've played", async () => {

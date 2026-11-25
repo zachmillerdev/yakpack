@@ -7,8 +7,8 @@ import type { Round } from "../data";
 import { STATS, pickBand, type Stat } from "../settings";
 import { counted } from "../data";
 
-/** "Daily #12" */
-export const dailyName = (number: number) => `Daily #${number}`;
+/** "Daily lineup #12" */
+export const dailyName = (number: number) => `Daily lineup #${number}`;
 
 /** A Daily's question as the browser gets it: no best answer until the results. */
 export type ShownQuestion = Round;
@@ -19,9 +19,9 @@ export const OFFSIDE_DAILY_INFO: DailyInfo = {
   name: dailyName,
   max: null,
   itemMax: null,
-  noun: "daily",
+  noun: "lineup",
   itemWord: "round",
-  past: { label: "Past dailies", path: "/offside/past-dailies" },
+  past: { label: "Past lineups", path: "/offside/past-lineups" },
   evenCards: false,
   topFirst: true,
   unit: (r) => {

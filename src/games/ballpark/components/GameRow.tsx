@@ -52,7 +52,7 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
         <span className={styles.line}>
           {!slice && (daily || multi) && (
             <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>
-              {daily ? (game.gameType === "ballpark" ? "Lineup" : "Daily") : "Friends"}
+              {daily ? (game.gameType === "ballpark" || game.gameType === "offside" ? "Lineup" : "Daily") : "Friends"}
             </span>
           )}
           <span>

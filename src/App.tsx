@@ -17,7 +17,7 @@ import DibsDaily from "./games/dibs/pages/Daily";
 import DibsPastDailies from "./games/dibs/pages/PastDailies";
 import DibsResults from "./games/dibs/pages/Results";
 import OffsideDaily from "./games/offside/pages/Daily";
-import OffsidePastDailies from "./games/offside/pages/PastDailies";
+import OffsidePastLineups from "./games/offside/pages/PastLineups";
 import OffsideHistory from "./games/offside/pages/History";
 import OffsideResults from "./games/offside/pages/Results";
 import NotFound from "./pages/NotFound";
@@ -53,7 +53,9 @@ export default function App() {
         <Route path="/dibs/past-dailies" element={<DibsPastDailies />} />
         <Route path="/dibs/results/:id" element={<DibsResults />} />
         <Route path="/offside/daily/:day" element={<OffsideDaily />} />
-        <Route path="/offside/past-dailies" element={<OffsidePastDailies />} />
+        <Route path="/offside/past-lineups" element={<OffsidePastLineups />} />
+        {/* (Its old address, from before Offside's dailies were lineups.) */}
+        <Route path="/offside/past-dailies" element={<Navigate replace to="/offside/past-lineups" />} />
         <Route path="/offside/history" element={<OffsideHistory />} />
         <Route path="/offside/results/:id" element={<OffsideResults />} />
         {/* The games' old addresses, from when they lived at zachmiller.dev/games/…. */}

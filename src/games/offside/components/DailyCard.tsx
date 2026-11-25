@@ -3,16 +3,15 @@ import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
 import { longDate } from "../../../lib/daily/daily";
 import TopPill from "../../../lib/daily/TopPill";
-import { TEAM_SIZE, count } from "../settings";
-import { fetchQuestion, fetchToday, shareResults, type ShownQuestion } from "../lib/api";
-import { Flag } from "./Flag";
+import { count } from "../settings";
+import { dailyName, fetchQuestion, fetchToday, shareResults, type ShownQuestion } from "../lib/api";
 import { QuestionChips } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Offside.module.css";
 
 /**
- * The home screen's Daily card: a pitch with the linesman's flag, today's question as chips, and Play. Once you've
- * played: your score, Top %, and See results and Share.
+ * The home screen's Daily lineup card: a pitch, today's name, and Play (the question stays hidden until you've
+ * started). Once you've played: your score, Top %, the question as chips, and See results and Share.
  */
 export default function DailyCard() {
   const [today, setToday] = useState<DailyToday | null>(null);
@@ -26,7 +25,8 @@ export default function DailyCard() {
       .then((t) => {
         if (cancelled) return;
         setToday(t);
-        return fetchQuestion(t.day).then((q) => !cancelled && setQuestion(q.question));
+        // The question stays hidden until you've started (it's the first thing you see on playing).
+        if (t.play) return fetchQuestion(t.day).then((q) => !cancelled && setQuestion(q.question));
       })
       .catch(() => !cancelled && setFailed(true));
     return () => {
@@ -47,14 +47,11 @@ export default function DailyCard() {
     <section className={`${ui.panel} ${styles.dailyCard}`} aria-busy={!today && !failed}>
       <div className={styles.pitch} aria-hidden="true">
         <div className={styles.pitchCircle} />
-        <Flag className={styles.pitchFlag} light />
       </div>
-      <div>
+      {/* Beside the pitch: the date and name (or, once played, your score). Below it on a phone: the rest. */}
+      <div className={styles.cardHead}>
         {failed ? (
-          <>
-            <h2 className={styles.cardTitle}>Daily</h2>
-            <p className={ui.error}>Couldn't load today's round. Try again in a moment.</p>
-          </>
+          <h2 className={styles.cardTitle}>Daily lineup</h2>
         ) : (
           <>
             <span className={styles.kicker}>{today ? longDate(today.day) : " "}</span>
@@ -63,9 +60,17 @@ export default function DailyCard() {
                 {count(play.total, question.most)} {play.top != null && <TopPill top={play.top} />}
               </div>
             ) : (
-              <h2 className={styles.cardTitle}>{today ? `Daily Offside #${today.number}` : "Daily"}</h2>
+              <h2 className={styles.cardTitle}>{today ? dailyName(today.number) : "Daily lineup"}</h2>
             )}
-            {question ? <QuestionChips q={question} team={TEAM_SIZE} /> : <div className={styles.chips} />}
+          </>
+        )}
+      </div>
+      <div className={styles.cardBody}>
+        {failed ? (
+          <p className={ui.error}>Couldn't load today's lineup. Try again in a moment.</p>
+        ) : (
+          <>
+            {question && <QuestionChips q={question} />}
             <div className={styles.actions}>
               {!today ? (
                 <button className={`${ui.btn} ${ui.primary}`} type="button" disabled>
@@ -93,8 +98,8 @@ export default function DailyCard() {
             {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
             {today ? `${today.players.toLocaleString("en-US")} played today` : ""}
           </span>
-          <Link className={styles.textLink} to="/offside/past-dailies">
-            Past dailies →
+          <Link className={styles.textLink} to="/offside/past-lineups">
+            Past lineups →
           </Link>
         </div>
       </div>

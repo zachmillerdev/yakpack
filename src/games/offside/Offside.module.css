@@ -137,9 +137,20 @@
 .dailyCard {
   display: grid;
   grid-template-columns: 220px 1fr;
-  gap: 26px;
+  column-gap: 26px;
   align-items: center;
   border: 2px solid #bcd9b0 !important;
+}
+/* The pitch on the left, the name and the rest beside it; on a phone, a small pitch beside the name. */
+.dailyCard .pitch {
+  grid-row: span 2;
+}
+.cardHead {
+  align-self: end;
+}
+.cardBody {
+  align-self: start;
+  margin-top: 8px;
 }
 .pitch {
   height: 160px;
@@ -172,13 +183,6 @@
   margin: -25px;
   border: 2px solid rgba(255, 255, 255, 0.75);
   border-radius: 50%;
-}
-.pitchFlag {
-  position: absolute;
-  right: 20px;
-  top: 20px;
-  width: 48px;
-  height: 62px;
 }
 .kicker {
   display: block;
@@ -251,11 +255,39 @@
 
 @media (max-width: 640px) {
   .dailyCard {
-    grid-template-columns: 1fr;
-    gap: 14px;
+    grid-template-columns: 84px 1fr;
+    column-gap: 14px;
   }
-  .pitch {
-    display: none;
+  .dailyCard .pitch {
+    grid-row: auto;
+    height: 56px;
+    border-radius: 9px;
+  }
+  .dailyCard .pitch::before {
+    inset: 6px;
+    border-width: 1.5px;
+  }
+  .dailyCard .pitch::after {
+    top: 6px;
+    bottom: 6px;
+    border-left-width: 1.5px;
+  }
+  .dailyCard .pitchCircle {
+    width: 16px;
+    height: 16px;
+    margin: -8px;
+    border-width: 1.5px;
+  }
+  .cardHead {
+    align-self: center;
+  }
+  .cardHead .cardTitle,
+  .cardHead .dailyScore {
+    margin-bottom: 0;
+  }
+  .cardBody {
+    grid-column: 1 / -1;
+    margin-top: 14px;
   }
   .actions,
   .foot {

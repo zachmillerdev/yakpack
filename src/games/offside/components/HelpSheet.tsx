@@ -37,7 +37,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           </li>
           <li>Break it and you're offside: go over the max and your score drops; a pick that doesn't fit scores nothing.</li>
           <li>
-            <strong>Daily:</strong> pick {TEAM_SIZE} players. Each pick is final.
+            <strong>Daily lineup:</strong> pick {TEAM_SIZE} players. Each pick is final.
           </li>
           <li>
             <strong>With friends:</strong> one player a round, up to {MAX_PLAYERS} players.
