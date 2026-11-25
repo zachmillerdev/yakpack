@@ -9,7 +9,7 @@ export const SWITCH_GAMES = [
   { id: "slice", name: "Slice", tv: true },
   { id: "ballpark", name: "Ballpark", tv: true },
   { id: "dibs", name: "Dibs", tv: true },
-  { id: "offside", name: "Offside", tv: false },
+  { id: "offside", name: "Offside", tv: true },
 ] as const;
 
 export type SwitchGame = (typeof SWITCH_GAMES)[number]["id"];

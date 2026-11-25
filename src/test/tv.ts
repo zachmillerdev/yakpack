@@ -7,7 +7,7 @@ import { renderApp } from "./render";
 import { FakeWebSocket } from "./socket";
 
 /** The games in /tv's slider order: how many times right from the first. */
-const STEPS = { slice: 0, ballpark: 1, dibs: 2 } as const;
+const STEPS = { slice: 0, ballpark: 1, dibs: 2, offside: 3 } as const;
 
 /**
  * Opens /tv, picks `game` with the remote's right arrow, and makes a room (`code`). Gives the TV's connection to the

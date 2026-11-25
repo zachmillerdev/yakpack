@@ -213,6 +213,22 @@
   font-family: "Rubik", system-ui, sans-serif;
 }
 
+.offside {
+  background: repeating-linear-gradient(90deg, #eef6ea 0 28px, #e6f1e1 28px 56px);
+  color: #5d7867;
+}
+.offside .cardTitle {
+  font-family: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #145c33;
+}
+.offside .create {
+  background: #1c7a44;
+  border-bottom: 3px solid #145c33;
+  color: #fff;
+}
+
 /* A little touch of each game in the card's corner. */
 .deco {
   position: absolute;
@@ -306,4 +322,17 @@
 
 .narrow .cardTitle {
   font-size: 2.6rem;
+}
+
+/* Offside's: the rule, on a referee's yellow card. */
+.refCard {
+  padding: 8px 6px;
+  border-radius: 4px;
+  background: #f2b705;
+  font:
+    800 0.75rem "Bricolage Grotesque",
+    sans-serif;
+  letter-spacing: 0.06em;
+  color: #6e5200;
+  transform: rotate(8deg);
 }

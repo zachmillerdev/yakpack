@@ -1,6 +1,6 @@
 // Switching a room to another game (room-codes.ts, src/lib/rooms/switch.ts): the host picks a game in the lobby, and
 // everyone, phones and TVs, is sent to a room for that game, with the same code if it's free there. With a TV showing
-// the room, only to a game with a TV screen (Slice, Ballpark, Dibs).
+// the room, only to a game with a TV screen (every game with rooms has one now).
 import { describe, expect, it } from "vitest";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { call, connect, getJson, newGuest } from "./test/helpers";
@@ -147,22 +147,21 @@ describe("switching between every game with rooms", () => {
     }
   });
 
-  it("with a TV showing the room, only goes to a game with a TV screen", async () => {
+  it("with a TV showing the room, takes the TV along to Offside, and back", async () => {
     const { code, players } = await lobby("slice", "Ann");
     const tv = await connect(`/api/slice/rooms/${code}/ws?screen=1`);
     await players[0].state((r) => (r as unknown as { screens: number }).screens === 1);
     players[0].send({ type: "switchGame", game: "offside" });
-    players[0].send({ type: "switchGame", game: "ballpark" });
     const where = await moved(tv);
-    expect(where).toEqual({ type: "moved", game: "ballpark", code, by: "Ann" });
+    expect(where).toEqual({ type: "moved", game: "offside", code, by: "Ann" });
     expect(await moved(players[0])).toEqual(where);
-    expect(players[0].messages.filter((m) => (m as { type: string }).type === "moved")).toEqual([where]);
 
-    // Once the TV's gone, any game.
-    const ann = await join<View>("ballpark", code, "Ann");
-    await ann.state();
-    ann.send({ type: "switchGame", game: "offside" });
-    expect(await moved(ann)).toMatchObject({ game: "offside", code });
+    // In Offside's room, with the TV there too.
+    const ann = await join<View>("offside", code, "Ann");
+    const tv2 = await connect(`/api/offside/rooms/${code}/ws?screen=1`);
+    await ann.state((r) => (r as unknown as { screens: number }).screens === 1);
+    ann.send({ type: "switchGame", game: "slice" });
+    expect(await moved(tv2)).toMatchObject({ game: "slice", code });
   });
 });
 

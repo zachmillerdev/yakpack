@@ -27,6 +27,7 @@ import { moveRoom, movedResponse, openResponse } from "./room-codes";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveGameSummary } from "./history";
 import { USER_HEADER } from "./session";
+import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 
 interface Player {
   id: string;
@@ -40,6 +41,8 @@ interface Player {
   awayAt?: number;
   userId?: string;
   left?: boolean;
+  /** Their colour on a TV (rooms from before colours have none: 0). */
+  color?: number;
 }
 
 interface RoomState {
@@ -116,6 +119,8 @@ export class OffsideRoom extends DurableObject<Env> {
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("Expected a WebSocket", { status: 426 });
     // The host moved the room to another game: send whoever this is there.
     if (this.room?.movedTo) return movedResponse(this.room.movedTo);
+    // A TV showing the room: not a player, it just gets every update.
+    if (url.searchParams.get("screen") === "1") return this.connectScreen();
 
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
@@ -137,6 +142,28 @@ export class OffsideRoom extends DurableObject<Env> {
     await this.save();
     this.broadcast();
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** A TV joining the room (see /tv). */
+  private async connectScreen(): Promise<Response> {
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    if (!this.room) {
+      server.accept();
+      server.send(JSON.stringify({ type: "error", error: "no_room" } satisfies ServerMessage));
+      server.close(4000, "no_room");
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    acceptScreen(this.ctx, server);
+    // Everyone hears about it: phones leave the reveal to the TV.
+    this.broadcast();
+    await this.save(); // (To check on it now and then.)
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** The TVs showing the room, apart from `gone` (one that's just closed). */
+  private screens(gone?: WebSocket): WebSocket[] {
+    return this.ctx.getWebSockets(SCREEN).filter((ws) => ws !== gone && ws.readyState === WebSocket.OPEN);
   }
 
   private join(name: string, token: string, userId?: string): { player: Player } | { error: JoinError } {
@@ -179,6 +206,7 @@ export class OffsideRoom extends DurableObject<Env> {
       score: 0,
       connected: true,
       userId,
+      color: [0, 1, 2, 3, 4, 5, 6, 7].find((c) => !room.players.some((p) => !p.left && p.color === c)) ?? 0,
     };
     room.players.push(player);
     // In a room switched from another game, that room's host is host here too, even if someone else got here first.
@@ -242,7 +270,13 @@ export class OffsideRoom extends DurableObject<Env> {
       }
       case "switchGame": {
         if (!isHost || room.phase !== "lobby") return;
-        const moved = await moveRoom(this.env, this.ctx, { game: "offside", code: room.code, host: player.name }, msg.game);
+        const moved = await moveRoom(
+          this.env,
+          this.ctx,
+          { game: "offside", code: room.code, host: player.name },
+          msg.game,
+          this.screens().length > 0,
+        );
         if (!moved) return;
         room.movedTo = moved;
         await this.save();
@@ -255,6 +289,13 @@ export class OffsideRoom extends DurableObject<Env> {
         player.name = name;
         break;
       }
+      case "dropScreens":
+        if (!isHost) return;
+        for (const s of this.screens()) {
+          s.send(JSON.stringify({ type: "error", error: "kicked" } satisfies ServerMessage));
+          s.close(4002, "kicked");
+        }
+        break;
       case "kick": {
         if (!isHost || msg.playerId === player.id) return;
         const target = room.players.find((p) => p.id === msg.playerId);
@@ -296,6 +337,10 @@ export class OffsideRoom extends DurableObject<Env> {
   private async handleDisconnect(ws: WebSocket): Promise<void> {
     const room = this.room;
     if (!room) return;
+    if (this.ctx.getTags(ws)[0] === SCREEN) {
+      this.broadcast(ws);
+      return;
+    }
     const playerId = this.ctx.getTags(ws)[0];
     const player = room.players.find((p) => p.id === playerId);
     if (!player || this.ctx.getWebSockets(player.id).some((s) => s !== ws && s.readyState === WebSocket.OPEN)) return;
@@ -316,6 +361,10 @@ export class OffsideRoom extends DurableObject<Env> {
       this.broadcast();
       return;
     }
+    // A TV that stopped pinging (switched off, say) is gone.
+    if (dropSilentScreens(this.ctx)) this.broadcast();
+    // A TV is showing the room (maybe one that made it, see /tv): it's kept for whoever joins, until the TV goes.
+    if (room.emptySince && this.screens().length) room.emptySince = Date.now();
     if (room.emptySince && Date.now() - room.emptySince >= (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS) - 1000) {
       await this.destroy();
       return;
@@ -446,17 +495,21 @@ export class OffsideRoom extends DurableObject<Env> {
     const host = room.players.find((p) => p.id === room.hostId);
     if (host && !host.connected && host.awayAt && Date.now() - host.awayAt < HOST_GRACE_MS) times.push(host.awayAt + HOST_GRACE_MS);
     if (room.emptySince) times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
+    if (this.screens().length) times.push(nextScreenCheck());
     if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
     else await this.ctx.storage.deleteAlarm();
   }
 
-  private broadcast(): void {
+  /** Everyone's view of the room: each player as themselves, each TV as nobody (`you` is empty). */
+  private broadcast(gone?: WebSocket): void {
     const room = this.room;
     if (!room) return;
-    const view = this.view();
+    const view = this.view(gone);
     for (const ws of this.ctx.getWebSockets()) {
-      const playerId = this.ctx.getTags(ws)[0];
-      if (!room.players.some((p) => p.id === playerId)) continue;
+      if (ws === gone) continue;
+      const tag = this.ctx.getTags(ws)[0];
+      const playerId = tag === SCREEN ? "" : tag;
+      if (playerId && !room.players.some((p) => p.id === playerId)) continue;
       try {
         ws.send(JSON.stringify({ type: "state", room: view, you: playerId, now: Date.now() } satisfies ServerMessage));
       } catch {
@@ -465,7 +518,7 @@ export class OffsideRoom extends DurableObject<Env> {
     }
   }
 
-  private view(): RoomView {
+  private view(gone?: WebSocket): RoomView {
     const room = this.room!;
     const hostId = this.effectiveHostId();
     const inGame = room.phase !== "lobby";
@@ -500,6 +553,7 @@ export class OffsideRoom extends DurableObject<Env> {
           connected: p.connected,
           score: p.score,
           answered: room.phase === "question" && !!room.picks[p.id],
+          color: p.color ?? 0,
         })),
       index: room.index,
       count: inGame ? room.questions.length : room.settings.questions,
@@ -508,6 +562,7 @@ export class OffsideRoom extends DurableObject<Env> {
       answers,
       best: showing && q ? shown(q.best[0]) : null,
       gameId: room.phase === "over" ? room.gameId : null,
+      screens: this.screens(gone).length,
     };
   }
 }

@@ -19,8 +19,8 @@ import {
 import { dailyDay } from "../src/lib/daily/daily";
 import type { DailyToday, OffsideFriendsResult, OffsideGameResult } from "../src/lib/apiTypes";
 import type { RoomView } from "../src/games/offside/protocol";
-import { call, getJson, newGuest } from "./test/helpers";
-import { createRoom, editRoom, join as joinRoom, roomStub, type Player } from "./test/rooms";
+import { call, connect, getJson, newGuest } from "./test/helpers";
+import { createRoom, editRoom, eventually, join as joinRoom, readRoom, roomStub, type Player } from "./test/rooms";
 
 const post = (path: string, cookie: string, body?: unknown) =>
   call(path, {
@@ -268,5 +268,74 @@ describe("with friends", () => {
     players[0].send({ type: "next" });
     view = await players[0].state((r) => r.phase === "question" && r.index === 1);
     expect(view.players.map((p) => p.score)).toEqual([100, 0]);
+  });
+});
+
+describe("a TV showing a room", () => {
+  /** Connect a TV to the room, and wait for its first look at the room (or its error). */
+  async function tv(code: string): Promise<{ client: Awaited<ReturnType<typeof connect>>; first: Record<string, unknown> }> {
+    const client = await connect(`/api/offside/rooms/${code}/ws?screen=1`);
+    return { client, first: await client.next((m) => m.type === "state" || m.type === "error") };
+  }
+
+  it("gets every update without being a player, sees the picks at the reveal, and gives players colours", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const screen = await tv(code);
+    expect(screen.first).toMatchObject({ type: "state", you: "", room: { screens: 1 } });
+    const room = screen.first.room as RoomView;
+    expect(room.players.map((p) => [p.name, p.color])).toEqual([
+      ["Ann", 0],
+      ["Bob", 1],
+    ]);
+    await players[1].state((r) => r.screens === 1);
+    // Sending anything does nothing.
+    screen.client.send({ type: "start" });
+    players[0].send({ type: "start" });
+    const q = (await players[0].state((r) => r.phase === "question")).question!;
+    const pick = FRIENDS_QUESTIONS.find((f) => f.id === q.id)!.best[0];
+    screen.client.send({ type: "answer", pick });
+    for (const p of players) p.send({ type: "answer", pick });
+    const seen = await screen.client.next((m) => m.type === "state" && (m.room as RoomView).phase === "reveal");
+    expect((seen.room as RoomView).answers.map((a) => a.points)).toEqual([100, 100]);
+  });
+
+  it("isn't counted once it's gone, and can be disconnected by the host, and only the host", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const first = await tv(code);
+    await players[0].state((r) => r.screens === 1);
+    first.client.ws.close(1000);
+    await players[0].state((r) => r.screens === 0);
+    const screen = await tv(code);
+    await players[0].state((r) => r.screens === 1);
+    players[1].send({ type: "dropScreens" });
+    players[0].send({ type: "dropScreens" });
+    expect(await screen.client.next((m) => m.type === "error")).toMatchObject({ error: "kicked" });
+    await players[1].state((r) => r.screens === 0);
+  });
+
+  it("keeps a room nobody's joined while it shows it (a room made on the TV), then lets it go", async () => {
+    const code = await createRoom("offside");
+    const screen = await tv(code);
+    const longAgo = (r: { emptySince: number | null } | null) => {
+      if (r) r.emptySince = Date.now() - 60 * 60 * 1000;
+    };
+    await editRoom("offside", code, longAgo);
+    await runDurableObjectAlarm(roomStub("offside", code));
+    expect(await readRoom("offside", code)).not.toBeNull();
+    // The first to join is the host.
+    const ann = await join(code, "Ann");
+    expect((await ann.state((r) => r.players.length === 1)).players[0].isHost).toBe(true);
+    ann.send({ type: "leave" });
+    // The TV's gone: the room goes too.
+    screen.client.ws.close(1000);
+    await eventually(async () => {
+      await editRoom("offside", code, longAgo);
+      await runDurableObjectAlarm(roomStub("offside", code));
+      return (await readRoom("offside", code)) === null;
+    });
+  });
+
+  it("can't show a room that doesn't exist", async () => {
+    expect((await tv("ZZZZ")).first).toMatchObject({ type: "error", error: "no_room" });
   });
 });

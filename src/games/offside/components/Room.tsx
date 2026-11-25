@@ -12,6 +12,7 @@ import { RuleBar, bestLine, pickIsOffside, pickSummary, ruleTitle } from "./Part
 import ui from "../../ballpark/components/ui.module.css";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import YourName from "../../../lib/rooms/YourName";
+import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import styles from "../Offside.module.css";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -78,7 +79,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       )}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "question" && <Question key={room.index} room={room} you={you} send={send} />}
-      {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "over" && <Over room={room} you={you} isHost={isHost} send={send} />}
       <div className={styles.roomFooter}>
         <span>
@@ -114,6 +115,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       <GameSwitch
         current="offside"
         isHost={isHost}
+        tv={room.screens > 0}
         titleClass={`${styles.kicker} ${styles.cardKicker}`}
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
@@ -126,6 +128,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             {copied ? "Copied" : "Copy link"}
           </button>
         </p>
+        <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />
       </section>
 
       <section className={ui.panel}>
@@ -329,6 +332,25 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
   const q = room.question!;
   const last = room.index + 1 >= room.count;
   const host = room.players.find((p) => p.isHost);
+  const next = isHost ? (
+    <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "next" })}>
+      {last ? "See final standings" : "Next round"}
+    </button>
+  ) : (
+    <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to go on…</span>
+  );
+  // With a TV, the reveal's there (a VAR check, then the scoreboard): phones leave it to the TV.
+  if (room.screens > 0)
+    return (
+      <section className={ui.panel}>
+        <QuestionHead room={room} />
+        <p className={styles.watchTv}>
+          <TvIcon />
+          Watch the TV
+        </p>
+        {isHost && <div className={`${styles.startRow} ${styles.centerRow}`}>{next}</div>}
+      </section>
+    );
   return (
     <>
       <section className={ui.panel}>
@@ -349,15 +371,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
             <p className={styles.fyiTeam}>{bestLine(room.best, q)}</p>
           </div>
         )}
-        <div className={styles.startRow}>
-          {isHost ? (
-            <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "next" })}>
-              {last ? "See final standings" : "Next round"}
-            </button>
-          ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to go on…</span>
-          )}
-        </div>
+        <div className={styles.startRow}>{next}</div>
       </section>
       <Standings room={room} you={you} title="Standings" />
     </>

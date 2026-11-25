@@ -120,9 +120,6 @@ export const PER_ONE_OVER = 0.25;
 /** Your score: the total, less the penalty for going over, to the nearest whole number. */
 export const score = (total: number, used: number, limit: number) => Math.round(total * (1 - penalty(used, limit)));
 
-/** What going over costs, in words for the limit bar: one line for every limit (the details are in `penalty`). */
-export const PENALTY_RULE = "The further over you go, the more points you lose.";
-
 /**
  * How good one pick was, for its square: against the best possible team's average pick. 🟩 at least 75% of it, 🟨 at
  * least 40%, 🟥 less.

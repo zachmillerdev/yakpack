@@ -2,7 +2,7 @@
 import { filterOf, getPlayer, ruleCell, ruleHeading, ruleText, pickFits, type Player, type Ruled } from "../data";
 import type { ShownPick } from "../protocol";
 import { filterIcon, filterLabel } from "../filters";
-import { PENALTY_RULE, STATS, count, penalty, shortCount } from "../settings";
+import { STATS, count, penalty, shortCount } from "../settings";
 import styles from "../Offside.module.css";
 
 type Shown = Ruled;
@@ -54,7 +54,7 @@ export function RuleBar({ q, used = 0, team = false }: { q: Shown; used?: number
       <span className={styles.limitTitle}>{over ? "🚩 Offside!" : `Max ${count(limit, q.limited!)}`}</span>
       {/* How much is used sits beside the rule, so a long limit ("Max 200 international caps") gets the whole line. */}
       <div className={styles.limitHead}>
-        <span className={styles.limitRule}>{!over && team ? "For your whole team" : PENALTY_RULE}</span>
+        <span className={styles.limitRule}>{!over && team ? "For your whole team" : ""}</span>
         {meter && (
           <span className={styles.limitUsed}>
             {used.toLocaleString("en-US")} / {limit.toLocaleString("en-US")}

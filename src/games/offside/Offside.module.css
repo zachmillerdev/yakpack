@@ -801,3 +801,21 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* With a TV, the reveal plays there first. */
+.watchTv {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 28px 0 18px;
+  font: 800 1.3rem var(--f-display);
+  color: var(--pitch-dark);
+}
+.watchTv svg {
+  width: 30px;
+  height: 30px;
+}
+.centerRow {
+  justify-content: center;
+}

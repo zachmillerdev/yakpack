@@ -237,7 +237,7 @@ describe("in a room", () => {
     expect(FakeWebSocket.last().params.get("name")).toBe("Ann");
   });
 
-  it("with a TV showing the room, only switches to games on TV", async () => {
+  it("with a TV showing the room, still switches to any game (they're all on TV)", async () => {
     localStorage.setItem("ballpark:name", '"Ann"');
     const { user } = renderApp("/slice?room=KQTR");
     const ws = await inRoom();
@@ -245,8 +245,8 @@ describe("in a room", () => {
     const card = () => within(screen.getByRole("dialog", { name: "Pick a game" }));
     expect(card().getByRole("button", { name: /Offside/ })).toBeEnabled();
     act(() => ws.receive({ type: "state", you: "p1", room: view({ screens: 1 }) }));
-    expect(card().getByRole("button", { name: /Offside/ })).toBeDisabled();
-    expect(card().getByRole("button", { name: /Offside/ })).toHaveTextContent("Not on TV");
+    expect(card().getByRole("button", { name: /Offside/ })).toBeEnabled();
+    expect(card().getByRole("button", { name: /Offside/ })).not.toHaveTextContent("Not on TV");
     expect(card().getByRole("button", { name: /Ballpark/ })).toBeEnabled();
     expect(card().getByRole("button", { name: /Dibs/ })).toBeEnabled();
   });
@@ -622,10 +622,11 @@ describe("the TV page", () => {
     expect(FakeWebSocket.last().params.get("screen")).toBe("1");
   });
 
-  it("says so if the room's gone to a game that isn't on TV (it was away when the host switched)", async () => {
+  it("follows the room to Offside", async () => {
     const { ws } = await showOnTv("slice");
     act(() => ws.receive({ type: "moved", game: "offside", code: "KQTR", by: "Ann" }));
-    expect(await screen.findByText("That room switched to a game that isn't on TV.")).toBeInTheDocument();
+    await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/offside/rooms/KQTR/ws"));
+    expect(FakeWebSocket.last().params.get("screen")).toBe("1");
   });
 });
 

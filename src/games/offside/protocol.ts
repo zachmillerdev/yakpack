@@ -22,6 +22,8 @@ export interface PublicPlayer {
   score: number;
   /** Answered this question (who they picked stays hidden until the reveal). */
   answered: boolean;
+  /** Their colour on a TV (an index into PLAYER_COLORS). */
+  color: number;
 }
 
 /** A question as shown: what to get the most of, and its rule (a limit for the one player you pick, or a filter). */
@@ -57,6 +59,8 @@ export interface RoomView {
   answers: Answer[];
   best: ShownPick | null;
   gameId: string | null;
+  /** How many TVs are showing the room (see /tv): with one, the TV plays the reveal and phones wait for it. */
+  screens: number;
 }
 
 export type ClientMessage =
@@ -70,11 +74,16 @@ export type ClientMessage =
   /** Back to the lobby (to change the settings). */
   | { type: "lobby" }
   | { type: "kick"; playerId: string }
+  /** The host disconnects every TV showing the room. */
+  | { type: "dropScreens" }
   /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
   | SwitchGameMessage
   /** In the lobby: change your own name (src/lib/rooms/names.ts gives one to anyone who joins without). */
   | { type: "rename"; name: string }
   | { type: "leave" };
+
+/** Up to 8 players' colours on a TV, strong enough on the pale pitch. Index = PublicPlayer.color. */
+export const PLAYER_COLORS = ["#6c5ce7", "#e8633a", "#0f9b74", "#d4437a", "#2f7fd8", "#c98a00", "#8a5a3c", "#4b5d73"];
 
 export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked";
 

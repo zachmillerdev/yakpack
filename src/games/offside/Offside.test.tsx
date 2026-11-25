@@ -1,7 +1,9 @@
 // Offside's screens: the home card, picking a Daily team (a pick at a time, going offside), saving it, and the results
 // (Top % first, your team, and the best possible team underneath).
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { showOnTv } from "../../test/tv";
+import { varMs } from "./lib/var";
 import { location, renderApp } from "../../test/render";
 import { FakeWebSocket } from "../../test/socket";
 import type { RoomView } from "./protocol";
@@ -192,8 +194,8 @@ describe("the results", () => {
 
 // ── A room with friends ──────────────────────────────────────────────────
 
-const ANN = { id: "p1", name: "Ann", isHost: true, connected: true, score: 0, answered: false };
-const BOB = { id: "p2", name: "Bob", isHost: false, connected: true, score: 0, answered: false };
+const ANN = { id: "p1", name: "Ann", isHost: true, connected: true, score: 0, answered: false, color: 0 };
+const BOB = { id: "p2", name: "Bob", isHost: false, connected: true, score: 0, answered: false, color: 1 };
 const view = (over: Partial<RoomView> = {}): RoomView => ({
   code: "KQTR",
   phase: "lobby",
@@ -206,6 +208,7 @@ const view = (over: Partial<RoomView> = {}): RoomView => ({
   answers: [],
   best: null,
   gameId: null,
+  screens: 0,
   ...over,
 });
 const Q = { id: "goals-titles-0", most: "goals" as const, limited: "titles" as const, limit: 0 };
@@ -387,5 +390,68 @@ describe("a room with friends", () => {
     expect(screen.getByRole("link", { name: "← Offside" })).toHaveAttribute("href", "/offside");
     expect(screen.getByText("No answer")).toBeInTheDocument();
     expect(screen.getByText(/Best answer: Harry Kane/)).toBeInTheDocument();
+  });
+});
+
+describe("on a TV", () => {
+  const kane = { id: "Harry Kane", name: "Harry Kane", most: 213, limited: 0 };
+  const rooney = { id: "Wayne Rooney", name: "Wayne Rooney", most: 208, limited: 5 };
+  const answers = [
+    { playerId: "p1", pick: kane, points: 100 },
+    { playerId: "p2", pick: rooney, points: 0 },
+  ];
+
+  afterEach(() => vi.useRealTimers());
+
+  it("shows the lobby, who's picked, then checks each pick like VAR, then the scoreboard and the winner", async () => {
+    const { ws } = await showOnTv("offside");
+    expect(ws.params.get("screen")).toBe("1");
+    act(() => ws.receive({ type: "state", you: "", room: view({ screens: 1 }) }));
+    expect(screen.getByRole("heading", { name: "Join on your phone" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Players" })).getByText("Ann")).toBeInTheDocument();
+    expect(screen.getByText(/Waiting for Ann to start · 5 rounds · 30s each/)).toBeInTheDocument();
+
+    const asked = view({ phase: "question", question: Q, players: [{ ...ANN, answered: true }, BOB], screens: 1 });
+    act(() => ws.receive({ type: "state", you: "", room: asked }));
+    expect(screen.getByRole("heading", { name: "Most Premier League goals" })).toBeInTheDocument();
+    expect(screen.getByText("Max 0 Premier League titles")).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 picked")).toBeInTheDocument();
+
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const revealed = view({ phase: "reveal", question: Q, players: [{ ...ANN, score: 100 }, BOB], answers, best: kane, screens: 1 });
+    act(() => ws.receive({ type: "state", you: "", room: revealed }));
+    // Lowest first: Bob's Rooney, checked, then flagged.
+    expect(screen.getByText("Bob picked")).toBeInTheDocument();
+    expect(screen.getByText("Checking…")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1200));
+    expect(screen.getByText(/🚩 Offside/)).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1300));
+    expect(screen.getByText("Ann picked")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1200));
+    expect(screen.getByText("✓ Onside · +100")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(varMs(2) - 3700 + 200));
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringMatching(/^1Ann.*Harry Kane2130\+100100$/),
+      expect.stringMatching(/^2Bob.*Wayne Rooney🚩2085\+00$/),
+    ]);
+
+    act(() => ws.receive({ type: "state", you: "", room: view({ phase: "over", players: [{ ...ANN, score: 100 }, BOB], screens: 1 }) }));
+    expect(screen.getByRole("heading", { name: "Ann wins! 🎉" })).toBeInTheDocument();
+  });
+
+  it("leaves the reveal to the TV, with the host's Next round on the phone", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/offside?room=KQTR");
+    const ws = await inRoom(view({ screens: 1 }));
+    expect(screen.getByText("TV connected")).toBeInTheDocument();
+    act(() => ws.receive({ type: "state", you: "p1", room: view({ phase: "reveal", question: Q, answers, best: kane, screens: 1 }) }));
+    expect(screen.getByText("Watch the TV")).toBeInTheDocument();
+    expect(screen.queryByText("Wayne Rooney")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Next round" }));
+    expect(ws.messages.at(-1)).toEqual({ type: "next" });
+    // Once the TV's gone, the phone shows the reveal itself.
+    act(() => ws.receive({ type: "state", you: "p1", room: view({ phase: "reveal", question: Q, answers, best: kane, screens: 0 }) }));
+    expect(screen.getByText("Wayne Rooney")).toBeInTheDocument();
   });
 });

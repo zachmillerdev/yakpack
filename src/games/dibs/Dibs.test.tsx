@@ -976,6 +976,8 @@ describe("the TV page, with a Dibs room", () => {
     expect(create).toHaveAccessibleDescription("Ballpark");
     expect(create).toHaveFocus();
     await user.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(create).toHaveAccessibleDescription("Offside");
+    await user.keyboard("{ArrowLeft}");
     expect(create).toHaveAccessibleDescription("Dibs");
     await user.click(create);
     expect(calls.map((c) => `${c.method} ${c.path}`)).toContain("POST /api/dibs/rooms");
