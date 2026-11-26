@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useId, useState, type FormEvent, type KeyboardEvent, type TouchEvent } from "react";
 import { PICKERS, findIn, suggestIn, type PickKind, type PickOption } from "../pickers";
 import ui from "./ui.module.css";
 import styles from "./QuestionCard.module.css";
@@ -80,6 +80,19 @@ export default function OptionPicker({
     onPick(option.id);
   };
 
+  // On a phone, a tap only becomes a mousedown if the finger stays perfectly still: one that moves a little is taken as
+  // a scroll, and nothing happens. So a touch picks whichever option the finger lifts on (the list can't be scrolled:
+  // touch-action: none, in QuestionCard.module.css). preventDefault stops the mousedown and click that follow, which
+  // would otherwise take the focus from the box (closing the keyboard) or land on what's under the closed list.
+  const onTouchEnd = (e: TouchEvent<HTMLUListElement>) => {
+    const touch = e.changedTouches[0];
+    const under = touch && document.elementFromPoint(touch.clientX, touch.clientY)?.closest("[role=option]");
+    const at = under && e.currentTarget.contains(under) ? Number((under as HTMLElement).dataset.index) : -1;
+    if (!suggestions[at]) return;
+    e.preventDefault();
+    choose(suggestions[at].name);
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (!suggestions.length) return;
     if (e.key === "ArrowDown") {
@@ -132,11 +145,12 @@ export default function OptionPicker({
             onBlur={() => setOpen(false)}
           />
           {suggestions.length > 0 && (
-            <ul id={listId} className={styles.suggestions} role="listbox">
+            <ul id={listId} className={styles.suggestions} role="listbox" onTouchEnd={onTouchEnd}>
               {suggestions.map((c, i) => (
                 <li
                   key={c.id}
                   id={`${listId}-${i}`}
+                  data-index={i}
                   role="option"
                   aria-selected={i === active}
                   className={i === active ? styles.activeOption : undefined}

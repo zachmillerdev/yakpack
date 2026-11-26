@@ -1,6 +1,6 @@
 // Ballpark's screens: the home page, creating and joining rooms, a game from the lobby to the final score, and what
 // happens when things go wrong. FakeWebSocket plays the room server; the API is faked too (src/test/).
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { renderApp, location } from "../../test/render";
@@ -281,6 +281,35 @@ describe("in a room", () => {
     expect(box).toHaveValue("France");
     await user.keyboard("{Enter}");
     expect(ws.messages).toEqual([{ type: "guess", pick: "FRA" }]);
+  });
+
+  it("picks the option a finger lifts on, even one that moved a little, and keeps the box focused", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/ballpark?room=KQTR");
+    await inRoom(view({ phase: "question", question: asQuestion(country) }));
+    const box = screen.getByRole("combobox");
+    await user.type(box, "Ma");
+    const [first, second] = within(screen.getByRole("listbox")).getAllByRole("option");
+    // (No layout here: the point the finger lifts at is wherever elementFromPoint says.)
+    const original = document.elementFromPoint;
+    document.elementFromPoint = () => second;
+    try {
+      // Down on one option, up on the next: picks the next, and nothing follows (no mousedown to take the focus).
+      fireEvent.touchStart(first, { touches: [{ clientX: 10, clientY: 10 }] });
+      const prevented = !fireEvent.touchEnd(first, { changedTouches: [{ clientX: 10, clientY: 40 }] });
+      expect(prevented).toBe(true);
+      expect(box).toHaveValue(second.textContent);
+      expect(box).toHaveFocus();
+      expect(screen.queryByRole("listbox")).toBeNull();
+      // Lifting off the list does nothing.
+      await user.type(box, "{Backspace}");
+      const option = within(screen.getByRole("listbox")).getAllByRole("option")[0];
+      document.elementFromPoint = () => document.body;
+      expect(fireEvent.touchEnd(option, { changedTouches: [{ clientX: 10, clientY: 400 }] })).toBe(true);
+      expect(screen.getByRole("listbox")).toBeInTheDocument();
+    } finally {
+      document.elementFromPoint = original;
+    }
   });
 
   it("shows the countdown when there's a timer", async () => {
