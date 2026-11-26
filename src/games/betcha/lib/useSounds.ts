@@ -10,7 +10,20 @@ import { ENDING_MS } from "../settings";
 export function useBetchaSounds(room: RoomView | null, you: string | null, tv = false): void {
   const last = useRef<RoomView | null>(null);
   useEffect(() => {
-    prepare(["start", "next", "lockIn", "flagUp", "kickOff", "right", "provedIt", "heartbreak", "gameOver", "yourTurn", "timesUp"]);
+    prepare([
+      "start",
+      "lockIn",
+      "flagUp",
+      "kickOff",
+      "right",
+      "provedIt",
+      "heartbreak",
+      "gameOver",
+      "yourTurn",
+      "timesUp",
+      "tick",
+      "tickLast",
+    ]);
   }, []);
   useEffect(() => {
     const was = last.current;
