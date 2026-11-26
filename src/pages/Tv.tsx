@@ -74,6 +74,30 @@ const NARROW = 700;
 const ONE_ROW = 5;
 
 type View = { kind: "form"; error?: string } | { kind: "show"; code: string; game: Game };
+type Showing = Extract<View, { kind: "show" }>;
+
+/** The room this tab's showing, so a reload goes back to it (in this tab only: the address never has the code). */
+const SHOWING_KEY = "tv:showing";
+
+function loadShowing(): View {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SHOWING_KEY) ?? "null") as Partial<Showing> | null;
+    if (saved && typeof saved.code === "string" && GAMES.some((g) => g.id === saved.game))
+      return { kind: "show", code: saved.code, game: saved.game! };
+  } catch {
+    // Blocked or broken storage: start on the games.
+  }
+  return { kind: "form" };
+}
+
+function saveShowing(view: View): void {
+  try {
+    if (view.kind === "show") sessionStorage.setItem(SHOWING_KEY, JSON.stringify({ code: view.code, game: view.game }));
+    else sessionStorage.removeItem(SHOWING_KEY);
+  } catch {
+    // A reload goes back to the games, that's all.
+  }
+}
 
 export default function Tv() {
   useDocumentTitle("Yak Pack TV");
@@ -90,11 +114,15 @@ export default function Tv() {
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, []);
-  const [view, setView] = useState<View>({ kind: "form" });
+  const [view, setShownView] = useState<View>(loadShowing);
+  const setView = useCallback((next: View) => {
+    saveShowing(next);
+    setShownView(next);
+  }, []);
   const [creating, setCreating] = useState<Game | null>(null);
   // The remote's arrows move between the games, starting at the one the last room played (or the first).
   useArrowKeys("[data-arrow-start]");
-  const [last, setLast] = useState(0);
+  const [last, setLast] = useState(() => Math.max(0, view.kind === "show" ? GAMES.findIndex((g) => g.id === view.game) : 0));
 
   // A new room, made here: nobody's in it yet, and the first to join from a phone is the host.
   const create = async (game: Game) => {
@@ -115,23 +143,29 @@ export default function Tv() {
   };
 
   // Back from a room: to the games (the one just played still picked), to start another.
-  const exit = useCallback((reason?: "no_room" | "kicked") => {
-    setView({
-      kind: "form",
-      error: reason === "kicked" ? "The host disconnected this TV." : reason === "no_room" ? "That room has closed." : undefined,
-    });
-  }, []);
+  const exit = useCallback(
+    (reason?: "no_room" | "kicked") => {
+      setView({
+        kind: "form",
+        error: reason === "kicked" ? "The host disconnected this TV." : reason === "no_room" ? "That room has closed." : undefined,
+      });
+    },
+    [setView],
+  );
   // The host switched the room to another game: show that game's room (usually with the same code).
-  const moveTo = useCallback((moved: MovedMessage) => {
-    const game = GAMES.find((g) => g.id === moved.game)?.id;
-    // (Only a game with a TV screen, unless the TV was away when the host switched.)
-    if (!game) {
-      setView({ kind: "form", error: "That room switched to a game that isn't on TV." });
-      return;
-    }
-    setView({ kind: "show", code: moved.code, game });
-    setLast(GAMES.findIndex((g) => g.id === game));
-  }, []);
+  const moveTo = useCallback(
+    (moved: MovedMessage) => {
+      const game = GAMES.find((g) => g.id === moved.game)?.id;
+      // (Only a game with a TV screen, unless the TV was away when the host switched.)
+      if (!game) {
+        setView({ kind: "form", error: "That room switched to a game that isn't on TV." });
+        return;
+      }
+      setView({ kind: "show", code: moved.code, game });
+      setLast(GAMES.findIndex((g) => g.id === game));
+    },
+    [setView],
+  );
 
   if (view.kind === "show") {
     return view.game === "slice" ? (

@@ -16,13 +16,13 @@ const NAMES = { slice: "Slice", ballpark: "Ballpark", dibs: "Dibs", offside: "Of
 export async function showOnTv(
   game: keyof typeof NAMES,
   code = "KQTR",
-): Promise<{ ws: FakeWebSocket; user: ReturnType<typeof userEvent.setup> }> {
+): Promise<{ ws: FakeWebSocket; user: ReturnType<typeof userEvent.setup>; unmount: () => void }> {
   api({ [`POST /api/${game}/rooms`]: { code } });
-  const { user } = renderApp("/tv");
+  const { user, unmount } = renderApp("/tv");
   await user.click(screen.getByRole("button", { name: NAMES[game] }));
   await waitFor(() => expect(FakeWebSocket.all.length).toBeGreaterThan(0));
   const ws = FakeWebSocket.last();
   expect(ws.path).toBe(`/api/${game}/rooms/${code}/ws`);
   ws.accept();
-  return { ws, user };
+  return { ws, user, unmount };
 }

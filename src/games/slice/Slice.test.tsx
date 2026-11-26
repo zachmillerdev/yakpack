@@ -632,6 +632,30 @@ describe("the TV page", () => {
     await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/offside/rooms/KQTR/ws"));
     expect(FakeWebSocket.last().params.get("screen")).toBe("1");
   });
+
+  it("shows its room again after a reload, the game it's moved to included, until it leaves", async () => {
+    const { ws, unmount } = await showOnTv("slice");
+    const reload = async () => {
+      unmount();
+      const opened = FakeWebSocket.all.length;
+      const page = renderApp("/tv");
+      await waitFor(() => expect(FakeWebSocket.all.length).toBe(opened + 1));
+      const again = FakeWebSocket.last();
+      again.accept();
+      return { page, again };
+    };
+    act(() => ws.receive({ type: "moved", game: "dibs", code: "KQTR", by: "Ann" }));
+    await waitFor(() => expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws"));
+    const { page, again } = await reload();
+    expect(again.path).toBe("/api/dibs/rooms/KQTR/ws");
+    expect(again.params.get("screen")).toBe("1");
+    // A room that's closed since: back to the games, and a reload stays there.
+    act(() => again.receive({ type: "error", error: "no_room" }));
+    expect(await screen.findByText("That room has closed.")).toBeInTheDocument();
+    page.unmount();
+    renderApp("/tv");
+    expect(screen.getByRole("button", { name: "Dibs", description: "Create room" })).toBeInTheDocument();
+  });
 });
 
 describe("a daily pie room", () => {
