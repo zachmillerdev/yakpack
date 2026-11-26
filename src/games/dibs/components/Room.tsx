@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PLAYER_COLORS, type ClaimResult, type JoinError, type PublicPlayer, type RoomView, type Settings } from "../protocol";
-import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, ROUND_SECONDS, SIZES, TIME_UP_MS } from "../settings";
+import { PLAYER_COLORS, findersOf, type ClaimResult, type JoinError, type PublicPlayer, type RoomView, type Settings } from "../protocol";
+import { HIDDEN_POINTS, MAX_PLAYERS, MIN_WORD, MODES, ROUND_SECONDS, SIZES, TIME_UP_MS } from "../settings";
 import { getTheme } from "../themes";
 import { useRoom } from "../lib/useRoom";
 import { serverNow } from "../../../lib/rooms/clock";
@@ -17,6 +17,7 @@ import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import Grid from "./Grid";
 import { findPath } from "../solver";
 import Words, { useToast, type Toast } from "./Words";
+import { hiddenFinders, shareLine } from "../lib/finders";
 import WordLists from "./WordLists";
 import ui from "../../ballpark/components/ui.module.css";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
@@ -289,6 +290,22 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       <section className={ui.panel}>
         <div className={styles.settings}>
           <div>
+            <span className={ui.label}>Mode</span>
+            <div className={ui.seg} role="group" aria-label="Mode">
+              {MODES.map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  disabled={!isHost}
+                  aria-pressed={room.settings.mode === mode}
+                  onClick={() => set({ mode })}
+                >
+                  {mode === "dibs" ? "Dibs" : "Share"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
             <span className={ui.label}>Grid</span>
             <div className={ui.seg} role="group" aria-label="Grid size">
               {SIZES.map((size) => (
@@ -321,7 +338,12 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
             </div>
           </div>
         </div>
-        <p className={styles.note}>Each game gets a surprise theme. Theme words score double.</p>
+        <p className={styles.note}>
+          {room.settings.mode === "share"
+            ? "Everyone scores the words they find. Words only you find score double."
+            : "The first to find a word gets it."}{" "}
+          Each game gets a surprise theme. Theme words score double.
+        </p>
         <div className={styles.startRow}>
           {isHost ? (
             <>
@@ -373,9 +395,12 @@ function Round({
       return "bad";
     }
     const claim = room.claims.find((c) => c.word === word);
-    if (claim) {
+    const share = room.settings.mode === "share";
+    if (claim && (findersOf(claim).includes(you) || !share)) {
       showToast(
-        claim.by === you ? "{word} is already yours" : `Too slow! ${byId.get(claim.by)?.name ?? "Someone"} called dibs on {word}`,
+        findersOf(claim).includes(you)
+          ? "{word} is already yours"
+          : `Too slow! ${byId.get(claim.by)?.name ?? "Someone"} called dibs on {word}`,
         word,
       );
       return "old";
@@ -383,16 +408,17 @@ function Round({
     send({ type: "claim", word });
     const hidden = word === grid.hidden;
     const theme = grid.themeWords.includes(word);
-    // No points until the reveal at the end: nobody knows the score while playing.
+    // No points until the reveal at the end: nobody knows the score while playing (or, in Share, who else found it).
+    const got = share ? "Got it!" : "Dibs!";
     showToast(
-      hidden ? "⭐ {word} The best word!" : theme ? "{word} Dibs! A theme word" : "{word} Dibs!",
+      hidden ? "⭐ {word} The best word!" : theme ? `{word} ${got} A theme word` : `{word} ${got}`,
       word,
       hidden || theme ? "theme" : undefined,
     );
     return "good";
   };
 
-  const themeCount = room.claims.filter((c) => c.by === you && c.theme).length;
+  const themeCount = room.claims.filter((c) => c.theme && findersOf(c).includes(you)).length;
   return (
     <Play
       grid={grid}
@@ -472,8 +498,9 @@ function Over({
   const top = ranked[0];
   const tie = ranked.length > 1 && ranked[1].score === top?.score;
   const host = room.players.find((p) => p.isHost);
-  const finder = room.players.find((p) => p.id === room.hiddenBy);
+  const finders = hiddenFinders(room, you);
   const theme = grid ? getTheme(grid.theme) : undefined;
+  const share = room.settings.mode === "share";
   let place = 0;
   return (
     <div className={styles.column}>
@@ -503,6 +530,7 @@ function Over({
                 <span>
                   {p.name}
                   {p.id === you && " (you)"}
+                  {share && <small className={styles.standSub}>{shareLine(room, p.id)}</small>}
                 </span>
                 <span className={styles.pts}>{p.score}</span>
               </li>
@@ -533,16 +561,15 @@ function Over({
               className={styles.mini}
             />
             <p className={styles.hiddenCaption}>
-              ⭐ {finder ? <>{finder.id === you ? "You" : finder.name} found the best word:</> : "Nobody found the best word:"}{" "}
-              <b>{grid.hidden}</b>
-              {finder && ` · +${HIDDEN_POINTS}`}
+              ⭐ {finders ? `${finders} found the best word:` : "Nobody found the best word:"} <b>{grid.hidden}</b>
+              {finders && ` · +${HIDDEN_POINTS}`}
             </p>
           </section>
         )}
         <section className={ui.panel}>
           {room.missed.length > 0 && (
             <>
-              <span className={styles.kicker}>Nobody called dibs on</span>
+              <span className={styles.kicker}>{share ? "Nobody found" : "Nobody called dibs on"}</span>
               <div className={styles.missedChips}>
                 <Words words={room.missed} />
               </div>
@@ -565,17 +592,18 @@ function AllWords({ room, onBack }: { room: RoomView; onBack: () => void }) {
   const grid = room.grid!;
   const theme = getTheme(grid.theme);
   const byId = new Map(room.players.map((p) => [p.id, p]));
+  // (A word several players found, in Share, has no one colour: no dot.)
   const found = room.claims.map((c) => ({
     word: c.word,
     points: c.points,
     theme: c.theme,
     hidden: c.hidden,
-    color: byId.get(c.by)?.color,
+    color: c.also?.length ? undefined : byId.get(c.by)?.color,
   }));
   const legend = [
     ...new Map(
       room.claims.flatMap((c) => {
-        const p = byId.get(c.by);
+        const p = c.also?.length ? undefined : byId.get(c.by);
         return p ? [[p.name, p.color] as [string, number]] : [];
       }),
     ).entries(),
@@ -594,7 +622,7 @@ function AllWords({ room, onBack }: { room: RoomView; onBack: () => void }) {
           hidden={grid.hidden}
           hiddenFound={!!room.hiddenBy}
           missed={room.missed}
-          missedLabel="Nobody called dibs on"
+          missedLabel={room.settings.mode === "share" ? "Nobody found" : "Nobody called dibs on"}
           legend={legend}
         />
       </div>

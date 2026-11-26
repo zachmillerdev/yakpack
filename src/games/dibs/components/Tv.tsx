@@ -4,7 +4,7 @@
 // seconds' ticks, "Time's up!", the reveal), so phones only play their own words'.
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
+import { PLAYER_COLORS, findersOf, type PublicPlayer, type RoomView } from "../protocol";
 import { HIDDEN_POINTS, TIME_UP_MS } from "../settings";
 import { getTheme } from "../themes";
 import { findPath } from "../solver";
@@ -17,6 +17,7 @@ import SoundToggle from "../../ballpark/components/SoundToggle";
 import Grid from "./Grid";
 import Reveal from "./Reveal";
 import Words, { clock } from "./Words";
+import { hiddenFinders, shareLine } from "../lib/finders";
 import { FINAL_SECONDS, useFinalTicks } from "./Play";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
@@ -126,7 +127,7 @@ const dot = (p: PublicPlayer | undefined) => (
 
 function TvLobby({ room }: { room: RoomView }) {
   const host = room.players.find((p) => p.isHost);
-  const { size, seconds } = room.settings;
+  const { mode, size, seconds } = room.settings;
   return (
     <div className={tv.lobby}>
       <TvJoin game="dibs" code={room.code} />
@@ -140,7 +141,8 @@ function TvLobby({ room }: { room: RoomView }) {
         ))}
       </ul>
       <p className={tv.foot}>
-        {host ? `Waiting for ${host.name} to start` : "Waiting for players"} · {size}×{size} grid · {seconds / 60} min · a surprise theme
+        {host ? `Waiting for ${host.name} to start` : "Waiting for players"} · {size}×{size} grid · {seconds / 60} min ·{" "}
+        {mode === "share" ? "everyone scores what they find" : "a surprise theme"}
       </p>
     </div>
   );
@@ -192,7 +194,7 @@ function TvRound({ room }: { room: RoomView }) {
   const left = Math.min(deadline - now, deadline - startsAt);
   const final = !timeUp && left <= FINAL_SECONDS * 1000;
   const words = new Map<string, number>();
-  for (const c of room.claims) words.set(c.by, (words.get(c.by) ?? 0) + 1);
+  for (const c of room.claims) for (const id of findersOf(c)) words.set(id, (words.get(id) ?? 0) + 1);
   // Most words first (a count, not points: nobody knows the score until the reveal).
   const players = [...room.players].sort((a, b) => (words.get(b.id) ?? 0) - (words.get(a.id) ?? 0) || a.name.localeCompare(b.name));
   return (
@@ -246,7 +248,8 @@ function TvOver({ room }: { room: RoomView }) {
   const top = ranked[0];
   const tie = ranked.length > 1 && ranked[1].score === top?.score;
   const host = room.players.find((p) => p.isHost);
-  const finder = room.players.find((p) => p.id === room.hiddenBy);
+  const finders = hiddenFinders(room);
+  const share = room.settings.mode === "share";
   let place = 0;
   return (
     <div className={tv.over}>
@@ -260,12 +263,12 @@ function TvOver({ room }: { room: RoomView }) {
             className={styles.tvMini}
           />
           <p className={tv.caption}>
-            ⭐ {finder ? `${finder.name} found the best word:` : "Nobody found the best word:"} <b>{grid.hidden}</b>
-            {finder && ` · +${HIDDEN_POINTS}`}
+            ⭐ {finders ? `${finders} found the best word:` : "Nobody found the best word:"} <b>{grid.hidden}</b>
+            {finders && ` · +${HIDDEN_POINTS}`}
           </p>
           {room.missed.length > 0 && (
             <div className={tv.missed}>
-              <span className={styles.kicker}>Nobody called dibs on</span>
+              <span className={styles.kicker}>{share ? "Nobody found" : "Nobody called dibs on"}</span>
               <Words words={room.missed} />
             </div>
           )}
@@ -284,7 +287,10 @@ function TvOver({ room }: { room: RoomView }) {
             return (
               <li key={p.id} className={place === 0 && p.score > 0 ? styles.first : ""}>
                 <span aria-hidden="true">{MEDALS[place] ?? dot(p)}</span>
-                <span className={tv.name}>{p.name}</span>
+                <span className={tv.name}>
+                  {p.name}
+                  {share && <small className={styles.standSub}>{shareLine(room, p.id)}</small>}
+                </span>
                 <span className={styles.pts}>{p.score}</span>
               </li>
             );

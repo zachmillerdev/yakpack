@@ -3,13 +3,15 @@
 // reloaded when the room wakes, so an idle room costs nothing.
 //
 // The rules: everyone sees the same grid at once and races to find words. The first to send a word calls dibs on it:
-// it's theirs, and nobody else can score it. The round ends when the clock runs out. Then: standings, who found the
+// it's theirs, and nobody else can score it. Or, if the host picks Share, everyone who finds a word scores it, and a
+// word only one player found scores double once the round is over. The round ends when the clock runs out. Then: standings, who found the
 // hidden word (if anyone), and the best theme words nobody claimed.
 import { DurableObject } from "cloudflare:workers";
 import {
   PING,
   PONG,
   cleanName,
+  findersOf,
   type Claim,
   type ClaimResult,
   type ClientMessage,
@@ -19,7 +21,7 @@ import {
   type ServerMessage,
   type Settings,
 } from "../src/games/dibs/protocol";
-import { COUNTDOWN_SECONDS, GAME, MAX_PLAYERS, ROUND_SECONDS, SIZES } from "../src/games/dibs/settings";
+import { COUNTDOWN_SECONDS, GAME, MAX_PLAYERS, MODES, RARE_TIMES, ROUND_SECONDS, SIZES } from "../src/games/dibs/settings";
 import type { Env } from "./env";
 import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
@@ -100,7 +102,7 @@ export class DibsRoom extends DurableObject<Env> {
         phase: "lobby",
         hostId: null,
         players: [],
-        settings: { size: 5, seconds: 120 },
+        settings: { mode: "dibs", size: 5, seconds: 120 },
         gridId: null,
         themes: [],
         claims: [],
@@ -232,7 +234,8 @@ export class DibsRoom extends DurableObject<Env> {
         if (!isHost || room.phase === "playing") return;
         const size = SIZES.find((s) => s === msg.settings?.size);
         const seconds = ROUND_SECONDS.find((s) => s === msg.settings?.seconds);
-        if (size && seconds) room.settings = { size, seconds };
+        const mode = MODES.find((m) => m === msg.settings?.mode) ?? this.mode();
+        if (size && seconds) room.settings = { mode, size, seconds };
         break;
       }
       case "start":
@@ -254,10 +257,17 @@ export class DibsRoom extends DurableObject<Env> {
           reply({ word, result: "not_in_grid" });
           return;
         }
-        // The room handles one message at a time, so whoever's message arrives first gets the word.
+        // The room handles one message at a time, so whoever's message arrives first gets the word. (In Share,
+        // everyone who finds it scores it too.)
         const already = room.claims.find((c) => c.word === word);
+        if (already && !findersOf(already).includes(player.id) && this.mode() === "share") {
+          already.also = [...(already.also ?? []), player.id];
+          player.score += already.points;
+          reply({ word, result: "yours" });
+          break;
+        }
         if (already) {
-          reply({ word, result: already.by === player.id ? "yours" : "taken", by: already.by });
+          reply(findersOf(already).includes(player.id) ? { word, result: "yours" } : { word, result: "taken", by: already.by });
           return;
         }
         const points = wordPoints(grid, word);
@@ -387,6 +397,11 @@ export class DibsRoom extends DurableObject<Env> {
     this.broadcast();
   }
 
+  /** Dibs or Share (a room from before Share was added is Dibs). */
+  private mode(): Settings["mode"] {
+    return this.room?.settings.mode ?? "dibs";
+  }
+
   private grid(): ReturnType<typeof publicGrid> | null {
     const record = this.room?.gridId ? gridById(this.room.gridId) : null;
     return record ? publicGrid(record) : null;
@@ -412,6 +427,16 @@ export class DibsRoom extends DurableObject<Env> {
     const room = this.room!;
     room.phase = "over";
     room.deadline = null;
+    // Share: a word only one player found scores double (not the hidden word, worth plenty already).
+    if (this.mode() === "share") {
+      for (const c of room.claims) {
+        if (c.also?.length || c.hidden) continue;
+        const finder = room.players.find((p) => p.id === c.by);
+        if (finder) finder.score += c.points * (RARE_TIMES - 1);
+        c.points *= RARE_TIMES;
+        c.rare = true;
+      }
+    }
     const grid = this.grid();
     const players = room.players.filter((p) => !p.left && (p.score > 0 || p.connected));
     // One row per user: two players in the same browser (two tabs) share one, so only the first is saved.
@@ -424,7 +449,12 @@ export class DibsRoom extends DurableObject<Env> {
         gameType: GAME,
         // Only what the stats need (with the players' scores and places): the words stay in the room, for its
         // "All words", until the next round.
-        settings: { mode: "friends", size: room.settings.size, seconds: room.settings.seconds },
+        settings: {
+          mode: "friends",
+          size: room.settings.size,
+          seconds: room.settings.seconds,
+          ...(this.mode() === "share" && { share: true }),
+        },
         startedAt: room.startedAt ?? Date.now(),
         finishedAt: Date.now(),
         players: saved.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
@@ -492,7 +522,7 @@ export class DibsRoom extends DurableObject<Env> {
     return {
       code: room.code,
       phase: room.phase,
-      settings: room.settings,
+      settings: { ...room.settings, mode: this.mode() },
       players: room.players
         .filter((p) => !p.left)
         .map((p) => ({ id: p.id, name: p.name, isHost: p.id === hostId, connected: p.connected, score: p.score, color: p.color })),

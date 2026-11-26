@@ -2,12 +2,14 @@
 import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
 export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
-import type { SIZES, ROUND_SECONDS } from "./settings";
+import type { MODES, SIZES, ROUND_SECONDS } from "./settings";
 
 export type GridSize = (typeof SIZES)[number];
 export type RoundSeconds = (typeof ROUND_SECONDS)[number];
+export type Mode = (typeof MODES)[number];
 
 export interface Settings {
+  mode: Mode;
   size: GridSize;
   seconds: RoundSeconds;
 }
@@ -25,14 +27,22 @@ export interface PublicPlayer {
   color: number;
 }
 
-/** A word someone called dibs on. */
+/** A word someone called dibs on (or, in Share, found: `by` found it first). */
 export interface Claim {
   word: string;
   by: string;
+  /** Share: everyone else who found it, in the order they did. */
+  also?: string[];
+  /** Each finder's points for it. */
   points: number;
   theme: boolean;
   hidden: boolean;
+  /** Share, once the round is over: only one player found it, so it scored double. */
+  rare?: boolean;
 }
+
+/** Everyone who scored a word: in Dibs, whoever called dibs; in Share, everyone who found it (first finder first). */
+export const findersOf = (claim: Claim): string[] => [claim.by, ...(claim.also ?? [])];
 
 /** The round's grid. `words` (every word in it) and `hidden` are sent so the browser can check guesses at once. */
 export interface PublicGrid {

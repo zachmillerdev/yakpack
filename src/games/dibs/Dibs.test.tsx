@@ -376,7 +376,7 @@ const BOB: PublicPlayer = { id: "p2", name: "Bob", isHost: false, connected: tru
 const view = (over: Partial<RoomView> = {}): RoomView => ({
   code: "KQTR",
   phase: "lobby",
-  settings: { size: 5, seconds: 120 },
+  settings: { mode: "dibs", size: 5, seconds: 120 },
   players: [ANN, BOB],
   grid: null,
   claims: [],
@@ -401,21 +401,27 @@ async function inRoom(room: RoomView, you = "p1"): Promise<FakeWebSocket> {
 }
 
 describe("a room with friends", () => {
-  it("lets the host pick the grid and time, and start", async () => {
+  it("lets the host pick the mode, grid and time, and start", async () => {
     localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
     const { user } = renderApp("/dibs?room=KQTR");
     const ws = await inRoom(view());
     expect(screen.getByText("KQTR", { selector: "p" })).toBeInTheDocument();
     expect(screen.getByText("Players (2/8)")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Start game" })).toHaveLength(2);
+    expect(screen.getByText(/The first to find a word gets it/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Share" }));
     await user.click(screen.getByRole("button", { name: "6×6" }));
     await user.click(screen.getByRole("button", { name: "3 min" }));
     await user.click(screen.getAllByRole("button", { name: "Start game" })[0]);
     expect(ws.messages).toEqual([
-      { type: "settings", settings: { size: 6, seconds: 120 } },
-      { type: "settings", settings: { size: 5, seconds: 180 } },
+      { type: "settings", settings: { mode: "share", size: 5, seconds: 120 } },
+      { type: "settings", settings: { mode: "dibs", size: 6, seconds: 120 } },
+      { type: "settings", settings: { mode: "dibs", size: 5, seconds: 180 } },
       { type: "start" },
     ]);
+    // In Share, the note says how it works.
+    act(() => ws.receive({ type: "state", you: "p1", room: view({ settings: { mode: "share", size: 5, seconds: 120 } }) }));
+    expect(screen.getByText(/Everyone scores the words they find\. Words only you find score double\./)).toBeInTheDocument();
   });
 
   it("lets the host switch the room to Slice, and says so to the others there", async () => {
@@ -529,6 +535,31 @@ describe("a room with friends", () => {
   });
 });
 
+describe("a room in Share", () => {
+  it("sends a word someone else found (it's yours too), but not one you have", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    const { user } = renderApp("/dibs?room=KQTR");
+    const playing = view({
+      phase: "playing",
+      settings: { mode: "share", size: 5, seconds: 120 },
+      grid: GRID,
+      deadline: Date.now() + 60_000,
+      claims: [
+        { word: "cats", by: "p2", points: 2, theme: true, hidden: false },
+        { word: "rat", by: "p2", also: ["p1"], points: 2, theme: true, hidden: false },
+      ],
+    });
+    const ws = await inRoom(playing);
+    await user.keyboard("cats{Enter}");
+    expect(ws.messages.at(-1)).toEqual({ type: "claim", word: "cats" });
+    expect(screen.getByRole("status")).toHaveTextContent("CATS Got it! A theme word");
+    const sent = ws.messages.length;
+    await user.keyboard("rat{Enter}");
+    expect(ws.messages).toHaveLength(sent);
+    expect(screen.getByRole("status")).toHaveTextContent("RAT is already yours");
+  });
+});
+
 describe("a game's results", () => {
   it("traces the hidden word through the grid, numbered in order", async () => {
     api({
@@ -604,6 +635,48 @@ describe("the reveal at the end of a round with friends", () => {
     expect(screen.getByText(/Bob found it/)).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(10_000));
     expect(await screen.findByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+  });
+
+  it("in Share, adds a word to everyone who found it, says when only one player did, and shows who found how many", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    sessionStorage.clear();
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/dibs?room=KQTR");
+    await inRoom(
+      view({
+        phase: "over",
+        settings: { mode: "share", size: 5, seconds: 120 },
+        grid: GRID,
+        claims: [
+          { word: "dogs", by: "p2", also: ["p1"], points: 20, theme: true, hidden: true },
+          { word: "goat", by: "p1", points: 8, theme: true, hidden: false, rare: true },
+          { word: "cat", by: "p2", also: ["p1"], points: 2, theme: true, hidden: false },
+        ],
+        players: [
+          { ...ANN, score: 30 },
+          { ...BOB, score: 22 },
+        ],
+        hiddenBy: "p2",
+        missed: [{ word: "bird", points: 4, theme: true }],
+      }),
+    );
+    const score = (name: string) => screen.getByText(name, { selector: "li > span" }).closest("li")!.querySelector("b")!.textContent;
+    // CAT, found by both: +2 each.
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    expect(screen.getByText(/\+2 each · Bob and Ann/)).toBeInTheDocument();
+    expect([score("Ann"), score("Bob")]).toEqual(["2", "2"]);
+    // GOAT, Ann's alone: double.
+    await act(() => vi.advanceTimersByTimeAsync(600));
+    expect(screen.getByText("Only Ann ×2")).toBeInTheDocument();
+    expect([score("Ann"), score("Bob")]).toEqual(["10", "2"]);
+    await act(() => vi.advanceTimersByTimeAsync(2_400));
+    expect(screen.getByText(/Bob and Ann found it/)).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(await screen.findByRole("heading", { name: "You win! 🎉" })).toBeInTheDocument();
+    expect(screen.getByText("3 words · 1 rare")).toBeInTheDocument();
+    expect(screen.getByText("2 words")).toBeInTheDocument();
+    expect(screen.getByText(/Bob and you found the best word/)).toBeInTheDocument();
+    expect(screen.getByText("Nobody found")).toBeInTheDocument();
   });
 
   it("carries on, without counting anything twice, when the room sends an update mid-reveal (a reconnect, say)", async () => {
@@ -859,6 +932,36 @@ describe("with a TV showing the room", () => {
 });
 
 describe("the TV page, with a Dibs room", () => {
+  it("in Share, says so in the lobby, counts a word for everyone who found it, and shows who found how many", async () => {
+    const { ws } = await showOnTv("dibs");
+    const share = { mode: "share", size: 5, seconds: 120 } as const;
+    const show = (room: Partial<RoomView>) =>
+      act(() => ws.receive({ type: "state", you: "", room: view({ screens: 1, settings: share, ...room }) }));
+    show({});
+    expect(screen.getByText("Waiting for Ann to start · 5×5 grid · 2 min · everyone scores what they find")).toBeInTheDocument();
+    const claims = [
+      { word: "cats", by: "p2", also: ["p1"], points: 6, theme: true, hidden: false },
+      { word: "rat", by: "p2", points: 2, theme: true, hidden: false },
+    ];
+    show({ phase: "playing", grid: GRID, startsAt: Date.now() - 500, deadline: Date.now() + 59_500, claims });
+    const counts = within(screen.getByRole("list", { name: "Words so far" }));
+    expect(counts.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Bob2", "Ann1"]);
+    show({
+      phase: "over",
+      grid: GRID,
+      claims: [claims[0], { ...claims[1], points: 4, rare: true }],
+      players: [
+        { ...ANN, score: 6 },
+        { ...BOB, score: 10 },
+      ],
+      missed: [{ word: "bird", points: 4, theme: true }],
+      revealSkipped: true,
+    });
+    expect(await screen.findByText("2 words · 1 rare", undefined, { timeout: 3_000 })).toBeInTheDocument();
+    expect(screen.getByText("1 word")).toBeInTheDocument();
+    expect(screen.getByText("Nobody found")).toBeInTheDocument();
+  });
+
   it("shows its lobby, the round's word counts, the reveal and the standings", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { ws } = await showOnTv("dibs");

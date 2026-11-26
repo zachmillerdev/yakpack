@@ -1558,3 +1558,11 @@
   margin: 0;
   font-weight: 600;
 }
+
+/* Share's line under a player in the standings: how many words, and how many only they found. */
+.standSub {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}

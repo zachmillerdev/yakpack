@@ -215,7 +215,7 @@ describe("with friends", () => {
     const view = await players[0].state((r) => r.players.length === 8);
     expect(view.players.map((p) => p.color)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(view.players[0].isHost).toBe(true);
-    expect(view.settings).toEqual({ size: 5, seconds: 120 });
+    expect(view.settings).toEqual({ mode: "dibs", size: 5, seconds: 120 });
     expect(view.grid).toBeNull();
     expect(await refused("dibs", code, "Ivy")).toBe("room_full");
   });
@@ -237,13 +237,61 @@ describe("with friends", () => {
     expect(view.players.map((p) => p.name)).toEqual(["Ann", "Zed", secondName]);
   });
 
-  it("lets only the host change settings, to allowed sizes and times", async () => {
+  it("lets only the host change settings, to allowed modes, sizes and times", async () => {
     const { players } = await lobby("Ann", "Bob");
-    players[1].send({ type: "settings", settings: { size: 6, seconds: 60 } });
-    players[0].send({ type: "settings", settings: { size: 7, seconds: 60 } });
-    players[0].send({ type: "settings", settings: { size: 6, seconds: 180 } });
-    const view = await players[0].state((r) => r.settings.size === 6);
-    expect(view.settings).toEqual({ size: 6, seconds: 180 });
+    players[1].send({ type: "settings", settings: { mode: "share", size: 6, seconds: 60 } });
+    players[0].send({ type: "settings", settings: { mode: "dibs", size: 7, seconds: 60 } });
+    players[0].send({ type: "settings", settings: { mode: "share", size: 6, seconds: 180 } });
+    let view = await players[0].state((r) => r.settings.size === 6);
+    expect(view.settings).toEqual({ mode: "share", size: 6, seconds: 180 });
+    // An unknown mode keeps the one there is.
+    players[0].send({ type: "settings", settings: { mode: "teams" as never, size: 5, seconds: 180 } });
+    view = await players[0].state((r) => r.settings.size === 5);
+    expect(view.settings.mode).toBe("share");
+  });
+
+  it("in Share, gives a word to everyone who finds it, and doubles a word only one player found", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    players[0].send({ type: "settings", settings: { mode: "share", size: 5, seconds: 120 } });
+    players[0].send({ type: "start" });
+    let view = await players[0].state((r) => r.phase === "playing");
+    const grid = view.grid!;
+    const [both, annOnly] = grid.words.filter((w) => w !== grid.hidden);
+    await skipCountdown(code);
+
+    players[0].send({ type: "claim", word: both });
+    expect(await claimed(players[0])).toEqual({ word: both, result: "yours" });
+    // Bob finds it too: it's his as well (not "taken"), and sending it again changes nothing.
+    players[1].send({ type: "claim", word: both });
+    expect(await claimed(players[1])).toEqual({ word: both, result: "yours" });
+    players[1].send({ type: "claim", word: both });
+    expect(await claimed(players[1])).toEqual({ word: both, result: "yours" });
+    players[0].send({ type: "claim", word: annOnly });
+    expect((await claimed(players[0])).result).toBe("yours");
+    // The hidden word, found by Bob alone: not doubled (it's worth plenty already).
+    players[1].send({ type: "claim", word: grid.hidden });
+    expect((await claimed(players[1])).result).toBe("yours");
+
+    view = await players[0].state((r) => r.claims.length === 3);
+    expect(view.claims.map((c) => [c.word, c.by, c.also])).toEqual([
+      [grid.hidden, players[1].id, undefined],
+      [annOnly, players[0].id, undefined],
+      [both, players[0].id, [players[1].id]],
+    ]);
+
+    await editRoom<{ deadline: number }>("dibs", code, (r) => (r.deadline = Date.now() - 1));
+    await runDurableObjectAlarm(roomStub("dibs", code));
+    view = await players[0].state((r) => r.phase === "over");
+    expect(view.claims.map((c) => [c.word, c.points, !!c.rare])).toEqual([
+      [grid.hidden, wordPoints(grid, grid.hidden), false],
+      [annOnly, wordPoints(grid, annOnly) * 2, true],
+      [both, wordPoints(grid, both), false],
+    ]);
+    expect(view.players.map((p) => p.score)).toEqual([
+      wordPoints(grid, both) + wordPoints(grid, annOnly) * 2,
+      wordPoints(grid, both) + wordPoints(grid, grid.hidden),
+    ]);
+    expect((await savedFriendsGame(view.gameId!)).settings).toEqual({ mode: "friends", size: 5, seconds: 120, share: true });
   });
 
   it("gives a word to whoever calls dibs first, and nobody else", async () => {

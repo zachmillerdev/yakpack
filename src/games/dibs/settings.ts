@@ -12,6 +12,10 @@ export const COUNTDOWN_SECONDS = 3;
 export const TIME_UP_MS = 1400;
 /** With friends: what the host can choose. */
 export const SIZES = [5, 6] as const;
+/** How words are shared out: "dibs", the first to find a word gets it; "share", everyone who finds it scores it, and
+ * a word only one player found scores double (RARE_TIMES, not the hidden word: it's worth plenty already). */
+export const MODES = ["dibs", "share"] as const;
+export const RARE_TIMES = 2;
 export const ROUND_SECONDS = [60, 120, 180] as const;
 export const MAX_PLAYERS = 8;
 /** The shortest word that counts. */
