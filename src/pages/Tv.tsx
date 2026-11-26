@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useArrowKeys } from "../lib/useArrowKeys";
 import type { MovedMessage } from "../lib/rooms/switch";
-import { HEIGHT, WIDTH, useFit } from "../lib/rooms/tv/TvStage";
+import { WIDTH, useFit } from "../lib/rooms/tv/TvStage";
 import SliceTv from "../games/slice/components/Tv";
 import DibsTv from "../games/dibs/components/Tv";
 import BallparkTv from "../games/ballpark/components/Tv";
@@ -70,6 +70,9 @@ const GAMES: { id: Game; name: string; title: ReactNode; tagline: string; deco: 
 
 /** Narrower than this (a phone), the games are listed one above the other instead of scaled up to fill a TV. */
 const NARROW = 700;
+/** On a TV, the games are laid out this tall (and as wide as a room's screen), then scaled to fill the space below
+ * the name: shorter than a room's screen, so the cards come out bigger. */
+const GAMES_HEIGHT = 420;
 /** Up to this many games sit in one row on a TV; more take two rows of smaller cards. */
 const ONE_ROW = 5;
 
@@ -209,7 +212,7 @@ export default function Tv() {
   );
 
   // Scaled to fit below the flags, the name and the mountains.
-  const zoom = narrow ? undefined : Math.min(fit, (window.innerHeight - fitTop) / HEIGHT) * 0.94;
+  const zoom = narrow ? undefined : Math.min(fit, (window.innerHeight - fitTop) / GAMES_HEIGHT) * 0.94;
   return (
     <div className={`${yak.page} ${s.screen} ${narrow ? s.narrow : ""}`}>
       <PrayerFlags />
@@ -228,7 +231,7 @@ export default function Tv() {
         <Mountains />
       </header>
       <div className={s.fit} ref={fitRef}>
-        <main className={s.canvas} style={zoom ? { zoom, width: WIDTH, height: HEIGHT } : undefined}>
+        <main className={s.canvas} style={zoom ? { zoom, width: WIDTH, height: GAMES_HEIGHT } : undefined}>
           {/* (What pressing a game does, for a screen reader.) */}
           <span id="tv-create" hidden>
             Create room

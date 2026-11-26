@@ -1,5 +1,5 @@
 /* The /tv page's start screen (before a room is shown), in Yak Pack's night colours (YakPack.module.css's .page), with
-   every game's card in that game's own look. On a TV it's laid out at 960 × 540 and scaled to fill the screen, like a
+   every game's card in that game's own look. On a TV it's laid out at 960 × 420 and scaled to fill the screen, like a
    room's screen, with the cards in a row; on a phone they're listed one above the other. */
 .screen {
   /* The shared form parts (ui.module.css) read these names: Yak Pack's colours. */
@@ -43,7 +43,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px 38px 18px;
+  padding: 14px 24px 16px;
 }
 
 /* Yak Pack's name, a link home. */
@@ -89,8 +89,8 @@
   gap: 10px;
   flex: 1;
   max-width: 230px;
-  height: 300px;
-  padding: 20px 14px;
+  height: 330px;
+  padding: 22px 16px;
   border: 0;
   border-radius: 22px;
   font: inherit;
@@ -104,7 +104,7 @@
 .twoRows .card {
   flex-basis: 150px;
   max-width: 160px;
-  height: 205px;
+  height: 180px;
   gap: 6px;
   padding: 14px 10px;
 }
@@ -132,13 +132,13 @@
 }
 
 .icon {
-  width: 66px;
-  height: 66px;
+  width: 76px;
+  height: 76px;
 }
 
 .cardTitle {
   margin: 0;
-  font-size: 2.3rem;
+  font-size: 2.5rem;
   line-height: 1;
 }
 
@@ -152,7 +152,7 @@
 }
 
 .tagline {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   line-height: 1.4;
 }
 
