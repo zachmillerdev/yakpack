@@ -34,6 +34,8 @@ run_worker_first = [
   "/dibs/*",
   "/offside",
   "/offside/*",
+  "/betcha",
+  "/betcha/*",
   "/think-twice",
   "/think-twice/*",
 ]
@@ -129,3 +131,12 @@ class_name = "OffsideRoom"
 [[migrations]]
 tag = "v4"
 new_sqlite_classes = ["OffsideRoom"]
+
+# Betcha rooms: one Durable Object per room code.
+[[durable_objects.bindings]]
+name = "BETCHA_ROOMS"
+class_name = "BetchaRoom"
+
+[[migrations]]
+tag = "v5"
+new_sqlite_classes = ["BetchaRoom"]

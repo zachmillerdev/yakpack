@@ -7,7 +7,7 @@ import { renderApp } from "./render";
 import { FakeWebSocket } from "./socket";
 
 /** The games' cards on /tv, by name. */
-const NAMES = { slice: "Slice", ballpark: "Ballpark", dibs: "Dibs", offside: "Offside" } as const;
+const NAMES = { slice: "Slice", ballpark: "Ballpark", dibs: "Dibs", offside: "Offside", betcha: "Betcha" } as const;
 
 /**
  * Opens /tv, presses `game`'s card, and makes a room (`code`). Gives the TV's connection to the room, open, and the

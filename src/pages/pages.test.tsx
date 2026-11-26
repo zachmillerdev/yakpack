@@ -22,11 +22,12 @@ describe("Yak Pack", () => {
       "Ballpark",
       "Dibs",
       "Offside",
+      "Betcha",
       "Her name",
       "Think Twice",
     ]);
     expect(cards[1]).toHaveTextContent(/Up to 8 players/);
-    await user.click(cards[5]);
+    await user.click(cards[6]);
     expect(location.current).toBe("/think-twice");
   });
 

@@ -49,6 +49,7 @@ const SOUNDS: SoundName[] = [
   "onside",
   "drumRoll",
   "fullTime",
+  "provedIt",
 ];
 
 const tap = () => window.dispatchEvent(new Event("click"));

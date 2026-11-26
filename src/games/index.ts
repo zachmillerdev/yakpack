@@ -12,6 +12,8 @@ import Dibs from "./dibs/Dibs";
 import { MAX_PLAYERS as DIBS_MAX_PLAYERS } from "./dibs/settings";
 import Offside from "./offside/Offside";
 import { MAX_PLAYERS as OFFSIDE_MAX_PLAYERS } from "./offside/settings";
+import Betcha from "./betcha/Betcha";
+import { MAX_PLAYERS as BETCHA_MAX_PLAYERS, MIN_PLAYERS as BETCHA_MIN_PLAYERS } from "./betcha/settings";
 
 export interface Game {
   /** The game's address after /games/, like "think-twice" for /games/think-twice. */
@@ -55,6 +57,13 @@ export const GAMES: Game[] = [
     tagline: "Pick Premier League players that rack up the biggest number, without going offside.",
     facts: [`Up to ${OFFSIDE_MAX_PLAYERS} players`],
     Component: Offside,
+  },
+  {
+    slug: "betcha",
+    title: "Betcha",
+    tagline: "Bid on how many you can name. Then prove it.",
+    facts: [`${BETCHA_MIN_PLAYERS} to ${BETCHA_MAX_PLAYERS} players`],
+    Component: Betcha,
   },
   {
     slug: "her-name",

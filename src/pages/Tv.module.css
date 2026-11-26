@@ -215,6 +215,21 @@
   color: #145c33;
 }
 
+.betcha {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(31, 26, 46, 0.07) 1px, transparent 0) 0 0 / 14px 14px,
+    #fff4e0;
+  color: #7a6f86;
+}
+.betcha .cardTitle {
+  font-family: "Bowlby One", "Arial Black", sans-serif;
+  font-weight: 400;
+  color: #1f1a2e;
+}
+.betcha .cardTitle span {
+  color: #e5403b;
+}
+
 /* A little touch of each game in the card's corner. */
 .deco {
   position: absolute;
@@ -293,6 +308,18 @@
 }
 
 /* Offside's: the rule, on a referee's yellow card. */
+.betTicket {
+  padding: 2px 12px;
+  border: 2px dashed #e5403b;
+  border-radius: 8px;
+  background: #fde3dc;
+  font:
+    400 1.1rem "Bowlby One",
+    sans-serif;
+  color: #e5403b;
+  transform: rotate(-6deg);
+}
+
 .refCard {
   padding: 8px 6px;
   border-radius: 4px;

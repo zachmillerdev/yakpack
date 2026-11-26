@@ -221,7 +221,7 @@ describe("in a room", () => {
     const ws = await inRoom();
     await user.click(screen.getByRole("button", { name: "Change" }));
     const card = within(screen.getByRole("dialog", { name: "Pick a game" }));
-    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["×", "Slice", "BallparkPlaying", "Dibs", "Offside"]);
+    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["×", "Slice", "BallparkPlaying", "Dibs", "Offside", "Betcha"]);
     await user.click(card.getByRole("button", { name: /Offside/ }));
     expect(ws.messages).toEqual([{ type: "switchGame", game: "offside" }]);
     act(() => ws.receive({ type: "moved", game: "offside", code: "KQTR", by: "Ann" }));

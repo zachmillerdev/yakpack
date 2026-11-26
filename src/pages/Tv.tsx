@@ -1,6 +1,6 @@
 // The /tv page: show a room with friends on a TV (or any big screen) that everyone can see, while phones are the
 // controllers. Open it on the TV and make a new room there (every game on one screen: pick one with the remote's
-// arrows, or the mouse, and press it): then everyone joins from their phones, and the first to join is the host. Slice, Ballpark, Dibs and Offside.
+// arrows, or the mouse, and press it): then everyone joins from their phones, and the first to join is the host. Slice, Ballpark, Dibs, Offside and Betcha.
 import { useCallback, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -11,17 +11,19 @@ import SliceTv from "../games/slice/components/Tv";
 import DibsTv from "../games/dibs/components/Tv";
 import BallparkTv from "../games/ballpark/components/Tv";
 import OffsideTv from "../games/offside/components/Tv";
+import BetchaTv from "../games/betcha/components/Tv";
 import ui from "../games/ballpark/components/ui.module.css";
 import sliceStyles from "../games/slice/Slice.module.css";
 import dibsStyles from "../games/dibs/Dibs.module.css";
 import ballparkStyles from "../games/ballpark/Ballpark.module.css";
 import offsideStyles from "../games/offside/Offside.module.css";
+import betchaStyles from "../games/betcha/Betcha.module.css";
 import yak from "./YakPack.module.css";
 import { Mountains, PrayerFlags } from "./YakPack";
 import Yak from "./Yak";
 import s from "./Tv.module.css";
 
-type Game = "slice" | "ballpark" | "dibs" | "offside";
+type Game = "slice" | "ballpark" | "dibs" | "offside" | "betcha";
 /** The games with a TV screen, in Yak Pack's order, each shown as its own title is (Ballpark's PARK in amber, say). */
 const GAMES: { id: Game; name: string; title: ReactNode; tagline: string; deco: ReactNode }[] = [
   {
@@ -65,6 +67,17 @@ const GAMES: { id: Game; name: string; title: ReactNode; tagline: string; deco: 
     title: "Offside",
     tagline: "Pick the biggest numbers without going offside.",
     deco: <span className={`${s.deco} ${s.refCard}`}>MAX 3</span>,
+  },
+  {
+    id: "betcha",
+    name: "Betcha",
+    title: (
+      <>
+        Bet<span>cha</span>
+      </>
+    ),
+    tagline: "Bid on how many you can name. Then prove it.",
+    deco: <span className={`${s.deco} ${s.betTicket}`}>9</span>,
   },
 ];
 
@@ -178,6 +191,10 @@ export default function Tv() {
     ) : view.game === "ballpark" ? (
       <div className={ballparkStyles.page}>
         <BallparkTv key={view.code} code={view.code} onExit={exit} onMoved={moveTo} />
+      </div>
+    ) : view.game === "betcha" ? (
+      <div className={betchaStyles.page}>
+        <BetchaTv key={view.code} code={view.code} onExit={exit} onMoved={moveTo} />
       </div>
     ) : view.game === "offside" ? (
       <div className={offsideStyles.page}>

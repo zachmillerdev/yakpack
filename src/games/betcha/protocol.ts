@@ -1,0 +1,145 @@
+// Messages between a Betcha player's browser (or a TV) and the room server, over a WebSocket. Shared by both sides.
+import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
+import type { NAME_MINUTES, ROUND_COUNTS } from "./settings";
+export { PING, PONG } from "../../lib/rooms/heartbeat";
+export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
+
+export interface Settings {
+  rounds: (typeof ROUND_COUNTS)[number];
+  minutes: (typeof NAME_MINUTES)[number];
+}
+
+/**
+ * lobby → for each face-off: intro (who's playing, the category) → bidding → betting (skipped with nobody sitting out)
+ * → naming (after a 3-2-1) → judging (open categories only) → result → … → over (the standings).
+ */
+export type Phase = "lobby" | "intro" | "bidding" | "betting" | "naming" | "judging" | "result" | "over";
+
+export interface PublicPlayer {
+  id: string;
+  name: string;
+  isHost: boolean;
+  connected: boolean;
+  score: number;
+  /** Their colour (an index into PLAYER_COLORS). */
+  color: number;
+  /** This game so far: face-offs where they named enough, of those they had to, and "Prove it!"s that paid off. */
+  proved: number;
+  tried: number;
+  called: number;
+  /** Points won or lost betting. */
+  bets: number;
+}
+
+export interface ShownCategory {
+  id: string;
+  title: string;
+  /** How many answers there are, or null for an open category (the host judges it). */
+  total: number | null;
+}
+
+/** A player sitting out's bet: that the one naming makes it (true), doesn't (false), or no bet (null). */
+export interface Bet {
+  playerId: string;
+  makes: boolean | null;
+}
+
+export interface FaceoffResult {
+  /** Named enough (in an open category, after the host's judging). */
+  made: boolean;
+  /** How many counted. */
+  got: number;
+  /** Who scored the bid. */
+  winner: string;
+  /** Each bet, with the points it won or lost. */
+  bets: { playerId: string; makes: boolean; points: number }[];
+  /** A listed category's answers nobody named, for "Missed". */
+  missed: string[];
+  /** The ending came early: they named enough before time was up. */
+  early: boolean;
+}
+
+export interface Faceoff {
+  /** Which face-off this is (0 first) of `count` in the game, and its round (0 first). */
+  index: number;
+  count: number;
+  round: number;
+  /** The two players: `a` bids first. */
+  a: string;
+  b: string;
+  category: ShownCategory;
+  /** Whose turn it is to bid. */
+  turn: string | null;
+  /** The highest bid so far, and the most anyone can bid. */
+  bid: { by: string; n: number } | null;
+  maxBid: number;
+  /** Once someone's said "Prove it!": who's naming them, and who called it. */
+  namer: string | null;
+  caller: string | null;
+  bets: Bet[];
+  /** Everything named so far (the answers' names, or for an open category, what was typed). */
+  named: string[];
+  /** Open categories: who judges, and which answers they've struck out (by their place in `named`). */
+  judge: string | null;
+  struck: number[];
+  /** Naming starts at `startsAt` (after the 3-2-1). */
+  startsAt: number | null;
+  /** When this step ends: the intro, a bid's time, the bets, the naming, the judging. */
+  deadline: number | null;
+  /** When the face-off ended, and how it went (once it's over). */
+  endedAt: number | null;
+  result: FaceoffResult | null;
+}
+
+export interface RoomView {
+  code: string;
+  phase: Phase;
+  settings: Settings;
+  players: PublicPlayer[];
+  /** The face-off on now (or the last one, at the end). */
+  faceoff: Faceoff | null;
+  /** The game's face-offs, in order: who plays whom. */
+  schedule: { a: string; b: string }[];
+  /** How many TVs are showing the room (see /tv). */
+  screens: number;
+  /** At a result: a TV has played it, so the host can move on. */
+  revealDone: boolean;
+}
+
+export type ClientMessage =
+  | { type: "settings"; settings: Settings }
+  | { type: "start" }
+  | { type: "playAgain" }
+  | { type: "lobby" }
+  /** "Betcha I can name n." */
+  | { type: "bid"; n: number }
+  | { type: "prove" }
+  | { type: "bet"; makes: boolean | null }
+  /** One answer, while naming them. */
+  | { type: "answer"; text: string }
+  /** An open category: done naming (once there are enough). */
+  | { type: "done" }
+  /** The judge: strike an answer out (or put it back), then say they're done. */
+  | { type: "strike"; index: number; out: boolean }
+  | { type: "judged" }
+  /** The host moves on from a result. */
+  | { type: "next" }
+  | { type: "kick"; playerId: string }
+  | { type: "dropScreens" }
+  | SwitchGameMessage
+  | { type: "rename"; name: string }
+  | { type: "leave" }
+  /** From a TV only: it has played the result. */
+  | { type: "revealDone" };
+
+/** Up to 4 players' colours: cherry, blue, mint and gold. Index = PublicPlayer.color. */
+export const PLAYER_COLORS = ["#e5403b", "#2f7fd8", "#12a37a", "#c98a00"];
+
+export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked";
+
+export type ServerMessage =
+  | { type: "welcome"; playerId: string; token: string }
+  | { type: "state"; room: RoomView; you: string; now?: number }
+  | { type: "error"; error: JoinError }
+  | { type: "notice"; message: string }
+  | MovedMessage;

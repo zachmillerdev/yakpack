@@ -43,7 +43,9 @@ export type SoundName =
   | "flagUp"
   | "onside"
   | "drumRoll"
-  | "fullTime";
+  | "fullTime"
+  // Betcha
+  | "provedIt";
 
 export interface PlayOptions {
   /** 0 to 1. Things that happen to other players are played quieter than your own. */
@@ -827,7 +829,26 @@ const SOUNDS: Record<SoundName, (v: Voice) => void> = {
     SOUNDS.winner(after);
     crowd(after, { t: 0.3, d: 1.6, g: 0.22, swell: 0.3 });
   },
+
+  // Betcha
+  /** Proved it: the rubber stamp thuds onto the paper as it lands (0.45s in), then a bright bell chord rings out. */
+  provedIt: (v) => {
+    part(v, { f: 150, to: 60, t: 0.45, d: 0.18, g: 0.4 });
+    noise(v, { t: 0.45, d: 0.06, g: 0.28, freq: 1200, q: 0.7 });
+    [76, 79, 84].forEach((n, i) => ding(v, midi(n), 0.51 + i * 0.03));
+  },
 };
+
+/** A ringing bell (Betcha's "Proved it"): a few out-of-tune overtones, the higher ones dying sooner. */
+function ding(v: Voice, f: number, t: number, d = 1.3, g = 0.08): void {
+  for (const [m, level, len] of [
+    [1, 1, 1],
+    [2.76, 0.4, 0.5],
+    [5.4, 0.2, 0.25],
+    [8.9, 0.08, 0.12],
+  ])
+    part(v, { f: f * m, t, d: d * len, g: g * level });
+}
 
 // ── Music ────────────────────────────────────────────────────────────────
 // Background loops, written in the same voices as the sound effects and in C major, so the effects (which are in C

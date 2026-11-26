@@ -6,7 +6,13 @@ import type { Env } from "./env";
 
 /** Each switchable game's rooms. */
 export function switchRooms(env: Env, game: SwitchGame): DurableObjectNamespace {
-  return { slice: env.SLICE_ROOMS, ballpark: env.BALLPARK_ROOMS, dibs: env.DIBS_ROOMS, offside: env.OFFSIDE_ROOMS }[game];
+  return {
+    slice: env.SLICE_ROOMS,
+    ballpark: env.BALLPARK_ROOMS,
+    dibs: env.DIBS_ROOMS,
+    offside: env.OFFSIDE_ROOMS,
+    betcha: env.BETCHA_ROOMS,
+  }[game];
 }
 
 function randomCode(): string {

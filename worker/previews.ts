@@ -47,6 +47,12 @@ const GAMES: Record<string, Preview & { name: string }> = {
     description: "Rack up the biggest number without going offside. A Premier League game, daily or with friends.",
     image: "/og/offside.png",
   },
+  betcha: {
+    name: "Betcha",
+    title: "Betcha",
+    description: "Betcha can't name that many. A face-off game for 2 to 4 players: bid, then prove it.",
+    image: "/og/games.png?v=2",
+  },
   "think-twice": {
     name: "Think Twice",
     title: "Think Twice",

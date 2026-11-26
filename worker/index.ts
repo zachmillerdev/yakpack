@@ -19,6 +19,8 @@
 //   POST /api/offside/daily/:day/…        Offside's Daily: start it, then save your team (offside.ts)
 //   POST /api/offside/rooms               Offside: creates a room (with friends)
 //   GET  /api/offside/rooms/:code/ws      Offside: joins a room (WebSocket), handled by the OffsideRoom Durable Object
+//   POST /api/betcha/rooms                Betcha: creates a room
+//   GET  /api/betcha/rooms/:code/ws       Betcha: joins a room (WebSocket), handled by the BetchaRoom Durable Object
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
 //   GET  /api/auth/google                 Sign in with Google (auth.ts); /api/auth/google/callback is Google's way back
 //   POST /api/auth/signout                Sign out: this browser is a fresh guest from then on
@@ -63,6 +65,7 @@ export { BallparkRoom } from "./ballpark-room";
 export { SliceRoom } from "./slice-room";
 export { DibsRoom } from "./dibs-room";
 export { OffsideRoom } from "./offside-room";
+export { BetchaRoom } from "./betcha-room";
 
 /** Games with multiplayer rooms, by the name in their address (/api/<game>/rooms). */
 const ROOM_GAMES = {
@@ -70,6 +73,7 @@ const ROOM_GAMES = {
   slice: (env: Env) => env.SLICE_ROOMS,
   dibs: (env: Env) => env.DIBS_ROOMS,
   offside: (env: Env) => env.OFFSIDE_ROOMS,
+  betcha: (env: Env) => env.BETCHA_ROOMS,
 } as const;
 type RoomGame = keyof typeof ROOM_GAMES;
 
@@ -361,10 +365,10 @@ export default {
       }
     }
 
-    const create = pathname.match(/^\/api\/(ballpark|slice|dibs|offside)\/rooms$/);
+    const create = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha)\/rooms$/);
     if (create) return createRoom(request, env, ROOM_GAMES[create[1] as RoomGame](env));
 
-    const join = pathname.match(/^\/api\/(ballpark|slice|dibs|offside)\/rooms\/([A-Za-z]+)\/ws$/);
+    const join = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha)\/rooms\/([A-Za-z]+)\/ws$/);
     if (join) {
       const code = join[2].toUpperCase();
       if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);
