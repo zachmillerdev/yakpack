@@ -8,6 +8,7 @@ import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import OptionPicker from "../../ballpark/components/OptionPicker";
+import { varMs } from "../lib/var";
 import { RuleBar, bestLine, pickIsOffside, pickSummary, ruleTitle } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
@@ -323,12 +324,30 @@ function PickStats({ pick, room }: { pick: ShownPick; room: RoomView }) {
   return <span className={styles.answerStats}>{pickSummary(pick, q)}</span>;
 }
 
+/** How long the host waits past the TV's VAR check for it to say it's done, before Next round comes on anyway. */
+const TV_LATE_MS = 5_000;
+
+/** With a TV: false until the TV has finished its VAR check (or should have, a while ago: it's gone, say). */
+function useTvDone(room: RoomView): boolean {
+  const tv = room.screens > 0;
+  const [late, setLate] = useState(false);
+  const answers = room.answers.length;
+  useEffect(() => {
+    if (!tv) return;
+    const id = setTimeout(() => setLate(true), varMs(answers) + TV_LATE_MS);
+    return () => clearTimeout(id);
+  }, [tv, answers]);
+  return !tv || room.revealDone || late;
+}
+
 function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
   const q = room.question!;
   const last = room.index + 1 >= room.count;
   const host = room.players.find((p) => p.isHost);
+  // With a TV, Next round waits for its VAR check, so the host can't cut it short.
+  const tvDone = useTvDone(room);
   const next = isHost ? (
-    <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "next" })}>
+    <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={!tvDone} onClick={() => send({ type: "next" })}>
       {last ? "See final standings" : "Next round"}
     </button>
   ) : (

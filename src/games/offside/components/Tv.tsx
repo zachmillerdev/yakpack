@@ -31,7 +31,7 @@ interface Props {
 }
 
 export default function OffsideTv({ code, onExit, onMoved }: Props) {
-  const { room, status, error, moved } = useRoomScreen(code);
+  const { room, status, error, moved, send } = useRoomScreen(code);
   useRoomSounds(room);
   useEffect(() => {
     if (moved) onMoved(moved);
@@ -67,7 +67,7 @@ export default function OffsideTv({ code, onExit, onMoved }: Props) {
         </header>
         {room.phase === "lobby" && <TvLobby room={room} />}
         {room.phase === "question" && <TvQuestion key={room.index} room={room} />}
-        {room.phase === "reveal" && <TvReveal key={room.index} room={room} />}
+        {room.phase === "reveal" && <TvReveal key={room.index} room={room} onDone={() => send({ type: "revealDone" })} />}
         {room.phase === "over" && <TvFinal room={room} />}
       </TvStage>
     </>
@@ -185,7 +185,7 @@ function useElapsed(): number {
 }
 
 /** The VAR check: each pick in turn ("Checking…", then the call), the best answer, then the scoreboard. */
-function TvReveal({ room }: { room: RoomView }) {
+function TvReveal({ room, onDone }: { room: RoomView; onDone: () => void }) {
   const q = room.question!;
   const order = checkOrder(room.answers);
   const elapsed = useElapsed();
@@ -208,6 +208,14 @@ function TvReveal({ room }: { room: RoomView }) {
   useEffect(() => {
     if (showingBest) play("drumRoll");
   }, [showingBest]);
+
+  // Tell the room once the check's over, so the host's Next round comes on just as the scoreboard shows.
+  const told = useRef(false);
+  useEffect(() => {
+    if (!done || told.current) return;
+    told.current = true;
+    onDone();
+  }, [done, onDone]);
 
   if (done) return <TvBoard room={room} />;
   const byId = new Map(room.players.map((p) => [p.id, p]));

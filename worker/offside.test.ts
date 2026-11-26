@@ -303,6 +303,28 @@ describe("a TV showing a room", () => {
     expect((seen.room as RoomView).answers.map((a) => a.points)).toEqual([100, 100]);
   });
 
+  it("tells players when it has finished a reveal's VAR check, only then, and not for the next one", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const screen = await tv(code);
+    players[0].send({ type: "start" });
+    const q = (await players[0].state((r) => r.phase === "question")).question!;
+    // Not before the reveal.
+    screen.client.send({ type: "revealDone" });
+    const pick = FRIENDS_QUESTIONS.find((f) => f.id === q.id)!.best[0];
+    for (const p of players) p.send({ type: "answer", pick });
+    let view = await players[0].state((r) => r.phase === "reveal");
+    expect(view.revealDone).toBe(false);
+    // A player can't say it for the TV.
+    players[1].send({ type: "revealDone" });
+    screen.client.send({ type: "revealDone" });
+    view = await players[1].state((r) => r.revealDone);
+    expect(view.revealDone).toBe(true);
+    // The next question starts without it.
+    players[0].send({ type: "next" });
+    view = await players[0].state((r) => r.phase === "question");
+    expect(view.revealDone).toBe(false);
+  });
+
   it("isn't counted once it's gone, and can be disconnected by the host, and only the host", async () => {
     const { code, players } = await lobby("Ann", "Bob");
     const first = await tv(code);

@@ -61,6 +61,8 @@ export interface RoomView {
   gameId: string | null;
   /** How many TVs are showing the room (see /tv): with one, the TV plays the reveal and phones wait for it. */
   screens: number;
+  /** At a reveal: a TV has finished its VAR check, so the host can move on. */
+  revealDone: boolean;
 }
 
 export type ClientMessage =
@@ -80,7 +82,9 @@ export type ClientMessage =
   | SwitchGameMessage
   /** In the lobby: change your own name (src/lib/rooms/names.ts gives one to anyone who joins without). */
   | { type: "rename"; name: string }
-  | { type: "leave" };
+  | { type: "leave" }
+  /** From a TV only: its VAR check is over (the host's Next waits for it). */
+  | { type: "revealDone" };
 
 /** Up to 8 players' colours on a TV, strong enough on the pale pitch. Index = PublicPlayer.color. */
 export const PLAYER_COLORS = ["#6c5ce7", "#e8633a", "#0f9b74", "#d4437a", "#2f7fd8", "#c98a00", "#8a5a3c", "#4b5d73"];

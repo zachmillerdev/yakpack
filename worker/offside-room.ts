@@ -66,6 +66,8 @@ interface RoomState {
   emptySince: number | null;
   startedAt?: number;
   gameId: string | null;
+  /** A TV has finished this reveal's VAR check. */
+  revealDone?: boolean;
   /** Set when the room opens to switch from another game: the name of that room's host, who's host here too. */
   reservedHost?: string | null;
   /** Once the host has moved the room to another game: where it went. Anyone connecting is sent there. */
@@ -223,14 +225,22 @@ export class OffsideRoom extends DurableObject<Env> {
     const room = this.room;
     if (!room || typeof raw !== "string") return;
     const playerId = this.ctx.getTags(ws)[0];
-    const player = room.players.find((p) => p.id === playerId);
-    if (!player) return;
     let msg: ClientMessage;
     try {
       msg = JSON.parse(raw) as ClientMessage;
     } catch {
       return;
     }
+    // A TV says one thing: it has finished the reveal's VAR check. The host's Next waits for it.
+    if (playerId === SCREEN) {
+      if (msg.type !== "revealDone" || room.phase !== "reveal" || room.revealDone) return;
+      room.revealDone = true;
+      await this.save();
+      this.broadcast();
+      return;
+    }
+    const player = room.players.find((p) => p.id === playerId);
+    if (!player) return;
     const isHost = this.effectiveHostId() === player.id;
 
     switch (msg.type) {
@@ -432,6 +442,7 @@ export class OffsideRoom extends DurableObject<Env> {
     const q = question(room.questions[room.index]);
     room.phase = "reveal";
     room.deadline = null;
+    room.revealDone = false;
     room.history[room.index] = { ...room.picks };
     if (!q) return;
     for (const p of room.players) {
@@ -567,6 +578,7 @@ export class OffsideRoom extends DurableObject<Env> {
       best: showing && q ? shown(q.best[0]) : null,
       gameId: room.phase === "over" ? room.gameId : null,
       screens: this.screens(gone).length,
+      revealDone: room.phase === "reveal" && !!room.revealDone,
     };
   }
 }

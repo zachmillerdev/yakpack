@@ -246,6 +246,7 @@ const view = (over: Partial<RoomView> = {}): RoomView => ({
   best: null,
   gameId: null,
   screens: 0,
+  revealDone: false,
   ...over,
 });
 const Q = { id: "goals-titles-0", most: "goals" as const, limited: "titles" as const, limit: 0 };
@@ -469,7 +470,10 @@ describe("on a TV", () => {
     expect(screen.getByText("✓ Onside · +100")).toBeInTheDocument();
     // The best answer, then the scoreboard.
     act(() => vi.advanceTimersByTime(varMs(2) - BEST_MS - 3700 + 200));
+    expect(ws.messages).toEqual([]);
     act(() => vi.advanceTimersByTime(BEST_MS));
+    // It tells the room the check's over, once.
+    expect(ws.messages).toEqual([{ type: "revealDone" }]);
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows.map((r) => r.textContent)).toEqual([
       expect.stringMatching(/^1Ann.*Harry Kane2130\+100100$/),
@@ -497,10 +501,31 @@ describe("on a TV", () => {
     act(() => ws.receive({ type: "state", you: "p1", room: view({ phase: "reveal", question: Q, answers, best: kane, screens: 1 }) }));
     expect(screen.getByText("Watch the TV")).toBeInTheDocument();
     expect(screen.queryByText("Wayne Rooney")).toBeNull();
+    // Next round waits for the TV's VAR check.
+    expect(screen.getByRole("button", { name: "Next round" })).toBeDisabled();
+    act(() =>
+      ws.receive({
+        type: "state",
+        you: "p1",
+        room: view({ phase: "reveal", question: Q, answers, best: kane, screens: 1, revealDone: true }),
+      }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Next round" }));
     expect(ws.messages.at(-1)).toEqual({ type: "next" });
     // Once the TV's gone, the phone shows the reveal itself.
     act(() => ws.receive({ type: "state", you: "p1", room: view({ phase: "reveal", question: Q, answers, best: kane, screens: 0 }) }));
     expect(screen.getByText("Wayne Rooney")).toBeInTheDocument();
+  });
+
+  it("lets the host go on without the TV's word a while after its check should have ended", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/offside?room=KQTR");
+    const ws = await inRoom(view({ screens: 1 }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    act(() => ws.receive({ type: "state", you: "p1", room: view({ phase: "reveal", question: Q, answers, best: kane, screens: 1 }) }));
+    act(() => vi.advanceTimersByTime(varMs(2) + 4_000));
+    expect(screen.getByRole("button", { name: "Next round" })).toBeDisabled();
+    act(() => vi.advanceTimersByTime(1_500));
+    expect(screen.getByRole("button", { name: "Next round" })).toBeEnabled();
   });
 });
