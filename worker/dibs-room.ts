@@ -64,6 +64,8 @@ interface RoomState {
   gameId: string | null;
   /** The host skipped this round's reveal (for everyone). */
   revealSkipped?: boolean;
+  /** A TV has finished playing this round's reveal. */
+  revealDone?: boolean;
   /** The host set reveals to play fast (for everyone), until they set them back: it carries over to later rounds. */
   revealFast?: boolean;
   /** Set when the room opens to switch from another game: the name of that room's host, who's host here too. */
@@ -219,14 +221,22 @@ export class DibsRoom extends DurableObject<Env> {
     const room = this.room;
     if (!room || typeof raw !== "string") return;
     const playerId = this.ctx.getTags(ws)[0];
-    const player = room.players.find((p) => p.id === playerId);
-    if (!player) return;
     let msg: ClientMessage;
     try {
       msg = JSON.parse(raw) as ClientMessage;
     } catch {
       return;
     }
+    // A TV says one thing: it has finished the round's reveal. Phones waiting for it move on together.
+    if (playerId === SCREEN) {
+      if (msg.type !== "revealDone" || room.phase !== "over" || room.revealDone) return;
+      room.revealDone = true;
+      await this.save();
+      this.broadcast();
+      return;
+    }
+    const player = room.players.find((p) => p.id === playerId);
+    if (!player) return;
     const isHost = this.effectiveHostId() === player.id;
 
     switch (msg.type) {
@@ -415,6 +425,7 @@ export class DibsRoom extends DurableObject<Env> {
     room.claims = [];
     room.gameId = null;
     room.revealSkipped = false;
+    room.revealDone = false;
     room.players = room.players.filter((p) => !p.left);
     for (const p of room.players) p.score = 0;
     room.phase = "playing";
@@ -534,6 +545,7 @@ export class DibsRoom extends DurableObject<Env> {
       missed: over && grid ? bestMissed(grid, claimed) : [],
       gameId: over ? room.gameId : null,
       revealSkipped: over && !!room.revealSkipped,
+      revealDone: over && !!room.revealDone,
       revealFast: !!room.revealFast,
       screens: this.screens(gone).length,
     };

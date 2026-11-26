@@ -386,6 +386,28 @@ describe("with friends", () => {
     expect((await players[1].state((r) => r.phase === "playing")).revealSkipped).toBe(false);
   });
 
+  it("tells everyone when a TV has finished the reveal, once per round, and only from a TV", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const tv = await connect(`/api/dibs/rooms/${code}/ws?screen=1`);
+    players[0].send({ type: "start" });
+    await players[0].state((r) => r.phase === "playing");
+    // Not before the round's over.
+    tv.send({ type: "revealDone" });
+    await editRoom<{ deadline: number }>("dibs", code, (r) => (r.deadline = Date.now() - 1));
+    await runDurableObjectAlarm(roomStub("dibs", code));
+    let view = await players[0].state((r) => r.phase === "over");
+    expect(view.revealDone).toBe(false);
+    // A player can't say it for the TV.
+    players[1].send({ type: "revealDone" });
+    tv.send({ type: "revealDone" });
+    view = await players[1].state((r) => r.revealDone);
+    expect(view.revealDone).toBe(true);
+    // A new round starts without it.
+    players[0].send({ type: "playAgain" });
+    view = await players[0].state((r) => r.phase === "playing");
+    expect(view.revealDone).toBe(false);
+  });
+
   it("lets only the host set the reveal speed, for everyone, and keeps it for later rounds", async () => {
     const { code, players } = await lobby("Ann", "Bob");
     const fast = async (check: (r: RoomView) => boolean) => (await players[1].state(check)).revealFast;

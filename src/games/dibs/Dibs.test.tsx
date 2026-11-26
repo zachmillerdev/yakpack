@@ -389,6 +389,7 @@ const view = (over: Partial<RoomView> = {}): RoomView => ({
   gameId: null,
   revealSkipped: false,
   revealFast: false,
+  revealDone: false,
   screens: 0,
   ...over,
 });
@@ -835,11 +836,11 @@ describe("with a TV showing the room", () => {
     expect(sounds()).toContain("themeWord:3");
   });
 
-  it("waits while the TV plays the reveal, then shows the standings; the host can skip it", async () => {
+  it("waits while the TV plays the reveal, and shows the standings when it's done, in step with it", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     sessionStorage.clear();
     localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
-    const { user } = renderApp("/dibs?room=KQTR");
+    renderApp("/dibs?room=KQTR");
     const claims = [
       { word: "dogs", by: "p2", points: 20, theme: true, hidden: true },
       { word: "cat", by: "p1", points: 2, theme: true, hidden: false },
@@ -856,14 +857,42 @@ describe("with a TV showing the room", () => {
     });
     const ws = await inRoom(over);
     expect(screen.getByText("Time's up! Watch the TV for who got what.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Skip" }));
-    expect(ws.messages).toEqual([{ type: "skipReveal" }]);
-    // The phone waits as long as the TV's reveal takes: a word (0.7 seconds), then the best word (4.2), and the rest.
-    await act(() => vi.advanceTimersByTimeAsync(5_500));
+    // The host can still skip it (for everyone, TV included).
+    expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
+    // The TV's reveal should take about 6 seconds (a word, then the best word, and the rest), but a TV runs behind:
+    // the phone waits for it to say it's done, not for the clock.
+    await act(() => vi.advanceTimersByTimeAsync(6_800));
+    expect(screen.queryByRole("heading", { name: "Bob wins! 🎉" })).toBeNull();
+    act(() => ws.receive({ type: "state", you: "p1", room: { ...over, revealDone: true } }));
+    expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
+    expect(sounds()).not.toContain("winner");
+  });
+
+  it("moves on without the TV if it never says the reveal's done, a few seconds after it should have", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    sessionStorage.clear();
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/dibs?room=KQTR");
+    await inRoom(
+      view({
+        phase: "over",
+        grid: GRID,
+        claims: [
+          { word: "dogs", by: "p2", points: 20, theme: true, hidden: true },
+          { word: "cat", by: "p1", points: 2, theme: true, hidden: false },
+        ],
+        players: [
+          { ...ANN, score: 2 },
+          { ...BOB, score: 20 },
+        ],
+        screens: 1,
+      }),
+    );
+    // About 6 seconds of reveal, and 5 more for the TV to say so.
+    await act(() => vi.advanceTimersByTimeAsync(10_500));
     expect(screen.queryByRole("heading", { name: "Bob wins! 🎉" })).toBeNull();
     await act(() => vi.advanceTimersByTimeAsync(1_000));
     expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
-    expect(sounds()).not.toContain("winner");
   });
 
   it("waits half as long for the rest of the TV's reveal once the host speeds it up", async () => {
@@ -886,15 +915,16 @@ describe("with a TV showing the room", () => {
     });
     const ws = await inRoom(over);
     const started = Date.now();
-    // The TV's reveal takes 6.06 seconds. A second in, the host speeds it up: the other 5.06 take 2.53.
+    // The TV's reveal takes 6.06 seconds. A second in, the host speeds it up: the other 5.06 take 2.53. (With no word
+    // from the TV, the phone moves on 5 seconds after that.)
     await act(() => vi.advanceTimersByTimeAsync(1_000));
     await user.click(screen.getByRole("button", { name: "Fast" }));
     expect(ws.messages).toEqual([{ type: "revealSpeed", fast: true }]);
     act(() => ws.receive({ type: "state", you: "p1", room: { ...over, revealFast: true } }));
     expect(screen.getByRole("button", { name: "Fast" })).toHaveAttribute("aria-pressed", "true");
-    await act(() => vi.advanceTimersByTimeAsync(started + 3_300 - Date.now()));
+    await act(() => vi.advanceTimersByTimeAsync(started + 8_300 - Date.now()));
     expect(screen.queryByRole("heading", { name: "Bob wins! 🎉" })).toBeNull();
-    await act(() => vi.advanceTimersByTimeAsync(started + 4_000 - Date.now()));
+    await act(() => vi.advanceTimersByTimeAsync(started + 9_000 - Date.now()));
     expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
   });
 
@@ -920,15 +950,15 @@ describe("with a TV showing the room", () => {
     const ws = await inRoom(over);
     const started = Date.now();
     // Fast from the last round, the TV's reveal takes 3.03 seconds. A second in, the host sets it back to Normal: the
-    // other 2.03 take 4.06.
+    // other 2.03 take 4.06. (With no word from the TV, the phone moves on 5 seconds after that.)
     expect(screen.getByRole("button", { name: "Fast" })).toHaveAttribute("aria-pressed", "true");
     await act(() => vi.advanceTimersByTimeAsync(1_000));
     await user.click(screen.getByRole("button", { name: "Normal" }));
     expect(ws.messages).toEqual([{ type: "revealSpeed", fast: false }]);
     act(() => ws.receive({ type: "state", you: "p1", room: { ...over, revealFast: false } }));
-    await act(() => vi.advanceTimersByTimeAsync(started + 4_700 - Date.now()));
+    await act(() => vi.advanceTimersByTimeAsync(started + 9_700 - Date.now()));
     expect(screen.queryByRole("heading", { name: "Bob wins! 🎉" })).toBeNull();
-    await act(() => vi.advanceTimersByTimeAsync(started + 5_400 - Date.now()));
+    await act(() => vi.advanceTimersByTimeAsync(started + 10_400 - Date.now()));
     expect(screen.getByRole("heading", { name: "Bob wins! 🎉" })).toBeInTheDocument();
   });
 });
@@ -1033,8 +1063,8 @@ describe("the TV page, with a Dibs room", () => {
     expect(vi.mocked(setMusicLevel)).toHaveBeenLastCalledWith(1);
     expect(screen.getByText("Waiting for Ann to start the next game…")).toBeInTheDocument();
     expect(screen.getByText(/Bob found the best word:/)).toBeInTheDocument();
-    // Nothing is ever sent but heartbeats.
-    expect(ws.messages).toEqual([]);
+    // The only thing it ever sends (heartbeats aside): its reveal's done, so phones show the standings with it.
+    expect(ws.messages).toEqual([{ type: "revealDone" }]);
 
     // The host disconnects it: back to the games.
     act(() => ws.receive({ type: "error", error: "kicked" }));

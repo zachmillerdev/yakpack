@@ -41,7 +41,7 @@ interface Props {
 export const TV_SOUNDS: SoundName[] = ["tick", "start", "timesUp", "letter", "themeWord", "hiddenWord", "winner"];
 
 export default function DibsTv({ code, onExit, onMoved }: Props) {
-  const { room, status, error, moved } = useRoomScreen(code);
+  const { room, status, error, moved, send } = useRoomScreen(code);
   useEffect(() => prepare(TV_SOUNDS), []);
   useEffect(() => {
     if (moved) onMoved(moved);
@@ -69,7 +69,11 @@ export default function DibsTv({ code, onExit, onMoved }: Props) {
   // The reveal plays once per round, unless the host skips it.
   const revealKey = room?.phase === "over" && room.grid ? `${room.grid.letters}:${room.claims.length}` : null;
   const [revealedKey, setRevealedKey] = useState<string | null>(null);
-  const markRevealed = useCallback(() => setRevealedKey(revealKey), [revealKey]);
+  // Done: the room hears it too, so phones waiting for the TV show the standings now, in step with it.
+  const markRevealed = useCallback(() => {
+    setRevealedKey(revealKey);
+    send({ type: "revealDone" });
+  }, [revealKey, send]);
   const round = room?.phase === "playing" ? room : ending;
   const showingReveal =
     !!room && !round && room.phase === "over" && room.claims.length > 0 && !room.revealSkipped && revealedKey !== revealKey;

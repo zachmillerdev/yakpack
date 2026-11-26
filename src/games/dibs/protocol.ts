@@ -73,6 +73,8 @@ export interface RoomView {
   revealSkipped: boolean;
   /** The host set reveals to Fast: they play twice as fast, for everyone, this round and later ones (until set back). */
   revealFast: boolean;
+  /** A TV has finished playing this round's reveal: phones waiting for it show the standings now, in step with it. */
+  revealDone: boolean;
   /** How many TVs are showing the room (see /tv). While there's one, it plays the reveal and the room's sounds. */
   screens: number;
 }
@@ -85,6 +87,8 @@ export type ClientMessage =
   /** Back to the lobby (to change the settings). */
   | { type: "lobby" }
   | { type: "skipReveal" }
+  /** From a TV: it has finished playing the round's reveal (see RoomView.revealDone). */
+  | { type: "revealDone" }
   /** Host only: reveals play at normal speed or fast, from now on (part way through one, the rest of it). */
   | { type: "revealSpeed"; fast: boolean }
   | { type: "kick"; playerId: string }

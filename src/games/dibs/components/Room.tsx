@@ -80,8 +80,10 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
     rememberRevealed(revealKey);
     setRevealedKey(revealKey);
   }, [revealKey]);
-  // Played already in this tab, or the host skipped it (for everyone).
-  const revealed = revealKey != null && (revealedKey === revealKey || wasRevealed(revealKey) || !!room?.revealSkipped);
+  // Played already in this tab, the host skipped it (for everyone), or a TV has finished playing it (phones waiting for
+  // it move on together, in step with it).
+  const revealed =
+    revealKey != null && (revealedKey === revealKey || wasRevealed(revealKey) || !!room?.revealSkipped || !!room?.revealDone);
   const showingReveal = !!room && room.phase === "over" && revealKey != null && !revealed && room.claims.length > 0;
   // A reveal that plays to the end finishes with the winner's sound. A skipped one ends early, so it plays here.
   const skipped = !!room?.revealSkipped;
@@ -433,9 +435,14 @@ function Round({
 }
 
 /**
- * With a TV, the reveal plays there: phones wait as long as it takes (so the standings don't give it away), then show
- * them. The host can still change its speed or skip it, for everyone.
+ * With a TV, the reveal plays there: phones wait until the TV says it's done (the room passes it on: revealDone), then
+ * show the standings, all at once. A TV's browser runs behind, so phones don't go by the clock, unless the TV never
+ * says (it's gone, say): then they move on a little after it should have finished. The host can still change its speed
+ * or skip it, for everyone.
  */
+/** How long phones wait past the reveal's expected end for the TV to say it's done, before moving on without it. */
+const TV_LATE_MS = 5_000;
+
 function RevealOnTv({
   room,
   onDone,
@@ -460,7 +467,7 @@ function RevealOnTv({
     });
   }
   useEffect(() => {
-    const id = setTimeout(onDone, Math.max(0, end - Date.now()));
+    const id = setTimeout(onDone, Math.max(0, end + TV_LATE_MS - Date.now()));
     return () => clearTimeout(id);
   }, [end, onDone]);
   return (
