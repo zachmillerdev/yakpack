@@ -6952,7 +6952,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "english-league-titles",
-    title: "Clubs with the most English league titles",
+    title: "Soccer clubs with the most English top-flight titles",
     topic: "teams",
     measure: "Top-flight titles",
     list: "englishclub",
@@ -6971,7 +6971,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "german-league-titles",
-    title: "Clubs with the most German league titles",
+    title: "Soccer clubs with the most German championships",
     topic: "teams",
     measure: "German championships",
     list: "germanclub",
@@ -6990,7 +6990,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "french-league-titles",
-    title: "Clubs with the most French league titles",
+    title: "Soccer clubs with the most Ligue 1 titles",
     topic: "teams",
     measure: "Top-flight titles",
     list: "frenchclub",
@@ -7009,7 +7009,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "la-liga-titles",
-    title: "Clubs with the most La Liga titles",
+    title: "Soccer clubs with the most La Liga titles",
     topic: "teams",
     measure: "Titles",
     list: "spanishclub",
@@ -7027,7 +7027,7 @@ const DATA: CategoryData[] = [
   },
   {
     id: "serie-a-titles",
-    title: "Clubs with the most Italian league titles",
+    title: "Soccer clubs with the most Serie A titles",
     topic: "teams",
     measure: "Titles",
     list: "italianclub",
