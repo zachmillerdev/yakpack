@@ -310,6 +310,22 @@ describe("recording ahead of time", () => {
     expect(FakeOfflineAudioContext.recordings).toBe(2);
   });
 
+  it("records a right answer once for each way it sounds, so any points play from a recording", async () => {
+    const sound = await fresh();
+    sound.prepare(["right"]);
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    await pause();
+    // A note for every 9 points (2 to 6 notes), and a shimmer from 25: 0, 9, 18, 25, 27 and 36 and up.
+    expect(FakeOfflineAudioContext.recordings).toBe(6);
+    const from = FakeAudioContext.made.length;
+    for (const points of [3, 12, 24, 25, 30, 99]) {
+      sound.play("right", { points });
+      await pause();
+    }
+    expect(FakeAudioContext.made.slice(from).filter((k) => k === "Oscillator")).toEqual([]);
+    expect(FakeOfflineAudioContext.recordings).toBe(6);
+  });
+
   it("records a round's sounds ahead, every step of them, once, so the first play is from a recording", async () => {
     const sound = await fresh();
     sound.prepare(["letter", "word", "notWord"]);

@@ -9,12 +9,14 @@ import { showOnTv } from "../../test/tv";
 import { dailyDay } from "../../lib/daily/daily";
 import type { DailyResults, DailyToday, DibsGameResult } from "../../lib/apiTypes";
 import type { PublicGrid, PublicPlayer, RoomView } from "./protocol";
-import { play, setMusicLevel, startMusic, stopMusic } from "../../lib/sound";
+import { prepare, play, setMusicLevel, startMusic, stopMusic } from "../../lib/sound";
+import { TV_SOUNDS } from "./components/Tv";
 
 // Sounds: recorded rather than played.
 vi.mock("../../lib/sound", async (original) => ({
   ...(await original<typeof import("../../lib/sound")>()),
   play: vi.fn<typeof import("../../lib/sound").play>(),
+  prepare: vi.fn<typeof import("../../lib/sound").prepare>(),
   startMusic: vi.fn<typeof import("../../lib/sound").startMusic>(),
   stopMusic: vi.fn<typeof import("../../lib/sound").stopMusic>(),
   setMusicLevel: vi.fn<typeof import("../../lib/sound").setMusicLevel>(),
@@ -966,6 +968,8 @@ describe("the TV page, with a Dibs room", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { ws } = await showOnTv("dibs");
     expect(FakeWebSocket.all).toHaveLength(1);
+    // Its sounds are recorded as soon as it opens, so the reveal's quick run of letters plays from recordings.
+    expect(vi.mocked(prepare)).toHaveBeenCalledWith(TV_SOUNDS);
     expect(ws.params.get("screen")).toBe("1");
     const show = (room: Partial<RoomView>) => act(() => ws.receive({ type: "state", you: "", room: view({ screens: 1, ...room }) }));
     show({});

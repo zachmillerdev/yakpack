@@ -178,7 +178,7 @@ export function play(name: SoundName, options: PlayOptions = {}): void {
   out.gain.value = EFFECTS_VOLUME * (options.volume ?? 1);
   out.connect(master);
   const at = ctx.currentTime + (options.delay ?? 0);
-  const points = options.points ?? 0;
+  const points = soundPoints(name, options.points ?? 0);
   const step = soundStep(name, options.step ?? 0);
   const key = `${name}:${points}:${step}`;
   const recorded = effects.get(key);
@@ -246,12 +246,14 @@ function recordEffect(key: string, name: SoundName, points: number, step: number
  * one sound after another so the recording doesn't get in the way of anything playing meanwhile.
  */
 export function prepare(names: SoundName[]): void {
-  const todo = names.flatMap((name) => stepsOf(name).map((step) => ({ name, step, key: `${name}:0:${step}` })));
+  const todo = names.flatMap((name) =>
+    stepsOf(name).flatMap((step) => pointsOf(name).map((points) => ({ name, step, points, key: `${name}:${points}:${step}` }))),
+  );
   let chain: Promise<unknown> = Promise.resolve();
-  for (const { name, step, key } of todo) {
+  for (const { name, step, points, key } of todo) {
     chain = chain.then(() => {
       if (effects.has(key)) return;
-      recordEffect(key, name, 0, step);
+      recordEffect(key, name, points, step);
       const pending = effects.get(key);
       return pending === "recording" ? whenRecorded.get(key) : undefined;
     });
@@ -264,6 +266,23 @@ function stepsOf(name: SoundName): number[] {
   if (name === "onside") return [0, 1, 2];
   if (name === "word" || name === "themeWord") return [3, 4, 5, 6];
   return [0];
+}
+
+/** Every points a sound can sound different for: only Slice's right answer (more notes for more points). */
+function pointsOf(name: SoundName): number[] {
+  if (name !== "right") return [0];
+  return [...new Set(Array.from({ length: 101 }, (_, p) => soundPoints(name, p)))];
+}
+
+/**
+ * The points a sound is recorded under: points that sound the same share one recording (and a sound that doesn't
+ * change with points has just the one). A right answer gets a note for every 9 points, up to the scale's top, and a
+ * shimmer from 25.
+ */
+function soundPoints(name: SoundName, points: number): number {
+  if (name !== "right") return 0;
+  const notes = Math.min(Math.floor(points / 9), RIGHT_SCALE.length - 2);
+  return points >= 25 ? Math.max(25, notes * 9) : notes * 9;
 }
 
 /** The step a sound is recorded under: steps that sound the same (a 7-letter word and a 6-letter one) share one. */

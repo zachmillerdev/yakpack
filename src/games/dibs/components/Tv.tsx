@@ -10,7 +10,7 @@ import { getTheme } from "../themes";
 import { findPath } from "../solver";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { serverNow } from "../../../lib/rooms/clock";
-import { play, setMusicLevel, startMusic, stopMusic } from "../../../lib/sound";
+import { play, prepare, setMusicLevel, startMusic, stopMusic, type SoundName } from "../../../lib/sound";
 import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
@@ -34,8 +34,15 @@ interface Props {
   onMoved: (moved: MovedMessage) => void;
 }
 
+/**
+ * The sounds a TV plays, recorded as soon as it opens: a TV's browser is slow, and building a sound note by note while
+ * recording it, in the middle of the reveal's quick run of letters, cuts the sounds short.
+ */
+export const TV_SOUNDS: SoundName[] = ["tick", "start", "timesUp", "letter", "themeWord", "hiddenWord", "winner"];
+
 export default function DibsTv({ code, onExit, onMoved }: Props) {
   const { room, status, error, moved } = useRoomScreen(code);
+  useEffect(() => prepare(TV_SOUNDS), []);
   useEffect(() => {
     if (moved) onMoved(moved);
   }, [moved, onMoved]);

@@ -3,6 +3,7 @@
 // shares, so phones only play what happens to you (useSounds.ts).
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import { useEffect, type ReactNode } from "react";
+import { prepare, type SoundName } from "../../../lib/sound";
 import { type PublicPlayer, type RoomView } from "../protocol";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useCountdown, useSliceMusic, useSliceSounds, useTicks } from "../lib/useSounds";
@@ -27,8 +28,25 @@ interface Props {
   onMoved: (moved: MovedMessage) => void;
 }
 
+/** The sounds a TV plays, recorded as soon as it opens (a TV's browser is too slow to build them as they play). */
+export const TV_SOUNDS: SoundName[] = [
+  "join",
+  "start",
+  "tick",
+  "tickLast",
+  "right",
+  "heartbreak",
+  "out",
+  "next",
+  "skip",
+  "allFound",
+  "roundOver",
+  "winner",
+];
+
 export default function SliceTv({ code, onExit, onMoved }: Props) {
   const { room, status, error, moved } = useRoomScreen(code);
+  useEffect(() => prepare(TV_SOUNDS), []);
   useEffect(() => {
     if (moved) onMoved(moved);
   }, [moved, onMoved]);

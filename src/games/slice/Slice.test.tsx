@@ -9,11 +9,13 @@ import { showOnTv } from "../../test/tv";
 import type { PublicAnswer, PublicCategory, PublicPlayer, RoomView } from "./protocol";
 import { getCategory, type Category } from "./categories";
 import type { DailyToday } from "../../lib/apiTypes";
-import { setMusicLevel, startMusic, stopMusic } from "../../lib/sound";
+import { prepare, setMusicLevel, startMusic, stopMusic } from "../../lib/sound";
+import { TV_SOUNDS } from "./components/Tv";
 
 // Music: recorded rather than played (sound effects play on the fake audio).
 vi.mock("../../lib/sound", async (original) => ({
   ...(await original<typeof import("../../lib/sound")>()),
+  prepare: vi.fn<typeof import("../../lib/sound").prepare>(),
   startMusic: vi.fn<typeof import("../../lib/sound").startMusic>(),
   stopMusic: vi.fn<typeof import("../../lib/sound").stopMusic>(),
   setMusicLevel: vi.fn<typeof import("../../lib/sound").setMusicLevel>(),
@@ -535,6 +537,8 @@ describe("the TV page", () => {
   it("shows a room's lobby, its categories as they're played, and the winner", async () => {
     const { ws } = await showOnTv("slice");
     expect(ws.params.get("screen")).toBe("1");
+    // Its sounds are recorded as soon as it opens: a TV's browser is too slow to build them as they play.
+    expect(vi.mocked(prepare)).toHaveBeenCalledWith(TV_SOUNDS);
     // No game's How to play: the TV only watches.
     expect(screen.queryByRole("button", { name: "How to play" })).toBeNull();
     ws.receive({ type: "state", you: "", room: view({ screens: 1 }) });

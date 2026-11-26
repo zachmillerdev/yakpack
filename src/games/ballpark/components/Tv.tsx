@@ -7,7 +7,7 @@ import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
 import { AT_BATS, atBat } from "../atBat";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useBallparkSounds, useTicks } from "../lib/useSounds";
-import { play } from "../../../lib/sound";
+import { play, prepare, type SoundName } from "../../../lib/sound";
 import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import { describeGuess } from "./RevealPanel";
 import TimerBar from "./TimerBar";
@@ -31,8 +31,12 @@ interface Props {
   onMoved: (moved: MovedMessage) => void;
 }
 
+/** The sounds a TV plays, recorded as soon as it opens (a TV's browser is too slow to build them as they play). */
+export const TV_SOUNDS: SoundName[] = ["join", "start", "tick", "tickLast", "batCrack", "homeRun", "next", "winner"];
+
 export default function BallparkTv({ code, onExit, onMoved }: Props) {
   const { room, status, error, moved } = useRoomScreen(code);
+  useEffect(() => prepare(TV_SOUNDS), []);
   useBallparkSounds(room, "", true);
   useEffect(() => {
     if (moved) onMoved(moved);
