@@ -187,7 +187,7 @@ describe("in a room", () => {
     await user.type(field, "Cat{Enter}");
     expect(ws.messages).toEqual([{ type: "rename", name: "Cat" }]);
     expect(localStorage.getItem("ballpark:name")).toBe('"Cat"');
-    // Your own name, once picked: Edit is quieter, and the field starts with it. Escape keeps it as it was.
+    // Your own name, once picked: the pencil is quieter, and the field starts with it. Escape keeps it as it was.
     ws.receive({ type: "state", room: view({ players: [ANN, { ...BOB, name: "Cat" }] }), you: "p2" });
     await user.click(await screen.findByRole("button", { name: "Change your name" }));
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
@@ -211,7 +211,7 @@ describe("in a room", () => {
     await user.click(within(screen.getByRole("group", { name: "Number of categories" })).getByRole("button", { name: "10" }));
     await user.click(within(screen.getByRole("group", { name: "Hearts per category" })).getByRole("button", { name: "1" }));
     await user.click(screen.getByRole("button", { name: "45s" }));
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: "Remove Bob" }));
     await user.click(screen.getAllByRole("button", { name: "Start game" })[0]);
     expect(ws.messages).toEqual([
       { type: "settings", settings: { rounds: 10, timer: 0, lives: 3 } },

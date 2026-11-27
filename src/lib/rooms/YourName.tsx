@@ -1,5 +1,5 @@
-// Your own row in a lobby's player list: your name with an Edit button, which turns the row into a name field. While
-// you still have the name the room gave you ("Shy Yak", src/lib/rooms/names.ts), Edit stands out, to nudge you.
+// Your own row in a lobby's player list: your name with a pencil button, which turns the row into a name field. While
+// you still have the name the room gave you ("Shy Yak", src/lib/rooms/names.ts), the pencil stands out, to nudge you.
 import { useState, type FormEvent, type ReactNode } from "react";
 import { NAME_MAX_LENGTH, cleanName } from "../../games/ballpark/protocol";
 import ui from "../../games/ballpark/components/ui.module.css";
@@ -33,7 +33,7 @@ export default function YourName({ name, tags, nameClass, others, onRename }: Pr
           {tags}
         </span>
         <button
-          className={`${styles.edit} ${given ? styles.nudge : ""}`}
+          className={`${ui.btn} ${styles.icon} ${given ? styles.nudge : ""}`}
           type="button"
           aria-label="Change your name"
           onClick={() => {
@@ -47,7 +47,6 @@ export default function YourName({ name, tags, nameClass, others, onRename }: Pr
             <path d="M4 20l1-4L16 5a2.1 2.1 0 013 3L8 19z" />
             <path d="M14 7l3 3" />
           </svg>
-          Edit
         </button>
       </>
     );
@@ -96,5 +95,16 @@ export default function YourName({ name, tags, nameClass, others, onRename }: Pr
         </p>
       )}
     </form>
+  );
+}
+
+/** The host's button on everyone else's row: an ✗ that removes them from the room. It matches your row's pencil. */
+export function RemovePlayer({ name, onRemove }: { name: string; onRemove: () => void }) {
+  return (
+    <button className={`${ui.btn} ${styles.icon} ${styles.remove}`} type="button" aria-label={`Remove ${name}`} onClick={onRemove}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
   );
 }

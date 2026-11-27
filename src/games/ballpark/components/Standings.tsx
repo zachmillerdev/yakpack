@@ -1,6 +1,6 @@
 import type { PublicPlayer } from "../protocol";
 import Medal, { medalPlaces } from "./Medal";
-import YourName from "../../../lib/rooms/YourName";
+import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import ui from "./ui.module.css";
 import styles from "./Standings.module.css";
 
@@ -68,11 +68,7 @@ export default function Standings({ players, you, outOf, title = "Scoreboard", s
                 {outOf ? <span className={styles.outOf}>/{outOf}</span> : null}
               </span>
             )}
-            {onKick && p.id !== you && (
-              <button className={`${ui.btn} ${ui.danger}`} type="button" onClick={() => onKick(p.id)} aria-label={`Remove ${p.name}`}>
-                Remove
-              </button>
-            )}
+            {onKick && p.id !== you && <RemovePlayer name={p.name} onRemove={() => onKick(p.id)} />}
           </li>
         ))}
       </ol>

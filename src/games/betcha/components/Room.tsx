@@ -21,7 +21,7 @@ import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
-import YourName from "../../../lib/rooms/YourName";
+import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Betcha.module.css";
@@ -295,11 +295,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
                   </span>
                 )}
               </span>
-              {isHost && p.id !== you && (
-                <button className={`${ui.btn} ${ui.small}`} type="button" onClick={() => send({ type: "kick", playerId: p.id })}>
-                  Remove
-                </button>
-              )}
+              {isHost && p.id !== you && <RemovePlayer name={p.name} onRemove={() => send({ type: "kick", playerId: p.id })} />}
             </li>
           ))}
         </ul>

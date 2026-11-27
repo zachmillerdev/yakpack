@@ -31,7 +31,7 @@ import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
-import YourName from "../../../lib/rooms/YourName";
+import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -253,11 +253,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
                   {!p.connected && <span className={styles.tag}>Away</span>}
                 </span>
               )}
-              {isHost && p.id !== you && (
-                <button className={`${ui.btn} ${ui.danger}`} type="button" onClick={() => send({ type: "kick", playerId: p.id })}>
-                  Remove
-                </button>
-              )}
+              {isHost && p.id !== you && <RemovePlayer name={p.name} onRemove={() => send({ type: "kick", playerId: p.id })} />}
             </li>
           ))}
         </ul>

@@ -1,20 +1,19 @@
-/* Your row's Edit button and name field (YourName.tsx), in each game's colours. */
-.edit {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+/* Your row's pencil button and name field (YourName.tsx), in each game's colours. */
+/* The square icon buttons at the end of a row: your pencil, and the host's ✗ on everyone else's. (Tripled, to win
+   over a game's own button sizes, like Dibs'.) */
+.icon.icon.icon {
+  display: inline-grid;
+  place-items: center;
   flex: none;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
   margin-left: auto;
-  padding: 5px 10px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--amber);
-  font: 600 14px var(--f-display);
-  cursor: pointer;
+  padding: 0;
+  border-radius: 10px;
 }
 
-.edit svg {
+.icon svg {
   width: 15px;
   height: 15px;
   fill: none;
@@ -24,9 +23,19 @@
   stroke-linejoin: round;
 }
 
-.edit:hover,
+.remove {
+  opacity: 0.75;
+}
+
+.remove:hover {
+  opacity: 1;
+}
+
+/* Still the room's name for you: the pencil in the game's colour. */
 .nudge {
+  border-color: var(--amber);
   background: var(--amber-soft);
+  color: var(--amber);
 }
 
 .form {
