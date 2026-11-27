@@ -30,19 +30,26 @@ describe("Betcha categories", () => {
   it("know some answers in every open category, which count by themselves", () => {
     for (const c of CATEGORIES.filter((c) => !c.answers)) expect(c.known!.length, c.title).toBeGreaterThanOrEqual(40);
     const pizza = getCategory("open-pizza-toppings")!;
-    // As typed (any capitals, a plural, another name), or a typo, which shows as the answer.
-    expect(checkAnswer(pizza, "MUSHROOMS", [])).toEqual({ kind: "found", id: "mushroom", label: "MUSHROOMS", known: true });
+    // Any capitals, singular or plural, or another name.
+    expect(checkAnswer(pizza, "MUSHROOM", [])).toEqual({ kind: "found", id: "mushroom", label: "MUSHROOM", known: true });
     expect(checkAnswer(pizza, "black olives", [])).toMatchObject({ id: "olive", known: true });
     expect(checkAnswer(pizza, "Jalapenos", [])).toMatchObject({ id: "jalapeno", known: true });
-    expect(checkAnswer(pizza, "Sausge", [])).toEqual({ kind: "found", id: "sausage", label: "Sausage", known: true, typed: "Sausge" });
     expect(checkAnswer(pizza, "Sausages", ["sausage"])).toMatchObject({ kind: "repeat", label: "Sausage" });
-    // Not a part of a known answer, or something we don't know: the judge decides.
-    expect(checkAnswer(pizza, "Gummy bears", [])).toEqual({ kind: "found", id: "gummy bears", label: "Gummy bears" });
-    expect(checkAnswer(getCategory("open-dog-breeds")!, "Retriever", [])).not.toHaveProperty("known");
-    expect(checkAnswer(getCategory("open-dog-breeds")!, "golden retreiver", [])).toMatchObject({ label: "Golden retriever" });
-    expect(checkAnswer(getCategory("open-fruits")!, "Glasses", [])).not.toHaveProperty("known");
     expect(checkAnswer(getCategory("open-things-in-a-kitchen")!, "glasses", [])).toMatchObject({ id: "glass", known: true });
-    expect(checkAnswer(getCategory("open-words-that-rhyme-with-cat")!, "dog", [])).not.toHaveProperty("known");
+    expect(checkAnswer(getCategory("open-things-that-come-in-pairs")!, "swan", [])).toMatchObject({ id: "swans", known: true });
+    // A typo, part of a known answer, or something we don't know: the judge decides.
+    const unknown = (id: string, text: string) => expect(checkAnswer(getCategory(id)!, text, [])).not.toHaveProperty("known");
+    unknown("open-pizza-toppings", "Sausge");
+    unknown("open-pizza-toppings", "Gummy bears");
+    unknown("open-dog-breeds", "Retriever");
+    unknown("open-fruits", "Glasses");
+    unknown("open-words-that-rhyme-with-cat", "dog");
+    // Near misses that are other real things.
+    unknown("open-clothing", "Speakers");
+    unknown("open-things-with-wheels", "Brain");
+    unknown("open-tools", "Hummer");
+    unknown("open-things-youd-take-to-the-beach", "Chopsticks");
+    unknown("open-things-in-a-bedroom", "Sloth");
   });
 });
 

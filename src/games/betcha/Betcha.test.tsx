@@ -33,7 +33,6 @@ const faceoff = (over: Partial<Faceoff> = {}): Faceoff => ({
   caller: null,
   bets: [],
   named: [],
-  typed: [],
   marks: [],
   judge: null,
   startsAt: null,
@@ -179,17 +178,14 @@ describe("a Betcha room", () => {
       namer: "p1",
       caller: "p2",
       named: ["Apple", "Banana", "Carrot"],
-      typed: [null, "Bananna", null],
       marks: [true, true, null],
       judge: "p3",
       endedAt: Date.now() - ENDING_MS - 10,
       deadline: Date.now() + 60_000,
     });
     const ws = await inRoom(view({ phase: "judging", faceoff: judging }), "p3");
-    // The one to decide comes first, and a typo shows what was typed.
-    const rows = screen.getAllByRole("listitem");
-    expect(rows[0]).toHaveTextContent("Carrot");
-    expect(screen.getByText("Typed “Bananna”")).toBeInTheDocument();
+    // The one to decide comes first.
+    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Carrot");
     expect(screen.getByRole("button", { name: "Apple counts" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "1 left to decide" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Carrot doesn't count" }));
@@ -209,7 +205,6 @@ describe("a Betcha room", () => {
       namer: "p1",
       caller: "p2",
       named: ["Apple", "Carrot"],
-      typed: [null, null],
       marks: [true, null],
       judge: "p3",
       endedAt: Date.now() - ENDING_MS - 10,

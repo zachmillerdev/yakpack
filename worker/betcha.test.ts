@@ -259,8 +259,7 @@ describe("Betcha rooms", () => {
     cy.send({ type: "bet", makes: true });
     await ann.state((r) => r.phase === "naming");
     await go(code);
-    // Anything goes, but not twice (a plural or a typo of one we know is the same), and not "done" until there are
-    // enough.
+    // Anything goes, but not twice (a plural of one we know is the same), and not "done" until there are enough.
     for (const text of ["Pepperoni", "pepperoni!", "Mushrooms", "mushroom", "Sausge"]) ann.send({ type: "answer", text });
     ann.send({ type: "done" });
     ann.send({ type: "answer", text: "Sand" });
@@ -268,11 +267,11 @@ describe("Betcha rooms", () => {
     expect(view.phase).toBe("naming");
     ann.send({ type: "done" });
     view = await bob.state((r) => r.phase === "judging");
-    // Ann's the host and the one naming, so Cy (sitting out) judges. Ours count already; Sand is the judge's call.
+    // Ann's the host and the one naming, so Cy (sitting out) judges. Ours count already; a typo and Sand are the
+    // judge's call.
     expect(view.faceoff).toMatchObject({
-      named: ["Pepperoni", "Mushrooms", "Sausage", "Sand"],
-      typed: [null, null, "Sausge", null],
-      marks: [true, true, true, null],
+      named: ["Pepperoni", "Mushrooms", "Sausge", "Sand"],
+      marks: [true, true, null, null],
       judge: cy.id,
     });
     // Not done until every one's decided, and only the judge can mark them.
@@ -280,6 +279,7 @@ describe("Betcha rooms", () => {
     ann.send({ type: "mark", index: 0, counts: false });
     cy.send({ type: "mark", index: 9, counts: false });
     cy.send({ type: "mark", index: 1, counts: false });
+    cy.send({ type: "mark", index: 2, counts: true });
     cy.send({ type: "mark", index: 3, counts: false });
     view = await bob.state((r) => r.faceoff?.marks.join() === "true,false,true,false");
     expect(view.phase).toBe("judging");

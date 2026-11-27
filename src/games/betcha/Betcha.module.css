@@ -668,12 +668,6 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.judgeName small {
-  display: block;
-  font-weight: 500;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
 .judgeRow.out .judgeName {
   color: var(--muted);
   text-decoration: line-through;

@@ -679,13 +679,9 @@ function Judging({ room, fo, you, send }: Ctx) {
       <ul className={styles.judgeRows}>
         {order.map((i) => {
           const mark = fo.marks[i];
-          const typed = fo.typed[i];
           return (
             <li key={i} className={`${styles.judgeRow} ${mark === null ? styles.undecided : ""} ${mark === false ? styles.out : ""}`}>
-              <span className={styles.judgeName}>
-                {fo.named[i]}
-                {typed && <small>Typed “{typed}”</small>}
-              </span>
+              <span className={styles.judgeName}>{fo.named[i]}</span>
               <span className={styles.judgePair}>
                 {(["yes", "no"] as const).map((k) => {
                   const counts = k === "yes";

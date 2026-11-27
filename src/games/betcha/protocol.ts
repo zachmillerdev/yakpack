@@ -79,11 +79,7 @@ export interface Faceoff {
   bets: Bet[];
   /** Everything named so far (the answers' names, or for an open category, what was typed). */
   named: string[];
-  /**
-   * Open categories, by place in `named`: what was typed when it was a typo of a known answer (`named` has the
-   * answer), and whether each counts: true or false, or null until the judge decides. Known answers start true.
-   */
-  typed: (string | null)[];
+  /** Open categories: whether each answer (by place in `named`) counts, or null until judged. Known ones start true. */
   marks: (boolean | null)[];
   /** Who judges an open category. */
   judge: string | null;

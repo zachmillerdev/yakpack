@@ -75,7 +75,6 @@ interface FaceoffState {
   named: string[];
   namedIds: string[];
   /** Open categories: see Faceoff in protocol.ts. */
-  typed: (string | null)[];
   marks: (boolean | null)[];
   judge: string | null;
   startsAt: number | null;
@@ -342,7 +341,6 @@ export class BetchaRoom extends DurableObject<Env> {
         }
         fo.named.push(checked.label);
         fo.namedIds.push(checked.id);
-        fo.typed.push(checked.typed ?? null);
         fo.marks.push(checked.known ? true : null);
         // Enough on a listed category: proved it, there and then.
         if (category.answers && fo.bid && fo.named.length >= fo.bid.n) this.endNaming(true);
@@ -580,7 +578,6 @@ export class BetchaRoom extends DurableObject<Env> {
       bets: {},
       named: [],
       namedIds: [],
-      typed: [],
       marks: [],
       judge: null,
       startsAt: null,
@@ -786,7 +783,6 @@ export class BetchaRoom extends DurableObject<Env> {
             caller: fo.caller,
             bets: Object.entries(fo.bets).map(([playerId, makes]) => ({ playerId, makes })),
             named: fo.named,
-            typed: fo.typed,
             marks: fo.marks,
             judge: fo.judge,
             startsAt: fo.startsAt,
