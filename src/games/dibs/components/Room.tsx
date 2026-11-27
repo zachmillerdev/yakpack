@@ -233,6 +233,11 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         isHost={isHost}
         tv={room.screens > 0}
         titleClass={styles.panelLabel}
+        name={
+          <span className={styles.logoName}>
+            Dib<span className={styles.logoAccent}>s</span>
+          </span>
+        }
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={ui.panel}>

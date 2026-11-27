@@ -1566,3 +1566,11 @@
   font-weight: 500;
   color: var(--muted);
 }
+
+/* The game's name in its logo's colours, in the lobby's Game bar. */
+.logoName {
+  color: var(--amber);
+}
+.logoAccent {
+  color: var(--gold);
+}

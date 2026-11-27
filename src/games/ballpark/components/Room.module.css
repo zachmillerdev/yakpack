@@ -117,3 +117,8 @@
 .waiting {
   margin: 14px 0 0; /* under the field */
 }
+
+/* The bit of the game's name in its logo's second colour, in the lobby's Game bar. */
+.logoAccent {
+  color: var(--amber);
+}

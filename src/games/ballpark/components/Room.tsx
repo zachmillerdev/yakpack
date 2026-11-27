@@ -171,6 +171,11 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
         isHost={isHost}
         tv={room.screens > 0}
         titleClass={ui.label}
+        name={
+          <>
+            Ball<span className={styles.logoAccent}>park</span>
+          </>
+        }
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={`${ui.panel} ${styles.lobby}`}>

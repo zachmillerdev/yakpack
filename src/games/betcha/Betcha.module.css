@@ -100,7 +100,8 @@
   font: 400 clamp(2.6rem, 10vw, 3.4rem) / 1 var(--f-display);
   letter-spacing: 0.01em;
 }
-.title span {
+.title span,
+.cha {
   color: var(--cherry);
 }
 .tagline {

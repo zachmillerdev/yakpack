@@ -1,6 +1,6 @@
 // Switching a room to another game (switch.ts): the host's Game card in the lobby, following a move to the other
 // game's room, and the note there saying who switched.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { FROM_HOME, useFromHome } from "../daily/useBackToDaily";
 import { SWITCH_GAMES, type MovedMessage, type SwitchGame } from "./switch";
@@ -11,19 +11,22 @@ import styles from "./GameSwitch.module.css";
  * The lobby's Game bar, at the top: the game being played, for everyone. The host also gets Change, which opens a
  * sheet with a tile for each game (the current one marked "Playing"); picking another moves the whole room there. It's
  * one line however many games there are. `tv`: a TV's showing the room, so games without a TV screen are off ("Not on
- * TV"). `titleClass`: the game's own panel-heading style, for the sheet's title.
+ * TV"). `titleClass`: the game's own panel-heading style, for the sheet's title. `name`: the game's name as its logo
+ * writes it (its colours), for the bar; its plain name otherwise.
  */
 export function GameSwitch({
   current,
   isHost,
   tv = false,
   titleClass,
+  name,
   onSwitch,
 }: {
   current: SwitchGame;
   isHost: boolean;
   tv?: boolean;
   titleClass: string;
+  name?: ReactNode;
   onSwitch: (game: SwitchGame) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -43,7 +46,7 @@ export function GameSwitch({
         <img src={`/icons/${game.id}.svg`} alt="" />
         <p>
           <span className={styles.barLabel}>Game</span>
-          <strong>{game.name}</strong>
+          <strong>{name ?? game.name}</strong>
         </p>
         {isHost && (
           <button className={ui.btn} type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
