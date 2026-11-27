@@ -303,7 +303,7 @@ describe("Betcha rooms", () => {
     await go(code);
     bob.send({ type: "answer", text: "Apple" });
     bob.send({ type: "answer", text: "Pear" });
-    bob.send({ type: "answer", text: "Kiwano" });
+    bob.send({ type: "answer", text: "Ackee" });
     await ann.state((r) => r.faceoff?.named.length === 3);
     await timeUp(code);
     let view = await ann.state((r) => r.phase === "judging");
@@ -312,7 +312,7 @@ describe("Betcha rooms", () => {
     await ann.state((r) => r.faceoff?.marks[1] === false);
     await timeUp(code);
     view = await ann.state((r) => r.phase === "result");
-    // Apple, and Kiwano (undecided): 2 of 3.
+    // Apple, and Ackee (undecided): 2 of 3.
     expect(view.faceoff!.result).toMatchObject({ made: false, got: 2, winner: ann.id, early: false });
   });
 
