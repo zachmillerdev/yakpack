@@ -190,14 +190,14 @@ function Clock({
   deadline: number | null;
   seconds: number;
   color?: string;
-  label?: (s: number) => string;
+  label?: ((s: number) => string) | false;
 }) {
   const now = useNow(true);
   const ms = Math.max(0, (deadline ?? now) - now);
   const s = Math.ceil(ms / 1000);
   return (
     <div className={`${styles.clock} ${s <= 3 ? styles.clockLow : ""}`}>
-      <span>{label ? label(s) : `${s}s`}</span>
+      {label !== false && <span>{label ? label(s) : `${s}s`}</span>}
       <span className={styles.bar} style={{ "--c": color ?? "var(--chalk)" } as CSSProperties}>
         <i style={{ width: `${Math.min(100, (100 * ms) / (seconds * 1000))}%` }} />
       </span>
@@ -570,6 +570,7 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
     input.current?.focus();
   };
   const now = useNow(true);
+  const left = Math.ceil(Math.max(0, (fo.deadline ?? now) - now) / 1000);
   const showNotice = mine && notice && now - notice.at < 2500 ? notice : null;
   const c = { "--c": colorOf(namer) } as CSSProperties;
 
@@ -580,7 +581,16 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
           <Dot player={namer} />
           {mine ? "Prove it!" : `${namer?.name} is proving it`}
         </span>
+        {/* Up here, so the phone's keyboard never hides it. */}
+        <span className={`${styles.timeLeft} ${left <= 10 ? styles.clockLow : ""}`} role="timer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 2M10 2h4" />
+          </svg>
+          {mmss(left)}
+        </span>
       </div>
+      <Clock deadline={fo.deadline} seconds={room.settings.minutes * 60} color={colorOf(namer)} label={false} />
       <h2 className={`${styles.category} ${styles.categorySmall}`}>{fo.category.title}</h2>
       <div className={styles.progress}>
         <span key={got} className={`${styles.got} ${got ? styles.tick : ""}`}>
@@ -647,7 +657,6 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
         </button>
       )}
       <YourBet room={room} fo={fo} you={you} />
-      <Clock deadline={fo.deadline} seconds={room.settings.minutes * 60} color={colorOf(namer)} label={mmss} />
     </section>
   );
 }

@@ -346,6 +346,23 @@
 .clock > span:first-child {
   min-width: 2.6em;
 }
+.timeLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font: 500 0.95rem var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+.timeLeft svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
 .clockLow {
   color: var(--cherry);
 }
