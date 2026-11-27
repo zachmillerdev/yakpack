@@ -359,7 +359,7 @@ function TvEnd({ room, fo, onDone }: { room: RoomView; fo: Faceoff; onDone: () =
 }
 
 function TvJudging({ room, fo }: { room: RoomView; fo: Faceoff }) {
-  const counted = fo.named.length - fo.struck.length;
+  const counted = fo.marks.filter((m) => m === true).length;
   const judge = who(room, fo.judge);
   return (
     <div className={`${tv.center} ${tv.goIn}`}>
@@ -369,7 +369,7 @@ function TvJudging({ room, fo }: { room: RoomView; fo: Faceoff }) {
       <h2 className={tv.title}>{fo.category.title}</h2>
       <div className={tv.answerChips} style={{ justifyContent: "center" }}>
         {fo.named.map((a, i) => (
-          <span key={a} className={fo.struck.includes(i) ? tv.struck : ""}>
+          <span key={a} className={fo.marks[i] === false ? tv.struck : fo.marks[i] === null ? tv.undecided : ""}>
             {a}
           </span>
         ))}

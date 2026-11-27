@@ -79,9 +79,14 @@ export interface Faceoff {
   bets: Bet[];
   /** Everything named so far (the answers' names, or for an open category, what was typed). */
   named: string[];
-  /** Open categories: who judges, and which answers they've struck out (by their place in `named`). */
+  /**
+   * Open categories, by place in `named`: what was typed when it was a typo of a known answer (`named` has the
+   * answer), and whether each counts: true or false, or null until the judge decides. Known answers start true.
+   */
+  typed: (string | null)[];
+  marks: (boolean | null)[];
+  /** Who judges an open category. */
   judge: string | null;
-  struck: number[];
   /** Naming starts at `startsAt` (after the 3-2-1). */
   startsAt: number | null;
   /** When this step ends: the intro, a bid's time, the bets, the naming, the judging. */
@@ -119,8 +124,8 @@ export type ClientMessage =
   | { type: "answer"; text: string }
   /** An open category: done naming (once there are enough). */
   | { type: "done" }
-  /** The judge: strike an answer out (or put it back), then say they're done. */
-  | { type: "strike"; index: number; out: boolean }
+  /** The judge: say whether an answer counts, then that they're done (once every one's decided). */
+  | { type: "mark"; index: number; counts: boolean }
   | { type: "judged" }
   /** The host moves on from a result. */
   | { type: "next" }

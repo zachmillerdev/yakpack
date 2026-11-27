@@ -71,11 +71,13 @@ interface FaceoffState {
   caller: string | null;
   /** Players sitting out: their bet (true: makes it), or null for no bet. Missing: not decided yet. */
   bets: Record<string, boolean | null>;
-  /** What's been named: shown names, and (listed categories) the answers' ids, in the same order. */
+  /** What's been named: shown names and their ids, in the same order. */
   named: string[];
   namedIds: string[];
+  /** Open categories: see Faceoff in protocol.ts. */
+  typed: (string | null)[];
+  marks: (boolean | null)[];
   judge: string | null;
-  struck: number[];
   startsAt: number | null;
   deadline: number | null;
   endedAt: number | null;
@@ -329,7 +331,7 @@ export class BetchaRoom extends DurableObject<Env> {
         if (now < (fo.startsAt ?? 0) - 250 || now > (fo.deadline ?? 0)) return;
         const category = getCategory(fo.category);
         if (!category) return;
-        const checked = checkAnswer(category, msg.text, category.answers ? fo.namedIds : fo.named);
+        const checked = checkAnswer(category, msg.text, fo.namedIds);
         if (checked.kind === "miss") {
           if (category.answers) this.notify(ws, `${msg.text.trim().slice(0, 40)} isn't on the list`);
           return;
@@ -340,6 +342,8 @@ export class BetchaRoom extends DurableObject<Env> {
         }
         fo.named.push(checked.label);
         fo.namedIds.push(checked.id);
+        fo.typed.push(checked.typed ?? null);
+        fo.marks.push(checked.known ? true : null);
         // Enough on a listed category: proved it, there and then.
         if (category.answers && fo.bid && fo.named.length >= fo.bid.n) this.endNaming(true);
         break;
@@ -350,15 +354,15 @@ export class BetchaRoom extends DurableObject<Env> {
         this.endNaming(true);
         break;
       }
-      case "strike": {
-        if (room.phase !== "judging" || !fo || fo.judge !== player.id) return;
+      case "mark": {
+        if (room.phase !== "judging" || !fo || fo.judge !== player.id || typeof msg.counts !== "boolean") return;
         const at = msg.index;
         if (!Number.isInteger(at) || at < 0 || at >= fo.named.length) return;
-        fo.struck = msg.out ? [...new Set([...fo.struck, at])].sort((x, y) => x - y) : fo.struck.filter((s) => s !== at);
+        fo.marks[at] = msg.counts;
         break;
       }
       case "judged": {
-        if (room.phase !== "judging" || !fo || fo.judge !== player.id) return;
+        if (room.phase !== "judging" || !fo || fo.judge !== player.id || fo.marks.includes(null)) return;
         this.finish();
         break;
       }
@@ -576,8 +580,9 @@ export class BetchaRoom extends DurableObject<Env> {
       bets: {},
       named: [],
       namedIds: [],
+      typed: [],
+      marks: [],
       judge: null,
-      struck: [],
       startsAt: null,
       deadline: Date.now() + INTRO_MS,
       endedAt: null,
@@ -628,7 +633,6 @@ export class BetchaRoom extends DurableObject<Env> {
     }
     room.phase = "judging";
     fo.judge = this.pickJudge();
-    fo.struck = [];
     fo.deadline = Date.now() + JUDGE_SECONDS * 1000;
   }
 
@@ -650,7 +654,8 @@ export class BetchaRoom extends DurableObject<Env> {
     const fo = room.faceoff!;
     const category = getCategory(fo.category);
     const byId = (id: string | null) => room.players.find((p) => p.id === id);
-    const got = fo.named.length - fo.struck.length;
+    // Anything the judge hasn't decided (time ran out) counts.
+    const got = category?.answers ? fo.named.length : fo.marks.filter((m) => m !== false).length;
     const n = fo.bid?.n ?? 0;
     const made = got >= n;
     const namer = byId(fo.namer);
@@ -781,8 +786,9 @@ export class BetchaRoom extends DurableObject<Env> {
             caller: fo.caller,
             bets: Object.entries(fo.bets).map(([playerId, makes]) => ({ playerId, makes })),
             named: fo.named,
+            typed: fo.typed,
+            marks: fo.marks,
             judge: fo.judge,
-            struck: fo.struck,
             startsAt: fo.startsAt,
             deadline: TIMED.includes(room.phase) ? fo.deadline : null,
             endedAt: fo.endedAt,

@@ -22,9 +22,27 @@ describe("Betcha categories", () => {
 
   it("take anything in an open category, but not twice or blank", () => {
     const c = getCategory("open-things-that-are-yellow")!;
-    expect(checkAnswer(c, "  a   banana ", [])).toEqual({ kind: "found", id: "a banana", label: "a banana" });
-    expect(checkAnswer(c, "A Banana!", ["a banana"])).toMatchObject({ kind: "repeat" });
+    expect(checkAnswer(c, "  a   tow truck ", [])).toEqual({ kind: "found", id: "a tow truck", label: "a tow truck" });
+    expect(checkAnswer(c, "A Tow Truck!", ["a tow truck"])).toMatchObject({ kind: "repeat" });
     expect(checkAnswer(c, "  ?? ", [])).toEqual({ kind: "miss" });
+  });
+
+  it("know some answers in every open category, which count by themselves", () => {
+    for (const c of CATEGORIES.filter((c) => !c.answers)) expect(c.known!.length, c.title).toBeGreaterThanOrEqual(40);
+    const pizza = getCategory("open-pizza-toppings")!;
+    // As typed (any capitals, a plural, another name), or a typo, which shows as the answer.
+    expect(checkAnswer(pizza, "MUSHROOMS", [])).toEqual({ kind: "found", id: "mushroom", label: "MUSHROOMS", known: true });
+    expect(checkAnswer(pizza, "black olives", [])).toMatchObject({ id: "olive", known: true });
+    expect(checkAnswer(pizza, "Jalapenos", [])).toMatchObject({ id: "jalapeno", known: true });
+    expect(checkAnswer(pizza, "Sausge", [])).toEqual({ kind: "found", id: "sausage", label: "Sausage", known: true, typed: "Sausge" });
+    expect(checkAnswer(pizza, "Sausages", ["sausage"])).toMatchObject({ kind: "repeat", label: "Sausage" });
+    // Not a part of a known answer, or something we don't know: the judge decides.
+    expect(checkAnswer(pizza, "Gummy bears", [])).toEqual({ kind: "found", id: "gummy bears", label: "Gummy bears" });
+    expect(checkAnswer(getCategory("open-dog-breeds")!, "Retriever", [])).not.toHaveProperty("known");
+    expect(checkAnswer(getCategory("open-dog-breeds")!, "golden retreiver", [])).toMatchObject({ label: "Golden retriever" });
+    expect(checkAnswer(getCategory("open-fruits")!, "Glasses", [])).not.toHaveProperty("known");
+    expect(checkAnswer(getCategory("open-things-in-a-kitchen")!, "glasses", [])).toMatchObject({ id: "glass", known: true });
+    expect(checkAnswer(getCategory("open-words-that-rhyme-with-cat")!, "dog", [])).not.toHaveProperty("known");
   });
 });
 

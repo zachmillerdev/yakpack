@@ -252,36 +252,44 @@ describe("Betcha rooms", () => {
     expect(getCategory("open-pizza-toppings")).toBeDefined();
     let view = await started(code, ann, "open-pizza-toppings");
     expect(view.faceoff).toMatchObject({ category: { total: null }, maxBid: 30 });
-    ann.send({ type: "bid", n: 3 });
+    ann.send({ type: "bid", n: 4 });
     await bob.state((r) => r.faceoff?.turn === bob.id);
     bob.send({ type: "prove" });
     await cy.state((r) => r.phase === "betting");
     cy.send({ type: "bet", makes: true });
     await ann.state((r) => r.phase === "naming");
     await go(code);
-    // Anything goes, but not twice, and not "done" until there are enough.
-    for (const text of ["Pepperoni", "pepperoni!", "Mushrooms"]) ann.send({ type: "answer", text });
+    // Anything goes, but not twice (a plural or a typo of one we know is the same), and not "done" until there are
+    // enough.
+    for (const text of ["Pepperoni", "pepperoni!", "Mushrooms", "mushroom", "Sausge"]) ann.send({ type: "answer", text });
     ann.send({ type: "done" });
     ann.send({ type: "answer", text: "Sand" });
-    view = await bob.state((r) => r.faceoff?.named.length === 3);
+    view = await bob.state((r) => r.faceoff?.named.length === 4);
     expect(view.phase).toBe("naming");
     ann.send({ type: "done" });
     view = await bob.state((r) => r.phase === "judging");
-    // Ann's the host and the one naming, so Cy (sitting out) judges.
-    expect(view.faceoff).toMatchObject({ named: ["Pepperoni", "Mushrooms", "Sand"], judge: cy.id, struck: [] });
-    ann.send({ type: "strike", index: 0, out: true });
-    cy.send({ type: "strike", index: 2, out: true });
-    cy.send({ type: "strike", index: 0, out: true });
-    cy.send({ type: "strike", index: 0, out: false });
-    cy.send({ type: "strike", index: 9, out: true });
-    view = await bob.state((r) => r.faceoff?.struck.length === 1 && r.faceoff.struck[0] === 2);
+    // Ann's the host and the one naming, so Cy (sitting out) judges. Ours count already; Sand is the judge's call.
+    expect(view.faceoff).toMatchObject({
+      named: ["Pepperoni", "Mushrooms", "Sausage", "Sand"],
+      typed: [null, null, "Sausge", null],
+      marks: [true, true, true, null],
+      judge: cy.id,
+    });
+    // Not done until every one's decided, and only the judge can mark them.
+    cy.send({ type: "judged" });
+    ann.send({ type: "mark", index: 0, counts: false });
+    cy.send({ type: "mark", index: 9, counts: false });
+    cy.send({ type: "mark", index: 1, counts: false });
+    cy.send({ type: "mark", index: 3, counts: false });
+    view = await bob.state((r) => r.faceoff?.marks.join() === "true,false,true,false");
+    expect(view.phase).toBe("judging");
     cy.send({ type: "judged" });
     view = await bob.state((r) => r.phase === "result");
     expect(view.faceoff!.result).toMatchObject({ made: false, got: 2, winner: bob.id, early: true, missed: [] });
     expect(who(view, cy.id).score).toBe(-2);
   });
 
-  it("lets the host judge when they're not naming, and counts everything left when time's up", async () => {
+  it("lets the host judge when they're not naming, and counts anything undecided when time's up", async () => {
     const { code, players } = await lobby("Ann", "Bob");
     const [ann, bob] = players;
     await started(code, ann, "open-fruits");
@@ -294,10 +302,13 @@ describe("Betcha rooms", () => {
     await go(code);
     bob.send({ type: "answer", text: "Apple" });
     bob.send({ type: "answer", text: "Pear" });
-    await ann.state((r) => r.faceoff?.named.length === 2);
+    bob.send({ type: "answer", text: "Kiwano" });
+    await ann.state((r) => r.faceoff?.named.length === 3);
     await timeUp(code);
     let view = await ann.state((r) => r.phase === "judging");
-    expect(view.faceoff!.judge).toBe(ann.id);
+    expect(view.faceoff).toMatchObject({ judge: ann.id, marks: [true, true, null] });
+    ann.send({ type: "mark", index: 1, counts: false });
+    await ann.state((r) => r.faceoff?.marks[1] === false);
     await timeUp(code);
     view = await ann.state((r) => r.phase === "result");
     expect(view.faceoff!.result).toMatchObject({ made: true, got: 2, winner: bob.id, early: false });

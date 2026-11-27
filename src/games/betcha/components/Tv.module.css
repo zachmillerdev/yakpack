@@ -305,6 +305,10 @@
   border-style: dashed;
   background: transparent;
 }
+.answerChips .undecided {
+  border-color: #f4b33c;
+  background: #fdf0d2;
+}
 .answerChips .struck {
   text-decoration: line-through;
   opacity: 0.45;

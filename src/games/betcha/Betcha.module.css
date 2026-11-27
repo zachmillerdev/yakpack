@@ -641,19 +641,93 @@
   margin: 0;
   font-weight: 600;
 }
-.judgeChip {
-  cursor: pointer;
-  transition:
-    opacity 0.2s,
-    transform 0.15s;
+.judgeRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
-.judgeChip:active {
-  transform: scale(0.95);
+.judgeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
 }
-.struck {
+.judgeRow.undecided {
+  border-color: var(--gold);
+  background: #fdf0d2;
+}
+.judgeName {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.judgeName small {
+  display: block;
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.judgeRow.out .judgeName {
+  color: var(--muted);
   text-decoration: line-through;
-  opacity: 0.45;
-  border-style: dashed;
+}
+.judgePair {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.judgeBtn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: #c9bba3;
+  font: 800 1.05rem var(--f-body);
+  padding: 0;
+}
+button.judgeBtn {
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+button.judgeBtn:active {
+  transform: scale(0.92);
+}
+span.judgeBtn:not(.yes):not(.no) {
+  visibility: hidden;
+}
+.judgeBtn.yes {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #fff;
+}
+.judgeBtn.no {
+  background: var(--cherry);
+  border-color: var(--cherry);
+  color: #fff;
+}
+/* The count and Done stay in view at the bottom while the list scrolls. */
+.judgeFoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 -22px -22px;
+  padding: 12px 22px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--field);
+  border-top: 1.5px solid var(--line);
+  border-radius: 0 0 18px 18px;
 }
 .tally {
   margin: 0;

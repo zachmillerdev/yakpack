@@ -33,8 +33,9 @@ const faceoff = (over: Partial<Faceoff> = {}): Faceoff => ({
   caller: null,
   bets: [],
   named: [],
+  typed: [],
+  marks: [],
   judge: null,
-  struck: [],
   startsAt: null,
   deadline: Date.now() + 10_000,
   endedAt: null,
@@ -169,7 +170,7 @@ describe("a Betcha room", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("France isn't on the list");
   });
 
-  it("lets the judge strike answers out of an open category", async () => {
+  it("lets the judge mark each answer of an open category, ours already counted", async () => {
     localStorage.setItem("ballpark:name", JSON.stringify("Cy"));
     const { user } = renderApp("/betcha?room=KQTR");
     const judging = faceoff({
@@ -177,18 +178,47 @@ describe("a Betcha room", () => {
       bid: { by: "p1", n: 2 },
       namer: "p1",
       caller: "p2",
-      named: ["Apple", "Carrot"],
+      named: ["Apple", "Banana", "Carrot"],
+      typed: [null, "Bananna", null],
+      marks: [true, true, null],
       judge: "p3",
       endedAt: Date.now() - ENDING_MS - 10,
       deadline: Date.now() + 60_000,
     });
     const ws = await inRoom(view({ phase: "judging", faceoff: judging }), "p3");
-    await user.click(screen.getByRole("button", { name: "Carrot" }));
-    expect(ws.messages.at(-1)).toEqual({ type: "strike", index: 1, out: true });
-    show(ws, view({ phase: "judging", faceoff: { ...judging, struck: [1] } }), "p3");
-    expect(screen.getByText(/counted, needs 2/).textContent).toBe("1 counted, needs 2");
+    // The one to decide comes first, and a typo shows what was typed.
+    const rows = screen.getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("Carrot");
+    expect(screen.getByText("Typed “Bananna”")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Apple counts" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "1 left to decide" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Carrot doesn't count" }));
+    expect(ws.messages.at(-1)).toEqual({ type: "mark", index: 2, counts: false });
+    show(ws, view({ phase: "judging", faceoff: { ...judging, marks: [true, true, false] } }), "p3");
+    expect(screen.getByText(/counted, needs 2/).textContent).toBe("2 counted, needs 2");
     await user.click(screen.getByRole("button", { name: "Done judging" }));
     expect(ws.messages.at(-1)).toEqual({ type: "judged" });
+  });
+
+  it("shows everyone else the judge's marks", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/betcha?room=KQTR");
+    const judging = faceoff({
+      category: { id: "open-fruits", title: "Fruits", total: null },
+      bid: { by: "p1", n: 2 },
+      namer: "p1",
+      caller: "p2",
+      named: ["Apple", "Carrot"],
+      typed: [null, null],
+      marks: [true, null],
+      judge: "p3",
+      endedAt: Date.now() - ENDING_MS - 10,
+      deadline: Date.now() + 60_000,
+    });
+    await inRoom(view({ phase: "judging", faceoff: judging }), "p1");
+    expect(screen.getByText(/is judging/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /counts/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Done judging|left to decide/ })).toBeNull();
   });
 
   it("says Time's up for a moment, then stamps the result, and the host goes on", async () => {

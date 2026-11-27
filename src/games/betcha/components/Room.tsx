@@ -658,53 +658,77 @@ function EndingCard({ text, room, fo }: { text: string; room: RoomView; fo: Face
 }
 
 function Judging({ room, fo, you, send }: Ctx) {
+  // The ones to decide (not on our list) go first. Fixed when judging starts, so a row doesn't jump when it's tapped.
+  const [order] = useState(() => fo.named.map((_, i) => i).sort((x, y) => +(fo.marks[x] === true) - +(fo.marks[y] === true)));
   const ending = useEnding(fo);
   if (ending) return <EndingCard text={ending} room={room} fo={fo} />;
   const judge = fo.judge === you;
-  const counted = fo.named.length - fo.struck.length;
+  const counted = fo.marks.filter((m) => m === true).length;
+  const left = fo.marks.filter((m) => m === null).length;
   const bid = fo.bid!.n;
   return (
     <section className={`${ui.panel} ${styles.stack} ${styles.goIn}`}>
       <VsBar room={room} fo={fo} />
       <CategoryTitle fo={fo} small />
-      <p className={styles.judgeHead}>
-        {judge ? (
-          "Tap any that don't count."
-        ) : (
-          <>
-            <Dot player={player(room, fo.judge)} />
-            {nameOf(room, fo.judge)} is judging…
-          </>
-        )}
-      </p>
-      <div className={styles.chips}>
-        {fo.named.map((a, i) => {
-          const out = fo.struck.includes(i);
-          return judge ? (
-            <button
-              key={a}
-              type="button"
-              aria-pressed={!out}
-              className={`${styles.chipIn} ${styles.judgeChip} ${out ? styles.struck : ""}`}
-              onClick={() => send({ type: "strike", index: i, out: !out })}
-            >
-              {a}
-            </button>
-          ) : (
-            <span key={a} className={`${styles.chipIn} ${out ? styles.struck : ""}`}>
-              {a}
-            </span>
+      {!judge && (
+        <p className={styles.judgeHead}>
+          <Dot player={player(room, fo.judge)} />
+          {nameOf(room, fo.judge)} is judging…
+        </p>
+      )}
+      <ul className={styles.judgeRows}>
+        {order.map((i) => {
+          const mark = fo.marks[i];
+          const typed = fo.typed[i];
+          return (
+            <li key={i} className={`${styles.judgeRow} ${mark === null ? styles.undecided : ""} ${mark === false ? styles.out : ""}`}>
+              <span className={styles.judgeName}>
+                {fo.named[i]}
+                {typed && <small>Typed “{typed}”</small>}
+              </span>
+              <span className={styles.judgePair}>
+                {(["yes", "no"] as const).map((k) => {
+                  const counts = k === "yes";
+                  const on = mark === counts;
+                  const cls = `${styles.judgeBtn} ${on ? (counts ? styles.yes : styles.no) : ""}`;
+                  const label = `${fo.named[i]} ${counts ? "counts" : "doesn't count"}`;
+                  return judge ? (
+                    <button
+                      key={k}
+                      type="button"
+                      className={cls}
+                      aria-label={label}
+                      aria-pressed={on}
+                      onClick={() => send({ type: "mark", index: i, counts })}
+                    >
+                      {counts ? "✓" : "✗"}
+                    </button>
+                  ) : (
+                    <span key={k} className={cls} aria-hidden={!on}>
+                      {counts ? "✓" : "✗"}
+                    </span>
+                  );
+                })}
+              </span>
+            </li>
           );
         })}
+      </ul>
+      <div className={styles.judgeFoot}>
+        <p className={styles.tally}>
+          <b className={counted >= bid ? styles.good : styles.bad}>{counted}</b> counted, needs {bid}
+        </p>
+        {judge && (
+          <button
+            className={`${ui.btn} ${ui.primary} ${styles.wide}`}
+            type="button"
+            disabled={left > 0}
+            onClick={() => send({ type: "judged" })}
+          >
+            {left > 0 ? `${left} left to decide` : "Done judging"}
+          </button>
+        )}
       </div>
-      <p className={styles.tally}>
-        <b className={counted >= bid ? styles.good : styles.bad}>{counted}</b> counted, needs {bid}
-      </p>
-      {judge && (
-        <button className={`${ui.btn} ${ui.primary} ${styles.wide}`} type="button" onClick={() => send({ type: "judged" })}>
-          Done judging
-        </button>
-      )}
     </section>
   );
 }
