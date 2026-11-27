@@ -52,18 +52,18 @@ export const GAMES: Game[] = [
     Component: Dibs,
   },
   {
-    slug: "offside",
-    title: "Offside",
-    tagline: "Pick Premier League players that rack up the biggest number, without going offside.",
-    facts: [`Up to ${OFFSIDE_MAX_PLAYERS} players`],
-    Component: Offside,
-  },
-  {
     slug: "betcha",
     title: "Betcha",
     tagline: "Bid on how many you can name. Then prove it.",
     facts: [`${BETCHA_MIN_PLAYERS} to ${BETCHA_MAX_PLAYERS} players`],
     Component: Betcha,
+  },
+  {
+    slug: "offside",
+    title: "Offside",
+    tagline: "Pick Premier League players that rack up the biggest number, without going offside.",
+    facts: [`Up to ${OFFSIDE_MAX_PLAYERS} players`],
+    Component: Offside,
   },
   {
     slug: "her-name",

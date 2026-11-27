@@ -1,6 +1,6 @@
 // The /tv page: show a room with friends on a TV (or any big screen) that everyone can see, while phones are the
 // controllers. Open it on the TV and make a new room there (every game on one screen: pick one with the remote's
-// arrows, or the mouse, and press it): then everyone joins from their phones, and the first to join is the host. Slice, Ballpark, Dibs, Offside and Betcha.
+// arrows, or the mouse, and press it): then everyone joins from their phones, and the first to join is the host. Slice, Ballpark, Dibs, Betcha and Offside.
 import { useCallback, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -23,7 +23,7 @@ import { Mountains, PrayerFlags } from "./YakPack";
 import Yak from "./Yak";
 import s from "./Tv.module.css";
 
-type Game = "slice" | "ballpark" | "dibs" | "offside" | "betcha";
+type Game = "slice" | "ballpark" | "dibs" | "betcha" | "offside";
 /** The games with a TV screen, in Yak Pack's order, each shown as its own title is (Ballpark's PARK in amber, say). */
 const GAMES: { id: Game; name: string; title: ReactNode; tagline: string; deco: ReactNode }[] = [
   {
@@ -62,13 +62,6 @@ const GAMES: { id: Game; name: string; title: ReactNode; tagline: string; deco: 
     ),
   },
   {
-    id: "offside",
-    name: "Offside",
-    title: "Offside",
-    tagline: "Pick the biggest numbers without going offside.",
-    deco: <span className={`${s.deco} ${s.refCard}`}>MAX 3</span>,
-  },
-  {
     id: "betcha",
     name: "Betcha",
     title: (
@@ -78,6 +71,13 @@ const GAMES: { id: Game; name: string; title: ReactNode; tagline: string; deco: 
     ),
     tagline: "Bid on how many you can name. Then prove it.",
     deco: <span className={`${s.deco} ${s.betTicket}`}>9</span>,
+  },
+  {
+    id: "offside",
+    name: "Offside",
+    title: "Offside",
+    tagline: "Pick the biggest numbers without going offside.",
+    deco: <span className={`${s.deco} ${s.refCard}`}>MAX 3</span>,
   },
 ];
 

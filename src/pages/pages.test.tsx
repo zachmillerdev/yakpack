@@ -21,8 +21,8 @@ describe("Yak Pack", () => {
       "Slice",
       "Ballpark",
       "Dibs",
-      "Offside",
       "Betcha",
+      "Offside",
       "Her name",
       "Think Twice",
     ]);
