@@ -556,7 +556,7 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
   const open = fo.category.total == null;
   // An open category's answers not on our list, which the judge will rule on: marked so the namer can tell how many
   // are certain. (Their pips come after the certain ones.)
-  const sure = fo.marks.filter((m) => m !== null).length;
+  const sure = open ? fo.marks.filter((m) => m !== null).length : got;
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {

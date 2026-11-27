@@ -312,6 +312,8 @@ export class BetchaRoom extends DurableObject<Env> {
         if (!Number.isInteger(n) || n <= (fo.bid?.n ?? 0) || n > this.maxBid()) return;
         fo.bid = { by: player.id, n };
         this.passTurn();
+        // Nothing higher to bid: the other one can only say "Prove it!", so it's said for them.
+        if (n === this.maxBid()) this.callProve(fo.turn!);
         break;
       }
       case "prove": {
@@ -341,9 +343,9 @@ export class BetchaRoom extends DurableObject<Env> {
         }
         fo.named.push(checked.label);
         fo.namedIds.push(checked.id);
-        fo.marks.push(checked.known ? true : null);
-        // Enough on a listed category: proved it, there and then.
-        if (category.answers && fo.bid && fo.named.length >= fo.bid.n) this.endNaming(true);
+        fo.marks.push(category.answers || checked.known ? true : null);
+        // Enough that are sure to count: proved it, there and then.
+        if (this.sure() >= (fo.bid?.n ?? Infinity)) this.endNaming(true);
         break;
       }
       case "done": {
@@ -526,6 +528,11 @@ export class BetchaRoom extends DurableObject<Env> {
     return this.watchers().every((w) => w.id in fo.bets);
   }
 
+  /** Answers sure to count: all of a listed category's, and an open one's on our list or ruled right. */
+  private sure(): number {
+    return this.room!.faceoff!.marks.filter((m) => m === true).length;
+  }
+
   private maxBid(): number {
     const c = getCategory(this.room!.faceoff?.category ?? "");
     return (c && totalOf(c)) ?? OPEN_MAX_BID;
@@ -624,7 +631,8 @@ export class BetchaRoom extends DurableObject<Env> {
     const fo = room.faceoff!;
     fo.endedAt = Date.now();
     fo.early = early;
-    if (getCategory(fo.category)?.answers) {
+    // Nothing for a judge: a listed category, enough sure answers already, or none that aren't sure.
+    if (this.sure() >= (fo.bid?.n ?? 0) || !fo.marks.includes(null)) {
       this.finish();
       return;
     }
@@ -651,8 +659,8 @@ export class BetchaRoom extends DurableObject<Env> {
     const fo = room.faceoff!;
     const category = getCategory(fo.category);
     const byId = (id: string | null) => room.players.find((p) => p.id === id);
-    // Anything the judge hasn't decided (time ran out) counts.
-    const got = category?.answers ? fo.named.length : fo.marks.filter((m) => m !== false).length;
+    // Anything the judge hasn't decided (time ran out) counts; with no judging, only the sure ones do.
+    const got = fo.marks.filter((m) => m === true || (m === null && room.phase === "judging")).length;
     const n = fo.bid?.n ?? 0;
     const made = got >= n;
     const namer = byId(fo.namer);

@@ -150,6 +150,7 @@ describe("Betcha rooms", () => {
     ann.send({ type: "answer", text: "Belgum" });
     view = await bob.state((r) => r.phase === "result");
     expect(view.faceoff!.named).toEqual(["Brazil", "Belgium"]);
+    expect(view.faceoff!.marks).toEqual([true, true]);
     expect(view.faceoff!.result).toMatchObject({ made: true, got: 2, winner: ann.id, early: true });
     expect(view.faceoff!.result!.missed).toHaveLength(15);
     expect(view.faceoff!.result!.missed).toContain("Bhutan");
@@ -295,7 +296,7 @@ describe("Betcha rooms", () => {
     await started(code, ann, "open-fruits");
     ann.send({ type: "bid", n: 1 });
     await bob.state((r) => r.faceoff?.turn === bob.id);
-    bob.send({ type: "bid", n: 2 });
+    bob.send({ type: "bid", n: 3 });
     await ann.state((r) => r.faceoff?.turn === ann.id);
     ann.send({ type: "prove" });
     await bob.state((r) => r.phase === "naming");
@@ -311,7 +312,47 @@ describe("Betcha rooms", () => {
     await ann.state((r) => r.faceoff?.marks[1] === false);
     await timeUp(code);
     view = await ann.state((r) => r.phase === "result");
-    expect(view.faceoff!.result).toMatchObject({ made: true, got: 2, winner: bob.id, early: false });
+    // Apple, and Kiwano (undecided): 2 of 3.
+    expect(view.faceoff!.result).toMatchObject({ made: false, got: 2, winner: ann.id, early: false });
+  });
+
+  it("ends an open category as soon as enough are on our list, and skips the judging with nothing to judge", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const [ann, bob] = players;
+    await started(code, ann, "open-pizza-toppings");
+    ann.send({ type: "bid", n: 2 });
+    await bob.state((r) => r.faceoff?.turn === bob.id);
+    bob.send({ type: "prove" });
+    await ann.state((r) => r.phase === "naming");
+    await go(code);
+    for (const text of ["Pepperoni", "Sand", "Mushrooms"]) ann.send({ type: "answer", text });
+    let view = await bob.state((r) => r.phase === "result");
+    // Sand needed the judge, so it isn't counted.
+    expect(view.faceoff!.result).toMatchObject({ made: true, got: 2, winner: ann.id, early: true });
+
+    // Time's up with every answer on our list, but too few: no judging.
+    const again = await lobby("Ann", "Bob");
+    const [cy, dee] = again.players;
+    await started(again.code, cy, "open-pizza-toppings");
+    cy.send({ type: "bid", n: 3 });
+    await dee.state((r) => r.faceoff?.turn === dee.id);
+    dee.send({ type: "prove" });
+    await cy.state((r) => r.phase === "naming");
+    await go(again.code);
+    cy.send({ type: "answer", text: "Ham" });
+    await dee.state((r) => r.faceoff?.named.length === 1);
+    await timeUp(again.code);
+    view = await dee.state((r) => r.phase === "result");
+    expect(view.faceoff!.result).toMatchObject({ made: false, got: 1, winner: dee.id, early: false });
+  });
+
+  it("says Prove it for the other one when the bid's the most there can be", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const [ann, bob] = players;
+    await started(code, ann);
+    ann.send({ type: "bid", n: 17 });
+    const view = await bob.state((r) => r.phase === "naming");
+    expect(view.faceoff).toMatchObject({ namer: ann.id, caller: bob.id, turn: null });
   });
 
   it("skips a face-off when one of its players leaves, and ends the game with fewer than 2", async () => {
