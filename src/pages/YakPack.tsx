@@ -262,5 +262,30 @@ function GamePreview({ slug }: { slug: string }) {
       </div>
     );
   }
+  if (slug === "betcha") {
+    // A bidding war: Bob's bid, Cy's higher one, and someone calling it.
+    return (
+      <div className={styles.betcha} aria-hidden="true">
+        <span className={styles.betCat}>Pizza toppings</span>
+        <div className={styles.betBids}>
+          <span className={`${styles.betTicket} ${styles.betOld}`} style={{ "--c": "#2f7fd8" } as CSSProperties}>
+            <small>
+              <i />
+              Bob
+            </small>
+            <b>9</b>
+          </span>
+          <span className={styles.betTicket} style={{ "--c": "#c98a00" } as CSSProperties}>
+            <small>
+              <i />
+              Cy bets
+            </small>
+            <b>12</b>
+          </span>
+          <span className={styles.betProve}>Prove it!</span>
+        </div>
+      </div>
+    );
+  }
   return <div className={styles.paper} aria-hidden="true" />;
 }
