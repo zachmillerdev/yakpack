@@ -642,10 +642,8 @@
   font: 600 0.85rem var(--f-body);
   color: var(--chalk);
 }
+/* The latest answer pops in, but looks like the rest: a colour read as "wrong". */
 .chipNew {
-  border-color: var(--c, var(--cherry));
-  background: #fff;
-  background: color-mix(in srgb, var(--c, var(--cherry)) 12%, #fff);
   animation: chipIn 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 .chipReview {

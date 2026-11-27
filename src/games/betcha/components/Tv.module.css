@@ -295,9 +295,6 @@
   font: 600 1.1rem var(--f-body);
 }
 .answerChips .chipNew {
-  border-color: var(--c);
-  background: #fff;
-  background: color-mix(in srgb, var(--c) 12%, #fff);
   animation: pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 .answerChips .slot {
