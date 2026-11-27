@@ -554,6 +554,9 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
   const bid = fo.bid!.n;
   const got = fo.named.length;
   const open = fo.category.total == null;
+  // An open category's answers not on our list, which the judge will rule on: marked so the namer can tell how many
+  // are certain. (Their pips come after the certain ones.)
+  const sure = fo.marks.filter((m) => m !== null).length;
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -588,7 +591,9 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
       {bid <= 30 && (
         <div className={styles.pips} aria-hidden="true">
           {Array.from({ length: bid }, (_, i) => (
-            <i key={i} className={i < got ? styles.pipOn : ""} />
+            <i key={i} className={i < sure ? styles.pipOn : i < got ? styles.pipReview : ""}>
+              {i >= sure && i < got && "?"}
+            </i>
           ))}
         </div>
       )}
@@ -621,8 +626,17 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
       {fo.named.length > 0 && (
         <div className={styles.chips}>
           {fo.named.map((a, i) => (
-            <span key={a} className={`${styles.chipIn} ${i === fo.named.length - 1 ? styles.chipNew : ""}`}>
+            <span
+              key={a}
+              className={`${styles.chipIn} ${i === fo.named.length - 1 ? styles.chipNew : ""} ${fo.marks[i] === null ? styles.chipReview : ""}`}
+            >
               {a}
+              {fo.marks[i] === null && (
+                <>
+                  <span aria-hidden="true"> ?</span>
+                  <span className={ui.srOnly}> (for the judge)</span>
+                </>
+              )}
             </span>
           ))}
         </div>

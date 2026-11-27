@@ -577,6 +577,15 @@
 .pips i.pipOn {
   background: var(--c);
 }
+/* An open category's answer that's not on our list: the judge will rule on it. Gold, like the judge's undecided ones. */
+.pips i.pipReview {
+  display: grid;
+  place-items: center;
+  border: 2px dashed #d99a1c;
+  background: #fdf0d2;
+  font: 700 0.7rem var(--f-body);
+  color: #9a6a00;
+}
 .answerRow {
   display: flex;
   gap: 8px;
@@ -621,6 +630,10 @@
   background: #fff;
   background: color-mix(in srgb, var(--c, var(--cherry)) 12%, #fff);
   animation: chipIn 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.chipReview {
+  border: 1.5px dashed #d99a1c;
+  background: #fdf0d2;
 }
 @keyframes chipIn {
   from {

@@ -169,6 +169,27 @@ describe("a Betcha room", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("France isn't on the list");
   });
 
+  it("marks an open category's answers that the judge will rule on, as they're named", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    renderApp("/betcha?room=KQTR");
+    const naming = faceoff({
+      category: { id: "open-fruits", title: "Fruits", total: null },
+      bid: { by: "p1", n: 4 },
+      turn: null,
+      namer: "p1",
+      caller: "p2",
+      named: ["Apple", "Carrot", "Banana"],
+      marks: [true, null, true],
+      startsAt: Date.now() - 10,
+      deadline: Date.now() + 60_000,
+    });
+    await inRoom(view({ phase: "naming", faceoff: naming }));
+    expect(screen.getByText("Carrot").textContent).toBe("Carrot ? (for the judge)");
+    expect(screen.getByText("Apple").textContent).toBe("Apple");
+    const pips = [...document.querySelectorAll("[class*=pips] i")].map((i) => i.className.match(/pip(On|Review)/)?.[0] ?? "");
+    expect(pips).toEqual(["pipOn", "pipOn", "pipReview", ""]);
+  });
+
   it("lets the judge mark each answer of an open category, ours already counted", async () => {
     localStorage.setItem("ballpark:name", JSON.stringify("Cy"));
     const { user } = renderApp("/betcha?room=KQTR");

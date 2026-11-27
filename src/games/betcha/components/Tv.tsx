@@ -270,8 +270,9 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
         <h2 className={tv.raceTitle}>{fo.category.title}</h2>
         <div className={tv.answerChips}>
           {fo.named.map((a, i) => (
-            <span key={a} className={i === got - 1 ? tv.chipNew : ""}>
+            <span key={a} className={`${i === got - 1 ? tv.chipNew : ""} ${fo.marks[i] === null ? tv.review : ""}`}>
               {a}
+              {fo.marks[i] === null && " ?"}
             </span>
           ))}
           {Array.from({ length: slots }, (_, i) => (

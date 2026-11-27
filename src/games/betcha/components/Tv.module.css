@@ -305,6 +305,11 @@
   border-style: dashed;
   background: transparent;
 }
+/* While they're naming: an answer the judge will rule on (not on our list). */
+.answerChips .review {
+  border: 1.5px dashed #d99a1c;
+  background: #fdf0d2;
+}
 .answerChips .undecided {
   border-color: #f4b33c;
   background: #fdf0d2;
