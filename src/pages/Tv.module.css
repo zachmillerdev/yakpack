@@ -136,7 +136,13 @@
   height: 76px;
 }
 
+/* The title and tagline take the same room on every card (whatever the title's size and however many lines the
+   tagline has), so the icons, titles and taglines line up across the row. */
 .cardTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
   margin: 0;
   font-size: 2.5rem;
   line-height: 1;
@@ -149,6 +155,7 @@
 }
 
 .twoRows .cardTitle {
+  height: 2rem;
   font-size: 1.7rem;
 }
 
@@ -158,6 +165,7 @@
 }
 
 .tagline {
+  min-height: 4.2em; /* 3 lines */
   font-size: 0.95rem;
   line-height: 1.4;
 }
@@ -311,6 +319,11 @@
 
 .narrow .cardTitle {
   font-size: 2.6rem;
+}
+
+/* One card under another: nothing to line up with. */
+.narrow .tagline {
+  min-height: 0;
 }
 
 /* Offside's: the rule, on a referee's yellow card. */
