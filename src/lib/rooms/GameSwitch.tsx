@@ -7,6 +7,27 @@ import { SWITCH_GAMES, type MovedMessage, type SwitchGame } from "./switch";
 import ui from "../../games/ballpark/components/ui.module.css";
 import styles from "./GameSwitch.module.css";
 
+/** Each game's name as its logo writes it, for its tile (coloured by GameSwitch.module.css, in the game's own look). */
+const LOGOS: Record<SwitchGame, ReactNode> = {
+  slice: "Slice",
+  ballpark: (
+    <>
+      Ball<span>park</span>
+    </>
+  ),
+  dibs: (
+    <>
+      Dib<span>s</span>
+    </>
+  ),
+  betcha: (
+    <>
+      Bet<span>cha</span>
+    </>
+  ),
+  offside: "Offside",
+};
+
 /**
  * The lobby's Game bar, at the top: the game being played, for everyone. The host also gets Change, which opens a
  * sheet with a tile for each game (the current one marked "Playing"); picking another moves the whole room there. It's
@@ -80,7 +101,7 @@ export function GameSwitch({
                   <li key={g.id}>
                     <button
                       type="button"
-                      className={`${styles.tile} ${playing ? styles.current : ""} ${noTv ? styles.off : ""}`}
+                      className={`${styles.tile} ${styles[g.id]} ${playing ? styles.current : ""} ${noTv ? styles.off : ""}`}
                       aria-pressed={playing}
                       disabled={playing || noTv || switching != null}
                       onClick={() => {
@@ -90,7 +111,10 @@ export function GameSwitch({
                     >
                       <img src={`/icons/${g.id}.svg`} alt="" />
                       <span>
-                        {g.name}
+                        <span className={styles.logo} aria-hidden="true">
+                          {LOGOS[g.id]}
+                        </span>
+                        <span className={ui.srOnly}>{g.name}</span>
                         {playing ? (
                           <small>Playing</small>
                         ) : noTv ? (

@@ -116,6 +116,80 @@
   border-color: var(--amber);
 }
 
+/* Each game's tile in its own look, like its card on /tv (Tv.module.css): its background, and its name as its logo. */
+.logo {
+  display: block;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.slice {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(208, 70, 34, 0.08) 1px, transparent 0) 0 0 / 16px 16px,
+    #fff8ee;
+  color: #8b7360;
+}
+.slice .logo {
+  font-family: "Fredoka", "Trebuchet MS", sans-serif;
+  font-weight: 700;
+  color: #e2552f;
+}
+
+.ballpark {
+  background: radial-gradient(ellipse 90% 60% at 50% -10%, rgba(255, 244, 214, 0.16), transparent 70%), #07130e;
+  color: #9cb5a8;
+}
+.ballpark .logo {
+  font-family: "Oswald", "Arial Narrow", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #f1f5ee;
+}
+.ballpark .logo span {
+  color: #ffb935;
+}
+
+.dibs {
+  background: #e8f4f1;
+  color: #5a7f78;
+}
+.dibs .logo {
+  font-family: "Rubik", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f7a6c;
+}
+.dibs .logo span {
+  color: #f2a33a;
+}
+
+.betcha {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(31, 26, 46, 0.07) 1px, transparent 0) 0 0 / 14px 14px,
+    #fff4e0;
+  color: #7a6f86;
+}
+.betcha .logo {
+  font-family: "Bowlby One", "Arial Black", sans-serif;
+  font-weight: 400;
+  color: #1f1a2e;
+}
+.betcha .logo span {
+  color: #e5403b;
+}
+
+.offside {
+  background: repeating-linear-gradient(90deg, #eef6ea 0 20px, #e6f1e1 20px 40px);
+  color: #5d7867;
+}
+.offside .logo {
+  font-family: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #145c33;
+}
+
 /* (Not faded like other disabled buttons: the game being played, or the one being switched to.) */
 .tiles .tile:disabled {
   cursor: default;
@@ -130,17 +204,15 @@
 
 .tile small {
   display: block;
-  font: 500 0.75rem var(--f-body);
-  color: var(--muted);
+  margin-top: 2px;
+  font: 600 0.75rem var(--f-body);
+  color: inherit;
 }
 
+/* The game being played: a ring in this room's colour. */
 .current {
   border-color: var(--amber);
-  background: var(--amber-soft);
-}
-
-.current small {
-  color: var(--amber);
+  box-shadow: 0 0 0 2px var(--amber);
 }
 
 /* A game without a TV screen, while a TV's showing the room. */
