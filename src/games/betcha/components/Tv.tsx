@@ -7,7 +7,7 @@ import { PLAYER_COLORS, type Faceoff, type PublicPlayer, type RoomView } from ".
 import { BET_POINTS, BET_SECONDS, BID_SECONDS, ENDING_MS, TV_RESULT_MS } from "../settings";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useBetchaSounds, useGoSound } from "../lib/useSounds";
-import { endingText, namedLine, statsLine } from "../lib/text";
+import { endingText, judgeLine, namedLine, statsLine } from "../lib/text";
 import { useTicks } from "../../ballpark/lib/useSounds";
 import { serverNow } from "../../../lib/rooms/clock";
 import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
@@ -122,11 +122,11 @@ function TvLobby({ room }: { room: RoomView }) {
   );
 }
 
-function Category({ fo }: { fo: Faceoff }) {
+function Category({ room, fo }: { room: RoomView; fo: Faceoff }) {
   return (
     <div>
       <h2 className={tv.title}>{fo.category.title}</h2>
-      <p className={tv.count}>{fo.category.total == null ? "Anything goes. The judge decides." : `${fo.category.total} on the list`}</p>
+      <p className={tv.count}>{fo.category.total == null ? `Anything goes. ${judgeLine(room, fo)}` : `${fo.category.total} on the list`}</p>
     </div>
   );
 }
@@ -144,7 +144,7 @@ function TvIntro({ room, fo }: { room: RoomView; fo: Faceoff }) {
         </span>
       </div>
       <div className={tv.reveal}>
-        <Category fo={fo} />
+        <Category room={room} fo={fo} />
       </div>
     </div>
   );
@@ -172,7 +172,7 @@ function TvBidding({ room, fo }: { room: RoomView; fo: Faceoff }) {
   };
   return (
     <div className={tv.center}>
-      <Category fo={fo} />
+      <Category room={room} fo={fo} />
       <div className={tv.duel}>
         {side(fo.a)}
         <span className={tv.vs}>vs</span>
@@ -268,6 +268,7 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
           <span className={`${tv.clock} ${s <= 10 ? tv.bad : ""}`}>{mmss(s)}</span>
         </div>
         <h2 className={tv.raceTitle}>{fo.category.title}</h2>
+        {fo.category.total == null && <p className={tv.count}>{judgeLine(room, fo)}</p>}
         <div className={tv.answerChips}>
           {fo.named.map((a, i) => (
             <span key={a} className={`${i === got - 1 ? tv.chipNew : ""} ${fo.marks[i] === null ? tv.review : ""}`}>

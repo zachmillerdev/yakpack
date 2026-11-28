@@ -13,7 +13,7 @@ import {
   NAME_MINUTES,
   ROUND_COUNTS,
 } from "../settings";
-import { endingText, namedLine, statsLine } from "../lib/text";
+import { endingText, judgeLine, namedLine, statsLine } from "../lib/text";
 import { useNow, useRoom } from "../lib/useRoom";
 import { useBetchaSounds, useGoSound } from "../lib/useSounds";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
@@ -171,11 +171,26 @@ function VsBar({ room, fo, right }: { room: RoomView; fo: Faceoff; right?: React
   );
 }
 
-function CategoryTitle({ fo, small }: { fo: Faceoff; small?: boolean }) {
+/** The category, and how many are on the list, or for an open one, who judges it (`noJudge`: said elsewhere). */
+function CategoryTitle({
+  room,
+  fo,
+  you,
+  small,
+  noJudge,
+}: {
+  room: RoomView;
+  fo: Faceoff;
+  you: string;
+  small?: boolean;
+  noJudge?: boolean;
+}) {
   return (
     <div>
       <h2 className={`${styles.category} ${small ? styles.categorySmall : ""}`}>{fo.category.title}</h2>
-      <p className={styles.count}>{fo.category.total == null ? "Anything goes. The judge decides." : `${fo.category.total} on the list`}</p>
+      <p className={styles.count}>
+        {fo.category.total == null ? `Anything goes.${noJudge ? "" : ` ${judgeLine(room, fo, you)}`}` : `${fo.category.total} on the list`}
+      </p>
     </div>
   );
 }
@@ -375,7 +390,7 @@ function Intro({ room, fo, you }: Ctx) {
         </span>
       </div>
       <div className={styles.reveal}>
-        <CategoryTitle fo={fo} />
+        <CategoryTitle room={room} fo={fo} you={you} />
       </div>
       <p className={`${styles.introNote} ${styles.revealLate}`}>
         {sitting ? "You're sitting this one out. Get a bet ready." : `${fo.a === you ? "You bid" : `${a?.name} bids`} first.`}
@@ -403,7 +418,7 @@ function Bidding({ room, fo, you, send }: Ctx) {
   return (
     <section className={`${ui.panel} ${styles.stack}`}>
       <VsBar room={room} fo={fo} />
-      <CategoryTitle fo={fo} />
+      <CategoryTitle room={room} fo={fo} you={you} />
       <Ticket room={room} fo={fo} you={you} />
       {yours ? (
         <div key={`turn${min}`} className={`${styles.yourTurn} ${styles.slideUp}`}>
@@ -465,7 +480,7 @@ function Betting({ room, fo, you, send }: Ctx) {
     <section className={`${ui.panel} ${styles.stack}`}>
       <ProveBanner room={room} fo={fo} />
       <VsBar room={room} fo={fo} />
-      <CategoryTitle fo={fo} small />
+      <CategoryTitle room={room} fo={fo} you={you} small />
       <Ticket room={room} fo={fo} you={you} />
       {betting && !mine && (
         <div className={`${styles.betCard} ${styles.slideUp}`}>
@@ -591,7 +606,10 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
         </span>
       </div>
       <Clock deadline={fo.deadline} seconds={room.settings.minutes * 60} color={colorOf(namer)} label={false} />
-      <h2 className={`${styles.category} ${styles.categorySmall}`}>{fo.category.title}</h2>
+      <div>
+        <h2 className={`${styles.category} ${styles.categorySmall}`}>{fo.category.title}</h2>
+        {open && <p className={styles.count}>{judgeLine(room, fo, you)}</p>}
+      </div>
       <div className={styles.progress}>
         <span key={got} className={`${styles.got} ${got ? styles.tick : ""}`}>
           {got}
@@ -693,13 +711,11 @@ function Judging({ room, fo, you, send }: Ctx) {
   return (
     <section className={`${ui.panel} ${styles.stack} ${styles.goIn}`}>
       <VsBar room={room} fo={fo} />
-      <CategoryTitle fo={fo} small />
-      {!judge && (
-        <p className={styles.judgeHead}>
-          <Dot player={player(room, fo.judge)} />
-          {nameOf(room, fo.judge)} is judging…
-        </p>
-      )}
+      <CategoryTitle room={room} fo={fo} you={you} small noJudge />
+      <p className={styles.judgeHead}>
+        <Dot player={player(room, fo.judge)} />
+        {judge ? "You're the judge" : `${nameOf(room, fo.judge)} is judging…`}
+      </p>
       <ul className={styles.judgeRows}>
         {order.map((i) => {
           const mark = fo.marks[i];
