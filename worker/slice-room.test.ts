@@ -446,6 +446,25 @@ describe("the daily pie", () => {
     expect(await again.next((m) => m.type === "error")).toEqual({ type: "error", error: "finished" });
   });
 
+  it("starts over if the day's categories changed since the room was set up", async () => {
+    const guest = await newGuest();
+    const me = await open(guest.cookie);
+    const first = await me.state();
+    me.send({ type: "leave" });
+    await me.closed;
+    // A finished pie of the day's old categories, saved, whose play has since been deleted.
+    await editRoom<{ categoryIds: string[]; phase: string; gameId: string }>("slice", `daily:${today}:${guest.id}`, (r) => {
+      r.categoryIds = [...r.categoryIds.slice(1), r.categoryIds[0]];
+      r.phase = "finished";
+      r.gameId = "old";
+    });
+    const back = await open(guest.cookie);
+    const view = await back.state();
+    expect(view).toMatchObject({ round: 0, daily: { saved: false } });
+    expect(view.lives[back.id]).toBe(3);
+    expect(view.category!.id).toBe(first.category!.id);
+  });
+
   it("costs a heart to leave on your turn, then waits for you", async () => {
     const guest = await newGuest();
     const me = await open(guest.cookie);

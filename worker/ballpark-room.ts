@@ -199,9 +199,11 @@ export class BallparkRoom extends DurableObject<Env> {
   /** Join (or, the first time, set up and start) a Daily: a room only its owner can play. */
   private async joinDaily(url: URL, name: string, userId?: string): Promise<{ player: Player } | { error: JoinError }> {
     if (!userId) return { error: "no_room" };
+    const day = url.searchParams.get("day") ?? "";
+    const questionIds = (JSON.parse(url.searchParams.get("ids") ?? "[]") as string[]).slice(0, dailyQuestions(day));
+    // The day was picked again since this room was set up (by hand, in the database): its old game is void, start over.
+    if (this.room?.daily && !questionIds.every((id, i) => this.room!.questionIds[i] === id)) await this.destroy();
     if (!this.room) {
-      const day = url.searchParams.get("day") ?? "";
-      const questionIds = (JSON.parse(url.searchParams.get("ids") ?? "[]") as string[]).slice(0, dailyQuestions(day));
       if (!day || !questionIds.length || !questionIds.every((id) => resolveQuestion(id))) return { error: "no_room" };
       this.room = {
         code: "DAY",

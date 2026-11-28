@@ -423,6 +423,25 @@ describe("the Daily", () => {
     expect(await readRoom("ballpark", name)).not.toBeNull();
   });
 
+  it("starts over if the day's questions changed since the room was set up", async () => {
+    const guest = await newGuest();
+    const me = await openDaily(guest.cookie);
+    const first = await me.state();
+    me.send({ type: "leave" });
+    await me.closed;
+    // A finished game of the day's old questions, saved, whose play has since been deleted.
+    const name = `daily:${today}:${guest.id}`;
+    await editRoom<{ questionIds: string[]; phase: string; gameId: string }>("ballpark", name, (r) => {
+      r.questionIds = [...r.questionIds.slice(1), r.questionIds[0]];
+      r.phase = "finished";
+      r.gameId = "old";
+    });
+    const back = await openDaily(guest.cookie);
+    const view = await back.state();
+    expect(view).toMatchObject({ phase: "question", round: 0, daily: { saved: false } });
+    expect(view.question!.id).toBe(first.question!.id);
+  });
+
   it("is only yours", async () => {
     const [mine, theirs] = [await newGuest(), await newGuest()];
     await openDaily(mine.cookie);
