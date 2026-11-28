@@ -80,7 +80,7 @@ export function TodaysPuzzles() {
 }
 
 /**
- * Host or join a room, and the TV. A new room starts as Slice; the host picks the game in its lobby (the Game bar,
+ * Host or join a room, and the TV, in one card beside Today's puzzles. A new room starts as Slice; the host picks the game in its lobby (the Game bar,
  * src/lib/rooms/GameSwitch.tsx). No name needed: without one, the room gives you one to change in the lobby.
  */
 export function PlayWithFriends() {
@@ -135,54 +135,47 @@ export function PlayWithFriends() {
 
   return (
     <section className={styles.friends} aria-labelledby="friends-title">
-      <h2 id="friends-title" className={styles.sectionLabel}>
-        Play with friends
-      </h2>
-      <div className={styles.friendsCards}>
-        <form className={styles.friendsCard} onSubmit={create} aria-labelledby="host-title">
-          <h3 id="host-title">Host a game</h3>
-          <p>Start a room, then pick the game together.</p>
-          <button className={styles.createRoom} type="submit" disabled={creating}>
-            {creating ? "Creating…" : "Create a room"}
+      <h2 id="friends-title">Play with friends</h2>
+      <form className={styles.hostRow} onSubmit={create} aria-label="Host a game">
+        <p>Start a room, then pick the game together.</p>
+        <button className={styles.createRoom} type="submit" disabled={creating}>
+          {creating ? "Creating…" : "Create a room"}
+        </button>
+        {createError && (
+          <p className={styles.joinError} role="alert">
+            {createError}
+          </p>
+        )}
+      </form>
+      <form className={styles.joinRow} onSubmit={join} aria-label="Join a game">
+        <label htmlFor="home-room-code">Got a code?</label>
+        <div>
+          <input
+            id="home-room-code"
+            maxLength={4}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            placeholder="ABCD"
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value.toUpperCase());
+              setError(null);
+            }}
+          />
+          <button type="submit" disabled={joining}>
+            Join
           </button>
-          {createError && (
-            <p className={styles.joinError} role="alert">
-              {createError}
-            </p>
-          )}
-        </form>
-        <form className={`${styles.friendsCard} ${styles.joinCode}`} onSubmit={join} aria-labelledby="join-title">
-          <h3 id="join-title">
-            <label htmlFor="home-room-code">Join a game</label>
-          </h3>
-          <div>
-            <input
-              id="home-room-code"
-              maxLength={4}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              placeholder="ABCD"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value.toUpperCase());
-                setError(null);
-              }}
-            />
-            <button type="submit" disabled={joining}>
-              Join
-            </button>
-          </div>
-          {error && (
-            <p className={styles.joinError} role="alert">
-              {error}
-            </p>
-          )}
-        </form>
-      </div>
+        </div>
+        {error && (
+          <p className={styles.joinError} role="alert">
+            {error}
+          </p>
+        )}
+      </form>
       {/* Rooms can be shown on a TV: open /tv in the TV's browser, and everyone joins on their phone. The page can
           be open on the TV already, so a link there too (not on a phone: a phone isn't the TV). */}
-      <div className={`${styles.friendsCard} ${styles.tvLine}`}>
+      <div className={styles.tvLine}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="7" width="18" height="13" rx="2" />
           <path d="M16 3l-4 4-4-4" />

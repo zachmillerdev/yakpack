@@ -95,8 +95,11 @@ export default function YakPack() {
       </header>
 
       <main className={styles.main}>
-        <TodaysPuzzles />
-        <PlayWithFriends />
+        {/* Side by side on a computer (the dailies wider), one above the other on a phone. */}
+        <div className={styles.top}>
+          <TodaysPuzzles />
+          <PlayWithFriends />
+        </div>
         <h2 className={styles.sectionLabel}>All games</h2>
         <ul className={styles.grid}>
           {GAMES.map((game) => (

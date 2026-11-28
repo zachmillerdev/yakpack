@@ -99,7 +99,7 @@ describe("Yak Pack", () => {
   it("joins a room by its code, in whichever game it's in", async () => {
     api({ "GET /api/rooms/QETC": { game: "dibs", code: "QETC" } });
     const { user } = renderApp("/");
-    const code = screen.getByRole("textbox", { name: "Join a game" });
+    const code = screen.getByRole("textbox", { name: "Got a code?" });
     await user.type(code, "ab");
     await user.click(screen.getByRole("button", { name: "Join" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Room codes are 4 letters.");
