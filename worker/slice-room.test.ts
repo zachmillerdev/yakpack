@@ -129,7 +129,7 @@ describe("joining", () => {
       ["Bob", false, 1],
       ["Cat", false, 2],
     ]);
-    expect(view.settings).toEqual({ rounds: 5, timer: 30, lives: 3 });
+    expect(view.settings).toEqual({ rounds: 5, timer: 30, lives: 3, mode: "turns", raceTimer: 90 });
   });
 
   it("refuses a ninth player", async () => {
@@ -307,7 +307,84 @@ describe("playing", () => {
     view = await players[0].state(phase("turns"));
     expect(view.round).toBe(0);
     expect(view.gameId).toBeNull();
-    expect(view.settings).toEqual({ rounds: 5, timer: 45, lives: 1 });
+    expect(view.settings).toEqual({ rounds: 5, timer: 45, lives: 1, mode: "turns", raceTimer: 90 });
+  });
+});
+
+describe("a race", () => {
+  const race = { rounds: 5, timer: 30, lives: 2, mode: "race", raceTimer: 90 } as const;
+
+  it("lets everyone guess at once: the first to name an answer gets it", async () => {
+    const { players } = await lobby("Ann", "Bob");
+    const [ann, bob] = players;
+    let view = await start(ann, { ...race });
+    expect(view).toMatchObject({ turn: null, settings: { mode: "race", raceTimer: 90 } });
+    expect(view.deadline! - Date.now()).toBeGreaterThan(80_000);
+    // Bob goes first, then Ann: no turns.
+    bob.send(right(view, 0));
+    view = await ann.state((r) => r.log.length === 1);
+    ann.send(right(view, 1));
+    view = await bob.state((r) => r.log.length === 2);
+    expect(view.category!.answers.map((a) => a.foundBy)).toEqual([bob.id, ann.id]);
+    expect(view.turn).toBeNull();
+    // Too slow: Bob got it first. That costs nothing.
+    ann.send(right(view, 0));
+    expect(await ann.next((m) => m.type === "notice")).toMatchObject({ message: expect.stringContaining("Bob got") });
+    // A wrong answer costs a heart; the same wrong answer from someone else doesn't.
+    ann.send(wrong(view));
+    view = await bob.state((r) => r.log.length === 3);
+    expect(view.lives).toEqual({ [ann.id]: 1, [bob.id]: 2 });
+    bob.send(wrong(view));
+    expect(await bob.next((m) => m.type === "notice")).toMatchObject({ message: expect.stringContaining("already guessed") });
+    expect((await readRoom<{ lives: Record<string, number> }>("slice", view.code))!.lives[bob.id]).toBe(2);
+  });
+
+  it("closes your box once you're out, and ends when nobody has a heart left", async () => {
+    const { players } = await lobby("Ann", "Bob");
+    const [ann, bob] = players;
+    let view = await start(ann, { ...race, lives: 1 });
+    ann.send(wrong(view, 0));
+    view = await bob.state((r) => r.log.length === 1);
+    // Ann's out: her guesses are ignored.
+    ann.send(right(view, 0));
+    bob.send(wrong(view, 1));
+    view = await ann.state(phase("reveal"));
+    expect(view.category!.answers.every((a) => !a.foundBy)).toBe(true);
+    expect(view.log).toHaveLength(2);
+  });
+
+  it("ends when its clock runs out, and counts down to every category", async () => {
+    const { code, players } = await lobby("Ann", "Bob");
+    const [ann, bob] = players;
+    const view = await start(ann, { ...race });
+    bob.send(right(view, 0));
+    await ann.state((r) => r.log.length === 1);
+    await editRoom<{ deadline: number }>("slice", code, (r) => (r.deadline = Date.now() - 1000));
+    await runDurableObjectAlarm(roomStub("slice", code));
+    const over = await ann.state(phase("reveal"));
+    expect(over.lives).toEqual({ [ann.id]: 2, [bob.id]: 2 });
+    ann.send({ type: "next" });
+    const next = await bob.state(phase("turns"));
+    expect(next.startsAt! - Date.now()).toBeGreaterThan(1000);
+    expect(next.deadline! - next.startsAt!).toBe(90_000);
+    // Before the countdown's over, guesses don't count.
+    bob.send(right(next, 0));
+    await ann.state();
+    expect((await readRoom<{ log: unknown[] }>("slice", code))!.log).toHaveLength(0);
+  });
+
+  it("pauses its clock while everyone's away, and starts it again with the time it had", async () => {
+    const { code, players } = await lobby("Ann");
+    const [ann] = players;
+    await start(ann, { ...race });
+    const left = (await readRoom<{ deadline: number }>("slice", code))!.deadline - Date.now();
+    await drop("slice", code, ann);
+    const paused = await readRoom<{ deadline: number | null; pausedLeft: number }>("slice", code);
+    expect(paused!.deadline).toBeNull();
+    expect(Math.abs(paused!.pausedLeft - left)).toBeLessThan(2000);
+    const back = await join(code, "Ann", { token: ann.token });
+    const again = await back.state();
+    expect(Math.abs(again.deadline! - Date.now() - left)).toBeLessThan(2000);
   });
 });
 

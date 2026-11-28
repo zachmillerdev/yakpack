@@ -12,6 +12,11 @@ export const TIMER_OPTIONS = [30, 45, 60, 0] as const; // seconds per turn, in t
 /** Lives each player starts every category with. A wrong answer or running out of time costs one. */
 export const LIVES_OPTIONS = [1, 2, 3] as const;
 export const DEFAULT_LIVES = 3;
+/** `turns`: one guess at a time, in turn order. `race`: everyone at once, and the first to name an answer gets it. */
+export const MODE_OPTIONS = ["turns", "race"] as const;
+/** A race's clock: seconds for the whole category. */
+export const RACE_TIMER_OPTIONS = [45, 90, 120] as const;
+export const DEFAULT_RACE_TIMER = 90;
 /** A 3-2-1 countdown, showing the first category, before a game's first turn (not in a daily pie). */
 export const COUNTDOWN_SECONDS = 3;
 /** The last seconds of a turn: a tick each second, so the turn doesn't run out with no warning. */
@@ -19,12 +24,18 @@ export const FINAL_SECONDS = 5;
 export type RoundCount = (typeof ROUND_OPTIONS)[number];
 export type TimerSeconds = (typeof TIMER_OPTIONS)[number];
 export type LivesCount = (typeof LIVES_OPTIONS)[number];
+export type Mode = (typeof MODE_OPTIONS)[number];
+export type RaceSeconds = (typeof RACE_TIMER_OPTIONS)[number];
 
 export interface Settings {
   /** How many categories (capped at how many exist). */
   rounds: RoundCount;
+  /** Seconds per turn (taking turns). */
   timer: TimerSeconds;
   lives: LivesCount;
+  mode: Mode;
+  /** Seconds per category (racing). */
+  raceTimer: RaceSeconds;
 }
 
 /** lobby → turns (players take turns guessing) → reveal (category over) → … → finished. */
@@ -92,12 +103,15 @@ export interface RoomView {
   /** How many categories exist, so the lobby can show which game lengths are possible. */
   categoryCount: number;
   category: PublicCategory | null;
-  /** Turn order for this category, and whose turn it is (null between turns). */
+  /** Turn order for this category, and whose turn it is (null between turns, and always in a race). */
   order: string[];
   turn: string | null;
-  /** When the current turn runs out (ms since epoch), if there's a timer. */
+  /** When the current turn runs out (ms since epoch), if there's a timer. In a race: when the category does. */
   deadline: number | null;
-  /** At the start of a game: when the countdown ends and the first turn starts (no guesses before then). */
+  /**
+   * At the start of a game (and of every category in a race): when the countdown ends and guessing starts (no
+   * guesses before then).
+   */
   startsAt: number | null;
   /**
    * Lives each player has left in this category, by player id. Players with none left sit out the rest of the

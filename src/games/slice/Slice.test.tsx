@@ -51,7 +51,7 @@ function view(over: Partial<RoomView> = {}): RoomView {
   return {
     code: "KQTR",
     phase: "lobby",
-    settings: { rounds: 5, timer: 0, lives: 3 },
+    settings: { rounds: 5, timer: 0, lives: 3, mode: "turns", raceTimer: 90 },
     players: [ANN, BOB],
     round: 0,
     totalRounds: 5,
@@ -213,13 +213,28 @@ describe("in a room", () => {
     await user.click(screen.getByRole("button", { name: "45s" }));
     await user.click(screen.getByRole("button", { name: "Remove Bob" }));
     await user.click(screen.getAllByRole("button", { name: "Start game" })[0]);
+    const base = { rounds: 5, timer: 0, lives: 3, mode: "turns", raceTimer: 90 };
     expect(ws.messages).toEqual([
-      { type: "settings", settings: { rounds: 10, timer: 0, lives: 3 } },
-      { type: "settings", settings: { rounds: 5, timer: 0, lives: 1 } },
-      { type: "settings", settings: { rounds: 5, timer: 45, lives: 3 } },
+      { type: "settings", settings: { ...base, rounds: 10 } },
+      { type: "settings", settings: { ...base, lives: 1 } },
+      { type: "settings", settings: { ...base, timer: 45 } },
       { type: "kick", playerId: "p2" },
       { type: "start" },
     ]);
+  });
+
+  it("lets the host pick a race, with a clock for the whole category", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/slice?room=KQTR");
+    const ws = await inRoom();
+    const modes = screen.getByRole("group", { name: "Mode" });
+    expect(within(modes).getByRole("button", { name: /Take turns/ })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(modes).getByRole("button", { name: /Race/ }));
+    expect(ws.messages.at(-1)).toEqual({ type: "settings", settings: { rounds: 5, timer: 0, lives: 3, mode: "race", raceTimer: 90 } });
+    ws.receive({ type: "state", room: view({ settings: { rounds: 5, timer: 0, lives: 3, mode: "race", raceTimer: 90 } }), you: "p1" });
+    expect(screen.queryByRole("group", { name: "Time per turn" })).not.toBeInTheDocument();
+    await user.click(within(screen.getByRole("group", { name: "Time per category" })).getByRole("button", { name: "2m" }));
+    expect(ws.messages.at(-1)).toEqual({ type: "settings", settings: { rounds: 5, timer: 0, lives: 3, mode: "race", raceTimer: 120 } });
   });
 
   it("lets the host switch the room to Dibs, taking everyone there", async () => {
@@ -334,7 +349,7 @@ describe("in a room", () => {
         turn: "p2",
         log: [{ playerId: "p1", result: "right", label: "India", points: countries.answers[0].points }],
         roundPoints: { p1: countries.answers[0].points },
-        settings: { rounds: 5, timer: 30, lives: 3 },
+        settings: { rounds: 5, timer: 30, lives: 3, mode: "turns", raceTimer: 90 },
         deadline: Date.now() + 25_000,
       }),
     );
@@ -372,6 +387,39 @@ describe("in a room", () => {
     expect(screen.queryByText("India is already taken. Try another.")).not.toBeInTheDocument();
     ws.receive({ type: "notice", message: "Too late: your turn had ended." });
     expect(screen.getByText("Too late: your turn had ended.")).toBeInTheDocument();
+  });
+
+  it("in a race, lets you guess with no turns, says who got there first, and closes the box once you're out", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    const { user } = renderApp("/slice?room=KQTR");
+    const race = { rounds: 5, timer: 0, lives: 3, mode: "race", raceTimer: 90 } as const;
+    const room = view({
+      phase: "turns",
+      settings: race,
+      category: category(pixar, [answer(pixar, 0, "p2")]),
+      deadline: Date.now() + 60_000,
+      log: [{ playerId: "p2", result: "right", label: pixar.answers[0].label, points: pixar.answers[0].points }],
+    });
+    const ws = await inRoom(room);
+    expect(screen.queryByText("Your turn")).not.toBeInTheDocument();
+    expect(screen.getByText("60")).toBeInTheDocument();
+    const box = screen.getByLabelText("Your answer");
+    await user.type(box, `${pixar.answers[0].label}{Enter}`);
+    expect(screen.getByRole("alert")).toHaveTextContent(`Bob got ${pixar.answers[0].label} first.`);
+    await user.clear(box);
+    await user.type(box, "Cars 9{Enter}");
+    expect(ws.messages).toEqual([{ type: "guess", text: "Cars 9" }]);
+    // The box stays, empty, for the next guess.
+    expect(screen.getByLabelText("Your answer")).toHaveValue("");
+    ws.receive({ type: "state", room: { ...room, lives: { p1: 0, p2: 3 } }, you: "p1" });
+    expect(screen.getByText("You're out for this category. Watch the others race.")).toBeInTheDocument();
+    // Time's up, with hearts left: the category says so.
+    ws.receive({
+      type: "state",
+      room: { ...room, phase: "reveal", deadline: null, category: category(pixar, [answer(pixar, 0, "p2")], true) },
+      you: "p1",
+    });
+    expect(await screen.findByText("Time's up.")).toBeInTheDocument();
   });
 
   it("reveals the whole pie, takes a vote, and the host moves on", async () => {
@@ -571,7 +619,7 @@ describe("the TV page", () => {
         category: category(countries, [answer(countries, 0, "p1")]),
         turn: "p2",
         log: [{ playerId: "p1", result: "right", label: "India", points: countries.answers[0].points }],
-        settings: { rounds: 5, timer: 30, lives: 3 },
+        settings: { rounds: 5, timer: 30, lives: 3, mode: "turns", raceTimer: 90 },
         deadline: Date.now() + 25_000,
         screens: 1,
       }),
@@ -665,7 +713,7 @@ describe("a daily pie room", () => {
       code: "PIE",
       players: [{ ...ANN, name: "You", score: 60 }],
       order: ["p1"],
-      settings: { rounds: 5, timer: 30, lives: 3 },
+      settings: { rounds: 5, timer: 30, lives: 3, mode: "turns", raceTimer: 90 },
       daily: { day, number: 30, saved: false },
       ...over,
     });

@@ -32,6 +32,9 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           </li>
           <li>The category ends when every answer is found or the hearts run out.</li>
           <li>
+            In a <strong>Race</strong>, everyone guesses at once against one clock, and the first to name an answer gets it.
+          </li>
+          <li>
             The <strong>Daily pie</strong> is the same {DAILY_CATEGORIES} categories for everyone, with {DAILY_TIMER} seconds per guess and{" "}
             {DAILY_LIVES} hearts a category. Missed one? Play it from <strong>Old pies</strong>.
           </li>

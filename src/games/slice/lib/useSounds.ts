@@ -39,7 +39,8 @@ export function useSliceSounds(room: RoomView | null, you: string | null, tv = f
     if (room.phase === "turns" && (before.phase === "lobby" || before.phase === "finished")) {
       return shared && !room.startsAt ? play("start") : undefined;
     }
-    if (room.phase === "turns" && before.phase === "reveal") return shared ? play("next") : undefined;
+    // (A race counts down to every category: the countdown has the sound.)
+    if (room.phase === "turns" && before.phase === "reveal") return shared && !room.startsAt ? play("next") : undefined;
     if (room.skipped && room.skipped !== before.skipped) return shared ? play("skip") : undefined;
 
     // A guess (or a turn timing out). It arrives with the turn passing on, or with the category ending.

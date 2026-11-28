@@ -7,6 +7,9 @@
 // the same number of lives (the host picks it); a player with none left sits out the rest of the category. The
 // category ends when every answer is found or nobody has a life left. The first category's turn order is random;
 // after that, the lowest total goes first.
+//
+// In a race (settings.mode "race") there are no turns: everyone with lives guesses at once, the first to name an
+// answer gets it, and the category has one clock (raceTimer) for everyone. Each category starts with a 3-2-1.
 import { DurableObject } from "cloudflare:workers";
 import { CATEGORIES, getCategory, matchTyped, pickCategoryIds } from "../src/games/slice/categories";
 import { LISTS } from "../src/games/slice/lists";
@@ -14,10 +17,13 @@ import { compactText } from "../src/games/slice/match";
 import {
   COUNTDOWN_SECONDS,
   DEFAULT_LIVES,
+  DEFAULT_RACE_TIMER,
   LIVES_OPTIONS,
   MAX_PLAYERS,
+  MODE_OPTIONS,
   PING,
   PONG,
+  RACE_TIMER_OPTIONS,
   ROUND_OPTIONS,
   TIMER_OPTIONS,
   cleanName,
@@ -80,8 +86,10 @@ interface RoomState {
   /** Index into `order` of whose turn it is, or -1. */
   turnIndex: number;
   deadline: number | null;
-  /** At the start of a game: when the 3-2-1 countdown ends and the first turn starts. */
+  /** At the start of a game (and every category of a race): when the 3-2-1 countdown ends and guessing starts. */
   startsAt?: number | null;
+  /** A race that paused because everyone dropped out: how long its clock had left (ms). */
+  pausedLeft?: number | null;
   /** With unlimited time: when to skip the turn of a player who disconnected on their turn. */
   skipAt: number | null;
   /** Lives left in this category, by player id. Missing in rooms saved before lives existed. */
@@ -157,7 +165,7 @@ export class SliceRoom extends DurableObject<Env> {
         phase: "lobby",
         hostId: null,
         players: [],
-        settings: { rounds: 5, timer: 30, lives: DEFAULT_LIVES },
+        settings: { rounds: 5, timer: 30, lives: DEFAULT_LIVES, mode: "turns", raceTimer: DEFAULT_RACE_TIMER },
         categoryIds: [],
         round: 0,
         foundBy: [],
@@ -272,7 +280,7 @@ export class SliceRoom extends DurableObject<Env> {
         phase: "lobby",
         hostId: null,
         players: [],
-        settings: { rounds: DAILY_CATEGORIES, timer: DAILY_TIMER, lives: DAILY_LIVES },
+        settings: { rounds: DAILY_CATEGORIES, timer: DAILY_TIMER, lives: DAILY_LIVES, mode: "turns", raceTimer: DEFAULT_RACE_TIMER },
         categoryIds,
         round: 0,
         foundBy: [],
@@ -331,7 +339,13 @@ export class SliceRoom extends DurableObject<Env> {
       returning.awayAt = undefined;
       returning.userId ??= userId;
       room.emptySince = null;
-      if (room.phase === "turns") {
+      if (room.phase === "turns" && this.racing()) {
+        // A race paused with nobody here: its clock starts again with the time it had left.
+        if (wasEmpty && room.pausedLeft != null) {
+          room.deadline = Math.max(Date.now(), room.startsAt ?? 0) + room.pausedLeft;
+          room.pausedLeft = null;
+        }
+      } else if (room.phase === "turns") {
         const turn = room.players.find((p) => p.id === this.currentTurn());
         if (turn?.id === returning.id) {
           // Back on their own turn: no need to skip them, and if the game was paused, the clock starts again.
@@ -425,7 +439,12 @@ export class SliceRoom extends DurableObject<Env> {
         if (!isHost || room.phase !== "lobby" || room.daily) return;
         if (!ROUND_OPTIONS.includes(msg.settings?.rounds) || !TIMER_OPTIONS.includes(msg.settings?.timer)) return;
         if (!LIVES_OPTIONS.includes(msg.settings?.lives)) return;
-        room.settings = { rounds: msg.settings.rounds, timer: msg.settings.timer, lives: msg.settings.lives };
+        {
+          // (A page loaded before races existed sends neither: it keeps taking turns.)
+          const { mode = "turns", raceTimer = DEFAULT_RACE_TIMER } = msg.settings;
+          if (!MODE_OPTIONS.includes(mode) || !RACE_TIMER_OPTIONS.includes(raceTimer)) return;
+          room.settings = { rounds: msg.settings.rounds, timer: msg.settings.timer, lives: msg.settings.lives, mode, raceTimer };
+        }
         break;
 
       case "start":
@@ -436,9 +455,13 @@ export class SliceRoom extends DurableObject<Env> {
       case "guess": {
         // Still counting down: the game hasn't started yet.
         if (room.phase === "turns" && room.startsAt && Date.now() < room.startsAt) return;
-        if (room.phase !== "turns" || this.currentTurn() !== player.id) {
-          // Usually a guess that was on its way when the turn ran out: say so, rather than saying nothing.
-          ws.send(JSON.stringify({ type: "notice", message: "Too late: your turn had ended." } satisfies ServerMessage));
+        const racing = this.racing();
+        if (room.phase !== "turns" || (racing ? this.livesLeft(player.id) <= 0 : this.currentTurn() !== player.id)) {
+          // Out of lives in a race: they sit out the rest of it (their box is closed), so there's nothing to say.
+          if (racing && room.phase === "turns") return;
+          // Usually a guess that was on its way when the turn (or the race) ran out: say so, rather than saying nothing.
+          const message = racing ? "Too late: the category had ended." : "Too late: your turn had ended.";
+          ws.send(JSON.stringify({ type: "notice", message } satisfies ServerMessage));
           return;
         }
         const category = getCategory(room.categoryIds[room.round]);
@@ -463,13 +486,12 @@ export class SliceRoom extends DurableObject<Env> {
           key = compactText(typed);
         }
         if (index >= 0 && room.foundBy[index]) {
-          // Already found: not a miss, and it's still their turn.
-          ws.send(
-            JSON.stringify({
-              type: "notice",
-              message: `${category.answers[index].label} is already taken. Try another.`,
-            } satisfies ServerMessage),
-          );
+          // Already found: not a miss, and it's still their turn (in a race, someone was quicker).
+          const finder = room.players.find((p) => p.id === room.foundBy[index]);
+          const label = category.answers[index].label;
+          const message =
+            racing && finder && finder.id !== player.id ? `${finder.name} got ${label} first.` : `${label} is already taken. Try another.`;
+          ws.send(JSON.stringify({ type: "notice", message } satisfies ServerMessage));
           return;
         }
         if (index < 0 && room.wrongIds.includes(key)) {
@@ -494,7 +516,8 @@ export class SliceRoom extends DurableObject<Env> {
           this.loseLife(player.id);
           room.log.push({ playerId: player.id, result: "wrong", label: named, points: 0 });
         }
-        this.nextTurn();
+        if (racing) this.raceGoesOn();
+        else this.nextTurn();
         break;
       }
 
@@ -502,7 +525,8 @@ export class SliceRoom extends DurableObject<Env> {
         if (!isHost || room.phase !== "reveal") return;
         if (room.round + 1 < room.categoryIds.length) {
           room.round += 1;
-          this.startCategory();
+          // A race counts down to every category, so everyone starts together.
+          this.startCategory(this.racing() ? COUNTDOWN_SECONDS : 0);
         } else {
           room.phase = "finished";
           await this.saveGame();
@@ -518,7 +542,7 @@ export class SliceRoom extends DurableObject<Env> {
         for (const p of room.players) p.score -= room.roundPoints[p.id] ?? 0;
         room.skippedIds = [...(room.skippedIds ?? []), skippedId];
         room.categoryIds[room.round] = replacement;
-        this.startCategory();
+        this.startCategory(this.racing() ? COUNTDOWN_SECONDS : 0);
         room.skipped = getCategory(skippedId)?.title ?? null;
         break;
       }
@@ -602,7 +626,8 @@ export class SliceRoom extends DurableObject<Env> {
           // Mid-game, keep their points in case they come back (see join); until then they're skipped.
           player.left = true;
           player.connected = false;
-          if (room.phase === "turns" && this.currentTurn() === player.id) {
+          if (room.phase === "turns" && this.racing()) this.raceGoesOn();
+          else if (room.phase === "turns" && this.currentTurn() === player.id) {
             if (this.connectedWithLives().length) this.nextTurn();
             else this.endCategory();
           }
@@ -664,6 +689,10 @@ export class SliceRoom extends DurableObject<Env> {
     }
     if (!anyoneHere) {
       room.emptySince = Date.now();
+      // A race's clock stops, and starts again with the time it had left when someone comes back (see join).
+      if (room.phase === "turns" && this.racing() && room.deadline) {
+        room.pausedLeft = Math.max(0, room.deadline - Math.max(Date.now(), room.startsAt ?? 0));
+      }
       room.deadline = null;
       room.skipAt = null;
     }
@@ -700,8 +729,15 @@ export class SliceRoom extends DurableObject<Env> {
       }
     }
     const turn = this.currentTurn();
+    if (room.phase === "turns" && this.racing()) {
+      // The race's clock ran out: the category's over (that costs nobody a life).
+      if (room.deadline && now >= room.deadline - 50) {
+        this.endCategory();
+        this.broadcast();
+      }
+    }
     // (A daily pie's clock runs out even with its player away: see pauseDaily.)
-    if (room.phase === "turns" && turn && (room.daily || room.players.some((p) => p.connected))) {
+    else if (room.phase === "turns" && turn && (room.daily || room.players.some((p) => p.connected))) {
       if (room.deadline && now >= room.deadline - 50) {
         // Out of time: that costs a life.
         this.loseLife(turn);
@@ -764,6 +800,7 @@ export class SliceRoom extends DurableObject<Env> {
     room.log = [];
     room.skipped = null;
     room.startsAt = null;
+    room.pausedLeft = null;
   }
 
   /** `countdown`: seconds to count down before the first turn (its clock starts after). */
@@ -778,7 +815,29 @@ export class SliceRoom extends DurableObject<Env> {
     room.order = (room.round === 0 ? shuffled : shuffled.sort((a, b) => a.score - b.score)).map((p) => p.id);
     const lives = room.settings.lives ?? DEFAULT_LIVES;
     room.lives = Object.fromEntries(room.order.map((id) => [id, lives]));
+    if (this.racing()) {
+      // No turns: one clock for the whole category, from the end of its countdown.
+      room.deadline = Math.max(Date.now(), room.startsAt ?? 0) + (room.settings.raceTimer ?? DEFAULT_RACE_TIMER) * 1000;
+      return;
+    }
     this.nextTurn();
+  }
+
+  /** Whether this game is a race: everyone at once, first to name an answer gets it (never a daily pie). */
+  private racing(): boolean {
+    const room = this.room!;
+    return room.settings.mode === "race" && !room.daily;
+  }
+
+  /**
+   * In a race, after a guess or someone leaving: the category ends once every answer's found or nobody still playing
+   * has a life left. (Someone who's only dropped out, maybe refreshing, still counts: the clock ends it if they don't
+   * come back.)
+   */
+  private raceGoesOn(): void {
+    const room = this.room!;
+    const anyLives = room.order.some((id) => this.livesLeft(id) > 0 && !room.players.find((p) => p.id === id)?.left);
+    if (room.foundBy.every((f) => f) || !anyLives) this.endCategory();
   }
 
   private livesLeft(id: string): number {
@@ -876,7 +935,8 @@ export class SliceRoom extends DurableObject<Env> {
     if (room.hostId === id) {
       room.hostId = room.players.slice().sort((a, b) => a.joinedAt - b.joinedAt)[0]?.id ?? null;
     }
-    if (room.phase === "turns" && wasTurn) this.nextTurn();
+    if (room.phase === "turns" && this.racing()) this.raceGoesOn();
+    else if (room.phase === "turns" && wasTurn) this.nextTurn();
     if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
   }
 
@@ -1040,7 +1100,12 @@ export class SliceRoom extends DurableObject<Env> {
     return {
       code: room.code,
       phase: room.phase,
-      settings: { ...room.settings, lives: room.settings.lives ?? DEFAULT_LIVES },
+      settings: {
+        ...room.settings,
+        lives: room.settings.lives ?? DEFAULT_LIVES,
+        mode: room.settings.mode ?? "turns",
+        raceTimer: room.settings.raceTimer ?? DEFAULT_RACE_TIMER,
+      },
       players: room.players.map((p) => ({
         id: p.id,
         name: p.name,

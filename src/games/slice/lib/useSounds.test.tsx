@@ -19,7 +19,7 @@ function room(over: Partial<RoomView> = {}): RoomView {
   return {
     code: "KQTR",
     phase: "turns",
-    settings: { rounds: 5, timer: 0, lives: 3 },
+    settings: { rounds: 5, timer: 0, lives: 3, mode: "turns", raceTimer: 90 },
     players: [player("ann"), player("bob")],
     round: 0,
     totalRounds: 5,

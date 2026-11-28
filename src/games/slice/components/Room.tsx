@@ -5,6 +5,7 @@ import {
   LIVES_OPTIONS,
   MAX_PLAYERS,
   PLAYER_COLORS,
+  RACE_TIMER_OPTIONS,
   ROUND_OPTIONS,
   TIMER_OPTIONS,
   type JoinError,
@@ -128,7 +129,7 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "turns" && count > 0 && (
         <section className={ui.panel}>
-          <Countdown category={room.category!} count={count} />
+          <Countdown category={room.category!} count={count} round={room.round} />
         </section>
       )}
       {room.phase === "turns" && count === 0 && (
@@ -261,6 +262,29 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       </section>
 
       <section className={ui.panel}>
+        <div>
+          <span className={`${ui.label} ${styles.plainLabel}`}>Mode</span>
+          <div className={styles.modes} role="group" aria-label="Mode">
+            {(
+              [
+                ["turns", "Take turns", "One at a time."],
+                ["race", "Race", "All at once."],
+              ] as const
+            ).map(([mode, title, line]) => (
+              <button
+                key={mode}
+                type="button"
+                className={styles.mode}
+                aria-pressed={room.settings.mode === mode}
+                disabled={!isHost}
+                onClick={() => setSettings({ mode })}
+              >
+                <strong>{title}</strong>
+                <span>{line}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <div className={styles.settings}>
           <div>
             <span className={`${ui.label} ${styles.plainLabel}`}>Categories</span>
@@ -298,23 +322,42 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
               ))}
             </div>
           </div>
-          <div>
-            <span className={`${ui.label} ${styles.plainLabel}`}>Time per turn</span>
-            <div className={ui.seg} role="group" aria-label="Time per turn">
-              {TIMER_OPTIONS.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  aria-label={t ? undefined : "Unlimited"}
-                  aria-pressed={room.settings.timer === t}
-                  disabled={!isHost}
-                  onClick={() => setSettings({ timer: t })}
-                >
-                  {t ? `${t}s` : <span className={ui.inf}>∞</span>}
-                </button>
-              ))}
+          {room.settings.mode === "race" ? (
+            <div>
+              <span className={`${ui.label} ${styles.plainLabel}`}>Time per category</span>
+              <div className={ui.seg} role="group" aria-label="Time per category">
+                {RACE_TIMER_OPTIONS.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={room.settings.raceTimer === t}
+                    disabled={!isHost}
+                    onClick={() => setSettings({ raceTimer: t })}
+                  >
+                    {t < 120 ? `${t}s` : `${t / 60}m`}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div>
+              <span className={`${ui.label} ${styles.plainLabel}`}>Time per turn</span>
+              <div className={ui.seg} role="group" aria-label="Time per turn">
+                {TIMER_OPTIONS.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-label={t ? undefined : "Unlimited"}
+                    aria-pressed={room.settings.timer === t}
+                    disabled={!isHost}
+                    onClick={() => setSettings({ timer: t })}
+                  >
+                    {t ? `${t}s` : <span className={ui.inf}>∞</span>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         <div className={styles.startRow}>
           {isHost ? (
@@ -392,12 +435,17 @@ function Turns({
 }) {
   const category = room.category!;
   const misses = wrongGuesses(room.log);
+  // A race: no turns, everyone with hearts left guesses at once, and the clock is the whole category's.
+  const race = room.settings.mode === "race" && !room.daily;
+  const clockSeconds = race ? room.settings.raceTimer : room.settings.timer;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
-  const timeLow = secondsLeft != null && secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE);
+  const timeLow = secondsLeft != null && secondsLeft <= Math.ceil(clockSeconds * LOW_TIME_SHARE);
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const turnPlayer = room.turn ? byId.get(room.turn) : undefined;
-  const myTurn = room.turn === you;
+  const inGame = room.order.includes(you);
+  // Whether your guess box is open: on your turn, or in a race while you have hearts left.
+  const myTurn = race ? inGame && (room.lives[you] ?? 0) > 0 : room.turn === you;
   // Playing alone, including the Daily pie: no names on guesses, no "Your turn", no scoreboard.
   const solo = room.players.length === 1;
   // With a TV showing the room, it has the pie, the answers, the scoreboard and the ticking clock.
@@ -408,20 +456,31 @@ function Turns({
   const totalLives = room.settings.lives;
   const livesOf = (id: string) => room.lives[id] ?? 0;
   const myLives = livesOf(you);
-  const inGame = room.order.includes(you);
   // Who just ran out of lives (to say so).
   const justOut = last && last.result !== "right" && livesOf(last.playerId) === 0 ? last.playerId : null;
   const foundIds = new Set(category.answers.map((a) => a.id));
   const list = category.list ? LISTS[category.list] : null;
-  // Send a guess. On a phone, also close the keyboard and go back to the top of the page, where the result shows.
+  // Send a guess. On a phone, also close the keyboard and go back to the top of the page, where the result shows
+  // (not in a race, where you keep typing).
   const guess = (msg: Parameters<Send>[0]) => {
     send(msg);
-    if (!window.matchMedia("(max-width: 680px)").matches) return;
+    if (race || !window.matchMedia("(max-width: 680px)").matches) return;
     (document.activeElement as HTMLElement | null)?.blur();
     setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 60);
   };
   // Show the server's "already taken" message for a few seconds.
   const showNotice = notice && Date.now() - notice.at < 5000 ? notice.message : null;
+  // Someone named it first (a race): who, for "Bob got Texas first."
+  const finderOf = (found: { foundBy?: string } | undefined) => {
+    const finder = found?.foundBy ? byId.get(found.foundBy) : undefined;
+    return race && finder && finder.id !== you ? finder.name : null;
+  };
+  const takenMessage = (name: string, found: { foundBy?: string } | undefined) => {
+    const finder = finderOf(found);
+    return finder ? `${finder} got ${name} first.` : `${name} is already taken. Try another.`;
+  };
+  // The guess box starts again empty each turn. In a race it stays put (with the keyboard open) and empties itself.
+  const boxKey = race ? `${room.round}` : `${room.round}-${room.log.length}`;
   // When the turn last came to you or left you, so a notice from your turn isn't shown again once it's over.
   const [turnSince, setTurnSince] = useState({ mine: myTurn, at: 0 });
   if (turnSince.mine !== myTurn) setTurnSince({ mine: myTurn, at: Date.now() });
@@ -508,13 +567,13 @@ function Turns({
             That way the box is the same size on every turn and nothing below it jumps when the turn changes.
             Playing alone it's always your turn, so it's a plain box without "Your turn".
           */}
-          <div className={`${styles.turnBox} ${solo ? styles.turnBoxSolo : ""}`}>
+          <div className={`${styles.turnBox} ${solo || race ? styles.turnBoxSolo : ""}`}>
             <div className={styles.turnStack}>
               <div className={`${styles.turnLayer} ${myTurn ? "" : styles.hiddenLayer}`} inert={!myTurn}>
-                {!solo && <p className={styles.yourTurn}>Your turn</p>}
+                {!solo && !race && <p className={styles.yourTurn}>Your turn</p>}
                 {list ? (
                   <OptionPicker
-                    key={`${room.round}-${room.log.length}`}
+                    key={boxKey}
                     hints
                     errorClassName={styles.bubble}
                     list={list}
@@ -523,7 +582,11 @@ function Turns({
                     inline
                     check={(id) => {
                       const name = list.options.find((o) => o.id === id)?.name;
-                      if (foundIds.has(id)) return `${name} is already taken. Try another.`;
+                      if (foundIds.has(id))
+                        return takenMessage(
+                          name ?? "",
+                          category.answers.find((a) => a.id === id),
+                        );
                       if (wrongIds.has(id))
                         return `${name} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
                       return null;
@@ -532,12 +595,13 @@ function Turns({
                   />
                 ) : (
                   <FreeGuess
-                    key={`${room.round}-${room.log.length}`}
+                    key={boxKey}
+                    keepFocus={race}
                     check={(text) => {
                       const key = compactText(text);
                       if (!key) return "Type an answer first.";
-                      if (category.answers.some((a) => compactText(a.label) === key))
-                        return `${text.trim()} is already taken. Try another.`;
+                      const found = category.answers.find((a) => compactText(a.label) === key);
+                      if (found) return takenMessage(text.trim(), found);
                       if (wrongIds.has(key))
                         return `${text.trim()} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
                       return null;
@@ -547,7 +611,14 @@ function Turns({
                 )}
                 {myTurn && showNotice && <p className={`${ui.error} ${styles.bubble}`}>{showNotice}</p>}
               </div>
-              {!myTurn && (
+              {!myTurn && race && (
+                <div className={`${styles.turnLayer} ${styles.waitLayer}`}>
+                  <p className={styles.outBox}>
+                    {inGame ? "You're out for this category. Watch the others race." : "Watch the others race."}
+                  </p>
+                </div>
+              )}
+              {!myTurn && !race && (
                 <div className={`${styles.turnLayer} ${styles.waitLayer}`}>
                   <p className={styles.waiting}>
                     {dot(turnPlayer)}
@@ -562,9 +633,9 @@ function Turns({
             {/*
               The only timer, right under the guess box: on a phone the keyboard would push one at the top off screen.
             */}
-            {room.deadline && room.settings.timer ? (
+            {room.deadline && clockSeconds ? (
               <div className={styles.clock}>
-                <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} />
+                <TimerBar deadline={room.deadline} totalSeconds={clockSeconds} />
                 <span className={`${styles.clockSecs} ${timeLow ? styles.timerLow : ""}`}>
                   <span className={ui.digits}>{secondsLeft}</span>s
                 </span>
@@ -690,7 +761,15 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
         </div>
         <div className={`${styles.over} ${nobody === 0 ? styles.overAll : ""}`} role="status">
           <p className={styles.overTitle}>{nobody === 0 ? "Every slice found!" : "Category over"}</p>
-          {nobody > 0 && <p className={styles.overWhy}>{room.daily ? "You're out of hearts." : "Everyone's out of lives."}</p>}
+          {nobody > 0 && (
+            <p className={styles.overWhy}>
+              {room.daily
+                ? "You're out of hearts."
+                : room.order.some((id) => (room.lives[id] ?? 0) > 0)
+                  ? "Time's up."
+                  : "Everyone's out of lives."}
+            </p>
+          )}
         </div>
         <div className={styles.titleRow}>
           <h2 className={styles.categoryTitle}>{category.title}</h2>
@@ -814,7 +893,16 @@ function Final({ room, you, isHost, send }: { room: RoomView; you: string; isHos
  * A plain text box for categories without a list. No suggestions (they'd give answers away); the server forgives
  * capitals, accents, punctuation and small typos (match.ts).
  */
-function FreeGuess({ check, onGuess }: { check: (text: string) => string | null; onGuess: (text: string) => void }) {
+function FreeGuess({
+  check,
+  onGuess,
+  keepFocus = false,
+}: {
+  check: (text: string) => string | null;
+  onGuess: (text: string) => void;
+  /** Keep the box (and a phone's keyboard) open after guessing: in a race, you keep going. */
+  keepFocus?: boolean;
+}) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const submit = (e: FormEvent) => {
@@ -825,8 +913,10 @@ function FreeGuess({ check, onGuess }: { check: (text: string) => string | null;
       return;
     }
     setError(null);
-    // Close the phone keyboard now, rather than leaving it open while the turn moves on.
-    (document.activeElement as HTMLElement | null)?.blur();
+    // Close the phone keyboard now, rather than leaving it open while the turn moves on (in a race, empty the box for
+    // the next guess instead).
+    if (keepFocus) setText("");
+    else (document.activeElement as HTMLElement | null)?.blur();
     onGuess(text.trim());
   };
   return (

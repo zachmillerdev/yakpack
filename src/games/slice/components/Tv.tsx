@@ -88,7 +88,7 @@ export default function SliceTv({ code, onExit, onMoved }: Props) {
           </span>
         </header>
         {room.phase === "lobby" && <TvLobby room={room} />}
-        {room.phase === "turns" && count > 0 && <Countdown category={room.category!} count={count} tv />}
+        {room.phase === "turns" && count > 0 && <Countdown category={room.category!} count={count} round={room.round} tv />}
         {room.phase === "turns" && count === 0 && <TvTurns room={room} />}
         {room.phase === "reveal" && <TvReveal room={room} />}
         {room.phase === "finished" && <TvFinal room={room} />}
@@ -99,7 +99,8 @@ export default function SliceTv({ code, onExit, onMoved }: Props) {
 
 function TvLobby({ room }: { room: RoomView }) {
   const host = room.players.find((p) => p.isHost);
-  const { timer, lives } = room.settings;
+  const { timer, lives, mode, raceTimer } = room.settings;
+  const time = mode === "race" ? `a race, ${raceTimer}s a category` : timer ? `${timer}s a turn` : "no time limit";
   const rounds = Math.min(room.settings.rounds, room.categoryCount);
   return (
     <div className={tv.lobby}>
@@ -115,7 +116,7 @@ function TvLobby({ room }: { room: RoomView }) {
       </ul>
       <p className={tv.lobbyFoot}>
         {host ? `Waiting for ${host.name} to start` : "Waiting for players"} · {rounds} categories · {lives}{" "}
-        {lives === 1 ? "heart" : "hearts"} each · {timer ? `${timer}s a turn` : "no time limit"}
+        {lives === 1 ? "heart" : "hearts"} each · {time}
       </p>
     </div>
   );
@@ -135,9 +136,12 @@ function Title({ room, children }: { room: RoomView; children?: ReactNode }) {
 
 function TvTurns({ room }: { room: RoomView }) {
   const category = room.category!;
+  // A race has one clock for the whole category, and no turns.
+  const race = room.settings.mode === "race";
+  const clockSeconds = race ? room.settings.raceTimer : room.settings.timer;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
-  const timeLow = secondsLeft != null && secondsLeft <= Math.ceil(room.settings.timer * LOW_TIME_SHARE);
+  const timeLow = secondsLeft != null && secondsLeft <= Math.ceil(clockSeconds * LOW_TIME_SHARE);
   useTicks(secondsLeft, true);
   const byId = new Map(room.players.map((p) => [p.id, p]));
   const turnPlayer = room.turn ? byId.get(room.turn) : undefined;
@@ -147,15 +151,21 @@ function TvTurns({ room }: { room: RoomView }) {
     <>
       <Title room={room} />
       <div className={tv.turn}>
-        <p className={tv.turnName}>
-          {dot(turnPlayer)}
-          <span>
-            <strong>{turnPlayer?.name ?? "Someone"}</strong> is guessing
-          </span>
-        </p>
-        {room.deadline && room.settings.timer ? (
+        {race ? (
+          <p className={tv.turnName}>
+            <strong>Race!</strong>
+          </p>
+        ) : (
+          <p className={tv.turnName}>
+            {dot(turnPlayer)}
+            <span>
+              <strong>{turnPlayer?.name ?? "Someone"}</strong> is guessing
+            </span>
+          </p>
+        )}
+        {room.deadline && clockSeconds ? (
           <div className={styles.clock}>
-            <TimerBar deadline={room.deadline} totalSeconds={room.settings.timer} />
+            <TimerBar deadline={room.deadline} totalSeconds={clockSeconds} />
             <span className={`${styles.clockSecs} ${timeLow ? styles.timerLow : ""}`}>
               <span className={ui.digits}>{secondsLeft}</span>s
             </span>
