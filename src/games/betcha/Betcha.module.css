@@ -650,6 +650,41 @@
   border: 1.5px dashed #d99a1c;
   background: #fdf0d2;
 }
+/* Sure to count (on the list, or ruled right), and ruled out by the judge. */
+.chipYes {
+  border-color: #9fdcc4;
+  background: var(--mint-soft);
+  color: #0b6b50;
+}
+.chipOut {
+  border-color: #f5b9ad;
+  background: var(--cherry-soft);
+  color: #a22b25;
+  text-decoration: line-through;
+}
+.waitLine {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #8a5a00;
+}
+/* The judge's answers to rule on while they're named. */
+.tray {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1.5px solid var(--gold);
+  border-radius: 14px;
+  background: #fff8e8;
+}
+.trayHead {
+  margin: 0 0 0 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #8a5a00;
+}
 @keyframes chipIn {
   from {
     transform: scale(0.4);

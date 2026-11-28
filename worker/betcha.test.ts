@@ -316,6 +316,40 @@ describe("Betcha rooms", () => {
     expect(view.faceoff!.result).toMatchObject({ made: false, got: 2, winner: ann.id, early: false });
   });
 
+  it("lets the judge rule on an open category's answers while they're named", async () => {
+    const { code, players } = await lobby("Ann", "Bob", "Cy");
+    const [ann, bob, cy] = players;
+    await started(code, ann, "open-pizza-toppings");
+    ann.send({ type: "bid", n: 3 });
+    await bob.state((r) => r.faceoff?.turn === bob.id);
+    bob.send({ type: "prove" });
+    await cy.state((r) => r.phase === "betting");
+    cy.send({ type: "bet", makes: true });
+    let view = await ann.state((r) => r.phase === "naming");
+    // Ann's naming, so Cy judges, from the start.
+    expect(view.faceoff!.judge).toBe(cy.id);
+    await go(code);
+    for (const text of ["Pepperoni", "Sand", "Gummy bears"]) ann.send({ type: "answer", text });
+    await cy.state((r) => r.faceoff?.named.length === 3);
+    // Only the judge, and only the ones not on our list.
+    ann.send({ type: "mark", index: 1, counts: true });
+    cy.send({ type: "mark", index: 0, counts: false });
+    cy.send({ type: "mark", index: 1, counts: false });
+    expect(await ann.next((m) => m.type === "notice")).toEqual({ type: "notice", message: "Cy ruled out Sand" });
+    view = await bob.state((r) => r.faceoff?.marks[1] === false);
+    expect(view.faceoff!.marks).toEqual([true, false, null]);
+    // Once ruled, it waits for the judging to change; and Sand doesn't count towards being done.
+    cy.send({ type: "mark", index: 1, counts: true });
+    ann.send({ type: "done" });
+    cy.send({ type: "mark", index: 2, counts: true });
+    view = await bob.state((r) => r.faceoff?.marks[2] === true);
+    expect(view).toMatchObject({ phase: "naming", faceoff: { marks: [true, false, true] } });
+    // A third sure one: proved it.
+    ann.send({ type: "answer", text: "Mushrooms" });
+    view = await bob.state((r) => r.phase === "result");
+    expect(view.faceoff!.result).toMatchObject({ made: true, got: 3, winner: ann.id, early: true });
+  });
+
   it("ends an open category as soon as enough are on our list, and skips the judging with nothing to judge", async () => {
     const { code, players } = await lobby("Ann", "Bob");
     const [ann, bob] = players;

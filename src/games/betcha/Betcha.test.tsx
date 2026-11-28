@@ -169,7 +169,7 @@ describe("a Betcha room", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("France isn't on the list");
   });
 
-  it("marks an open category's answers that the judge will rule on, as they're named", async () => {
+  it("marks an open category's answers as they're named: sure, waiting on the judge, or ruled out", async () => {
     localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
     renderApp("/betcha?room=KQTR");
     const naming = faceoff({
@@ -178,16 +178,47 @@ describe("a Betcha room", () => {
       turn: null,
       namer: "p1",
       caller: "p2",
-      named: ["Apple", "Carrot", "Banana"],
-      marks: [true, null, true],
+      named: ["Apple", "Carrot", "Banana", "Sand"],
+      marks: [true, null, true, false],
+      judge: "p3",
       startsAt: Date.now() - 10,
       deadline: Date.now() + 60_000,
     });
     await inRoom(view({ phase: "naming", faceoff: naming }));
-    expect(screen.getByText("Carrot").textContent).toBe("Carrot ? (for the judge)");
-    expect(screen.getByText("Apple").textContent).toBe("Apple");
+    // Waiting on the judge first, then ruled out, then the ones that count.
+    const chips = [...document.querySelectorAll("[class*=chips] > span")].map((c) => c.textContent);
+    expect(chips).toEqual(["Carrot ? (for the judge)", "✗ Sand (ruled out)", "✓ Apple", "✓ Banana"]);
+    // Only the sure ones count: 2 of 4, with Carrot's pip waiting.
+    expect(document.querySelector("[class*=got]")?.textContent).toBe("2");
+    expect(screen.getByText("1 waiting on Cy")).toBeInTheDocument();
     const pips = [...document.querySelectorAll("[class*=pips] i")].map((i) => i.className.match(/pip(On|Review)/)?.[0] ?? "");
     expect(pips).toEqual(["pipOn", "pipOn", "pipReview", ""]);
+    // Sand doesn't count towards being done.
+    expect(screen.queryByRole("button", { name: "I'm done" })).not.toBeInTheDocument();
+  });
+
+  it("lets the judge rule on answers while they're named", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Cy"));
+    const { user } = renderApp("/betcha?room=KQTR");
+    const naming = faceoff({
+      category: { id: "open-fruits", title: "Fruits", total: null },
+      bid: { by: "p1", n: 4 },
+      turn: null,
+      namer: "p1",
+      caller: "p2",
+      named: ["Apple", "Carrot"],
+      marks: [true, null],
+      judge: "p3",
+      startsAt: Date.now() - 10,
+      deadline: Date.now() + 60_000,
+    });
+    const ws = await inRoom(view({ phase: "naming", faceoff: naming }), "p3");
+    expect(screen.getByText("Rule now, or wait for the end")).toBeInTheDocument();
+    expect(screen.queryByText(/waiting on/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Carrot doesn't count" }));
+    expect(ws.messages.at(-1)).toEqual({ type: "mark", index: 1, counts: false });
+    show(ws, view({ phase: "naming", faceoff: { ...naming, marks: [true, false] } }), "p3");
+    expect(screen.queryByText("Rule now, or wait for the end")).not.toBeInTheDocument();
   });
 
   it("lets the judge mark each answer of an open category, ours already counted", async () => {

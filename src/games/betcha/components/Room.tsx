@@ -567,11 +567,16 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
   const namer = player(room, fo.namer);
   const mine = fo.namer === you;
   const bid = fo.bid!.n;
-  const got = fo.named.length;
   const open = fo.category.total == null;
-  // An open category's answers not on our list, which the judge will rule on: marked so the namer can tell how many
-  // are certain. (Their pips come after the certain ones.)
-  const sure = open ? fo.marks.filter((m) => m !== null).length : got;
+  // The count is only the answers sure to count. An open category's others wait on the judge (their pips come next)
+  // or were ruled out.
+  const sure = open ? fo.marks.filter((m) => m === true).length : fo.named.length;
+  const waiting = open ? fo.marks.filter((m) => m === null).length : 0;
+  const ruledOut = open ? fo.marks.filter((m) => m === false).length : 0;
+  const judging = open && fo.judge === you && !mine;
+  // Waiting on the judge first, then ruled out, then the ones that count; each in the order named.
+  const rank = (i: number) => (fo.marks[i] === null ? 0 : fo.marks[i] === false ? 1 : 2);
+  const order = fo.named.map((_, i) => i).sort((x, y) => (open ? rank(x) - rank(y) : 0) || x - y);
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -611,16 +616,16 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
         {open && <p className={styles.count}>{judgeLine(room, fo, you)}</p>}
       </div>
       <div className={styles.progress}>
-        <span key={got} className={`${styles.got} ${got ? styles.tick : ""}`}>
-          {got}
+        <span key={sure} className={`${styles.got} ${sure ? styles.tick : ""}`}>
+          {sure}
         </span>
         <span className={styles.of}>/ {bid}</span>
       </div>
       {bid <= 30 && (
         <div className={styles.pips} aria-hidden="true">
           {Array.from({ length: bid }, (_, i) => (
-            <i key={i} className={i < sure ? styles.pipOn : i < got ? styles.pipReview : ""}>
-              {i >= sure && i < got && "?"}
+            <i key={i} className={i < sure ? styles.pipOn : i < sure + waiting ? styles.pipReview : ""}>
+              {i >= sure && i < sure + waiting && "?"}
             </i>
           ))}
         </div>
@@ -651,25 +656,64 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
           {showNotice.message}
         </div>
       )}
-      {fo.named.length > 0 && (
-        <div className={styles.chips}>
-          {fo.named.map((a, i) => (
-            <span
-              key={a}
-              className={`${styles.chipIn} ${i === fo.named.length - 1 ? styles.chipNew : ""} ${fo.marks[i] === null ? styles.chipReview : ""}`}
-            >
-              {a}
-              {fo.marks[i] === null && (
-                <>
-                  <span aria-hidden="true"> ?</span>
-                  <span className={ui.srOnly}> (for the judge)</span>
-                </>
-              )}
-            </span>
-          ))}
+      {waiting > 0 && !judging && (
+        <p className={styles.waitLine}>
+          {waiting} waiting on {nameOf(room, fo.judge)}
+        </p>
+      )}
+      {judging && waiting > 0 && (
+        <div className={styles.tray}>
+          <p className={styles.trayHead}>Rule now, or wait for the end</p>
+          <ul className={styles.judgeRows}>
+            {order
+              .filter((i) => fo.marks[i] === null)
+              .map((i) => (
+                <li key={fo.named[i]} className={styles.judgeRow}>
+                  <span className={styles.judgeName}>{fo.named[i]}</span>
+                  <span className={styles.judgePair}>
+                    {([true, false] as const).map((counts) => (
+                      <button
+                        key={String(counts)}
+                        className={styles.judgeBtn}
+                        type="button"
+                        aria-label={`${fo.named[i]} ${counts ? "counts" : "doesn't count"}`}
+                        onClick={() => send({ type: "mark", index: i, counts })}
+                      >
+                        {counts ? "✓" : "✗"}
+                      </button>
+                    ))}
+                  </span>
+                </li>
+              ))}
+          </ul>
         </div>
       )}
-      {mine && open && got >= bid && (
+      {fo.named.length > 0 && (
+        <div className={styles.chips}>
+          {order.map((i) => {
+            const mark = fo.marks[i];
+            return (
+              <span
+                key={fo.named[i]}
+                className={`${styles.chipIn} ${i === fo.named.length - 1 ? styles.chipNew : ""} ${
+                  mark === null ? styles.chipReview : mark === false ? styles.chipOut : styles.chipYes
+                }`}
+              >
+                {mark !== null && <span aria-hidden="true">{mark ? "✓ " : "✗ "}</span>}
+                {fo.named[i]}
+                {mark === null && (
+                  <>
+                    <span aria-hidden="true"> ?</span>
+                    <span className={ui.srOnly}> (for the judge)</span>
+                  </>
+                )}
+                {mark === false && <span className={ui.srOnly}> (ruled out)</span>}
+              </span>
+            );
+          })}
+        </div>
+      )}
+      {mine && open && fo.named.length - ruledOut >= bid && (
         <button className={`${ui.btn} ${ui.primary} ${styles.wide} ${styles.slideUp}`} type="button" onClick={() => send({ type: "done" })}>
           I'm done
         </button>

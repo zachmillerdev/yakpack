@@ -231,7 +231,12 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
   const namer = who(room, fo.namer);
   const { s } = useSecondsLeft(started ? fo.deadline : null);
   const bid = fo.bid!.n;
-  const got = fo.named.length;
+  // Only the answers sure to count; an open category's others wait on the judge, or were ruled out.
+  const got = fo.marks.filter((m) => m === true).length;
+  const waiting = fo.marks.filter((m) => m === null).length;
+  const live = fo.marks.filter((m) => m !== false).length;
+  const rank = (i: number) => (fo.marks[i] === null ? 0 : fo.marks[i] === false ? 1 : 2);
+  const order = fo.named.map((_, i) => i).sort((x, y) => rank(x) - rank(y) || x - y);
   useTicks(started ? s : null, started && s <= 5 && got < bid);
   if (!started) {
     const n = Math.max(1, Math.min(3, Math.ceil(((fo.startsAt ?? now) - now) / 1000)));
@@ -248,7 +253,7 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
     );
   }
   const pct = Math.min(1, got / bid);
-  const slots = Math.max(0, Math.min(bid, 24) - got);
+  const slots = Math.max(0, Math.min(bid, 24) - live);
   return (
     <div className={`${tv.race} ${tv.goIn}`} style={tint(namer)}>
       <div className={tv.ring} style={{ "--p": `${pct * 360}deg` } as CSSProperties}>
@@ -268,11 +273,21 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
           <span className={`${tv.clock} ${s <= 10 ? tv.bad : ""}`}>{mmss(s)}</span>
         </div>
         <h2 className={tv.raceTitle}>{fo.category.title}</h2>
-        {fo.category.total == null && <p className={tv.count}>{judgeLine(room, fo)}</p>}
+        {fo.category.total == null && (
+          <p className={tv.count}>
+            {judgeLine(room, fo)}
+            {waiting > 0 && ` ${waiting} waiting on ${who(room, fo.judge)?.name ?? "the judge"}.`}
+          </p>
+        )}
         <div className={tv.answerChips}>
-          {fo.named.map((a, i) => (
-            <span key={a} className={`${i === got - 1 ? tv.chipNew : ""} ${fo.marks[i] === null ? tv.review : ""}`}>
-              {a}
+          {order.map((i) => (
+            <span
+              key={fo.named[i]}
+              className={`${i === fo.named.length - 1 ? tv.chipNew : ""} ${fo.marks[i] === null ? tv.review : fo.marks[i] ? tv.yes : tv.out}`}
+            >
+              {fo.marks[i] === true && "✓ "}
+              {fo.marks[i] === false && "✗ "}
+              {fo.named[i]}
               {fo.marks[i] === null && " ?"}
             </span>
           ))}

@@ -81,7 +81,7 @@ export interface Faceoff {
   named: string[];
   /** Open categories: whether each answer (by place in `named`) counts, or null until judged. Known ones start true. */
   marks: (boolean | null)[];
-  /** Who judges an open category. */
+  /** Who judges an open category: set when the naming starts, so they can rule as answers come in. */
   judge: string | null;
   /** Naming starts at `startsAt` (after the 3-2-1). */
   startsAt: number | null;
@@ -120,7 +120,7 @@ export type ClientMessage =
   | { type: "answer"; text: string }
   /** An open category: done naming (once there are enough). */
   | { type: "done" }
-  /** The judge: say whether an answer counts, then that they're done (once every one's decided). */
+  /** The judge: say whether an answer counts (while naming, only undecided ones), then that they're done. */
   | { type: "mark"; index: number; counts: boolean }
   | { type: "judged" }
   /** The host moves on from a result. */

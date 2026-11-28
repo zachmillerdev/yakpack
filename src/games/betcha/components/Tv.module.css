@@ -302,6 +302,18 @@
   border-style: dashed;
   background: transparent;
 }
+/* While they're naming: sure to count, and ruled out by the judge. */
+.answerChips .yes {
+  border-color: #9fdcc4;
+  background: #dcf4ea;
+  color: #0b6b50;
+}
+.answerChips .out {
+  border-color: #f5b9ad;
+  background: #fde3dc;
+  color: #a22b25;
+  text-decoration: line-through;
+}
 /* While they're naming: an answer the judge will rule on (not on our list). */
 .answerChips .review {
   border: 1.5px dashed #d99a1c;

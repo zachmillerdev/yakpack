@@ -349,16 +349,24 @@ export class BetchaRoom extends DurableObject<Env> {
         break;
       }
       case "done": {
-        if (room.phase !== "naming" || !fo || fo.namer !== player.id || !fo.bid || fo.named.length < fo.bid.n) return;
+        // Enough named, not counting any the judge has already ruled out.
+        if (room.phase !== "naming" || !fo || fo.namer !== player.id || !fo.bid) return;
+        if (fo.marks.filter((m) => m !== false).length < fo.bid.n) return;
         if (getCategory(fo.category)?.answers) return;
         this.endNaming(true);
         break;
       }
       case "mark": {
-        if (room.phase !== "judging" || !fo || fo.judge !== player.id || typeof msg.counts !== "boolean") return;
+        const naming = room.phase === "naming";
+        if ((!naming && room.phase !== "judging") || !fo || fo.judge !== player.id || typeof msg.counts !== "boolean") return;
         const at = msg.index;
         if (!Number.isInteger(at) || at < 0 || at >= fo.named.length) return;
+        // While they're naming, the judge rules on the ones not on our list, once each; changes wait for the judging.
+        if (naming && fo.marks[at] !== null) return;
         fo.marks[at] = msg.counts;
+        if (!naming) break;
+        if (!msg.counts) for (const s of this.ctx.getWebSockets(fo.namer!)) this.notify(s, `${player.name} ruled out ${fo.named[at]}`);
+        if (this.sure() >= (fo.bid?.n ?? Infinity)) this.endNaming(true);
         break;
       }
       case "judged": {
@@ -621,6 +629,8 @@ export class BetchaRoom extends DurableObject<Env> {
     const room = this.room!;
     const fo = room.faceoff!;
     room.phase = "naming";
+    // An open category's judge can rule on answers while they're named.
+    if (!getCategory(fo.category)?.answers) fo.judge = this.pickJudge();
     fo.startsAt = Date.now() + COUNTDOWN_MS;
     fo.deadline = fo.startsAt + room.settings.minutes * 60_000;
   }
@@ -710,7 +720,7 @@ export class BetchaRoom extends DurableObject<Env> {
       return;
     }
     if (room.phase === "betting" && this.allBetsIn()) this.startNaming();
-    if (room.phase === "judging" && fo.judge === id) fo.judge = this.pickJudge();
+    if ((room.phase === "naming" || room.phase === "judging") && fo.judge === id) fo.judge = this.pickJudge();
   }
 
   private endGame(): void {
