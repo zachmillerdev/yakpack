@@ -319,15 +319,6 @@
   border: 1.5px dashed #d99a1c;
   background: #fdf0d2;
 }
-.answerChips .undecided {
-  border-color: #f4b33c;
-  background: #fdf0d2;
-}
-.answerChips .struck {
-  text-decoration: line-through;
-  opacity: 0.45;
-  border-style: dashed;
-}
 .tally {
   margin: 0;
   font: 600 1.3rem var(--f-body);

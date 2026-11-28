@@ -235,8 +235,6 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
   const got = fo.marks.filter((m) => m === true).length;
   const waiting = fo.marks.filter((m) => m === null).length;
   const live = fo.marks.filter((m) => m !== false).length;
-  const rank = (i: number) => (fo.marks[i] === null ? 0 : fo.marks[i] === false ? 1 : 2);
-  const order = fo.named.map((_, i) => i).sort((x, y) => rank(x) - rank(y) || x - y);
   useTicks(started ? s : null, started && s <= 5 && got < bid);
   if (!started) {
     const n = Math.max(1, Math.min(3, Math.ceil(((fo.startsAt ?? now) - now) / 1000)));
@@ -279,17 +277,7 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
           </p>
         )}
         <div className={tv.answerChips}>
-          {order.map((i) => (
-            <span
-              key={fo.named[i]}
-              className={`${i === fo.named.length - 1 ? tv.chipNew : ""} ${fo.marks[i] === null ? tv.review : fo.marks[i] ? tv.yes : tv.out}`}
-            >
-              {fo.marks[i] === true && "✓ "}
-              {fo.marks[i] === false && "✗ "}
-              {fo.named[i]}
-              {fo.marks[i] === null && " ?"}
-            </span>
-          ))}
+          <AnswerChips fo={fo} newest />
           {Array.from({ length: slots }, (_, i) => (
             <span key={`slot${i}`} className={tv.slot}>
               ·
@@ -374,6 +362,26 @@ function TvEnd({ room, fo, onDone }: { room: RoomView; fo: Faceoff; onDone: () =
   );
 }
 
+/**
+ * The answers as chips: to check (gold, "?"), ruled out (red, ✗), then counted (green, ✓), each in the order named.
+ * `newest` pops the latest one in.
+ */
+function AnswerChips({ fo, newest }: { fo: Faceoff; newest?: boolean }) {
+  const rank = (i: number) => (fo.marks[i] === null ? 0 : fo.marks[i] === false ? 1 : 2);
+  const order = fo.named.map((_, i) => i).sort((x, y) => rank(x) - rank(y) || x - y);
+  return order.map((i) => (
+    <span
+      key={fo.named[i]}
+      className={`${newest && i === fo.named.length - 1 ? tv.chipNew : ""} ${fo.marks[i] === null ? tv.review : fo.marks[i] ? tv.yes : tv.out}`}
+    >
+      {fo.marks[i] === true && "✓ "}
+      {fo.marks[i] === false && "✗ "}
+      {fo.named[i]}
+      {fo.marks[i] === null && " ?"}
+    </span>
+  ));
+}
+
 function TvJudging({ room, fo }: { room: RoomView; fo: Faceoff }) {
   const counted = fo.marks.filter((m) => m === true).length;
   const judge = who(room, fo.judge);
@@ -384,11 +392,7 @@ function TvJudging({ room, fo }: { room: RoomView; fo: Faceoff }) {
       </p>
       <h2 className={tv.title}>{fo.category.title}</h2>
       <div className={tv.answerChips} style={{ justifyContent: "center" }}>
-        {fo.named.map((a, i) => (
-          <span key={a} className={fo.marks[i] === false ? tv.struck : fo.marks[i] === null ? tv.undecided : ""}>
-            {a}
-          </span>
-        ))}
+        <AnswerChips fo={fo} />
       </div>
       <p className={tv.tally}>
         <b className={counted >= (fo.bid?.n ?? 0) ? tv.plus : tv.minus}>{counted}</b> counted, needs {fo.bid?.n}
