@@ -95,6 +95,30 @@ describe("the home screen", () => {
 });
 
 describe("playing a roll call", () => {
+  it("shows Ready? only before your first roll call", async () => {
+    const start = { [`GET /api/her-name/daily/${day}/results`]: { status: "not_played", day, number: 12 } satisfies DailyResults };
+    const categories = { [`POST /api/her-name/daily/${day}/start`]: { categories: ["scientists", "born-1800s", "born-before-1500"] } };
+    // Played one before (on another device, say): straight into round 1, and this browser remembers.
+    api({
+      ...start,
+      ...categories,
+      "GET /api/her-name/daily/leftovers": [{ day: "2026-11-01", number: 1, play: { total: 9, finished: true } }],
+    });
+    const first = renderApp(`/her-name/daily/${day}`);
+    expect(await screen.findByRole("heading", { name: "Scientists" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Ready?" })).not.toBeInTheDocument();
+    expect(localStorage.getItem("her-name:daily-intro-seen")).toBe("1");
+    first.unmount();
+
+    // Remembered: no need to ask.
+    localStorage.removeItem(`her-name-roll-call-${day}`);
+    api({ ...start, ...categories });
+    const before = calls.length;
+    renderApp(`/her-name/daily/${day}`);
+    expect(await screen.findByRole("heading", { name: "Scientists" })).toBeInTheDocument();
+    expect(calls.slice(before).some((c) => c.path.endsWith("/leftovers"))).toBe(false);
+  });
+
   // A whole roll call, three rounds: around 3 seconds under coverage, so more than the usual 5 seconds for slower CI machines.
   it("runs three timed rounds, shows what you missed, and saves", { timeout: 20_000 }, async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -116,6 +140,8 @@ describe("playing a roll call", () => {
     expect(screen.getByRole("button", { name: "Turn sound off" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start round 1" }));
     expect(screen.getByRole("heading", { name: "Scientists" })).toBeInTheDocument();
+    // Seen once: not next time.
+    expect(localStorage.getItem("her-name:daily-intro-seen")).toBe("1");
     expect(vi.mocked(startMusic).mock.calls).toEqual([["barrioBloom"]]);
 
     const box = screen.getByLabelText("Name a woman: Scientists");

@@ -11,6 +11,7 @@ import Pager, { usePaged } from "../../games/ballpark/components/Pager";
 import ui from "../../games/ballpark/components/ui.module.css";
 import styles from "./DailyPages.module.css";
 import { FROM_HOME, useFromHome, type BackLink } from "./useBackToDaily";
+import { introSeen, rememberIntro } from "./intro";
 
 /** A game's page frame (SliceShell, BallparkShell). `logo: false` leaves out the game's name under the back link, if it can. */
 export type Shell = ComponentType<{ children: ReactNode; back?: BackLink; header?: boolean; logo?: boolean }>;
@@ -146,24 +147,6 @@ export function DailyPage({ info, Shell, Room, Detail, Badge }: PageProps) {
       <Room key={day} day={day} onExit={exit} exitLabel={back.label} onFinished={finished} />
     </Shell>
   );
-}
-
-const introKey = (slug: string) => `${slug}:daily-intro-seen`;
-
-function introSeen(slug: string): boolean {
-  try {
-    return localStorage.getItem(introKey(slug)) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function rememberIntro(slug: string) {
-  try {
-    localStorage.setItem(introKey(slug), "1");
-  } catch {
-    // Private mode and the like: it just shows again next time.
-  }
 }
 
 /**

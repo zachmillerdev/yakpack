@@ -3,7 +3,8 @@ import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import { getCategory, promptLead } from "../categories";
 import { DAILY_ROUNDS, ROUND_SECONDS, TIERS } from "../settings";
 import { loadWomen, type Woman, type Women } from "../women";
-import { finishRollCall, startRollCall } from "../lib/dailyApi";
+import { fetchLeftovers, finishRollCall, startRollCall } from "../lib/dailyApi";
+import { introSeen, rememberIntro } from "../../../lib/daily/intro";
 import { pickTagNames, saveTagNames } from "../lib/cardNames";
 import NamingBox, { NamedList, TierBadge, lifespan } from "./NamingBox";
 import { startMusic, stopMusic } from "../../../lib/sound";
@@ -56,6 +57,21 @@ function useNow(on: boolean): number {
 }
 
 /**
+ * Whether to skip "Ready?" (the rules): only before your first roll call. This browser remembers once you've tapped
+ * Start, and any roll call you've played before counts too.
+ */
+async function playedBefore(): Promise<boolean> {
+  if (introSeen("her-name")) return true;
+  try {
+    const played = (await fetchLeftovers()).some((d) => d.play);
+    if (played) rememberIntro("her-name");
+    return played;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * One day's Daily roll call, played in the browser (the "room" for the shared daily page): 3 rounds of 2 minutes,
  * each a category; name as many women in it as you can, scoring by how well known each is. After each round, the
  * most famous ones you missed. Once the last round ends, it's saved, and the page shows your results.
@@ -66,7 +82,6 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
   const [error, setError] = useState<string | null>(null);
   /** The last round's save: null while it's on its way. */
   const [saving, setSaving] = useState<"failed" | "saved" | null>(null);
-
   const setProgress = useCallback(
     (p: Progress | null) => {
       saveProgress(day, p);
@@ -81,12 +96,18 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
       (w) => !cancelled && setWomen(w),
       () => !cancelled && setError("Couldn't load the list of women. Check your connection and try again."),
     );
+    // Been here before: straight into round 1 (once the list of women is ready), with no "Ready?".
     if (!loadProgress(day))
-      startRollCall(day).then(
-        (categories) => {
+      Promise.all([startRollCall(day), playedBefore(), loadWomen()]).then(
+        ([categories, skip]) => {
           if (cancelled) return;
           if (categories === "finished") return onFinished();
-          setProgress({ categories, round: 0, phase: "intro", endsAt: null, named: categories.map(() => []) });
+          const named = categories.map(() => []);
+          setProgress(
+            skip
+              ? { categories, round: 0, phase: "play", endsAt: Date.now() + ROUND_SECONDS * 1000, named }
+              : { categories, round: 0, phase: "intro", endsAt: null, named },
+          );
         },
         () => !cancelled && setError("Couldn't start today's roll call. Try again in a moment."),
       );
@@ -94,6 +115,11 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
       cancelled = true;
     };
   }, [day, onFinished, setProgress]);
+
+  const startRound = useCallback(
+    (p: Progress, round: number) => setProgress({ ...p, round, phase: "play", endsAt: Date.now() + ROUND_SECONDS * 1000 }),
+    [setProgress],
+  );
 
   const now = useNow(progress?.phase === "play");
   // A round is over once its time runs out. Worked out here rather than stored, so a reload after the time's up
@@ -190,7 +216,10 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
         <button
           className={`${ui.btn} ${ui.primary}`}
           type="button"
-          onClick={() => setProgress({ ...progress, phase: "play", endsAt: Date.now() + ROUND_SECONDS * 1000 })}
+          onClick={() => {
+            rememberIntro("her-name");
+            startRound(progress, progress.round);
+          }}
         >
           Start round {progress.round + 1}
         </button>
@@ -327,7 +356,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
           className={`${ui.btn} ${ui.primary}`}
           type="button"
           // Straight into the next round: the intro (and its points guide) is only before the first.
-          onClick={() => setProgress({ ...progress, round: progress.round + 1, phase: "play", endsAt: Date.now() + ROUND_SECONDS * 1000 })}
+          onClick={() => startRound(progress, progress.round + 1)}
         >
           Start round {progress.round + 2}
         </button>
