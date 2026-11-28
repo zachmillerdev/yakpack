@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ensureDays, finishPlayStatements, getDay, startPlay } from "./daily";
 import { SLICE_DAILY } from "./slice-daily";
 import { getCategory } from "../src/games/slice/categories";
-import { BALLPARK_DAILY } from "./ballpark-daily";
+import { BALLPARK_DAILY, kindOf } from "./ballpark-daily";
 import { REPEAT_WINDOW_DAYS, addDays, dailyDay } from "../src/lib/daily/daily";
 import type { DailyLeftover, DailyOverview, DailyResults, DailyToday } from "../src/lib/apiTypes";
 import { connect, getJson, newGuest } from "./test/helpers";
@@ -74,6 +74,14 @@ describe("picking days", () => {
     expect(ids.every((id) => BALLPARK_DAILY.itemIds().includes(BALLPARK_DAILY.poolId!(id)))).toBe(true);
     // A generated kind ("iq:") is never stored as itself, only as a real question ("iq:130").
     expect(ids.some((id) => id.endsWith(":"))).toBe(false);
+  });
+
+  it("gives each Ballpark day questions of 5 different kinds", async () => {
+    // Every question, fixed or generated, has a kind to tell them apart.
+    expect(BALLPARK_DAILY.itemIds().filter((id) => !kindOf(id))).toEqual([]);
+    const start = addDays(today, -300);
+    await ensureDays(env, BALLPARK_DAILY, start, 40);
+    for (const d of await days("ballpark")) expect(new Set(d.ids.map(kindOf)).size).toBe(d.ids.length);
   });
 
   it("finds a day, picks today's if it's missing, and has nothing for the future", async () => {

@@ -440,6 +440,9 @@
   background: var(--title);
   border-radius: 999px;
   padding: 2px 14px;
+  /* Fredoka has no even-width digits ("1" is narrower), so a fixed width keeps the question from re-wrapping as it ticks. */
+  min-width: 3.05em;
+  text-align: center;
 }
 
 .timer.low {
