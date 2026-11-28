@@ -63,8 +63,11 @@ export interface DailyGame {
   itemIds: () => string[];
   /** An item's title, for the results page. */
   title: (id: string) => string;
-  /** Items in the same group overlap a lot (Singers, Pop singers), so a day never gets two of them. */
-  group?: (id: string) => string | undefined;
+  /**
+   * Items in the same group overlap a lot (Singers, Pop singers), so a day never gets two of them. An item can be in
+   * several groups (its topic, and "country pick list"): a day gets at most one of each.
+   */
+  group?: (id: string) => string | string[] | undefined;
   /**
    * For items that stand for many (Ballpark's generated questions, like "iq:"): `concrete` turns a picked one into a
    * specific item for that day (like "iq:130"), and `poolId` turns that back into the item it came from, so a recent
@@ -89,7 +92,7 @@ export function pickDailyItems(
   recent: Set<string>,
   count: number,
   random: () => number = Math.random,
-  group: (id: string) => string | undefined = () => undefined,
+  group: (id: string) => string | string[] | undefined = () => undefined,
 ): string[] {
   const shuffle = (items: string[]) => {
     const a = [...items];
@@ -104,10 +107,10 @@ export function pickDailyItems(
   const groups = new Set<string>();
   for (const id of order) {
     if (picked.length === count) break;
-    const g = group(id);
-    if (g && groups.has(g)) continue;
+    const keys = [group(id) ?? []].flat();
+    if (keys.some((k) => groups.has(k))) continue;
     picked.push(id);
-    if (g) groups.add(g);
+    keys.forEach((k) => groups.add(k));
   }
   // Not enough without repeating a group: fill up anyway.
   for (const id of order) if (picked.length < count && !picked.includes(id)) picked.push(id);

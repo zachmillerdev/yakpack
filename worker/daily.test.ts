@@ -43,8 +43,9 @@ describe("picking days", () => {
     for (const d of picked) {
       expect(d.ids).toHaveLength(SLICE_DAILY.perDay);
       expect(new Set(d.ids).size).toBe(d.ids.length);
-      // A different topic for each of the day's categories.
+      // A different topic for each of the day's categories, and at most one pick list of countries.
       expect(new Set(d.ids.map((id) => getCategory(id)?.topic)).size).toBe(d.ids.length);
+      expect(d.ids.filter((id) => getCategory(id)?.list === "country").length).toBeLessThanOrEqual(1);
     }
     // Later days carry on the numbering, even after a gap.
     await ensureDays(env, SLICE_DAILY, addDays(start, 10), 1);

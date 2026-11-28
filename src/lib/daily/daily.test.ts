@@ -73,6 +73,16 @@ describe("picking a day's items (Slice's categories here)", () => {
     }
     expect(pickDailyItems(["a1", "a2"], new Set(), 2, Math.random, group).sort()).toEqual(["a1", "a2"]);
   });
+
+  it("keeps a day to one of each of an item's groups, when it's in several", () => {
+    // Topics a, b and c; the starred ones are also country lists.
+    const group = (id: string) => [id[0], ...(id.endsWith("*") ? ["countries"] : [])];
+    for (let i = 0; i < 50; i++) {
+      const picked = pickDailyItems(["a*", "b*", "c*", "a", "b", "c"], new Set(), 3, Math.random, group);
+      expect(new Set(picked.map((id) => id[0])).size).toBe(3);
+      expect(picked.filter((id) => id.endsWith("*")).length).toBeLessThanOrEqual(1);
+    }
+  });
 });
 
 describe("Top %", () => {

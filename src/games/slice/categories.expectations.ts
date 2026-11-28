@@ -814,6 +814,39 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { ethereum: "Ethereum", eth: "Ethereum", tether: "Tether", binance: "BNB", "usd coin": "USDC", ripple: "XRP", solana: "Solana", tron: "TRON" },
     no: ["bitcoin", "dogecoin", "cardano", "monero", "litecoin", "zcash"],
   },
+  // ── Added November 2026 ──
+  "survey-condiment": {
+    ok: { mayo: "Mayonnaise", mayonaise: "Mayonnaise", ketchup: "Ketchup", catsup: "Ketchup", "peanut butter": "Peanut butter", honey: "Honey", ranch: "Ranch dressing", "hot sauce": "Hot sauce", sriracha: "Hot sauce", salsa: "Salsa", mustard: "Mustard / Soy sauce / Barbecue sauce", "soy sauce": "Mustard / Soy sauce / Barbecue sauce", "bbq sauce": "Mustard / Soy sauce / Barbecue sauce" },
+    no: ["Honey mustard", "Jam", "Jelly", "Maple syrup", "Steak sauce", "Chocolate sauce", "Butter"],
+  },
+  "us-fresh-fruit": {
+    ok: { banana: "Bananas", apples: "Apples", watermelons: "Watermelon", avocado: "Avocados", orange: "Oranges", grapes: "Grapes", pinapple: "Pineapples", strawberry: "Strawberries" },
+    no: ["Tangerines", "Cantaloupe", "Lemons", "Limes", "Mangoes", "Pears", "Blueberries", "Melon"],
+  },
+  "us-fresh-vegetables": {
+    ok: { potato: "Potatoes", potatos: "Potatoes", lettuce: "Lettuce", romaine: "Lettuce", "iceberg lettuce": "Lettuce", onion: "Onions", tomato: "Tomatoes", "bell pepper": "Bell peppers", peppers: "Bell peppers", carrot: "Carrots", cucumber: "Cucumbers", cabbage: "Cabbage" },
+    no: ["Sweet potatoes", "Pumpkin", "Broccoli", "Squash", "Celery", "Corn", "Spinach"],
+  },
+  "us-common-jobs": {
+    ok: { "home health aides": "Home health and personal care aides", caregivers: "Home health and personal care aides", "retail salespersons": "Retail salespersons", "sales associate": "Retail salespersons", "fast food workers": "Fast food and counter workers", "general managers": "General and operations managers", managers: "General and operations managers", nurses: "Registered nurses", rn: "Registered nurses", cashier: "Cashiers", laborers: "Laborers and freight movers", stockers: "Stockers and order fillers" },
+    no: ["Teachers", "Truck drivers", "Customer service representatives", "Office clerks", "Waiters", "Janitors", "Software developers"],
+  },
+  "us-stolen-vehicles": {
+    ok: { elantra: "Hyundai Elantra", "honda accord": "Honda Accord", accord: "Honda Accord", sonata: "Hyundai Sonata", silverado: "Chevrolet Silverado", "chevy silverado": "Chevrolet Silverado", civic: "Honda Civic", optima: "Kia Optima", f150: "Ford F-150", "ford f-150": "Ford F-150", camry: "Toyota Camry" },
+    no: ["Honda CR-V", "Nissan Altima", "Toyota Corolla", "Kia Soul", "Honda", "Hyundai", "Ford"],
+  },
+  "animated-most-episodes": {
+    ok: { simpsons: "The Simpsons", "family guy": "Family Guy", "teen titans go": "Teen Titans Go!", "american dad": "American Dad!", spongebob: "SpongeBob SquarePants", "south park": "South Park", "loud house": "The Loud House / Beavis and Butt-Head", "beavis and butthead": "The Loud House / Beavis and Butt-Head" },
+    no: ["Bob's Burgers", "King of the Hill", "Futurama", "Scooby-Doo", "Pokémon", "Rugrats", "Arthur"],
+  },
+  "most-emmy-wins": {
+    ok: { snl: "Saturday Night Live", "saturday night live": "Saturday Night Live", "game of thrones": "Game of Thrones", frasier: "Frasier", simpsons: "The Simpsons", "drag race": "RuPaul's Drag Race", "mary tyler moore": "The Mary Tyler Moore Show", cheers: "Cheers", "west wing": "Hill Street Blues / The West Wing", "hill street blues": "Hill Street Blues / The West Wing" },
+    no: ["The Carol Burnett Show", "ER", "The Daily Show", "Succession", "Friends", "Breaking Bad", "The Sopranos"],
+  },
+  "world-cup-top-scorers": {
+    ok: { mbappe: "Kylian Mbappé", "kylian mbappe": "Kylian Mbappé", messi: "Lionel Messi", klose: "Miroslav Klose", ronaldo: "Ronaldo", "ronaldo nazario": "Ronaldo", "gerd muller": "Gerd Müller", "gerd müller": "Gerd Müller", kane: "Harry Kane", "harry kane": "Harry Kane", fontaine: "Just Fontaine", pele: "Pelé" },
+    no: ["Cristiano Ronaldo", "CR7", "Thomas Müller", "Müller", "Sándor Kocsis", "Jürgen Klinsmann", "Neymar", "Erling Haaland"],
+  },
 };
 
 /**

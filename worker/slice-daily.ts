@@ -9,6 +9,10 @@ export const SLICE_DAILY: DailyGame = {
   perDay: DAILY_CATEGORIES,
   itemIds: () => CATEGORIES.map((c) => c.id),
   title: (id) => getCategory(id)?.title ?? "A retired category",
-  // A day's 5 categories are 5 different topics (not two "which country grows the most…").
-  group: (id) => getCategory(id)?.topic,
+  // A day's 5 categories are 5 different topics (not two "which country grows the most…"), and at most one is a pick
+  // list of countries: they're spread over several topics, and two in one pie feels samey.
+  group: (id) => {
+    const c = getCategory(id);
+    return c && [c.topic, ...(c.list === "country" ? ["country-list"] : [])];
+  },
 };
