@@ -58,8 +58,11 @@ export interface BallparkGameResult {
 export interface SliceGameResult {
   id: string;
   gameType: "slice";
-  /** `lives` is missing for games played before lives existed. */
-  settings: { rounds: number; timer: number; lives?: number };
+  /**
+   * `lives` is missing for games played before lives existed. `mode` is "turns" for games saved before race mode;
+   * `raceTimer` (seconds per category) is set for races only.
+   */
+  settings: { rounds: number; timer: number; lives?: number; mode: "turns" | "race" | "daily"; raceTimer?: number };
   startedAt: number;
   finishedAt: number;
   players: { player: number; name: string; score: number; place: number; isYou: boolean }[];

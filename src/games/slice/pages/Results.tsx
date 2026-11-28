@@ -14,6 +14,21 @@ import styles from "../components/Slice.module.css";
 import { PLAYER_COLORS, type PublicPlayer } from "../protocol";
 import { SliceShell } from "../Slice";
 
+/** The mode, at the start of the summary's top line (a Daily pie doesn't say). */
+const MODE_LABEL: Partial<Record<SliceGameResult["settings"]["mode"], string>> = {
+  turns: "Take turns · ",
+  race: "Race · ",
+};
+
+/** How long players had: per category in a race, per turn otherwise. */
+function clock(settings: SliceGameResult["settings"]): string {
+  if (settings.mode === "race") return `${formatSeconds(settings.raceTimer ?? 0)} per category`;
+  return settings.timer ? `${settings.timer}s per turn` : "Unlimited time";
+}
+
+/** 45s, 90s, 2m. */
+const formatSeconds = (s: number) => (s >= 120 && s % 60 === 0 ? `${s / 60}m` : `${s}s`);
+
 /** /games/slice/results/:id: one finished game, category by category. Anyone with the link can see it. */
 export default function Results() {
   useDocumentTitle("Game summary · Slice", "/icons/slice.svg");
@@ -98,8 +113,8 @@ export default function Results() {
             </button>
           </div>
           <p className={pages.meta}>
-            {formatWhen(game.finishedAt)} · {count} {count === 1 ? "category" : "categories"} ·{" "}
-            {game.settings.timer ? `${game.settings.timer}s per turn` : "Unlimited time"}
+            {formatWhen(game.finishedAt)} · {MODE_LABEL[game.settings.mode] ?? ""}
+            {count} {count === 1 ? "category" : "categories"} · {clock(game.settings)}
             {game.settings.lives ? ` · ${game.settings.lives} ${game.settings.lives === 1 ? "life" : "lives"}` : ""}
           </p>
           {ranked && (

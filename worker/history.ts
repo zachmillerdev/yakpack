@@ -29,6 +29,7 @@ import { DAILY_SECONDS } from "../src/games/dibs/settings";
 import type { Env } from "./env";
 import { newId, type User } from "./session";
 import { topPercent } from "../src/lib/daily/daily";
+import { DEFAULT_RACE_TIMER } from "../src/games/slice/protocol";
 
 // ── Saving ────────────────────────────────────────────────────────────────
 
@@ -288,6 +289,10 @@ interface SavedSliceSettings {
   timer: number;
   /** Lives per category. Games saved before lives existed don't have it. */
   lives?: number;
+  /** "turns" or "race" for games with friends ("daily" for a Daily pie). Games saved before race mode don't have it. */
+  mode?: "turns" | "race" | "daily";
+  /** Seconds per category in a race. */
+  raceTimer?: number;
   /** Each category played, with who found each answer (by name), in the same order as the category's answers. */
   categories: { id: string; foundBy: (string | null)[] }[];
   /** Each player's slice color by name. Games saved before colors were added don't have it. */
@@ -334,7 +339,13 @@ function sliceGame({ game, players: playerRows }: Loaded, viewer: User | null): 
   return {
     id: game.id,
     gameType: "slice",
-    settings: { rounds: settings.rounds, timer: settings.timer, lives: settings.lives },
+    settings: {
+      rounds: settings.rounds,
+      timer: settings.timer,
+      lives: settings.lives,
+      mode: settings.mode ?? "turns",
+      raceTimer: settings.mode === "race" ? (settings.raceTimer ?? DEFAULT_RACE_TIMER) : undefined,
+    },
     startedAt: game.started_at,
     finishedAt: game.finished_at,
     players: playerRows.map((p, i) => ({

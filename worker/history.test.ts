@@ -145,7 +145,7 @@ describe("Slice games", () => {
       ],
     });
     const game = await getJson<SliceGameResult>(`/api/games/${id}`, bob.cookie);
-    expect(game.settings).toEqual({ rounds: 5, timer: 30, lives: 3 });
+    expect(game.settings).toEqual({ rounds: 5, timer: 30, lives: 3, mode: "turns" });
     expect(game.colors).toEqual({ Ann: 4, Bob: 1 });
     expect(game.players.map((p) => [p.name, p.place, p.isYou])).toEqual([
       ["Ann", 1, false],
@@ -169,5 +169,18 @@ describe("Slice games", () => {
     const game = await getJson<SliceGameResult>(`/api/games/${id}`);
     expect(game.colors).toEqual({ Ann: 0, Gone: 1 });
     expect(game.settings.lives).toBeUndefined();
+  });
+
+  it("says a game was a race, with its time per category", async () => {
+    const ann = await newGuest();
+    const id = await saveGameSummary(env, {
+      gameType: "slice",
+      settings: { rounds: 5, timer: 30, lives: 3, mode: "race", raceTimer: 45, categories: [] },
+      startedAt: 1,
+      finishedAt: 2,
+      players: [{ userId: ann.id, name: "Ann", score: 0 }],
+    });
+    const game = await getJson<SliceGameResult>(`/api/games/${id}`);
+    expect(game.settings).toEqual({ rounds: 5, timer: 30, lives: 3, mode: "race", raceTimer: 45 });
   });
 });

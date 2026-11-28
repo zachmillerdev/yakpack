@@ -53,7 +53,7 @@ describe("a game's summary", () => {
   const result: SliceGameResult = {
     id: "g_s",
     gameType: "slice",
-    settings: { rounds: 5, timer: 0, lives: 1 },
+    settings: { rounds: 5, timer: 0, lives: 1, mode: "turns" },
     startedAt: 1,
     finishedAt: Date.now(),
     players: [
@@ -83,11 +83,17 @@ describe("a game's summary", () => {
     api({ "GET /api/games/g_s": result, "GET /api/me/votes": {} });
     const { user } = renderApp("/slice/results/g_s");
     expect(await screen.findByText("You won!")).toBeInTheDocument();
-    expect(screen.getByText(/1 category · Unlimited time · 1 life/)).toBeInTheDocument();
+    expect(screen.getByText(/Take turns · 1 category · Unlimited time · 1 life/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: countries.title })).toBeInTheDocument();
     for (const a of countries.answers) expect(screen.getAllByText(a.label).length).toBeGreaterThan(0);
     await user.click(screen.getByRole("button", { name: "Copy link to these results" }));
     expect(await screen.findByText("Copied")).toBeInTheDocument();
+  });
+
+  it("says a race and its time per category", async () => {
+    api({ "GET /api/games/g_s": { ...result, settings: { ...result.settings, mode: "race", raceTimer: 120 } } });
+    renderApp("/slice/results/g_s");
+    expect(await screen.findByText(/Race · 1 category · 2m per category · 1 life/)).toBeInTheDocument();
   });
 
   it("calls a tie, or someone else's win", async () => {
