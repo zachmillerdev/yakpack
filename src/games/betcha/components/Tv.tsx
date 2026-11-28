@@ -275,8 +275,7 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
         <h2 className={tv.raceTitle}>{fo.category.title}</h2>
         {fo.category.total == null && (
           <p className={tv.count}>
-            {judgeLine(room, fo)}
-            {waiting > 0 && ` ${waiting} waiting on ${who(room, fo.judge)?.name ?? "the judge"}.`}
+            {waiting > 0 ? `${judgeLine(room, fo).replace(/\.$/, "")} · ${waiting} to check` : judgeLine(room, fo)}
           </p>
         )}
         <div className={tv.answerChips}>

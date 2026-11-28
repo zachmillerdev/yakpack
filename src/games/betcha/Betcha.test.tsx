@@ -190,7 +190,7 @@ describe("a Betcha room", () => {
     expect(chips).toEqual(["Carrot ? (for the judge)", "✗ Sand (ruled out)", "✓ Apple", "✓ Banana"]);
     // Only the sure ones count: 2 of 4, with Carrot's pip waiting.
     expect(document.querySelector("[class*=got]")?.textContent).toBe("2");
-    expect(screen.getByText("1 waiting on Cy")).toBeInTheDocument();
+    expect(screen.getByText("1 for Cy to check")).toBeInTheDocument();
     const pips = [...document.querySelectorAll("[class*=pips] i")].map((i) => i.className.match(/pip(On|Review)/)?.[0] ?? "");
     expect(pips).toEqual(["pipOn", "pipOn", "pipReview", ""]);
     // Sand doesn't count towards being done.
@@ -214,7 +214,7 @@ describe("a Betcha room", () => {
     });
     const ws = await inRoom(view({ phase: "naming", faceoff: naming }), "p3");
     expect(screen.getByText("Rule now, or wait for the end")).toBeInTheDocument();
-    expect(screen.queryByText(/waiting on/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/to check/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Carrot doesn't count" }));
     expect(ws.messages.at(-1)).toEqual({ type: "mark", index: 1, counts: false });
     show(ws, view({ phase: "naming", faceoff: { ...naming, marks: [true, false] } }), "p3");

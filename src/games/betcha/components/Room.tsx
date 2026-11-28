@@ -658,7 +658,7 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
       )}
       {waiting > 0 && !judging && (
         <p className={styles.waitLine}>
-          {waiting} waiting on {nameOf(room, fo.judge)}
+          {waiting} for {nameOf(room, fo.judge)} to check
         </p>
       )}
       {judging && waiting > 0 && (
