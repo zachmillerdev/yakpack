@@ -847,6 +847,38 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { mbappe: "Kylian Mbappé", "kylian mbappe": "Kylian Mbappé", messi: "Lionel Messi", klose: "Miroslav Klose", ronaldo: "Ronaldo", "ronaldo nazario": "Ronaldo", "gerd muller": "Gerd Müller", "gerd müller": "Gerd Müller", kane: "Harry Kane", "harry kane": "Harry Kane", fontaine: "Just Fontaine", pele: "Pelé" },
     no: ["Cristiano Ronaldo", "CR7", "Thomas Müller", "Müller", "Sándor Kocsis", "Jürgen Klinsmann", "Neymar", "Erling Haaland"],
   },
+  "romance-languages": {
+    ok: { spanish: "Spanish", espanol: "Spanish", french: "French", portuguese: "Portuguese", portugese: "Portuguese", italian: "Italian", romanian: "Romanian", catalan: "Catalan" },
+    no: ["Latin", "Galician", "Occitan", "Sardinian", "Sicilian", "English", "Romansh"],
+  },
+  "slavic-languages": {
+    ok: { polish: "Polish", ukrainian: "Ukrainian", ukranian: "Ukrainian", czech: "Czech", serbian: "Serbian", bulgarian: "Bulgarian", croatian: "Croatian", slovak: "Slovak", slovakian: "Slovak", belarusian: "Belarusian", byelorussian: "Belarusian" },
+    no: ["Russian", "Slovene", "Slovenian", "Macedonian", "Bosnian", "Montenegrin", "Serbo-Croatian", "Lithuanian"],
+  },
+  "india-languages": {
+    ok: { bengali: "Bengali", bangla: "Bengali", marathi: "Marathi", telugu: "Telugu", tamil: "Tamil", gujarati: "Gujarati", gujrati: "Gujarati", urdu: "Urdu", kannada: "Kannada", odia: "Odia", oriya: "Odia" },
+    no: ["Hindi", "Malayalam", "Punjabi", "Assamese", "English", "Sanskrit", "Nepali"],
+  },
+  "europe-languages": {
+    ok: { russian: "Russian", german: "German", deutsch: "German", french: "French", italian: "Italian", english: "English", spanish: "Spanish", polish: "Polish", ukrainian: "Ukrainian" },
+    no: ["Romanian", "Dutch", "Turkish", "Greek", "Portuguese", "Hungarian", "Swedish"],
+  },
+  "us-sodas": {
+    ok: { coke: "Coca-Cola", "coca cola": "Coca-Cola", "dr pepper": "Dr Pepper", "dr. pepper": "Dr Pepper", pepsi: "Pepsi", "diet coke": "Diet Coke", sprite: "Sprite" },
+    no: ["Coke Zero", "Mountain Dew", "Diet Pepsi", "Fanta", "7 Up", "Canada Dry", "Pepsi Zero"],
+  },
+  "pizza-chain-sales": {
+    ok: { dominos: "Domino's", "domino's": "Domino's", "pizza hut": "Pizza Hut", "papa johns": "Papa Johns", "papa john's": "Papa Johns", "little caesars": "Little Caesars", "little ceasars": "Little Caesars", "marco's": "Marco's Pizza", "marcos pizza": "Marco's Pizza" },
+    no: ["Papa Murphy's", "Hungry Howie's", "Sbarro", "Jet's Pizza", "Round Table", "Cici's", "Pizza"],
+  },
+  "chicken-chain-sales": {
+    ok: { popeyes: "Popeyes", "raising canes": "Raising Cane's", canes: "Raising Cane's", wingstop: "Wingstop", kfc: "KFC", "kentucky fried chicken": "KFC", zaxbys: "Zaxbys", bojangles: "Bojangles", "el pollo loco": "El Pollo Loco", "daves hot chicken": "Dave's Hot Chicken" },
+    no: ["Chick-fil-A", "Church's Chicken", "Slim Chickens", "Golden Chick", "Buffalo Wild Wings", "Wingstreet", "Chicken"],
+  },
+  "burger-chain-sales": {
+    ok: { wendys: "Wendy's", "burger king": "Burger King", bk: "Burger King", sonic: "Sonic", "dairy queen": "Dairy Queen", dq: "Dairy Queen", whataburger: "Whataburger", "jack in the box": "Jack in the Box", culvers: "Culver's", "in n out": "In-N-Out", "in-n-out": "In-N-Out" },
+    no: ["McDonald's", "Five Guys", "Hardee's", "Shake Shack", "Carl's Jr.", "Freddy's", "White Castle", "Checkers"],
+  },
 };
 
 /**

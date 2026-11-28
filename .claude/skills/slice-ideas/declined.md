@@ -11,6 +11,7 @@ passed over or dropped, with the date.
 - Most venomous snakes: removed, 2026-11.
 - Fastest birds (in a dive): removed, 2026-11.
 - Longest US interstate highways; Busiest Amtrak stations: removed, 2026-11-24.
+- Biggest US supermarket companies; Indigenous languages of the Americas with the most speakers: removed, 2026-11-28.
 
 ## Dropped for data: only suggest again with a new, solid source
 
@@ -30,6 +31,14 @@ passed over or dropped, with the date.
   on their military, Countries that emit the most CO2, Countries with the most internet users, Smartphone brands by
   market share, Most-used social media platforms, Presidents who granted the most pardons, Largest birds by wingspan,
   Rarest Minecraft ores.
+- Best-selling beers in the US: Beer Marketer's Insights has the 2025 table but it's paywalled; news gives only 3-4 brands
+  (2026-11-28).
+- Best-selling beer brands worldwide: only content-farm pages, with figures 10x apart (2026-11-28).
+- Best-selling liquor brands in the US: no full 2025 brand table (Impact Databank gives only Tito's and High Noon)
+  (2026-11-28).
+- Best-selling candy brands in the US: no Circana or NCA brand ranking public, only unsourced sites (2026-11-28).
+- Streaming services with the most subscribers: companies report differently, and Netflix stopped reporting
+  (2026-11-28).
 
 ## Lopsided or too tied: don't suggest
 
@@ -43,6 +52,9 @@ One answer over ~45%, or a tie for last too big to combine.
 - Languages of India (Hindi), Oceania populations (Australia), US states' coastline (Alaska)
 - Cricket World Cups (Australia), Women's World Cups (only 5 winners), US in Olympic athletics
 - Survey: favorite holiday (Christmas)
+- Germanic languages (English), Native American languages in the US (Navajo), Chinese varieties (Mandarin),
+  coffee chains (Starbucks), Slavic languages with Russian, burger chains with McDonald's, chicken chains with
+  Chick-fil-A (2026-11-28)
 - Minecraft: foods that fill the most hunger, hardest blocks (big ties)
 - Days in office by president (too many 8-year ties)
 
@@ -86,7 +98,7 @@ May be offered once more, marked "(passed before)". Passed twice: don't offer ag
 - Survey: Favorite Thanksgiving side dish
 - Chicago: White Sox career home run leaders; Bears career passing yards leaders
 - Countries: Most populous in Europe; Most populous in the Middle East; Largest in Asia by area (not counting Russia)
-- Words: Letters that start the most English words; Most-spoken native languages in Europe; Most common US place names
+- Words: Letters that start the most English words; Most common US place names
 
 **Passed once, 2026-11-24 (creative round)**
 
