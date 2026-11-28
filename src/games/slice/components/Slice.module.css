@@ -753,7 +753,7 @@
 }
 
 /*
-  A refused guess ("already taken", "pick from the list"): a bubble under the guess box, floating over what's below
+  A refused guess ("already been guessed", "pick from the list"): a bubble under the guess box, floating over what's below
   so nothing moves.
 */
 .bubble {

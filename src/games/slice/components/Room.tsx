@@ -468,7 +468,7 @@ function Turns({
     (document.activeElement as HTMLElement | null)?.blur();
     setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 60);
   };
-  // Show the server's "already taken" message for a few seconds.
+  // Show the server's "already been guessed" message for a few seconds.
   const showNotice = notice && Date.now() - notice.at < 5000 ? notice.message : null;
   // Someone named it first (a race): who, for "Bob got Texas first."
   const finderOf = (found: { foundBy?: string } | undefined) => {
@@ -477,7 +477,7 @@ function Turns({
   };
   const takenMessage = (name: string, found: { foundBy?: string } | undefined) => {
     const finder = finderOf(found);
-    return finder ? `${finder} got ${name} first.` : `${name} is already taken. Try another.`;
+    return finder ? `${finder} got ${name} first.` : `${name} has already been guessed.`;
   };
   // The guess box starts again empty each turn. In a race it stays put (with the keyboard open) and empties itself.
   const boxKey = race ? `${room.round}` : `${room.round}-${room.log.length}`;
@@ -587,8 +587,7 @@ function Turns({
                           name ?? "",
                           category.answers.find((a) => a.id === id),
                         );
-                      if (wrongIds.has(id))
-                        return `${name} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
+                      if (wrongIds.has(id)) return `${name} has already been guessed.`;
                       return null;
                     }}
                     onPick={(pick) => guess({ type: "guess", pick })}
@@ -602,8 +601,7 @@ function Turns({
                       if (!key) return "Type an answer first.";
                       const found = category.answers.find((a) => compactText(a.label) === key);
                       if (found) return takenMessage(text.trim(), found);
-                      if (wrongIds.has(key))
-                        return `${text.trim()} was already guessed, and ${category.people ? "they're" : "it's"} not on the list. Try another.`;
+                      if (wrongIds.has(key)) return `${text.trim()} has already been guessed.`;
                       return null;
                     }}
                     onGuess={(text) => guess({ type: "guess", text })}

@@ -311,10 +311,10 @@ describe("in a room", () => {
     expect(screen.getByText(`${countries.answers.length - 1} more to find`)).toBeInTheDocument();
     const box = screen.getByRole("combobox");
     await user.type(box, "India{Enter}");
-    expect(screen.getByRole("alert")).toHaveTextContent("India is already taken. Try another.");
+    expect(screen.getByRole("alert")).toHaveTextContent("India has already been guessed.");
     await user.clear(box);
     await user.type(box, "France{Enter}");
-    expect(screen.getByRole("alert")).toHaveTextContent("France was already guessed, and it's not on the list.");
+    expect(screen.getByRole("alert")).toHaveTextContent("France has already been guessed.");
     await user.clear(box);
     await user.type(box, "China{Enter}");
     expect(ws.messages).toEqual([{ type: "guess", pick: "CHN" }]);
@@ -329,7 +329,7 @@ describe("in a room", () => {
     await user.click(screen.getByRole("button", { name: "Guess" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Type an answer first.");
     await user.type(screen.getByLabelText("Your answer"), `${pixar.answers[0].label}{Enter}`);
-    expect(screen.getByRole("alert")).toHaveTextContent("is already taken");
+    expect(screen.getByRole("alert")).toHaveTextContent("has already been guessed");
     await user.clear(screen.getByLabelText("Your answer"));
     await user.type(screen.getByLabelText("Your answer"), "  Cars 9  {Enter}");
     expect(ws.messages).toEqual([{ type: "guess", text: "Cars 9" }]);
@@ -370,8 +370,8 @@ describe("in a room", () => {
       }),
     });
     expect(screen.getByText(/· out/)).toBeInTheDocument();
-    ws.receive({ type: "notice", message: "India is already taken. Try another." });
-    expect(screen.getByText("India is already taken. Try another.")).toBeInTheDocument();
+    ws.receive({ type: "notice", message: "India has already been guessed." });
+    expect(screen.getByText("India has already been guessed.")).toBeInTheDocument();
     ws.receive({
       type: "state",
       you: "p1",
@@ -384,7 +384,7 @@ describe("in a room", () => {
     });
     expect(screen.getByText(/time's up/)).toBeInTheDocument();
     // The earlier notice was from your turn, so it isn't shown again. One that comes after (a late guess) is.
-    expect(screen.queryByText("India is already taken. Try another.")).not.toBeInTheDocument();
+    expect(screen.queryByText("India has already been guessed.")).not.toBeInTheDocument();
     ws.receive({ type: "notice", message: "Too late: your turn had ended." });
     expect(screen.getByText("Too late: your turn had ended.")).toBeInTheDocument();
   });

@@ -185,13 +185,13 @@ describe("playing", () => {
 
     // An answer that's been found, or a wrong one already tried, doesn't cost a turn.
     second.send(right(view, 0));
-    expect(await second.next((m) => m.type === "notice")).toMatchObject({ message: expect.stringContaining("already taken") });
+    expect(await second.next((m) => m.type === "notice")).toMatchObject({ message: expect.stringContaining("has already been guessed") });
     second.send(wrong(view));
     view = await second.state((r) => r.log.length === 2);
     expect(view.lives[second.id]).toBe(1);
     expect(view.wrongIds).toHaveLength(1);
     first.send(wrong(view));
-    expect(await first.next((m) => m.type === "notice")).toMatchObject({ message: expect.stringContaining("already guessed") });
+    expect(await first.next((m) => m.type === "notice")).toMatchObject({ message: expect.stringContaining("has already been guessed") });
     expect(view.turn).toBe(first.id);
   });
 
@@ -335,7 +335,7 @@ describe("a race", () => {
     view = await bob.state((r) => r.log.length === 3);
     expect(view.lives).toEqual({ [ann.id]: 1, [bob.id]: 2 });
     bob.send(wrong(view));
-    expect(await bob.next((m) => m.type === "notice")).toMatchObject({ message: expect.stringContaining("already guessed") });
+    expect(await bob.next((m) => m.type === "notice")).toMatchObject({ message: expect.stringContaining("has already been guessed") });
     expect((await readRoom<{ lives: Record<string, number> }>("slice", view.code))!.lives[bob.id]).toBe(2);
   });
 

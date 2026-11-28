@@ -466,7 +466,6 @@ export class SliceRoom extends DurableObject<Env> {
         }
         const category = getCategory(room.categoryIds[room.round]);
         if (!category) return;
-        const people = !!(category.people || (category.list && LISTS[category.list].people));
         // A pick from the category's list, or (with no list) typed text, matched by name and small typos.
         let index: number;
         let named: string;
@@ -490,7 +489,7 @@ export class SliceRoom extends DurableObject<Env> {
           const finder = room.players.find((p) => p.id === room.foundBy[index]);
           const label = category.answers[index].label;
           const message =
-            racing && finder && finder.id !== player.id ? `${finder.name} got ${label} first.` : `${label} is already taken. Try another.`;
+            racing && finder && finder.id !== player.id ? `${finder.name} got ${label} first.` : `${label} has already been guessed.`;
           ws.send(JSON.stringify({ type: "notice", message } satisfies ServerMessage));
           return;
         }
@@ -499,7 +498,7 @@ export class SliceRoom extends DurableObject<Env> {
           ws.send(
             JSON.stringify({
               type: "notice",
-              message: `${named} was already guessed, and ${people ? "they're" : "it's"} not on the list. Try another.`,
+              message: `${named} has already been guessed.`,
             } satisfies ServerMessage),
           );
           return;
