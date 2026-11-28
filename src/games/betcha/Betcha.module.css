@@ -1,5 +1,5 @@
 /* Betcha's look: a game-show ticket counter. Cream paper with a faint dot grid, ink-dark buttons, a cherry "Prove it!",
-   bets in grape, and results as rotated rubber stamps. Bowlby One for titles and numbers. Like the other games, it
+   bets in grape, and results as rotated rubber stamps. Righteous for titles and numbers. Like the other games, it
    reuses Ballpark's components (ui.module.css, the shared daily sheet), which read these variable names. */
 .page {
   --night: #fff4e0; /* paper */
@@ -20,7 +20,7 @@
   --mint-soft: #dcf4ea;
   --gold: #f4b33c;
 
-  --f-display: "Bowlby One", "Arial Black", system-ui, sans-serif;
+  --f-display: "Righteous", "Arial Black", system-ui, sans-serif;
   --f-body: "DM Sans", system-ui, -apple-system, sans-serif;
   --f-mono: "DM Mono", ui-monospace, Menlo, monospace;
 

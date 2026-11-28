@@ -236,7 +236,7 @@
   color: #7a6f86;
 }
 .betcha .cardTitle {
-  font-family: "Bowlby One", "Arial Black", sans-serif;
+  font-family: "Righteous", "Arial Black", sans-serif;
   font-weight: 400;
   color: #1f1a2e;
 }
@@ -333,7 +333,7 @@
   border-radius: 8px;
   background: #fde3dc;
   font:
-    400 1.1rem "Bowlby One",
+    400 1.1rem "Righteous",
     sans-serif;
   color: #e5403b;
   transform: rotate(-6deg);
