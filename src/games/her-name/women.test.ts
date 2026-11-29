@@ -130,6 +130,8 @@ describe("a round's prompt", () => {
     ["letter-m", "Name women whose"],
     ["matching-initials", "Name women with"],
     ["one-name", "Name women who are"],
+    ["three-names", "Name women with"],
+    ["word-first-names", "Name women whose"],
   ])("%s reads %j", (id, lead) => {
     expect(promptLead(getCategory(id)!)).toBe(lead);
   });

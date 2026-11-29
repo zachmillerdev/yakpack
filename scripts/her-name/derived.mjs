@@ -47,6 +47,18 @@ function initial(word) {
   return /^[A-Z]$/.test(c) ? c : null;
 }
 
+/** First names that are also everyday words: flowers, gems, virtues, months, weather and the like. */
+const WORD_NAMES = new Set(
+  `Rose Grace Hope Joy Faith Ruby Pearl Lily Violet Daisy Iris Ivy Holly Hazel Olive Amber Jade Crystal Summer Autumn
+  April May June Dawn Sky Star Bonnie Sunny Honey Candy Ginger Rosemary Heather Poppy Willow Ebony Melody Harmony
+  Destiny Charity Patience Prudence Mercy Felicity Liberty Angel Brandy Cherry Penny Diamond Raven Robin Wren Jasmine
+  Fern Clementine Blossom Opal Sage Storm River Rain Ocean August Winter Primrose Magnolia Marigold Lavender Saffron
+  Sapphire Emerald Coral Misty Bliss Serenity Unity Dolly Kitty Pepper Jewel Precious Hunter`.split(/\s+/),
+);
+
+/** Particles inside a name that don't make it a three-part one ("Joan of Arc", "Ursula von der Leyen"). */
+const PARTICLES = /^(of|the|de|del|della|der|des|di|da|do|dos|du|van|von|la|le|bint|binti|ibn|al)$/i;
+
 /** The first-name letters with over 1,000 women each, one category apiece ("letter-m"). */
 export const LETTERS = "ABCDEFGHIJKLMNPRSTVY".split("");
 
@@ -74,4 +86,22 @@ export const DERIVED = {
   "american-singers": (w, inCat) => inCat("singers") && inCat("american"),
   "american-athletes": (w, inCat) => inCat("athletes") && inCat("american"),
   "royalty-before-1800": (w, inCat) => inCat("royalty") && w.born != null && w.born < 1800,
+  "actresses-1990-later": (w, inCat) => inCat("actresses") && w.born >= 1990,
+  "singers-1990-later": (w, inCat) => inCat("singers") && w.born >= 1990,
+  "born-2000-later": (w) => w.born >= 2000,
+  "born-1950s": (w) => w.born >= 1950 && w.born <= 1959,
+  "born-1960s": (w) => w.born >= 1960 && w.born <= 1969,
+  "died-2010s": (w) => w.died >= 2010 && w.died <= 2019,
+  // Three full words (Sarah Jessica Parker), not an initial (Summer H. Howell), a particle (Joan of Arc) or a number.
+  "three-names": (w) => {
+    const ws = words(w.name);
+    return ws.length === 3 && ws.every((x) => /^\p{L}{2,}/u.test(x) && !x.endsWith(".") && !PARTICLES.test(x)) && !/^[IVX]+$/.test(ws[2]);
+  },
+  // A hyphen in the surname, but not a Korean given name (Kim Ji-won), a royal's house (Charlotte of
+  // Mecklenburg-Strelitz) or an Arabic patronymic (bint al-Harith).
+  "hyphenated-surnames": (w, inCat) => {
+    const ws = words(w.name);
+    return ws.length >= 2 && /\p{L}-\p{L}/u.test(ws.at(-1)) && !inCat("korean") && !ws.some((x) => /^(of|bint|binti|ibn)$/i.test(x));
+  },
+  "word-first-names": (w) => WORD_NAMES.has(words(w.name)[0]) && words(w.name).length >= 2,
 };

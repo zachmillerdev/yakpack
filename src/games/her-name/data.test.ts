@@ -107,6 +107,19 @@ describe("the categories", () => {
     ["american-singers", "Taylor Swift"],
     ["american-athletes", "Serena Williams"],
     ["royalty-before-1800", "Marie Antoinette"],
+    ["actresses-1990-later", "Zendaya"],
+    ["singers-1990-later", "Olivia Rodrigo"],
+    ["born-2000-later", "Jenna Ortega"],
+    ["born-1950s", "Madonna"],
+    ["born-1960s", "Nicole Kidman"],
+    ["died-2010s", "Whitney Houston"],
+    ["three-names", "Sarah Jessica Parker"],
+    ["three-names", "Jamie Lee Curtis"],
+    ["hyphenated-surnames", "Catherine Zeta-Jones"],
+    ["hyphenated-surnames", "Alexandria Ocasio-Cortez"],
+    ["hyphenated-surnames", "Johanna van Gogh-Bonger"],
+    ["word-first-names", "Dolly Parton"],
+    ["word-first-names", "Grace Kelly"],
   ])("%s includes %s", (id, name) => {
     const w = women.find(name)!;
     expect(women.categories.get(id)).toContain(w.rank);
@@ -137,6 +150,14 @@ describe("the categories", () => {
     ["british-actresses", "Meryl Streep"],
     ["american-singers", "Adele"],
     ["royalty-before-1800", "Elizabeth II"],
+    ["born-2000-later", "Zendaya"],
+    ["actresses-1990-later", "Taylor Swift"],
+    ["three-names", "Joan of Arc"],
+    ["three-names", "Summer H. Howell"],
+    ["three-names", "Taylor Swift"],
+    ["hyphenated-surnames", "Charlotte of Mecklenburg-Strelitz"],
+    ["word-first-names", "Scarlett Johansson"],
+    ["word-first-names", "Taylor Swift"],
   ])("%s leaves out %s", (id, name) => {
     const w = women.find(name)!;
     expect(women.categories.get(id)).not.toContain(w.rank);

@@ -76,12 +76,16 @@ export const CATEGORIES: Category[] = [
   { id: "born-1900-1939", title: "Born 1900–1939", group: "era" },
   { id: "born-1940-1969", title: "Born 1940–1969", group: "era" },
   { id: "born-1990-later", title: "Born in 1990 or later", group: "era" },
+  { id: "born-2000-later", title: "Born in 2000 or later", group: "era" },
+  { id: "born-1950s", title: "Born in the 1950s", group: "era" },
+  { id: "born-1960s", title: "Born in the 1960s", group: "era" },
   { id: "born-1970-1989", title: "Born 1970–1989", group: "era" },
   { id: "born-1970s", title: "Born in the 1970s", group: "era" },
   { id: "born-1980s", title: "Born in the 1980s", group: "era" },
   { id: "died-before-40", title: "Died before 40", group: "lifespan" },
   { id: "lived-to-90", title: "Lived to 90 or older", group: "lifespan" },
   { id: "alive-over-80", title: "Alive and over 80", group: "lifespan" },
+  { id: "died-2010s", title: "Died in the 2010s", group: "lifespan" },
   { id: "died-2020s", title: "Died in the 2020s", group: "lifespan" },
   // Places
   { id: "american", title: "American", group: "americas" },
@@ -97,6 +101,9 @@ export const CATEGORIES: Category[] = [
   // Names
   { id: "one-name", title: "Known by one name", group: "names", note: "One word, no surname." },
   { id: "matching-initials", title: "Matching initials", group: "names", note: "First and last names start with the same letter." },
+  { id: "three-names", title: "A three-part name", group: "names", note: "Three words, all used: no initials." },
+  { id: "hyphenated-surnames", title: "A hyphenated last name", group: "names" },
+  { id: "word-first-names", title: "First name is also a word", group: "names", note: "Like a flower, a gem, a virtue or a month." },
   ...LETTERS.map((l) => ({
     id: `letter-${l.toLowerCase()}`,
     title: `First name starts with ${l}`,
@@ -111,6 +118,8 @@ export const CATEGORIES: Category[] = [
   { id: "american-singers", title: "American singers", group: ["music", "americas"] },
   { id: "american-athletes", title: "American athletes", group: ["sport", "americas"] },
   { id: "royalty-before-1800", title: "Royalty born before 1800", group: ["royals", "era"] },
+  { id: "actresses-1990-later", title: "Actresses born in 1990 or later", group: ["film", "era"] },
+  { id: "singers-1990-later", title: "Singers born in 1990 or later", group: ["music", "era"] },
   // Small lists
   { id: "us-first-ladies", title: "US first ladies", group: "royals" },
   { id: "oscar-actresses", title: "Oscar-winning actresses", group: "film", note: "Best Actress or Best Supporting Actress." },
@@ -119,12 +128,12 @@ export const CATEGORIES: Category[] = [
 /**
  * What goes before a category's title when it's played: "Name women who are" + "Scientists", but "Name women who" +
  * "Died before 40" for titles that start with what they did, "Name women whose" + "First name starts with M", and
- * "Name women with" + "Matching initials".
+ * "Name women with" + "Matching initials" or "A three-part name".
  */
 export function promptLead(c: Category): string {
   if (/^(Born|Died|Lived|Married)\b/.test(c.title)) return "Name women who";
   if (c.title.startsWith("First name")) return "Name women whose";
-  if (c.title.startsWith("Matching")) return "Name women with";
+  if (/^(Matching|A )/.test(c.title)) return "Name women with";
   return "Name women who are";
 }
 
