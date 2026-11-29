@@ -15,7 +15,7 @@ import {
 } from "../settings";
 import { endingText, judgeLine, namedLine, statsLine } from "../lib/text";
 import { useNow, useRoom } from "../lib/useRoom";
-import { useBetchaSounds, useGoSound } from "../lib/useSounds";
+import { useBetchaSounds, useGoSound, useMissSound } from "../lib/useSounds";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../ballpark/components/Reconnecting";
@@ -59,6 +59,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
   useScrollToTopOn(room ? `${room.faceoff?.index ?? -1}:${room.phase === "lobby" || room.phase === "over" ? room.phase : ""}` : null);
   useBetchaSounds(room, you);
+  useMissSound(notice);
   const inRoom = !!room;
   useEffect(() => {
     if (inRoom) forgetLeftRoom("betcha:left");

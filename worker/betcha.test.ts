@@ -144,9 +144,9 @@ describe("Betcha rooms", () => {
     let view = await bob.state((r) => r.faceoff?.named.length === 1);
     expect(view.faceoff!.named).toEqual(["Brazil"]);
     ann.send({ type: "answer", text: "Brazil" });
-    expect(await ann.next((m) => m.type === "notice")).toEqual({ type: "notice", message: "Already got Brazil" });
+    expect(await ann.next((m) => m.type === "notice")).toEqual({ type: "notice", message: "Already got Brazil", miss: true });
     ann.send({ type: "answer", text: "France" });
-    expect(await ann.next((m) => m.type === "notice")).toEqual({ type: "notice", message: "France isn't on the list" });
+    expect(await ann.next((m) => m.type === "notice")).toEqual({ type: "notice", message: "France isn't on the list", miss: true });
     ann.send({ type: "answer", text: "Belgum" });
     view = await bob.state((r) => r.phase === "result");
     expect(view.faceoff!.named).toEqual(["Brazil", "Belgium"]);

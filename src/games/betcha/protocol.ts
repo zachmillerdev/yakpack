@@ -142,5 +142,6 @@ export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }
   | { type: "state"; room: RoomView; you: string; now?: number }
   | { type: "error"; error: JoinError }
-  | { type: "notice"; message: string }
+  /** `miss`: your answer didn't count (already named, or not on the list). */
+  | { type: "notice"; message: string; miss?: boolean }
   | MovedMessage;

@@ -334,11 +334,11 @@ export class BetchaRoom extends DurableObject<Env> {
         if (!category) return;
         const checked = checkAnswer(category, msg.text, fo.namedIds);
         if (checked.kind === "miss") {
-          if (category.answers) this.notify(ws, `${msg.text.trim().slice(0, 40)} isn't on the list`);
+          if (category.answers) this.notify(ws, `${msg.text.trim().slice(0, 40)} isn't on the list`, true);
           return;
         }
         if (checked.kind === "repeat") {
-          this.notify(ws, `Already got ${checked.label}`);
+          this.notify(ws, `Already got ${checked.label}`, true);
           return;
         }
         fo.named.push(checked.label);
@@ -546,9 +546,10 @@ export class BetchaRoom extends DurableObject<Env> {
     return (c && totalOf(c)) ?? OPEN_MAX_BID;
   }
 
-  private notify(ws: WebSocket, message: string): void {
+  /** A message to one player. `miss`: their answer didn't count, so their phone buzzes. */
+  private notify(ws: WebSocket, message: string, miss = false): void {
     try {
-      ws.send(JSON.stringify({ type: "notice", message } satisfies ServerMessage));
+      ws.send(JSON.stringify({ type: "notice", message, ...(miss && { miss }) } satisfies ServerMessage));
     } catch {
       // Closing.
     }

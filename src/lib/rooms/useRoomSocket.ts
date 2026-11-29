@@ -15,7 +15,8 @@ export type ServerMessage<View, Err> =
   | { type: "welcome"; playerId: string; token: string }
   | { type: "state"; room: View; you: string; /** The server's clock as it was sent (see clock.ts). */ now?: number }
   | { type: "error"; error: Err }
-  | { type: "notice"; message: string }
+  /** `miss`: an answer of yours that didn't count (a phone plays a sound for it). */
+  | { type: "notice"; message: string; miss?: boolean }
   | MovedMessage;
 
 export interface RoomConnection<View, Client, Err> {
@@ -25,7 +26,7 @@ export interface RoomConnection<View, Client, Err> {
   /** Set when the server refused us or removed us. The connection stays closed. */
   error: Err | null;
   /** The latest message the server sent just to you (like "Already taken"), with when it arrived. */
-  notice: { message: string; at: number } | null;
+  notice: { message: string; at: number; miss?: boolean } | null;
   /** Something you sent hasn't been confirmed by the server yet (usually for a split second). */
   sending: boolean;
   send: (msg: Client) => void;
@@ -106,7 +107,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
   const [you, setYou] = useState<string | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [error, setError] = useState<Err | null>(null);
-  const [notice, setNotice] = useState<{ message: string; at: number } | null>(null);
+  const [notice, setNotice] = useState<{ message: string; at: number; miss?: boolean } | null>(null);
   const [moved, setMoved] = useState<MovedMessage | null>(null);
   const socket = useRef<WebSocket | null>(null);
   const stopped = useRef(false);
@@ -227,7 +228,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
           setError(msg.error);
           setStatus("closed");
         } else if (msg.type === "notice") {
-          setNotice({ message: msg.message, at: Date.now() });
+          setNotice({ message: msg.message, at: Date.now(), miss: msg.miss });
         } else if (msg.type === "moved") {
           // This room's done: everyone goes to the other game's room.
           stopped.current = true;
