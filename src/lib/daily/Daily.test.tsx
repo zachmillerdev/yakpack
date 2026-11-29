@@ -82,7 +82,7 @@ describe.each([
     expect(await screen.findByRole("link", { name: `← ${game === "slice" ? "Slice" : "Ballpark"}` })).toHaveAttribute("href", `/${game}`);
   });
 
-  it("shares your results as text with a square for each item", async () => {
+  it("shares your results as text with a mark for each item (a square, or an at-bat)", async () => {
     api({ [`GET /api/${game}/daily/${past}/results`]: finished(past, items) });
     const { user } = renderApp(`/${game}/daily/${past}`);
     await user.click(await screen.findByRole("button", { name: "Share" }));
@@ -91,7 +91,7 @@ describe.each([
     expect(text.split("\n")).toEqual([
       `${game === "slice" ? "Slice" : "Ballpark"} · ${name}`,
       `640/${game === "slice" ? 500 : 1000} · Top 33%`,
-      `🟩${"🟥".repeat(items - 1)}`,
+      game === "slice" ? `🟩${"🟥".repeat(items - 1)}` : ["HR", ...Array(items - 1).fill("1B")].join(" · "),
       `${window.location.origin}/${game}`,
     ]);
   });

@@ -114,9 +114,41 @@
   }
 }
 
-/* "Waiting for 2 more players…" */
-.waiting {
-  margin: 14px 0 0; /* under your locked-in guess */
+/* "3 of 5 locked in · Waiting on Bob, Dee", under your locked-in guess, over a piece of bar per player. */
+.lockedIn {
+  margin-top: 14px;
+}
+.lockedInHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.lockedInHead b {
+  color: var(--chalk);
+  font-weight: 600;
+}
+.lockedInNames {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lockedInBar {
+  display: flex;
+  gap: 4px;
+}
+.lockedInBar i {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.lockedInBar i[style] {
+  box-shadow: none;
 }
 
 /* The bit of the game's name in its logo's second colour, in the lobby's Game bar. */

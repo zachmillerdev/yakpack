@@ -265,8 +265,19 @@ describe("in a room", () => {
       room: view({ phase: "question", question: asQuestion(), yourGuess: 750_000, players: [{ ...ANN, answered: true }, BOB] }),
     });
     expect(screen.getByText("750,000 people")).toBeInTheDocument();
-    expect(screen.getByText("Waiting for 1 more player…")).toBeInTheDocument();
+    expect(screen.getByText("1 of 2")).toBeInTheDocument();
+    expect(screen.getByText("Waiting on Bob")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reveal now" })).toBeNull();
+  });
+
+  it("names at most two of the players still guessing, and leaves out anyone who's gone", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    renderApp("/ballpark?room=KQTR");
+    const more = ["Cy", "Dee", "Eve"].map((name, i) => ({ ...BOB, id: `p${i + 3}`, name, color: i + 2 }));
+    const players = [{ ...ANN, answered: true }, BOB, ...more, { ...BOB, id: "p6", name: "Gus", connected: false }];
+    await inRoom(view({ phase: "question", question: asQuestion(), yourGuess: 750_000, players }));
+    expect(screen.getByText("1 of 5")).toBeInTheDocument();
+    expect(screen.getByText("Waiting on Bob, Cy +2")).toBeInTheDocument();
   });
 
   it("picks from a list for a pick question", async () => {

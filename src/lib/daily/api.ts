@@ -37,6 +37,8 @@ export interface DailyInfo {
   unit?: (r: Extract<DailyResults, { status: "finished" }>) => string;
   /** The results page's button to the full game ("See answers"). */
   answersLabel?: string;
+  /** The share's line for the items, in place of a square each ("HR · 2B · K" for Ballpark): from your score in each. */
+  shareItems?: (scores: number[]) => string;
   /** The whole share text above the link, in place of the usual (name, score and Top %, a square per item). */
   shareText?: (r: Extract<DailyResults, { status: "finished" }>, top: number | null) => Promise<string[]>;
   /**
@@ -102,7 +104,9 @@ export function dailyApi(info: DailyInfo) {
         const top = topPercent(r.counts, r.total);
         const max = dayMax(info, r);
         const score = max == null ? `${r.total} points` : `${r.total}/${max}`;
-        const squares = r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("");
+        const squares = info.shareItems
+          ? info.shareItems(r.items.map((c) => c.score))
+          : r.items.map((c) => ({ high: "🟩", middle: "🟨", low: "🟥" })[topBand(topPercent(c.counts, c.score))]).join("");
         const lines = info.shareText
           ? await info.shareText(r, top)
           : [`${info.gameName} · ${info.name(r.number)}`, `${score}${top != null ? ` · Top ${top}%` : ""}`, squares];

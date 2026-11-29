@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { resolveQuestion } from "../generated";
-import { MAX_PLAYERS, TIMER_OPTIONS, type JoinError, type RoomView, type Settings } from "../protocol";
+import { MAX_PLAYERS, PLAYER_COLORS, TIMER_OPTIONS, type JoinError, type RoomView, type Settings } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
 import { useBallparkSounds, useTicks } from "../lib/useSounds";
 import QuestionCard from "./QuestionCard";
@@ -256,12 +256,38 @@ function ActionBar({ children }: { children: ReactNode }) {
   return <div className={ui.actionBar}>{children}</div>;
 }
 
+/** "3 of 5 locked in · Waiting on Bob, Dee", over a bar with a piece per player that fills in their colour. */
+function LockedIn({ players }: { players: RoomView["players"] }) {
+  const here = players.filter((p) => p.connected);
+  const waiting = here.filter((p) => !p.answered).map((p) => p.name);
+  if (waiting.length === 0) return null;
+  // At most two names, so it fits on one line on a phone.
+  const names = waiting.length <= 2 ? waiting.join(", ") : `${waiting.slice(0, 2).join(", ")} +${waiting.length - 2}`;
+  return (
+    <div className={styles.lockedIn}>
+      <p className={styles.lockedInHead}>
+        <span>
+          <b>
+            {here.length - waiting.length} of {here.length}
+          </b>{" "}
+          locked in
+        </span>
+        <span className={styles.lockedInNames}>Waiting on {names}</span>
+      </p>
+      <div className={styles.lockedInBar} aria-hidden="true">
+        {here.map((p) => (
+          <i key={p.id} style={p.answered ? { background: PLAYER_COLORS[p.color % PLAYER_COLORS.length] } : undefined} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function QuestionPhase({ room, you, send }: Omit<PhaseProps, "isHost">) {
   const question = room.question!;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
   const lowSeconds = Math.ceil(room.settings.timer * LOW_TIME_SHARE);
-  const waitingOn = room.players.filter((p) => p.connected && !p.answered).length;
   useTicks(secondsLeft, (room.yourGuess ?? room.yourPick) == null && secondsLeft != null && secondsLeft <= lowSeconds);
 
   return (
@@ -284,11 +310,7 @@ function QuestionPhase({ room, you, send }: Omit<PhaseProps, "isHost">) {
           )
         }
       >
-        {room.yourGuess != null && (
-          <p className={`${ui.muted} ${styles.waiting}`}>
-            Waiting for {waitingOn} more {waitingOn === 1 ? "player" : "players"}…
-          </p>
-        )}
+        {room.yourGuess != null && <LockedIn players={room.players} />}
       </QuestionCard>
       {/* A Daily is played alone, so it has no scoreboard. */}
       {!room.daily && (

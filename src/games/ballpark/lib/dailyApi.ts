@@ -1,5 +1,6 @@
 // Ballpark's Daily lineup, through the shared daily API (src/lib/daily/api.ts).
 import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
+import { atBat } from "../atBat";
 import { DAILY_QUESTIONS, DAILY_TIMER, QUESTION_MAX } from "../dailySettings";
 
 /** "Daily lineup #142" */
@@ -18,6 +19,8 @@ export const BALLPARK_DAILY_INFO: DailyInfo = {
   itemWord: "question",
   past: { label: "Past lineups", path: "/ballpark/past-lineups" },
   evenCards: false,
+  // Each question as its at-bat: "HR · 2B · K · 1B · 3B".
+  shareItems: (scores) => scores.map((s) => atBat(0, s)).join(" · "),
   intro: [
     ["🔢", "Every answer is a number. Guess as close as you can."],
     ["⚾", `The closer you get, the more you score, up to ${QUESTION_MAX}.`],
