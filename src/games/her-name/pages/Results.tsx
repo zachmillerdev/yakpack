@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { HerNameGameResult } from "../../../lib/apiTypes";
 import { longDate } from "../../../lib/daily/daily";
+import { useFromState } from "../../../lib/daily/useBackToDaily";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { fetchGame, rollCallName } from "../lib/dailyApi";
 import { loadWomen, type Woman, type Women } from "../women";
@@ -35,7 +36,11 @@ export default function Results() {
     };
   }, [id]);
 
-  const back = game ? { to: `/her-name/daily/${game.day}`, label: rollCallName(game.number) } : { to: "/her-name", label: "Her name" };
+  // Back to the roll call, which still goes back where it was opened from (Yak Pack, or the past roll calls).
+  const fromState = useFromState();
+  const back = game
+    ? { to: `/her-name/daily/${game.day}`, label: rollCallName(game.number), ...(fromState ? { state: fromState } : {}) }
+    : { to: "/her-name", label: "Her name" };
   if (failed || (game && game.gameType !== "her-name"))
     return (
       <HerNameShell back={back}>

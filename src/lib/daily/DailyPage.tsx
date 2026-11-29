@@ -1,16 +1,16 @@
 // The daily pages, shared by Slice and Ballpark: one day's daily (play it, then see your results) and the list of
 // every day so far. Each game passes its own page frame, its room and its DailyInfo (see api.ts).
 import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import type { DailyLeftover, DailyResults } from "../apiTypes";
 import { DAY_PATTERN, dailyDay, longDate, playerCount, shortDate, topPercent } from "./daily";
 import { dailyApi, dayMax, scaleMax, type DailyInfo } from "./api";
 import DailyCurve from "./DailyCurve";
 import TopPill from "./TopPill";
-import Pager, { usePaged } from "../../games/ballpark/components/Pager";
+import Pager, { PAGE_SIZE } from "../../games/ballpark/components/Pager";
 import ui from "../../games/ballpark/components/ui.module.css";
 import styles from "./DailyPages.module.css";
-import { FROM_HOME, useFromHome, type BackLink } from "./useBackToDaily";
+import { useFromState, type BackLink } from "./useBackToDaily";
 import { introSeen, rememberIntro } from "./intro";
 
 /** A game's page frame (SliceShell, BallparkShell). `logo: false` leaves out the game's name under the back link, if it can. */
@@ -54,10 +54,16 @@ export function DailyPage({ info, Shell, Room, Detail, Badge, Extra }: PageProps
   const navigate = useNavigate();
   const api = useMemo(() => dailyApi(info), [info]);
   const isToday = day === dailyDay();
-  // Back (and Leave) go where you came from: Yak Pack's home page, or else the game's page.
-  const fromHome = useFromHome();
-  const home = fromHome ? "/" : `/${info.slug}`;
-  const back = { to: home, label: fromHome ? "Yak Pack" : info.gameName };
+  // Back (and Leave) go where you came from: Yak Pack's home page, the past dailies (at the same filter and page), or
+  // else the game's page.
+  const from = useFromState()?.from;
+  const back: BackLink =
+    from === "/"
+      ? { to: "/", label: "Yak Pack" }
+      : from && (from === info.past.path || from.startsWith(`${info.past.path}?`))
+        ? { to: from, label: info.past.label }
+        : { to: `/${info.slug}`, label: info.gameName };
+  const home = back.to;
   const [results, setResults] = useState<DailyResults | null>(null);
   const [failed, setFailed] = useState(false);
   const valid = DAY_PATTERN.test(day);
@@ -201,7 +207,7 @@ function DailyResultsView({
   const [open, setOpen] = useState<number | null>(null);
   const [shared, setShared] = useState<string | null>(null);
   const here = useLocation().pathname;
-  const fromHome = useFromHome();
+  const fromState = useFromState();
   const players = playerCount(r.counts);
   const label = (id: string) => {
     const l = info.itemLabel?.(id);
@@ -255,7 +261,7 @@ function DailyResultsView({
               <Link
                 className={`${ui.btn} ${styles.linkBtn}`}
                 to={`/${info.slug}/results/${r.gameId}`}
-                state={{ daily: here, dailyName: info.name(r.number), ...(fromHome ? FROM_HOME : {}) }}
+                state={{ daily: here, dailyName: info.name(r.number), ...fromState }}
               >
                 {info.answersLabel ?? "See answers"}
               </Link>
@@ -332,7 +338,13 @@ export function PastDailies({ info, Shell }: { info: DailyInfo; Shell: Shell }) 
   const api = useMemo(() => dailyApi(info), [info]);
   const [days, setDays] = useState<DailyLeftover[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [filter, setFilter] = useState<Filter>("all");
+  // The filter and page are in the address (?show=played&page=2), so coming back from a day's page lands on the same spot.
+  const [params, setParams] = useSearchParams();
+  const show = params.get("show");
+  const filter: Filter = show === "played" ? "played" : show === "not-played" ? "notPlayed" : "all";
+  const setFilter = (f: Filter) => setParams(f === "all" ? {} : { show: f === "played" ? "played" : "not-played" }, { replace: true });
+  const query = params.toString();
+  const here = `${useLocation().pathname}${query ? `?${query}` : ""}`;
 
   useEffect(() => {
     api.fetchLeftovers().then(setDays, () => setFailed(true));
@@ -340,7 +352,19 @@ export function PastDailies({ info, Shell }: { info: DailyInfo; Shell: Shell }) 
 
   const shown = days?.filter((d) => filter === "all" || (filter === "notPlayed") === !d.play?.finished) ?? [];
   const today = dailyDay();
-  const paged = usePaged(shown, filter);
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const page = Math.min(Math.max(0, Number(params.get("page")) - 1 || 0), pages - 1);
+  const setPage = (p: number) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (p > 0) next.set("page", String(p + 1));
+        else next.delete("page");
+        return next;
+      },
+      { replace: true },
+    );
+  const paged = { page, pages, setPage, items: shown.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE) };
   const plural = info.past.label.toLowerCase();
 
   return (
@@ -389,6 +413,7 @@ export function PastDailies({ info, Shell }: { info: DailyInfo; Shell: Shell }) 
                   <Link
                     className={`${ui.btn} ${styles.linkBtn} ${d.play?.finished ? "" : `${ui.primary} ${styles.onAmber}`} ${styles.small}`}
                     to={`/${info.slug}/daily/${d.day}`}
+                    state={{ from: here }}
                   >
                     {d.play?.finished ? "Results" : d.play ? "Continue" : "Play"}
                   </Link>

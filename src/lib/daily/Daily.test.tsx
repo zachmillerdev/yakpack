@@ -76,6 +76,30 @@ describe.each([
     expect(location.current).toBe("/");
   });
 
+  it("goes back to the past list, at the same filter, when opened from there, through See answers and back too", async () => {
+    const pastPath = `/${game}/${game === "slice" ? "old-pies" : "past-lineups"}`;
+    api({
+      [`GET /api/${game}/daily/leftovers`]: [
+        { day: today, number: 10, play: null },
+        { day: past, number: 9, play: { total: 640, finished: true, top: 33 } },
+      ],
+      [`GET /api/${game}/daily/${past}/results`]: finished(past, items),
+      "GET /api/games/g_9": new Response("", { status: 404 }),
+    });
+    const { user } = renderApp(pastPath);
+    await screen.findByRole("list");
+    await user.click(screen.getByRole("button", { name: "Played" }));
+    expect(location.current).toBe(`${pastPath}?show=played`);
+    await user.click(within(screen.getByRole("list")).getByRole("link", { name: "Results" }));
+    expect(await screen.findByRole("link", { name: `← ${pastLabel}` })).toHaveAttribute("href", `${pastPath}?show=played`);
+    await user.click(screen.getByRole("link", { name: "See answers" }));
+    await user.click(await screen.findByRole("link", { name: `← ${name}` }));
+    await user.click(await screen.findByRole("link", { name: `← ${pastLabel}` }));
+    expect(location.current).toBe(`${pastPath}?show=played`);
+    expect(await screen.findByRole("button", { name: "Played" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(1);
+  });
+
   it("goes back to the game's page otherwise", async () => {
     api({ [`GET /api/${game}/daily/${past}/results`]: finished(past, items) });
     renderApp(`/${game}/daily/${past}`);
@@ -215,4 +239,21 @@ it("pages through a long list", async () => {
   expect(first[0]).toHaveTextContent("Daily lineup #45");
   await user.click(screen.getByRole("button", { name: /Next|Older|→/ }));
   expect(within(screen.getByRole("list")).getAllByRole("listitem")[0]).not.toHaveTextContent("Daily lineup #45");
+  expect(location.current).toBe("/ballpark/past-lineups?page=2");
+  // A day's page, and back: still on page 2.
+  api({ [`GET /api/ballpark/daily/${addDays(today, -10)}/results`]: finished(addDays(today, -10), 10) });
+  await user.click(within(screen.getByRole("list")).getAllByRole("link")[0]);
+  await user.click(await screen.findByRole("link", { name: "← Past lineups" }));
+  expect(location.current).toBe("/ballpark/past-lineups?page=2");
+  expect(within(await screen.findByRole("list")).getAllByRole("listitem")[0]).toHaveTextContent("Daily lineup #35");
+  // A new filter starts at page 1.
+  await user.click(screen.getByRole("button", { name: "Not played" }));
+  expect(location.current).toBe("/ballpark/past-lineups?show=not-played");
+});
+
+it("starts on the page in the address, or the last one if it's past the end", async () => {
+  const days: DailyLeftover[] = Array.from({ length: 15 }, (_, i) => ({ day: addDays(today, -i), number: 15 - i, play: null }));
+  api({ "GET /api/ballpark/daily/leftovers": days });
+  renderApp("/ballpark/past-lineups?page=9");
+  expect(within(await screen.findByRole("list")).getAllByRole("listitem")[0]).toHaveTextContent("Daily lineup #5");
 });
