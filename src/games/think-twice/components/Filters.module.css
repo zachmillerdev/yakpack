@@ -1,40 +1,106 @@
 .filters {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 18px;
+  border-bottom: 1px solid var(--line);
 }
 
-.row {
+/* Category: underlined tabs, scrolling sideways when they don't fit. */
+.tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
+  gap: 18px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs[data-more] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
 }
 
-.label {
-  font: 500 0.7rem var(--f-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.tab {
+  flex: none;
+  font: 500 0.9rem var(--f-body);
+  white-space: nowrap;
+  padding: 8px 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
   color: var(--muted);
-  min-width: 5.5em;
-}
-
-.chip {
-  font: 500 0.85rem var(--f-body);
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
   cursor: pointer;
 }
-
-.chip[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+.tab:hover {
+  color: var(--ink);
+}
+.tab[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
 }
 
 .count {
-  opacity: 0.6;
+  font-size: 0.85em;
+  opacity: 0.55;
+}
+
+/* Difficulty: three toggles in the puzzle sheet's colours. */
+.levels {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 0.8rem var(--f-body);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.level:hover {
+  color: var(--ink);
+}
+.level[aria-pressed="true"] {
+  color: var(--c);
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  font-weight: 600;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.easy {
+  --c: var(--good);
+}
+.medium {
+  --c: var(--accent);
+}
+.hard {
+  --c: var(--pencil);
+}
+
+@media (max-width: 600px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .levels {
+    order: -1;
+    padding: 0;
+  }
 }

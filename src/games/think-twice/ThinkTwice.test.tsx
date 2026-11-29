@@ -169,7 +169,13 @@ describe("filters", () => {
     const [c, d] = empty!;
     const { user } = renderApp("/think-twice");
     await user.click(within(screen.getByRole("group", { name: "Category" })).getByRole("button", { name: new RegExp(`^${c} \\d+$`) }));
-    await user.click(within(screen.getByRole("group", { name: "Difficulty" })).getByRole("button", { name: new RegExp(`^${d} \\d+$`) }));
+    const level = within(screen.getByRole("group", { name: "Difficulty" })).getByRole("button", { name: d });
+    await user.click(level);
+    expect(level).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("No puzzles match this category and difficulty. Pick a different combination above.")).toBeInTheDocument();
+    // Pressing it again goes back to any difficulty.
+    await user.click(level);
+    expect(level).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByText(/No puzzles match/)).not.toBeInTheDocument();
   });
 });
