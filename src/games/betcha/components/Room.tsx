@@ -574,9 +574,9 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
   const waiting = open ? fo.marks.filter((m) => m === null).length : 0;
   const ruledOut = open ? fo.marks.filter((m) => m === false).length : 0;
   const judging = open && fo.judge === you && !mine;
-  // Waiting on the judge first, then ruled out, then the ones that count; each in the order named.
+  // Waiting on the judge first, then ruled out, then the ones that count; each newest first.
   const rank = (i: number) => (fo.marks[i] === null ? 0 : fo.marks[i] === false ? 1 : 2);
-  const order = fo.named.map((_, i) => i).sort((x, y) => (open ? rank(x) - rank(y) : 0) || x - y);
+  const order = fo.named.map((_, i) => i).sort((x, y) => (open ? rank(x) - rank(y) : 0) || y - x);
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -646,7 +646,8 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
             placeholder="Name one…"
             onChange={(e) => setText(e.target.value)}
           />
-          <button className={`${ui.btn} ${ui.primary}`} type="submit">
+          {/* Tapping it doesn't take the focus from the box, so the phone's keyboard stays up for the next one. */}
+          <button className={`${ui.btn} ${ui.primary}`} type="submit" onMouseDown={(e) => e.preventDefault()}>
             Enter
           </button>
         </form>

@@ -259,8 +259,11 @@
 .raceSide {
   flex: 1;
   min-width: 0;
+  align-self: stretch;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 16px;
 }
 .raceTop {
@@ -282,10 +285,24 @@
   margin: 0;
   font: 400 2.2rem / 1.1 var(--f-display);
 }
+/* Never taller than the room left for it: the oldest answers give way to "+3 more" (AnswerChips). */
 .answerChips {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   gap: 8px;
+  padding: 4px 2px;
+}
+.answerChipsCenter {
+  justify-content: center;
+}
+.answerChips .more {
+  border-color: transparent;
+  background: var(--chalk);
+  color: var(--night);
 }
 .answerChips span {
   padding: 6px 14px;

@@ -1,7 +1,7 @@
 // Betcha on a TV (the /tv page): the room, big, for everyone to watch. The two names slam in with the category, then
 // the bidding as a duel, the bets, a 3-2-1, the race to name them (a ring filling up), and the result as a stamp. It
 // plays the room's sounds, and tells the room once the result has played, so the host's Next waits for it.
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import { PLAYER_COLORS, type Faceoff, type PublicPlayer, type RoomView } from "../protocol";
 import { BET_POINTS, BET_SECONDS, BID_SECONDS, ENDING_MS, TV_RESULT_MS } from "../settings";
@@ -276,14 +276,7 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
             {waiting > 0 ? `${judgeLine(room, fo).replace(/\.$/, "")} · ${waiting} to check` : judgeLine(room, fo)}
           </p>
         )}
-        <div className={tv.answerChips}>
-          <AnswerChips fo={fo} newest />
-          {Array.from({ length: slots }, (_, i) => (
-            <span key={`slot${i}`} className={tv.slot}>
-              ·
-            </span>
-          ))}
-        </div>
+        <AnswerChips fo={fo} newest slots={slots} />
         {fo.bets.some((b) => b.makes != null) && (
           <p className={tv.foot}>
             {fo.bets.filter((b) => b.makes != null).length} bet{fo.bets.filter((b) => b.makes != null).length === 1 ? "" : "s"} riding on it
@@ -363,23 +356,46 @@ function TvEnd({ room, fo, onDone }: { room: RoomView; fo: Faceoff; onDone: () =
 }
 
 /**
- * The answers as chips: to check (gold, "?"), ruled out (red, ✗), then counted (green, ✓), each in the order named.
- * `newest` pops the latest one in.
+ * The answers as chips: to check (gold, "?"), ruled out (red, ✗), then counted (green, ✓), each newest first; then
+ * `slots` empty ones still to name. `newest` pops the latest one in. When they'd run past the space there is, the
+ * oldest give way to "+3 more" (empty slots go first).
  */
-function AnswerChips({ fo, newest }: { fo: Faceoff; newest?: boolean }) {
+function AnswerChips({ fo, newest, slots = 0, center }: { fo: Faceoff; newest?: boolean; slots?: number; center?: boolean }) {
   const rank = (i: number) => (fo.marks[i] === null ? 0 : fo.marks[i] === false ? 1 : 2);
-  const order = fo.named.map((_, i) => i).sort((x, y) => rank(x) - rank(y) || x - y);
-  return order.map((i) => (
-    <span
-      key={fo.named[i]}
-      className={`${newest && i === fo.named.length - 1 ? tv.chipNew : ""} ${fo.marks[i] === null ? tv.review : fo.marks[i] ? tv.yes : tv.out}`}
-    >
-      {fo.marks[i] === true && "✓ "}
-      {fo.marks[i] === false && "✗ "}
-      {fo.named[i]}
-      {fo.marks[i] === null && " ?"}
-    </span>
-  ));
+  const order = fo.named.map((_, i) => i).sort((x, y) => rank(x) - rank(y) || y - x);
+  const total = order.length + slots;
+  // Starts with everything, then drops one at a time from the end until it fits (before the TV paints).
+  const fit = `${fo.named.join("\n")}|${fo.marks.join()}|${slots}`;
+  const [shown, setShown] = useState({ fit, n: total });
+  if (shown.fit !== fit) setShown({ fit, n: total });
+  const n = shown.fit === fit ? shown.n : total;
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (el && n > 0 && el.scrollHeight > el.clientHeight + 1) setShown({ fit, n: n - 1 });
+  }, [fit, n]);
+  const more = order.length - Math.min(n, order.length);
+  return (
+    <div ref={box} className={`${tv.answerChips} ${center ? tv.answerChipsCenter : ""}`}>
+      {order.slice(0, n).map((i) => (
+        <span
+          key={fo.named[i]}
+          className={`${newest && i === fo.named.length - 1 ? tv.chipNew : ""} ${fo.marks[i] === null ? tv.review : fo.marks[i] ? tv.yes : tv.out}`}
+        >
+          {fo.marks[i] === true && "✓ "}
+          {fo.marks[i] === false && "✗ "}
+          {fo.named[i]}
+          {fo.marks[i] === null && " ?"}
+        </span>
+      ))}
+      {more > 0 && <span className={tv.more}>+{more} more</span>}
+      {Array.from({ length: Math.max(0, n - order.length) }, (_, i) => (
+        <span key={`slot${i}`} className={tv.slot}>
+          ·
+        </span>
+      ))}
+    </div>
+  );
 }
 
 function TvJudging({ room, fo }: { room: RoomView; fo: Faceoff }) {
@@ -391,9 +407,7 @@ function TvJudging({ room, fo }: { room: RoomView; fo: Faceoff }) {
         {dot(judge)} {judge?.name} is judging
       </p>
       <h2 className={tv.title}>{fo.category.title}</h2>
-      <div className={tv.answerChips} style={{ justifyContent: "center" }}>
-        <AnswerChips fo={fo} />
-      </div>
+      <AnswerChips fo={fo} center />
       <p className={tv.tally}>
         <b className={counted >= (fo.bid?.n ?? 0) ? tv.plus : tv.minus}>{counted}</b> counted, needs {fo.bid?.n}
       </p>

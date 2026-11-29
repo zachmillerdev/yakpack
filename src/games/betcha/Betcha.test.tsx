@@ -165,6 +165,14 @@ describe("a Betcha room", () => {
     expect(ws.messages.at(-1)).toEqual({ type: "answer", text: "brazil" });
     show(ws, view({ phase: "naming", faceoff: { ...naming, named: ["Brazil"] } }));
     expect(screen.getByText("Brazil")).toBeInTheDocument();
+    // Tapping Enter keeps the box focused, so the keyboard stays up.
+    await user.type(box, "belgium");
+    await user.click(screen.getByRole("button", { name: "Enter" }));
+    expect(ws.messages.at(-1)).toEqual({ type: "answer", text: "belgium" });
+    expect(box).toHaveFocus();
+    // The newest answer comes first.
+    show(ws, view({ phase: "naming", faceoff: { ...naming, named: ["Brazil", "Belgium"], marks: [true, true] } }));
+    expect([...document.querySelectorAll("[class*=chips] > span")].map((c) => c.textContent)).toEqual(["✓ Belgium", "✓ Brazil"]);
     act(() => ws.receive({ type: "notice", message: "France isn't on the list" }));
     expect(await screen.findByRole("status")).toHaveTextContent("France isn't on the list");
   });
@@ -185,9 +193,9 @@ describe("a Betcha room", () => {
       deadline: Date.now() + 60_000,
     });
     await inRoom(view({ phase: "naming", faceoff: naming }));
-    // Waiting on the judge first, then ruled out, then the ones that count.
+    // Waiting on the judge first, then ruled out, then the ones that count, newest first.
     const chips = [...document.querySelectorAll("[class*=chips] > span")].map((c) => c.textContent);
-    expect(chips).toEqual(["Carrot ? (for the judge)", "✗ Sand (ruled out)", "✓ Apple", "✓ Banana"]);
+    expect(chips).toEqual(["Carrot ? (for the judge)", "✗ Sand (ruled out)", "✓ Banana", "✓ Apple"]);
     // Only the sure ones count: 2 of 4, with Carrot's pip waiting.
     expect(document.querySelector("[class*=got]")?.textContent).toBe("2");
     expect(screen.getByText("1 for Cy to check")).toBeInTheDocument();
@@ -364,5 +372,31 @@ describe("Betcha on a TV", () => {
     expect(ws.messages).toEqual([]);
     act(() => vi.advanceTimersByTime(400));
     expect(ws.messages).toEqual([{ type: "revealDone" }]);
+  });
+
+  it("shows the newest answers first, and how many more when they don't all fit", async () => {
+    // Pretend the answers' box holds 3 chips.
+    const isBox = (el: HTMLElement) => el.className.includes("answerChips");
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return isBox(this) ? this.children.length * 40 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return isBox(this) ? 120 : 0;
+    });
+    const { ws } = await showOnTv("betcha");
+    const naming = faceoff({
+      bid: { by: "p1", n: 6 },
+      namer: "p1",
+      caller: "p2",
+      startsAt: Date.now() - 10,
+      deadline: Date.now() + 30_000,
+      named: named(2),
+    });
+    const chips = () => [...document.querySelectorAll("[class*=answerChips] > span")].map((c) => c.textContent);
+    // Two named and room for one empty slot (the other three give way, with no "more": nothing's hidden).
+    act(() => ws.receive({ type: "state", you: "", room: view({ phase: "naming", faceoff: naming }) }));
+    expect(chips()).toEqual(["Belgium", "Brazil", "·"]);
+    act(() => ws.receive({ type: "state", you: "", room: view({ phase: "naming", faceoff: { ...naming, named: named(4) } }) }));
+    expect(chips()).toEqual(["Bhutan", "Bolivia", "+2 more"]);
   });
 });
