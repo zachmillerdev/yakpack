@@ -79,15 +79,34 @@ describe("the categories", () => {
     ["born-before-1500", "Cleopatra"],
     ["american", "Kamala Harris"],
     ["medicine", "Florence Nightingale"],
+    ["us-first-ladies", "Martha Washington"],
+    ["leaders-spouses", "Michelle Obama"],
+    ["royalty", "Diana, Princess of Wales"],
+    ["writers", "Jane Austen"],
+    ["writers", "Anne Frank"],
+    ["russian", "Catherine the Great"],
+    ["russian", "Maria Sharapova"],
   ])("%s includes %s", (id, name) => {
     const w = women.find(name)!;
     expect(women.categories.get(id)).toContain(w.rank);
   });
 
-  // Wikidata's "university teacher" once put anyone who'd taught a class among the doctors and nurses.
+  // Wikidata's loose records, and the rules that keep them out: "university teacher" among the doctors and nurses, an
+  // ex-wife from before the presidency, a mayor's or a writers' club president's wife, a title by marriage or an honour,
+  // a memoir, a Polish subject of the Russian Empire, and hand fixes.
   it.each([
     ["medicine", "Cate Blanchett"],
     ["medicine", "Hillary Clinton"],
+    ["us-first-ladies", "Marla Maples"],
+    ["leaders-spouses", "Cher"],
+    ["leaders-spouses", "Marilyn Monroe"],
+    ["royalty", "Jamie Lee Curtis"],
+    ["royalty", "Maggie Smith"],
+    ["writers", "Jenna Ortega"],
+    ["russian", "Rosa Luxemburg"],
+    ["french", "Jessica Alba"],
+    ["japanese", "Leisha Hailey"],
+    ["law", "Virginia Giuffre"],
   ])("%s leaves out %s", (id, name) => {
     const w = women.find(name)!;
     expect(women.categories.get(id)).not.toContain(w.rank);

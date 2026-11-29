@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { QUERIES } from "./queries.mjs";
-import { EXCLUDE, INCLUDE, WOMEN } from "./people.mjs";
+import { CATEGORY_FIXES, EXCLUDE, INCLUDE, WOMEN } from "./people.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(HERE, ".cache");
@@ -25,7 +25,8 @@ const SPARQL = "https://qlever.dev/api/wikidata";
 const AGENT = "yakpack-data-build/1.0 (https://yakpack.fun)";
 const PREFIXES = `PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX schema: <http://schema.org/> `;
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX schema: <http://schema.org/>
+PREFIX p: <http://www.wikidata.org/prop/> PREFIX ps: <http://www.wikidata.org/prop/statement/> PREFIX pq: <http://www.wikidata.org/prop/qualifier/> `;
 const ids = (list) => list.map((q) => `wd:${q}`).join(" ");
 // A woman (see people.mjs for who counts), covered by enough Wikipedias.
 const WOMAN = `?p wdt:P31 wd:Q5 .
@@ -178,7 +179,10 @@ for (const [id, pattern] of Object.entries(QUERIES)) {
   const found = await cached(`category-${id}.json`, async () =>
     (await sparql(`SELECT DISTINCT ?p WHERE { ${WOMAN} ${pattern} }`)).map((b) => qid(b.p.value)),
   );
-  const ranks = [...new Set(found.map((q) => rankOf.get(q)).filter((r) => r !== undefined))].sort((a, b) => a - b);
+  const fix = CATEGORY_FIXES[id] ?? {};
+  const remove = new Set((fix.remove ?? []).map((q) => qid(`/${q}`)));
+  const all = [...found.filter((q) => !remove.has(q)), ...(fix.add ?? []).map((q) => qid(`/${q}`))];
+  const ranks = [...new Set(all.map((q) => rankOf.get(q)).filter((r) => r !== undefined))].sort((a, b) => a - b);
   // Stored as gaps between ranks (smaller numbers, a much smaller file).
   categories[id] = ranks.map((r, i) => (i ? r - ranks[i - 1] : r));
   console.log(`  ${id.padEnd(24)} ${ranks.length}`);

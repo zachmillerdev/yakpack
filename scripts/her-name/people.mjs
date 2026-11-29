@@ -21,3 +21,23 @@ export const INCLUDE = [
 export const EXCLUDE = [
   "Q335397", // Joe Sacco, the cartoonist: recorded as a trans woman, which looks like vandalism.
 ];
+
+/**
+ * Women to add to or take out of one category (by its id in queries.mjs), where Wikidata is wrong about them or a rule
+ * can't tell.
+ */
+export const CATEGORY_FIXES = {
+  french: {
+    remove: [
+      "Q44077", // Jessica Alba: recorded as a French citizen, which she isn't.
+      "Q125106", // Salma Hayek: French by marriage on Wikidata, but known as Mexican-American.
+      "Q450429", // Grace Jones: recorded as French, which she isn't.
+    ],
+  },
+  japanese: { remove: ["Q464171"] }, // Leisha Hailey: recorded as Japanese, which she isn't.
+  law: { remove: ["Q78473599"] }, // Virginia Giuffre: recorded as a lawyer, which she wasn't.
+  // Anne Frank: a "writer" whose diary isn't recorded as a literary work.
+  writers: { add: ["Q4583"] },
+  // Catherine the Great: born in Stettin (now Szczecin, Poland), so the Russian Empire rule leaves her out.
+  russian: { add: ["Q36450"] },
+};

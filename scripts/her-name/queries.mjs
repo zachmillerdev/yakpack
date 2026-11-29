@@ -16,10 +16,33 @@ const country = (ids, earlier, notFrom = []) => {
   return `{ ?p wdt:P27 ?c . VALUES ?c { ${list(ids)} } } UNION { ?p wdt:P27 ?e . VALUES ?e { ${list(earlier)} } ${not} }`;
 };
 const bornOn = (continent) => `?p wdt:P19/wdt:P17/wdt:P30 wd:${continent} .`;
+/**
+ * Married to someone while he held a position matching `position` (a pattern on ?pos): the marriage and the term
+ * overlap, going by their start and end dates where Wikidata gives them. Not ex-wives from before the term (Marla Maples)
+ * nor second wives after it.
+ */
+const marriedInOffice = (position) => `?p p:P26 ?m . ?m ps:P26 ?h . ?h p:P39 ?term . ?term ps:P39 ?pos . ${position}
+  OPTIONAL { ?m pq:P580 ?ms } OPTIONAL { ?m pq:P582 ?me } OPTIONAL { ?term pq:P580 ?ts } OPTIONAL { ?term pq:P582 ?te }
+  FILTER((!BOUND(?ms) || !BOUND(?te) || ?ms <= ?te) && (!BOUND(?me) || !BOUND(?ts) || ?me >= ?ts))`;
 
 const ACTRESS = ["Q33999", "Q10800557", "Q10798782", "Q2405480", "Q2259451"];
 const SINGER = ["Q177220", "Q488205", "Q2252262", "Q753110"];
-const WRITER = ["Q36180", "Q6625963", "Q49757", "Q4853732", "Q482980"];
+/** Baron(ess), count(ess), lady, marquess, marchioness, nobile, dame, viscount(ess), Graf, jonkheer. */
+const MINOR_TITLES = [
+  "Q165503",
+  "Q99522812",
+  "Q3519259",
+  "Q5177051",
+  "Q1378024",
+  "Q209726",
+  "Q98785820",
+  "Q3877594",
+  "Q901407",
+  "Q185902",
+  "Q21104416",
+  "Q28989",
+  "Q1496077",
+];
 
 export const QUERIES = {
   // Explicit lists, not Wikidata's occupation tree: the tree is too loose (a professor or an autobiographer counts as a
@@ -28,7 +51,9 @@ export const QUERIES = {
   actresses: occ(...ACTRESS),
   singers: occ(...SINGER),
   "pop-singers": `?p wdt:P136/wdt:P279* wd:Q37073 . ${occ(...SINGER)}`,
-  writers: occ(...WRITER),
+  // A novelist, poet or children's writer, or a "writer" with a notable book, story or play: Wikidata calls anyone with a
+  // memoir a writer or an author (Jenna Ortega, Aubrey Plaza).
+  writers: `{ ${occ("Q6625963", "Q49757", "Q4853732")} } UNION { ?p wdt:P106 wd:Q36180 ; wdt:P800 ?work . ?work wdt:P31/wdt:P279* wd:Q7725634 }`,
   poets: occ("Q49757"),
   screenwriters: occ("Q28389"),
   // Scientist, physicist, chemist, biologist, mathematician, astronomer, computer scientist, geologist, botanist,
@@ -65,8 +90,14 @@ export const QUERIES = {
     ..."Q15253558 Q28692502 Q1476215 Q27532437 Q3578589 Q322170 Q11499147 Q15627169 Q8359428 Q16323111".split(" "),
     ..."Q1021386 Q34074720 Q12526417 Q61048378".split(" "),
   ),
-  royalty: "?p wdt:P97 ?x .",
-  "leaders-spouses": "?p wdt:P26 ?h . ?h wdt:P39 ?pos . ?pos wdt:P279* ?k . VALUES ?k { wd:Q48352 wd:Q2285706 }",
+  // A royal or noble title, but not only a minor one or an honour: a baroness (Margaret Thatcher, Jamie Lee Curtis by
+  // marriage), a countess (Ada Lovelace), a lady (Agatha Christie), a dame (Maggie Smith), a viscountess, a marchioness…
+  royalty: `?p wdt:P97 ?x . FILTER(?x NOT IN (${MINOR_TITLES.map((i) => `wd:${i}`).join(", ")}))`,
+  // A head of state or government, married during his term: not a mayor or a governor (Sonny Bono, Gavin Newsom), and not
+  // just "president" (Arthur Miller, of a writers' club).
+  "leaders-spouses": marriedInOffice(`?pos wdt:P279* ?k . VALUES ?k { wd:Q48352 wd:Q2285706 }
+    FILTER(?pos NOT IN (wd:Q30461, wd:Q48352, wd:Q2285706))
+    FILTER NOT EXISTS { ?pos wdt:P279* ?local . VALUES ?local { wd:Q30185 wd:Q132050 } }`),
   // By occupation: every kind of athlete (Wikidata's "sport" field is also filled in for people who just played one,
   // like Agatha Christie). Chess players aside.
   athletes: "?p wdt:P106 ?o . ?o wdt:P279* wd:Q2066131 . FILTER(?o != wd:Q10873124)",
@@ -100,13 +131,20 @@ export const QUERIES = {
   indian: country(["Q668"], ["Q129286", "Q1775277"], ["Q843", "Q902", "Q836"]),
   // The Empire of Japan; not Koreans or Taiwanese born under it.
   japanese: country(["Q17"], ["Q188712"], ["Q884", "Q423", "Q865"]),
-  russian: citizen("Q159", "Q15180", "Q34266"),
+  // Russia and the Soviet Union; the Russian Empire unless she's also from (a citizen of, or born in) a country it ruled
+  // that's now its own: Poland (Marie Curie, Rosa Luxemburg), Finland, the Baltics, Ukraine (Golda Meir), Belarus,
+  // Moldova, the Caucasus or Central Asia.
+  russian: country(
+    ["Q159", "Q15180"],
+    ["Q34266"],
+    ["Q36", "Q33", "Q37", "Q211", "Q191", "Q212", "Q184", "Q217", "Q230", "Q399", "Q227", "Q232", "Q265", "Q813", "Q863", "Q874"],
+  ),
   // The German Empire, Weimar, Nazi Germany, East and West Germany, Prussia (kingdom and state), Bavaria, Saxony.
   german: country(["Q183"], ["Q43287", "Q41304", "Q7318", "Q16957", "Q713750", "Q27306", "Q38872", "Q154195", "Q153015"]),
   // South and North Korea; Joseon and the Korean Empire.
   korean: country(["Q884", "Q423"], ["Q28179", "Q28233"]),
   "born-in-africa": bornOn("Q15"),
   "born-in-south-america": bornOn("Q18"),
-  "us-first-ladies": "?p wdt:P26 ?h . ?h wdt:P39 wd:Q11696 .",
+  "us-first-ladies": marriedInOffice("FILTER(?pos = wd:Q11696)"),
   "oscar-actresses": "?p wdt:P166 ?a . VALUES ?a { wd:Q103618 wd:Q106301 }",
 };
