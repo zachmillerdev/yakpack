@@ -19,6 +19,50 @@ export const INCLUDE = [
   "Q4235", // Miley Cyrus: recorded as genderfluid, no pronouns listed.
   "Q7088045", // Olivia Colman: recorded as non-binary, which looks like a mistake.
   "Q115168879", // Caroline Ellison, of FTX and Alameda Research: in only 8 Wikipedias.
+  // Well known in the US, but in fewer than 10 Wikipedias (how many in brackets), by English page views (2026-11).
+  "Q62079208", // Gypsy-Rose Blanchard (9)
+  "Q1025486", // Andrea Yates (8)
+  "Q111530464", // Candy Montgomery (8)
+  "Q4898763", // Betty Broderick (5)
+  "Q3243839", // Diane Downs (9)
+  "Q7148277", // Patsy Ramsey (3)
+  "Q4118071", // Pamela Smart (7)
+  "Q7383105", // Ruth Madoff (3)
+  "Q130212725", // Ashley St. Clair (2)
+  "Q112957545", // Shivon Zilis (8)
+  "Q28086056", // Joanna Gaines (4)
+  "Q7306553", // Ree Drummond (4)
+  "Q19921046", // Christina Haack (5)
+  "Q109977530", // Alex Cooper (7)
+  "Q16735271", // Mel Robbins (9)
+  "Q7681840", // Tamron Hall (9)
+  "Q7030302", // Nicolle Wallace (7)
+  "Q7640700", // Sunny Hostin (4)
+  "Q4697481", // Ainsley Earhardt (7)
+  "Q5563073", // Ginger Zee (7)
+  "Q4974067", // Sally Jessy Raphael (8)
+  "Q130270364", // Ashley Padilla (9)
+  "Q6836854", // Michele Tafoya (6)
+  "Q5074412", // Charissa Thompson (5)
+  "Q47493349", // Apple Martin (1)
+  "Q83750013", // Gianna Bryant (3)
+  "Q60633179", // Donda West (6)
+  "Q123531419", // Kylie Kelce (3)
+  "Q22302412", // Savannah James (2)
+  "Q6187470", // Jessica Seinfeld (7)
+  "Q23011256", // Phoebe Gates (9)
+  "Q6519525", // Leigh Anne Tuohy (8)
+  "Q2190766", // Bristol Palin (5)
+  "Q62065482", // Olivia Jade (4)
+  "Q130282693", // Haliey Welch (6)
+  "Q121422393", // Alix Earle (7)
+  "Q124800984", // Nara Smith (5)
+  "Q6694780", // Luann de Lesseps (8)
+  "Q7702149", // Teresa Giudice (9)
+  "Q110442394", // Larsa Pippen (6)
+  "Q78223744", // Lori Harvey (9)
+  "Q59209884", // Jordyn Woods (7)
+  "Q117451067", // Riley Gaines (5)
 ];
 
 /** People to leave out although Wikidata records them as women. */
@@ -40,6 +84,7 @@ export const CATEGORY_FIXES = {
   },
   japanese: { remove: ["Q464171"] }, // Leisha Hailey: recorded as Japanese, which she isn't.
   law: { remove: ["Q78473599"] }, // Virginia Giuffre: recorded as a lawyer, which she wasn't.
+  politicians: { remove: ["Q2190766"] }, // Bristol Palin: Sarah Palin's daughter, never a politician.
   // Anne Frank: a "writer" whose diary isn't recorded as a literary work.
   writers: { add: ["Q4583"] },
   // Catherine the Great: born in Stettin (now Szczecin, Poland), so the Russian Empire rule leaves her out.
