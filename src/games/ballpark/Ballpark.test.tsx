@@ -105,7 +105,7 @@ describe("the home page", () => {
 it("explains how to play", async () => {
   const { user } = renderApp("/ballpark");
   await user.click(screen.getByRole("button", { name: "How to play" }));
-  expect(within(screen.getByRole("dialog")).getByText(/Your guess is your at-bat/)).toBeInTheDocument();
+  expect(within(screen.getByRole("dialog")).getByText(/Each guess is an at-bat/)).toBeInTheDocument();
   await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Got it" }));
   expect(screen.queryByRole("dialog")).toBeNull();
 });

@@ -25,16 +25,15 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
         </div>
         <ol>
           <li>
-            Every question has a number for an answer. Guess as close as you can: the closer, the more points, up to <strong>100</strong>.
-            Off by half or double scores about 50.
+            Every answer is a number. The closer your guess, the more points, up to <strong>100</strong>. Half or double the answer scores
+            about 50.
           </li>
           <li>
-            Your guess is your at-bat. Spot on is a <strong>home run</strong>, 90 points or more a triple, 50 or more a double, any other
-            points a single, and none a <strong>strikeout</strong>.
+            Each guess is an at-bat: spot on is a <strong>home run</strong>, 90+ a triple, 50+ a double, any points a single, none a{" "}
+            <strong>strikeout</strong>.
           </li>
           <li>
-            The <strong>Daily lineup</strong> is the same {DAILY_QUESTIONS} questions for everyone, {DAILY_TIMER} seconds each, one try a
-            day. Missed one? Play it from <strong>Past lineups</strong>.
+            The <strong>Daily lineup</strong>: the same {DAILY_QUESTIONS} questions for everyone, {DAILY_TIMER}s each, once a day.
           </li>
         </ol>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus style={{ width: "100%" }}>

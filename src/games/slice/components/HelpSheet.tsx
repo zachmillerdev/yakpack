@@ -25,18 +25,18 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
         </div>
         <ol>
           <li>
-            Each category has up to <strong>8 answers</strong> worth 100 points in total. Bigger answers are worth more.
+            Each category has up to <strong>8 answers</strong>, worth 100 points in all. Bigger answers score more.
           </li>
           <li>
-            Name them one at a time. A wrong answer, or running out of time, <strong>costs a heart</strong>.
+            Name them one at a time. A wrong answer or running out of time <strong>costs a heart</strong>.
           </li>
-          <li>The category ends when every answer is found or the hearts run out.</li>
+          <li>It ends when every answer is found or the hearts run out.</li>
           <li>
-            In a <strong>Race</strong>, everyone guesses at once against one clock, and the first to name an answer gets it.
+            <strong>Race</strong>: everyone guesses at once, and the first to name an answer gets it.
           </li>
           <li>
-            The <strong>Daily pie</strong> is the same {DAILY_CATEGORIES} categories for everyone, with {DAILY_TIMER} seconds per guess and{" "}
-            {DAILY_LIVES} hearts a category. Missed one? Play it from <strong>Old pies</strong>.
+            <strong>Daily pie</strong>: the same {DAILY_CATEGORIES} categories for everyone, {DAILY_TIMER}s a guess, {DAILY_LIVES} hearts
+            each.
           </li>
         </ol>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus style={{ width: "100%" }}>
