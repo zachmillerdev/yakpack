@@ -67,6 +67,10 @@ export const LETTERS = "ABCDEFGHIJKLMNPRSTVY".split("");
  * by its id in queries.mjs) and the year the list is built.
  */
 export const DERIVED = {
+  "born-1940-1959": (w) => w.born >= 1940 && w.born <= 1959,
+  "born-1960-1979": (w) => w.born >= 1960 && w.born <= 1979,
+  "born-1990s": (w) => w.born >= 1990 && w.born <= 1999,
+  // Retired, kept so days that used them still work.
   "born-1970-1989": (w) => w.born >= 1970 && w.born <= 1989,
   "born-1970s": (w) => w.born >= 1970 && w.born <= 1979,
   "born-1980s": (w) => w.born >= 1980 && w.born <= 1989,
@@ -80,6 +84,7 @@ export const DERIVED = {
   },
   ...Object.fromEntries(LETTERS.map((l) => [`letter-${l.toLowerCase()}`, (w) => initial(words(w.name)[0]) === l])),
   "actress-singers": (w, inCat) => inCat("actresses") && inCat("singers"),
+  // Retired, kept so days that used them still work.
   "actress-models": (w, inCat) => inCat("actresses") && inCat("models"),
   "singer-instrumentalists": (w, inCat) => inCat("singers") && inCat("instrumentalists"),
   "british-actresses": (w, inCat) => inCat("actresses") && inCat("british"),

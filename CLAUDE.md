@@ -43,8 +43,13 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 
 ## Her name
 
-- Categories should have over 1,000 women. Kept smaller on purpose: Comedians, US first ladies, Oscar-winning actresses.
-- Categories that overlap a lot share a `group`, so a roll call never has two of them on one day.
+- Every new category needs over 1,000 women. Kept smaller on purpose: Comedians, US first ladies, Oscar-winning actresses.
+- Skip a category that's mostly the same women as one we have (roughly 70% or more), like Actresses who also model next to Models.
+- Prefer working a category out from the list (`derived.mjs`: years, names, mixes of two categories) over a new Wikidata query.
+- Categories that overlap a lot share a `group`, so a roll call never has two of them on one day. A mix of two categories is in both their groups.
+- Birth eras: a decade at a time from 1980, bigger chunks before that.
+- Retire a category (`retired: true`) instead of deleting it, so past days that used it still work.
+- New ideas: the `her-name-ideas` skill.
 - Points are by fame tier (English Wikipedia page views): 1/2/3/5. Share text shows each tier's count with 🤍 🩷 ❤️ ❤️‍🔥 and never names the round's topic.
 - The women list is built by `scripts/her-name/build.mjs`, never edited by hand. After a rebuild, run the tests: `data.test.ts` checks famous names still match.
 

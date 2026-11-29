@@ -40,6 +40,17 @@ passed over or dropped, with the date.
 - Streaming services with the most subscribers: companies report differently, and Netflix stopped reporting
   (2026-11-28).
 
+- Survey says, 2026-11-29: no single-pick poll of U.S. adults found (only YouGov "% who like it" ratings, opt-in site
+  votes, or multi-pick lists): favorite type of food (CivicScience gives only Italian and Chinese), vegetable, candy
+  bar, soda, potato chip flavor, breakfast food, superhero (YouGov 2018 covers only Stan Lee's characters), board game
+  (YouGov 2026 asks what people have played), Olympic sport to watch (YouGov 2021 is a multi-pick among fans, top 6
+  only), sport to play (NPR 2015 gives ranks, no numbers).
+- Survey: greatest US president (Gallup's latest is 2011) and favorite Star Wars film (YouGov's full poll is from 2015,
+  before the sequels): built, then removed as too old, 2026-11-29. Only suggest again with a poll from the last few years.
+- Gallup's most admired man and woman: the poll hasn't run since 2020 (2026-11-29).
+- Most important problem facing the country: Gallup's October 2026 article names only the top 5 or so; the full list
+  is in an embed we can't read (2026-11-29).
+
 ## Lopsided or too tied: don't suggest
 
 One answer over ~45%, or a tie for last too big to combine.
