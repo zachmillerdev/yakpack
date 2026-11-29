@@ -3,22 +3,31 @@
 //
 // A day first picks a kind of round (goals, Europe, transfer fees…: see `kindOf`), one not used in the last KIND_REPEAT_WINDOW
 // days, then one of its questions not used in the last REPEAT_WINDOW. So goals, with the most questions, don't take
-// over.
-import { DAILY_QUESTIONS, getDailyQuestion, kindOf, questionLine, ruleText } from "../src/games/offside/data";
-import { GAME, KIND_REPEAT_WINDOW, REPEAT_WINDOW } from "../src/games/offside/settings";
+// over. And its prompt ("Most Premier League appearances") can't have been asked in the last PROMPT_REPEAT_WINDOW days,
+// though appearances come up in other kinds too ("Everton only", "2015–16 to 2019–20").
+import { DAILY_QUESTIONS, getDailyQuestion, kindOf, questionLine, ruleText, type Question } from "../src/games/offside/data";
+import { GAME, KIND_REPEAT_WINDOW, PROMPT_REPEAT_WINDOW, REPEAT_WINDOW } from "../src/games/offside/settings";
 import type { DailyGame } from "../src/lib/daily/daily";
 
 const KINDS = [...new Set(DAILY_QUESTIONS.map(kindOf))];
+
+/** Whether a question's prompt wasn't asked in the last PROMPT_REPEAT_WINDOW days (`recent`: question ids, days away). */
+const freshPrompt = (q: Question, recent: Map<string, number>) =>
+  ![...recent].some(([id, apart]) => apart <= PROMPT_REPEAT_WINDOW && getDailyQuestion(id)?.most === q.most);
 
 export const OFFSIDE_DAILY: DailyGame = {
   game: GAME,
   perDay: 1,
   itemIds: () => KINDS,
   repeatWindow: KIND_REPEAT_WINDOW,
+  fits: (kind, recent) => DAILY_QUESTIONS.some((q) => kindOf(q) === kind && freshPrompt(q, recent)),
+  // A question with a fresh prompt, and not used itself lately, if there's one.
   concrete: (kind, recent) => {
     const all = DAILY_QUESTIONS.filter((q) => kindOf(q) === kind);
-    const fresh = all.filter((q) => !recent.has(q.id));
-    const from = fresh.length ? fresh : all;
+    const prompts = all.filter((q) => freshPrompt(q, recent));
+    const pool = prompts.length ? prompts : all;
+    const fresh = pool.filter((q) => !recent.has(q.id));
+    const from = fresh.length ? fresh : pool;
     return from[Math.floor(Math.random() * from.length)].id;
   },
   concreteRepeatWindow: REPEAT_WINDOW,

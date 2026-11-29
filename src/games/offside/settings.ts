@@ -17,6 +17,11 @@ export const ANSWER_SECONDS = [30, 45, 60, 0] as const;
 export const REPEAT_WINDOW = 14;
 /** Days before a Daily's kind of round (goals, Europe, transfer fees…) can come back. */
 export const KIND_REPEAT_WINDOW = 7;
+/**
+ * Days before a Daily's prompt (what it asks for the most of: "Most Premier League appearances") can come back, though
+ * the rule is different and so is the kind of round (appearances, "Everton only", "2015–16 to 2019–20").
+ */
+export const PROMPT_REPEAT_WINDOW = 7;
 
 /** The stats, in the order data/players.json stores them (see scripts/offside/build.mjs). */
 export const STAT_KEYS = [

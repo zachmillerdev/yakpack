@@ -34,7 +34,7 @@ const post = (path: string, cookie: string, body?: unknown) =>
 const day = dailyDay();
 
 describe("the Daily", () => {
-  it("picks a question a day, never the same one within two weeks, nor the same kind within a week", async () => {
+  it("picks a question a day, never the same one within two weeks, nor the same kind or prompt within a week", async () => {
     await ensureDays(env, OFFSIDE_DAILY, "2027-03-01", 20);
     const { results } = await env.DB.prepare("SELECT item_ids FROM daily WHERE game = 'offside' AND day >= '2027-03-01' ORDER BY day").all<{
       item_ids: string;
@@ -46,7 +46,10 @@ describe("the Daily", () => {
     for (let i = 0; i < ids.length; i++)
       for (let j = i + 1; j <= i + 14 && j < ids.length; j++) {
         expect(ids[j]).not.toBe(ids[i]);
-        if (j <= i + 7) expect(kind(ids[j])).not.toBe(kind(ids[i]));
+        if (j <= i + 7) {
+          expect(kind(ids[j])).not.toBe(kind(ids[i]));
+          expect(getDailyQuestion(ids[j])!.most).not.toBe(getDailyQuestion(ids[i])!.most);
+        }
       }
   });
 

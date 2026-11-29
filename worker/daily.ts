@@ -63,16 +63,19 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
   const statements: D1PreparedStatement[] = [];
   for (const day of missing) {
     const recent = new Set<string>();
-    const recentItems = new Set<string>();
+    const recentItems = new Map<string, number>();
     const window = Math.min(g.repeatWindow ?? REPEAT_WINDOW_DAYS, REPEAT_WINDOW_DAYS);
     const itemWindow = Math.min(g.concreteRepeatWindow ?? REPEAT_WINDOW_DAYS, REPEAT_WINDOW_DAYS);
     for (const [d, row] of known) {
       if (d === day) continue;
       const apart = Math.abs(daysBetween(day, d));
       if (apart <= window) row.itemIds.forEach((id) => recent.add(g.poolId?.(id) ?? id));
-      if (apart <= itemWindow) row.itemIds.forEach((id) => recentItems.add(id));
+      if (apart <= itemWindow) row.itemIds.forEach((id) => recentItems.set(id, Math.min(apart, recentItems.get(id) ?? apart)));
     }
-    const itemIds = pickDailyItems(ids, recent, g.perDay, Math.random, g.group).map((id) => g.concrete?.(id, recentItems) ?? id);
+    const fitting = g.fits ? ids.filter((id) => g.fits!(id, recentItems)) : ids;
+    const itemIds = pickDailyItems(fitting.length ? fitting : ids, recent, g.perDay, Math.random, g.group).map(
+      (id) => g.concrete?.(id, recentItems) ?? id,
+    );
     const number = first ? first.number + daysBetween(first.day, day) : 1 + daysBetween(missing[0], day);
     known.set(day, { day, number, itemIds });
     // OR IGNORE: if another request picked this day a moment ago, theirs stands (both get the same pie).

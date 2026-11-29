@@ -18,7 +18,7 @@ describe("Ballpark's Daily", () => {
 
   it("turns a generated kind into a real question for the day, and back", () => {
     for (const t of TEMPLATES) {
-      const id = concrete!(t.prefix, new Set());
+      const id = concrete!(t.prefix, new Map());
       expect(id).not.toBe(t.prefix);
       expect(resolveQuestion(id), id).toBeDefined();
       expect(poolId!(id)).toBe(t.prefix);
@@ -27,7 +27,7 @@ describe("Ballpark's Daily", () => {
 
   it("leaves fixed questions as they are", () => {
     const q = QUESTIONS[0];
-    expect(concrete!(q.id, new Set())).toBe(q.id);
+    expect(concrete!(q.id, new Map())).toBe(q.id);
     expect(poolId!(q.id)).toBe(q.id);
     expect(title(q.id)).toBe(q.prompt);
   });
@@ -42,7 +42,7 @@ describe("Ballpark's Daily", () => {
           .flat()
           .map((id) => poolId!(id)),
       );
-      const picked = pickDailyItems(itemIds(), recent, DAILY_QUESTIONS).map((id) => concrete!(id, new Set()));
+      const picked = pickDailyItems(itemIds(), recent, DAILY_QUESTIONS).map((id) => concrete!(id, new Map()));
       expect(picked).toHaveLength(DAILY_QUESTIONS);
       for (const id of picked) {
         expect(resolveQuestion(id), id).toBeDefined();
