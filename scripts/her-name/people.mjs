@@ -11,10 +11,14 @@ export const WOMEN = [
   "Q15145779", // cisgender woman
 ];
 
-/** People to include whatever Wikidata records (often genderfluid or non-binary, but known as women). */
+/**
+ * People to include whatever Wikidata records (often genderfluid or non-binary, but known as women), and however few
+ * Wikipedias cover her.
+ */
 export const INCLUDE = [
   "Q4235", // Miley Cyrus: recorded as genderfluid, no pronouns listed.
   "Q7088045", // Olivia Colman: recorded as non-binary, which looks like a mistake.
+  "Q115168879", // Caroline Ellison, of FTX and Alameda Research: in only 8 Wikipedias.
 ];
 
 /** People to leave out although Wikidata records them as women. */

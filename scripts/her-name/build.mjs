@@ -5,7 +5,7 @@
 // folder for a fresh pull. Takes about half an hour from scratch, mostly streaming last month's page views.
 //
 // Who's in: every woman (Wikidata: human, and female, a trans woman and the like; see people.mjs, which also lists
-// people added or left out by hand) with a Wikipedia article in at least MIN_SITELINKS languages.
+// people added or left out by hand) with a Wikipedia article in at least MIN_SITELINKS languages, plus anyone people.mjs adds.
 // Fame: her English Wikipedia article's views on a typical day last month (the median day, from Wikimedia's monthly
 // file, so news spikes don't count for much); the list is sorted by it, most read first, so a woman's place in the
 // list is her fame rank (see TIERS in settings.ts).
@@ -28,11 +28,11 @@ PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/20
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX schema: <http://schema.org/>
 PREFIX p: <http://www.wikidata.org/prop/> PREFIX ps: <http://www.wikidata.org/prop/statement/> PREFIX pq: <http://www.wikidata.org/prop/qualifier/> `;
 const ids = (list) => list.map((q) => `wd:${q}`).join(" ");
-// A woman (see people.mjs for who counts), covered by enough Wikipedias.
+// A woman (see people.mjs for who counts), covered by enough Wikipedias, or added by hand.
 const WOMAN = `?p wdt:P31 wd:Q5 .
-  { ?p wdt:P21 ?gender . VALUES ?gender { ${ids(WOMEN)} } } UNION { VALUES ?p { ${ids(INCLUDE)} } }
-  FILTER(?p NOT IN (${EXCLUDE.map((q) => `wd:${q}`).join(", ")}))
-  ?p wikibase:sitelinks ?s . FILTER(?s >= ${MIN_SITELINKS}) `;
+  { ?p wdt:P21 ?gender . VALUES ?gender { ${ids(WOMEN)} } ?p wikibase:sitelinks ?s . FILTER(?s >= ${MIN_SITELINKS}) }
+  UNION { VALUES ?p { ${ids(INCLUDE)} } ?p wikibase:sitelinks ?s . }
+  FILTER(?p NOT IN (${EXCLUDE.map((q) => `wd:${q}`).join(", ")})) `;
 
 fs.mkdirSync(CACHE, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
