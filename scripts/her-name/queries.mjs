@@ -147,4 +147,10 @@ export const QUERIES = {
   "born-in-south-america": bornOn("Q18"),
   "us-first-ladies": marriedInOffice("FILTER(?pos = wd:Q11696)"),
   "oscar-actresses": "?p wdt:P166 ?a . VALUES ?a { wd:Q103618 wd:Q106301 }",
+  // Nominated for (or won) Best Actress or Best Supporting Actress.
+  "oscar-nominees": "{ ?p wdt:P1411 ?a } UNION { ?p wdt:P166 ?a } VALUES ?a { wd:Q103618 wd:Q106301 }",
+  // Any Grammy (Wikidata's records of them are patchy, but the best-known winners are there).
+  "grammy-winners": "?p wdt:P166 ?a . ?a wdt:P31?/wdt:P279* wd:Q41254 .",
+  // Married at some point to an actor or actress.
+  "married-actor": `?p wdt:P26 ?h . ?h wdt:P106 ?o . VALUES ?o { ${ACTRESS.map((i) => `wd:${i}`).join(" ")} }`,
 };

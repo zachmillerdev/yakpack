@@ -84,7 +84,13 @@ export const CATEGORY_FIXES = {
   },
   japanese: { remove: ["Q464171"] }, // Leisha Hailey: recorded as Japanese, which she isn't.
   law: { remove: ["Q78473599"] }, // Virginia Giuffre: recorded as a lawyer, which she wasn't.
-  politicians: { remove: ["Q2190766"] }, // Bristol Palin: Sarah Palin's daughter, never a politician.
+  politicians: {
+    remove: [
+      "Q2190766", // Bristol Palin: Sarah Palin's daughter, never a politician.
+      "Q723057", // Kate McKinnon: played politicians on SNL.
+      "Q232538", // Patty Duke: president of the Screen Actors Guild, not a politician.
+    ],
+  },
   // Anne Frank: a "writer" whose diary isn't recorded as a literary work.
   writers: { add: ["Q4583"] },
   // Catherine the Great: born in Stettin (now Szczecin, Poland), so the Russian Empire rule leaves her out.

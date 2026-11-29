@@ -43,7 +43,7 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 
 ## Her name
 
-- Every new category needs over 1,000 women. Kept smaller on purpose: Comedians, US first ladies, Oscar-winning actresses.
+- Every new category needs over 1,000 women, or, if smaller, about 100 above Deep cut (the top 6,000), so there are plenty of answers people know. US first ladies is the one exception: a closed list Americans learn.
 - Skip a category that's mostly the same women as one we have (roughly 70% or more), like Actresses who also model next to Models.
 - Prefer working a category out from the list (`derived.mjs`: years, names, mixes of two categories) over a new Wikidata query.
 - Categories that overlap a lot share a `group`, so a roll call never has two of them on one day. A mix of two categories is in both their groups.

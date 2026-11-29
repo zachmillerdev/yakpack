@@ -12,13 +12,23 @@ passed over or dropped, with the date.
 
 ## Dropped
 
+- Married to an athlete, American activists, Heads of state or government: too much junk in Wikidata's records
+  (2026-11-29).
+- Rock and Roll Hall of Fame, Astronauts, Nobel laureates, Pro wrestlers: too few well known (2026-11-29).
 - Lived to 100: 664 women, under 1,000 (2026-11-29).
 - Hyphenated names, any word: mostly Korean given names (Kim Ji-won); built as hyphenated last names instead
   (2026-11-29).
 
 ## Passed over once (allowed again, marked "(passed before)")
 
-All 2026-11-29:
+Second list, 2026-11-29 (sizes, and how many above Deep cut):
+
+- American dancers (500; 198), American TV hosts (272; 137), American journalists (644; 132)
+- Died in the 1990s (1,778)
+- Voiced a Disney character (301; 212), Daughters of an actor or musician (1,294), Married to a musician (1,832)
+- Emmy winners (107; 87), In a James Bond film (120; 57), Presidential Medal of Freedom (107; 60)
+
+First list, 2026-11-29:
 
 - American actresses (7,129)
 - Indian actresses (1,369)
@@ -31,9 +41,8 @@ All 2026-11-29:
 - Actresses born 1900–1939 (3,818)
 - Writers born 1900–1939 (1,077)
 - Actresses who lived to 90 (1,111)
-- K-pop and Korean singers (404), British singers (550), American comedians (204), Actresses who died before 40
-  (379): also under 1,000
+- K-pop and Korean singers (404), Actresses who died before 40 (379): also under 1,000
 
 ## Passed over twice: never suggest again
 
-(none yet)
+- British singers (550), American comedians (204): passed in two lists, 2026-11-29.

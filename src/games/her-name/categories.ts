@@ -50,7 +50,7 @@ export const CATEGORIES: Category[] = [
   { id: "instrumentalists", title: "Musicians who play an instrument", group: "music" },
   { id: "broadcasters", title: "TV and radio hosts", field: true, group: "media" },
   { id: "law", title: "Lawyers and judges", field: true, group: "politics" },
-  { id: "business", title: "Businesswomen", field: true },
+  { id: "business", title: "Businesswomen", field: true, group: "business" },
   // Public life
   { id: "activists", title: "Activists", field: true },
   { id: "royalty", title: "Royalty", group: "royals" },
@@ -126,9 +126,21 @@ export const CATEGORIES: Category[] = [
   { id: "royalty-before-1800", title: "Royalty born before 1800", group: ["royals", "era"] },
   { id: "actresses-1990-later", title: "Actresses born in 1990 or later", group: ["film", "era"] },
   { id: "singers-1990-later", title: "Singers born in 1990 or later", group: ["music", "era"] },
+  { id: "american-pop-singers", title: "American pop singers", group: ["music", "americas"] },
+  { id: "american-businesswomen", title: "American businesswomen", group: ["business", "americas"] },
+  { id: "american-politicians", title: "American politicians", group: ["politics", "americas"] },
+  { id: "models-1990-later", title: "Models born in 1990 or later", group: ["models", "era"] },
   // Small lists
   { id: "us-first-ladies", title: "US first ladies", group: "royals" },
   { id: "oscar-actresses", title: "Oscar-winning actresses", group: "film", note: "Best Actress or Best Supporting Actress." },
+  {
+    id: "oscar-nominees",
+    title: "Oscar-nominated actresses",
+    group: "film",
+    note: "Best Actress or Best Supporting Actress, winners too.",
+  },
+  { id: "grammy-winners", title: "Grammy winners", group: "music", note: "Any Grammy." },
+  { id: "married-actor", title: "Married to an actor", group: "married", note: "At any time, divorced or not." },
 ];
 
 /**

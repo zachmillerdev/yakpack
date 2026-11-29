@@ -5,12 +5,15 @@ import { describe, expect, it } from "vitest";
 import file from "./data/women.json";
 import { parseWomen, type WomenFile } from "./women";
 import { CATEGORIES } from "./categories";
+import { TIERS } from "./settings";
 
 const women = parseWomen(file as unknown as WomenFile);
 const find = (s: string) => women.find(s)?.name ?? null;
 
-/** Categories we chose to keep although they're small (US first ladies, say). */
-const SMALL_OK = new Set(["comedians", "us-first-ladies", "oscar-actresses"]);
+/** A category under 1,000 women needs about 100 above Deep cut (TIERS[2].upTo, the top 6,000) instead. */
+const WELL_KNOWN = 90;
+/** Small on purpose although few are well known: a closed list Americans learn. */
+const CLOSED_LISTS = new Set(["us-first-ladies"]);
 
 describe("the women list", () => {
   it("has about 72,000 women, most read first", () => {
@@ -67,7 +70,9 @@ describe("the women list", () => {
 describe("the categories", () => {
   it.each(CATEGORIES.filter((c) => !c.retired).map((c) => [c.id]))("%s is in the list and big enough", (id) => {
     const ranks = women.categories.get(id) ?? [];
-    expect(ranks.length).toBeGreaterThanOrEqual(SMALL_OK.has(id) ? 40 : 1000);
+    if (CLOSED_LISTS.has(id)) expect(ranks.length).toBeGreaterThanOrEqual(40);
+    else if (ranks.length < 1000) expect(ranks.filter((r) => r < TIERS[2].upTo).length).toBeGreaterThanOrEqual(WELL_KNOWN);
+    else expect(ranks.length).toBeGreaterThanOrEqual(1000);
   });
 
   it.each([
@@ -117,6 +122,14 @@ describe("the categories", () => {
     ["hyphenated-surnames", "Johanna van Gogh-Bonger"],
     ["word-first-names", "Dolly Parton"],
     ["word-first-names", "Grace Kelly"],
+    ["american-pop-singers", "Taylor Swift"],
+    ["american-businesswomen", "Martha Stewart"],
+    ["american-politicians", "Kamala Harris"],
+    ["models-1990-later", "Gigi Hadid"],
+    ["oscar-nominees", "Meryl Streep"],
+    ["oscar-nominees", "Amy Adams"],
+    ["grammy-winners", "Beyoncé"],
+    ["married-actor", "Jennifer Aniston"],
   ])("%s includes %s", (id, name) => {
     const w = women.find(name)!;
     expect(women.categories.get(id)).toContain(w.rank);
@@ -157,6 +170,12 @@ describe("the categories", () => {
     ["hyphenated-surnames", "Charlotte of Mecklenburg-Strelitz"],
     ["word-first-names", "Scarlett Johansson"],
     ["word-first-names", "Taylor Swift"],
+    ["american-pop-singers", "Dua Lipa"],
+    ["american-politicians", "Margaret Thatcher"],
+    ["american-politicians", "Kate McKinnon"],
+    ["models-1990-later", "Kate Moss"],
+    ["oscar-nominees", "Zendaya"],
+    ["grammy-winners", "Meryl Streep"],
   ])("%s leaves out %s", (id, name) => {
     const w = women.find(name)!;
     expect(women.categories.get(id)).not.toContain(w.rank);

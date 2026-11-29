@@ -31,7 +31,7 @@ how the list and categories are built.
 4. **Size them up before showing anything.** For list-only ideas, count straight from `women.json` (below). For
    query ideas, count on QLever (`https://qlever.dev/api/wikidata`, as `build.mjs` queries it) among women with 10+
    Wikipedias, or skip the idea if a count can't be had. Leave an idea out if it:
-   - has under 1,000 women;
+   - has under 1,000 women, unless about 100 or more are above Deep cut (rank under 6,000; `data.test.ts` checks 90);
    - is mostly the same women as an existing category of about its size (roughly 70% or more), or repeats one. A
      bigger category it sits inside (Singers, for Singers born in 1990 or later) is fine: that's what `group` is for;
    - is in `declined.md` (removed: never; passed twice: never; passed once: allowed, marked "(passed before)");
@@ -47,11 +47,13 @@ how the list and categories are built.
    const hit = W.flatMap((w, i) => (test(w, i) ? [i] : []));
    console.log(hit.length, hit.slice(0, 10).map((i) => W[i][1]).join(", "));
    for (const [k, s] of Object.entries(set)) { const n = hit.filter((i) => s.has(i)).length; const p = n / Math.min(s.size, hit.length);
-     if (p > 0.6) console.log(`  ${k}: ${Math.round(p * 100)}% of the smaller`); }'
+     if (p > 0.6) console.log(`  ${k}: ${Math.round(p * 100)}% of the smaller`); }
+   console.log("above Deep cut:", hit.filter((i) => i < 6000).length);'
    ```
 
 5. **Reply** with a numbered list grouped by kind (jobs, places, eras and lifespans, names, mixes). One line each: the
-   title, its count, 3 best-known women in it, and "list" or "query". Add a short flag only when needed: "overlaps X
+   title, its count (and how many are above Deep cut, for one under 1,000), 3 best-known women in it, and "list" or
+   "query". Add a short flag only when needed: "overlaps X
    (~60%)", "data needs a fix", "(passed before)". Then stop and ask which numbers.
 
 ## Phase 2: build the picks
