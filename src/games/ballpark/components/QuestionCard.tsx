@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import type { PublicQuestion } from "../protocol";
 import { formatValue, guessWithScale, hasScales, SCALES, unitAdornment, type Scale } from "../scoring";
 import { optionName } from "../pickers";
@@ -32,6 +32,7 @@ export default function QuestionCard(props: Props) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [scale, setScale] = useState<Scale | null>(null);
+  const input = useRef<HTMLInputElement>(null);
   const { prefix, suffix } = unitAdornment(question);
   const scales = hasScales(question.unit);
   const value = guessWithScale(text, scales ? scale : null);
@@ -53,10 +54,12 @@ export default function QuestionCard(props: Props) {
   };
 
   return (
-    <section className={ui.panel}>
+    <section className={`${ui.panel} ${styles.card}`}>
+      {/* The field, waiting for your at-bat: the reveal's ball flies across it. */}
+      <WaitingField className={styles.strip} />
       <div className={styles.meta}>
         <span>
-          Question <span className={ui.digits}>{round + 1}</span> of {totalRounds}
+          Question <b>{round + 1}</b> of {totalRounds}
         </span>
         {aside}
       </div>
@@ -77,11 +80,22 @@ export default function QuestionCard(props: Props) {
           <label className={ui.srOnly} htmlFor="guess">
             Your guess
           </label>
-          <div className={styles.guessRow}>
+          {/* One wide box with the number centred in it and the unit beside the number; a tap anywhere in it types. */}
+          <div
+            className={styles.box}
+            onMouseDown={(e) => {
+              if (e.target === input.current) return;
+              e.preventDefault();
+              input.current?.focus();
+            }}
+          >
             {prefix && <span className={styles.adorn}>{prefix}</span>}
             <input
+              ref={input}
               id="guess"
-              className={`${ui.input} ${styles.guess}`}
+              className={styles.guess}
+              // Sizes the box to what's typed where `field-sizing` isn't supported (QuestionCard.module.css).
+              style={{ "--chars": (text || "Your guess").length } as CSSProperties}
               inputMode="decimal"
               autoComplete="off"
               autoFocus
@@ -136,10 +150,6 @@ export default function QuestionCard(props: Props) {
           Locked in: <span className={ui.digits}>{formatValue(lockedGuess, question.unit, question.countLabel)}</span>
         </p>
       )}
-      {/* The field, waiting for your at-bat: the reveal's ball flies across it. */}
-      <div className={styles.field}>
-        <WaitingField />
-      </div>
       {children}
     </section>
   );

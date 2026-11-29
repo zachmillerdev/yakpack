@@ -1,4 +1,4 @@
-/* Your at-bat, in the answer reveal, and the empty field under the guess box (AtBatField.tsx). */
+/* Your at-bat, in the answer reveal, and the empty field atop the question card (AtBatField.tsx). */
 .field {
   display: block;
   width: 100%;
@@ -40,13 +40,6 @@
   stroke-width: 2.5;
   stroke-dasharray: 4 9;
   opacity: 0.5;
-}
-
-/* "Batter up", in the sky while you answer. */
-.waiting {
-  font: 500 15px var(--f-mono);
-  letter-spacing: 0.08em;
-  fill: #6f8f7f;
 }
 
 .fence {

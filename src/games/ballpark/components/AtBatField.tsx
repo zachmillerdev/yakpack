@@ -114,17 +114,11 @@ export default function AtBatField({ result, onLanded }: Props) {
 }
 
 /**
- * The empty field, waiting under the guess box while you answer: no ball yet, as a hit and a strikeout's pitch start
+ * The empty field, a strip across the top of the question card while you answer: no ball yet, as a hit and a strikeout's pitch start
  * in different places.
  */
-export function WaitingField() {
-  return (
-    <Field>
-      <text className={styles.waiting} x="320" y="20" textAnchor="middle" dominantBaseline="central">
-        Batter up
-      </text>
-    </Field>
-  );
+export function WaitingField({ className }: { className?: string }) {
+  return <Field className={className} />;
 }
 
 /**

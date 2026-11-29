@@ -65,6 +65,7 @@
 
 .timer span {
   font-size: 1.15rem;
+  color: var(--chalk);
 }
 
 .timerLow span {
@@ -115,7 +116,7 @@
 
 /* "Waiting for 2 more players…" */
 .waiting {
-  margin: 14px 0 0; /* under the field */
+  margin: 14px 0 0; /* under your locked-in guess */
 }
 
 /* The bit of the game's name in its logo's second colour, in the lobby's Game bar. */
