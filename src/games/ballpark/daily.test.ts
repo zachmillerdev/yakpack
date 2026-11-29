@@ -36,11 +36,11 @@ describe("Ballpark's Daily", () => {
     // Simulate four months of days, the way worker/daily.ts picks them.
     const days: string[][] = [];
     for (let d = 0; d < 120; d++) {
-      const recent = new Set(
+      const recent = new Map(
         days
           .slice(-REPEAT_WINDOW_DAYS)
           .flat()
-          .map((id) => poolId!(id)),
+          .map((id) => [poolId!(id), 1]),
       );
       const picked = pickDailyItems(itemIds(), recent, DAILY_QUESTIONS).map((id) => concrete!(id, new Map()));
       expect(picked).toHaveLength(DAILY_QUESTIONS);

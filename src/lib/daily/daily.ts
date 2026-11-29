@@ -91,13 +91,14 @@ export interface DailyGame {
 
 /**
  * Pick `count` items (a game's categories or questions, by id) at random, leaving out any in `recent` (used in a
- * daily within REPEAT_WINDOW_DAYS). Only if there aren't enough fresh ones does it fall back to recent ones. With
- * `group`, it never picks two items from the same group (unless there's no other way to fill the day).
+ * daily within REPEAT_WINDOW_DAYS, each with how many days away its nearest use is). Only if there aren't enough fresh
+ * ones does it fall back to recent ones, the furthest away first, so a game with few items doesn't repeat yesterday's.
+ * With `group`, it never picks two items from the same group (unless there's no other way to fill the day).
  * `random` returns [0, 1).
  */
 export function pickDailyItems(
   ids: string[],
-  recent: Set<string>,
+  recent: Map<string, number>,
   count: number,
   random: () => number = Math.random,
   group: (id: string) => string | string[] | undefined = () => undefined,
@@ -110,7 +111,8 @@ export function pickDailyItems(
     }
     return a;
   };
-  const order = [...shuffle(ids.filter((id) => !recent.has(id))), ...shuffle(ids.filter((id) => recent.has(id)))];
+  const stale = shuffle(ids.filter((id) => recent.has(id))).sort((a, b) => recent.get(b)! - recent.get(a)!);
+  const order = [...shuffle(ids.filter((id) => !recent.has(id))), ...stale];
   const picked: string[] = [];
   const groups = new Set<string>();
   for (const id of order) {

@@ -43,7 +43,7 @@ describe("picking a day's items (Slice's categories here)", () => {
   const ids = CATEGORIES.map((c) => c.id);
 
   it("picks a day's worth of different categories", () => {
-    const picked = pickDailyItems(ids, new Set(), DAILY_CATEGORIES);
+    const picked = pickDailyItems(ids, new Map(), DAILY_CATEGORIES);
     expect(picked).toHaveLength(DAILY_CATEGORIES);
     expect(new Set(picked).size).toBe(DAILY_CATEGORIES);
   });
@@ -52,33 +52,65 @@ describe("picking a day's items (Slice's categories here)", () => {
     // Simulate a few months of days: each one avoids the ones just before it.
     const days: string[][] = [];
     for (let d = 0; d < 120; d++) {
-      const recent = new Set(days.slice(-REPEAT_WINDOW_DAYS).flat());
+      const recent = new Map(
+        days
+          .slice(-REPEAT_WINDOW_DAYS)
+          .flat()
+          .map((id) => [id, 1]),
+      );
       const picked = pickDailyItems(ids, recent, DAILY_CATEGORIES);
       for (const id of picked) expect(recent.has(id), `day ${d} repeated ${id}`).toBe(false);
       days.push(picked);
     }
   });
 
-  it("only falls back on recent categories when there aren't enough fresh ones", () => {
-    const picked = pickDailyItems(["a", "b", "c", "d"], new Set(["a", "b"]), 3);
-    expect(picked.slice(0, 2).sort()).toEqual(["c", "d"]);
-    expect(["a", "b"]).toContain(picked[2]);
+  it("only falls back on recent categories when there aren't enough fresh ones, the furthest away first", () => {
+    for (let i = 0; i < 20; i++) {
+      const picked = pickDailyItems(
+        ["a", "b", "c", "d", "e"],
+        new Map([
+          ["a", 1],
+          ["b", 9],
+          ["c", 3],
+        ]),
+        3,
+      );
+      expect(picked.slice(0, 2).sort()).toEqual(["d", "e"]);
+      expect(picked[2]).toBe("b");
+    }
+  });
+
+  it("with too few items for the repeat window, spaces them out evenly instead of repeating yesterday's", () => {
+    // Her name's case: 48 categories, 3 a day, so 16 days apart at best.
+    const few = Array.from({ length: 48 }, (_, i) => `c${i}`);
+    const days: string[][] = [];
+    let closest = Infinity; // the fewest days between two uses of a category, once the first few weeks are past
+    for (let d = 0; d < 200; d++) {
+      const recent = new Map<string, number>();
+      days
+        .slice(-REPEAT_WINDOW_DAYS)
+        .forEach((day, i, all) => day.forEach((id) => recent.set(id, Math.min(all.length - i, recent.get(id) ?? Infinity))));
+      const picked = pickDailyItems(few, recent, 3);
+      if (d >= 40) for (const id of picked) closest = Math.min(closest, recent.get(id) ?? Infinity);
+      days.push(picked);
+    }
+    expect(closest).toBe(16);
   });
 
   it("never picks two from the same group, unless there's no other way", () => {
     const group = (id: string) => ({ a1: "a", a2: "a", a3: "a", b: "b" })[id];
     for (let i = 0; i < 50; i++) {
-      const picked = pickDailyItems(["a1", "a2", "a3", "b", "c"], new Set(), 3, Math.random, group);
+      const picked = pickDailyItems(["a1", "a2", "a3", "b", "c"], new Map(), 3, Math.random, group);
       expect(picked.filter((id) => group(id) === "a")).toHaveLength(1);
     }
-    expect(pickDailyItems(["a1", "a2"], new Set(), 2, Math.random, group).sort()).toEqual(["a1", "a2"]);
+    expect(pickDailyItems(["a1", "a2"], new Map(), 2, Math.random, group).sort()).toEqual(["a1", "a2"]);
   });
 
   it("keeps a day to one of each of an item's groups, when it's in several", () => {
     // Topics a, b and c; the starred ones are also country lists.
     const group = (id: string) => [id[0], ...(id.endsWith("*") ? ["countries"] : [])];
     for (let i = 0; i < 50; i++) {
-      const picked = pickDailyItems(["a*", "b*", "c*", "a", "b", "c"], new Set(), 3, Math.random, group);
+      const picked = pickDailyItems(["a*", "b*", "c*", "a", "b", "c"], new Map(), 3, Math.random, group);
       expect(new Set(picked.map((id) => id[0])).size).toBe(3);
       expect(picked.filter((id) => id.endsWith("*")).length).toBeLessThanOrEqual(1);
     }
