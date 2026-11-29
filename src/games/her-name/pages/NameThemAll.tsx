@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { CATEGORIES } from "../categories";
+import { TIERS } from "../settings";
 import { loadWomen, type Woman, type Women } from "../women";
 import { fetchNamed, flushNamed, queueNamed, type Named } from "../lib/list";
 import NamingBox, { NamedList } from "../components/NamingBox";
@@ -170,7 +171,7 @@ export default function NameThemAll() {
                 women={filtered.slice(0, shown)}
                 wide
                 fresh={lastAdded != null && filtered[0]?.id === lastAdded}
-                renderBadge={(w) => <span className={`${styles.badge} ${styles[`t${w.tier}`]}`}>#{numberOf.get(w.id)}</span>}
+                renderBadge={(w) => <ListBadge woman={w} number={numberOf.get(w.id)} />}
               />
             </div>
             {filtered.length > shown && (
@@ -183,4 +184,11 @@ export default function NameThemAll() {
       </div>
     </HerNameShell>
   );
+}
+
+/** Only rare names get a label ("Under the radar", "❤️‍🔥 Deep cut"); the rest show the order you named them. */
+function ListBadge({ woman, number }: { woman: Woman; number?: number }) {
+  if (woman.tier === 3) return <span className={`${styles.badge} ${styles.t3} ${styles.deepCut}`}>❤️‍🔥 {TIERS[3].label}</span>;
+  if (woman.tier === 2) return <span className={`${styles.badge} ${styles.radar}`}>{TIERS[2].label}</span>;
+  return <span className={styles.order}>#{number}</span>;
 }

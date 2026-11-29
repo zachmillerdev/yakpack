@@ -9,13 +9,13 @@ export const DAILY_ROUNDS = 3;
 export const ROUND_SECONDS = 120;
 
 /**
- * Rarity tiers, by fame rank (English Wikipedia page views) across the whole list: the top 1,000 are household names,
+ * Rarity tiers, by fame rank (English Wikipedia page views) across the whole list: the top 300 are household names,
  * and so on. A name scores its tier's points in the Daily roll call. `heart` is used in the share text and badges.
  */
 export const TIERS = [
-  { upTo: 1_000, points: 1, label: "Household name", group: "Household names", heart: "🤍" },
-  { upTo: 5_000, points: 2, label: "Well known", group: "Well known", heart: "🩷" },
-  { upTo: 20_000, points: 3, label: "Known", group: "Known", heart: "❤️" },
+  { upTo: 300, points: 1, label: "Household name", group: "Household names", heart: "🤍" },
+  { upTo: 1_500, points: 2, label: "Familiar", group: "Familiar", heart: "🩷" },
+  { upTo: 6_000, points: 3, label: "Under the radar", group: "Under the radar", heart: "❤️" },
   { upTo: Infinity, points: 5, label: "Deep cut", group: "Deep cuts", heart: "❤️‍🔥" },
 ] as const;
 

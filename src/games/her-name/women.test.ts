@@ -107,8 +107,8 @@ describe("categories and tiers", () => {
     expect(women.byId.get(7259)).toMatchObject({ rank: 3, born: 1815, died: 1852 });
   });
 
-  it("gives tiers by fame rank: household names, then well known, known and deep cuts", () => {
-    expect([0, 999, 1000, 4999, 5000, 19_999, 20_000, 70_000].map(tierOf)).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
+  it("gives tiers by fame rank: household names, then familiar, under the radar and deep cuts", () => {
+    expect([0, 299, 300, 1499, 1500, 5999, 6000, 70_000].map(tierOf)).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
     expect(TIERS.map((t) => t.points)).toEqual([1, 2, 3, 5]);
     const big: WomenFile = {
       built: "",

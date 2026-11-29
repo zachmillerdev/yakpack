@@ -17,7 +17,7 @@
   --good-soft: rgba(47, 158, 87, 0.12);
   --bad: #d13a2a;
   --bad-soft: rgba(209, 58, 42, 0.1);
-  /* The four tiers' badges: household name, well known, known, deep cut. */
+  /* The four tiers' badges: household name, familiar, under the radar, deep cut. */
   --t1: #ffcfe5;
   --t1-ink: #c22f78;
   --t2: #f1e4ff;
@@ -606,6 +606,24 @@
 .t3 {
   background: linear-gradient(90deg, #ff4fa3, #b06cff);
   color: #fff;
+}
+
+/* Name them all's list: only rare names get a label, and a deep cut's card gets a pink ring. */
+.radar {
+  background: #ffe0ef;
+  color: #c22f78;
+}
+
+.order {
+  flex: none;
+  color: var(--muted);
+  font: 600 0.8rem var(--f-display);
+}
+
+.name:has(.deepCut) {
+  box-shadow:
+    0 0 0 2px #ffb3d6,
+    0 3px 10px rgba(176, 108, 255, 0.15);
 }
 
 /* ── Between rounds, and results ────────────────────────────────────── */
