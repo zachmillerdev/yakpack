@@ -15,6 +15,8 @@ export const ANSWER_SECONDS = [30, 45, 60, 0] as const;
 
 /** Days before a Daily question can come back (there are fewer questions than Slice's categories). */
 export const REPEAT_WINDOW = 14;
+/** Days before a Daily's kind of round (goals, Europe, transfer fees…) can come back. */
+export const KIND_REPEAT_WINDOW = 7;
 
 /** The stats, in the order data/players.json stores them (see scripts/offside/build.mjs). */
 export const STAT_KEYS = [
@@ -39,6 +41,10 @@ export const STAT_KEYS = [
   "toty",
   "tenGoalSeasons",
   "bestSeason",
+  "assists",
+  "yellows",
+  "fees",
+  "peakValue",
 ] as const;
 export type Stat = (typeof STAT_KEYS)[number];
 
@@ -48,7 +54,7 @@ export type Stat = (typeof STAT_KEYS)[number];
  * Month awards and PFA Team of the Year picks, seasons with 10 or more goals and the most goals in one season; the rest are a whole career's (European games, career games and goals in all
  * competitions, international caps, cups, league titles in other countries and awards).
  */
-export const STATS: Record<Stat, { short: string; shortOne?: string; one: string; many: string; most: string }> = {
+export const STATS: Record<Stat, { short: string; shortOne?: string; one: string; many: string; most: string; from?: number }> = {
   goals: { short: "PL goals", one: "Premier League goal", many: "Premier League goals", most: "Premier League goals" },
   games: { short: "PL apps", one: "Premier League appearance", many: "Premier League appearances", most: "Premier League appearances" },
   titles: { short: "PL titles", one: "Premier League title", many: "Premier League titles", most: "Premier League titles" },
@@ -108,6 +114,36 @@ export const STATS: Record<Stat, { short: string; shortOne?: string; one: string
     one: "Premier League goal in one season",
     many: "Premier League goals in one season",
     most: "Premier League goals in one season",
+  },
+  // From transfermarkt-datasets, which has every Premier League game from 2012–13 (`from`) to 2025–26: only players who
+  // started here from then are known, so their numbers are whole careers.
+  assists: {
+    short: "PL assists",
+    one: "Premier League assist",
+    many: "Premier League assists",
+    most: "Premier League assists",
+    from: 2012,
+  },
+  yellows: {
+    short: "PL yellows",
+    one: "Premier League yellow card",
+    many: "Premier League yellow cards",
+    most: "Premier League yellow cards",
+    from: 2012,
+  },
+  fees: {
+    short: "€m fees",
+    shortOne: "€m fees",
+    one: "million euros in transfer fees",
+    many: "million euros in transfer fees",
+    most: "transfer fees (€m)",
+  },
+  peakValue: {
+    short: "€m value",
+    shortOne: "€m value",
+    one: "million euros of market value",
+    many: "million euros of market value",
+    most: "market value at their peak (€m)",
   },
 };
 

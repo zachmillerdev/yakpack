@@ -103,6 +103,13 @@
   letter-spacing: -0.02em;
 }
 
+/* "Starting from 2012–13", under a round's title when its stat is only known from then. */
+.note {
+  margin: -6px 0 0;
+  font: 600 1.3rem var(--f-body);
+  opacity: 0.75;
+}
+
 .rule {
   margin: 0 0 8px;
   padding: 8px 22px;

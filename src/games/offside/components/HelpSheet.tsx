@@ -40,7 +40,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
             <strong>With friends:</strong> up to {MAX_PLAYERS} of you, one pick each per round.
           </li>
         </ol>
-        <p className={styles.credit}>Stats from Wikipedia.</p>
+        <p className={styles.credit}>Stats from Wikipedia and Transfermarkt.</p>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus style={{ width: "100%" }}>
           Got it
         </button>

@@ -8,6 +8,7 @@ import {
   FRIENDS_QUESTIONS,
   PLAYERS,
   filterOf,
+  kindOf,
   getDailyQuestion,
   getPlayer,
   knows,
@@ -33,7 +34,7 @@ const post = (path: string, cookie: string, body?: unknown) =>
 const day = dailyDay();
 
 describe("the Daily", () => {
-  it("picks a question a day, never the same one within a week", async () => {
+  it("picks a question a day, never the same one within two weeks, nor the same kind within a week", async () => {
     await ensureDays(env, OFFSIDE_DAILY, "2027-03-01", 20);
     const { results } = await env.DB.prepare("SELECT item_ids FROM daily WHERE game = 'offside' AND day >= '2027-03-01' ORDER BY day").all<{
       item_ids: string;
@@ -41,7 +42,12 @@ describe("the Daily", () => {
     const ids = results.map((r) => (JSON.parse(r.item_ids) as string[])[0]);
     expect(ids).toHaveLength(20);
     expect(ids.every((id) => getDailyQuestion(id))).toBe(true);
-    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j <= i + 7 && j < ids.length; j++) expect(ids[j]).not.toBe(ids[i]);
+    const kind = (id: string) => kindOf(getDailyQuestion(id)!);
+    for (let i = 0; i < ids.length; i++)
+      for (let j = i + 1; j <= i + 14 && j < ids.length; j++) {
+        expect(ids[j]).not.toBe(ids[i]);
+        if (j <= i + 7) expect(kind(ids[j])).not.toBe(kind(ids[i]));
+      }
   });
 
   it("shows the question without the answer, scores the team, saves once and counts toward streaks", async () => {
@@ -233,6 +239,8 @@ describe("with friends", () => {
       return `${q.most}-${kind ?? q.limited}`;
     };
     expect(new Set(ids.map(pairing)).size).toBe(3);
+    // And different kinds (not goals three times over).
+    expect(new Set(ids.map((id) => kindOf(FRIENDS_QUESTIONS.find((f) => f.id === id)!))).size).toBe(3);
     expect(view.players[0].score).toBe(300);
     expect(view.gameId).toMatch(/^g_/);
 

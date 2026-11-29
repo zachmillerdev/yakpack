@@ -63,6 +63,44 @@ export const getDailyQuestion = (id: string) => DAILY_BY_ID.get(id);
 /** What judging a pick needs: what counts, and the rule. */
 export type Ruled = Pick<Round, "most"> & Rule;
 
+/**
+ * What a round's stat is about, so a Daily or a room's game doesn't keep coming back to the same one: goals and
+ * appearances have a kind each, other stats are grouped (career, Europe, international, cups, awards…), and rounds
+ * that count only some seasons are two more kinds: a club's ("Everton only", "Man Utd, 2004–05 to 2009–10") and the rest.
+ */
+const STAT_KINDS: Record<Stat, string> = {
+  goals: "goals",
+  games: "games",
+  bestSeason: "season goals",
+  tenGoalSeasons: "season goals",
+  careerGoals: "career",
+  careerApps: "career",
+  europe: "europe",
+  europeGoals: "europe",
+  clTitles: "europe",
+  caps: "international",
+  intlGoals: "international",
+  titles: "honours",
+  faCups: "honours",
+  leagueCups: "honours",
+  titlesAbroad: "honours",
+  goldenBoots: "awards",
+  pfa: "awards",
+  potm: "awards",
+  toty: "awards",
+  seasons: "longevity",
+  clubs: "longevity",
+  assists: "assists",
+  yellows: "cards",
+  fees: "money",
+  peakValue: "money",
+};
+export function kindOf(q: Round): string {
+  const f = filterOf(q);
+  if (f && isWindow(f)) return f.club ? "club" : "seasons";
+  return STAT_KINDS[q.most];
+}
+
 /** A question as it's shown, without its best answer. */
 export const roundOf = ({ best: _best, bestScore: _bestScore, ...round }: Question): Round => round as Round;
 
@@ -101,6 +139,16 @@ export const pickFits = (p: Player, q: Rule) => {
 
 /** "Most Premier League goals", "Most international caps" */
 export const questionTitle = (q: Pick<Round, "most">) => `Most ${STATS[q.most].most}`;
+/** For a stat known only from some season ("Starting from 2012–13"), or null: shown with the round's title. */
+export const questionNote = (q: Pick<Round, "most">) => {
+  const from = STATS[q.most].from;
+  return from != null ? `Starting from ${seasonName(from)}` : null;
+};
+/** The title with its note, where there's one line: "Most Premier League assists (starting from 2012–13)". */
+export const questionLine = (q: Pick<Round, "most">) => {
+  const note = questionNote(q);
+  return note ? `${questionTitle(q)} (${note.toLowerCase()})` : questionTitle(q);
+};
 /** The rule, as a round says it: "Max 3 Premier League titles", "Spanish players only". */
 export const ruleText = (q: Rule) => {
   const f = filterOf(q);

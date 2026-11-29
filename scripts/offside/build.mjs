@@ -36,6 +36,7 @@ import {
   seasonLinks,
   teamOfTheYear,
 } from "./parse.mjs";
+import { FIRST_SEASON as TM_FIRST, downloadTransfermarkt, transfermarktStats } from "./transfermarkt.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(HERE, ".cache");
@@ -403,6 +404,10 @@ const STATS = [
   "toty",
   "tenGoalSeasons",
   "bestSeason",
+  "assists",
+  "yellows",
+  "fees",
+  "peakValue",
 ];
 for (const p of players) {
   const goals = goalsBySeason(p.rows);
@@ -444,6 +449,26 @@ console.log(`European games from season articles: ${filled} of ${unknownEurope.l
 
 // A career total with fewer games than the Premier League alone is a table we've misread.
 for (const p of players) if (p.careerApps != null && p.careerApps < p.games) p.careerApps = null;
+
+// Assists and yellow cards (Premier League, 2012–13 to 2025–26), transfer fees and peak market value, from
+// transfermarkt-datasets (transfermarkt.mjs). Its assists and cards start in 2012–13, so they're known only for players
+// who started here then or later (whole careers, up to 2025–26): anyone else sits out those rounds, which say so
+// ("Starting from 2012–13"). Fees and value are unknown unless they're matched.
+const TRANSFERMARKT = path.join(CACHE, "transfermarkt");
+await downloadTransfermarkt(TRANSFERMARKT, process.argv.includes("--refresh"));
+const tm = transfermarktStats(TRANSFERMARKT, players);
+for (const p of players) {
+  const s = tm.stats.get(p.id);
+  const started = Math.min(...p.rows.map((r) => r.season)) >= TM_FIRST;
+  p.assists = s && started ? s.assists : null;
+  p.yellows = s && started ? s.yellows : null;
+  p.fees = s?.fees ?? null;
+  p.peakValue = s?.peakValue ?? null;
+}
+console.log(`Transfermarkt, matched loosely (check by eye):\n  ${tm.loose.join("\n  ")}`);
+console.log(
+  `Transfermarkt: ${tm.stats.size} players matched; not matched, though they played here since 2012–13: ${tm.unmatched.map((u) => u.id).join(", ")}`,
+);
 
 // Player of the Month awards and PFA Team of the Year picks, counted from Wikipedia's lists of winners. The lists link a
 // winner by any name that leads to their article, so names that aren't a player's title are looked up (redirects).
@@ -563,7 +588,8 @@ console.log(
  * seasons only"): a player's rows in it. Keep in step with `windowRows` in src/games/offside/filters.ts.
  */
 function windowRows(p, f) {
-  if (f.trait === "window") return p.rows.filter((r) => r.season >= f.from && r.season < f.to && (!f.club || r.club === f.club));
+  if (f.trait === "window")
+    return p.rows.filter((r) => r.season >= (f.from ?? 0) && r.season < (f.to ?? Infinity) && (!f.club || r.club === f.club));
   if (f.trait === "age")
     return p.traits.b == null
       ? []
@@ -600,6 +626,22 @@ const DAILY = [
   ["games", "toty", [0, 1]],
   ["tenGoalSeasons", "titles", [0, 1]],
   ["bestSeason", "titles", [0, 1]],
+  // Assists and yellow cards are only known for players who started here from 2012–13, so they're never the limit (most
+  // players would sit out).
+  ["intlGoals", "titles", [0, 1, 2]],
+  ["intlGoals", "goals", [25, 50, 100]],
+  ["europeGoals", "titles", [0, 1, 2]],
+  ["caps", "goals", [10, 25, 50]],
+  ["seasons", "clubs", [5, 6]],
+  ["clubs", "titles", [0, 1]],
+  ["assists", "titles", [0, 1, 2]],
+  ["assists", "goals", [25, 50, 100]],
+  ["yellows", "titles", [0, 1]],
+  ["yellows", "goals", [5, 10, 20]],
+  ["fees", "titles", [0, 1, 2]],
+  ["fees", "goals", [25, 50, 100]],
+  ["peakValue", "titles", [0, 1]],
+  ["peakValue", "games", [150, 300]],
 ];
 const FRIENDS = [
   ["goals", "titles", [0, 1, 2]],
@@ -634,6 +676,20 @@ const FRIENDS = [
   ["games", "toty", [0]],
   ["tenGoalSeasons", "titles", [0]],
   ["bestSeason", "titles", [0]],
+  ["intlGoals", "titles", [0, 1]],
+  ["intlGoals", "goals", [5, 20]],
+  ["europeGoals", "titles", [0]],
+  ["caps", "goals", [0, 5]],
+  ["seasons", "clubs", [1]],
+  ["clubs", "titles", [0, 1]],
+  ["assists", "titles", [0, 1]],
+  ["assists", "goals", [10, 25]],
+  ["yellows", "titles", [0]],
+  ["yellows", "goals", [0, 3]],
+  ["fees", "titles", [0, 1]],
+  ["fees", "goals", [5, 20]],
+  ["peakValue", "titles", [0]],
+  ["peakValue", "games", [30, 75]],
 ];
 
 /** The best team of `size` under the limit: most `most`, with the total `limited` at most `limit`. Exact (by DP). */
@@ -689,13 +745,15 @@ const BORN = ["born-before-1970", "born-1970s", "born-1980s", "born-1990s", "bor
 // Rounds that count only some seasons: single seasons (goals only: too many players play all 38 games), 3, 5 and 10
 // seasons, a big club's era, by age, and title-winning seasons.
 const SINGLE_SEASONS = FILTERS.filter((f) => f.trait === "window" && f.to - f.from === 1).map((f) => f.id);
-const SPANS = FILTERS.filter((f) => (f.trait === "window" && f.to - f.from > 1) || f.trait === "age" || f.trait === "titleSeasons").map(
-  (f) => f.id,
-);
+// A club's whole Premier League history ("Everton only"), for the most goals or appearances there.
+const CLUBS_ALL = FILTERS.filter((f) => f.trait === "window" && f.club && f.from == null).map((f) => f.id);
+const SPANS = FILTERS.filter(
+  (f) => (f.trait === "window" && f.from != null && f.to - f.from > 1) || f.trait === "age" || f.trait === "titleSeasons",
+).map((f) => f.id);
 const BEST_SEASON = [...NATIONS_BIG, "defenders", "midfielders", "under-5ft8", "born-1990s"];
 const DAILY_ONLY = [
-  ["goals", [...SINGLE_SEASONS, ...SPANS]],
-  ["games", SPANS],
+  ["goals", [...SINGLE_SEASONS, ...SPANS, ...CLUBS_ALL]],
+  ["games", [...SPANS, ...CLUBS_ALL]],
   ["bestSeason", BEST_SEASON],
   [
     "goals",
@@ -731,8 +789,8 @@ const DAILY_ONLY = [
   ],
 ];
 const FRIENDS_ONLY = [
-  ["goals", [...SINGLE_SEASONS, ...SPANS]],
-  ["games", SPANS],
+  ["goals", [...SINGLE_SEASONS, ...SPANS, ...CLUBS_ALL]],
+  ["games", [...SPANS, ...CLUBS_ALL]],
   ["bestSeason", BEST_SEASON],
   [
     "goals",

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import type { Answer, JoinError, RoomView, Settings, ShownPick } from "../protocol";
 import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS } from "../settings";
-import { getPlayer, questionTitle, roundOptions } from "../data";
+import { getPlayer, questionNote, questionTitle, roundOptions } from "../data";
 import { useNow, useRoom } from "../lib/useRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
@@ -232,6 +232,7 @@ function QuestionHead({ room, right }: { room: RoomView; right?: string }) {
         {right && <span className={styles.clock}>{right}</span>}
       </div>
       <h2 className={styles.question}>{questionTitle(q)}</h2>
+      {questionNote(q) && <p className={styles.hint}>{questionNote(q)}</p>}
     </div>
   );
 }

@@ -1,5 +1,17 @@
 // Small pieces shared by Offside's screens: the question as chips, the rule bar, and a picked player's row.
-import { bestSeasonName, filterOf, getPlayer, ruleCell, ruleHeading, ruleText, pickFits, statOf, type Player, type Ruled } from "../data";
+import {
+  bestSeasonName,
+  filterOf,
+  getPlayer,
+  questionLine,
+  ruleCell,
+  ruleHeading,
+  ruleText,
+  pickFits,
+  statOf,
+  type Player,
+  type Ruled,
+} from "../data";
 import type { ShownPick } from "../protocol";
 import { filterIcon, filterLabel } from "../filters";
 import { STATS, count, shortCount } from "../settings";
@@ -11,7 +23,7 @@ type Shown = Ruled;
 export function QuestionChips({ q }: { q: Shown }) {
   return (
     <div className={styles.chips}>
-      <span className={`${styles.chip} ${styles.chipMost}`}>Most {STATS[q.most].most}</span>
+      <span className={`${styles.chip} ${styles.chipMost}`}>{questionLine(q)}</span>
       <span className={`${styles.chip} ${styles.chipLimit}`}>{ruleText(q)}</span>
     </div>
   );

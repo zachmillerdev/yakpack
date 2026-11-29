@@ -11,6 +11,8 @@ import {
   knows,
   pickFits,
   pickPoints,
+  questionLine,
+  questionNote,
   questionTitle,
   roundOptions,
   ruleCell,
@@ -19,7 +21,7 @@ import {
   ruleText,
   teamResult,
 } from "./data";
-import { FILTERS, filterLabel, fits, getFilter } from "./filters";
+import { FILTERS, filterIcon, filterLabel, fits, getFilter } from "./filters";
 import { TEAM_SIZE, answerPoints, count, pickBand, shortCount } from "./settings";
 import {
   LEAGUES_ABROAD,
@@ -78,8 +80,32 @@ describe("players", () => {
     // No statistics table: from the club-season articles.
     ["Frank Leboeuf", { goals: 17, clubs: 1, titles: 0 }],
     ["Giovanni van Bronckhorst", { titles: 1 }],
+    // From transfermarkt-datasets: Premier League assists and yellow cards from 2012–13, transfer fees and peak value in €m.
+    ["Kevin De Bruyne", { assists: 122 }],
+    ["James Tarkowski", { yellows: 72 }],
+    ["Romelu Lukaku", { fees: 353 }],
+    ["Erling Haaland", { peakValue: 200 }],
   ])("%s has the right numbers", (id, stats) => {
     expect(getPlayer(id)).toMatchObject(stats);
+  });
+});
+
+describe("Transfermarkt's numbers", () => {
+  it.each(["Mathias Jørgensen", "Danilo (footballer, born July 1991)", "Jamie Mackie", "Eric Garcia (footballer, born 2001)"])(
+    "finds %s under a nickname, another birthday or their name the other way round",
+    (id) => {
+      expect(getPlayer(id)!.unknown ?? []).not.toContain("fees");
+    },
+  );
+
+  it("knows assists and yellow cards only for players who started here from 2012–13", () => {
+    expect(getPlayer("Mohamed Salah")!.unknown ?? []).not.toContain("assists");
+    for (const id of ["Frank Lampard", "Wayne Rooney", "Alan Shearer"]) {
+      expect(getPlayer(id)!.unknown).toContain("assists");
+      expect(getPlayer(id)!.unknown).toContain("yellows");
+    }
+    // So they can't be picked in those rounds.
+    expect(knows(getPlayer("Frank Lampard")!, { most: "assists", limited: "titles", limit: 1 })).toBe(false);
   });
 });
 
@@ -256,6 +282,9 @@ describe("seasons", () => {
     expect(ruleCell(rooney, round("man-utd-2004-2010"))).toBe("2004–10");
     expect(statOf(getPlayer("Alan Shearer")!, round("title-seasons"))).toBe(34);
     expect(ruleCell(getPlayer("Ryan Giggs")!, round("title-seasons"))).toBe("13");
+    // A club's whole Premier League history.
+    expect(statOf(rooney, round("club-everton"))).toBe(25);
+    expect(ruleCell(rooney, round("club-everton"))).toBe("2002–18");
   });
 
   it("makes a pick who didn't play in the seasons offside, scoring nothing", () => {
@@ -298,6 +327,8 @@ describe("seasons", () => {
     expect(label("under-21")).toBe("Before turning 21");
     expect(label("over-33")).toBe("After turning 33");
     expect(label("title-seasons")).toBe("Title-winning seasons only");
+    expect(label("club-everton")).toBe("Everton only");
+    expect(filterIcon(getFilter("club-everton")!)).toBe("👕");
     expect(questionTitle({ most: "bestSeason" })).toBe("Most Premier League goals in one season");
     expect(questionTitle({ most: "tenGoalSeasons" })).toBe("Most seasons with 10+ Premier League goals");
   });
@@ -358,6 +389,11 @@ describe("labels", () => {
     expect(questionTitle({ most: "careerGoals" })).toBe("Most career goals (all competitions)");
     expect(questionTitle({ most: "europe" })).toBe("Most appearances in European competitions");
     expect(count(1, "europe")).toBe("1 appearance in European competitions");
+    expect(questionTitle({ most: "assists" })).toBe("Most Premier League assists");
+    expect(questionNote({ most: "assists" })).toBe("Starting from 2012–13");
+    expect(questionNote({ most: "goals" })).toBeNull();
+    expect(questionLine({ most: "yellows" })).toBe("Most Premier League yellow cards (starting from 2012–13)");
+    expect(shortCount(353, "fees")).toBe("353 €m fees");
   });
 });
 

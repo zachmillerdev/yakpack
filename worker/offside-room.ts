@@ -21,7 +21,17 @@ import {
 } from "../src/games/offside/protocol";
 import { ANSWER_SECONDS, GAME, MAX_PLAYERS, QUESTION_COUNTS } from "../src/games/offside/settings";
 import { isSingleSeason } from "../src/games/offside/filters";
-import { FRIENDS_QUESTIONS, filterOf, getPlayer, knows, pickPoints, roundOf, statOf, type Question } from "../src/games/offside/data";
+import {
+  FRIENDS_QUESTIONS,
+  filterOf,
+  getPlayer,
+  kindOf,
+  knows,
+  pickPoints,
+  roundOf,
+  statOf,
+  type Question,
+} from "../src/games/offside/data";
 import type { Env } from "./env";
 import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
@@ -415,9 +425,13 @@ export class OffsideRoom extends DurableObject<Env> {
       const kind = f?.trait === "window" ? (f.club ? "club" : isSingleSeason(f) ? "season" : "seasons") : f?.trait;
       return `${q.most}-${kind ?? q.limited}`;
     };
+    // And one kind of round (goals, Europe, transfer fees…) before any kind comes back, so goals don't take over.
     const order = [...fresh, ...old];
-    const firsts = order.filter((id, i) => order.findIndex((o) => pairing(o) === pairing(id)) === i);
-    room.questions = [...firsts, ...order.filter((id) => !firsts.includes(id))].slice(0, room.settings.questions);
+    const firstOf = (key: (id: string) => string, ids: string[]) => ids.filter((id, i) => ids.findIndex((o) => key(o) === key(id)) === i);
+    const byPairing = firstOf(pairing, order);
+    const byKind = firstOf((id) => kindOf(question(id)!), byPairing);
+    const rest = [...byPairing, ...order].filter((id, i, all) => !byKind.includes(id) && all.indexOf(id) === i);
+    room.questions = [...byKind, ...rest].slice(0, room.settings.questions);
     room.asked = [...room.asked.filter((id) => !room.questions.includes(id)), ...room.questions].slice(-ids.length + 1);
     room.history = [];
     room.gameId = null;

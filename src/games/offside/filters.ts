@@ -223,6 +223,7 @@ export function filterLabel(f: Filter): string {
     case "worldCupSemi":
       return "Played in a World Cup semi";
     case "window": {
+      if (f.from == null) return `${clubShort(f.club!)} only`;
       const seasons = isSingleSeason(f) ? `${seasonName(f.from!)} only` : `${seasonName(f.from!)} to ${seasonName(f.to! - 1)}`;
       return f.club ? `${clubShort(f.club)}, ${seasons.replace(/ only$/, "")}` : seasons;
     }
@@ -238,6 +239,7 @@ export function filterIcon(f: Filter): string {
   if (f.trait === "nation") return nation(f.is!).flag ?? "🏳️";
   if (f.trait === "position") return POSITIONS[f.is!].icon;
   if (f.trait === "age") return f.to != null ? "🐣" : "🧓";
+  if (f.trait === "window" && f.from == null) return "👕";
   return {
     born: "🎂",
     height: "📏",

@@ -404,5 +404,110 @@
   {
     "id": "title-seasons",
     "trait": "titleSeasons"
+  },
+  {
+    "id": "club-arsenal",
+    "trait": "window",
+    "club": "Arsenal"
+  },
+  {
+    "id": "club-aston-villa",
+    "trait": "window",
+    "club": "Aston Villa"
+  },
+  {
+    "id": "club-blackburn-rovers",
+    "trait": "window",
+    "club": "Blackburn Rovers"
+  },
+  {
+    "id": "club-bolton-wanderers",
+    "trait": "window",
+    "club": "Bolton Wanderers"
+  },
+  {
+    "id": "club-chelsea",
+    "trait": "window",
+    "club": "Chelsea"
+  },
+  {
+    "id": "club-crystal-palace",
+    "trait": "window",
+    "club": "Crystal Palace"
+  },
+  {
+    "id": "club-everton",
+    "trait": "window",
+    "club": "Everton"
+  },
+  {
+    "id": "club-fulham",
+    "trait": "window",
+    "club": "Fulham"
+  },
+  {
+    "id": "club-leeds-united",
+    "trait": "window",
+    "club": "Leeds United"
+  },
+  {
+    "id": "club-leicester-city",
+    "trait": "window",
+    "club": "Leicester City"
+  },
+  {
+    "id": "club-liverpool",
+    "trait": "window",
+    "club": "Liverpool"
+  },
+  {
+    "id": "club-manchester-city",
+    "trait": "window",
+    "club": "Manchester City"
+  },
+  {
+    "id": "club-manchester-united",
+    "trait": "window",
+    "club": "Manchester United"
+  },
+  {
+    "id": "club-middlesbrough",
+    "trait": "window",
+    "club": "Middlesbrough"
+  },
+  {
+    "id": "club-newcastle-united",
+    "trait": "window",
+    "club": "Newcastle United"
+  },
+  {
+    "id": "club-southampton",
+    "trait": "window",
+    "club": "Southampton"
+  },
+  {
+    "id": "club-sunderland",
+    "trait": "window",
+    "club": "Sunderland"
+  },
+  {
+    "id": "club-tottenham-hotspur",
+    "trait": "window",
+    "club": "Tottenham Hotspur"
+  },
+  {
+    "id": "club-west-bromwich-albion",
+    "trait": "window",
+    "club": "West Bromwich Albion"
+  },
+  {
+    "id": "club-west-ham-united",
+    "trait": "window",
+    "club": "West Ham United"
+  },
+  {
+    "id": "club-wolverhampton-wanderers",
+    "trait": "window",
+    "club": "Wolverhampton Wanderers"
   }
 ]

@@ -457,6 +457,254 @@
       "bestScore": 153
     },
     {
+      "id": "intlGoals-titles-0",
+      "most": "intlGoals",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Robbie Keane", "Harry Kane", "Romelu Lukaku", "Luis Suárez (Uruguayan footballer)", "Stern John"],
+      "bestScore": 394
+    },
+    {
+      "id": "intlGoals-titles-2",
+      "most": "intlGoals",
+      "limited": "titles",
+      "limit": 2,
+      "best": ["Harry Kane", "Romelu Lukaku", "Edin Džeko", "Luis Suárez (Uruguayan footballer)", "Stern John"],
+      "bestScore": 399
+    },
+    {
+      "id": "intlGoals-goals-25",
+      "most": "intlGoals",
+      "limited": "goals",
+      "limit": 25,
+      "best": ["Andriy Yarmolenko", "Stern John", "Memphis Depay", "Jon Dahl Tomasson", "Landon Donovan"],
+      "bestScore": 281
+    },
+    {
+      "id": "intlGoals-goals-50",
+      "most": "intlGoals",
+      "limited": "goals",
+      "limit": 50,
+      "best": ["Stern John", "Edinson Cavani", "Memphis Depay", "Zlatan Ibrahimović", "Landon Donovan"],
+      "bestScore": 302
+    },
+    {
+      "id": "intlGoals-goals-100",
+      "most": "intlGoals",
+      "limited": "goals",
+      "limit": 100,
+      "best": ["Edin Džeko", "Stern John", "Edinson Cavani", "Zlatan Ibrahimović", "Landon Donovan"],
+      "bestScore": 320
+    },
+    {
+      "id": "europeGoals-titles-0",
+      "most": "europeGoals",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Harry Kane", "Pierre-Emerick Aubameyang", "Andriy Shevchenko", "Radamel Falcao", "Zlatan Ibrahimović"],
+      "bestScore": 320
+    },
+    {
+      "id": "europeGoals-titles-1",
+      "most": "europeGoals",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Harry Kane", "Ruud van Nistelrooy", "Pierre-Emerick Aubameyang", "Andriy Shevchenko", "Zlatan Ibrahimović"],
+      "bestScore": 326
+    },
+    {
+      "id": "europeGoals-titles-2",
+      "most": "europeGoals",
+      "limited": "titles",
+      "limit": 2,
+      "best": ["Harry Kane", "Pierre-Emerick Aubameyang", "Edin Džeko", "Andriy Shevchenko", "Zlatan Ibrahimović"],
+      "bestScore": 331
+    },
+    {
+      "id": "caps-goals-10",
+      "most": "caps",
+      "limited": "goals",
+      "limit": 10,
+      "best": ["Maynor Figueroa", "Ivan Perišić", "Gary Medel", "Cobi Jones", "Landon Donovan"],
+      "bestScore": 826
+    },
+    {
+      "id": "caps-goals-25",
+      "most": "caps",
+      "limited": "goals",
+      "limit": 25,
+      "best": ["Maynor Figueroa", "Luka Modrić", "Ivan Perišić", "Gary Medel", "Cobi Jones"],
+      "bestScore": 877
+    },
+    {
+      "id": "seasons-clubs-5",
+      "most": "seasons",
+      "limited": "clubs",
+      "limit": 5,
+      "best": ["Ryan Giggs", "Jamie Carragher", "Paul Scholes", "John Terry", "Gary Neville"],
+      "bestScore": 96
+    },
+    {
+      "id": "seasons-clubs-6",
+      "most": "seasons",
+      "limited": "clubs",
+      "limit": 6,
+      "best": ["Ryan Giggs", "Paul Scholes", "John Terry", "Gary Neville", "Steve Harper"],
+      "bestScore": 100
+    },
+    {
+      "id": "clubs-titles-0",
+      "most": "clubs",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Peter Crouch", "Wayne Routledge", "Craig Bellamy", "Marcus Bent", "Steve Sidwell"],
+      "bestScore": 36
+    },
+    {
+      "id": "assists-titles-0",
+      "most": "assists",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Son Heung-min", "Christian Eriksen", "Bruno Fernandes", "Jarrod Bowen", "Mesut Özil"],
+      "bestScore": 346
+    },
+    {
+      "id": "assists-titles-1",
+      "most": "assists",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Son Heung-min", "Christian Eriksen", "Roberto Firmino", "Bruno Fernandes", "Mesut Özil"],
+      "bestScore": 347
+    },
+    {
+      "id": "assists-titles-2",
+      "most": "assists",
+      "limited": "titles",
+      "limit": 2,
+      "best": ["Son Heung-min", "Mohamed Salah", "Christian Eriksen", "Bruno Fernandes", "Mesut Özil"],
+      "bestScore": 390
+    },
+    {
+      "id": "assists-goals-25",
+      "most": "assists",
+      "limited": "goals",
+      "limit": 25,
+      "best": ["Andy Robertson", "Lucas Digne", "Kieran Trippier", "Antonee Robinson", "Vladimír Coufal"],
+      "bestScore": 167
+    },
+    {
+      "id": "assists-goals-50",
+      "most": "assists",
+      "limited": "goals",
+      "limit": 50,
+      "best": ["César Azpilicueta", "Andy Robertson", "Trent Alexander-Arnold", "Lucas Digne", "Jesús Navas"],
+      "bestScore": 227
+    },
+    {
+      "id": "assists-goals-100",
+      "most": "assists",
+      "limited": "goals",
+      "limit": 100,
+      "best": ["Andy Robertson", "Christian Eriksen", "Trent Alexander-Arnold", "Lucas Digne", "Kieran Trippier"],
+      "bestScore": 279
+    },
+    {
+      "id": "yellows-titles-0",
+      "most": "yellows",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["James Tarkowski", "Harry Maguire", "Luke Shaw", "Abdoulaye Doucouré", "Granit Xhaka"],
+      "bestScore": 327
+    },
+    {
+      "id": "yellows-goals-5",
+      "most": "yellows",
+      "limited": "goals",
+      "limit": 5,
+      "best": ["Jordan Pickford", "Luke Shaw", "Emiliano Martínez", "Joe Gomez", "Claudio Yacob"],
+      "bestScore": 194
+    },
+    {
+      "id": "yellows-goals-10",
+      "most": "yellows",
+      "limited": "goals",
+      "limit": 10,
+      "best": ["Jordan Pickford", "Luke Shaw", "Yves Bissouma", "Joe Gomez", "Claudio Yacob"],
+      "bestScore": 223
+    },
+    {
+      "id": "yellows-goals-20",
+      "most": "yellows",
+      "limited": "goals",
+      "limit": 20,
+      "best": ["Luke Shaw", "Idrissa Gueye", "Erik Pieters", "Yves Bissouma", "Claudio Yacob"],
+      "bestScore": 261
+    },
+    {
+      "id": "fees-titles-0",
+      "most": "fees",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Romelu Lukaku", "Matheus Cunha", "Alexander Isak", "Matthijs de Ligt", "João Félix"],
+      "bestScore": 1203
+    },
+    {
+      "id": "fees-goals-25",
+      "most": "fees",
+      "limited": "goals",
+      "limit": 25,
+      "best": ["Manuel Ugarte (footballer)", "Matthijs de Ligt", "Hugo Ekitike", "João Félix", "Ángel Di María"],
+      "bestScore": 890
+    },
+    {
+      "id": "fees-goals-50",
+      "most": "fees",
+      "limited": "goals",
+      "limit": 50,
+      "best": ["Darwin Núñez", "Matthijs de Ligt", "Hugo Ekitike", "João Félix", "Ángel Di María"],
+      "bestScore": 930
+    },
+    {
+      "id": "fees-goals-100",
+      "most": "fees",
+      "limited": "goals",
+      "limit": 100,
+      "best": ["Alexander Isak", "Darwin Núñez", "Matthijs de Ligt", "João Félix", "Ángel Di María"],
+      "bestScore": 1021
+    },
+    {
+      "id": "peakValue-titles-0",
+      "most": "peakValue",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Harry Kane", "Philippe Coutinho", "Alexander Isak", "Michael Olise", "Florian Wirtz"],
+      "bestScore": 730
+    },
+    {
+      "id": "peakValue-titles-1",
+      "most": "peakValue",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["Harry Kane", "Sadio Mané", "Philippe Coutinho", "Alexander Isak", "Michael Olise"],
+      "bestScore": 740
+    },
+    {
+      "id": "peakValue-games-150",
+      "most": "peakValue",
+      "limited": "games",
+      "limit": 150,
+      "best": ["Florian Wirtz", "João Félix", "Vitinha", "Marco Asensio", "Serge Gnabry"],
+      "bestScore": 560
+    },
+    {
+      "id": "peakValue-games-300",
+      "most": "peakValue",
+      "limited": "games",
+      "limit": 300,
+      "best": ["Erling Haaland", "Michael Olise", "Florian Wirtz", "Vitinha", "Serge Gnabry"],
+      "bestScore": 720
+    },
+    {
       "id": "goals-only-season-2010",
       "most": "goals",
       "filter": "season-2010",
@@ -716,6 +964,153 @@
       "bestScore": 354
     },
     {
+      "id": "goals-only-club-arsenal",
+      "most": "goals",
+      "filter": "club-arsenal",
+      "best": ["Thierry Henry", "Ian Wright", "Robin van Persie", "Dennis Bergkamp", "Olivier Giroud"],
+      "bestScore": 535
+    },
+    {
+      "id": "goals-only-club-aston-villa",
+      "most": "goals",
+      "filter": "club-aston-villa",
+      "best": ["Ollie Watkins", "Gabriel Agbonlahor", "Dwight Yorke", "Dion Dublin", "Juan Pablo Ángel"],
+      "bestScore": 317
+    },
+    {
+      "id": "goals-only-club-blackburn-rovers",
+      "most": "goals",
+      "filter": "club-blackburn-rovers",
+      "best": ["Alan Shearer", "Chris Sutton", "Kevin Gallacher", "Benni McCarthy", "Morten Gamst Pedersen"],
+      "bestScore": 275
+    },
+    {
+      "id": "goals-only-club-bolton-wanderers",
+      "most": "goals",
+      "filter": "club-bolton-wanderers",
+      "best": ["Kevin Davies", "Kevin Nolan", "Matthew Taylor (footballer, born 1981)", "El Hadji Diouf", "Nicolas Anelka"],
+      "bestScore": 172
+    },
+    {
+      "id": "goals-only-club-chelsea",
+      "most": "goals",
+      "filter": "club-chelsea",
+      "best": ["Frank Lampard", "Didier Drogba", "Eden Hazard", "Jimmy Floyd Hasselbaink", "Gianfranco Zola"],
+      "bestScore": 464
+    },
+    {
+      "id": "goals-only-club-crystal-palace",
+      "most": "goals",
+      "filter": "club-crystal-palace",
+      "best": ["Wilfried Zaha", "Jean-Philippe Mateta", "Christian Benteke", "Eberechi Eze", "Luka Milivojević"],
+      "bestScore": 215
+    },
+    {
+      "id": "goals-only-club-everton",
+      "most": "goals",
+      "filter": "club-everton",
+      "best": ["Romelu Lukaku", "Duncan Ferguson", "Dominic Calvert-Lewin", "Tim Cahill", "Kevin Campbell (footballer)"],
+      "bestScore": 286
+    },
+    {
+      "id": "goals-only-club-fulham",
+      "most": "goals",
+      "filter": "club-fulham",
+      "best": ["Clint Dempsey", "Brian McBride", "Steed Malbranque", "Aleksandar Mitrović", "Raúl Jiménez"],
+      "bestScore": 170
+    },
+    {
+      "id": "goals-only-club-leeds-united",
+      "most": "goals",
+      "filter": "club-leeds-united",
+      "best": ["Mark Viduka", "Harry Kewell", "Rod Wallace", "Alan Smith (footballer, born 1980)", "Lee Bowyer"],
+      "bestScore": 223
+    },
+    {
+      "id": "goals-only-club-leicester-city",
+      "most": "goals",
+      "filter": "club-leicester-city",
+      "best": ["Jamie Vardy", "James Maddison", "Riyad Mahrez", "Harvey Barnes", "Emile Heskey"],
+      "bestScore": 295
+    },
+    {
+      "id": "goals-only-club-liverpool",
+      "most": "goals",
+      "filter": "club-liverpool",
+      "best": ["Mohamed Salah", "Robbie Fowler", "Steven Gerrard", "Michael Owen", "Sadio Mané"],
+      "bestScore": 647
+    },
+    {
+      "id": "goals-only-club-manchester-city",
+      "most": "goals",
+      "filter": "club-manchester-city",
+      "best": ["Sergio Agüero", "Erling Haaland", "Raheem Sterling", "Kevin De Bruyne", "Phil Foden"],
+      "bestScore": 537
+    },
+    {
+      "id": "goals-only-club-manchester-united",
+      "most": "goals",
+      "filter": "club-manchester-united",
+      "best": ["Wayne Rooney", "Ryan Giggs", "Paul Scholes", "Cristiano Ronaldo", "Ruud van Nistelrooy"],
+      "bestScore": 597
+    },
+    {
+      "id": "goals-only-club-middlesbrough",
+      "most": "goals",
+      "filter": "club-middlesbrough",
+      "best": ["Juninho Paulista", "Mark Viduka", "Yakubu (footballer)", "Alen Bokšić", "Jimmy Floyd Hasselbaink"],
+      "bestScore": 124
+    },
+    {
+      "id": "goals-only-club-newcastle-united",
+      "most": "goals",
+      "filter": "club-newcastle-united",
+      "best": ["Alan Shearer", "Alexander Isak", "Callum Wilson", "Peter Beardsley", "Andy Cole"],
+      "bestScore": 339
+    },
+    {
+      "id": "goals-only-club-southampton",
+      "most": "goals",
+      "filter": "club-southampton",
+      "best": ["Matt Le Tissier", "James Beattie (footballer)", "James Ward-Prowse", "Marians Pahars", "Danny Ings"],
+      "bestScore": 301
+    },
+    {
+      "id": "goals-only-club-sunderland",
+      "most": "goals",
+      "filter": "club-sunderland",
+      "best": ["Kevin Phillips (English footballer)", "Jermain Defoe", "Darren Bent", "Niall Quinn", "Kenwyne Jones"],
+      "bestScore": 182
+    },
+    {
+      "id": "goals-only-club-tottenham-hotspur",
+      "most": "goals",
+      "filter": "club-tottenham-hotspur",
+      "best": ["Harry Kane", "Son Heung-min", "Teddy Sheringham", "Jermain Defoe", "Robbie Keane"],
+      "bestScore": 619
+    },
+    {
+      "id": "goals-only-club-west-bromwich-albion",
+      "most": "goals",
+      "filter": "club-west-bromwich-albion",
+      "best": ["Peter Odemwingie", "James Morrison (footballer)", "Chris Brunt", "Salomón Rondón", "Saido Berahino"],
+      "bestScore": 131
+    },
+    {
+      "id": "goals-only-club-west-ham-united",
+      "most": "goals",
+      "filter": "club-west-ham-united",
+      "best": ["Michail Antonio", "Jarrod Bowen", "Mark Noble", "Paolo Di Canio", "Carlton Cole"],
+      "bestScore": 268
+    },
+    {
+      "id": "goals-only-club-wolverhampton-wanderers",
+      "most": "goals",
+      "filter": "club-wolverhampton-wanderers",
+      "best": ["Raúl Jiménez", "Matheus Cunha", "Hwang Hee-chan", "Steven Fletcher (footballer)", "Rúben Neves"],
+      "bestScore": 136
+    },
+    {
       "id": "games-only-seasons-2013-2016",
       "most": "games",
       "filter": "seasons-2013-2016",
@@ -867,6 +1262,159 @@
       "filter": "title-seasons",
       "best": ["Ryan Giggs", "Paul Scholes", "Gary Neville", "Denis Irwin", "Ederson (footballer, born 1993)"],
       "bestScore": 1339
+    },
+    {
+      "id": "games-only-club-arsenal",
+      "most": "games",
+      "filter": "club-arsenal",
+      "best": ["Ray Parlour", "David Seaman", "Dennis Bergkamp", "Martin Keown", "Lee Dixon"],
+      "bestScore": 1588
+    },
+    {
+      "id": "games-only-club-aston-villa",
+      "most": "games",
+      "filter": "club-aston-villa",
+      "best": ["Gareth Barry", "Gabriel Agbonlahor", "Lee Hendrie", "Steve Staunton", "John McGinn"],
+      "bestScore": 1425
+    },
+    {
+      "id": "games-only-club-blackburn-rovers",
+      "most": "games",
+      "filter": "club-blackburn-rovers",
+      "best": ["Brad Friedel", "Morten Gamst Pedersen", "Brett Emerton", "Tim Sherwood", "Tugay Kerimoğlu"],
+      "bestScore": 1236
+    },
+    {
+      "id": "games-only-club-bolton-wanderers",
+      "most": "games",
+      "filter": "club-bolton-wanderers",
+      "best": ["Jussi Jääskeläinen", "Kevin Davies", "Kevin Nolan", "Ricardo Gardner", "Bruno Ngotty"],
+      "bestScore": 1355
+    },
+    {
+      "id": "games-only-club-chelsea",
+      "most": "games",
+      "filter": "club-chelsea",
+      "best": ["John Terry", "Frank Lampard", "César Azpilicueta", "Petr Čech", "Branislav Ivanović"],
+      "bestScore": 1864
+    },
+    {
+      "id": "games-only-club-crystal-palace",
+      "most": "games",
+      "filter": "club-crystal-palace",
+      "best": ["Joel Ward (footballer)", "Wilfried Zaha", "James McArthur", "Jeffrey Schlupp", "Tyrick Mitchell"],
+      "bestScore": 1273
+    },
+    {
+      "id": "games-only-club-everton",
+      "most": "games",
+      "filter": "club-everton",
+      "best": ["Séamus Coleman", "Tim Howard", "Leon Osman", "Leighton Baines", "Jordan Pickford"],
+      "bestScore": 1769
+    },
+    {
+      "id": "games-only-club-fulham",
+      "most": "games",
+      "filter": "club-fulham",
+      "best": ["Brede Hangeland", "Aaron Hughes", "Clint Dempsey", "Mark Schwarzer", "Steed Malbranque"],
+      "bestScore": 946
+    },
+    {
+      "id": "games-only-club-leeds-united",
+      "most": "games",
+      "filter": "club-leeds-united",
+      "best": ["Gary Kelly (footballer, born 1974)", "Ian Harte", "Nigel Martyn", "Lee Bowyer", "Lucas Radebe"],
+      "bestScore": 1147
+    },
+    {
+      "id": "games-only-club-leicester-city",
+      "most": "games",
+      "filter": "club-leicester-city",
+      "best": ["Jamie Vardy", "Kasper Schmeichel", "Marc Albrighton", "Wilfred Ndidi", "Robbie Savage"],
+      "bestScore": 1234
+    },
+    {
+      "id": "games-only-club-liverpool",
+      "most": "games",
+      "filter": "club-liverpool",
+      "best": ["Jamie Carragher", "Steven Gerrard", "Jordan Henderson", "Sami Hyypiä", "Mohamed Salah"],
+      "bestScore": 2005
+    },
+    {
+      "id": "games-only-club-manchester-city",
+      "most": "games",
+      "filter": "club-manchester-city",
+      "best": ["David Silva", "Bernardo Silva", "Kevin De Bruyne", "Ederson (footballer, born 1993)", "Sergio Agüero"],
+      "bestScore": 1449
+    },
+    {
+      "id": "games-only-club-manchester-united",
+      "most": "games",
+      "filter": "club-manchester-united",
+      "best": ["Ryan Giggs", "Paul Scholes", "David de Gea", "Gary Neville", "Wayne Rooney"],
+      "bestScore": 2339
+    },
+    {
+      "id": "games-only-club-middlesbrough",
+      "most": "games",
+      "filter": "club-middlesbrough",
+      "best": ["Mark Schwarzer", "Stewart Downing", "George Boateng", "Gareth Southgate", "Colin Cooper"],
+      "bestScore": 1043
+    },
+    {
+      "id": "games-only-club-newcastle-united",
+      "most": "games",
+      "filter": "club-newcastle-united",
+      "best": ["Shay Given", "Alan Shearer", "Shola Ameobi", "Rob Lee", "Nolberto Solano"],
+      "bestScore": 1448
+    },
+    {
+      "id": "games-only-club-southampton",
+      "most": "games",
+      "filter": "club-southampton",
+      "best": ["James Ward-Prowse", "Jason Dodd", "Claus Lundekvam", "Matt Le Tissier", "Francis Benali"],
+      "bestScore": 1475
+    },
+    {
+      "id": "games-only-club-sunderland",
+      "most": "games",
+      "filter": "club-sunderland",
+      "best": ["John O'Shea", "Sebastian Larsson", "Phil Bardsley", "Lee Cattermole", "Kevin Phillips (English footballer)"],
+      "bestScore": 847
+    },
+    {
+      "id": "games-only-club-tottenham-hotspur",
+      "most": "games",
+      "filter": "club-tottenham-hotspur",
+      "best": ["Hugo Lloris", "Son Heung-min", "Harry Kane", "Darren Anderton", "Jermain Defoe"],
+      "bestScore": 1586
+    },
+    {
+      "id": "games-only-club-west-bromwich-albion",
+      "most": "games",
+      "filter": "club-west-bromwich-albion",
+      "best": [
+        "Chris Brunt",
+        "James Morrison (footballer)",
+        "Ben Foster (footballer)",
+        "Gareth McAuley",
+        "Jonas Olsson (footballer, born 1983)"
+      ],
+      "bestScore": 1126
+    },
+    {
+      "id": "games-only-club-west-ham-united",
+      "most": "games",
+      "filter": "club-west-ham-united",
+      "best": ["Mark Noble", "Aaron Cresswell", "Michail Antonio", "Jarrod Bowen", "Tomáš Souček"],
+      "bestScore": 1454
+    },
+    {
+      "id": "games-only-club-wolverhampton-wanderers",
+      "most": "games",
+      "filter": "club-wolverhampton-wanderers",
+      "best": ["Rúben Neves", "João Moutinho", "Nélson Semedo", "José Sá", "Adama Traoré (footballer, born 1996)"],
+      "bestScore": 834
     },
     {
       "id": "bestSeason-only-english",
@@ -1771,6 +2319,150 @@
       "bestScore": 31
     },
     {
+      "id": "intlGoals-titles-0",
+      "most": "intlGoals",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Romelu Lukaku"],
+      "bestScore": 94
+    },
+    {
+      "id": "intlGoals-goals-5",
+      "most": "intlGoals",
+      "limited": "goals",
+      "limit": 5,
+      "best": ["Landon Donovan"],
+      "bestScore": 57
+    },
+    {
+      "id": "intlGoals-goals-20",
+      "most": "intlGoals",
+      "limited": "goals",
+      "limit": 20,
+      "best": ["Stern John"],
+      "bestScore": 70
+    },
+    {
+      "id": "europeGoals-titles-0",
+      "most": "europeGoals",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Harry Kane"],
+      "bestScore": 82
+    },
+    {
+      "id": "caps-goals-0",
+      "most": "caps",
+      "limited": "goals",
+      "limit": 0,
+      "best": ["Gary Medel"],
+      "bestScore": 161
+    },
+    {
+      "id": "caps-goals-5",
+      "most": "caps",
+      "limited": "goals",
+      "limit": 5,
+      "best": ["Maynor Figueroa"],
+      "bestScore": 181
+    },
+    {
+      "id": "seasons-clubs-1",
+      "most": "seasons",
+      "limited": "clubs",
+      "limit": 1,
+      "best": ["Ryan Giggs"],
+      "bestScore": 22
+    },
+    {
+      "id": "clubs-titles-0",
+      "most": "clubs",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Marcus Bent"],
+      "bestScore": 8
+    },
+    {
+      "id": "assists-titles-0",
+      "most": "assists",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Christian Eriksen"],
+      "bestScore": 83
+    },
+    {
+      "id": "assists-goals-10",
+      "most": "assists",
+      "limited": "goals",
+      "limit": 10,
+      "best": ["César Azpilicueta"],
+      "bestScore": 41
+    },
+    {
+      "id": "assists-goals-25",
+      "most": "assists",
+      "limited": "goals",
+      "limit": 25,
+      "best": ["Trent Alexander-Arnold"],
+      "bestScore": 65
+    },
+    {
+      "id": "yellows-titles-0",
+      "most": "yellows",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["James Tarkowski"],
+      "bestScore": 72
+    },
+    {
+      "id": "yellows-goals-0",
+      "most": "yellows",
+      "limited": "goals",
+      "limit": 0,
+      "best": ["Joe Gomez"],
+      "bestScore": 30
+    },
+    {
+      "id": "yellows-goals-3",
+      "most": "yellows",
+      "limited": "goals",
+      "limit": 3,
+      "best": ["Claudio Yacob"],
+      "bestScore": 41
+    },
+    {
+      "id": "fees-titles-0",
+      "most": "fees",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Romelu Lukaku"],
+      "bestScore": 353
+    },
+    {
+      "id": "fees-goals-5",
+      "most": "fees",
+      "limited": "goals",
+      "limit": 5,
+      "best": ["João Félix"],
+      "bestScore": 214
+    },
+    {
+      "id": "peakValue-titles-0",
+      "most": "peakValue",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["Harry Kane"],
+      "bestScore": 150
+    },
+    {
+      "id": "peakValue-games-30",
+      "most": "peakValue",
+      "limited": "games",
+      "limit": 30,
+      "best": ["Vitinha"],
+      "bestScore": 140
+    },
+    {
       "id": "goals-only-season-2010",
       "most": "goals",
       "filter": "season-2010",
@@ -2030,6 +2722,153 @@
       "bestScore": 86
     },
     {
+      "id": "goals-only-club-arsenal",
+      "most": "goals",
+      "filter": "club-arsenal",
+      "best": ["Thierry Henry"],
+      "bestScore": 175
+    },
+    {
+      "id": "goals-only-club-aston-villa",
+      "most": "goals",
+      "filter": "club-aston-villa",
+      "best": ["Ollie Watkins"],
+      "bestScore": 91
+    },
+    {
+      "id": "goals-only-club-blackburn-rovers",
+      "most": "goals",
+      "filter": "club-blackburn-rovers",
+      "best": ["Alan Shearer"],
+      "bestScore": 112
+    },
+    {
+      "id": "goals-only-club-bolton-wanderers",
+      "most": "goals",
+      "filter": "club-bolton-wanderers",
+      "best": ["Kevin Davies"],
+      "bestScore": 68
+    },
+    {
+      "id": "goals-only-club-chelsea",
+      "most": "goals",
+      "filter": "club-chelsea",
+      "best": ["Frank Lampard"],
+      "bestScore": 147
+    },
+    {
+      "id": "goals-only-club-crystal-palace",
+      "most": "goals",
+      "filter": "club-crystal-palace",
+      "best": ["Wilfried Zaha"],
+      "bestScore": 68
+    },
+    {
+      "id": "goals-only-club-everton",
+      "most": "goals",
+      "filter": "club-everton",
+      "best": ["Romelu Lukaku"],
+      "bestScore": 68
+    },
+    {
+      "id": "goals-only-club-fulham",
+      "most": "goals",
+      "filter": "club-fulham",
+      "best": ["Clint Dempsey"],
+      "bestScore": 50
+    },
+    {
+      "id": "goals-only-club-leeds-united",
+      "most": "goals",
+      "filter": "club-leeds-united",
+      "best": ["Mark Viduka"],
+      "bestScore": 60
+    },
+    {
+      "id": "goals-only-club-leicester-city",
+      "most": "goals",
+      "filter": "club-leicester-city",
+      "best": ["Jamie Vardy"],
+      "bestScore": 145
+    },
+    {
+      "id": "goals-only-club-liverpool",
+      "most": "goals",
+      "filter": "club-liverpool",
+      "best": ["Mohamed Salah"],
+      "bestScore": 191
+    },
+    {
+      "id": "goals-only-club-manchester-city",
+      "most": "goals",
+      "filter": "club-manchester-city",
+      "best": ["Sergio Agüero"],
+      "bestScore": 184
+    },
+    {
+      "id": "goals-only-club-manchester-united",
+      "most": "goals",
+      "filter": "club-manchester-united",
+      "best": ["Wayne Rooney"],
+      "bestScore": 183
+    },
+    {
+      "id": "goals-only-club-middlesbrough",
+      "most": "goals",
+      "filter": "club-middlesbrough",
+      "best": ["Juninho Paulista"],
+      "bestScore": 29
+    },
+    {
+      "id": "goals-only-club-newcastle-united",
+      "most": "goals",
+      "filter": "club-newcastle-united",
+      "best": ["Alan Shearer"],
+      "bestScore": 148
+    },
+    {
+      "id": "goals-only-club-southampton",
+      "most": "goals",
+      "filter": "club-southampton",
+      "best": ["Matt Le Tissier"],
+      "bestScore": 101
+    },
+    {
+      "id": "goals-only-club-sunderland",
+      "most": "goals",
+      "filter": "club-sunderland",
+      "best": ["Kevin Phillips (English footballer)"],
+      "bestScore": 61
+    },
+    {
+      "id": "goals-only-club-tottenham-hotspur",
+      "most": "goals",
+      "filter": "club-tottenham-hotspur",
+      "best": ["Harry Kane"],
+      "bestScore": 213
+    },
+    {
+      "id": "goals-only-club-west-bromwich-albion",
+      "most": "goals",
+      "filter": "club-west-bromwich-albion",
+      "best": ["Peter Odemwingie"],
+      "bestScore": 30
+    },
+    {
+      "id": "goals-only-club-west-ham-united",
+      "most": "goals",
+      "filter": "club-west-ham-united",
+      "best": ["Michail Antonio"],
+      "bestScore": 68
+    },
+    {
+      "id": "goals-only-club-wolverhampton-wanderers",
+      "most": "goals",
+      "filter": "club-wolverhampton-wanderers",
+      "best": ["Raúl Jiménez"],
+      "bestScore": 40
+    },
+    {
       "id": "games-only-seasons-2013-2016",
       "most": "games",
       "filter": "seasons-2013-2016",
@@ -2175,6 +3014,153 @@
       "filter": "title-seasons",
       "best": ["Ryan Giggs"],
       "bestScore": 395
+    },
+    {
+      "id": "games-only-club-arsenal",
+      "most": "games",
+      "filter": "club-arsenal",
+      "best": ["Ray Parlour"],
+      "bestScore": 333
+    },
+    {
+      "id": "games-only-club-aston-villa",
+      "most": "games",
+      "filter": "club-aston-villa",
+      "best": ["Gareth Barry"],
+      "bestScore": 365
+    },
+    {
+      "id": "games-only-club-blackburn-rovers",
+      "most": "games",
+      "filter": "club-blackburn-rovers",
+      "best": ["Brad Friedel"],
+      "bestScore": 261
+    },
+    {
+      "id": "games-only-club-bolton-wanderers",
+      "most": "games",
+      "filter": "club-bolton-wanderers",
+      "best": ["Jussi Jääskeläinen"],
+      "bestScore": 379
+    },
+    {
+      "id": "games-only-club-chelsea",
+      "most": "games",
+      "filter": "club-chelsea",
+      "best": ["John Terry"],
+      "bestScore": 492
+    },
+    {
+      "id": "games-only-club-crystal-palace",
+      "most": "games",
+      "filter": "club-crystal-palace",
+      "best": ["Joel Ward (footballer)"],
+      "bestScore": 306
+    },
+    {
+      "id": "games-only-club-everton",
+      "most": "games",
+      "filter": "club-everton",
+      "best": ["Séamus Coleman"],
+      "bestScore": 374
+    },
+    {
+      "id": "games-only-club-fulham",
+      "most": "games",
+      "filter": "club-fulham",
+      "best": ["Brede Hangeland"],
+      "bestScore": 217
+    },
+    {
+      "id": "games-only-club-leeds-united",
+      "most": "games",
+      "filter": "club-leeds-united",
+      "best": ["Gary Kelly (footballer, born 1974)"],
+      "bestScore": 326
+    },
+    {
+      "id": "games-only-club-leicester-city",
+      "most": "games",
+      "filter": "club-leicester-city",
+      "best": ["Jamie Vardy"],
+      "bestScore": 342
+    },
+    {
+      "id": "games-only-club-liverpool",
+      "most": "games",
+      "filter": "club-liverpool",
+      "best": ["Jamie Carragher"],
+      "bestScore": 508
+    },
+    {
+      "id": "games-only-club-manchester-city",
+      "most": "games",
+      "filter": "club-manchester-city",
+      "best": ["David Silva"],
+      "bestScore": 309
+    },
+    {
+      "id": "games-only-club-manchester-united",
+      "most": "games",
+      "filter": "club-manchester-united",
+      "best": ["Ryan Giggs"],
+      "bestScore": 632
+    },
+    {
+      "id": "games-only-club-middlesbrough",
+      "most": "games",
+      "filter": "club-middlesbrough",
+      "best": ["Mark Schwarzer"],
+      "bestScore": 332
+    },
+    {
+      "id": "games-only-club-newcastle-united",
+      "most": "games",
+      "filter": "club-newcastle-united",
+      "best": ["Shay Given"],
+      "bestScore": 354
+    },
+    {
+      "id": "games-only-club-southampton",
+      "most": "games",
+      "filter": "club-southampton",
+      "best": ["James Ward-Prowse"],
+      "bestScore": 343
+    },
+    {
+      "id": "games-only-club-sunderland",
+      "most": "games",
+      "filter": "club-sunderland",
+      "best": ["John O'Shea"],
+      "bestScore": 189
+    },
+    {
+      "id": "games-only-club-tottenham-hotspur",
+      "most": "games",
+      "filter": "club-tottenham-hotspur",
+      "best": ["Hugo Lloris"],
+      "bestScore": 361
+    },
+    {
+      "id": "games-only-club-west-bromwich-albion",
+      "most": "games",
+      "filter": "club-west-bromwich-albion",
+      "best": ["Chris Brunt"],
+      "bestScore": 269
+    },
+    {
+      "id": "games-only-club-west-ham-united",
+      "most": "games",
+      "filter": "club-west-ham-united",
+      "best": ["Mark Noble"],
+      "bestScore": 414
+    },
+    {
+      "id": "games-only-club-wolverhampton-wanderers",
+      "most": "games",
+      "filter": "club-wolverhampton-wanderers",
+      "best": ["Rúben Neves"],
+      "bestScore": 177
     },
     {
       "id": "bestSeason-only-english",

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import type { OffsideFriendsResult, OffsideGameResult } from "../../../lib/apiTypes";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
-import { questionTitle, ruleText } from "../data";
+import { questionLine, ruleText } from "../data";
 import { bestLine, pickIsOffside, pickSummary } from "../components/Parts";
 import { CODE_PATTERN } from "../protocol";
 import { OffsideShell } from "../Offside";
@@ -79,7 +79,7 @@ export default function Results() {
         <section key={i} className={ui.panel}>
           <span className={styles.kicker}>Round {i + 1}</span>
           <h3 className={styles.cardTitle} style={{ fontSize: "1.25rem" }}>
-            {questionTitle(q)}, {ruleText(q).replace(/^Max/, "max")}
+            {questionLine(q)}, {ruleText(q).replace(/^Max/, "max")}
           </h3>
           <ul className={styles.answers}>
             {answers.map((a) => (
