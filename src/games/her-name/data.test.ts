@@ -78,8 +78,18 @@ describe("the categories", () => {
     ["tennis", "Serena Williams"],
     ["born-before-1500", "Cleopatra"],
     ["american", "Kamala Harris"],
+    ["medicine", "Florence Nightingale"],
   ])("%s includes %s", (id, name) => {
     const w = women.find(name)!;
     expect(women.categories.get(id)).toContain(w.rank);
+  });
+
+  // Wikidata's "university teacher" once put anyone who'd taught a class among the doctors and nurses.
+  it.each([
+    ["medicine", "Cate Blanchett"],
+    ["medicine", "Hillary Clinton"],
+  ])("%s leaves out %s", (id, name) => {
+    const w = women.find(name)!;
+    expect(women.categories.get(id)).not.toContain(w.rank);
   });
 });

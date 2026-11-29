@@ -40,7 +40,9 @@ export const QUERIES = {
     ..."Q15839134 Q3779582 Q6337803 Q2732142 Q3546255 Q3055126 Q2310145 Q1662561 Q2055046 Q12119633 Q15634281 Q15142825".split(" "),
     ..."Q15839206 Q2114605".split(" "),
   ),
-  medicine: occ("Q39631", "Q186360", "Q1622272", "Q3368718", "Q774306"),
+  // Physician, nurse, pathologist, surgeon, psychiatrist, midwife, pediatrician, gynecologist. (Not "university teacher",
+  // which put every actress or politician who ever taught a class in here.)
+  medicine: occ("Q39631", "Q186360", "Q3368718", "Q774306", "Q211346", "Q185196", "Q1919436", "Q2640827"),
   thinkers: occ("Q4964182", "Q188094", "Q201788", "Q212980", "Q2306091"),
   artists: occ("Q1028181", "Q1281618", "Q33231", "Q644687", "Q483501"),
   "film-directors": occ("Q2526255"),
