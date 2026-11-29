@@ -48,7 +48,7 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 ## Adding a game
 
 1. Make a folder in `src/games/` with a component for the game, e.g. `src/games/my-game/MyGame.tsx`. Give its outer element its own colour tokens (see `ThinkTwice.module.css`), and call `useDocumentTitle("My Game · Yak Pack")`.
-2. Add an entry to `GAMES` in `src/games/index.ts`: its `slug` (the address), title, tagline, facts and component.
+2. Add an entry to `GAMES` in `src/games/index.ts`: its `slug` (the address), title, tagline, modes (Daily, Friends, and Solo only for games meant to be played alone) and component.
 3. Optionally, add a small preview picture for its card in `GamePreview` in `src/pages/YakPack.tsx`.
 
 That's all: the card on the Yak Pack page and the `/my-game` address appear automatically. Also add the address to `run_worker_first` in `wrangler.toml`, so its link previews work.

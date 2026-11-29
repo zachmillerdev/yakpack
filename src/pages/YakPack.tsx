@@ -1,6 +1,6 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
-import { GAMES, type Game } from "../games";
+import { GAMES, type Game, type GameMode } from "../games";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import Yak from "./Yak";
 import AccountButton from "./AccountButton";
@@ -117,6 +117,33 @@ export default function YakPack() {
   );
 }
 
+/** The chips on each game's card: how it can be played, each with its own colour and icon. */
+const MODE_LABELS: Record<GameMode, string> = { daily: "Daily", solo: "Solo", friends: "Friends" };
+
+const MODE_CLASSES: Record<GameMode, string> = { daily: styles.modeDaily, solo: styles.modeSolo, friends: styles.modeFriends };
+
+const MODE_ICONS: Record<GameMode, ReactNode> = {
+  daily: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="5" width="16" height="16" rx="2" />
+      <path d="M4 10h16M9 3v4M15 3v4" />
+    </svg>
+  ),
+  solo: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M5 21c0-4 3-6 7-6s7 2 7 6" />
+    </svg>
+  ),
+  friends: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9" cy="8" r="3.5" />
+      <circle cx="17" cy="9" r="2.8" />
+      <path d="M2.5 21c0-3.6 2.8-5.5 6.5-5.5s6.5 1.9 6.5 5.5M16 15.2c3 0 5.5 1.6 5.5 4.8" />
+    </svg>
+  ),
+};
+
 function GameCard({ game }: { game: Game }) {
   const progress = game.progress?.() ?? null;
   return (
@@ -125,9 +152,12 @@ function GameCard({ game }: { game: Game }) {
       <div className={styles.cardBody}>
         <h3 className={styles.cardTitle}>{game.title}</h3>
         <p className={styles.cardTagline}>{game.tagline}</p>
-        <ul className={styles.facts}>
-          {game.facts.map((f) => (
-            <li key={f}>{f}</li>
+        <ul className={styles.modes}>
+          {game.modes.map((m) => (
+            <li key={m} className={MODE_CLASSES[m]}>
+              {MODE_ICONS[m]}
+              {MODE_LABELS[m]}
+            </li>
           ))}
         </ul>
         <div className={styles.cardFoot}>

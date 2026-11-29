@@ -4,19 +4,13 @@ import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 // @ts-ignore: Node's types aren't installed (the app runs in browsers); this file runs in Node when building.
 import { readFileSync } from "node:fs";
 
-// Slice's category count, worked out here at build time so the app doesn't have to include the categories (and
-// their answers) just to show how many there are. Each category has one `title:` line (categories.test.ts checks
-// this count against the real one).
-const categoriesSource: string = readFileSync(new URL("./src/games/slice/categories.ts", import.meta.url), "utf8");
-const sliceCategoryCount = (categoriesSource.match(/^    title: "/gm) ?? []).length;
-
-// How many women Her name knows, for the Yak Pack card, without the card having to load the whole list.
+// How many women Her name knows, for its Name them all card, without the card having to load the whole list.
 const herNameWomen: number = JSON.parse(readFileSync(new URL("./src/games/her-name/data/women.json", import.meta.url), "utf8")).women
   .length;
 
 export default defineConfig({
   plugins: [react()],
-  define: { __SLICE_CATEGORY_COUNT__: JSON.stringify(sliceCategoryCount), __HER_NAME_WOMEN__: JSON.stringify(herNameWomen) },
+  define: { __HER_NAME_WOMEN__: JSON.stringify(herNameWomen) },
   build: {
     // TV browsers are old (LG's are Chromium 87, see README "Testing on a TV"): keep the CSS fallbacks they need, like
     // `min-height: 100vh` before `100dvh`, which the build drops for newer browsers alone.

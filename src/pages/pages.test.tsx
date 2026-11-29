@@ -26,7 +26,16 @@ describe("Yak Pack", () => {
       "Her name",
       "Think Twice",
     ]);
-    expect(cards[1]).toHaveTextContent(/Up to 8 players/);
+    expect(
+      within(cards[1])
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Daily", "Friends"]);
+    expect(
+      within(cards[6])
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Solo"]);
     await user.click(cards[6]);
     expect(location.current).toBe("/think-twice");
   });

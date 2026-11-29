@@ -304,7 +304,8 @@
   color: var(--muted);
 }
 
-.facts {
+/* How a game can be played: Daily in the dailies' gold, Friends blue, Solo violet. */
+.modes {
   list-style: none;
   margin: 4px 0 0;
   padding: 0;
@@ -313,12 +314,42 @@
   gap: 6px;
 }
 
-.facts li {
-  font: 500 0.75rem var(--f-mono);
-  padding: 2px 8px;
+.modes li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 7px;
+  border: 1px solid;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--muted);
+  font: 700 0.75rem var(--f-body);
+}
+
+.modes svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.modes .modeDaily {
+  border-color: rgba(240, 181, 74, 0.45);
+  background: rgba(240, 181, 74, 0.1);
+  color: var(--butter);
+}
+
+.modes .modeFriends {
+  border-color: rgba(143, 187, 232, 0.45);
+  background: rgba(143, 187, 232, 0.1);
+  color: #8fbbe8;
+}
+
+.modes .modeSolo {
+  border-color: rgba(185, 162, 240, 0.45);
+  background: rgba(185, 162, 240, 0.1);
+  color: #b9a2f0;
 }
 
 .cardFoot {
