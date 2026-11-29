@@ -143,6 +143,73 @@ export const CATEGORIES: Category[] = [
   { id: "married-actor", title: "Married to an actor", group: "married", note: "At any time, divorced or not." },
 ];
 
+/** How hard a category is: the Daily plays one of each, easy first. */
+export type Level = "easy" | "medium" | "hard";
+export const LEVELS: Level[] = ["easy", "medium", "hard"];
+
+/**
+ * Sorted by how many of a category's women are in the top 1,500 (Household name and Familiar), then cut into thirds,
+ * about 25 each so each third can go 21 days without a repeat. The first-name letters, and anything not listed, are
+ * medium.
+ */
+const EASY = new Set([
+  "actresses",
+  "american",
+  "born-1960-1979",
+  "married-actor",
+  "singers",
+  "born-1980s",
+  "models",
+  "actress-singers",
+  "american-singers",
+  "british",
+  "born-1990s",
+  "film-directors",
+  "born-1940-1959",
+  "actresses-1990-later",
+  "pop-singers",
+  "oscar-nominees",
+  "british-actresses",
+  "american-pop-singers",
+  "instrumentalists",
+  "matching-initials",
+  "dancers",
+  "singers-1990-later",
+  "born-1900-1939",
+  "oscar-actresses",
+]);
+const HARD = new Set([
+  "lived-to-90",
+  "american-athletes",
+  "born-1800s",
+  "law",
+  "german",
+  "born-1500-1799",
+  "royalty-before-1800",
+  "poets",
+  "born-in-south-america",
+  "scientists",
+  "born-in-africa",
+  "hyphenated-surnames",
+  "medicine",
+  "team-sports",
+  "korean",
+  "winter-sports",
+  "born-before-1500",
+  "russian",
+  "us-first-ladies",
+  "tennis",
+  "gymnastics-skating",
+  "japanese",
+  "soccer",
+  "track",
+  "swimmers",
+]);
+
+export function levelOf(id: string): Level {
+  return EASY.has(id) ? "easy" : HARD.has(id) ? "hard" : "medium";
+}
+
 /**
  * What goes before a category's title when it's played: "Name women who are" + "Scientists", but "Name women who" +
  * "Died before 40" for titles that start with what they did, "Name women whose" + "First name starts with M", and

@@ -1,0 +1,316 @@
+// Her name's Woman of the day: after each day's roll call, one woman from its hard round, with a photo and a short
+// summary, so people learn who she is. The nightly run picks her for each day it picks (today and the week ahead) and
+// saves everything her screen shows (the her_name_featured table), so players never wait on Wikipedia or Claude:
+//   1. Who: the best-known woman from the day's hard category who hasn't been featured yet, from data/featured.json
+//      (Familiar women, +2, made by scripts/her-name/build.mjs; the Worker can't hold the whole list).
+//   2. Her description, opening paragraph and photo from Wikipedia's page summary, and the photo's author and license
+//      from Wikimedia Commons. Only Commons photos (free to reuse); without one the screen shows her initials.
+//   3. Two plain sentences about her, written by Claude (Haiku) from that paragraph alone; if that fails, Wikipedia's
+//      first sentence.
+// Anything that goes wrong leaves the day without her (its screen is skipped) and is tried again the next night. Days
+// from before there was a Woman of the day get one too, the first night (with how many of their players named her).
+import Anthropic from "@anthropic-ai/sdk";
+import FEATURED from "../src/games/her-name/data/featured.json";
+import { levelOf } from "../src/games/her-name/categories";
+import type { Env } from "./env";
+
+/** [Wikidata number, English Wikipedia title], best known first, by category. */
+const CANDIDATES = FEATURED as unknown as Record<string, [number, string][]>;
+
+export const SUMMARY_MODEL = "claude-haiku-5-5";
+/** The daily_counts slot that counts the players who named the day's Woman of the day (score 1). */
+export const NAMED_HER_SLOT = -2;
+/** How many women to look up for a day, for one with a photo. */
+const PHOTO_TRIES = 3;
+
+/** What Wikipedia and Wikimedia ask automated clients to send. */
+const HEADERS = { "User-Agent": "her-name-daily/1.0", "Api-User-Agent": "her-name-daily/1.0" };
+
+export interface FeaturedWoman {
+  id: number;
+  name: string;
+  description: string | null;
+  summary: string;
+  photo: string | null;
+  credit: string | null;
+  photoPage: string | null;
+  url: string;
+}
+
+interface FeaturedRow {
+  woman_id: number;
+  name: string;
+  description: string | null;
+  summary: string;
+  photo_url: string | null;
+  photo_credit: string | null;
+  photo_page: string | null;
+  wiki_url: string;
+}
+
+export async function featuredOn(env: Env, day: string): Promise<FeaturedWoman | null> {
+  const r = await env.DB.prepare(
+    "SELECT woman_id, name, description, summary, photo_url, photo_credit, photo_page, wiki_url FROM her_name_featured WHERE day = ?",
+  )
+    .bind(day)
+    .first<FeaturedRow>();
+  return r
+    ? {
+        id: r.woman_id,
+        name: r.name,
+        description: r.description,
+        summary: r.summary,
+        photo: r.photo_url,
+        credit: r.photo_credit,
+        photoPage: r.photo_page,
+        url: r.wiki_url,
+      }
+    : null;
+}
+
+/**
+ * Pick and save the Woman of the day for every day up to `through` whose roll call is picked and who doesn't have her
+ * yet (the days ahead, and past days from before she existed). Days are done one at a time, in order, so no woman is
+ * featured twice.
+ */
+export async function ensureFeatured(env: Env, through: string): Promise<void> {
+  const [{ results: days }, { results: done }] = await Promise.all([
+    env.DB.prepare(
+      `SELECT day, item_ids FROM daily
+       WHERE game = 'her-name' AND day <= ? AND day NOT IN (SELECT day FROM her_name_featured) ORDER BY day`,
+    )
+      .bind(through)
+      .all<{ day: string; item_ids: string }>(),
+    env.DB.prepare("SELECT day, woman_id FROM her_name_featured").all<{ day: string; woman_id: number }>(),
+  ]);
+  // Each woman's latest day, for picking someone fresh (or, once a category runs out, whoever was longest ago).
+  const lastFeatured = new Map<number, string>();
+  for (const r of done) if ((lastFeatured.get(r.woman_id) ?? "") < r.day) lastFeatured.set(r.woman_id, r.day);
+
+  for (const { day, item_ids } of days) {
+    const category = hardestRound(JSON.parse(item_ids) as string[]);
+    const candidates = category ? CANDIDATES[category] : [];
+    if (!candidates.length) continue;
+    // Women not featured yet first, best known first; then whoever was featured longest ago.
+    const order = [
+      ...candidates.filter(([id]) => !lastFeatured.has(id)),
+      ...candidates.filter(([id]) => lastFeatured.has(id)).sort((a, b) => lastFeatured.get(a[0])!.localeCompare(lastFeatured.get(b[0])!)),
+    ];
+    try {
+      // The first of the next few who has a photo (her screen is much better with one), else the first found.
+      let page: WikiPage | null = null;
+      for (const [id, title] of order.slice(0, PHOTO_TRIES)) {
+        const found = await wikiPage(id, title);
+        page ??= found;
+        if (found?.photo) {
+          page = found;
+          break;
+        }
+      }
+      if (!page) continue;
+      const woman = await complete(env, page);
+      await env.DB.batch([
+        env.DB.prepare(
+          `INSERT OR IGNORE INTO her_name_featured
+             (day, woman_id, category, name, description, summary, photo_url, photo_credit, photo_page, wiki_url, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).bind(
+          day,
+          woman.id,
+          category,
+          woman.name,
+          woman.description,
+          woman.summary,
+          woman.photo,
+          woman.credit,
+          woman.photoPage,
+          woman.url,
+          Date.now(),
+        ),
+        // A day already played (one from before the Woman of the day): count who named her, from their saved rounds.
+        env.DB.prepare(
+          `INSERT INTO daily_counts (game, day, slot, score, n)
+           SELECT 'her-name', ?1, ?2, 1, n FROM (
+             SELECT COUNT(DISTINCT p.user_id) AS n
+             FROM daily_plays p JOIN games g ON g.id = p.game_id, json_each(g.settings, '$.rounds') r, json_each(r.value, '$.named') w
+             WHERE p.game = 'her-name' AND p.day = ?1 AND p.finished_at IS NOT NULL AND w.value = ?3
+           ) WHERE n > 0
+           ON CONFLICT (game, day, slot, score) DO NOTHING`,
+        ).bind(day, NAMED_HER_SLOT, woman.id),
+      ]);
+      lastFeatured.set(woman.id, day);
+    } catch (err) {
+      console.error("Woman of the day", day, category, err);
+    }
+  }
+}
+
+/** The day's hard round, or for a day from before rounds had levels, its hardest one with women to feature. */
+export function hardestRound(categories: string[]): string | undefined {
+  const usable = categories.filter((id) => CANDIDATES[id]?.length);
+  for (const level of ["hard", "medium", "easy"] as const) {
+    const id = usable.find((c) => levelOf(c) === level);
+    if (id) return id;
+  }
+  return undefined;
+}
+
+interface PageSummary {
+  type?: string;
+  title?: string;
+  description?: string;
+  extract?: string;
+  originalimage?: { source: string; width: number };
+  content_urls?: { desktop?: { page?: string } };
+}
+
+/** What her Wikipedia page gives (everything but the summary and the photo credit), or null if it has no usable one. */
+interface WikiPage {
+  id: number;
+  name: string;
+  description: string | null;
+  extract: string;
+  photo: { url: string; file: string } | null;
+  url: string;
+}
+
+async function wikiPage(id: number, title: string): Promise<WikiPage | null> {
+  const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`, {
+    headers: HEADERS,
+  });
+  if (!res.ok) return null;
+  const page = (await res.json()) as PageSummary;
+  const extract = page.extract?.trim();
+  if (page.type !== "standard" || !extract) return null;
+  return {
+    id,
+    name: (page.title ?? title).replace(/\s*\(.*\)$/, ""),
+    description: page.description ? page.description.charAt(0).toUpperCase() + page.description.slice(1) : null,
+    extract,
+    photo: commonsPhoto(page.originalimage),
+    url: page.content_urls?.desktop?.page ?? `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`,
+  };
+}
+
+/** Everything her screen shows: her page plus Claude's summary and the photo's credit. */
+async function complete(env: Env, page: WikiPage): Promise<FeaturedWoman> {
+  const { photo } = page;
+  const [summary, credit] = await Promise.all([summarize(env, page.name, page.extract), photo ? photoCredit(photo.file) : null]);
+  return {
+    id: page.id,
+    name: page.name,
+    description: page.description,
+    summary: summary ?? firstSentence(page.extract),
+    photo: photo?.url ?? null,
+    credit,
+    photoPage: photo ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.file.replace(/ /g, "_"))}` : null,
+    url: page.url,
+  };
+}
+
+/**
+ * Her page's photo, if it's on Wikimedia Commons (free to reuse: an English Wikipedia one may be a copyrighted image
+ * used under fair use), at 500 pixels wide or its own size if smaller.
+ */
+export function commonsPhoto(image: PageSummary["originalimage"]): { url: string; file: string } | null {
+  const m = image?.source.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/([0-9a-f])\/([0-9a-f]{2})\/([^/?#]+)/);
+  if (!image || !m) return null;
+  const [, a, ab, file] = m;
+  // Thumbnails of SVGs and the like come out as PNGs; only resize the usual photo files.
+  const url =
+    image.width > 500 && /\.(jpe?g|png|webp)$/i.test(file)
+      ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${a}/${ab}/${file}/500px-${file}`
+      : `https://upload.wikimedia.org/wikipedia/commons/${a}/${ab}/${file}`;
+  return { url, file: decodeURIComponent(file) };
+}
+
+/** "Henri Manuel, Public domain", from the photo's page on Commons, or null if it can't be read. */
+async function photoCredit(file: string): Promise<string | null> {
+  try {
+    const params = new URLSearchParams({
+      action: "query",
+      titles: `File:${file}`,
+      prop: "imageinfo",
+      iiprop: "extmetadata",
+      iiextmetadatafilter: "Artist|LicenseShortName",
+      format: "json",
+      formatversion: "2",
+    });
+    const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, { headers: HEADERS });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      query?: { pages?: { imageinfo?: { extmetadata?: Record<string, { value?: string }> }[] }[] };
+    };
+    const meta = data.query?.pages?.[0]?.imageinfo?.[0]?.extmetadata ?? {};
+    const artist = shortArtist(plainText(meta.Artist?.value ?? ""));
+    const license = plainText(meta.LicenseShortName?.value ?? "");
+    return [artist, license].filter(Boolean).join(", ") || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The photographer's name, short: without a source file it was cropped from ("Steffi_Graf.jpg : Mark Henckel") or
+ * what follows it in brackets, cut at a word if still long.
+ */
+export function shortArtist(artist: string): string {
+  const name = artist
+    .replace(/^.*\.(jpe?g|png|tiff?|webp)\s*:\s*/i, "")
+    .replace(/\s*[(;].*$/, "")
+    .trim();
+  return name.length <= 60 ? name : `${name.slice(0, 60).replace(/\s+\S*$/, "")}…`;
+}
+
+/** Text without its HTML tags and entities, on one line. */
+export function plainText(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&[a-z]+;/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function firstSentence(text: string): string {
+  return text.match(/^.+?[.!?](?=\s+[A-Z]|$)/s)?.[0] ?? text;
+}
+
+/** Two short sentences about her from Wikipedia's opening paragraph, or null if Claude can't be reached. */
+async function summarize(env: Env, name: string, extract: string): Promise<string | null> {
+  if (!env.ANTHROPIC_API_KEY) return null;
+  try {
+    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1 });
+    const response = await client.messages.create({
+      model: SUMMARY_MODEL,
+      max_tokens: 4000,
+      output_config: { effort: "low" },
+      messages: [{ role: "user", content: summaryPrompt(name, extract) }],
+    });
+    if (response.stop_reason !== "end_turn") return null;
+    const text = response.content
+      .flatMap((b) => (b.type === "text" ? [b.text] : []))
+      .join("")
+      .trim()
+      .replace(/^"|"$/g, "");
+    return text.length >= 20 && text.length <= 400 ? text : null;
+  } catch (err) {
+    console.error("Woman of the day summary", name, err);
+    return null;
+  }
+}
+
+export function summaryPrompt(name: string, extract: string): string {
+  return `A word game about famous women ends by showing players one woman they may only half know, with a short note so they learn who she is. Write that note for ${name}.
+
+Use only facts from this Wikipedia text:
+
+<text>
+${extract}
+</text>
+
+Write two short sentences, under 45 words in all: what she is best known for, and why it matters or one striking fact. Plain, warm words for a general reader. Her name is shown in big letters just above, so don't use it: start with "She" (like "She ruled Russia for 34 years…"). Don't give her birth and death years. Reply with the two sentences only.`;
+}

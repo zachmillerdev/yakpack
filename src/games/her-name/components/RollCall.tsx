@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
-import { getCategory, promptLead } from "../categories";
+import { getCategory, levelOf, promptLead } from "../categories";
 import { DAILY_ROUNDS, ROUND_SECONDS, TIERS } from "../settings";
 import { loadWomen, type Woman, type Women } from "../women";
-import { fetchLeftovers, finishRollCall, startRollCall } from "../lib/dailyApi";
+import { LEVEL_NAMES, fetchLeftovers, fetchWoman, finishRollCall, startRollCall, type FeaturedWoman } from "../lib/dailyApi";
 import { introSeen, rememberIntro } from "../../../lib/daily/intro";
 import { pickTagNames, saveTagNames } from "../lib/cardNames";
 import NamingBox, { NamedList, TierBadge, lifespan } from "./NamingBox";
+import { WomanCard } from "./WomanOfTheDay";
 import { startMusic, stopMusic } from "../../../lib/sound";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import ui from "../../ballpark/components/ui.module.css";
@@ -82,6 +83,10 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
   const [error, setError] = useState<string | null>(null);
   /** The last round's save: null while it's on its way. */
   const [saving, setSaving] = useState<"failed" | "saved" | null>(null);
+  /** The day's Woman of the day, read once it's saved (undefined until then; null if there's none to show). */
+  const [featured, setFeatured] = useState<{ woman: FeaturedWoman; named: number; players: number } | null | undefined>(undefined);
+  /** On her screen, between the last round and the results. */
+  const [showWoman, setShowWoman] = useState(false);
   const setProgress = useCallback(
     (p: Progress | null) => {
       saveProgress(day, p);
@@ -134,7 +139,13 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
         () => {
           // For the home card's name tags.
           saveTagNames(day, pickTagNames(w, p.named.flat()));
-          setSaving("saved");
+          // Then the Woman of the day, if the day has one (old days don't): her screen comes before the results.
+          return fetchWoman(day)
+            .then(
+              (r) => setFeatured(r.woman ? { woman: r.woman, named: r.named, players: r.players } : null),
+              () => setFeatured(null),
+            )
+            .finally(() => setSaving("saved"));
         },
         () => setSaving("failed"),
       );
@@ -173,6 +184,11 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
   const allowed = new Set(women.categories.get(category?.id ?? "") ?? []);
   const named = womenOf(women, progress.named[progress.round]);
   const last = progress.round === progress.categories.length - 1;
+  const level = levelOf(progress.categories[progress.round]);
+  const finish = () => {
+    setProgress(null);
+    onFinished();
+  };
   const top = (
     <div className={styles.topBar}>
       <button className={`${styles.back} ${styles.backBtn}`} type="button" onClick={onExit}>
@@ -180,7 +196,12 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
       </button>
       <div className={styles.topTools}>
         <span className={ui.muted}>
-          Round {progress.round + 1} of {progress.categories.length}
+          {!showWoman && (
+            <>
+              <span className={`${styles.levelTag} ${styles[level]}`}>{LEVEL_NAMES[level]}</span> · Round {progress.round + 1} of{" "}
+              {progress.categories.length}
+            </>
+          )}
         </span>
         <SoundToggle className={styles.sound} />
       </div>
@@ -290,6 +311,21 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
     );
   }
 
+  if (showWoman && featured) {
+    const namedHer = progress.named.some((ids) => ids.includes(featured.woman.id));
+    return (
+      <div className={`${styles.wrap} ${styles.full}`}>
+        {top}
+        <div className={styles.wotdScreen}>
+          <WomanCard woman={featured.woman} namedHer={namedHer} named={featured.named} players={featured.players} big />
+          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={finish} autoFocus>
+            See your results
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Round over: your score, the most famous ones you missed, and your deepest cut.
   const namedIds = new Set(progress.named[progress.round]);
   const misses = [...allowed]
@@ -342,13 +378,13 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
               if (saving === "failed") {
                 setSaving(null);
                 void save(progress, women);
-              } else {
-                setProgress(null);
-                onFinished();
-              }
+              } else if (featured) {
+                setShowWoman(true);
+                window.scrollTo(0, 0);
+              } else finish();
             }}
           >
-            {saving === null ? "Saving…" : saving === "failed" ? "Try again" : "See your results"}
+            {saving === null ? "Saving…" : saving === "failed" ? "Try again" : featured ? "Next" : "See your results"}
           </button>
         </>
       ) : (

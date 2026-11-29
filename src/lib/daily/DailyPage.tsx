@@ -30,6 +30,8 @@ interface PageProps {
   Detail?: ComponentType<{ r: Finished }>;
   /** Under the day's name on the results' score card (Dibs: the grid's theme). */
   Badge?: ComponentType<{ r: Finished }>;
+  /** A card under the item-by-item list on the results page (Her name: the Woman of the day). */
+  Extra?: ComponentType<{ r: Finished }>;
 }
 
 export interface DailyRoomProps {
@@ -47,7 +49,7 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
  * waits for you if you leave); once it's done, your results: your score on everyone's curve, and your Top % for
  * each item.
  */
-export function DailyPage({ info, Shell, Room, Detail, Badge }: PageProps) {
+export function DailyPage({ info, Shell, Room, Detail, Badge, Extra }: PageProps) {
   const { day = "" } = useParams();
   const navigate = useNavigate();
   const api = useMemo(() => dailyApi(info), [info]);
@@ -112,7 +114,7 @@ export function DailyPage({ info, Shell, Room, Detail, Badge }: PageProps) {
   if (results.status === "finished") {
     return (
       <Shell back={back} logo={false}>
-        <DailyResultsView r={results} isToday={isToday} info={info} share={api.shareResults} Detail={Detail} Badge={Badge} />
+        <DailyResultsView r={results} isToday={isToday} info={info} share={api.shareResults} Detail={Detail} Badge={Badge} Extra={Extra} />
       </Shell>
     );
   }
@@ -186,6 +188,7 @@ function DailyResultsView({
   share: shareResults,
   Detail,
   Badge,
+  Extra,
 }: {
   r: Finished;
   isToday: boolean;
@@ -193,12 +196,17 @@ function DailyResultsView({
   share: (day: string) => Promise<"shared" | "copied" | "failed">;
   Detail?: ComponentType<{ r: Finished }>;
   Badge?: ComponentType<{ r: Finished }>;
+  Extra?: ComponentType<{ r: Finished }>;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const [shared, setShared] = useState<string | null>(null);
   const here = useLocation().pathname;
   const fromHome = useFromHome();
   const players = playerCount(r.counts);
+  const label = (id: string) => {
+    const l = info.itemLabel?.(id);
+    return l ? <span className={`${styles.catLabel} ${l.className ?? ""}`}>{l.text}</span> : null;
+  };
   const top = topPercent(r.counts, r.total);
   const share = async () => {
     const result = await shareResults(r.day);
@@ -208,7 +216,7 @@ function DailyResultsView({
 
   return (
     <>
-      <div className={`${styles.resultsGrid} ${info.evenCards && open == null ? styles.even : ""}`}>
+      <div className={`${styles.resultsGrid} ${info.evenCards && open == null && !Extra ? styles.even : ""}`}>
         <section className={`${ui.panel} ${styles.summary}`}>
           <div>
             <span className={styles.kicker}>
@@ -259,45 +267,51 @@ function DailyResultsView({
           </div>
         </section>
 
-        {Detail ? (
-          <Detail r={r} />
-        ) : (
-          <section className={ui.panel}>
-            <span className={styles.kicker}>
-              {capitalize(info.itemWord)} by {info.itemWord}
-            </span>
-            <ul className={styles.cats}>
-              {r.items.map((c, i) => {
-                const itemTop = topPercent(c.counts, c.score);
-                const isOpen = open === i;
-                const itemMax = scaleMax(info.itemMax, c.counts);
-                return (
-                  <li key={`${i}-${c.id}`} className={styles.cat}>
-                    <button className={styles.catBtn} type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
-                      <span className={styles.catTitle}>{c.title}</span>
-                      <span className={styles.catScore}>{c.score}</span>
-                      {/* "First to play" is already at the top; no need to repeat it on every item. */}
-                      {itemTop != null && <TopPill top={itemTop} />}
-                      <span className={styles.meter} aria-hidden="true">
-                        <i style={{ width: `${Math.min(100, (100 * c.score) / itemMax)}%` }} />
-                      </span>
-                    </button>
-                    {isOpen && (
-                      <div className={styles.catOpen}>
-                        {itemTop != null && <DailyCurve counts={c.counts} score={c.score} max={itemMax} height={96} />}
-                        <p className={styles.curveNote}>
-                          You scored {c.score}
-                          {info.itemMax == null ? " points" : ` of ${info.itemMax}`}
-                          {itemTop != null ? `: Top ${itemTop}% on this ${info.itemWord}` : ""}.
-                        </p>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
+        <div className={styles.column}>
+          {Detail ? (
+            <Detail r={r} />
+          ) : (
+            <section className={ui.panel}>
+              <span className={styles.kicker}>
+                {capitalize(info.itemWord)} by {info.itemWord}
+              </span>
+              <ul className={styles.cats}>
+                {r.items.map((c, i) => {
+                  const itemTop = topPercent(c.counts, c.score);
+                  const isOpen = open === i;
+                  const itemMax = scaleMax(info.itemMax, c.counts);
+                  return (
+                    <li key={`${i}-${c.id}`} className={styles.cat}>
+                      <button className={styles.catBtn} type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
+                        <span className={styles.catTitle}>
+                          {label(c.id)}
+                          {c.title}
+                        </span>
+                        <span className={styles.catScore}>{c.score}</span>
+                        {/* "First to play" is already at the top; no need to repeat it on every item. */}
+                        {itemTop != null && <TopPill top={itemTop} />}
+                        <span className={styles.meter} aria-hidden="true">
+                          <i style={{ width: `${Math.min(100, (100 * c.score) / itemMax)}%` }} />
+                        </span>
+                      </button>
+                      {isOpen && (
+                        <div className={styles.catOpen}>
+                          {itemTop != null && <DailyCurve counts={c.counts} score={c.score} max={itemMax} height={96} />}
+                          <p className={styles.curveNote}>
+                            You scored {c.score}
+                            {info.itemMax == null ? " points" : ` of ${info.itemMax}`}
+                            {itemTop != null ? `: Top ${itemTop}% on this ${info.itemWord}` : ""}.
+                          </p>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+          {Extra && <Extra r={r} />}
+        </div>
       </div>
       <div className={styles.foot}>
         <Link className={styles.textLink} to={info.past.path}>

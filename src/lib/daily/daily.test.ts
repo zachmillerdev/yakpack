@@ -10,6 +10,7 @@ import {
   daysBetween,
   nextDailyAt,
   pickDailyItems,
+  pickDailySlots,
   scoreCurve,
   topBand,
   topPercent,
@@ -114,6 +115,30 @@ describe("picking a day's items (Slice's categories here)", () => {
       expect(new Set(picked.map((id) => id[0])).size).toBe(3);
       expect(picked.filter((id) => id.endsWith("*")).length).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+describe("picking a day's items in set places (Her name: easy, medium, hard)", () => {
+  const ids = ["e1", "e2", "m1", "m2", "h1", "h2"];
+  const slot = (id: string) => "emh".indexOf(id[0]);
+
+  it("fills each place from its own items, in order", () => {
+    for (let i = 0; i < 20; i++) expect(pickDailySlots(ids, new Map(), 3, slot).map((id) => id[0])).toEqual(["e", "m", "h"]);
+  });
+
+  it("leaves out recent items, and groups already in the day", () => {
+    const recent = new Map([
+      ["e1", 2],
+      ["m2", 5],
+    ]);
+    const group = (id: string) => ({ e2: "music", m1: "music" })[id];
+    // e2 is the only fresh easy one; m1 shares its group, so the medium is m2 even though it's recent.
+    expect(pickDailySlots(ids, recent, 3, slot, Math.random, group).slice(0, 2)).toEqual(["e2", "m2"]);
+  });
+
+  it("repeats a group rather than leave a place empty, and skips a place with nothing", () => {
+    const group = () => "same";
+    expect(pickDailySlots(["e1", "m1"], new Map(), 3, slot, Math.random, group)).toEqual(["e1", "m1"]);
   });
 });
 

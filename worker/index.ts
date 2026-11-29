@@ -55,11 +55,12 @@ import { SLICE_DAILY } from "./slice-daily";
 import { BALLPARK_DAILY } from "./ballpark-daily";
 import { HER_NAME_DAILY } from "./her-name-daily";
 import { herNameRoutes } from "./her-name";
+import { ensureFeatured } from "./her-name-featured";
 import { DIBS_DAILY } from "./dibs-daily";
 import { dibsRoutes } from "./dibs";
 import { OFFSIDE_DAILY } from "./offside-daily";
 import { offsideRoutes } from "./offside";
-import { DAY_PATTERN, dailyDay } from "../src/lib/daily/daily";
+import { DAY_PATTERN, addDays, dailyDay } from "../src/lib/daily/daily";
 
 export { BallparkRoom } from "./ballpark-room";
 export { SliceRoom } from "./slice-room";
@@ -287,9 +288,13 @@ async function dailyRoutes(request: Request, env: Env, game: DailyGameName, rest
 }
 
 export default {
-  /** Nightly: make sure each game's daily for today and the next week is picked. */
+  /** Nightly: make sure each game's daily for today and the next week is picked (and Her name's Woman of the day). */
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    for (const { daily } of Object.values(DAILY_GAMES)) ctx.waitUntil(ensureDays(env, daily, dailyDay(), DAYS_AHEAD + 1));
+    for (const { daily } of Object.values(DAILY_GAMES)) {
+      const picked = ensureDays(env, daily, dailyDay(), DAYS_AHEAD + 1);
+      // Her name: then each of those days' Woman of the day (her-name-featured.ts).
+      ctx.waitUntil(daily === HER_NAME_DAILY ? picked.then(() => ensureFeatured(env, addDays(dailyDay(), DAYS_AHEAD))) : picked);
+    }
   },
 
   async fetch(request: Request, env: Env): Promise<Response> {

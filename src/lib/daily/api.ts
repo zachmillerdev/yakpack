@@ -35,6 +35,8 @@ export interface DailyInfo {
   bareScore?: boolean;
   /** What the total is counted in, for the results page ("goals"), in place of "points". */
   unit?: (r: Extract<DailyResults, { status: "finished" }>) => string;
+  /** A small label over an item's title on the results page (Her name: how hard its round was), with its own class. */
+  itemLabel?: (id: string) => { text: string; className?: string } | null;
   /** The results page's button to the full game ("See answers"). */
   answersLabel?: string;
   /** The share's line for the items, in place of a square each ("HR · 2B · K" for Ballpark): from your score in each. */

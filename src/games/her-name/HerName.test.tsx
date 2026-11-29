@@ -191,6 +191,49 @@ describe("playing a roll call", () => {
     );
   });
 
+  it("shows the Woman of the day after the last round, then the results", async () => {
+    localStorage.setItem(
+      `her-name-roll-call-${day}`,
+      JSON.stringify({
+        categories: ["singers", "comedians", "scientists"],
+        round: 2,
+        phase: "play",
+        endsAt: Date.now() - 1000,
+        named: [[], [], [7186]],
+      }),
+    );
+    api({
+      [`GET /api/her-name/daily/${day}/results`]: { status: "in_progress", day, number: 12 } satisfies DailyResults,
+      [`POST /api/her-name/daily/${day}/finish`]: { gameId: "g_1", total: 2 },
+      [`GET /api/her-name/daily/${day}/woman`]: {
+        woman: {
+          id: 7186,
+          name: "Marie Curie",
+          description: "Polish-French physicist and chemist (1867–1934)",
+          summary: "The first woman to win a Nobel Prize.",
+          photo: null,
+          credit: null,
+          photoPage: null,
+          url: "https://en.wikipedia.org/wiki/Marie_Curie",
+        },
+        named: 2,
+        players: 5,
+      },
+    });
+    const { user } = renderApp(`/her-name/daily/${day}`);
+    expect(await screen.findByText("Time's up!")).toBeInTheDocument();
+    expect(screen.getByText("Hard")).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Next" }));
+    expect(screen.getByRole("heading", { name: "Marie Curie" })).toBeInTheDocument();
+    expect(screen.getByText("The first woman to win a Nobel Prize.")).toBeInTheDocument();
+    expect(screen.getByText("You named her · 40% of players named her")).toBeInTheDocument();
+    expect(screen.getByText("MC")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Wikipedia ›" })).toHaveAttribute("href", "https://en.wikipedia.org/wiki/Marie_Curie");
+    await user.click(screen.getByRole("button", { name: "See your results" }));
+    await waitFor(() => expect(calls.filter((c) => c.path.endsWith("/results")).length).toBeGreaterThan(1));
+    expect(localStorage.getItem(`her-name-roll-call-${day}`)).toBeNull();
+  });
+
   it("carries on where you were after a reload", async () => {
     localStorage.setItem(
       `her-name-roll-call-${day}`,
@@ -232,6 +275,50 @@ it("shares a roll call with hearts for each tier, and no topics", async () => {
   await user.click(await screen.findByRole("button", { name: "Share" }));
   expect(await screen.findByRole("button", { name: "Copied!" })).toBeInTheDocument();
   expect(await navigator.clipboard.readText()).toBe(`Her name #12 · 3 points\n🤍3 🩷0 ❤️0 ❤️‍🔥0\n${window.location.origin}/her-name`);
+});
+
+it("shows each round's level and the Woman of the day on the results", async () => {
+  api({
+    [`GET /api/her-name/daily/${day}/results`]: {
+      status: "finished",
+      day,
+      number: 12,
+      total: 3,
+      counts: [[3, 1]],
+      items: [
+        { id: "singers", title: "Singers", score: 2, counts: [[2, 1]] },
+        { id: "comedians", title: "Comedians", score: 1, counts: [[1, 1]] },
+        { id: "scientists", title: "Scientists", score: 0, counts: [[0, 1]] },
+      ],
+      gameId: "g_1",
+    } satisfies DailyResults,
+    "GET /api/games/g_1": game(),
+    [`GET /api/her-name/daily/${day}/woman`]: {
+      woman: {
+        id: 99,
+        name: "Cleopatra",
+        description: "Queen of Egypt",
+        summary: "The last active ruler of the Ptolemaic Kingdom.",
+        photo: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Cleopatra.jpg",
+        credit: "Someone, CC BY-SA 4.0",
+        photoPage: "https://commons.wikimedia.org/wiki/File:Cleopatra.jpg",
+        url: "https://en.wikipedia.org/wiki/Cleopatra",
+      },
+      named: 1,
+      players: 1,
+    },
+  });
+  renderApp(`/her-name/daily/${day}`);
+  expect(await screen.findByRole("heading", { name: "Cleopatra" })).toBeInTheDocument();
+  expect(screen.getByText("Easy")).toBeInTheDocument();
+  expect(screen.getByText("Medium")).toBeInTheDocument();
+  expect(screen.getByText("Hard")).toBeInTheDocument();
+  // The only player: no percentage yet.
+  expect(screen.getByText("You missed her")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Photo: Someone, CC BY-SA 4.0" })).toHaveAttribute(
+    "href",
+    "https://commons.wikimedia.org/wiki/File:Cleopatra.jpg",
+  );
 });
 
 function game(): HerNameGameResult {

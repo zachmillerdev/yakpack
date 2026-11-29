@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import file from "./data/women.json";
 import { parseWomen, type WomenFile } from "./women";
-import { CATEGORIES } from "./categories";
+import { CATEGORIES, LEVELS, levelOf } from "./categories";
 import { TIERS } from "./settings";
 
 const women = parseWomen(file as unknown as WomenFile);
@@ -68,6 +68,15 @@ describe("the women list", () => {
 });
 
 describe("the categories", () => {
+  it("has enough of each level for 21 days without a repeat, easy ones knowing more women than hard ones", () => {
+    const daily = CATEGORIES.filter((c) => !c.retired && !c.id.startsWith("letter-"));
+    const known = (id: string) => (women.categories.get(id) ?? []).filter((r) => r < TIERS[1].upTo).length;
+    for (const level of LEVELS) expect(daily.filter((c) => levelOf(c.id) === level).length, level).toBeGreaterThan(21);
+    const of = (level: string) => daily.filter((c) => levelOf(c.id) === level).map((c) => known(c.id));
+    expect(Math.min(...of("easy"))).toBeGreaterThan(Math.max(...of("hard")));
+    expect(Math.min(...of("medium"))).toBeGreaterThan(Math.max(...of("hard")) / 2);
+  });
+
   it.each(CATEGORIES.filter((c) => !c.retired).map((c) => [c.id]))("%s is in the list and big enough", (id) => {
     const ranks = women.categories.get(id) ?? [];
     if (CLOSED_LISTS.has(id)) expect(ranks.length).toBeGreaterThanOrEqual(40);

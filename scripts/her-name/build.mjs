@@ -213,3 +213,19 @@ const data = {
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(data));
 console.log(`Wrote ${path.relative(process.cwd(), OUT)} (${(fs.statSync(OUT).size / 1e6).toFixed(1)} MB)`);
+
+// Who can be a day's Woman of the day (worker/her-name-featured.ts), small enough for the Worker: for each category,
+// its Familiar women (+2: ranks 300 to 1,499) in fame order, topped up from Under the radar (to 5,999) if there are
+// too few, each with her English Wikipedia title. [Wikidata number, title] pairs. Keep the ranks in step with TIERS
+// in src/games/her-name/settings.ts.
+const FEATURED_PER_CATEGORY = 30;
+const featured = {};
+for (const [id, gaps] of Object.entries(categories)) {
+  let rank = 0;
+  const titled = gaps.map((g, i) => (rank = i ? rank + g : g)).filter((r) => women[r].title);
+  const picks = [...titled.filter((r) => r >= 300 && r < 1500), ...titled.filter((r) => r >= 1500 && r < 6000)];
+  featured[id] = picks.slice(0, FEATURED_PER_CATEGORY).map((r) => [women[r].id, women[r].title]);
+}
+const FEATURED_OUT = path.join(path.dirname(OUT), "featured.json");
+fs.writeFileSync(FEATURED_OUT, JSON.stringify(featured));
+console.log(`Wrote ${path.relative(process.cwd(), FEATURED_OUT)} (${Math.round(fs.statSync(FEATURED_OUT).size / 1e3)} kB)`);

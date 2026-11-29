@@ -85,6 +85,11 @@ export interface DailyGame {
   poolId?: (id: string) => string;
   /** Days before an item can come back, if not REPEAT_WINDOW_DAYS (for a game with only a few items, like Dibs' 12 themes). */
   repeatWindow?: number;
+  /**
+   * Which place in the day (0 to perDay - 1) an item goes in, for a game whose days go in a set order (Her name: easy,
+   * medium, hard). Each place gets one of its own items. Leave out for any order.
+   */
+  slot?: (id: string) => number;
 }
 
 // ── Picking a day's items ───────────────────────────────────────────────
@@ -103,16 +108,7 @@ export function pickDailyItems(
   random: () => number = Math.random,
   group: (id: string) => string | string[] | undefined = () => undefined,
 ): string[] {
-  const shuffle = (items: string[]) => {
-    const a = [...items];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
-  const stale = shuffle(ids.filter((id) => recent.has(id))).sort((a, b) => recent.get(b)! - recent.get(a)!);
-  const order = [...shuffle(ids.filter((id) => !recent.has(id))), ...stale];
+  const order = freshFirst(ids, recent, random);
   const picked: string[] = [];
   const groups = new Set<string>();
   for (const id of order) {
@@ -124,6 +120,49 @@ export function pickDailyItems(
   }
   // Not enough without repeating a group: fill up anyway.
   for (const id of order) if (picked.length < count && !picked.includes(id)) picked.push(id);
+  return picked;
+}
+
+/** The items shuffled, the ones not used lately first, then the recent ones, the furthest away first. */
+function freshFirst(ids: string[], recent: Map<string, number>, random: () => number): string[] {
+  const shuffle = (items: string[]) => {
+    const a = [...items];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const stale = shuffle(ids.filter((id) => recent.has(id))).sort((a, b) => recent.get(b)! - recent.get(a)!);
+  return [...shuffle(ids.filter((id) => !recent.has(id))), ...stale];
+}
+
+/**
+ * Like pickDailyItems, but one item for each of `count` places in order, each from the items whose `slot` is that
+ * place (Her name: an easy category, then a medium one, then a hard one). Groups still can't repeat across the day,
+ * unless a place has no other way to be filled.
+ */
+export function pickDailySlots(
+  ids: string[],
+  recent: Map<string, number>,
+  count: number,
+  slot: (id: string) => number,
+  random: () => number = Math.random,
+  group: (id: string) => string | string[] | undefined = () => undefined,
+): string[] {
+  const groups = new Set<string>();
+  const picked: string[] = [];
+  for (let s = 0; s < count; s++) {
+    const order = freshFirst(
+      ids.filter((id) => slot(id) === s),
+      recent,
+      random,
+    );
+    const id = order.find((x) => ![group(x) ?? []].flat().some((k) => groups.has(k))) ?? order[0];
+    if (id == null) continue;
+    picked.push(id);
+    [group(id) ?? []].flat().forEach((k) => groups.add(k));
+  }
   return picked;
 }
 

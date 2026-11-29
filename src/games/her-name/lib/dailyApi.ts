@@ -3,9 +3,11 @@
 import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
 import type { HerNameGameResult } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
-import { getCategory } from "../categories";
+import { getCategory, levelOf } from "../categories";
 import { TIERS } from "../settings";
 import { loadWomen } from "../women";
+
+export const LEVEL_NAMES = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
 /** "Roll call #12" */
 export const rollCallName = (number: number) => `Roll call #${number}`;
@@ -21,6 +23,7 @@ export const HER_NAME_DAILY_INFO: DailyInfo = {
   past: { label: "Past roll calls", path: "/her-name/past-roll-calls" },
   evenCards: true,
   answersLabel: "See your names",
+  itemLabel: (id) => ({ text: LEVEL_NAMES[levelOf(id)], className: `level-${levelOf(id)}` }),
   // Two lines: "Her name #12 · 79 points · Top 12%", then how many of each tier you named in all: "🤍9 🩷5 ❤️2 ❤️‍🔥2".
   // No topics: they'd spoil the surprise for friends who haven't played.
   shareText: async (r, top) => {
@@ -64,4 +67,26 @@ export async function finishRollCall(day: string, rounds: { points: number; name
   if (res.status === 409) return "finished";
   if (!res.ok) throw new Error(`Couldn't save (${res.status})`);
   return "saved";
+}
+
+/** The day's Woman of the day (worker/her-name-featured.ts), saved by the nightly run. */
+export interface FeaturedWoman {
+  id: number;
+  name: string;
+  /** Wikipedia's one line: "Polish-French physicist and chemist (1867–1934)" */
+  description: string | null;
+  /** Two sentences about her, written by Claude from Wikipedia. */
+  summary: string;
+  photo: string | null;
+  /** "Henri Manuel, Public domain" */
+  credit: string | null;
+  photoPage: string | null;
+  url: string;
+}
+
+/** The day's Woman of the day (null if it has none) and how many of its players named her. Only once you've finished it. */
+export async function fetchWoman(day: string): Promise<{ woman: FeaturedWoman | null; named: number; players: number }> {
+  const res = await fetch(`/api/her-name/daily/${day}/woman`, { credentials: "same-origin" });
+  if (!res.ok) throw new Error(`Couldn't load the Woman of the day (${res.status})`);
+  return (await res.json()) as { woman: FeaturedWoman | null; named: number; players: number };
 }

@@ -5,7 +5,7 @@ import worker from "./index";
 import { mergeStatements } from "./auth";
 import { HER_NAME_DAILY } from "./her-name-daily";
 import { ensureDays } from "./daily";
-import { getCategory } from "../src/games/her-name/categories";
+import { getCategory, levelOf } from "../src/games/her-name/categories";
 import { dailyDay } from "../src/lib/daily/daily";
 import type { DailyResults, DailyToday, HerNameGameResult } from "../src/lib/apiTypes";
 import { call, getJson, newGuest } from "./test/helpers";
@@ -28,9 +28,31 @@ const rounds = (a: number, b: number, c = 0) => ({
 const day = dailyDay();
 
 describe("the Daily roll call", () => {
+  it("picks an easy round, then a medium one, then a hard one, and none again within 21 days", async () => {
+    await ensureDays(env, HER_NAME_DAILY, "2029-01-01", 120);
+    const { results } = await env.DB.prepare(
+      "SELECT item_ids FROM daily WHERE game = 'her-name' AND day >= '2029-01-01' ORDER BY day",
+    ).all<{ item_ids: string }>();
+    const days = results.map((r) => JSON.parse(r.item_ids) as string[]);
+    expect(days.every((ids) => ids.map(levelOf).join() === "easy,medium,hard")).toBe(true);
+    // Letters are one item, "letter", for repeats.
+    const last = new Map<string, number>();
+    let closest = Infinity;
+    days.forEach((ids, d) =>
+      ids.forEach((id) => {
+        const item = id.startsWith("letter-") ? "letter" : id;
+        if (last.has(item)) closest = Math.min(closest, d - last.get(item)!);
+        last.set(item, d);
+      }),
+    );
+    expect(closest).toBeGreaterThan(21);
+  });
+
   it("picks three rounds a day, never two from the same group", async () => {
     await ensureDays(env, HER_NAME_DAILY, "2027-01-01", 30);
-    const { results } = await env.DB.prepare("SELECT item_ids FROM daily WHERE game = 'her-name' AND day >= '2027-01-01'").all<{
+    const { results } = await env.DB.prepare(
+      "SELECT item_ids FROM daily WHERE game = 'her-name' AND day BETWEEN '2027-01-01' AND '2027-01-30'",
+    ).all<{
       item_ids: string;
     }>();
     expect(results).toHaveLength(30);

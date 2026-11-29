@@ -186,7 +186,12 @@ describe("grading (Think Twice)", () => {
 });
 
 describe("the nightly run", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it("picks today and the next 7 days for each daily game", async () => {
+    // Her name's Woman of the day would look women up on Wikipedia: no network here (her-name-featured.test.ts).
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const ctx = createExecutionContext();
     await worker.scheduled(createScheduledController({ cron: "0 4 * * *" }), env, ctx);
     await waitOnExecutionContext(ctx);

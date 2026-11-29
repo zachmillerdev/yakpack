@@ -3,15 +3,17 @@
 // only that the request has the right shape, which is all the trust the game needs.
 //   POST /api/her-name/daily/:day/start    Starting a day's roll call (counts toward your streak; once only)
 //   POST /api/her-name/daily/:day/finish   Your points and the women you named, per round
+//   GET  /api/her-name/daily/:day/woman    The day's Woman of the day, once you've finished it, and how many named her
 //   GET  /api/her-name/list                Every woman you've named in "Name them all"
 //   POST /api/her-name/list                Add women to it: { ids: [36153, …] }
 import type { Env } from "./env";
 import { currentUser, type User } from "./session";
-import { finishPlayStatements, getDay, hasFinished, startPlay } from "./daily";
+import { COUNTS_TTL_MS, dayCounts, finishPlayStatements, getDay, hasFinished, myPlay, startPlay } from "./daily";
+import { NAMED_HER_SLOT, featuredOn } from "./her-name-featured";
 import { saveGameSummary } from "./history";
 import { HER_NAME_DAILY } from "./her-name-daily";
 import { GAME, MAX_ROUND_POINTS } from "../src/games/her-name/settings";
-import { DAY_PATTERN } from "../src/lib/daily/daily";
+import { DAY_PATTERN, playerCount } from "../src/lib/daily/daily";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
@@ -29,8 +31,9 @@ async function limited(env: Env, user: User): Promise<boolean> {
 /** A Her name address, or null if it isn't one. */
 export async function herNameRoutes(request: Request, env: Env, pathname: string): Promise<Response | null> {
   if (pathname === "/api/her-name/list") return list(request, env);
-  const m = pathname.match(/^\/api\/her-name\/daily\/([0-9-]+)\/(start|finish)$/);
+  const m = pathname.match(/^\/api\/her-name\/daily\/([0-9-]+)\/(start|finish|woman)$/);
   if (!m || !DAY_PATTERN.test(m[1])) return null;
+  if (m[2] === "woman") return woman(request, env, m[1]);
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const user = await currentUser(request, env);
   if (!user) return json({ error: "no_session" }, 401);
@@ -48,6 +51,9 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
   // Finishing without starting (a lost request): start now, so the play exists to finish.
   await startPlay(env, GAME, day, user.id);
   const total = rounds.reduce((sum, r) => sum + r.points, 0);
+  // Named the day's Woman of the day (in any round): one more in her count.
+  const featured = await env.DB.prepare("SELECT woman_id FROM her_name_featured WHERE day = ?").bind(day).first<{ woman_id: number }>();
+  const namedHer = featured != null && rounds.some((r) => r.named.includes(featured.woman_id));
   const finishedAt = Date.now();
   const gameId = await saveGameSummary(
     env,
@@ -60,9 +66,29 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
       keepDisplayNames: true,
     },
     (id) =>
-      finishPlayStatements(env, { game: GAME, day, userId: user.id, total, scores: rounds.map((r) => r.points), gameId: id, finishedAt }),
+      finishPlayStatements(
+        env,
+        { game: GAME, day, userId: user.id, total, scores: rounds.map((r) => r.points), gameId: id, finishedAt },
+        namedHer ? [[NAMED_HER_SLOT, 1]] : [],
+      ),
   );
   return json({ gameId, total });
+}
+
+/**
+ * GET /api/her-name/daily/:day/woman: `{ woman, named, players }`, the day's Woman of the day (null if the day has none)
+ * and how many of its players named her, once you've finished the day (before that she'd be a hint).
+ */
+async function woman(request: Request, env: Env, day: string): Promise<Response> {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const play = await myPlay(env, GAME, day, await currentUser(request, env));
+  if (play?.finished_at == null) return json({ error: "not_finished" }, 403);
+  const featured = await featuredOn(env, day);
+  if (!featured) return json({ woman: null, named: 0, players: 0 });
+  // Just finished: read the counts fresh, so your own play is in them.
+  const slots = await dayCounts(env, GAME, day, Date.now() - play.finished_at < COUNTS_TTL_MS);
+  const named = slots.get(NAMED_HER_SLOT)?.find(([score]) => score === 1)?.[1] ?? 0;
+  return json({ woman: featured, named, players: playerCount(slots.get(-1) ?? []) });
 }
 
 /**

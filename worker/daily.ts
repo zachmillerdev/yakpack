@@ -13,6 +13,7 @@ import {
   daysBetween,
   nextDailyAt,
   pickDailyItems,
+  pickDailySlots,
   playerCount,
   topPercent,
   type ScoreCounts,
@@ -80,9 +81,12 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
       if (apart <= itemWindow) row.itemIds.forEach((id) => recentItems.set(id, Math.min(apart, recentItems.get(id) ?? apart)));
     }
     const fitting = g.fits ? ids.filter((id) => g.fits!(id, recentItems)) : ids;
-    const itemIds = pickDailyItems(fitting.length ? fitting : ids, recent, g.perDay, Math.random, g.group).map(
-      (id) => g.concrete?.(id, recentItems) ?? id,
-    );
+    const pool = fitting.length ? fitting : ids;
+    const itemIds = (
+      g.slot
+        ? pickDailySlots(pool, recent, g.perDay, g.slot, Math.random, g.group)
+        : pickDailyItems(pool, recent, g.perDay, Math.random, g.group)
+    ).map((id) => g.concrete?.(id, recentItems) ?? id);
     const number = first ? first.number + daysBetween(first.day, day) : 1 + daysBetween(missing[0], day);
     known.set(day, { day, number, itemIds });
     // OR IGNORE: if another request picked this day a moment ago, theirs stands (both get the same pie).
@@ -117,9 +121,9 @@ export async function getDay(env: Env, g: DailyGame, day: string): Promise<Daily
 
 /** A day's score counts, kept for a minute per Worker instance so busy results pages don't re-read them every time. */
 const countsCache = new Map<string, { at: number; slots: Map<number, ScoreCounts> }>();
-const COUNTS_TTL_MS = 60_000;
+export const COUNTS_TTL_MS = 60_000;
 
-async function dayCounts(env: Env, game: string, day: string, fresh = false): Promise<Map<number, ScoreCounts>> {
+export async function dayCounts(env: Env, game: string, day: string, fresh = false): Promise<Map<number, ScoreCounts>> {
   const key = `${game}:${day}`;
   const hit = countsCache.get(key);
   if (hit && !fresh && Date.now() - hit.at < COUNTS_TTL_MS) return hit.slots;
@@ -143,6 +147,8 @@ async function dayCounts(env: Env, game: string, day: string, fresh = false): Pr
 export function finishPlayStatements(
   env: Env,
   play: { game: string; day: string; userId: string; total: number; scores: number[]; gameId: string | null; finishedAt: number },
+  /** More counts to add one to, as [slot, score], in slots of the game's own below -1 (Her name: -2 for naming the Woman of the day). */
+  extra: [number, number][] = [],
 ): D1PreparedStatement[] {
   const db = env.DB;
   const count = (slot: number, score: number) =>
@@ -156,6 +162,7 @@ export function finishPlayStatements(
   return [
     count(-1, play.total),
     ...play.scores.map((s, i) => count(i, s)),
+    ...extra.map(([slot, score]) => count(slot, score)),
     db
       .prepare(
         "UPDATE daily_plays SET finished_at = ?, total = ?, scores = ?, game_id = ? WHERE game = ? AND day = ? AND user_id = ? AND finished_at IS NULL",
@@ -180,7 +187,7 @@ interface PlayRow {
   game_id: string | null;
 }
 
-async function myPlay(env: Env, game: string, day: string, user: User | null): Promise<PlayRow | null> {
+export async function myPlay(env: Env, game: string, day: string, user: User | null): Promise<PlayRow | null> {
   if (!user) return null;
   return env.DB.prepare(
     "SELECT day, started_at, finished_at, total, scores, game_id FROM daily_plays WHERE game = ? AND day = ? AND user_id = ?",
