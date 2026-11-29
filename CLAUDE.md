@@ -34,6 +34,13 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 - Use real, sourced numbers. If good data can't be found, drop the category and tell me rather than estimating.
 - When I ask for new ideas, check them against the existing categories for repeats, and give a numbered list I can pick from.
 
+## Ballpark questions
+
+- Most questions should be ones you can reasonably ballpark without knowing the answer, with no mental math. A
+  curveball now and then is fine. Well-known numbers (88 piano keys) are fine too. Not total guesses, where most
+  people won't get the order of magnitude (how many words are in a book).
+- New ideas: the `ballpark-ideas` skill.
+
 ## Her name
 
 - Categories should have over 1,000 women. Kept smaller on purpose: Comedians, US first ladies, Oscar-winning actresses.
