@@ -879,6 +879,15 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { wendys: "Wendy's", "burger king": "Burger King", bk: "Burger King", sonic: "Sonic", "dairy queen": "Dairy Queen", dq: "Dairy Queen", whataburger: "Whataburger", "jack in the box": "Jack in the Box", culvers: "Culver's", "in n out": "In-N-Out", "in-n-out": "In-N-Out" },
     no: ["McDonald's", "Five Guys", "Hardee's", "Shake Shack", "Carl's Jr.", "Freddy's", "White Castle", "Checkers"],
   },
+  "survey-donut": {
+    ok: { "boston cream": "Cream-filled", "cream filled": "Cream-filled", cream: "Cream-filled", custard: "Cream-filled", glazed: "Plain glazed", "glazd": "Plain glazed", "original glazed": "Plain glazed", "chocolate glazed": "Chocolate glazed", "chocolate frosted": "Chocolate glazed", "old fashioned": "Cake / old-fashioned", cake: "Cake / old-fashioned", jelly: "Jelly-filled", "jelly filled": "Jelly-filled", sprinkles: "Topped with sprinkles", "chocolate cake": "Chocolate cake" },
+    no: ["Chocolate", "Maple bar", "Cruller", "Powdered", "Apple fritter", "Donut hole", "Cinnamon sugar"],
+  },
+  "survey-music-decade": {
+    ok: { "80s": "1980s", "1980s": "1980s", eighties: "1980s", "70s": "1970s", seventies: "1970s", "60s": "1960s", sixties: "1960s", "90s": "1990s", nineties: "1990s", "2000s": "2000s", "2020s": "2020s", "2010s": "2010s", "50s": "1950s", fifties: "1950s" },
+    no: ["1940s", "40s", "Forties", "1930s", "Thirties"],
+  },
+
 };
 
 /**
@@ -1640,4 +1649,5 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     ok: { China: "China", India: "India", Nigeria: "Nigeria", Uzbekistan: "Uzbekistan", "United States": "United States" },
     no: ["France", "Syria", "Nepal", "Iran", "South Korea"],
   },
+
 };

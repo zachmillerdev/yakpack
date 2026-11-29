@@ -8482,6 +8482,45 @@ const DATA: CategoryData[] = [
     note: "Sales at all of each chain's US restaurants in 2025, from the 2026 QSR 50.",
     source: { label: "QSR 50, 2026 (QSR Magazine)", url: "https://www.qsrmagazine.com/story/qsr-50-2026-top-50-fast-food-chains-ranked-by-sales/" },
   },
+
+  {
+    id: "survey-donut",
+    title: "Survey says: Americans' favorite kind of donut",
+    topic: "survey",
+    measure: "Share who picked it",
+    noShortcuts: true,
+    answers: [
+      { id: "cream-filled", label: "Cream-filled", value: 22, valueText: "22%", aliases: ["Cream filled", "Cream", "Boston cream", "Bavarian cream", "Custard", "Custard filled", "Creme filled"] },
+      { id: "plain-glazed", label: "Plain glazed", value: 18, valueText: "18%", aliases: ["Glazed", "Original glazed", "Plain", "Honey glazed", "Sugar glazed"] },
+      { id: "chocolate-glazed", label: "Chocolate glazed", value: 12, valueText: "12%", aliases: ["Chocolate frosted", "Chocolate iced", "Chocolate glaze"] },
+      { id: "cake", label: "Cake / old-fashioned", value: 9, valueText: "9%", aliases: ["Cake", "Old fashioned", "Old-fashioned", "Plain cake", "Cake donut", "Sour cream"] },
+      { id: "jelly-filled", label: "Jelly-filled", value: 9, valueText: "9%", aliases: ["Jelly", "Jelly filled", "Jam", "Jam filled", "Raspberry filled", "Strawberry filled"] },
+      { id: "sprinkles", label: "Topped with sprinkles", value: 4, valueText: "4%", aliases: ["Sprinkles", "Sprinkle", "Rainbow sprinkles", "With sprinkles", "Sprinkled"] },
+      { id: "chocolate-cake", label: "Chocolate cake", value: 3, valueText: "3%", aliases: ["Chocolate cake donut", "Devil's food", "Devils food"] },
+    ],
+    note: "Each person's single favorite, from an Ipsos poll of U.S. adults (May 2021).",
+    source: { label: "Ipsos, favorite kind of doughnut (2021)", url: "https://www.ipsos.com/sites/default/files/ct/news/documents/2021-06/Understanding%20Society%20Donut%20Topline%20060321.pdf" },
+  },
+  {
+    id: "survey-music-decade",
+    title: "Survey says: the decade with the best music",
+    topic: "survey",
+    measure: "Share who picked it",
+    noShortcuts: true,
+    answers: [
+      { id: "1980s", label: "1980s", value: 18, valueText: "18%", aliases: ["80s", "'80s", "1980", "Eighties", "The 80s", "The eighties"] },
+      { id: "1970s", label: "1970s", value: 17, valueText: "17%", aliases: ["70s", "'70s", "1970", "Seventies", "The 70s", "The seventies"] },
+      { id: "1960s", label: "1960s", value: 12, valueText: "12%", aliases: ["60s", "'60s", "1960", "Sixties", "The 60s", "The sixties"] },
+      { id: "1990s", label: "1990s", value: 12, valueText: "12%", aliases: ["90s", "'90s", "1990", "Nineties", "The 90s", "The nineties"] },
+      { id: "2000s", label: "2000s", value: 10, valueText: "10%", aliases: ["2000", "Two thousands", "The 2000s", "Aughts", "The aughts", "Noughties"] },
+      { id: "2020s", label: "2020s", value: 10, valueText: "10%", aliases: ["2020", "20s", "Twenties", "The 2020s", "Now", "Today", "This decade"] },
+      { id: "2010s", label: "2010s", value: 5, valueText: "5%", aliases: ["2010", "10s", "Tens", "Twenty-tens", "Twenty tens", "The 2010s"] },
+      { id: "1950s", label: "1950s", value: 4, valueText: "4%", aliases: ["50s", "'50s", "1950", "Fifties", "The 50s", "The fifties"] },
+    ],
+    note: "Each person's pick, from a YouGov poll of U.S. adults (April 2023).",
+    source: { label: "YouGov, best decades for culture (2023)", url: "https://d3nkl3psvxxpe9.cloudfront.net/documents/Best_Decades_for_Culture_poll_results.pdf" },
+  },
+
 ];
 
 export const CATEGORIES: Category[] = DATA.map((c) => {
