@@ -41,6 +41,9 @@ interface DailyDbRow {
 
 const toRow = (r: DailyDbRow): DailyRow => ({ day: r.day, number: r.number, itemIds: JSON.parse(r.item_ids) as string[] });
 
+/** How many days either side of a day to look at when picking it: the repeat window, or longer for concrete items. */
+const lookBack = (g: DailyGame) => Math.max(REPEAT_WINDOW_DAYS, g.concreteRepeatWindow ?? 0);
+
 /**
  * Make sure `from` and the `count - 1` days after it have their items picked, in date order, so each day can steer
  * clear of the days before it. An item used within REPEAT_WINDOW_DAYS of a day (before or after it) isn't picked for
@@ -49,7 +52,7 @@ const toRow = (r: DailyDbRow): DailyRow => ({ day: r.day, number: r.number, item
 export async function ensureDays(env: Env, g: DailyGame, from: string, count: number): Promise<void> {
   const last = addDays(from, count - 1);
   const { results } = await env.DB.prepare("SELECT day, number, item_ids FROM daily WHERE game = ? AND day BETWEEN ? AND ? ORDER BY day")
-    .bind(g.game, addDays(from, -REPEAT_WINDOW_DAYS), addDays(last, REPEAT_WINDOW_DAYS))
+    .bind(g.game, addDays(from, -lookBack(g)), addDays(last, lookBack(g)))
     .all<DailyDbRow>();
   const known = new Map(results.map((r) => [r.day, toRow(r)]));
   const missing = Array.from({ length: count }, (_, i) => addDays(from, i)).filter((d) => !known.has(d));
@@ -65,7 +68,7 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
     const recent = new Map<string, number>(); // item (its pool, for concrete ones) → days to its nearest use
     const recentItems = new Map<string, number>();
     const window = Math.min(g.repeatWindow ?? REPEAT_WINDOW_DAYS, REPEAT_WINDOW_DAYS);
-    const itemWindow = Math.min(g.concreteRepeatWindow ?? REPEAT_WINDOW_DAYS, REPEAT_WINDOW_DAYS);
+    const itemWindow = g.concreteRepeatWindow ?? REPEAT_WINDOW_DAYS;
     for (const [d, row] of known) {
       if (d === day) continue;
       const apart = Math.abs(daysBetween(day, d));

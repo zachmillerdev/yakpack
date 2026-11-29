@@ -86,6 +86,27 @@ describe("the categories", () => {
     ["writers", "Anne Frank"],
     ["russian", "Catherine the Great"],
     ["russian", "Maria Sharapova"],
+    // Worked out from the list itself (scripts/her-name/derived.mjs).
+    ["born-1970-1989", "Reese Witherspoon"],
+    ["born-1980s", "Beyoncé"],
+    ["born-1970s", "Angelina Jolie"],
+    ["alive-over-80", "Helen Mirren"],
+    ["died-2020s", "Elizabeth II"],
+    ["one-name", "Cher"],
+    ["one-name", "Zendaya"],
+    ["matching-initials", "Marilyn Monroe"],
+    ["matching-initials", "Kim Kardashian"],
+    ["letter-m", "Marilyn Monroe"],
+    ["letter-e", "Élisabeth Borne"],
+    ["letter-a", "Princess Anne"],
+    ["letter-d", "Diana, Princess of Wales"],
+    ["actress-singers", "Dolly Parton"],
+    ["actress-models", "Megan Fox"],
+    ["singer-instrumentalists", "Taylor Swift"],
+    ["british-actresses", "Florence Pugh"],
+    ["american-singers", "Taylor Swift"],
+    ["american-athletes", "Serena Williams"],
+    ["royalty-before-1800", "Marie Antoinette"],
   ])("%s includes %s", (id, name) => {
     const w = women.find(name)!;
     expect(women.categories.get(id)).toContain(w.rank);
@@ -107,6 +128,15 @@ describe("the categories", () => {
     ["french", "Jessica Alba"],
     ["japanese", "Leisha Hailey"],
     ["law", "Virginia Giuffre"],
+    ["alive-over-80", "Marilyn Monroe"],
+    ["alive-over-80", "Taylor Swift"],
+    ["one-name", "Taylor Swift"],
+    ["matching-initials", "Taylor Swift"],
+    ["letter-p", "Princess Anne"],
+    ["letter-t", "Marilyn Monroe"],
+    ["british-actresses", "Meryl Streep"],
+    ["american-singers", "Adele"],
+    ["royalty-before-1800", "Elizabeth II"],
   ])("%s leaves out %s", (id, name) => {
     const w = women.find(name)!;
     expect(women.categories.get(id)).not.toContain(w.rank);

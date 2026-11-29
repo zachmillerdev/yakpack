@@ -1,12 +1,16 @@
 // Her name's categories: the topics for the Daily roll call's rounds. Which women belong to each is worked out from
 // Wikidata by scripts/her-name/build.mjs and shipped in data/women.json; this file only names them, so the Worker
-// can use it without the data. To add one: add it here and its query in scripts/her-name/queries.mjs, then rebuild.
+// can use it without the data. To add one: add it here and its query in scripts/her-name/queries.mjs (or its rule in
+// derived.mjs, for one worked out from the list itself), then rebuild.
 
 export interface Category {
   id: string;
   title: string;
-  /** Categories in the same group overlap a lot (Singers, Pop singers), so a day never has two of them. */
-  group?: string;
+  /**
+   * Categories in the same group overlap a lot (Singers, Pop singers), so a day never has two of them. A mix of two
+   * (American singers) is in both their groups.
+   */
+  group?: string | string[];
   /** Shown under the title when it needs saying what counts. One short sentence; never names an answer. */
   note?: string;
   /**
@@ -17,6 +21,12 @@ export interface Category {
   /** No longer picked for a roll call (unreliable data, or replaced), but kept so days that already have it still work. */
   retired?: boolean;
 }
+
+/**
+ * The first-name letters with over 1,000 women each, a category apiece ("letter-m"). In the Daily they're one item, a
+ * letter picked for the day (worker/her-name-daily.ts). Keep in step with LETTERS in scripts/her-name/derived.mjs.
+ */
+export const LETTERS = "ABCDEFGHIJKLMNPRSTVY".split("");
 
 export const CATEGORIES: Category[] = [
   // Jobs
@@ -34,7 +44,7 @@ export const CATEGORIES: Category[] = [
   { id: "film-directors", title: "Film directors", field: true, group: "film" },
   { id: "journalists", title: "Journalists", field: true, group: "media" },
   { id: "comedians", title: "Comedians", field: true },
-  { id: "models", title: "Models", field: true },
+  { id: "models", title: "Models", field: true, group: "models" },
   { id: "dancers", title: "Dancers", field: true },
   { id: "composers", title: "Composers", group: "music", retired: true },
   { id: "instrumentalists", title: "Musicians who play an instrument", group: "music" },
@@ -66,8 +76,13 @@ export const CATEGORIES: Category[] = [
   { id: "born-1900-1939", title: "Born 1900–1939", group: "era" },
   { id: "born-1940-1969", title: "Born 1940–1969", group: "era" },
   { id: "born-1990-later", title: "Born in 1990 or later", group: "era" },
+  { id: "born-1970-1989", title: "Born 1970–1989", group: "era" },
+  { id: "born-1970s", title: "Born in the 1970s", group: "era" },
+  { id: "born-1980s", title: "Born in the 1980s", group: "era" },
   { id: "died-before-40", title: "Died before 40", group: "lifespan" },
   { id: "lived-to-90", title: "Lived to 90 or older", group: "lifespan" },
+  { id: "alive-over-80", title: "Alive and over 80", group: "lifespan" },
+  { id: "died-2020s", title: "Died in the 2020s", group: "lifespan" },
   // Places
   { id: "american", title: "American", group: "americas" },
   { id: "british", title: "British", group: "europe" },
@@ -79,6 +94,23 @@ export const CATEGORIES: Category[] = [
   { id: "korean", title: "Korean", group: "asia", note: "South or North Korean." },
   { id: "born-in-africa", title: "Born in Africa" },
   { id: "born-in-south-america", title: "Born in South America", group: "americas" },
+  // Names
+  { id: "one-name", title: "Known by one name", group: "names", note: "One word, no surname." },
+  { id: "matching-initials", title: "Matching initials", group: "names", note: "First and last names start with the same letter." },
+  ...LETTERS.map((l) => ({
+    id: `letter-${l.toLowerCase()}`,
+    title: `First name starts with ${l}`,
+    group: "names",
+    note: "Her first name as it's usually written.",
+  })),
+  // Mixes
+  { id: "actress-singers", title: "Actresses who also sing", group: ["film", "music"] },
+  { id: "actress-models", title: "Actresses who also model", group: ["film", "models"] },
+  { id: "singer-instrumentalists", title: "Singers who play an instrument", group: "music" },
+  { id: "british-actresses", title: "British actresses", group: ["film", "europe"] },
+  { id: "american-singers", title: "American singers", group: ["music", "americas"] },
+  { id: "american-athletes", title: "American athletes", group: ["sport", "americas"] },
+  { id: "royalty-before-1800", title: "Royalty born before 1800", group: ["royals", "era"] },
   // Small lists
   { id: "us-first-ladies", title: "US first ladies", group: "royals" },
   { id: "oscar-actresses", title: "Oscar-winning actresses", group: "film", note: "Best Actress or Best Supporting Actress." },
@@ -86,10 +118,14 @@ export const CATEGORIES: Category[] = [
 
 /**
  * What goes before a category's title when it's played: "Name women who are" + "Scientists", but "Name women who" +
- * "Died before 40" for titles that start with what they did.
+ * "Died before 40" for titles that start with what they did, "Name women whose" + "First name starts with M", and
+ * "Name women with" + "Matching initials".
  */
 export function promptLead(c: Category): string {
-  return /^(Born|Died|Lived|Married)\b/.test(c.title) ? "Name women who" : "Name women who are";
+  if (/^(Born|Died|Lived|Married)\b/.test(c.title)) return "Name women who";
+  if (c.title.startsWith("First name")) return "Name women whose";
+  if (c.title.startsWith("Matching")) return "Name women with";
+  return "Name women who are";
 }
 
 export function getCategory(id: string): Category | undefined {

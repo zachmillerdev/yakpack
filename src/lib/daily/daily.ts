@@ -72,8 +72,8 @@ export interface DailyGame {
    * For items that stand for many (Ballpark's generated questions, like "iq:"): `concrete` turns a picked one into a
    * specific item for that day (like "iq:130"), and `poolId` turns that back into the item it came from, so a recent
    * one still counts as recent. Leave both out when items are used as they are. `recent` holds the specific items used
-   * within `concreteRepeatWindow` days (REPEAT_WINDOW_DAYS if not given), each with how many days away it is, for
-   * picking one that hasn't been.
+   * within `concreteRepeatWindow` days (REPEAT_WINDOW_DAYS if not given; it can be longer, as for Her name's letters),
+   * each with how many days away it is, for picking one that hasn't been.
    */
   concrete?: (id: string, recent: Map<string, number>) => string;
   /**

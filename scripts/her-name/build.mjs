@@ -16,6 +16,7 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { QUERIES } from "./queries.mjs";
 import { CATEGORY_FIXES, EXCLUDE, INCLUDE, WOMEN } from "./people.mjs";
+import { DERIVED } from "./derived.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(HERE, ".cache");
@@ -184,6 +185,20 @@ for (const [id, pattern] of Object.entries(QUERIES)) {
   const all = [...found.filter((q) => !remove.has(q)), ...(fix.add ?? []).map((q) => qid(`/${q}`))];
   const ranks = [...new Set(all.map((q) => rankOf.get(q)).filter((r) => r !== undefined))].sort((a, b) => a - b);
   // Stored as gaps between ranks (smaller numbers, a much smaller file).
+  categories[id] = ranks.map((r, i) => (i ? r - ranks[i - 1] : r));
+  console.log(`  ${id.padEnd(24)} ${ranks.length}`);
+}
+
+// Categories worked out from the list itself (derived.mjs): names, years, and mixes of the ones above.
+const members = Object.fromEntries(
+  Object.entries(categories).map(([id, gaps]) => {
+    let rank = 0;
+    return [id, new Set(gaps.map((g, i) => (rank = i ? rank + g : g)))];
+  }),
+);
+const buildYear = new Date().getUTCFullYear();
+for (const [id, belongs] of Object.entries(DERIVED)) {
+  const ranks = women.flatMap((w, rank) => (belongs(w, (c) => members[c].has(rank), buildYear) ? [rank] : []));
   categories[id] = ranks.map((r, i) => (i ? r - ranks[i - 1] : r));
   console.log(`  ${id.padEnd(24)} ${ranks.length}`);
 }

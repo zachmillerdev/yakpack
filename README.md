@@ -124,7 +124,7 @@ Type as many women as you can. The women are everyone Wikidata records as a woma
 
 **Updating the list:** run `node scripts/her-name/build.mjs` (about half an hour from scratch: it streams last month's page views file from Wikimedia, about 6 GB). Downloads are cached in `scripts/her-name/.cache/` (git-ignored); delete it for a fresh pull. Then run the tests, which check the real list (`data.test.ts`).
 
-**Adding a category:** add it to `categories.ts` and its Wikidata query to `scripts/her-name/queries.mjs`, rebuild, and check its count is sensible (over 1,000 where possible).
+**Adding a category:** add it to `categories.ts` and its Wikidata query to `scripts/her-name/queries.mjs` (or, for one worked out from the list itself, like a birth decade, a first-name letter or a mix of two categories, its rule to `derived.mjs`), rebuild, and check its count is sensible (over 1,000 where possible). The first-name letters are one item in the Daily, a different letter each time it comes up.
 
 ## Dibs
 

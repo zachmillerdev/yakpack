@@ -38,9 +38,22 @@ describe("the Daily roll call", () => {
       const picked = (JSON.parse(r.item_ids) as string[]).map((id) => getCategory(id)!);
       expect(picked).toHaveLength(3);
       expect(picked.some((c) => !c || c.retired)).toBe(false);
-      const groups = picked.map((c) => c.group).filter(Boolean);
+      const groups = picked.flatMap((c) => [c.group ?? []].flat());
       expect(new Set(groups).size).toBe(groups.length);
     }
+  });
+
+  it("makes the first-name letters one item, a different letter each time", async () => {
+    await ensureDays(env, HER_NAME_DAILY, "2028-01-01", 200);
+    const { results } = await env.DB.prepare(
+      "SELECT item_ids FROM daily WHERE game = 'her-name' AND day >= '2028-01-01' ORDER BY day",
+    ).all<{
+      item_ids: string;
+    }>();
+    const letters = results.flatMap((r) => (JSON.parse(r.item_ids) as string[]).filter((id) => id.startsWith("letter-")));
+    expect(letters.length).toBeGreaterThan(3);
+    expect(new Set(letters).size).toBe(letters.length);
+    expect(results.every((r) => !(JSON.parse(r.item_ids) as string[]).includes("letter"))).toBe(true);
   });
 
   it("starts, finishes once, and counts toward Top % and streaks", async () => {
