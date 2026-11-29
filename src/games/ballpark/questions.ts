@@ -1399,6 +1399,7 @@ export const ALL_QUESTIONS: Question[] = [
     explanation:
       "Each fold doubles the thickness. A sheet is about 0.1 mm thick, and 2⁴² is about 4.4 trillion, so the stack would be about 440,000 km: farther than the Moon, which is about 384,000 km away.",
     source: { label: "Wikipedia, Paper folding", url: "https://en.wikipedia.org/wiki/Paper_folding" },
+    retired: true,
   },
   {
     id: "ancestors-30-gen",
@@ -1436,6 +1437,7 @@ export const ALL_QUESTIONS: Question[] = [
     explanation:
       "Because they double every minute, the jar goes from half full to full in the last minute. At 55 minutes it's only about 3% full, which is why exponential growth catches people off guard.",
     source: { label: "Wikipedia, Exponential growth", url: "https://en.wikipedia.org/wiki/Exponential_growth" },
+    retired: true,
   },
   {
     id: "double-at-7",
@@ -1448,6 +1450,7 @@ export const ALL_QUESTIONS: Question[] = [
     explanation:
       "The rule of 72: divide 72 by the growth rate to get the doubling time, so 72 ÷ 7 ≈ 10. The exact answer is 10.2 years. At 7% for 40 years, money doubles 4 times and grows about 15-fold.",
     source: { label: "Wikipedia, Rule of 72", url: "https://en.wikipedia.org/wiki/Rule_of_72" },
+    retired: true,
   },
   {
     id: "sp500-1980",
@@ -1459,6 +1462,7 @@ export const ALL_QUESTIONS: Question[] = [
     explanation:
       "That's about 12% a year, compounded for 46 years. Each $1 became about $192, though inflation means it buys about a quarter of what it did in 1980.",
     source: { label: "Official Data, S&P 500 since 1980", url: "https://www.officialdata.org/us/stocks/s-p-500/1980" },
+    retired: true,
   },
   {
     id: "coin-50-heads",
@@ -1470,6 +1474,7 @@ export const ALL_QUESTIONS: Question[] = [
     explanation:
       "50 is the single most likely result, but there are 101 possible results and many are close to it. You get between 40 and 60 heads about 96% of the time.",
     source: { label: "Wikipedia, Binomial distribution", url: "https://en.wikipedia.org/wiki/Binomial_distribution" },
+    retired: true,
   },
   {
     id: "tax-top-1",
@@ -3619,6 +3624,7 @@ export const ALL_QUESTIONS: Question[] = [
     answerText: "About 97%",
     explanation: "He started investing at 11 and was already a billionaire in his 50s, but compounding does its biggest work at the end: about 99% came after his 50th birthday, and 97% after his 65th.",
     source: { label: "Morgan Housel on the Tim Ferriss Show (2022)", url: "https://tim.blog/2022/03/05/morgan-housel-the-psychology-of-money-transcript/" },
+    retired: true,
   },
   {
     id: "dollar-1913",
@@ -3629,6 +3635,7 @@ export const ALL_QUESTIONS: Question[] = [
     answerText: "About $31.70",
     explanation: "The consumer price index went from 9.9 in 1913 to 313.7 in 2024. About 3% inflation a year doesn't sound like much, but over 111 years it multiplies prices about 32 times.",
     source: { label: "US Bureau of Labor Statistics, CPI inflation calculator", url: "https://www.bls.gov/data/inflation_calculator.htm" },
+    retired: true,
   },
   {
     id: "penny-doubled-30-days",
@@ -3639,6 +3646,7 @@ export const ALL_QUESTIONS: Question[] = [
     answerText: "About $5.37 million",
     explanation: "It's 1¢ doubled 29 times: $5,368,709.12. For the first two weeks it's under $100 a day; most of the money comes in the last few days.",
     source: { label: "Wikipedia, Wheat and chessboard problem", url: "https://en.wikipedia.org/wiki/Wheat_and_chessboard_problem" },
+    retired: true,
   },
   {
     id: "born-on-due-date",
@@ -3649,6 +3657,7 @@ export const ALL_QUESTIONS: Question[] = [
     answerText: "About 4%",
     explanation: "Slightly fewer than 1 in 20. A due date is the middle of a wide bell curve: most babies come within two weeks either side of it.",
     source: { label: "Psychology Today, Born Late: The Trouble with Due Dates", url: "https://www.psychologytoday.com/nz/blog/you-illuminated/201604/born-late-the-trouble-due-dates" },
+    retired: true,
   },
   {
     id: "powerball-odds",
@@ -3670,6 +3679,7 @@ export const ALL_QUESTIONS: Question[] = [
     answerText: "About 36.8%",
     explanation: "It's almost exactly 1 in e (1 ÷ 2.718), and it's the same for a deck of 10 cards or a million. Curveball: it's a famous piece of math, not something you'd see coming.",
     source: { label: "Wikipedia, Derangement", url: "https://en.wikipedia.org/wiki/Derangement" },
+    retired: true,
   },
   {
     id: "minecraft-sales",
@@ -4476,6 +4486,7 @@ export const ALL_QUESTIONS: Question[] = [
     answerText: "About $700,000",
     explanation: "$700,000, the highest price of any company's shares in the world. Berkshire has never split them, so 60 years of about 20% a year all shows up in one share.",
     source: { label: "Wikipedia, Berkshire Hathaway", url: "https://en.wikipedia.org/wiki/Berkshire_Hathaway" },
+    retired: true,
   },
   {
     id: "australia-rabbits",
@@ -4487,6 +4498,7 @@ export const ALL_QUESTIONS: Question[] = [
     answerText: "About 2 million",
     explanation: "About 2 million a year, within a decade of the first 24. It's the fastest spread of any mammal ever recorded, and Australia later built fences thousands of kilometers long to hold them back.",
     source: { label: "Wikipedia, Rabbits in Australia", url: "https://en.wikipedia.org/wiki/Rabbits_in_Australia" },
+    retired: true,
   },
   {
     id: "australia-cane-toads",
@@ -4498,6 +4510,7 @@ export const ALL_QUESTIONS: Question[] = [
     answerText: "About 200 million",
     explanation: "Over 200 million, spread across much of northern Australia. They never did much about the beetles.",
     source: { label: "Wikipedia, Cane toads in Australia", url: "https://en.wikipedia.org/wiki/Cane_toads_in_Australia" },
+    retired: true,
   },
   {
     id: "bitcoin-pizza",
