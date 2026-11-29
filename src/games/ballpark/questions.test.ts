@@ -1,6 +1,6 @@
 // Checks every fixed Ballpark question's data (questions.ts). Run with `npm test`.
 import { describe, expect, it } from "vitest";
-import { BY_ID, QUESTION_COUNT, QUESTIONS, type Question } from "./questions";
+import { ALL_QUESTIONS, BY_ID, QUESTION_COUNT, QUESTIONS, type Question } from "./questions";
 import { formatValue, isSpotOn, parseGuess, scoreGuess } from "./scoring";
 
 /** Words a prompt must use for its unit, so players know what to type ("in dollars", "in kilometers"). */
@@ -21,11 +21,20 @@ describe("the question list", () => {
   it("has at least 300 questions, and counts them right", () => {
     expect(QUESTIONS.length).toBeGreaterThanOrEqual(300);
     expect(QUESTION_COUNT).toBe(QUESTIONS.length);
-    expect(BY_ID.size).toBe(QUESTIONS.length);
+    expect(BY_ID.size).toBe(ALL_QUESTIONS.length);
+  });
+
+  it("keeps retired questions findable by id, but out of play", () => {
+    const retired = ALL_QUESTIONS.filter((q) => q.retired);
+    expect(retired.length).toBeGreaterThan(0);
+    for (const q of retired) {
+      expect(BY_ID.get(q.id)).toBe(q);
+      expect(QUESTIONS).not.toContain(q);
+    }
   });
 
   it("has unique ids, in lowercase-with-dashes", () => {
-    const ids = QUESTIONS.map((q) => q.id);
+    const ids = ALL_QUESTIONS.map((q) => q.id);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
     expect(ids.filter((id) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id))).toEqual([]);
   });
