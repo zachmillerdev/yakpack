@@ -9,10 +9,12 @@ import {
   ensureFeatured,
   featuredOn,
   firstSentence,
+  goodSummary,
   hardestRound,
   plainText,
   shortArtist,
   summaryPrompt,
+  talksToItself,
   tidyCredit,
 } from "./her-name-featured";
 import FEATURED from "../src/games/her-name/data/featured.json";
@@ -23,10 +25,12 @@ import { call, getJson, newGuest } from "./test/helpers";
 const CURIE_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/c/c8/Marie_Curie_c._1920s.jpg";
 
 /** Stand-ins for Wikipedia, Commons and Claude: what each request gets back, and every address asked. */
-function fakeWeb(opts: { summary?: string | null; image?: string; claudeFails?: boolean; noPhotoFirst?: number } = {}) {
+function fakeWeb(opts: { summary?: string | null; replies?: string[]; image?: string; claudeFails?: boolean; noPhotoFirst?: number } = {}) {
   const asked: string[] = [];
+  const prompts: string[] = [];
+  const replies = [...(opts.replies ?? [])];
   let pages = 0;
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = input instanceof Request ? input.url : String(input);
     asked.push(url);
     if (url.startsWith("https://en.wikipedia.org/api/rest_v1/page/summary/")) {
@@ -39,6 +43,12 @@ function fakeWeb(opts: { summary?: string | null; image?: string; claudeFails?: 
         extract: `${title} was a physicist. She won two Nobel Prizes.`,
         originalimage: photo ? { source: opts.image ?? CURIE_IMAGE, width: 1549 } : undefined,
         content_urls: { desktop: { page: `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}` } },
+      });
+    }
+    if (url.startsWith("https://en.wikipedia.org/w/api.php")) {
+      const title = new URL(url).searchParams.get("titles");
+      return Response.json({
+        query: { pages: [{ title, extract: `${title} was a physicist.\nShe won two Nobel Prizes, in 1903 and 1911.` }] },
       });
     }
     if (url.startsWith("https://commons.wikimedia.org/w/api.php")) {
@@ -61,12 +71,16 @@ function fakeWeb(opts: { summary?: string | null; image?: string; claudeFails?: 
     }
     if (url.startsWith("https://api.anthropic.com/")) {
       if (opts.claudeFails) return new Response("down", { status: 500 });
+      const body = JSON.parse(input instanceof Request ? await input.clone().text() : String(init?.body ?? "{}")) as {
+        messages: { content: string }[];
+      };
+      prompts.push(body.messages[0].content);
       return Response.json({
         id: "msg_1",
         type: "message",
         role: "assistant",
         model: "claude-haiku-5-5",
-        content: [{ type: "text", text: opts.summary ?? "The first woman to win a Nobel Prize. She won two." }],
+        content: [{ type: "text", text: replies.shift() ?? opts.summary ?? "The first woman to win a Nobel Prize. She won two." }],
         stop_reason: "end_turn",
         stop_sequence: null,
         usage: { input_tokens: 10, output_tokens: 10 },
@@ -74,7 +88,7 @@ function fakeWeb(opts: { summary?: string | null; image?: string; claudeFails?: 
     }
     return new Response("not found", { status: 404 });
   });
-  return asked;
+  return Object.assign(asked, { prompts });
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -154,6 +168,38 @@ describe("picking the Woman of the day", () => {
       `https://en.wikipedia.org/wiki/${encodeURIComponent(decodeURIComponent(pages[0].split("/").pop()!).replace(/_/g, " "))}`,
     );
     expect(woman.photo).toBeNull();
+  });
+
+  it("writes from her article's introduction, and asks again when a reply talks to itself", async () => {
+    const web = fakeWeb({
+      replies: [
+        "She was a physicist. Wait, I need to stick to the facts. Revised: She was a physicist.",
+        "She won two Nobel Prizes, in physics and chemistry.",
+      ],
+    });
+    await pickDays("2037-01-01", 1);
+    expect((await featuredOn(env, "2037-01-01"))!.summary).toBe("She won two Nobel Prizes, in physics and chemistry.");
+    expect(web.prompts).toHaveLength(2);
+    expect(web.prompts[0]).toContain("She won two Nobel Prizes, in 1903 and 1911.");
+  });
+
+  it("falls back to Wikipedia's first sentence when both replies are bad", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fakeWeb({ replies: ["Here is the note:\nShe was a physicist.", "Let me revise that. She was a physicist."] });
+    await pickDays("2038-01-01", 1);
+    expect((await featuredOn(env, "2038-01-01"))!.summary).toMatch(/^.+ was a physicist\.$/);
+  });
+
+  it("writes a saved summary that talks to itself again", async () => {
+    fakeWeb();
+    await pickDays("2039-01-01", 2);
+    const bad = "She was a goalkeeper. Wait, I need to stick strictly to the provided facts. Revised: She was a goalkeeper.";
+    await env.DB.prepare("UPDATE her_name_featured SET summary = ? WHERE day = '2039-01-01'").bind(bad).run();
+    const good = (await featuredOn(env, "2039-01-02"))!.summary;
+    fakeWeb({ summary: "She won two Nobel Prizes, in physics and chemistry." });
+    await ensureFeatured(env, "2039-01-02");
+    expect((await featuredOn(env, "2039-01-01"))!.summary).toBe("She won two Nobel Prizes, in physics and chemistry.");
+    expect((await featuredOn(env, "2039-01-02"))!.summary).toBe(good);
   });
 
   it("skips a day it can't look up, for the next night to try again", async () => {
@@ -270,6 +316,22 @@ describe("helpers", () => {
     expect(hardestRound(["tennis", "actresses"])).toBe("tennis");
     expect(hardestRound(["actresses", "writers"])).toBe("writers");
     expect(hardestRound(["no-such-category"])).toBeUndefined();
+  });
+
+  it("only shows replies that are a plain note", () => {
+    expect(goodSummary("She ruled Russia for 34 years. Under her, Russia became a great power of Europe.")).toBe(true);
+    expect(goodSummary("She is a Brazilian-American model and designer.")).toBe(true);
+    expect(goodSummary("She was a goalkeeper. Wait, I need to stick strictly to the provided facts. Revised: She was a goalkeeper.")).toBe(
+      false,
+    );
+    expect(goodSummary("Here's the note: She was a goalkeeper.")).toBe(false);
+    expect(goodSummary("She was a goalkeeper.\n\nShe won.")).toBe(false);
+    expect(goodSummary("Short.")).toBe(false);
+    expect(goodSummary("She won. She won. She won. She won.")).toBe(false);
+    expect(goodSummary(`She ${"won again and ".repeat(20)}won.`)).toBe(false);
+    expect(goodSummary("She was sentenced to prison in 1923 and freed in 1925.")).toBe(true);
+    expect(talksToItself("She won. Wait, I need to check.")).toBe(true);
+    expect(talksToItself(`She ${"won again and ".repeat(20)}won.`)).toBe(false);
   });
 
   it("tidies a photo credit", () => {

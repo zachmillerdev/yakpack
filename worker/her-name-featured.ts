@@ -20,6 +20,8 @@ const CANDIDATES = FEATURED as unknown as Record<string, [number, string][]>;
 export const SUMMARY_MODEL = "claude-haiku-5-5";
 /** The daily_counts slot that counts the players who named the day's Woman of the day (score 1). */
 export const NAMED_HER_SLOT = -2;
+/** How much of her article's introduction Claude gets to write from. */
+const INTRO_CHARS = 2500;
 /** How many women to look up for a day, for one with a photo. */
 const PHOTO_TRIES = 3;
 
@@ -143,6 +145,24 @@ export async function ensureFeatured(env: Env, through: string): Promise<void> {
       console.error("Woman of the day", day, category, err);
     }
   }
+
+  // A saved summary that talks to itself ("Wait, I need to stick to the facts. Revised: …", from before replies were
+  // checked): write it again.
+  const { results: saved } = await env.DB.prepare("SELECT day, woman_id, summary, wiki_url FROM her_name_featured WHERE day <= ?")
+    .bind(through)
+    .all<{ day: string; woman_id: number; summary: string; wiki_url: string }>();
+  for (const row of saved.filter((r) => talksToItself(r.summary))) {
+    try {
+      const title = decodeURIComponent(row.wiki_url.split("/wiki/")[1] ?? "").replace(/_/g, " ");
+      const page = title ? await wikiPage(row.woman_id, title) : null;
+      if (!page) continue;
+      await env.DB.prepare("UPDATE her_name_featured SET summary = ? WHERE day = ?")
+        .bind(await writeSummary(env, page), row.day)
+        .run();
+    } catch (err) {
+      console.error("Woman of the day summary redo", row.day, err);
+    }
+  }
 }
 
 /** The day's hard round, or for a day from before rounds had levels, its hardest one with women to feature. */
@@ -167,6 +187,8 @@ interface PageSummary {
 /** What her Wikipedia page gives (everything but the summary and the photo credit), or null if it has no usable one. */
 interface WikiPage {
   id: number;
+  /** Her English Wikipedia title, as it is after redirects. */
+  title: string;
   name: string;
   description: string | null;
   extract: string;
@@ -184,6 +206,7 @@ async function wikiPage(id: number, title: string): Promise<WikiPage | null> {
   if (page.type !== "standard" || !extract) return null;
   return {
     id,
+    title: page.title ?? title,
     name: (page.title ?? title).replace(/\s*\(.*\)$/, ""),
     description: page.description ? page.description.charAt(0).toUpperCase() + page.description.slice(1) : null,
     extract,
@@ -195,12 +218,12 @@ async function wikiPage(id: number, title: string): Promise<WikiPage | null> {
 /** Everything her screen shows: her page plus Claude's summary and the photo's credit. */
 async function complete(env: Env, page: WikiPage): Promise<FeaturedWoman> {
   const { photo } = page;
-  const [summary, credit] = await Promise.all([summarize(env, page.name, page.extract), photo ? photoCredit(photo.file) : null]);
+  const [summary, credit] = await Promise.all([writeSummary(env, page), photo ? photoCredit(photo.file) : null]);
   return {
     id: page.id,
     name: page.name,
     description: page.description,
-    summary: summary ?? firstSentence(page.extract),
+    summary,
     photo: photo?.url ?? null,
     credit,
     photoPage: photo ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.file.replace(/ /g, "_"))}` : null,
@@ -305,38 +328,109 @@ export function firstSentence(text: string): string {
   return text.match(/^.+?[.!?](?=\s+[A-Z]|$)/s)?.[0] ?? text;
 }
 
-/** Two short sentences about her from Wikipedia's opening paragraph, or null if Claude can't be reached. */
-async function summarize(env: Env, name: string, extract: string): Promise<string | null> {
+/**
+ * Her summary: one or two sentences by Claude from her article's introduction (or, if that can't be had, the page
+ * summary's opening paragraph), asked twice at most; if neither reply passes goodSummary, Wikipedia's first sentence.
+ */
+async function writeSummary(env: Env, page: Pick<WikiPage, "title" | "name" | "extract">): Promise<string> {
+  const source = (await introText(page.title)) ?? page.extract;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const text = await summarize(env, page.name, source);
+    if (text == null) break; // Claude can't be reached: no point asking again.
+    if (goodSummary(text)) return text;
+    console.error("Woman of the day summary rejected", page.name, text);
+  }
+  return firstSentence(page.extract);
+}
+
+/** Her article's whole introduction as plain text (more to go on than the page summary's first paragraph), or null. */
+async function introText(title: string): Promise<string | null> {
+  try {
+    const params = new URLSearchParams({
+      action: "query",
+      prop: "extracts",
+      exintro: "1",
+      explaintext: "1",
+      redirects: "1",
+      titles: title,
+      format: "json",
+      formatversion: "2",
+    });
+    const url = `https://en.wikipedia.org/w/api.php?${params}`;
+    let res = await fetch(url, { headers: HEADERS });
+    // Wikipedia can turn away a burst of requests (a night with many days to fill): wait a moment and ask once more.
+    if (!res.ok) {
+      await new Promise((r) => setTimeout(r, 1000));
+      res = await fetch(url, { headers: HEADERS });
+    }
+    if (!res.ok) {
+      console.error("Woman of the day intro", title, res.status);
+      return null;
+    }
+    const data = (await res.json()) as { query?: { pages?: { extract?: string }[] } };
+    const text = data.query?.pages?.[0]?.extract?.trim();
+    if (!text) return null;
+    // Enough for two sentences; a long introduction is cut at a sentence.
+    return text.length <= INTRO_CHARS ? text : text.slice(0, INTRO_CHARS).replace(/[^.!?]*$/, "") || text.slice(0, INTRO_CHARS);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether Claude's reply can go on screen as it is: one to three sentences of plain prose, not too long, and no talk
+ * about itself or the task ("Wait, I need to stick to the facts. Revised: …"), which it can slip into when the text
+ * has little to say.
+ */
+export function goodSummary(text: string): boolean {
+  const words = text.split(/\s+/).length;
+  const sentences = text.split(/(?<=[.!?])\s+(?=[A-Z"“])/).length;
+  return text.length >= 20 && words <= 60 && sentences <= 3 && !talksToItself(text);
+}
+
+/** Whether a reply talks about itself or the task, or comes in several parts (drafts, notes): never shown as it is. */
+export function talksToItself(text: string): boolean {
+  return (
+    /\n/.test(text) ||
+    /\b(wait|revised|revision|rewrite|rewritten|actually,|let me|I need|I'll|I will|I should|I can|I've|here is|here's|the text|the provided|provided text|the facts|stick to|note:|summary:|sentence)\b/i.test(
+      text,
+    )
+  );
+}
+
+/** One or two short sentences about her, written by Claude from `source`, or null if Claude can't be reached. */
+async function summarize(env: Env, name: string, source: string): Promise<string | null> {
   if (!env.ANTHROPIC_API_KEY) return null;
   try {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1 });
     const response = await client.messages.create({
       model: SUMMARY_MODEL,
       max_tokens: 4000,
-      output_config: { effort: "low" },
-      messages: [{ role: "user", content: summaryPrompt(name, extract) }],
+      output_config: { effort: "medium" },
+      messages: [{ role: "user", content: summaryPrompt(name, source) }],
     });
     if (response.stop_reason !== "end_turn") return null;
-    const text = response.content
+    return response.content
       .flatMap((b) => (b.type === "text" ? [b.text] : []))
       .join("")
       .trim()
       .replace(/^"|"$/g, "");
-    return text.length >= 20 && text.length <= 400 ? text : null;
   } catch (err) {
     console.error("Woman of the day summary", name, err);
     return null;
   }
 }
 
-export function summaryPrompt(name: string, extract: string): string {
+export function summaryPrompt(name: string, source: string): string {
   return `A word game about famous women ends by showing players one woman they may only half know, with a short note so they learn who she is. Write that note for ${name}.
 
-Use only facts from this Wikipedia text:
+Here is the start of her Wikipedia article:
 
 <text>
-${extract}
+${source}
 </text>
 
-Write two short sentences, under 45 words in all: what she is best known for, and why it matters or one striking fact. Plain, warm words for a general reader. Her name is shown in big letters just above, so don't use it: start with "She" (like "She ruled Russia for 34 years…"). Don't give her birth and death years. Reply with the two sentences only.`;
+Write one or two short sentences, under 45 words in all: what she is best known for, then her biggest achievement or one striking fact. Use only facts stated in the text; if it says little, write one plain sentence rather than adding anything. Plain, warm words for a general reader. Her name is shown in big letters just above, so don't use it: start with "She" (like "She ruled Russia for 34 years…"). Don't give her birth and death years.
+
+Your reply goes on screen exactly as you write it, so reply with the note alone: no notes to me, no drafts or corrections.`;
 }
