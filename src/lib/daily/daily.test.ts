@@ -116,6 +116,16 @@ describe("picking a day's items (Slice's categories here)", () => {
       expect(picked.filter((id) => id.endsWith("*")).length).toBeLessThanOrEqual(1);
     }
   });
+
+  it("picks heavier items more often", () => {
+    // Topic a has 9 items and b has 1: weighed by 1 / topic size, each topic comes first about half the time.
+    const ids = [...Array.from({ length: 9 }, (_, i) => `a${i}`), "b"];
+    const weight = (id: string) => (id[0] === "a" ? 1 / 9 : 1);
+    let b = 0;
+    for (let i = 0; i < 2000; i++) if (pickDailyItems(ids, new Map(), 1, Math.random, undefined, weight)[0] === "b") b++;
+    expect(b).toBeGreaterThan(850);
+    expect(b).toBeLessThan(1150);
+  });
 });
 
 describe("picking a day's items in set places (Her name: easy, medium, hard)", () => {

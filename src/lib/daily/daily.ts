@@ -90,6 +90,15 @@ export interface DailyGame {
    * medium, hard). Each place gets one of its own items. Leave out for any order.
    */
   slot?: (id: string) => number;
+  /** How likely an item is to be picked, against the others (1 if not given): Slice evens out its topics with it. */
+  weight?: (id: string) => number;
+  /**
+   * Items that feel alike though they're about different things (Slice's "Countries with the most…"). A day gets at
+   * most one of a family, and a family used within `familyWindow` days of a day isn't picked for it, unless there's no
+   * other way to fill it.
+   */
+  family?: (id: string) => string | undefined;
+  familyWindow?: number;
 }
 
 // ── Picking a day's items ───────────────────────────────────────────────
@@ -107,8 +116,9 @@ export function pickDailyItems(
   count: number,
   random: () => number = Math.random,
   group: (id: string) => string | string[] | undefined = () => undefined,
+  weight?: (id: string) => number,
 ): string[] {
-  const order = freshFirst(ids, recent, random);
+  const order = freshFirst(ids, recent, random, weight);
   const picked: string[] = [];
   const groups = new Set<string>();
   for (const id of order) {
@@ -123,9 +133,17 @@ export function pickDailyItems(
   return picked;
 }
 
-/** The items shuffled, the ones not used lately first, then the recent ones, the furthest away first. */
-function freshFirst(ids: string[], recent: Map<string, number>, random: () => number): string[] {
+/**
+ * The items shuffled, the ones not used lately first, then the recent ones, the furthest away first. With `weight`, a
+ * heavier item tends to come earlier (twice the weight, twice the chance of coming first).
+ */
+function freshFirst(ids: string[], recent: Map<string, number>, random: () => number, weight?: (id: string) => number): string[] {
   const shuffle = (items: string[]) => {
+    if (weight) {
+      // Each item's key is an exponential draw with its weight as the rate: sorting by it is a weighted shuffle.
+      const key = new Map(items.map((id) => [id, -Math.log(1 - random()) / weight(id)]));
+      return [...items].sort((a, b) => key.get(a)! - key.get(b)!);
+    }
     const a = [...items];
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1));

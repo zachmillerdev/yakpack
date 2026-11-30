@@ -2,7 +2,7 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ensureDays, finishPlayStatements, getDay, startPlay } from "./daily";
-import { SLICE_DAILY } from "./slice-daily";
+import { FAMILY_WINDOW, SLICE_DAILY, familyOf } from "./slice-daily";
 import { getCategory } from "../src/games/slice/categories";
 import { BALLPARK_DAILY, kindOf } from "./ballpark-daily";
 import { REPEAT_WINDOW_DAYS, addDays, dailyDay } from "../src/lib/daily/daily";
@@ -66,6 +66,21 @@ describe("picking days", () => {
     await ensureDays(env, SLICE_DAILY, start, REPEAT_WINDOW_DAYS + 1);
     const ids = (await days("slice")).filter((d) => d.day >= start && d.day <= addDays(start, REPEAT_WINDOW_DAYS)).flatMap((d) => d.ids);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it(`gives the Daily pie a family (countries, Spotify songs…) at most once every ${FAMILY_WINDOW + 1} days`, async () => {
+    const start = addDays(today, -200);
+    await ensureDays(env, SLICE_DAILY, start, 30);
+    const picked = (await days("slice")).filter((d) => d.day >= start && d.day < addDays(start, 30));
+    const last = new Map<string, number>();
+    picked.forEach((d, i) => {
+      const families = d.ids.flatMap((id) => familyOf(getCategory(id)!) ?? []);
+      expect(new Set(families).size, `${d.day}: ${families}`).toBe(families.length);
+      for (const f of families) {
+        if (last.has(f)) expect(i - last.get(f)!, `${f} on ${d.day}`).toBeGreaterThan(FAMILY_WINDOW);
+        last.set(f, i);
+      }
+    });
   });
 
   it("gives Ballpark's generated questions their own numbers for the day", async () => {

@@ -81,11 +81,32 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
       if (apart <= itemWindow) row.itemIds.forEach((id) => recentItems.set(id, Math.min(apart, recentItems.get(id) ?? apart)));
     }
     const fitting = g.fits ? ids.filter((id) => g.fits!(id, recentItems)) : ids;
-    const pool = fitting.length ? fitting : ids;
+    let pool = fitting.length ? fitting : ids;
+    if (g.family) {
+      // Leave out families used within familyWindow days, if what's left can still fill the day.
+      const usedFamilies = new Set(
+        [...known]
+          .filter(([d]) => d !== day && Math.abs(daysBetween(day, d)) <= (g.familyWindow ?? 0))
+          .flatMap(([, row]) => row.itemIds.flatMap((id) => g.family!(g.poolId?.(id) ?? id) ?? [])),
+      );
+      const open = pool.filter((id) => {
+        const f = g.family!(id);
+        return f == null || !usedFamilies.has(f);
+      });
+      if (open.length >= g.perDay) pool = open;
+    }
+    // A day gets at most one of a family, as for a group.
+    const family = g.family;
+    const group = family
+      ? (id: string) => {
+          const f = family(id);
+          return [g.group?.(id) ?? [], f == null ? [] : [`family:${f}`]].flat();
+        }
+      : g.group;
     const itemIds = (
       g.slot
-        ? pickDailySlots(pool, recent, g.perDay, g.slot, Math.random, g.group)
-        : pickDailyItems(pool, recent, g.perDay, Math.random, g.group)
+        ? pickDailySlots(pool, recent, g.perDay, g.slot, Math.random, group)
+        : pickDailyItems(pool, recent, g.perDay, Math.random, group, g.weight)
     ).map((id) => g.concrete?.(id, recentItems) ?? id);
     const number = first ? first.number + daysBetween(first.day, day) : 1 + daysBetween(missing[0], day);
     known.set(day, { day, number, itemIds });
