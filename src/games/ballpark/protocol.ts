@@ -42,6 +42,8 @@ export interface PublicQuestion {
   countLabel?: string;
   /** Answer by picking from a list (see pickers.ts). */
   pick?: PickKind;
+  /** Show the thousand/million/billion buttons (see hasScales). */
+  scales?: boolean;
 }
 
 export interface RoundResult {

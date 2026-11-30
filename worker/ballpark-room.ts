@@ -6,7 +6,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { pickQuestionIds, resolveQuestion } from "../src/games/ballpark/generated";
 import { PICKERS } from "../src/games/ballpark/pickers";
-import { scoreGuess } from "../src/games/ballpark/scoring";
+import { hasScales, scoreGuess } from "../src/games/ballpark/scoring";
 import {
   MAX_PLAYERS,
   ROUND_OPTIONS,
@@ -758,7 +758,7 @@ export class BallparkRoom extends DurableObject<Env> {
       })),
       round: room.round,
       totalRounds: room.questionIds.length || room.settings.rounds,
-      question: q ? { id: q.id, prompt: q.prompt, unit: q.unit, countLabel: q.countLabel, pick: q.pick } : null,
+      question: q ? { id: q.id, prompt: q.prompt, unit: q.unit, countLabel: q.countLabel, pick: q.pick, scales: hasScales(q) } : null,
       deadline: room.phase === "question" ? room.deadline : null,
       yourGuess: room.phase === "question" ? (room.guesses[playerId] ?? null) : null,
       yourPick: room.phase === "question" ? (room.picks?.[playerId] ?? null) : null,

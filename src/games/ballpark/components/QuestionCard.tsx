@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import type { PublicQuestion } from "../protocol";
-import { formatValue, guessWithScale, hasScales, SCALES, unitAdornment, type Scale } from "../scoring";
+import { formatValue, guessWithScale, SCALES, unitAdornment, type Scale } from "../scoring";
 import { optionName } from "../pickers";
 import OptionPicker from "./OptionPicker";
 import TimerBar from "./TimerBar";
@@ -34,7 +34,7 @@ export default function QuestionCard(props: Props) {
   const [scale, setScale] = useState<Scale | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const { prefix, suffix } = unitAdornment(question);
-  const scales = hasScales(question.unit);
+  const scales = !!question.scales;
   const value = guessWithScale(text, scales ? scale : null);
   // Spell out big guesses so a missing or extra zero is easy to spot.
   const preview =

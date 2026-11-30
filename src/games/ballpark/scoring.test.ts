@@ -1,6 +1,6 @@
 // Ballpark's scoring and number parsing (scoring.ts). Run with `npm test`.
 import { describe, expect, it } from "vitest";
-import { formatValue, guessWithScale, hasTypedScale, parseGuess, scoreGuess, signedDistance, unitAdornment } from "./scoring";
+import { formatValue, guessWithScale, hasScales, hasTypedScale, parseGuess, scoreGuess, signedDistance, unitAdornment } from "./scoring";
 
 describe("scoreGuess", () => {
   it("gives 100 for the exact answer, in every unit", () => {
@@ -150,6 +150,14 @@ describe("scale buttons", () => {
 
   it("leave unreadable text unreadable", () => {
     expect(guessWithScale("abc", "million")).toBeNull();
+  });
+
+  it("only show for counts and dollars of 10,000 or more", () => {
+    expect(hasScales({ unit: "count", answer: 35 })).toBe(false);
+    expect(hasScales({ unit: "dollars", answer: 9_999 })).toBe(false);
+    expect(hasScales({ unit: "count", answer: 10_000 })).toBe(true);
+    expect(hasScales({ unit: "dollars", answer: 2.9e9 })).toBe(true);
+    expect(hasScales({ unit: "km", answer: 384_400 })).toBe(false);
   });
 });
 

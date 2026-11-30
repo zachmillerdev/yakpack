@@ -9,6 +9,7 @@ import { FakeWebSocket } from "../../test/socket";
 import { showOnTv } from "../../test/tv";
 import type { PublicPlayer, RoomView } from "./protocol";
 import { resolveQuestion } from "./generated";
+import { hasScales } from "./scoring";
 import type { DailyToday, MyGame } from "../../lib/apiTypes";
 
 const ANN: PublicPlayer = { id: "p1", name: "Ann", isHost: true, connected: true, score: 0, answered: false, color: 0 };
@@ -35,7 +36,14 @@ function view(over: Partial<RoomView> = {}): RoomView {
     ...over,
   };
 }
-const asQuestion = (q = alaska) => ({ id: q.id, prompt: q.prompt, unit: q.unit, countLabel: q.countLabel, pick: q.pick });
+const asQuestion = (q = alaska) => ({
+  id: q.id,
+  prompt: q.prompt,
+  unit: q.unit,
+  countLabel: q.countLabel,
+  pick: q.pick,
+  scales: hasScales(q),
+});
 
 /** The room's socket, once the app has opened it, accepted and welcomed as `you`. */
 async function inRoom(room: RoomView = view(), you = "p1"): Promise<FakeWebSocket> {
@@ -268,6 +276,14 @@ describe("in a room", () => {
     expect(screen.getByText("1 of 2")).toBeInTheDocument();
     expect(screen.getByText("Waiting on Bob")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reveal now" })).toBeNull();
+  });
+
+  it("leaves out the scale buttons when the answer is small", async () => {
+    localStorage.setItem("ballpark:name", '"Ann"');
+    renderApp("/ballpark?room=KQTR");
+    await inRoom(view({ phase: "question", question: asQuestion(resolveQuestion("beyonce-grammys")!) }));
+    expect(screen.getByLabelText("Your guess")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "thousand" })).toBeNull();
   });
 
   it("names at most two of the players still guessing, and leaves out anyone who's gone", async () => {
