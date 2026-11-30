@@ -899,7 +899,7 @@ export const ALL_QUESTIONS: Question[] = [
   {
     id: "tour-calories",
     kind: "Sports",
-    prompt: "How many calories does a Tour de France rider eat on one of the hardest mountain stages?",
+    prompt: "How many calories does a Tour de France rider eat in a single day of racing in the mountains?",
     unit: "count",
     countLabel: "calories",
     answer: 8000,
