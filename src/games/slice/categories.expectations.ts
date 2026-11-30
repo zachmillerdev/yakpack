@@ -241,7 +241,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { antarctica: "Antarctic Desert", antarctic: "Antarctic Desert", arctic: "Arctic Desert", sahara: "Sahara", "sahara desert": "Sahara", arabian: "Arabian Desert", "australian desert": "Great Australian Desert", gobi: "Gobi", "gobi desert": "Gobi", kalahari: "Kalahari", patagonia: "Patagonian Desert" },
     no: ["Mojave", "Atacama", "Desert", "Death Valley", "Namib"],
   },
-  planets: { ok: { jupiter: "Jupiter", saturn: "Saturn", uranus: "Uranus", neptune: "Neptune", earth: "Earth", venus: "Venus", mars: "Mars", mercury: "Mercury", jupitar: "Jupiter" }, no: ["Pluto", "Moon", "Sun", "Ceres", "Mar"] },
+  planets: { ok: { jupiter: "Jupiter", saturn: "Saturn", uranus: "Uranus", neptune: "Neptune", earth: "Earth", jupitar: "Jupiter" }, no: ["Venus", "Mars", "Mercury", "Pluto", "Moon", "Sun", "Ceres"] },
   "brightest-stars": {
     ok: { sirius: "Sirius", canopus: "Canopus", "alpha centauri": "Alpha Centauri", arcturus: "Arcturus", vega: "Vega", capella: "Capella", rigel: "Rigel", procyon: "Procyon" },
     no: ["Betelgeuse", "Polaris", "Sun", "North Star", "Venus", "Centauri B"],
