@@ -292,7 +292,7 @@ it("shows each round's level and the Woman of the day on the results", async () 
   });
   renderApp(`/her-name/daily/${day}`);
   expect(await screen.findByRole("heading", { name: "Cleopatra" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Your rounds" })).toHaveAttribute("href", "/her-name/results/g_1");
+  expect(screen.getByRole("link", { name: "Round by round" })).toHaveAttribute("href", "/her-name/results/g_1");
   expect(screen.getByText("Easy")).toBeInTheDocument();
   expect(screen.getByText("Medium")).toBeInTheDocument();
   expect(screen.getByText("Hard")).toBeInTheDocument();
@@ -345,7 +345,7 @@ it("shows a roll call in full: each round's names and best-known misses", async 
   expect(within(round3).getByText("No names this round.")).toBeInTheDocument();
 });
 
-it("shows the roll call's Top % and each round's level and Top %, once the day's scores are in", async () => {
+it("shows each round's level and Top %, once the day's scores are in", async () => {
   api({
     "GET /api/games/g_1": game(),
     [`GET /api/her-name/daily/${day}/results`]: {
@@ -382,10 +382,12 @@ it("shows the roll call's Top % and each round's level and Top %, once the day's
     } satisfies DailyResults,
   });
   renderApp("/her-name/results/g_1");
-  expect(await screen.findByText("Top 1% of 4 players so far.")).toBeInTheDocument();
+  expect(await screen.findByText("3 points")).toBeInTheDocument();
+  // Each round's Top %, not the whole roll call's: that's on the day's results.
+  expect(screen.queryByText(/of 4 players/)).not.toBeInTheDocument();
   const round1 = screen.getByText("Scientists").closest("section")!;
   expect(within(round1).getByText("Round 1 · Hard")).toBeInTheDocument();
-  expect(within(round1).getByText("Top 1%")).toBeInTheDocument();
+  expect(await within(round1).findByText("Top 1%")).toBeInTheDocument();
   const round2 = screen.getByText("Born in the 1800s").closest("section")!;
   expect(within(round2).getByText("Round 2 · Hard")).toBeInTheDocument();
   expect(within(round2).getByText("Top 100%")).toBeInTheDocument();

@@ -1,24 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { DailyResults, HerNameGameResult } from "../../../lib/apiTypes";
-import { dailyDay, longDate, topPercent } from "../../../lib/daily/daily";
-import { DailyScore, type Finished } from "../../../lib/daily/DailyPage";
+import { longDate, topPercent } from "../../../lib/daily/daily";
 import TopPill from "../../../lib/daily/TopPill";
 import { useFromState } from "../../../lib/daily/useBackToDaily";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { levelOf } from "../categories";
-import { HER_NAME_DAILY_INFO, LEVEL_NAMES, fetchGame, fetchResults, rollCallName } from "../lib/dailyApi";
+import { LEVEL_NAMES, fetchGame, fetchResults, rollCallName } from "../lib/dailyApi";
 import { loadWomen, type Woman, type Women } from "../women";
 import { NamedList, TierBadge } from "../components/NamingBox";
 import { HerNameShell } from "../HerName";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../HerName.module.css";
 
-/** Side by side with the results grid (DailyPages' 760px): a card wide enough for a longer, lower curve. */
-const wide = () => typeof matchMedia === "function" && matchMedia("(min-width: 761px)").matches;
-
 /**
- * Everyone's scores that day, for this roll call's Top %: from your own results for the day (so a shared link shows
+ * Everyone's scores in each round that day, for this roll call's Top % in each: from your own results for the day (so a shared link shows
  * them too once you've played it), else null.
  */
 function useDayCounts(day: string | undefined) {
@@ -38,7 +34,7 @@ function useDayCounts(day: string | undefined) {
 }
 
 /**
- * /her-name/results/:id: one roll call in full: the score and Top %, then every woman named in each round, and the
+ * /her-name/results/:id: one roll call in full: each round's points and Top %, every woman named in it, and the
  * best-known ones missed.
  */
 export default function Results() {
@@ -86,35 +82,15 @@ export default function Results() {
       </HerNameShell>
     );
 
-  // This roll call's scores against everyone's that day.
-  const score: Finished | null = day && {
-    ...day,
-    total: game.total,
-    items: game.rounds.map((r, i) => ({
-      id: r.category,
-      title: r.title,
-      score: r.points,
-      counts: day.items[i]?.counts ?? [[r.points, 1]],
-    })),
-    gameId: game.id,
-  };
-
   return (
     <HerNameShell back={back}>
-      {score ? (
-        <section className={ui.panel}>
-          <DailyScore r={score} isToday={game.day === dailyDay()} info={HER_NAME_DAILY_INFO} curveWidth={wide() ? 760 : undefined} />
-          {!game.isYou && <p className={ui.muted}>Someone's roll call. Can you beat it?</p>}
-        </section>
-      ) : (
-        <section className={`${ui.panel} ${styles.center}`}>
-          <span className={styles.kicker}>
-            {rollCallName(game.number)} · {longDate(game.day)}
-          </span>
-          <p className={styles.bigScore}>{game.total} points</p>
-          {!game.isYou && <p className={ui.muted}>Someone's roll call. Can you beat it?</p>}
-        </section>
-      )}
+      <section className={`${ui.panel} ${styles.center}`}>
+        <span className={styles.kicker}>
+          {rollCallName(game.number)} · {longDate(game.day)}
+        </span>
+        <p className={styles.bigScore}>{game.total} points</p>
+        {!game.isYou && <p className={ui.muted}>Someone's roll call. Can you beat it?</p>}
+      </section>
       <div className={styles.rounds}>
         {game.rounds.map((r, i) => {
           const named = r.named.map((wid) => women.byId.get(wid)).filter((w): w is Woman => !!w);
@@ -125,7 +101,8 @@ export default function Results() {
             .map((rank) => women.all[rank]);
           const isOpen = !closed.has(i);
           const level = levelOf(r.category);
-          const roundTop = score ? topPercent(score.items[i].counts, r.points) : null;
+          const roundCounts = day?.items[i]?.counts;
+          const roundTop = roundCounts ? topPercent(roundCounts, r.points) : null;
           return (
             <section key={i} className={ui.panel}>
               <button

@@ -187,23 +187,8 @@ function useFirstIntro(info: DailyInfo, api: ReturnType<typeof dailyApi>, result
   return { checking: wanted && played == null && !started, show: wanted && played === false && !started, start };
 }
 
-/**
- * A finished daily's score: the day, your total and Top %, and a curve of everyone's scores with you on it. Also at the
- * top of a game's full results page (Her name's rounds), with `curveWidth` to keep the curve low on a wide card.
- */
-export function DailyScore({
-  r,
-  isToday,
-  info,
-  badge,
-  curveWidth,
-}: {
-  r: Finished;
-  isToday: boolean;
-  info: DailyInfo;
-  badge?: ReactNode;
-  curveWidth?: number;
-}) {
+/** A finished daily's score: the day, your total and Top %, and a curve of everyone's scores with you on it. */
+function DailyScore({ r, isToday, info, badge }: { r: Finished; isToday: boolean; info: DailyInfo; badge?: ReactNode }) {
   const top = topPercent(r.counts, r.total);
   const players = playerCount(r.counts);
   const max = dayMax(info, r);
@@ -230,7 +215,7 @@ export function DailyScore({
         </div>
       )}
       {/* A curve of one score says nothing, so the first player just gets the note. */}
-      {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(max, r.counts)} width={curveWidth} />}
+      {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(max, r.counts)} />}
       <p className={styles.curveNote}>
         {top == null
           ? `You're the first to play this ${info.noun}. Check back later to see how you compare.`
