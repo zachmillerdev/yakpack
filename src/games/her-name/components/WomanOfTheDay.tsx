@@ -40,7 +40,6 @@ export function WomanCard({ woman, namedHer, named, players, big }: Props) {
           {initials(woman.name)}
         </span>
       )}
-      <div className={styles.wotdShade} />
       <div className={styles.wotdTitle}>
         <span className={styles.wotdKicker}>Woman of the day</span>
         <h2 className={styles.wotdName}>{woman.name}</h2>
