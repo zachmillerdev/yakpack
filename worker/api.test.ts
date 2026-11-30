@@ -193,7 +193,7 @@ describe("the nightly run", () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network down"));
     vi.spyOn(console, "error").mockImplementation(() => {});
     const ctx = createExecutionContext();
-    await worker.scheduled(createScheduledController({ cron: "0 4 * * *" }), env, ctx);
+    await worker.scheduled(createScheduledController({ cron: "0 2 * * *" }), env, ctx);
     await waitOnExecutionContext(ctx);
     const { results } = await env.DB.prepare("SELECT game, COUNT(*) AS n, MIN(day) AS first FROM daily GROUP BY game ORDER BY game").all();
     expect(results).toEqual([

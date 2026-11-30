@@ -40,9 +40,9 @@ run_worker_first = [
   "/think-twice/*",
 ]
 
-# Every night at 4:00 UTC (10 or 11 pm US Central), pick the coming week's Slice daily pies (worker/slice-daily.ts).
+# Every night at 2:00 UTC (8 or 9 pm US Central), pick the coming week's Slice daily pies (worker/slice-daily.ts).
 [triggers]
-crons = ["0 4 * * *"]
+crons = ["0 2 * * *"]
 
 # The Claude model that grades answers. Haiku is the fastest and cheapest.
 [vars]

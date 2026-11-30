@@ -56,7 +56,7 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 ## The Daily pie (Slice's daily mode)
 
 - 5 categories, 30 seconds per guess, 3 lives. Days follow Chicago time.
-- The cron (04:00 UTC) picks pies a week ahead, for Ballpark's Daily lineup too. A category or question can't repeat within 21 days.
+- The cron (02:00 UTC, 8 pm Central in winter, 9 in summer) picks pies a week ahead, for Ballpark's Daily lineup too. A category or question can't repeat within 21 days.
 - Top %: compared with the other players only, and a tie counts as a win, so a perfect score is always Top 1%.
 - Don't worry about cheating (seeing answers in old pies, replaying, and so on).
 
