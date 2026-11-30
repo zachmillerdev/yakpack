@@ -61,7 +61,7 @@ export async function featuredOn(env: Env, day: string): Promise<FeaturedWoman |
         description: r.description,
         summary: r.summary,
         photo: r.photo_url,
-        credit: r.photo_credit,
+        credit: r.photo_credit && (tidyCredit(r.photo_credit) || null),
         photoPage: r.photo_page,
         url: r.wiki_url,
       }
@@ -242,7 +242,8 @@ async function photoCredit(file: string): Promise<string | null> {
       query?: { pages?: { imageinfo?: { extmetadata?: Record<string, { value?: string }> }[] }[] };
     };
     const meta = data.query?.pages?.[0]?.imageinfo?.[0]?.extmetadata ?? {};
-    const artist = shortArtist(plainText(meta.Artist?.value ?? ""));
+    // Saved as Commons has it (tidied when shown, by tidyCredit), so a better tidy-up later fixes every day's.
+    const artist = plainText(meta.Artist?.value ?? "").slice(0, 200);
     const license = plainText(meta.LicenseShortName?.value ?? "");
     return [artist, license].filter(Boolean).join(", ") || null;
   } catch {
@@ -250,16 +251,41 @@ async function photoCredit(file: string): Promise<string | null> {
   }
 }
 
+/** The start of a Commons license name ("CC BY-SA 4.0", "Public domain"), to tell it from the artist in a saved credit. */
+const LICENSE = /^(CC0|CC|Public domain|PD|GFDL|Attribution|No restrictions|Copyrighted free use|FAL|OGL)\b/i;
+
 /**
- * The photographer's name, short: without a source file it was cropped from ("Steffi_Graf.jpg : Mark Henckel") or
- * what follows it in brackets, cut at a word if still long.
+ * A saved photo credit ("artist, license", as Commons gives them) made short and readable: "Gage Skidmore from
+ * Peoria, AZ, United States of America, CC BY-SA 2.0" → "Gage Skidmore, CC BY-SA 2.0". Saying it twice changes nothing.
+ */
+export function tidyCredit(credit: string): string {
+  const cut = credit.lastIndexOf(", ");
+  const last = cut < 0 ? credit : credit.slice(cut + 2);
+  const [artist, license] = LICENSE.test(last) ? [cut < 0 ? "" : credit.slice(0, cut), last] : [credit, ""];
+  return [shortArtist(artist), license].filter(Boolean).join(", ");
+}
+
+/**
+ * The photographer's name, short: just the name, without the file it was cropped from ("Steffi_Graf.jpg : Mark
+ * Henckel"), labels ("Immediate source:", "By"), where it was posted ("at English Wikipedia", "from Tokyo, Japan"), wiki
+ * prefixes ("User:", "en:"), or anything after a comma or in brackets. A bare web address becomes its site.
  */
 export function shortArtist(artist: string): string {
-  const name = artist
+  let name = artist
     .replace(/^.*\.(jpe?g|png|tiff?|webp)\s*:\s*/i, "")
-    .replace(/\s*[(;].*$/, "")
+    .replace(/^(immediate source|source|author|photo(graph)?)\s*:\s*|^(photo(graph)? )?by\s+/i, "")
     .trim();
-  return name.length <= 60 ? name : `${name.slice(0, 60).replace(/\s+\S*$/, "")}…`;
+  const url = name.match(/^https?:\/\/(?:www\.)?([^/\s]+)\S*$/);
+  if (url) return url[1];
+  name = name
+    .replace(/\s*[(;,].*$/, "")
+    .replace(/\s+at [\w-]+ Wikipedia\b.*$/i, "")
+    .replace(/\s+from \p{Lu}.*$/u, "")
+    .replace(/\b(User|[a-z]{2,3}):(?=\S)/g, "")
+    .replace(/^(.+?) \1$/, "$1")
+    .replace(/[.\s]+$/, "")
+    .trim();
+  return name.length <= 40 ? name : `${name.slice(0, 40).replace(/\s+\S*$/, "")}…`;
 }
 
 /** Text without its HTML tags and entities, on one line. */

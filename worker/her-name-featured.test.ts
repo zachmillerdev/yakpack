@@ -13,6 +13,7 @@ import {
   plainText,
   shortArtist,
   summaryPrompt,
+  tidyCredit,
 } from "./her-name-featured";
 import FEATURED from "../src/games/her-name/data/featured.json";
 import { CATEGORIES, levelOf } from "../src/games/her-name/categories";
@@ -271,12 +272,37 @@ describe("helpers", () => {
     expect(hardestRound(["no-such-category"])).toBeUndefined();
   });
 
-  it("shortens a photo credit", () => {
-    expect(shortArtist("Henri Manuel")).toBe("Henri Manuel");
-    expect(shortArtist("Steffi_Graf_in_Hamburg.jpg : Mark Henckel from Hamburg-Altona, Deutschland ( https://x )")).toBe(
-      "Mark Henckel from Hamburg-Altona, Deutschland",
-    );
-    expect(shortArtist("Unknown author; uploaded by someone")).toBe("Unknown author");
-    expect(shortArtist("A ".repeat(40) + "end")).toMatch(/^(A ){29}A…$/);
+  it("tidies a photo credit", () => {
+    const cases: [string, string][] = [
+      ["Henri Manuel, Public domain", "Henri Manuel, Public domain"],
+      ["Gage Skidmore from Peoria, AZ, United States of America, CC BY-SA 2.0", "Gage Skidmore, CC BY-SA 2.0"],
+      [
+        "Steffi_Graf_in_Hamburg.jpg : Mark Henckel from Hamburg-Altona, Deutschland ( https://x ), CC BY-SA 2.0",
+        "Mark Henckel, CC BY-SA 2.0",
+      ],
+      [
+        "Immediate source: MOFA/Japanese Embassy to South Africa, via the press office, CC BY 4.0",
+        "MOFA/Japanese Embassy to South Africa, CC BY 4.0",
+      ],
+      ["By Christopherpeterson at English Wikipedia, CC BY 3.0, https://x, CC BY-SA 3.0", "Christopherpeterson, CC BY-SA 3.0"],
+      ["Unknown author Unknown author, Public domain", "Unknown author, Public domain"],
+      ["https://www.flickr.com/photos/33530571@N02/, CC BY 2.0", "flickr.com, CC BY 2.0"],
+      ["User:Zafer, CC BY-SA 4.0", "Zafer, CC BY-SA 4.0"],
+      ["Eric Carpenter for en:Metro-Goldwyn-Mayer, Public domain", "Eric Carpenter for Metro-Goldwyn-Mayer, Public domain"],
+      ["Claire Flanders, photographer, Washington, D.C., Public domain", "Claire Flanders, Public domain"],
+      ["Capitol Records., Public domain", "Capitol Records, Public domain"],
+      ['Photo portrait credited to "Talbot", Public domain', 'Photo portrait credited to "Talbot", Public domain'],
+      ["KD756, CC0", "KD756, CC0"],
+      ["Unknown author; uploaded by someone", "Unknown author"],
+      ["Public domain", "Public domain"],
+      // Credits saved before tidying moved here: cut short, with "…".
+      ["Immediate source: MOFA/Japanese Embassy to South Africa,…, CC BY 4.0", "MOFA/Japanese Embassy to South Africa, CC BY 4.0"],
+      ["Kingkongphoto & www.celebrity-photos.com from Laurel…, CC BY-SA 2.0", "Kingkongphoto & www.celebrity-photos.com, CC BY-SA 2.0"],
+    ];
+    for (const [saved, shown] of cases) {
+      expect(tidyCredit(saved), saved).toBe(shown);
+      expect(tidyCredit(shown), shown).toBe(shown);
+    }
+    expect(shortArtist("A ".repeat(40) + "end")).toMatch(/^(A ){19}A…$/);
   });
 });
