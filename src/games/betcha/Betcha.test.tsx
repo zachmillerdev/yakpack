@@ -293,9 +293,17 @@ describe("a Betcha room", () => {
     const ws = await inRoom(
       view({ phase: "result", faceoff: ended, players: [{ ...ANN, score: 2 }, BOB, { ...CY, score: -2, bets: -2 }] }),
     );
+    // The race stays up, stopped, with the last answer in and the stamp over it.
     expect(screen.getByText("Got 'em!")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Name one" })).toBeDisabled();
+    expect(screen.getByText("Belgium").className).toMatch(/chipLast/);
+    expect(screen.getByText("Brazil").className).not.toMatch(/chipLast/);
     act(() => vi.advanceTimersByTime(ENDING_MS + 300));
     expect(screen.getByText("Proved it")).toBeInTheDocument();
+    // Everything named stays on the result, the one that did it picked out.
+    expect(screen.getByText("Named")).toBeInTheDocument();
+    expect(screen.getByText("Belgium").className).toMatch(/chipLast/);
+    expect(screen.getByText("Brazil")).toBeInTheDocument();
     expect(screen.getByText("You needed 2 and named 2")).toBeInTheDocument();
     expect(screen.getByText("Cy's bet").closest("li")).toHaveTextContent("−2");
     expect(screen.getByText("Bahamas")).toBeInTheDocument();
@@ -334,6 +342,8 @@ describe("a Betcha room", () => {
 
 describe("Betcha on a TV", () => {
   it("shows the lobby, the duel, the race, then the stamp, and tells the room once it's played", async () => {
+    // From the start: the race's clock (still showing as it ends) runs on the fake timers too.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     const { ws } = await showOnTv("betcha");
     expect(ws.params.get("screen")).toBe("1");
     act(() => ws.receive({ type: "state", you: "", room: view({ screens: 1 }) }));
@@ -358,7 +368,6 @@ describe("Betcha on a TV", () => {
     expect(screen.getByText("Belgium")).toBeInTheDocument();
     expect(screen.getByText("of 3")).toBeInTheDocument();
 
-    vi.useFakeTimers({ shouldAdvanceTime: true });
     const ended = { ...naming, named: named(3), endedAt: Date.now(), deadline: null, result: { ...made, got: 3 } };
     act(() => ws.receive({ type: "state", you: "", room: view({ phase: "result", faceoff: ended }) }));
     expect(screen.getByText("Got 'em!")).toBeInTheDocument();
@@ -367,7 +376,10 @@ describe("Betcha on a TV", () => {
     expect(proved()).toBe(0);
     act(() => vi.advanceTimersByTime(ENDING_MS + 50));
     expect(proved()).toBe(1);
-    act(() => vi.advanceTimersByTime(TV_RESULT_MS - ENDING_MS - 250));
+    // The race stays up, stamped "Got 'em!", until the clock's next tick.
+    expect(screen.getByText("Got 'em!")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(250));
+    act(() => vi.advanceTimersByTime(TV_RESULT_MS - ENDING_MS - 500));
     expect(screen.getByText("Proved it")).toBeInTheDocument();
     expect(ws.messages).toEqual([]);
     act(() => vi.advanceTimersByTime(400));

@@ -25,6 +25,10 @@ interface Props {
 export default function BetchaTv({ code, onExit, onMoved }: Props) {
   const { room, status, error, moved, send } = useRoomScreen(code);
   useBetchaSounds(room, null, true);
+  const now = useNow(true);
+  const endedAt = room?.faceoff?.endedAt;
+  // As the naming ends, the race stays up for a moment with the words stamped over it.
+  const ending = room?.faceoff && endedAt != null && now - endedAt < ENDING_MS ? endingText(room.faceoff) : null;
   useEffect(() => {
     if (moved) onMoved(moved);
   }, [moved, onMoved]);
@@ -35,7 +39,7 @@ export default function BetchaTv({ code, onExit, onMoved }: Props) {
   if (!room) return <TvConnecting code={code} failed={status === "closed"} />;
   const fo = room.faceoff;
   const playing = !!fo && room.phase !== "lobby" && room.phase !== "over";
-  const step = room.phase === "judging" || room.phase === "result" ? "end" : room.phase;
+  const step = ending ? "naming" : room.phase === "judging" || room.phase === "result" ? "end" : room.phase;
 
   return (
     <>
@@ -66,8 +70,8 @@ export default function BetchaTv({ code, onExit, onMoved }: Props) {
             {room.phase === "intro" && <TvIntro room={room} fo={fo} />}
             {room.phase === "bidding" && <TvBidding room={room} fo={fo} />}
             {room.phase === "betting" && <TvBetting room={room} fo={fo} />}
-            {room.phase === "naming" && <TvNaming room={room} fo={fo} />}
-            {(room.phase === "judging" || room.phase === "result") && (
+            {(room.phase === "naming" || ending) && <TvNaming room={room} fo={fo} ending={ending} />}
+            {(room.phase === "judging" || room.phase === "result") && !ending && (
               <TvEnd room={room} fo={fo} onDone={() => send({ type: "revealDone" })} />
             )}
           </div>
@@ -84,8 +88,9 @@ const tint = (p: PublicPlayer | undefined) => ({ "--c": colorOf(p) }) as CSSProp
 const dot = (p: PublicPlayer | undefined) => <span className={tv.dot} style={tint(p)} aria-hidden="true" />;
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-function useSecondsLeft(deadline: number | null): { s: number; ms: number } {
-  const now = useNow(true);
+function useSecondsLeft(deadline: number | null, at?: number): { s: number; ms: number } {
+  const live = useNow(true);
+  const now = at ?? live;
   const ms = Math.max(0, (deadline ?? now) - now);
   return { s: Math.ceil(ms / 1000), ms };
 }
@@ -224,18 +229,23 @@ function TvBetting({ room, fo }: { room: RoomView; fo: Faceoff }) {
   );
 }
 
-function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
+/** The race to name them; as it ends (`ending`), stopped, with "Got 'em!" or "Time's up!" stamped over it. */
+function TvNaming({ room, fo, ending = null }: { room: RoomView; fo: Faceoff; ending?: string | null }) {
   const now = useNow(true);
-  const started = fo.startsAt != null && now >= fo.startsAt;
+  const started = !!ending || (fo.startsAt != null && now >= fo.startsAt);
   useGoSound(started, true);
   const namer = who(room, fo.namer);
-  const { s } = useSecondsLeft(started ? fo.deadline : null);
+  // Once it's over, the clock stops where it was (the deadline is gone by then).
+  const [kept, setKept] = useState(fo.deadline);
+  if (!ending && kept !== fo.deadline) setKept(fo.deadline);
+  const deadline = ending ? kept : fo.deadline;
+  const { s } = useSecondsLeft(started ? deadline : null, ending ? (fo.endedAt ?? undefined) : undefined);
   const bid = fo.bid!.n;
   // Only the answers sure to count; an open category's others wait on the judge, or were ruled out.
   const got = fo.marks.filter((m) => m === true).length;
   const waiting = fo.marks.filter((m) => m === null).length;
   const live = fo.marks.filter((m) => m !== false).length;
-  useTicks(started ? s : null, started && s <= 5 && got < bid);
+  useTicks(started && !ending ? s : null, started && !ending && s <= 5 && got < bid);
   if (!started) {
     const n = Math.max(1, Math.min(3, Math.ceil(((fo.startsAt ?? now) - now) / 1000)));
     return (
@@ -253,7 +263,12 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
   const pct = Math.min(1, got / bid);
   const slots = Math.max(0, Math.min(bid, 24) - live);
   return (
-    <div className={`${tv.race} ${tv.goIn}`} style={tint(namer)}>
+    <div className={`${tv.race} ${tv.goIn} ${ending ? tv.held : ""}`} style={tint(namer)}>
+      {ending && (
+        <div className={tv.heldStamp}>
+          <span>{ending}</span>
+        </div>
+      )}
       <div className={tv.ring} style={{ "--p": `${pct * 360}deg` } as CSSProperties}>
         <div>
           <b key={got} className={tv.pop}>
@@ -276,7 +291,7 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
             {waiting > 0 ? `${judgeLine(room, fo).replace(/\.$/, "")} · ${waiting} to check` : judgeLine(room, fo)}
           </p>
         )}
-        <AnswerChips fo={fo} newest slots={slots} />
+        <AnswerChips fo={fo} newest slots={ending ? 0 : slots} winning={ending ? winningIndex(fo) : -1} />
         {fo.bets.some((b) => b.makes != null) && (
           <p className={tv.foot}>
             {fo.bets.filter((b) => b.makes != null).length} bet{fo.bets.filter((b) => b.makes != null).length === 1 ? "" : "s"} riding on it
@@ -289,8 +304,6 @@ function TvNaming({ room, fo }: { room: RoomView; fo: Faceoff }) {
 
 /** Judging and the result: "Time's up!" first, then the judging, then the stamp. Tells the room once it's played. */
 function TvEnd({ room, fo, onDone }: { room: RoomView; fo: Faceoff; onDone: () => void }) {
-  const now = useNow(true);
-  const ending = fo.endedAt != null && now - fo.endedAt < ENDING_MS;
   const result = room.phase === "result" ? fo.result : null;
   const done = useRef(onDone);
   useEffect(() => {
@@ -298,21 +311,14 @@ function TvEnd({ room, fo, onDone }: { room: RoomView; fo: Faceoff; onDone: () =
   });
   useEffect(() => {
     if (!result) return;
-    const wait = Math.max(TV_RESULT_MS - ENDING_MS, (fo.endedAt ?? 0) + TV_RESULT_MS - serverNow());
+    // This shows once the race's ending has, so its stamp has nearly the rest of the time: a TV that came in late
+    // still plays it (most of it) before Next.
+    const wait = Math.max(TV_RESULT_MS - ENDING_MS - 400, (fo.endedAt ?? 0) + TV_RESULT_MS - serverNow());
     const id = setTimeout(() => done.current(), wait);
     return () => clearTimeout(id);
   }, [result, fo.endedAt]);
 
   const namer = who(room, fo.namer);
-  if (ending)
-    return (
-      <div className={tv.center} style={tint(namer)}>
-        <span className={tv.endingText}>{endingText(fo)}</span>
-        <p className={tv.count}>
-          {namer?.name} {namedLine(fo.named.length, fo.bid?.n ?? 0)}
-        </p>
-      </div>
-    );
   if (!result) return <TvJudging room={room} fo={fo} />;
   const winner = who(room, result.winner);
   const watchers = room.players.filter((p) => p.id !== fo.a && p.id !== fo.b);
@@ -345,6 +351,9 @@ function TvEnd({ room, fo, onDone }: { room: RoomView; fo: Faceoff; onDone: () =
           );
         })}
       </ul>
+      <div className={tv.named} style={tint(namer)}>
+        <AnswerChips fo={fo} center winning={winningIndex(fo)} />
+      </div>
       {result.missed.length > 0 && (
         <p className={tv.missed}>
           Missed: {result.missed.slice(0, 8).join(", ")}
@@ -355,12 +364,28 @@ function TvEnd({ room, fo, onDone }: { room: RoomView; fo: Faceoff; onDone: () =
   );
 }
 
+/** The answer that did it, when they named enough: the last one. */
+const winningIndex = (fo: Faceoff) => (fo.result?.early && fo.result.made ? fo.named.length - 1 : -1);
+
 /**
  * The answers as chips: to check (gold, "?"), ruled out (red, ✗), then counted (green, ✓), each newest first; then
  * `slots` empty ones still to name. `newest` pops the latest one in. When they'd run past the space there is, the
  * oldest give way to "+3 more" (empty slots go first).
  */
-function AnswerChips({ fo, newest, slots = 0, center }: { fo: Faceoff; newest?: boolean; slots?: number; center?: boolean }) {
+function AnswerChips({
+  fo,
+  newest,
+  slots = 0,
+  center,
+  winning = -1,
+}: {
+  fo: Faceoff;
+  newest?: boolean;
+  slots?: number;
+  center?: boolean;
+  /** The answer that did it, picked out. */
+  winning?: number;
+}) {
   const rank = (i: number) => (fo.marks[i] === null ? 0 : fo.marks[i] === false ? 1 : 2);
   const order = fo.named.map((_, i) => i).sort((x, y) => rank(x) - rank(y) || y - x);
   const total = order.length + slots;
@@ -380,7 +405,7 @@ function AnswerChips({ fo, newest, slots = 0, center }: { fo: Faceoff; newest?: 
       {order.slice(0, n).map((i) => (
         <span
           key={fo.named[i]}
-          className={`${newest && i === fo.named.length - 1 ? tv.chipNew : ""} ${fo.marks[i] === null ? tv.review : fo.marks[i] ? tv.yes : tv.out}`}
+          className={`${newest && i === fo.named.length - 1 ? tv.chipNew : ""} ${fo.marks[i] === null ? tv.review : fo.marks[i] ? tv.yes : tv.out} ${i === winning ? tv.winning : ""}`}
         >
           {fo.marks[i] === true && "✓ "}
           {fo.marks[i] === false && "✗ "}

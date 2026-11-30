@@ -61,6 +61,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   useScrollToTopOn(room ? `${room.faceoff?.index ?? -1}:${room.phase === "lobby" || room.phase === "over" ? room.phase : ""}` : null);
   useBetchaSounds(room, you);
   useMissSound(notice);
+  const ending = useEnding(room?.faceoff);
   const inRoom = !!room;
   useEffect(() => {
     if (inRoom) forgetLeftRoom("betcha:left");
@@ -101,13 +102,13 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {/* Each step slides in (keyed, so it plays again for each face-off's step). */}
       {ctx && room.phase !== "lobby" && room.phase !== "over" && (
-        <div key={`${fo!.index}:${stepOf(room.phase)}`} className={styles.step}>
+        <div key={`${fo!.index}:${ending ? "naming" : stepOf(room.phase)}`} className={styles.step}>
           {room.phase === "intro" && <Intro {...ctx} />}
           {room.phase === "bidding" && <Bidding {...ctx} />}
           {room.phase === "betting" && <Betting {...ctx} />}
-          {room.phase === "naming" && <Naming {...ctx} notice={notice} />}
-          {room.phase === "judging" && <Judging {...ctx} />}
-          {room.phase === "result" && <Result {...ctx} />}
+          {(room.phase === "naming" || ending) && <Naming {...ctx} notice={notice} ending={ending} />}
+          {room.phase === "judging" && !ending && <Judging {...ctx} />}
+          {room.phase === "result" && !ending && <Result {...ctx} />}
         </div>
       )}
       {room.phase === "over" && (
@@ -130,7 +131,10 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   );
 }
 
-/** Judging and the result share one step, so the result doesn't slide in again over the "Time's up!" card. */
+/**
+ * Judging and the result share one step, so the result doesn't slide in again after the judging. (While the naming
+ * ends, it's still the naming's step: the race stays put under "Time's up!".)
+ */
 const stepOf = (phase: RoomView["phase"]) => (phase === "judging" || phase === "result" ? "end" : phase);
 
 // ── Little pieces ─────────────────────────────────────────────────────────
@@ -200,16 +204,20 @@ function CategoryTitle({
 /** Seconds left until `deadline`, and a bar that empties. */
 function Clock({
   deadline,
+  at,
   seconds,
   color,
   label,
 }: {
   deadline: number | null;
+  /** Stopped at this time, rather than now. */
+  at?: number;
   seconds: number;
   color?: string;
   label?: ((s: number) => string) | false;
 }) {
-  const now = useNow(true);
+  const live = useNow(true);
+  const now = at ?? live;
   const ms = Math.max(0, (deadline ?? now) - now);
   const s = Math.ceil(ms / 1000);
   return (
@@ -538,12 +546,12 @@ function YourBet({ room, fo, you }: { room: RoomView; fo: Faceoff; you: string }
 
 // ── Naming them ───────────────────────────────────────────────────────────
 
-function Naming({ room, fo, you, isHost, send, notice }: Ctx & { notice: Notice }) {
+function Naming({ room, fo, you, isHost, send, notice, ending }: Ctx & { notice: Notice; ending: string | null }) {
   const now = useNow(true);
-  const started = fo.startsAt != null && now >= fo.startsAt;
+  const started = !!ending || (fo.startsAt != null && now >= fo.startsAt);
   useGoSound(started, room.screens === 0);
   if (!started) return <Countdown room={room} fo={fo} left={Math.ceil(((fo.startsAt ?? now) - now) / 1000)} />;
-  return <Race room={room} fo={fo} you={you} send={send} notice={notice} isHost={isHost} />;
+  return <Race room={room} fo={fo} you={you} send={send} notice={notice} isHost={isHost} ending={ending} />;
 }
 
 /** The 3-2-1: whoever's naming them, and how many, with each number pulsing in. */
@@ -565,7 +573,11 @@ function Countdown({ room, fo, left }: { room: RoomView; fo: Faceoff; left: numb
   );
 }
 
-function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
+/**
+ * The race to name them. As it ends (`ending`: "Got 'em!", "Time's up!"), it stays up for a moment, stopped, with the
+ * last answer in and the words stamped over it, so everyone sees how it finished.
+ */
+function Race({ room, fo, you, send, notice, ending }: Ctx & { notice: Notice; ending: string | null }) {
   const namer = player(room, fo.namer);
   const mine = fo.namer === you;
   const bid = fo.bid!.n;
@@ -581,7 +593,7 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
   const order = fo.named.map((_, i) => i).sort((x, y) => (open ? rank(x) - rank(y) : 0) || y - x);
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  useKeepTopAboveKeyboard(input, mine);
+  useKeepTopAboveKeyboard(input, mine && !ending);
   useEffect(() => {
     if (mine) input.current?.focus();
   }, [mine]);
@@ -592,13 +604,25 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
     setText("");
     input.current?.focus();
   };
-  const now = useNow(true);
-  const left = Math.ceil(Math.max(0, (fo.deadline ?? now) - now) / 1000);
-  const showNotice = mine && notice && now - notice.at < 2500 ? notice : null;
+  // Once it's over, the clock stops where it was (the deadline is gone by then).
+  const [kept, setKept] = useState(fo.deadline);
+  if (!ending && kept !== fo.deadline) setKept(fo.deadline);
+  const deadline = ending ? kept : fo.deadline;
+  const live = useNow(true);
+  const now = ending ? (fo.endedAt ?? live) : live;
+  const left = Math.ceil(Math.max(0, (deadline ?? now) - now) / 1000);
+  const showNotice = mine && !ending && notice && now - notice.at < 2500 ? notice : null;
+  // The answer that did it, when they named enough.
+  const winning = ending && fo.result?.early && fo.result.made ? fo.named.length - 1 : -1;
   const c = { "--c": colorOf(namer) } as CSSProperties;
 
   return (
-    <section className={`${ui.panel} ${styles.stack} ${styles.goIn}`} style={c}>
+    <section className={`${ui.panel} ${styles.stack} ${styles.goIn} ${ending ? styles.held : ""}`} style={c}>
+      {ending && (
+        <div className={styles.heldStamp} role="status">
+          <span>{ending}</span>
+        </div>
+      )}
       <div className={styles.headTop}>
         <span className={styles.who}>
           <Dot player={namer} />
@@ -613,7 +637,7 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
           {mmss(left)}
         </span>
       </div>
-      <Clock deadline={fo.deadline} seconds={room.settings.minutes * 60} color={colorOf(namer)} label={false} />
+      <Clock deadline={deadline} at={ending ? now : undefined} seconds={room.settings.minutes * 60} color={colorOf(namer)} label={false} />
       <div>
         <h2 className={`${styles.category} ${styles.categorySmall}`}>{fo.category.title}</h2>
         {open && <p className={styles.count}>{judgeLine(room, fo, you)}</p>}
@@ -638,6 +662,7 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
           <input
             ref={input}
             className={ui.input}
+            disabled={!!ending}
             value={text}
             maxLength={ANSWER_MAX_CHARS}
             autoComplete="off"
@@ -650,7 +675,7 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
             onChange={(e) => setText(e.target.value)}
           />
           {/* Tapping it doesn't take the focus from the box, so the phone's keyboard stays up for the next one. */}
-          <button className={`${ui.btn} ${ui.primary}`} type="submit" onMouseDown={(e) => e.preventDefault()}>
+          <button className={`${ui.btn} ${ui.primary}`} type="submit" disabled={!!ending} onMouseDown={(e) => e.preventDefault()}>
             Enter
           </button>
         </form>
@@ -660,12 +685,12 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
           {showNotice.message}
         </div>
       )}
-      {waiting > 0 && !judging && (
+      {waiting > 0 && !judging && !ending && (
         <p className={styles.waitLine}>
           {waiting} for {nameOf(room, fo.judge)} to check
         </p>
       )}
-      {judging && waiting > 0 && (
+      {judging && waiting > 0 && !ending && (
         <div className={styles.tray}>
           <p className={styles.trayHead}>Rule now, or wait for the end</p>
           <ul className={styles.judgeRows}>
@@ -699,7 +724,7 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
             return (
               <span
                 key={fo.named[i]}
-                className={`${styles.chipIn} ${i === fo.named.length - 1 ? styles.chipNew : ""} ${
+                className={`${styles.chipIn} ${i === fo.named.length - 1 ? styles.chipNew : ""} ${i === winning ? styles.chipLast : ""} ${
                   mark === null ? styles.chipReview : mark === false ? styles.chipOut : styles.chipYes
                 }`}
               >
@@ -717,7 +742,7 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
           })}
         </div>
       )}
-      {mine && open && fo.named.length - ruledOut >= bid && (
+      {mine && open && !ending && fo.named.length - ruledOut >= bid && (
         <button className={`${ui.btn} ${ui.primary} ${styles.wide} ${styles.slideUp}`} type="button" onClick={() => send({ type: "done" })}>
           I'm done
         </button>
@@ -729,29 +754,16 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
 
 // ── The end of a face-off: "Time's up!", judging, the result ─────────────
 
-/** A card for a moment as the naming ends ("Time's up!", or "Got 'em!" when they named enough early). */
-function useEnding(fo: Faceoff): string | null {
+/** For a moment as the naming ends, what to stamp over the race ("Time's up!", or "Got 'em!" when they named enough). */
+function useEnding(fo: Faceoff | null | undefined): string | null {
   const now = useNow(true);
-  if (fo.endedAt == null || now - fo.endedAt >= ENDING_MS) return null;
+  if (fo?.endedAt == null || now - fo.endedAt >= ENDING_MS) return null;
   return endingText(fo);
-}
-
-function EndingCard({ text, room, fo }: { text: string; room: RoomView; fo: Faceoff }) {
-  return (
-    <section className={`${ui.panel} ${styles.ending}`} style={{ "--c": colorOf(player(room, fo.namer)) } as CSSProperties}>
-      <span className={styles.endingText}>{text}</span>
-      <p className={styles.waiting}>
-        {nameOf(room, fo.namer)} {namedLine(fo.named.length, fo.bid?.n ?? 0)}
-      </p>
-    </section>
-  );
 }
 
 function Judging({ room, fo, you, send }: Ctx) {
   // The ones to decide (not on our list) go first. Fixed when judging starts, so a row doesn't jump when it's tapped.
   const [order] = useState(() => fo.named.map((_, i) => i).sort((x, y) => +(fo.marks[x] === true) - +(fo.marks[y] === true)));
-  const ending = useEnding(fo);
-  if (ending) return <EndingCard text={ending} room={room} fo={fo} />;
   const judge = fo.judge === you;
   const counted = fo.marks.filter((m) => m === true).length;
   const left = fo.marks.filter((m) => m === null).length;
@@ -832,9 +844,7 @@ function useTvDone(room: RoomView): boolean {
 }
 
 function Result({ room, fo, you, isHost, send }: Ctx) {
-  const ending = useEnding(fo);
   const tvDone = useTvDone(room);
-  if (ending) return <EndingCard text={ending} room={room} fo={fo} />;
   const r = fo.result!;
   const namer = player(room, fo.namer);
   const winner = player(room, r.winner);
@@ -880,6 +890,26 @@ function Result({ room, fo, you, isHost, send }: Ctx) {
             );
           })}
         </ul>
+        {fo.named.length > 0 && (
+          <div className={styles.missed} style={{ "--c": colorOf(namer) } as CSSProperties}>
+            <span className={styles.kicker}>Named</span>
+            <div className={styles.chips}>
+              {fo.named.map((a, i) => {
+                const out = fo.marks[i] === false;
+                return (
+                  <span
+                    key={a}
+                    className={`${styles.chipIn} ${out ? styles.chipOut : styles.chipYes} ${r.early && r.made && i === fo.named.length - 1 ? styles.chipLast : ""}`}
+                  >
+                    <span aria-hidden="true">{out ? "✗ " : "✓ "}</span>
+                    {a}
+                    {out && <span className={ui.srOnly}> (ruled out)</span>}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        )}
         {r.missed.length > 0 && (
           <div className={styles.missed}>
             <span className={styles.kicker}>Missed</span>

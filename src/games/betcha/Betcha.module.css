@@ -806,18 +806,38 @@ span.judgeBtn:not(.yes):not(.no) {
 
 /* ── The end of a face-off ────────────────────────────────────────────── */
 
-.ending {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 44px 16px !important;
+/* As the naming ends, the race stays up, stopped, with "Got 'em!" (or "Time's up!") stamped over it. The stamp waits
+   a beat, so the last answer is seen popping in first. Near the top, so a phone shows it however long the race is. */
+.held {
+  position: relative;
 }
-.endingText {
+.heldStamp {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding-top: 116px;
+  border-radius: inherit;
+  background: rgba(255, 250, 240, 0.6);
+  pointer-events: none;
+  animation: fadeIn 0.3s 0.3s ease-out both;
+}
+.heldStamp span {
+  height: max-content;
   font: 400 clamp(2.4rem, 12vw, 3.4rem) / 1 var(--f-display);
   color: var(--c);
   text-align: center;
-  animation: slamIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  text-shadow: 0 3px 0 #fff;
+  rotate: -6deg;
+  animation: slamIn 0.45s 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+/* The answer that did it, in the race as it ends and in the result's Named. */
+.page .chipLast {
+  border: 2px solid var(--c);
+  background: #fff;
+  color: var(--chalk);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent);
 }
 .verdict {
   text-align: center;
