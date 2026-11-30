@@ -58,10 +58,11 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
-  useScrollToTopOn(room ? `${room.faceoff?.index ?? -1}:${room.phase === "lobby" || room.phase === "over" ? room.phase : ""}` : null);
+  const ending = useEnding(room?.faceoff);
+  // Each new screen starts at the top (the race, held as it ends, is still the race's screen).
+  useScrollToTopOn(room ? `${room.faceoff?.index ?? -1}:${ending ? "naming" : room.phase}` : null);
   useBetchaSounds(room, you);
   useMissSound(notice);
-  const ending = useEnding(room?.faceoff);
   const inRoom = !!room;
   useEffect(() => {
     if (inRoom) forgetLeftRoom("betcha:left");

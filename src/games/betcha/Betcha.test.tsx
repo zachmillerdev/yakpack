@@ -276,6 +276,28 @@ describe("a Betcha room", () => {
     expect(screen.queryByRole("button", { name: /Done judging|left to decide/ })).toBeNull();
   });
 
+  it("starts each new screen at the top, but not the race as it ends", async () => {
+    localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    renderApp("/betcha?room=KQTR");
+    const ws = await inRoom(view({ phase: "bidding", faceoff: faceoff() }));
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    // Another bid is the same screen.
+    show(ws, view({ phase: "bidding", faceoff: faceoff({ bid: { by: "p1", n: 3 }, turn: "p2" }) }));
+    expect(scrollTo).not.toHaveBeenCalled();
+    const bid = { bid: { by: "p1", n: 2 }, namer: "p1", caller: "p2" };
+    show(ws, view({ phase: "naming", faceoff: faceoff({ ...bid, startsAt: Date.now() - 10, deadline: Date.now() + 30_000 }) }));
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+    scrollTo.mockClear();
+    const ended = faceoff({ ...bid, named: named(2), endedAt: Date.now(), deadline: null, result: made });
+    show(ws, view({ phase: "result", faceoff: ended }));
+    expect(screen.getByText("Got 'em!")).toBeInTheDocument();
+    expect(scrollTo).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(ENDING_MS + 300));
+    expect(screen.getByText("Proved it")).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+  });
+
   it("says Time's up for a moment, then stamps the result, and the host goes on", async () => {
     localStorage.setItem("ballpark:name", JSON.stringify("Ann"));
     vi.useFakeTimers({ shouldAdvanceTime: true });
