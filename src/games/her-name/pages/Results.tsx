@@ -1,17 +1,46 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import type { HerNameGameResult } from "../../../lib/apiTypes";
-import { longDate } from "../../../lib/daily/daily";
+import type { DailyResults, HerNameGameResult } from "../../../lib/apiTypes";
+import { dailyDay, longDate, topPercent } from "../../../lib/daily/daily";
+import { DailyScore, type Finished } from "../../../lib/daily/DailyPage";
+import TopPill from "../../../lib/daily/TopPill";
 import { useFromState } from "../../../lib/daily/useBackToDaily";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
-import { fetchGame, rollCallName } from "../lib/dailyApi";
+import { levelOf } from "../categories";
+import { HER_NAME_DAILY_INFO, LEVEL_NAMES, fetchGame, fetchResults, rollCallName } from "../lib/dailyApi";
 import { loadWomen, type Woman, type Women } from "../women";
 import { NamedList, TierBadge } from "../components/NamingBox";
 import { HerNameShell } from "../HerName";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../HerName.module.css";
 
-/** /her-name/results/:id: one roll call in full: every woman named in each round, and the best-known ones missed. */
+/** Side by side with the results grid (DailyPages' 760px): a card wide enough for a longer, lower curve. */
+const wide = () => typeof matchMedia === "function" && matchMedia("(min-width: 761px)").matches;
+
+/**
+ * Everyone's scores that day, for this roll call's Top %: from your own results for the day (so a shared link shows
+ * them too once you've played it), else null.
+ */
+function useDayCounts(day: string | undefined) {
+  const [results, setResults] = useState<DailyResults | null>(null);
+  useEffect(() => {
+    if (!day) return;
+    let cancelled = false;
+    fetchResults(day).then(
+      (r) => !cancelled && setResults(r),
+      () => {}, // Just the points, then.
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [day]);
+  return results?.status === "finished" ? results : null;
+}
+
+/**
+ * /her-name/results/:id: one roll call in full: the score and Top %, then every woman named in each round, and the
+ * best-known ones missed.
+ */
 export default function Results() {
   useDocumentTitle("Roll call · Her name", "/icons/her-name.svg");
   const { id = "" } = useParams();
@@ -20,6 +49,7 @@ export default function Results() {
   const [failed, setFailed] = useState(false);
   // Which rounds you've closed: all open at first.
   const [closed, setClosed] = useState<Set<number>>(() => new Set());
+  const day = useDayCounts(game?.day);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,15 +86,35 @@ export default function Results() {
       </HerNameShell>
     );
 
+  // This roll call's scores against everyone's that day.
+  const score: Finished | null = day && {
+    ...day,
+    total: game.total,
+    items: game.rounds.map((r, i) => ({
+      id: r.category,
+      title: r.title,
+      score: r.points,
+      counts: day.items[i]?.counts ?? [[r.points, 1]],
+    })),
+    gameId: game.id,
+  };
+
   return (
     <HerNameShell back={back}>
-      <section className={`${ui.panel} ${styles.center}`}>
-        <span className={styles.kicker}>
-          {rollCallName(game.number)} · {longDate(game.day)}
-        </span>
-        <p className={styles.bigScore}>{game.total} points</p>
-        {!game.isYou && <p className={ui.muted}>Someone's roll call. Can you beat it?</p>}
-      </section>
+      {score ? (
+        <section className={ui.panel}>
+          <DailyScore r={score} isToday={game.day === dailyDay()} info={HER_NAME_DAILY_INFO} curveWidth={wide() ? 760 : undefined} />
+          {!game.isYou && <p className={ui.muted}>Someone's roll call. Can you beat it?</p>}
+        </section>
+      ) : (
+        <section className={`${ui.panel} ${styles.center}`}>
+          <span className={styles.kicker}>
+            {rollCallName(game.number)} · {longDate(game.day)}
+          </span>
+          <p className={styles.bigScore}>{game.total} points</p>
+          {!game.isYou && <p className={ui.muted}>Someone's roll call. Can you beat it?</p>}
+        </section>
+      )}
       <div className={styles.rounds}>
         {game.rounds.map((r, i) => {
           const named = r.named.map((wid) => women.byId.get(wid)).filter((w): w is Woman => !!w);
@@ -74,6 +124,8 @@ export default function Results() {
             .slice(0, 8)
             .map((rank) => women.all[rank]);
           const isOpen = !closed.has(i);
+          const level = levelOf(r.category);
+          const roundTop = score ? topPercent(score.items[i].counts, r.points) : null;
           return (
             <section key={i} className={ui.panel}>
               <button
@@ -88,7 +140,9 @@ export default function Results() {
                   })
                 }
               >
-                <span className={styles.kicker}>Round {i + 1}</span>
+                <span className={`${styles.kicker} level-${level}`}>
+                  Round {i + 1} · {LEVEL_NAMES[level]}
+                </span>
                 <span className={styles.deepest}>
                   <b>{r.title}</b>
                   <span className={styles.roundEnd}>
@@ -109,7 +163,10 @@ export default function Results() {
                     </span>
                   </span>
                 </span>
-                <span className={styles.note}>{named.length} named</span>
+                <span className={`${styles.note} ${styles.roundNote}`}>
+                  {named.length} named
+                  {roundTop != null && <TopPill top={roundTop} />}
+                </span>
               </button>
               {isOpen && (
                 <>

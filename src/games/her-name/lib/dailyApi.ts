@@ -22,7 +22,8 @@ export const HER_NAME_DAILY_INFO: DailyInfo = {
   itemWord: "round",
   past: { label: "Past roll calls", path: "/her-name/past-roll-calls" },
   evenCards: true,
-  answersLabel: "See your names",
+  answersLabel: "Your rounds",
+  itemsOnDesktopOnly: true,
   itemLabel: (id) => ({ text: LEVEL_NAMES[levelOf(id)], className: `level-${levelOf(id)}` }),
   // Two lines: "Her name #12 · 79 points · Top 12%", then how many of each tier you named in all: "🤍9 🩷5 ❤️2 ❤️‍🔥2".
   // No topics: they'd spoil the surprise for friends who haven't played.

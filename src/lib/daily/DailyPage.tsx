@@ -187,6 +187,59 @@ function useFirstIntro(info: DailyInfo, api: ReturnType<typeof dailyApi>, result
   return { checking: wanted && played == null && !started, show: wanted && played === false && !started, start };
 }
 
+/**
+ * A finished daily's score: the day, your total and Top %, and a curve of everyone's scores with you on it. Also at the
+ * top of a game's full results page (Her name's rounds), with `curveWidth` to keep the curve low on a wide card.
+ */
+export function DailyScore({
+  r,
+  isToday,
+  info,
+  badge,
+  curveWidth,
+}: {
+  r: Finished;
+  isToday: boolean;
+  info: DailyInfo;
+  badge?: ReactNode;
+  curveWidth?: number;
+}) {
+  const top = topPercent(r.counts, r.total);
+  const players = playerCount(r.counts);
+  const max = dayMax(info, r);
+  return (
+    <div>
+      <span className={styles.kicker}>
+        {info.name(r.number)} · {longDate(r.day)}
+      </span>
+      {badge}
+      {info.bareScore ? (
+        <div className={styles.bareScore}>
+          <div className={styles.score}>
+            <span className={ui.digits}>{r.total.toLocaleString("en-US")}</span>
+          </div>
+          <TopPill top={top} big />
+        </div>
+      ) : (
+        <div className={styles.resultsHead}>
+          <div className={styles.score}>
+            <span className={ui.digits}>{r.total}</span>
+            <small>{max == null ? ` ${info.unit?.(r) ?? "points"}` : ` / ${max}`}</small>
+          </div>
+          <TopPill top={top} big />
+        </div>
+      )}
+      {/* A curve of one score says nothing, so the first player just gets the note. */}
+      {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(max, r.counts)} width={curveWidth} />}
+      <p className={styles.curveNote}>
+        {top == null
+          ? `You're the first to play this ${info.noun}. Check back later to see how you compare.`
+          : `Top ${top}% of ${players.toLocaleString()} players${isToday ? " so far" : ""}.`}
+      </p>
+    </div>
+  );
+}
+
 function DailyResultsView({
   r,
   isToday,
@@ -208,12 +261,10 @@ function DailyResultsView({
   const [shared, setShared] = useState<string | null>(null);
   const here = useLocation().pathname;
   const fromState = useFromState();
-  const players = playerCount(r.counts);
   const label = (id: string) => {
     const l = info.itemLabel?.(id);
     return l ? <span className={`${styles.catLabel} ${l.className ?? ""}`}>{l.text}</span> : null;
   };
-  const top = topPercent(r.counts, r.total);
   const share = async () => {
     const result = await shareResults(r.day);
     setShared(result === "copied" ? "Copied!" : result === "failed" ? "Couldn't share" : null);
@@ -224,35 +275,7 @@ function DailyResultsView({
     <>
       <div className={`${styles.resultsGrid} ${info.evenCards && open == null ? styles.even : ""}`}>
         <section className={`${ui.panel} ${styles.summary}`}>
-          <div>
-            <span className={styles.kicker}>
-              {info.name(r.number)} · {longDate(r.day)}
-            </span>
-            {Badge && <Badge r={r} />}
-            {info.bareScore ? (
-              <div className={styles.bareScore}>
-                <div className={styles.score}>
-                  <span className={ui.digits}>{r.total.toLocaleString("en-US")}</span>
-                </div>
-                <TopPill top={top} big />
-              </div>
-            ) : (
-              <div className={styles.resultsHead}>
-                <div className={styles.score}>
-                  <span className={ui.digits}>{r.total}</span>
-                  <small>{dayMax(info, r) == null ? ` ${info.unit?.(r) ?? "points"}` : ` / ${dayMax(info, r)}`}</small>
-                </div>
-                <TopPill top={top} big />
-              </div>
-            )}
-            {/* A curve of one score says nothing, so the first player just gets the note. */}
-            {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(dayMax(info, r), r.counts)} />}
-            <p className={styles.curveNote}>
-              {top == null
-                ? `You're the first to play this ${info.noun}. Check back later to see how you compare.`
-                : `Top ${top}% of ${players.toLocaleString()} players${isToday ? " so far" : ""}.`}
-            </p>
-          </div>
+          <DailyScore r={r} isToday={isToday} info={info} badge={Badge && <Badge r={r} />} />
           <div className={styles.buttons}>
             <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={share}>
               {shared ?? "Share"}
@@ -276,7 +299,7 @@ function DailyResultsView({
         {Detail ? (
           <Detail r={r} />
         ) : (
-          <section className={ui.panel}>
+          <section className={`${ui.panel} ${info.itemsOnDesktopOnly ? styles.desktopOnly : ""}`}>
             <span className={styles.kicker}>
               {capitalize(info.itemWord)} by {info.itemWord}
             </span>

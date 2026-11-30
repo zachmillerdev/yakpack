@@ -432,6 +432,13 @@
   color: var(--muted);
 }
 
+/* A round on the results page: "4 named", then its Top %. */
+.roundNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .timer {
   flex: none;
   font: 700 1.7rem/1.2 var(--f-display);
@@ -802,25 +809,17 @@ button.chip[aria-pressed="true"] {
   color: var(--amber);
 }
 
-/* ── Woman of the day: her own screen after the last round (big), and a card on the results ── */
-.wotdScreen {
-  width: 100%;
-  max-width: 460px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-/* Her photo on top and everything else under it, with nothing over the photo, so her face is never covered and the
-   text reads the same on any photo. On the results page on desktop, a band under both cards: photo on the left. */
+/* ── Woman of the day: a card on the results ── */
+/* Her name, then her photo, then the rest, with nothing over the photo, so her face is never covered and the text
+   reads the same on any photo. On desktop, a band under both result cards: the photo on the left. */
 .wotd {
+  margin-top: 16px;
   padding: 0;
   overflow: hidden;
 }
 
-.wotd:not(.wotdBig) {
-  margin-top: 16px;
+.wotdHead {
+  padding: 18px 20px 14px;
 }
 
 .wotdPhoto {
@@ -828,11 +827,6 @@ button.chip[aria-pressed="true"] {
   width: 100%;
   aspect-ratio: 4 / 5;
   background: linear-gradient(135deg, #f7a1cb, var(--lilac));
-}
-
-/* After the last round: tall, but leaving room for the text and the button under it. */
-.wotdBig .wotdPhoto {
-  max-height: 40vh;
 }
 
 .wotdPhoto img {
@@ -854,7 +848,7 @@ button.chip[aria-pressed="true"] {
 }
 
 .wotdText {
-  padding: 16px 20px 18px;
+  padding: 14px 20px 18px;
 }
 
 .wotdKicker {
@@ -865,7 +859,7 @@ button.chip[aria-pressed="true"] {
 }
 
 .wotdName {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font: 700 1.9rem/1.05 var(--f-display);
 }
 
@@ -917,17 +911,28 @@ button.chip[aria-pressed="true"] {
 
 /* The results page beside the score (two columns, as DailyPages' resultsGrid): the band. */
 @media (min-width: 761px) {
-  .wotd:not(.wotdBig) {
+  .wotd {
     display: grid;
     grid-template-columns: 300px 1fr;
+    grid-template-rows: auto 1fr;
   }
 
-  .wotd:not(.wotdBig) .wotdPhoto {
+  .wotdPhoto {
+    grid-column: 1;
+    grid-row: 1 / 3;
     aspect-ratio: auto;
     min-height: 320px;
   }
 
-  .wotd:not(.wotdBig) .wotdText {
-    padding: 22px 26px;
+  .wotdHead {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 22px 26px 0;
+  }
+
+  .wotdText {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0 26px 22px;
   }
 }

@@ -191,7 +191,7 @@ describe("playing a roll call", () => {
     );
   });
 
-  it("shows the Woman of the day after the last round, then the results", async () => {
+  it("goes straight from the last round to the results", async () => {
     localStorage.setItem(
       `her-name-roll-call-${day}`,
       JSON.stringify({
@@ -205,33 +205,15 @@ describe("playing a roll call", () => {
     api({
       [`GET /api/her-name/daily/${day}/results`]: { status: "in_progress", day, number: 12 } satisfies DailyResults,
       [`POST /api/her-name/daily/${day}/finish`]: { gameId: "g_1", total: 2 },
-      [`GET /api/her-name/daily/${day}/woman`]: {
-        woman: {
-          id: 7186,
-          name: "Marie Curie",
-          description: "Polish-French physicist and chemist (1867–1934)",
-          summary: "The first woman to win a Nobel Prize.",
-          photo: null,
-          credit: null,
-          photoPage: null,
-          url: "https://en.wikipedia.org/wiki/Marie_Curie",
-        },
-        named: 2,
-        players: 5,
-      },
     });
     const { user } = renderApp(`/her-name/daily/${day}`);
     expect(await screen.findByText("Time's up!")).toBeInTheDocument();
     expect(screen.getByText("Hard")).toBeInTheDocument();
-    await user.click(await screen.findByRole("button", { name: "Next" }));
-    expect(screen.getByRole("heading", { name: "Marie Curie" })).toBeInTheDocument();
-    expect(screen.getByText("The first woman to win a Nobel Prize.")).toBeInTheDocument();
-    expect(screen.getByText("You named her · 40% of players named her")).toBeInTheDocument();
-    expect(screen.getByText("MC")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Wikipedia ›" })).toHaveAttribute("href", "https://en.wikipedia.org/wiki/Marie_Curie");
-    await user.click(screen.getByRole("button", { name: "See your results" }));
+    await user.click(await screen.findByRole("button", { name: "See your results" }));
     await waitFor(() => expect(calls.filter((c) => c.path.endsWith("/results")).length).toBeGreaterThan(1));
     expect(localStorage.getItem(`her-name-roll-call-${day}`)).toBeNull();
+    // The Woman of the day is on the results, not a screen of her own before them.
+    expect(calls.some((c) => c.path.endsWith("/woman"))).toBe(false);
   });
 
   it("carries on where you were after a reload", async () => {
@@ -310,6 +292,7 @@ it("shows each round's level and the Woman of the day on the results", async () 
   });
   renderApp(`/her-name/daily/${day}`);
   expect(await screen.findByRole("heading", { name: "Cleopatra" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Your rounds" })).toHaveAttribute("href", "/her-name/results/g_1");
   expect(screen.getByText("Easy")).toBeInTheDocument();
   expect(screen.getByText("Medium")).toBeInTheDocument();
   expect(screen.getByText("Hard")).toBeInTheDocument();
@@ -360,6 +343,52 @@ it("shows a roll call in full: each round's names and best-known misses", async 
   // A round with nobody named says so, rather than sitting empty.
   const round3 = screen.getByText("Scientists again").closest("section")!;
   expect(within(round3).getByText("No names this round.")).toBeInTheDocument();
+});
+
+it("shows the roll call's Top % and each round's level and Top %, once the day's scores are in", async () => {
+  api({
+    "GET /api/games/g_1": game(),
+    [`GET /api/her-name/daily/${day}/results`]: {
+      status: "finished",
+      day,
+      number: 12,
+      total: 3,
+      counts: [
+        [1, 3],
+        [3, 1],
+      ],
+      items: [
+        {
+          id: "scientists",
+          title: "Scientists",
+          score: 2,
+          counts: [
+            [0, 3],
+            [2, 1],
+          ],
+        },
+        {
+          id: "born-1800s",
+          title: "Born in the 1800s",
+          score: 1,
+          counts: [
+            [1, 1],
+            [5, 3],
+          ],
+        },
+        { id: "scientists", title: "Scientists again", score: 0, counts: [[0, 4]] },
+      ],
+      gameId: "g_1",
+    } satisfies DailyResults,
+  });
+  renderApp("/her-name/results/g_1");
+  expect(await screen.findByText("Top 1% of 4 players so far.")).toBeInTheDocument();
+  const round1 = screen.getByText("Scientists").closest("section")!;
+  expect(within(round1).getByText("Round 1 · Hard")).toBeInTheDocument();
+  expect(within(round1).getByText("Top 1%")).toBeInTheDocument();
+  const round2 = screen.getByText("Born in the 1800s").closest("section")!;
+  expect(within(round2).getByText("Round 2 · Hard")).toBeInTheDocument();
+  expect(within(round2).getByText("Top 100%")).toBeInTheDocument();
 });
 
 describe("Name them all", () => {

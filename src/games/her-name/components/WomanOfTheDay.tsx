@@ -25,14 +25,18 @@ interface Props {
   namedHer: boolean;
   named: number;
   players: number;
-  /** The full screen after the last round (her photo as the cover), or the smaller card on the results page. */
-  big?: boolean;
 }
 
 /** The Woman of the day: her photo, what she's known for, and whether you (and everyone else) named her. */
-export function WomanCard({ woman, namedHer, named, players, big }: Props) {
+export function WomanCard({ woman, namedHer, named, players }: Props) {
   return (
-    <section className={`${ui.panel} ${styles.wotd} ${big ? styles.wotdBig : ""}`}>
+    <section className={`${ui.panel} ${styles.wotd}`}>
+      {/* Her name first, so it shows on a phone without scrolling; on desktop it sits beside the photo. */}
+      <div className={styles.wotdHead}>
+        <span className={styles.wotdKicker}>Woman of the day</span>
+        <h2 className={styles.wotdName}>{woman.name}</h2>
+        {woman.description && <p className={styles.wotdDesc}>{woman.description}</p>}
+      </div>
       <div className={styles.wotdPhoto}>
         {woman.photo ? (
           <img src={woman.photo} alt="" />
@@ -43,9 +47,6 @@ export function WomanCard({ woman, namedHer, named, players, big }: Props) {
         )}
       </div>
       <div className={styles.wotdText}>
-        <span className={styles.wotdKicker}>Woman of the day</span>
-        <h2 className={styles.wotdName}>{woman.name}</h2>
-        {woman.description && <p className={styles.wotdDesc}>{woman.description}</p>}
         <p className={styles.wotdSummary}>{woman.summary}</p>
         <p className={styles.wotdYou}>{youLine(namedHer, named, players)}</p>
         <div className={styles.wotdFoot}>
