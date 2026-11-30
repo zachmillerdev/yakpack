@@ -253,6 +253,8 @@ for (const line of fs.readFileSync(path.join(HERE, "theme-words.txt"), "utf8").s
   if (sign === "+") set.add(word);
   else set.delete(word);
   themeWords[theme] = [...set].sort();
+  // A word taken off a theme isn't its best word either (--fix-grids then replaces grids hiding it).
+  if (sign === "-") hiddenWords[theme] = hiddenWords[theme].filter((w) => w !== word);
 }
 
 // Themes that include others (Nature includes every animal).
@@ -418,7 +420,9 @@ if (process.argv.includes("--fix-grids")) {
       for (const [i, entry] of list.entries()) {
         const [letters, secret] = entry.split(":");
         const themeSet = new Set(themeWords[t.id]);
-        if (KEEP.has(`${size}-${t.id}-${i}`) || checkGrid(size, themeSet, letters.toLowerCase(), secret.toLowerCase())) continue;
+        const hidden = secret.toLowerCase();
+        if (KEEP.has(`${size}-${t.id}-${i}`)) continue;
+        if (hiddenWords[t.id].includes(hidden) && checkGrid(size, themeSet, letters.toLowerCase(), hidden)) continue;
         let g = null;
         for (let tries = 0; tries < 20 && (!g || seen.has(g.letters)); tries++) g = makeGrid(size, t.id);
         if (!g) {

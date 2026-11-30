@@ -6,3 +6,15 @@
 
 # Kept: played in a Daily already (11-18), and it fits (rowing).
 + ocean: rows
+
+# Best words that don't fit their theme (new themes, not played yet).
+- spooky: necklaces
+- spooky: imaginary
+- spooky: familiar
+- spooky: sweeties
+- movies: lobbyist
+- school: colorful
+- school: listening
+- camping: smokiness
+- camping: boundary
+- party: vacation

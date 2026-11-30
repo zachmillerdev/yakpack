@@ -28,7 +28,7 @@ describe("grids", () => {
   it("has 200 grids per theme in each size", () => {
     expect(gridIds(5)).toHaveLength(THEMES.length * 200);
     expect(gridIds(6)).toHaveLength(THEMES.length * 200);
-    expect(THEMES).toHaveLength(18);
+    expect(THEMES).toHaveLength(26);
     expect(gridById("5-fantasy-199")).toMatchObject({ size: 5, theme: "fantasy" });
     expect(gridById("5-food-0")).toMatchObject({ size: 5, theme: "food" });
     expect(gridById("5-nope-0")).toBeNull();

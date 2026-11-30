@@ -47,6 +47,44 @@ export const THEMES: Theme[] = [
     emoji: "🧙",
     describe: "fantasy and fairy tales: magic, wizards, dragons, castles, knights, quests and mythical creatures",
   },
+  { id: "farm", title: "Farm", emoji: "🚜", describe: "farms and farming: farm animals, crops, barns, tractors, fields and farm work" },
+  {
+    id: "party",
+    title: "Party",
+    emoji: "🎉",
+    describe: "parties and celebrations: birthdays, cake, gifts, games, dancing, guests and decorations",
+  },
+  { id: "school", title: "School", emoji: "🎒", describe: "school: classes, subjects, teachers, students, supplies, tests and homework" },
+  {
+    id: "jobs",
+    title: "Jobs",
+    emoji: "👷",
+    describe: "jobs and work: occupations, workers, offices, bosses, pay and what people do at work",
+  },
+  {
+    id: "spooky",
+    title: "Spooky",
+    emoji: "🎃",
+    describe: "spooky things and Halloween: ghosts, witches, monsters, graveyards, bats, costumes and fright",
+  },
+  {
+    id: "movies",
+    title: "Movies",
+    emoji: "🎬",
+    describe: "movies and filmmaking: actors, scenes, cameras, cinemas, genres, tickets and popcorn",
+  },
+  {
+    id: "camping",
+    title: "Camping",
+    emoji: "⛺",
+    describe: "camping and the outdoors: tents, campfires, hiking, trails, gear and sleeping outside",
+  },
+  {
+    id: "health",
+    title: "Health",
+    emoji: "🩺",
+    describe: "health and medicine: doctors, nurses, hospitals, illnesses, injuries, medicine and getting well",
+  },
 ];
 
 export function getTheme(id: string): Theme | undefined {
