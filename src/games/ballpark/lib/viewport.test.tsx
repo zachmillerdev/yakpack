@@ -2,7 +2,7 @@
 // past its end.
 import { renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { clampScroll, useFixScrollAfterKeyboard } from "./viewport";
+import { clampScroll, useFixScrollAfterKeyboard, useKeepTopAboveKeyboard } from "./viewport";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -35,4 +35,40 @@ it("checks when the visible area changes size, and again once the keyboard has c
   unmount();
   viewport.dispatchEvent(new Event("resize"));
   expect(scrollTo).toHaveBeenCalledTimes(2);
+});
+
+it("scrolls back up as far as it can with the focused box still above the keyboard", () => {
+  vi.useFakeTimers();
+  const viewport = Object.assign(new EventTarget(), { height: 400, offsetTop: 0 });
+  vi.stubGlobal("visualViewport", viewport);
+  const box = document.createElement("input");
+  document.body.append(box);
+  let scrollY = 300;
+  vi.spyOn(window, "scrollY", "get").mockImplementation(() => scrollY);
+  // The box's bottom is 350px down the page.
+  vi.spyOn(box, "getBoundingClientRect").mockImplementation(() => ({ bottom: 350 - scrollY }) as DOMRect);
+  const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation((_x, y) => {
+    scrollY = y as number;
+  });
+  const ref = { current: box };
+  const { rerender, unmount } = renderHook(({ on }) => useKeepTopAboveKeyboard(ref, on), { initialProps: { on: false } });
+  box.focus();
+  viewport.dispatchEvent(new Event("resize"));
+  expect(scrollTo).not.toHaveBeenCalled();
+  rerender({ on: true });
+  viewport.dispatchEvent(new Event("resize"));
+  expect(scrollTo).toHaveBeenCalledWith(0, 0);
+  // A taller page: just enough to keep the box (and a little room) in view.
+  scrollY = 500;
+  viewport.height = 200;
+  vi.advanceTimersByTime(350);
+  expect(scrollTo).toHaveBeenLastCalledWith(0, 162);
+  // Not when another box has the focus.
+  scrollTo.mockClear();
+  box.blur();
+  scrollY = 500;
+  viewport.dispatchEvent(new Event("resize"));
+  expect(scrollTo).not.toHaveBeenCalled();
+  unmount();
+  box.remove();
 });

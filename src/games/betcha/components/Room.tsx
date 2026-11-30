@@ -18,6 +18,7 @@ import { useNow, useRoom } from "../lib/useRoom";
 import { useBetchaSounds, useGoSound, useMissSound } from "../lib/useSounds";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
+import { useKeepTopAboveKeyboard } from "../../ballpark/lib/viewport";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
@@ -580,6 +581,7 @@ function Race({ room, fo, you, send, notice }: Ctx & { notice: Notice }) {
   const order = fo.named.map((_, i) => i).sort((x, y) => (open ? rank(x) - rank(y) : 0) || y - x);
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  useKeepTopAboveKeyboard(input, mine);
   useEffect(() => {
     if (mine) input.current?.focus();
   }, [mine]);
