@@ -812,56 +812,56 @@ button.chip[aria-pressed="true"] {
   gap: 18px;
 }
 
+/* Her photo on top and everything else under it, with nothing over the photo, so her face is never covered and the
+   text reads the same on any photo. On the results page on desktop, a band under both cards: photo on the left. */
 .wotd {
   padding: 0;
   overflow: hidden;
 }
 
-/* Her photo, with her name over its bottom edge. */
-.wotdCover {
+.wotd:not(.wotdBig) {
+  margin-top: 16px;
+}
+
+.wotdPhoto {
   position: relative;
-  height: 250px;
+  width: 100%;
+  aspect-ratio: 4 / 5;
   background: linear-gradient(135deg, #f7a1cb, var(--lilac));
 }
 
-.wotdBig {
-  height: 380px;
+/* After the last round: tall, but leaving room for the text and the button under it. */
+.wotdBig .wotdPhoto {
+  max-height: 40vh;
 }
 
-.wotdCover img {
+.wotdPhoto img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 18%;
-  display: block;
+  object-position: 50% 25%;
 }
 
 .wotdInitials {
   position: absolute;
-  inset: 0 0 35%;
+  inset: 0;
   display: grid;
   place-items: center;
   font: 700 3.4rem var(--f-display);
   color: rgba(255, 255, 255, 0.85);
 }
 
-/* The dark fade sits behind the text itself, starting a little above it, so the text is readable on any photo
-   however many lines it takes: at its lightest, white text on it is still about 6:1 on a white photo. */
-.wotdTitle {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 56px 20px 16px;
-  background: linear-gradient(180deg, rgba(58, 18, 46, 0) 0, rgba(58, 18, 46, 0.75) 56px, rgba(58, 18, 46, 0.92));
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+.wotdText {
+  padding: 16px 20px 18px;
 }
 
 .wotdKicker {
   font: 600 0.72rem var(--f-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--amber);
 }
 
 .wotdName {
@@ -869,21 +869,14 @@ button.chip[aria-pressed="true"] {
   font: 700 1.9rem/1.05 var(--f-display);
 }
 
-.wotdBig .wotdName {
-  font-size: 2.3rem;
-}
-
 .wotdDesc {
   margin: 4px 0 0;
   font-size: 0.92rem;
-}
-
-.wotdBody {
-  padding: 16px 20px 18px;
+  color: var(--muted);
 }
 
 .wotdSummary {
-  margin: 0;
+  margin: 12px 0 0;
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -920,4 +913,21 @@ button.chip[aria-pressed="true"] {
   color: var(--amber);
   font-weight: 700;
   font-size: 0.88rem;
+}
+
+/* The results page beside the score (two columns, as DailyPages' resultsGrid): the band. */
+@media (min-width: 761px) {
+  .wotd:not(.wotdBig) {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+  }
+
+  .wotd:not(.wotdBig) .wotdPhoto {
+    aspect-ratio: auto;
+    min-height: 320px;
+  }
+
+  .wotd:not(.wotdBig) .wotdText {
+    padding: 22px 26px;
+  }
 }

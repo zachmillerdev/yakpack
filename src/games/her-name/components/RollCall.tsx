@@ -13,6 +13,9 @@ import SoundToggle from "../../ballpark/components/SoundToggle";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../HerName.module.css";
 
+/** Focus a button (so Enter goes on) without scrolling to it: on a short screen, the top of the page stays in view. */
+const focusInPlace = (button: HTMLButtonElement | null) => button?.focus({ preventScroll: true });
+
 /** A day's play, kept in this browser so a reload (or leaving and coming back) carries on where you were. */
 interface Progress {
   categories: string[];
@@ -318,7 +321,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
         {top}
         <div className={styles.wotdScreen}>
           <WomanCard woman={featured.woman} namedHer={namedHer} named={featured.named} players={featured.players} big />
-          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={finish} autoFocus>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={finish} ref={focusInPlace}>
             See your results
           </button>
         </div>

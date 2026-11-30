@@ -31,26 +31,21 @@ interface Props {
 
 /** The Woman of the day: her photo, what she's known for, and whether you (and everyone else) named her. */
 export function WomanCard({ woman, namedHer, named, players, big }: Props) {
-  const cover = (
-    <div className={`${styles.wotdCover} ${big ? styles.wotdBig : ""}`}>
-      {woman.photo ? (
-        <img src={woman.photo} alt="" />
-      ) : (
-        <span className={styles.wotdInitials} aria-hidden="true">
-          {initials(woman.name)}
-        </span>
-      )}
-      <div className={styles.wotdTitle}>
+  return (
+    <section className={`${ui.panel} ${styles.wotd} ${big ? styles.wotdBig : ""}`}>
+      <div className={styles.wotdPhoto}>
+        {woman.photo ? (
+          <img src={woman.photo} alt="" />
+        ) : (
+          <span className={styles.wotdInitials} aria-hidden="true">
+            {initials(woman.name)}
+          </span>
+        )}
+      </div>
+      <div className={styles.wotdText}>
         <span className={styles.wotdKicker}>Woman of the day</span>
         <h2 className={styles.wotdName}>{woman.name}</h2>
         {woman.description && <p className={styles.wotdDesc}>{woman.description}</p>}
-      </div>
-    </div>
-  );
-  return (
-    <section className={`${ui.panel} ${styles.wotd}`}>
-      {cover}
-      <div className={styles.wotdBody}>
         <p className={styles.wotdSummary}>{woman.summary}</p>
         <p className={styles.wotdYou}>{youLine(namedHer, named, players)}</p>
         <div className={styles.wotdFoot}>
@@ -70,7 +65,7 @@ export function WomanCard({ woman, namedHer, named, players, big }: Props) {
   );
 }
 
-/** Under Round by round on a Daily's results: the day's Woman of the day, if it has one. */
+/** Under a Daily's results: the day's Woman of the day, if it has one. */
 export function WomanOfTheDayCard({ r }: { r: Finished }) {
   const [data, setData] = useState<(Awaited<ReturnType<typeof fetchWoman>> & { namedHer: boolean }) | null>(null);
 

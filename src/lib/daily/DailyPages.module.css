@@ -246,18 +246,6 @@
   align-items: stretch;
 }
 
-.resultsGrid.even .column > :last-child {
-  flex: 1;
-}
-
-/* The right-hand side: the item list, and any card under it (Her name's Woman of the day). */
-.column {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
 .summary {
   display: flex;
   flex-direction: column;
