@@ -89,6 +89,8 @@ export async function ensureFeatured(env: Env, through: string): Promise<void> {
   const lastFeatured = new Map<number, string>();
   for (const r of done) if ((lastFeatured.get(r.woman_id) ?? "") < r.day) lastFeatured.set(r.woman_id, r.day);
 
+  // Filled in this run: a fallback among them was just tried twice, so it waits for the next night.
+  const filled = new Set<string>();
   for (const { day, item_ids } of days) {
     const category = hardestRound(JSON.parse(item_ids) as string[]);
     const candidates = category ? CANDIDATES[category] : [];
@@ -141,17 +143,18 @@ export async function ensureFeatured(env: Env, through: string): Promise<void> {
         ).bind(day, NAMED_HER_SLOT, woman.id),
       ]);
       lastFeatured.set(woman.id, day);
+      filled.add(day);
     } catch (err) {
       console.error("Woman of the day", day, category, err);
     }
   }
 
   // A saved summary that talks to itself ("Wait, I need to stick to the facts. Revised: …", from before replies were
-  // checked): write it again.
-  const { results: saved } = await env.DB.prepare("SELECT day, woman_id, summary, wiki_url FROM her_name_featured WHERE day <= ?")
+  // checked), or Wikipedia's own opening because Claude couldn't be reached: write it again.
+  const { results: saved } = await env.DB.prepare("SELECT day, woman_id, name, summary, wiki_url FROM her_name_featured WHERE day <= ?")
     .bind(through)
-    .all<{ day: string; woman_id: number; summary: string; wiki_url: string }>();
-  for (const row of saved.filter((r) => talksToItself(r.summary))) {
+    .all<{ day: string; woman_id: number; name: string; summary: string; wiki_url: string }>();
+  for (const row of saved.filter((r) => !filled.has(r.day) && (talksToItself(r.summary) || fromWikipedia(r.summary, r.name)))) {
     try {
       const title = decodeURIComponent(row.wiki_url.split("/wiki/")[1] ?? "").replace(/_/g, " ");
       const page = title ? await wikiPage(row.woman_id, title) : null;
@@ -328,9 +331,32 @@ export function firstSentence(text: string): string {
   return text.match(/^.+?[.!?](?=\s+[A-Z]|$)/s)?.[0] ?? text;
 }
 
+/** The first sentences of `text`, as many as fit in `maxWords` (always at least one): the fallback summary. */
+export function openingSentences(text: string, maxWords = 45): string {
+  const words = (t: string) => t.split(/\s+/).length;
+  let out = firstSentence(text);
+  for (let rest = text.slice(out.length).trim(); rest;) {
+    const next = firstSentence(rest);
+    if (words(out) + words(next) > maxWords) break;
+    out += ` ${next}`;
+    rest = rest.slice(next.length).trim();
+  }
+  return out;
+}
+
+/**
+ * Whether a saved summary is Wikipedia's opening (the fallback) rather than Claude's note: Wikipedia starts with her
+ * name ("Kim Ji-won is a South Korean actress."), and Claude is told never to use it.
+ */
+export function fromWikipedia(summary: string, name: string): boolean {
+  const first = summary.split(/\s+/)[0].replace(/[^\p{L}'-]/gu, "");
+  return name.split(/\s+/).some((word) => word.length > 2 && word === first);
+}
+
 /**
  * Her summary: one or two sentences by Claude from her article's introduction (or, if that can't be had, the page
- * summary's opening paragraph), asked twice at most; if neither reply passes goodSummary, Wikipedia's first sentence.
+ * summary's opening paragraph), asked twice at most; if neither reply passes goodSummary, Wikipedia's opening sentences
+ * (written again the next night: see fromWikipedia).
  */
 async function writeSummary(env: Env, page: Pick<WikiPage, "title" | "name" | "extract">): Promise<string> {
   const source = (await introText(page.title)) ?? page.extract;
@@ -340,7 +366,7 @@ async function writeSummary(env: Env, page: Pick<WikiPage, "title" | "name" | "e
     if (goodSummary(text)) return text;
     console.error("Woman of the day summary rejected", page.name, text);
   }
-  return firstSentence(page.extract);
+  return openingSentences(page.extract);
 }
 
 /** Her article's whole introduction as plain text (more to go on than the page summary's first paragraph), or null. */

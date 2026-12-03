@@ -9,7 +9,9 @@ import {
   ensureFeatured,
   featuredOn,
   firstSentence,
+  fromWikipedia,
   goodSummary,
+  openingSentences,
   hardestRound,
   plainText,
   shortArtist,
@@ -135,14 +137,16 @@ describe("picking the Woman of the day", () => {
     expect((await featuredOn(env, "2032-01-01"))!.id).toBe(woman.id);
   });
 
-  it("falls back to Wikipedia's first sentence, and leaves out a photo that isn't on Commons", async () => {
+  it("falls back to Wikipedia's opening, and leaves out a photo that isn't on Commons", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     fakeWeb({ claudeFails: true, image: "https://upload.wikimedia.org/wikipedia/en/1/12/Poster.jpg" });
     await pickDays("2033-01-01", 1);
     const woman = (await featuredOn(env, "2033-01-01"))!;
-    expect(woman.summary).toMatch(/^.+ was a physicist\.$/);
+    expect(woman.summary).toMatch(/^.+ was a physicist\. She won two Nobel Prizes\.$/);
     expect(woman.photo).toBeNull();
     expect(woman.credit).toBeNull();
+    // Else the next tests' runs would write it again (asking Wikipedia and Claude).
+    await env.DB.prepare("UPDATE her_name_featured SET summary = 'She was a physicist.' WHERE day = '2033-01-01'").run();
   });
 
   it("passes over a woman without a photo for the next one with one, and only asks Claude about her", async () => {
@@ -183,11 +187,12 @@ describe("picking the Woman of the day", () => {
     expect(web.prompts[0]).toContain("She won two Nobel Prizes, in 1903 and 1911.");
   });
 
-  it("falls back to Wikipedia's first sentence when both replies are bad", async () => {
+  it("falls back to Wikipedia's opening sentences when both replies are bad", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     fakeWeb({ replies: ["Here is the note:\nShe was a physicist.", "Let me revise that. She was a physicist."] });
     await pickDays("2038-01-01", 1);
-    expect((await featuredOn(env, "2038-01-01"))!.summary).toMatch(/^.+ was a physicist\.$/);
+    expect((await featuredOn(env, "2038-01-01"))!.summary).toMatch(/^.+ was a physicist\. She won two Nobel Prizes\.$/);
+    await env.DB.prepare("UPDATE her_name_featured SET summary = 'She was a physicist.' WHERE day = '2038-01-01'").run();
   });
 
   it("writes a saved summary that talks to itself again", async () => {
@@ -200,6 +205,17 @@ describe("picking the Woman of the day", () => {
     await ensureFeatured(env, "2039-01-02");
     expect((await featuredOn(env, "2039-01-01"))!.summary).toBe("She won two Nobel Prizes, in physics and chemistry.");
     expect((await featuredOn(env, "2039-01-02"))!.summary).toBe(good);
+  });
+
+  it("writes a saved fallback (Wikipedia's opening) again, once Claude can be reached", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fakeWeb({ claudeFails: true });
+    await pickDays("2039-02-01", 1);
+    const her = (await featuredOn(env, "2039-02-01"))!;
+    expect(her.summary).toBe(`${her.name} was a physicist. She won two Nobel Prizes.`);
+    fakeWeb({ summary: "She won two Nobel Prizes, in physics and chemistry." });
+    await ensureFeatured(env, "2039-02-01");
+    expect((await featuredOn(env, "2039-02-01"))!.summary).toBe("She won two Nobel Prizes, in physics and chemistry.");
   });
 
   it("skips a day it can't look up, for the next night to try again", async () => {
@@ -308,6 +324,16 @@ describe("helpers", () => {
     expect(plainText('<bdi><a href="x">Henri&nbsp;Manuel</a></bdi> &amp; co')).toBe("Henri Manuel & co");
     expect(firstSentence("She won in 1903. Then in 1911.")).toBe("She won in 1903.");
     expect(firstSentence("No full stop")).toBe("No full stop");
+    const kim =
+      "Kim Ji-won is a South Korean actress. She gained recognition through her roles in the television series The Heirs (2013) and Descendants of the Sun (2016), both written by Kim Eun-sook. She later established herself in leading roles in Fight for My Way (2017), Arthdal Chronicles (2019), My Liberation Notes (2022), and Queen of Tears (2024).";
+    expect(openingSentences(kim)).toBe(
+      "Kim Ji-won is a South Korean actress. She gained recognition through her roles in the television series The Heirs (2013) and Descendants of the Sun (2016), both written by Kim Eun-sook.",
+    );
+    expect(openingSentences(`She ${"won again and ".repeat(30)}won. She lost.`)).toMatch(/won\.$/);
+    expect(fromWikipedia("Kim Ji-won is a South Korean actress.", "Kim Ji-won")).toBe(true);
+    expect(fromWikipedia("Elisabeth of Austria was Empress of Austria.", "Empress Elisabeth of Austria")).toBe(true);
+    expect(fromWikipedia("She starred in Queen of Tears.", "Kim Ji-won")).toBe(false);
+    expect(fromWikipedia("The first woman to win a Nobel Prize.", "Marie Curie")).toBe(false);
     expect(summaryPrompt("Marie Curie", "Text.")).toContain("<text>\nText.\n</text>");
   });
 
