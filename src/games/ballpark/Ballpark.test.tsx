@@ -216,8 +216,8 @@ describe("in a room", () => {
     await user.click(screen.getByRole("button", { name: "Remove Bob" }));
     await user.click(screen.getAllByRole("button", { name: "Start game" })[0]);
     expect(ws.messages).toEqual([
-      { type: "settings", settings: { rounds: 10, timer: 0 } },
-      { type: "settings", settings: { rounds: 5, timer: 60 } },
+      { type: "settings", settings: { rounds: 10 } },
+      { type: "settings", settings: { timer: 60 } },
       { type: "kick", playerId: "p2" },
       { type: "start" },
     ]);

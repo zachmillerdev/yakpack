@@ -142,6 +142,17 @@ describe("playing", () => {
     expect((await ann.state((r) => r.players.length === 1)).round).toBe(0);
   });
 
+  it("keeps both of two quick setting changes: each sends only what changed", async () => {
+    const [ann] = (await lobby("Ann", "Bob")).players;
+    ann.send({ type: "settings", settings: { rounds: 5 } });
+    ann.send({ type: "settings", settings: { timer: 0 } });
+    expect((await ann.state((r) => r.settings.timer === 0)).settings).toEqual({ rounds: 5, timer: 0 });
+    // One that doesn't fit changes nothing.
+    ann.send({ type: "settings", settings: { rounds: 7 as 5 } });
+    ann.send({ type: "settings", settings: { timer: 30 } });
+    expect((await ann.state((r) => r.settings.timer === 30)).settings).toEqual({ rounds: 5, timer: 30 });
+  });
+
   it("ignores guesses that can't count", async () => {
     const { players } = await lobby("Ann", "Bob");
     const [ann] = players;

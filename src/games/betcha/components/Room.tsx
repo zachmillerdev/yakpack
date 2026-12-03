@@ -254,7 +254,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   const [copied, setCopied] = useState(false);
   const link = `${location.origin}/betcha?room=${room.code}`;
   const host = room.players.find((p) => p.isHost);
-  const set = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
+  const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   const tooFew = room.players.length < MIN_PLAYERS;
   const copy = async () => {
     try {

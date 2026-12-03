@@ -151,6 +151,13 @@ describe("with friends", () => {
     expect(view.settings).toEqual({ questions: 3, seconds: 0 });
   });
 
+  it("keeps both of two quick setting changes: each sends only what changed", async () => {
+    const { players } = await lobby("Ann");
+    players[0].send({ type: "settings", settings: { questions: 3 } });
+    players[0].send({ type: "settings", settings: { seconds: 0 } });
+    expect((await players[0].state((r) => r.settings.seconds === 0)).settings).toEqual({ questions: 3, seconds: 0 });
+  });
+
   it("gives a default name to anyone who joins without one, or under a name in use, which they can change in the lobby", async () => {
     const { code, players } = await lobby("Ann");
     const yak = await join(code, "");

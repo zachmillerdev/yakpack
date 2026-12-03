@@ -119,6 +119,16 @@ describe("playing a roll call", () => {
     expect(calls.slice(before).some((c) => c.path.endsWith("/leftovers"))).toBe(false);
   });
 
+  it("still shows Ready? when the only roll call you've started is today's (started as it checks)", async () => {
+    api({
+      [`GET /api/her-name/daily/${day}/results`]: { status: "not_played", day, number: 12 } satisfies DailyResults,
+      [`POST /api/her-name/daily/${day}/start`]: { categories: ["scientists", "born-1800s", "born-before-1500"] },
+      "GET /api/her-name/daily/leftovers": [{ day, number: 12, play: { total: null, finished: false } }],
+    });
+    renderApp(`/her-name/daily/${day}`);
+    expect(await screen.findByRole("heading", { name: "Ready?" })).toBeInTheDocument();
+  });
+
   // A whole roll call, three rounds: around 3 seconds under coverage, so more than the usual 5 seconds for slower CI machines.
   it("runs three timed rounds, shows what you missed, and saves", { timeout: 20_000 }, async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });

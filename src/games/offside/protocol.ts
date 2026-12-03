@@ -66,7 +66,7 @@ export interface RoomView {
 }
 
 export type ClientMessage =
-  | { type: "settings"; settings: Settings }
+  | { type: "settings"; settings: Partial<Settings> } // only what changed
   | { type: "start" }
   /** Your pick for this question (a player's id). It can be changed until the reveal. */
   | { type: "answer"; pick: string }

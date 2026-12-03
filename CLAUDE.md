@@ -18,6 +18,7 @@ npm run typecheck
 npm run lint
 npm run format:check   # npm run format to fix
 npm test
+npm run e2e           # for UI changes: real browsers, desktop and phone
 ```
 
 Oxlint is used instead of ESLint because `typescript-eslint` doesn't support TypeScript 7 yet.

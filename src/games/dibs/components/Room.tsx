@@ -213,7 +213,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   const [copied, setCopied] = useState(false);
   const link = `${location.origin}/dibs?room=${room.code}`;
   const host = room.players.find((p) => p.isHost);
-  const set = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
+  const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   const start = () => send({ type: "start" });
 
   const copy = async () => {

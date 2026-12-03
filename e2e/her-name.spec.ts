@@ -1,0 +1,102 @@
+// Her name, played in a real browser against the real Worker: today's Daily roll call to its results, and Name them
+// all, whose list is saved and still there after a reload. There are no rooms. Categories are random, so the tests
+// read the list of women the browser loads and name women from it.
+import { expect, test, type Page, type Response } from "@playwright/test";
+import { normalizeName, type WomenFile } from "../src/games/her-name/women";
+import { startDaily } from "./helpers";
+
+interface List {
+  /** Women's names, most read first, left out where an earlier woman has the same name (typing it means her). */
+  names: (string | null)[];
+  /** Each category's women, by rank. */
+  categories: Map<string, number[]>;
+}
+
+/** The list of women, from the browser's own download of it. */
+async function listFrom(response: Promise<Response>): Promise<List> {
+  const file = (await (await response).json()) as WomenFile;
+  const seen = new Set<string>();
+  const names = file.women.map(([, name]) => {
+    const key = normalizeName(name);
+    if (seen.has(key)) return null;
+    seen.add(key);
+    return name;
+  });
+  const categories = new Map<string, number[]>();
+  for (const [id, gaps] of Object.entries(file.categories)) {
+    let rank = 0;
+    categories.set(
+      id,
+      gaps.map((g, i) => (rank = i ? rank + g : g)),
+    );
+  }
+  return { names, categories };
+}
+
+const womenLoaded = (page: Page) => listFrom(page.waitForResponse((r) => /women[^/]*\.json$/.test(new URL(r.url()).pathname)));
+
+/** Types a name and sends it. */
+async function name(page: Page, typed: string) {
+  const box = page.getByRole("textbox", { name: /^Name a woman/ });
+  await box.fill(typed);
+  await box.press("Enter");
+}
+
+test("plays today's Daily roll call to its results", async ({ page }) => {
+  const list = womenLoaded(page);
+  const started = page.waitForResponse((r) => /\/api\/her-name\/daily\/[\d-]+\/start$/.test(r.url()));
+  await startDaily(page, "her-name");
+  const { categories } = (await (await started).json()) as { categories: string[] };
+  const { names, categories: members } = await list;
+  expect(categories).toHaveLength(3);
+
+  for (let round = 0; round < 3; round++) {
+    if (round > 0) await page.getByRole("button", { name: `Start round ${round + 1}` }).click();
+    await expect(page.getByText(`Round ${round + 1} of 3`)).toBeVisible();
+    const inCategory = new Set(members.get(categories[round]));
+    const [first, second] = [...inCategory].map((rank) => names[rank]).filter((n): n is string => !!n);
+    const outsider = names.find((n, rank) => n && !inCategory.has(rank))!;
+
+    await name(page, first);
+    await name(page, second);
+    const status = page.getByRole("status");
+    await name(page, first);
+    await expect(status).toContainText(`${first} is already on your list`);
+    await name(page, outsider);
+    await expect(status).toContainText(`${outsider} isn't on the list.`);
+    await name(page, "Qwzx Qwzx");
+    await expect(status).toContainText("No one on our list goes by");
+    await expect(page.getByText("Newest first")).toBeVisible();
+    for (const n of [first, second]) await expect(page.getByRole("listitem").filter({ hasText: n })).toBeVisible();
+
+    await page.getByRole("button", { name: "Give up" }).click();
+    await expect(page.getByText("Time's up!")).toBeVisible();
+    await expect(page.getByText(/^2 named · /)).toBeVisible();
+  }
+
+  await page.getByRole("button", { name: "See your results" }).click();
+  // Desktop and phone play the same day, so whoever finishes second gets a Top %.
+  await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
+  await page.goto("/her-name");
+  await expect(page.getByRole("link", { name: "See results" })).toBeVisible();
+});
+
+test("names women in Name them all, and the list is still there after a reload", async ({ page }) => {
+  const list = womenLoaded(page);
+  await page.goto("/her-name");
+  await page.getByRole("link", { name: "Start your list" }).click();
+  const { names } = await list;
+  const picked = names.filter((n): n is string => !!n).slice(0, 3);
+
+  for (const n of picked) await name(page, n);
+  await expect(page.getByRole("button", { name: "All 3" })).toBeVisible();
+  await name(page, picked[0]);
+  await expect(page.getByRole("status")).toContainText(`${picked[0]} is already on your list`);
+
+  // Saved every few seconds: wait until nothing's waiting in the browser, then come back.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("her-name-pending-v1")), { timeout: 10_000 }).toBeNull();
+  await page.goto("/her-name");
+  await expect(page.getByRole("link", { name: "Keep going" })).toBeVisible();
+  await page.getByRole("link", { name: "Keep going" }).click();
+  for (const n of picked) await expect(page.getByRole("listitem").filter({ hasText: n })).toBeVisible();
+});

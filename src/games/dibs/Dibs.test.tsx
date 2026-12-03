@@ -417,9 +417,9 @@ describe("a room with friends", () => {
     await user.click(screen.getByRole("button", { name: "3 min" }));
     await user.click(screen.getAllByRole("button", { name: "Start game" })[0]);
     expect(ws.messages).toEqual([
-      { type: "settings", settings: { mode: "share", size: 5, seconds: 120 } },
-      { type: "settings", settings: { mode: "dibs", size: 6, seconds: 120 } },
-      { type: "settings", settings: { mode: "dibs", size: 5, seconds: 180 } },
+      { type: "settings", settings: { mode: "share" } },
+      { type: "settings", settings: { size: 6 } },
+      { type: "settings", settings: { seconds: 180 } },
       { type: "start" },
     ]);
     // In Share, the note says how it works.

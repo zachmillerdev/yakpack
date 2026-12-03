@@ -437,13 +437,14 @@ export class SliceRoom extends DurableObject<Env> {
     switch (msg.type) {
       case "settings":
         if (!isHost || room.phase !== "lobby" || room.daily) return;
-        if (!ROUND_OPTIONS.includes(msg.settings?.rounds) || !TIMER_OPTIONS.includes(msg.settings?.timer)) return;
-        if (!LIVES_OPTIONS.includes(msg.settings?.lives)) return;
         {
-          // (A page loaded before races existed sends neither: it keeps taking turns.)
-          const { mode = "turns", raceTimer = DEFAULT_RACE_TIMER } = msg.settings;
+          // Only what changed comes (one tap, one setting), so two quick taps can't undo each other. (A room from
+          // before races existed has neither race setting: it takes turns.)
+          const s = { ...room.settings, ...msg.settings };
+          const { mode = "turns", raceTimer = DEFAULT_RACE_TIMER } = s;
+          if (!ROUND_OPTIONS.includes(s.rounds) || !TIMER_OPTIONS.includes(s.timer) || !LIVES_OPTIONS.includes(s.lives)) return;
           if (!MODE_OPTIONS.includes(mode) || !RACE_TIMER_OPTIONS.includes(raceTimer)) return;
-          room.settings = { rounds: msg.settings.rounds, timer: msg.settings.timer, lives: msg.settings.lives, mode, raceTimer };
+          room.settings = { rounds: s.rounds, timer: s.timer, lives: s.lives, mode, raceTimer };
         }
         break;
 

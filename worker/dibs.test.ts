@@ -250,6 +250,14 @@ describe("with friends", () => {
     expect(view.settings.mode).toBe("share");
   });
 
+  it("keeps both of two quick setting changes: each sends only what changed", async () => {
+    const { players } = await lobby("Ann", "Bob");
+    players[0].send({ type: "settings", settings: { size: 6 } });
+    players[0].send({ type: "settings", settings: { seconds: 60 } });
+    const view = await players[0].state((r) => r.settings.seconds === 60);
+    expect(view.settings).toEqual({ mode: "dibs", size: 6, seconds: 60 });
+  });
+
   it("in Share, gives a word to everyone who finds it, and doubles a word only one player found", async () => {
     const { code, players } = await lobby("Ann", "Bob");
     players[0].send({ type: "settings", settings: { mode: "share", size: 5, seconds: 120 } });

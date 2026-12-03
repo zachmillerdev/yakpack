@@ -242,9 +242,11 @@ export class DibsRoom extends DurableObject<Env> {
     switch (msg.type) {
       case "settings": {
         if (!isHost || room.phase === "playing") return;
-        const size = SIZES.find((s) => s === msg.settings?.size);
-        const seconds = ROUND_SECONDS.find((s) => s === msg.settings?.seconds);
-        const mode = MODES.find((m) => m === msg.settings?.mode) ?? this.mode();
+        // Only what changed comes (one tap, one setting), so two quick taps can't undo each other.
+        const next = { ...room.settings, ...msg.settings };
+        const size = SIZES.find((s) => s === next.size);
+        const seconds = ROUND_SECONDS.find((s) => s === next.seconds);
+        const mode = MODES.find((m) => m === next.mode) ?? this.mode();
         if (size && seconds) room.settings = { mode, size, seconds };
         break;
       }

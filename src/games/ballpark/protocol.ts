@@ -89,7 +89,7 @@ export interface RoomView {
 }
 
 export type ClientMessage =
-  | { type: "settings"; settings: Settings }
+  | { type: "settings"; settings: Partial<Settings> } // only what changed
   | { type: "start" }
   | { type: "guess"; value: number }
   | { type: "guess"; pick: string }

@@ -100,8 +100,8 @@ describe("a Betcha room", () => {
     await user.click(screen.getByRole("button", { name: "2 min" }));
     await user.click(screen.getByRole("button", { name: "Start game" }));
     expect(ws.messages).toEqual([
-      { type: "settings", settings: { rounds: 3, minutes: 1 } },
-      { type: "settings", settings: { rounds: 1, minutes: 2 } },
+      { type: "settings", settings: { rounds: 3 } },
+      { type: "settings", settings: { minutes: 2 } },
       { type: "start" },
     ]);
   });

@@ -256,8 +256,10 @@ export class OffsideRoom extends DurableObject<Env> {
     switch (msg.type) {
       case "settings": {
         if (!isHost || room.phase !== "lobby") return;
-        const questions = QUESTION_COUNTS.find((n) => n === msg.settings?.questions);
-        const seconds = ANSWER_SECONDS.find((s) => s === msg.settings?.seconds);
+        // Only what changed comes (one tap, one setting), so two quick taps can't undo each other.
+        const next = { ...room.settings, ...msg.settings };
+        const questions = QUESTION_COUNTS.find((n) => n === next.questions);
+        const seconds = ANSWER_SECONDS.find((s) => s === next.seconds);
         if (questions && seconds !== undefined) room.settings = { questions, seconds };
         break;
       }

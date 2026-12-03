@@ -333,8 +333,12 @@ export class BallparkRoom extends DurableObject<Env> {
     switch (msg.type) {
       case "settings":
         if (!isHost || room.phase !== "lobby" || room.daily) return;
-        if (!ROUND_OPTIONS.includes(msg.settings?.rounds) || !TIMER_OPTIONS.includes(msg.settings?.timer)) return;
-        room.settings = { rounds: msg.settings.rounds, timer: msg.settings.timer };
+        {
+          // Only what changed comes (one tap, one setting), so two quick taps can't undo each other.
+          const s = { ...room.settings, ...msg.settings };
+          if (!ROUND_OPTIONS.includes(s.rounds) || !TIMER_OPTIONS.includes(s.timer)) return;
+          room.settings = { rounds: s.rounds, timer: s.timer };
+        }
         break;
 
       case "start":

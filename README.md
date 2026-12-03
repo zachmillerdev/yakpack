@@ -40,6 +40,7 @@ Built with React, TypeScript and Vite, and hosted on Cloudflare Workers. Every p
 | `worker/slice-room.ts`           | One Slice room: turn order, right and wrong answers, turn timers. Saves each finished game's standings.                                                                                |
 | `worker/session.ts`              | Guest users and session cookies.                                                                                                                                                       |
 | `worker/history.ts`              | Saving finished games, and reading them back for the history and results pages.                                                                                                        |
+| `e2e/`                           | End-to-end tests: real browsers playing the built site (see "End-to-end tests").                                                                                                       |
 | `migrations/`                    | The database's tables, as numbered SQL files.                                                                                                                                          |
 | `src/lib/apiTypes.ts`            | The shapes of API responses, shared by the Worker and the pages.                                                                                                                       |
 | `wrangler.toml`                  | Cloudflare settings: the model, the rate limit, and how addresses are routed.                                                                                                          |
@@ -76,7 +77,7 @@ The country, president and language questions are answered by picking from a lis
 
 - `POST /api/ballpark/rooms` makes a room and returns a 4-letter code. Each code maps to one `BallparkRoom` Durable Object, which holds the room's state and every player's WebSocket (`/api/ballpark/rooms/<code>/ws`).
 - Names must be unique within a room (ignoring case). Rooms hold up to 8 players. Anyone with the code can join mid-game and play from there (in Slice, they go last in the current category's turn order, with full lives).
-- The host (whoever created the room) changes settings, starts the game, moves to the next question, removes players and starts another game. After a Slice or Ballpark game, the host's Play again starts the next one straight away with the same settings, and Change settings goes back to the lobby, to change the settings or switch games. If the host drops out, the longest-standing player gets the controls until they come back; if the host leaves, the next player becomes host.
+- The host (whoever created the room) changes settings (each tap sends only the setting it changes, and the room keeps the rest, so two quick taps can't undo each other; every game's room works this way), starts the game, moves to the next question, removes players and starts another game. After a Slice or Ballpark game, the host's Play again starts the next one straight away with the same settings, and Change settings goes back to the lobby, to change the settings or switch games. If the host drops out, the longest-standing player gets the controls until they come back; if the host leaves, the next player becomes host.
 - A question ends when everyone has answered or when the timer runs out. With no time limit, the host can remove a player who's stopped answering.
 - Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score. Leaving mid-game with Leave room keeps the player (and their points) in the room, and the home page fills in that room's code for 30 minutes: joining again under the same name, on any device, picks up where they left off. Until then they're skipped and don't take up a place. The same goes for anyone who dropped out, so a name of someone who's away can be taken over; leaving from the lobby removes the player completely. Joining under the name of someone who's here gets a default name instead (see Names).
 - When the last player in a room leaves (Leave room), the room is deleted straight away. If everyone just drops (closes the tab, loses signal), it waits 30 minutes for someone to come back first. Rooms use WebSocket hibernation, so idle rooms cost nothing.
@@ -186,7 +187,7 @@ The images are in `public/og/` (1200×630). To add a game, add it to `GAMES` in 
 
 `npm run coverage` runs them and reports coverage: the share of lines the tests run, counting all the code (the app and the Worker), not just the files with tests. It's written to `coverage/` (not committed). It uses Istanbul, since V8's own coverage doesn't work inside the Workers runtime.
 
-GitHub Actions (`.github/workflows/test.yml`) runs the type check, lint, format check and tests with coverage on every push. On `main`, it also posts the coverage to a Gist that the badge at the top reads. That needs a public Gist with a file named `coverage.json`, its id saved as the repository variable `COVERAGE_GIST_ID`, and a GitHub token that can edit Gists saved as the secret `GIST_TOKEN` (repo → Settings → Secrets and variables → Actions). A failing check doesn't stop Cloudflare from deploying.
+GitHub Actions (`.github/workflows/test.yml`) runs the type check, lint, format check, tests with coverage and the end-to-end tests on every push. On `main`, it also posts the coverage to a Gist that the badge at the top reads. That needs a public Gist with a file named `coverage.json`, its id saved as the repository variable `COVERAGE_GIST_ID`, and a GitHub token that can edit Gists saved as the secret `GIST_TOKEN` (repo → Settings → Secrets and variables → Actions). A failing check doesn't stop Cloudflare from deploying.
 
 Slice, in `src/games/slice/`:
 
@@ -231,6 +232,24 @@ The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: 
 - `sites.test.ts`: www.yakpack.fun redirects to yakpack.fun.
 - `previews.test.ts`: each page's link preview, with a stand-in for the built `index.html` (so no build is needed).
 - `ballpark-room.test.ts` and `slice-room.test.ts`: whole games over WebSockets between players: joining, host controls, guesses, timers, leaving and coming back, kicking, cleanup, saving, and each game's Daily.
+
+### End-to-end tests
+
+`npm run e2e` runs the end-to-end tests (Playwright, in `e2e/`): a real browser plays the built site the way a player would, against the real Worker, with its Durable Objects and a database. Each test runs twice, at desktop width and on a phone (`projects` in `playwright.config.ts`). The first time, install the browser with `npx playwright install chromium`.
+
+`e2e/serve.mjs` builds the app, makes a fresh local database in `.wrangler/e2e` (wiped each run, so it never touches the one `npm run dev:worker` uses), applies every migration and runs `wrangler dev` on port 8791, with stand-in keys for Claude and Google. Daily days are picked on the spot when first opened. Rooms are rate-limited per IP, so each test player sends its own made-up `cf-connecting-ip`.
+
+These cover what the screen tests above can't: real layout at both widths, real WebSockets between players, and the Worker and app working together. Keep the rules (scoring, matching, data) in the unit tests, where they're fast and exact.
+
+- `ballpark.spec.ts`: two players in a room, from creating and joining to the final score, and a Daily lineup played to its results. Questions are random, so a test answers whatever comes up (a pick from the list, or a number that fits).
+- `slice.spec.ts`: two players taking turns in a room (one heart each, so categories end fast) through all 5 categories to the final results, and a Daily pie played to its results. Categories are random, so a guess is a nonsense answer, or a different suggestion each time from a pick list.
+- `dibs.spec.ts`: two players in a room (Bob too slow for Ann's word, Ann taking the best word), the host skipping the reveal, and both seeing who won; and a Daily played to its results. Grids are random, so the tests read each grid's word list from what the server sends (the room's WebSocket, the Daily's `start` response) and type words from it. A room's round lasts at least a minute on the room's own clock, so that test takes about that long; the Daily's 2 minutes run in the browser, so its test moves the page's clock on (`page.clock`).
+- `her-name.spec.ts`: a Daily roll call through all 3 rounds (two women from the round's category, one already named, one from outside it, a made-up name, then Give up) to its results; and Name them all, whose list is still there after a reload. There are no rooms. Categories are random, so the tests read the list of women the browser downloads and name women from it.
+- `offside.spec.ts`: two players in a room through 3 rounds (Ann's pick hidden from Bob until both are in, then the reveal) to the final standings and its results page; and a Daily lineup of 5 picks to its results. Rounds are random, so players are picked from the list's suggestions; whether a pick fits the rule is left to the unit tests.
+- `betcha.spec.ts`: two players through a 2-round game (two face-offs): a bid and a "Prove it!", then a raise and the call, each time naming just enough (after an answer that isn't on the list, in a listed category), so it ends early as "Proved it", to the winner. Rooms only. Categories are random, so the test reads each face-off's category from the room's WebSocket and names answers from its list (or, in an open one, answers we know are right, so no judging).
+- `helpers.ts`: a new player (their own browser session and IP), picking from a list, starting today's Daily, and choosing a lobby setting (waiting until the room has it).
+
+On a failure, `npx playwright show-trace test-results/<test>/trace.zip` steps through it. In GitHub Actions, the `e2e` job runs them and keeps the report and traces of failures for 7 days. They don't count toward the coverage badge, which is the unit tests' alone.
 
 ## Formatting and linting
 

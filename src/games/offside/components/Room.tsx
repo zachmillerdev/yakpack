@@ -100,7 +100,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   const [copied, setCopied] = useState(false);
   const link = `${location.origin}/offside?room=${room.code}`;
   const host = room.players.find((p) => p.isHost);
-  const set = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
+  const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);

@@ -10,3 +10,7 @@ coverage/
 scripts/her-name/.cache/
 scripts/dibs/.cache/
 scripts/offside/.cache/
+
+# End-to-end test results (npm run e2e)
+test-results/
+playwright-report/

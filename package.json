@@ -8,7 +8,7 @@
     "build": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json && vite build",
     "preview": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json && tsc -p e2e/tsconfig.json",
     "test": "vitest run",
     "lint": "oxlint",
     "format": "prettier --write .",
@@ -16,7 +16,8 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "coverage": "vitest run --coverage",
-    "tv": "node scripts/tv/browser.mjs"
+    "tv": "node scripts/tv/browser.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",
@@ -28,6 +29,7 @@
     "@anthropic-ai/sdk": "^1.9.0",
     "@cloudflare/vitest-plugin": "^1.8.3",
     "@cloudflare/workers-types": "^5.20261110.1",
+    "@playwright/test": "^1.65.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",

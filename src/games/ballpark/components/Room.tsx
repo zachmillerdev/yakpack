@@ -150,7 +150,7 @@ interface PhaseProps {
 function Lobby({ room, you, isHost, send }: PhaseProps) {
   const [copied, setCopied] = useState(false);
   const link = `${location.origin}/ballpark?room=${room.code}`;
-  const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
+  const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   const host = room.players.find((p) => p.isHost);
   const startTap = useTap(() => send({ type: "start" }));
 

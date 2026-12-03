@@ -213,11 +213,11 @@ describe("in a room", () => {
     await user.click(screen.getByRole("button", { name: "45s" }));
     await user.click(screen.getByRole("button", { name: "Remove Bob" }));
     await user.click(screen.getAllByRole("button", { name: "Start game" })[0]);
-    const base = { rounds: 5, timer: 0, lives: 3, mode: "turns", raceTimer: 90 };
+    // Only the setting tapped: the room keeps the rest.
     expect(ws.messages).toEqual([
-      { type: "settings", settings: { ...base, rounds: 10 } },
-      { type: "settings", settings: { ...base, lives: 1 } },
-      { type: "settings", settings: { ...base, timer: 45 } },
+      { type: "settings", settings: { rounds: 10 } },
+      { type: "settings", settings: { lives: 1 } },
+      { type: "settings", settings: { timer: 45 } },
       { type: "kick", playerId: "p2" },
       { type: "start" },
     ]);
@@ -230,11 +230,11 @@ describe("in a room", () => {
     const modes = screen.getByRole("group", { name: "Mode" });
     expect(within(modes).getByRole("button", { name: /Take turns/ })).toHaveAttribute("aria-pressed", "true");
     await user.click(within(modes).getByRole("button", { name: /Race/ }));
-    expect(ws.messages.at(-1)).toEqual({ type: "settings", settings: { rounds: 5, timer: 0, lives: 3, mode: "race", raceTimer: 90 } });
+    expect(ws.messages.at(-1)).toEqual({ type: "settings", settings: { mode: "race" } });
     ws.receive({ type: "state", room: view({ settings: { rounds: 5, timer: 0, lives: 3, mode: "race", raceTimer: 90 } }), you: "p1" });
     expect(screen.queryByRole("group", { name: "Time per turn" })).not.toBeInTheDocument();
     await user.click(within(screen.getByRole("group", { name: "Time per category" })).getByRole("button", { name: "2m" }));
-    expect(ws.messages.at(-1)).toEqual({ type: "settings", settings: { rounds: 5, timer: 0, lives: 3, mode: "race", raceTimer: 120 } });
+    expect(ws.messages.at(-1)).toEqual({ type: "settings", settings: { raceTimer: 120 } });
   });
 
   it("lets the host switch the room to Dibs, taking everyone there", async () => {

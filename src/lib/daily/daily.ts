@@ -157,8 +157,10 @@ function freshFirst(ids: string[], recent: Map<string, number>, random: () => nu
 
 /**
  * Like pickDailyItems, but one item for each of `count` places in order, each from the items whose `slot` is that
- * place (Her name: an easy category, then a medium one, then a hard one). Groups still can't repeat across the day,
- * unless a place has no other way to be filled.
+ * place (Her name: an easy category, then a medium one, then a hard one). The places are filled together: a day of
+ * items all fresh with no group twice, if there is one (filling them one at a time could leave a later place with only
+ * fresh items whose group an earlier pick took, and so a recent one). Otherwise a place by place fill that avoids a
+ * repeated group first, then recent items, and repeats a group only when a place has no other way to be filled.
  */
 export function pickDailySlots(
   ids: string[],
@@ -168,18 +170,37 @@ export function pickDailySlots(
   random: () => number = Math.random,
   group: (id: string) => string | string[] | undefined = () => undefined,
 ): string[] {
-  const groups = new Set<string>();
-  const picked: string[] = [];
-  for (let s = 0; s < count; s++) {
-    const order = freshFirst(
+  const keysOf = (id: string) => [group(id) ?? []].flat();
+  const orders = Array.from({ length: count }, (_, s) =>
+    freshFirst(
       ids.filter((id) => slot(id) === s),
       recent,
       random,
-    );
-    const id = order.find((x) => ![group(x) ?? []].flat().some((k) => groups.has(k))) ?? order[0];
+    ),
+  );
+
+  // Every place fresh, with no group twice: tried in each place's shuffled order, so any such day can come up.
+  const fresh = (s: number, taken: Set<string>): string[] | null => {
+    if (s === count) return [];
+    for (const id of orders[s]) {
+      if (recent.has(id)) break; // The rest of this order is recent.
+      const keys = keysOf(id);
+      if (keys.some((k) => taken.has(k))) continue;
+      const rest = fresh(s + 1, new Set([...taken, ...keys]));
+      if (rest) return [id, ...rest];
+    }
+    return null;
+  };
+  const day = fresh(0, new Set());
+  if (day) return day;
+
+  const groups = new Set<string>();
+  const picked: string[] = [];
+  for (const order of orders) {
+    const id = order.find((x) => !keysOf(x).some((k) => groups.has(k))) ?? order[0];
     if (id == null) continue;
     picked.push(id);
-    [group(id) ?? []].flat().forEach((k) => groups.add(k));
+    keysOf(id).forEach((k) => groups.add(k));
   }
   return picked;
 }

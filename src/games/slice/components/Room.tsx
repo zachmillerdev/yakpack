@@ -190,7 +190,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   const [copied, setCopied] = useState(false);
   const link = `${location.origin}/slice?room=${room.code}`;
   const host = room.players.find((p) => p.isHost);
-  const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: { ...room.settings, ...s } });
+  const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   const startTap = useTap(() => send({ type: "start" }));
 
   const copy = async () => {

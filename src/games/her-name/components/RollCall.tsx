@@ -58,12 +58,13 @@ function useNow(on: boolean): number {
 
 /**
  * Whether to skip "Ready?" (the rules): only before your first roll call. This browser remembers once you've tapped
- * Start, and any roll call you've played before counts too.
+ * Start, and any roll call you've played before counts too. Not today's: it's started at the same time as this check, so
+ * it may already be there.
  */
-async function playedBefore(): Promise<boolean> {
+async function playedBefore(today: string): Promise<boolean> {
   if (introSeen("her-name")) return true;
   try {
-    const played = (await fetchLeftovers()).some((d) => d.play);
+    const played = (await fetchLeftovers()).some((d) => d.play && d.day !== today);
     if (played) rememberIntro("her-name");
     return played;
   } catch {
@@ -98,7 +99,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
     );
     // Been here before: straight into round 1 (once the list of women is ready), with no "Ready?".
     if (!loadProgress(day))
-      Promise.all([startRollCall(day), playedBefore(), loadWomen()]).then(
+      Promise.all([startRollCall(day), playedBefore(day), loadWomen()]).then(
         ([categories, skip]) => {
           if (cancelled) return;
           if (categories === "finished") return onFinished();

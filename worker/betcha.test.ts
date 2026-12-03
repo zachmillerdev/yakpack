@@ -76,6 +76,13 @@ describe("Betcha rooms", () => {
     expect(view.faceoff).toMatchObject({ index: 0, count: 2, a: players[0].id, turn: players[0].id, bid: null });
   });
 
+  it("keeps both of two quick setting changes: each sends only what changed", async () => {
+    const { players } = await lobby("Ann");
+    players[0].send({ type: "settings", settings: { rounds: 2 } });
+    players[0].send({ type: "settings", settings: { minutes: 3 } });
+    expect((await players[0].state((r) => r.settings.minutes === 3)).settings).toEqual({ rounds: 2, minutes: 3 });
+  });
+
   it("holds 4 players at most, and nobody new once a game's started", async () => {
     const { code, players } = await lobby("Ann", "Bob", "Cy", "Dee");
     expect(MAX_PLAYERS).toBe(4);

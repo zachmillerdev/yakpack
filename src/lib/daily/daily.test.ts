@@ -146,6 +146,17 @@ describe("picking a day's items in set places (Her name: easy, medium, hard)", (
     expect(pickDailySlots(ids, recent, 3, slot, Math.random, group).slice(0, 2)).toEqual(["e2", "m2"]);
   });
 
+  it("fills the places together, so a later one isn't left with only a recent item that fits", () => {
+    // Fresh: e1 and e2, m1, h1. Filling a place at a time could pick e1 first, which leaves m1 (the only fresh
+    // medium) clashing; picking the day together always finds e2, m1, h1.
+    const recent = new Map([
+      ["m2", 5],
+      ["h2", 5],
+    ]);
+    const group = (id: string) => ({ e1: "music", m1: "music" })[id];
+    for (let i = 0; i < 20; i++) expect(pickDailySlots(ids, recent, 3, slot, Math.random, group)).toEqual(["e2", "m1", "h1"]);
+  });
+
   it("repeats a group rather than leave a place empty, and skips a place with nothing", () => {
     const group = () => "same";
     expect(pickDailySlots(["e1", "m1"], new Map(), 3, slot, Math.random, group)).toEqual(["e1", "m1"]);

@@ -287,8 +287,10 @@ export class BetchaRoom extends DurableObject<Env> {
     switch (msg.type) {
       case "settings": {
         if (!isHost || room.phase !== "lobby") return;
-        const rounds = ROUND_COUNTS.find((n) => n === msg.settings?.rounds);
-        const minutes = NAME_MINUTES.find((n) => n === msg.settings?.minutes);
+        // Only what changed comes (one tap, one setting), so two quick taps can't undo each other.
+        const next = { ...room.settings, ...msg.settings };
+        const rounds = ROUND_COUNTS.find((n) => n === next.rounds);
+        const minutes = NAME_MINUTES.find((n) => n === next.minutes);
         if (rounds && minutes) room.settings = { rounds, minutes };
         break;
       }

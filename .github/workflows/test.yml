@@ -1,5 +1,6 @@
-# Checks every push the way CLAUDE.md asks before calling something done: types, lint, formatting and tests. On main,
-# it also posts the test coverage (the share of lines the tests run) to a Gist that the README's badge reads.
+# Checks every push the way CLAUDE.md asks before calling something done: types, lint, formatting and tests (unit and
+# end-to-end). On main, it also posts the unit tests' coverage (the share of lines they run) to a Gist that the README's
+# badge reads.
 # Setup: a public Gist holding a file named coverage.json, its id in the COVERAGE_GIST_ID repository variable, and a
 # token allowed to edit Gists in the GIST_TOKEN secret.
 name: Test
@@ -39,3 +40,25 @@ jobs:
           valColorRange: ${{ steps.coverage.outputs.lines }}
           minColorRange: 0
           maxColorRange: 100
+
+  # The end-to-end tests (e2e/): real browsers playing the built site on a local Worker and database.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Keep the report and traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

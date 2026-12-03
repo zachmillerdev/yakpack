@@ -389,6 +389,14 @@ describe("a race", () => {
 });
 
 describe("starting", () => {
+  it("keeps both of two quick setting changes: each sends only what changed", async () => {
+    const { players } = await lobby("Ann");
+    players[0].send({ type: "settings", settings: { lives: 1 } });
+    players[0].send({ type: "settings", settings: { mode: "race" } });
+    const view = await players[0].state((r) => r.settings.mode === "race");
+    expect(view.settings).toEqual({ rounds: 5, timer: 30, lives: 1, mode: "race", raceTimer: 90 });
+  });
+
   it("counts down before the first turn: no guesses until then, and the turn's clock starts after", async () => {
     const { players } = await lobby("Ann");
     players[0].send({ type: "settings", settings: { rounds: 5, timer: 30, lives: 1 } });
