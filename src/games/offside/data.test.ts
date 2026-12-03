@@ -109,7 +109,7 @@ describe("traits", () => {
 describe("questions", () => {
   it("has a best team of 5 under the limit for each Daily question, worth its best score", () => {
     expect(DAILY_QUESTIONS.length).toBeGreaterThan(1000);
-    expect(FRIENDS_QUESTIONS.length).toBeGreaterThan(900);
+    expect(FRIENDS_QUESTIONS.length).toBeGreaterThan(800);
     for (const q of DAILY_QUESTIONS) {
       const team = q.best.map((id) => getPlayer(id)!);
       expect(team, q.id).toHaveLength(TEAM_SIZE);
@@ -154,7 +154,7 @@ describe("questions", () => {
     expect(Math.min(...seasons.map((q) => q.bestScore))).toBeGreaterThanOrEqual(70);
     expect(getDailyQuestion("bestSeason-only-moroccan")).toBeUndefined();
     expect(FRIENDS_QUESTIONS.some((q) => q.id === "bestSeason-only-moroccan")).toBe(false);
-    expect(getDailyQuestion("bestSeason-only-norwegian")).toBeDefined();
+    expect(getDailyQuestion("bestSeason-only-croatian")).toBeDefined();
   });
 
   it("skips rounds that wouldn't be fun", () => {
@@ -167,6 +167,13 @@ describe("questions", () => {
     for (const q of DAILY_QUESTIONS.filter((q) => q.filter))
       expect(Math.max(...q.best.map((id) => value(q, id))), q.id).toBeLessThanOrEqual(q.bestScore * 0.45);
     expect(getDailyQuestion("goals-only-polish")).toBeUndefined();
+    // Nations people know: the big football nations in the Daily, a few more with friends, where one pick is enough.
+    const nations = (qs: typeof DAILY_QUESTIONS) => new Set(qs.filter((q) => filterOf(q)?.trait === "nation").map((q) => q.filter));
+    expect(nations(DAILY_QUESTIONS).size).toBe(12);
+    expect(nations(FRIENDS_QUESTIONS).size).toBe(21);
+    expect(getDailyQuestion("goals-only-moroccan")).toBeUndefined();
+    expect(FRIENDS_QUESTIONS.some((q) => q.id === "goals-only-moroccan")).toBe(true);
+    expect([...nations(FRIENDS_QUESTIONS)].some((id) => /malian|irish|scottish|norwegian/.test(id!))).toBe(false);
     expect(getDailyQuestion("goals-only-goalkeepers")).toBeUndefined();
     // Pairs with the same best answer as one club, or a whole league.
     expect(getDailyQuestion("assists-only-played-for-liverpool-or-everton")).toBeUndefined();

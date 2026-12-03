@@ -683,6 +683,14 @@ const MIN_BEST_SEASONS = 70;
 const MAX_SHARE = 0.45;
 /** A round whose best pick is worth this little is skipped: dozens tie at the top (any five of Barcelona's 2015 winners). */
 const MIN_TOP = 3;
+/**
+ * A nation needs players people know: this many who were worth €40m+ at their peak (STAR_VALUE). The Daily needs five who
+ * fit, so only the big football nations (Croatia, Uruguay and up); with friends one pick is enough (Morocco, Senegal…).
+ */
+const NATION_STARS = { daily: 10, friends: 6 };
+const STAR_VALUE = 40;
+const starsOf = new Map();
+for (const p of players) if (p.peakValue >= STAR_VALUE) starsOf.set(p.traits.n, (starsOf.get(p.traits.n) ?? 0) + 1);
 /** Keepers' goals and assists are too few to play for. */
 const NOT_FOR_KEEPERS = new Set(["goals", "assists"]);
 const top = (pool, value, n) =>
@@ -711,6 +719,7 @@ for (const [size, out] of [
       if (most === "bestSeason" && top(pool, value, TEAM).reduce((n, p) => n + value(p), 0) < MIN_BEST_SEASONS) continue;
       if (value(best[0]) < MIN_TOP || (size > 1 && value(best[0]) > bestScore * MAX_SHARE)) continue;
       if (f.trait === "position" && f.is === "G" && NOT_FOR_KEEPERS.has(most)) continue;
+      if (f.trait === "nation" && (starsOf.get(f.is) ?? 0) < NATION_STARS[size > 1 ? "daily" : "friends"]) continue;
       out.push({ id: `${most}-only-${id}`, most, filter: id, best: best.map((p) => p.id), bestScore });
     }
   }

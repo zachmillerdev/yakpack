@@ -1820,60 +1820,11 @@
       "bestScore": 313
     },
     {
-      "id": "goals-only-senegalese",
-      "most": "goals",
-      "filter": "senegalese",
-      "best": ["200512", "157501", "626913", "344888", "238752"],
-      "bestScore": 349
-    },
-    {
       "id": "goals-only-belgian",
       "most": "goals",
       "filter": "belgian",
       "best": ["96341", "56416", "88755", "50202", "50201"],
       "bestScore": 594
-    },
-    {
-      "id": "goals-only-moroccan",
-      "most": "goals",
-      "filter": "moroccan",
-      "best": ["433049", "223725", "96533", "398073", "232271"],
-      "bestScore": 231
-    },
-    {
-      "id": "goals-only-ivorian",
-      "most": "goals",
-      "filter": "ivorian",
-      "best": ["7971", "343052", "145988", "659542", "28140"],
-      "bestScore": 314
-    },
-    {
-      "id": "goals-only-danish",
-      "most": "goals",
-      "filter": "danish",
-      "best": ["95732", "69633", "157635", "63463", "610442"],
-      "bestScore": 246
-    },
-    {
-      "id": "goals-only-serbian",
-      "most": "goals",
-      "filter": "serbian",
-      "best": ["357498", "266302", "257462", "69374", "161011"],
-      "bestScore": 282
-    },
-    {
-      "id": "goals-only-swiss",
-      "most": "goals",
-      "filter": "swiss",
-      "best": ["237662", "86792", "66058", "140579", "111455"],
-      "bestScore": 188
-    },
-    {
-      "id": "goals-only-austrian",
-      "most": "goals",
-      "filter": "austrian",
-      "best": ["41384", "120205", "324278", "106987", "31159"],
-      "bestScore": 272
     },
     {
       "id": "goals-only-croatian",
@@ -1888,90 +1839,6 @@
       "filter": "uruguayan",
       "best": ["44352", "48280", "59323", "396894", "193938"],
       "bestScore": 607
-    },
-    {
-      "id": "goals-only-nigerian",
-      "most": "goals",
-      "filter": "nigerian",
-      "best": ["401923", "406040", "538874", "295330", "295313"],
-      "bestScore": 277
-    },
-    {
-      "id": "goals-only-swedish",
-      "most": "goals",
-      "filter": "swedish",
-      "best": ["3455", "349066", "111078", "206542", "431755"],
-      "bestScore": 369
-    },
-    {
-      "id": "goals-only-cameroonian",
-      "most": "goals",
-      "filter": "cameroonian",
-      "best": ["315110", "45660", "413039", "59957", "170953"],
-      "bestScore": 258
-    },
-    {
-      "id": "goals-only-malian",
-      "most": "goals",
-      "filter": "malian",
-      "best": ["78082", "127187", "184935", "649016", "671594"],
-      "bestScore": 161
-    },
-    {
-      "id": "goals-only-algerian",
-      "most": "goals",
-      "filter": "algerian",
-      "best": ["122797", "171424", "418659", "395693", "111039"],
-      "bestScore": 300
-    },
-    {
-      "id": "goals-only-colombian",
-      "most": "goals",
-      "filter": "colombian",
-      "best": ["73794", "39152", "119228", "119235", "88103"],
-      "bestScore": 489
-    },
-    {
-      "id": "goals-only-irish",
-      "most": "goals",
-      "filter": "irish",
-      "best": ["37304", "3306", "68390", "648046", "171679"],
-      "bestScore": 121
-    },
-    {
-      "id": "goals-only-ghanaian",
-      "most": "goals",
-      "filter": "ghanaian",
-      "best": ["255508", "108354", "45403", "146805", "583255"],
-      "bestScore": 283
-    },
-    {
-      "id": "goals-only-congolese-dr",
-      "most": "goals",
-      "filter": "congolese-dr",
-      "best": ["388165", "127048", "74297", "612826", "75471"],
-      "bestScore": 174
-    },
-    {
-      "id": "goals-only-american",
-      "most": "goals",
-      "filter": "american",
-      "best": ["315779", "503770", "332697", "504215", "355369"],
-      "bestScore": 161
-    },
-    {
-      "id": "goals-only-scottish",
-      "most": "goals",
-      "filter": "scottish",
-      "best": ["315969", "346779", "22614", "35099", "193116"],
-      "bestScore": 154
-    },
-    {
-      "id": "goals-only-japanese",
-      "most": "goals",
-      "filter": "japanese",
-      "best": ["79642", "358504", "405398", "81785", "108650"],
-      "bestScore": 156
     },
     {
       "id": "games-only-spanish",
@@ -2037,60 +1904,11 @@
       "bestScore": 1551
     },
     {
-      "id": "games-only-senegalese",
-      "most": "games",
-      "filter": "senegalese",
-      "best": ["126665", "135492", "66934", "200512", "157501"],
-      "bestScore": 1570
-    },
-    {
       "id": "games-only-belgian",
       "most": "games",
       "filter": "belgian",
       "best": ["96341", "108390", "88755", "50202", "56416"],
       "bestScore": 1857
-    },
-    {
-      "id": "games-only-moroccan",
-      "most": "games",
-      "filter": "moroccan",
-      "best": ["223725", "272622", "199704", "433049", "398073"],
-      "bestScore": 1218
-    },
-    {
-      "id": "games-only-ivorian",
-      "most": "games",
-      "filter": "ivorian",
-      "best": ["357117", "145988", "182893", "343052", "216569"],
-      "bestScore": 1434
-    },
-    {
-      "id": "games-only-danish",
-      "most": "games",
-      "filter": "danish",
-      "best": ["69633", "167799", "63463", "16911", "95732"],
-      "bestScore": 1665
-    },
-    {
-      "id": "games-only-serbian",
-      "most": "games",
-      "filter": "serbian",
-      "best": ["74683", "161011", "70411", "413507", "46105"],
-      "bestScore": 1581
-    },
-    {
-      "id": "games-only-swiss",
-      "most": "games",
-      "filter": "swiss",
-      "best": ["111455", "42205", "86784", "148252", "192635"],
-      "bestScore": 1838
-    },
-    {
-      "id": "games-only-austrian",
-      "most": "games",
-      "filter": "austrian",
-      "best": ["59016", "41384", "120205", "106987", "195736"],
-      "bestScore": 1431
     },
     {
       "id": "games-only-croatian",
@@ -2105,111 +1923,6 @@
       "filter": "uruguayan",
       "best": ["44352", "143812", "59323", "76746", "48280"],
       "bestScore": 1554
-    },
-    {
-      "id": "games-only-nigerian",
-      "most": "games",
-      "filter": "nigerian",
-      "best": ["242631", "406040", "401922", "274862", "274839"],
-      "bestScore": 1229
-    },
-    {
-      "id": "games-only-swedish",
-      "most": "games",
-      "filter": "swedish",
-      "best": ["49275", "19305", "342405", "3455", "184573"],
-      "bestScore": 1172
-    },
-    {
-      "id": "games-only-cameroonian",
-      "most": "games",
-      "filter": "cameroonian",
-      "best": ["111508", "354361", "45660", "60577", "82105"],
-      "bestScore": 1454
-    },
-    {
-      "id": "games-only-malian",
-      "most": "games",
-      "filter": "malian",
-      "best": ["127187", "297070", "386552", "410425", "372712"],
-      "bestScore": 1382
-    },
-    {
-      "id": "games-only-algerian",
-      "most": "games",
-      "filter": "algerian",
-      "best": ["80293", "77826", "171424", "284732", "122797"],
-      "bestScore": 1481
-    },
-    {
-      "id": "games-only-polish",
-      "most": "games",
-      "filter": "polish",
-      "best": ["38253", "181136", "44058", "29692", "80894"],
-      "bestScore": 1923
-    },
-    {
-      "id": "games-only-colombian",
-      "most": "games",
-      "filter": "colombian",
-      "best": ["91970", "73794", "119228", "119235", "262980"],
-      "bestScore": 1582
-    },
-    {
-      "id": "games-only-irish",
-      "most": "games",
-      "filter": "irish",
-      "best": ["68390", "37304", "45333", "171679", "98240"],
-      "bestScore": 1146
-    },
-    {
-      "id": "games-only-ghanaian",
-      "most": "games",
-      "filter": "ghanaian",
-      "best": ["255508", "108354", "184894", "230784", "157506"],
-      "bestScore": 1729
-    },
-    {
-      "id": "games-only-congolese-dr",
-      "most": "games",
-      "filter": "congolese-dr",
-      "best": ["477758", "127048", "388165", "74297", "130756"],
-      "bestScore": 961
-    },
-    {
-      "id": "games-only-american",
-      "most": "games",
-      "filter": "american",
-      "best": ["315779", "332697", "124732", "49723", "370846"],
-      "bestScore": 1208
-    },
-    {
-      "id": "games-only-norwegian",
-      "most": "games",
-      "filter": "norwegian",
-      "best": ["91059", "238407", "316264", "418560", "18918"],
-      "bestScore": 1060
-    },
-    {
-      "id": "games-only-scottish",
-      "most": "games",
-      "filter": "scottish",
-      "best": ["234803", "41416", "315969", "193116", "346779"],
-      "bestScore": 1277
-    },
-    {
-      "id": "games-only-japanese",
-      "most": "games",
-      "filter": "japanese",
-      "best": ["39259", "81789", "98249", "83002", "79642"],
-      "bestScore": 1235
-    },
-    {
-      "id": "games-only-welsh",
-      "most": "games",
-      "filter": "welsh",
-      "best": ["192765", "50057", "39381", "67355", "51452"],
-      "bestScore": 1182
     },
     {
       "id": "assists-only-spanish",
@@ -2275,13 +1988,6 @@
       "bestScore": 176
     },
     {
-      "id": "assists-only-senegalese",
-      "most": "assists",
-      "filter": "senegalese",
-      "best": ["200512", "410225", "238752", "157501", "135492"],
-      "bestScore": 166
-    },
-    {
       "id": "assists-only-belgian",
       "most": "assists",
       "filter": "belgian",
@@ -2289,158 +1995,11 @@
       "bestScore": 421
     },
     {
-      "id": "assists-only-moroccan",
-      "most": "assists",
-      "filter": "moroccan",
-      "best": ["398073", "314678", "372711", "232271", "223725"],
-      "bestScore": 164
-    },
-    {
-      "id": "assists-only-ivorian",
-      "most": "assists",
-      "filter": "ivorian",
-      "best": ["343052", "145988", "292818", "127032", "33481"],
-      "bestScore": 195
-    },
-    {
-      "id": "assists-only-danish",
-      "most": "assists",
-      "filter": "danish",
-      "best": ["69633", "63463", "167799", "95732", "157635"],
-      "bestScore": 221
-    },
-    {
-      "id": "assists-only-serbian",
-      "most": "assists",
-      "filter": "serbian",
-      "best": ["161011", "266302", "70411", "46156", "69374"],
-      "bestScore": 239
-    },
-    {
-      "id": "assists-only-swiss",
-      "most": "assists",
-      "filter": "swiss",
-      "best": ["111455", "237662", "86792", "86784", "168989"],
-      "bestScore": 172
-    },
-    {
-      "id": "assists-only-austrian",
-      "most": "assists",
-      "filter": "austrian",
-      "best": ["41384", "31007", "106270", "75921", "106987"],
-      "bestScore": 207
-    },
-    {
       "id": "assists-only-croatian",
       "most": "assists",
       "filter": "croatian",
       "best": ["42460", "27992", "46580", "32467", "156617"],
       "bestScore": 302
-    },
-    {
-      "id": "assists-only-nigerian",
-      "most": "assists",
-      "filter": "nigerian",
-      "best": ["274862", "242631", "406040", "295330", "401922"],
-      "bestScore": 167
-    },
-    {
-      "id": "assists-only-swedish",
-      "most": "assists",
-      "filter": "swedish",
-      "best": ["3455", "111078", "431755", "583189", "342405"],
-      "bestScore": 186
-    },
-    {
-      "id": "assists-only-cameroonian",
-      "most": "assists",
-      "filter": "cameroonian",
-      "best": ["413039", "315110", "45660", "354361", "148955"],
-      "bestScore": 134
-    },
-    {
-      "id": "assists-only-malian",
-      "most": "assists",
-      "filter": "malian",
-      "best": ["127187", "297070", "569140", "671594", "372712"],
-      "bestScore": 111
-    },
-    {
-      "id": "assists-only-algerian",
-      "most": "assists",
-      "filter": "algerian",
-      "best": ["171424", "77826", "418659", "122797", "57162"],
-      "bestScore": 209
-    },
-    {
-      "id": "assists-only-polish",
-      "most": "assists",
-      "filter": "polish",
-      "best": ["38253", "181136", "25727", "29835", "37920"],
-      "bestScore": 202
-    },
-    {
-      "id": "assists-only-colombian",
-      "most": "assists",
-      "filter": "colombian",
-      "best": ["91970", "88103", "73794", "119228", "480692"],
-      "bestScore": 262
-    },
-    {
-      "id": "assists-only-irish",
-      "most": "assists",
-      "filter": "irish",
-      "best": ["37304", "68390", "171679", "24589", "3306"],
-      "bestScore": 99
-    },
-    {
-      "id": "assists-only-ghanaian",
-      "most": "assists",
-      "filter": "ghanaian",
-      "best": ["255508", "108354", "184894", "45403", "16922"],
-      "bestScore": 169
-    },
-    {
-      "id": "assists-only-congolese-dr",
-      "most": "assists",
-      "filter": "congolese-dr",
-      "best": ["74297", "75471", "477758", "388165", "181380"],
-      "bestScore": 102
-    },
-    {
-      "id": "assists-only-american",
-      "most": "assists",
-      "filter": "american",
-      "best": ["315779", "332697", "31041", "349701", "49723"],
-      "bestScore": 133
-    },
-    {
-      "id": "assists-only-norwegian",
-      "most": "assists",
-      "filter": "norwegian",
-      "best": ["316264", "418560", "370789", "91059", "238407"],
-      "bestScore": 146
-    },
-    {
-      "id": "assists-only-scottish",
-      "most": "assists",
-      "filter": "scottish",
-      "best": ["234803", "146795", "193116", "92469", "41416"],
-      "bestScore": 175
-    },
-    {
-      "id": "assists-only-japanese",
-      "most": "assists",
-      "filter": "japanese",
-      "best": ["356141", "86175", "81785", "98249", "358504"],
-      "bestScore": 152
-    },
-    {
-      "id": "assists-only-welsh",
-      "most": "assists",
-      "filter": "welsh",
-      "best": ["39381", "50057", "192765", "279455", "470607"],
-      "bestScore": 167
     },
     {
       "id": "titles-only-spanish",
@@ -2506,39 +2065,11 @@
       "bestScore": 21
     },
     {
-      "id": "titles-only-senegalese",
-      "most": "titles",
-      "filter": "senegalese",
-      "best": ["229005", "190685", "1185888", "126665", "200512"],
-      "bestScore": 11
-    },
-    {
       "id": "titles-only-belgian",
       "most": "titles",
       "filter": "belgian",
       "best": ["88755", "108390", "50202", "100986", "15904"],
       "bestScore": 21
-    },
-    {
-      "id": "titles-only-moroccan",
-      "most": "titles",
-      "filter": "moroccan",
-      "best": ["398073", "45124", "314678", "223725", "532776"],
-      "bestScore": 19
-    },
-    {
-      "id": "titles-only-danish",
-      "most": "titles",
-      "filter": "danish",
-      "best": ["196948", "167799", "69633", "148367", "16911"],
-      "bestScore": 8
-    },
-    {
-      "id": "titles-only-swiss",
-      "most": "titles",
-      "filter": "swiss",
-      "best": ["2865", "86792", "284730", "42205", "19041"],
-      "bestScore": 17
     },
     {
       "id": "titles-only-croatian",
@@ -2553,13 +2084,6 @@
       "filter": "uruguayan",
       "best": ["48280", "44352", "54935", "369081", "354362"],
       "bestScore": 22
-    },
-    {
-      "id": "titles-only-welsh",
-      "most": "titles",
-      "filter": "welsh",
-      "best": ["39381", "50057", "56872", "503680", "3406"],
-      "bestScore": 7
     },
     {
       "id": "clGoals-only-spanish",
@@ -2625,48 +2149,6 @@
       "bestScore": 68
     },
     {
-      "id": "clGoals-only-moroccan",
-      "most": "clGoals",
-      "filter": "moroccan",
-      "best": ["398073", "217111", "433049", "314678", "340456"],
-      "bestScore": 40
-    },
-    {
-      "id": "clGoals-only-ivorian",
-      "most": "clGoals",
-      "filter": "ivorian",
-      "best": ["181375", "75287", "33481", "234781", "3924"],
-      "bestScore": 39
-    },
-    {
-      "id": "clGoals-only-danish",
-      "most": "clGoals",
-      "filter": "danish",
-      "best": ["610442", "69633", "34784", "167105", "95732"],
-      "bestScore": 26
-    },
-    {
-      "id": "clGoals-only-serbian",
-      "most": "clGoals",
-      "filter": "serbian",
-      "best": ["36139", "357498", "528833", "46156", "74683"],
-      "bestScore": 30
-    },
-    {
-      "id": "clGoals-only-swiss",
-      "most": "clGoals",
-      "filter": "swiss",
-      "best": ["346890", "66058", "237662", "284730", "51346"],
-      "bestScore": 21
-    },
-    {
-      "id": "clGoals-only-austrian",
-      "most": "clGoals",
-      "filter": "austrian",
-      "best": ["59016", "106987", "41384", "6636", "324278"],
-      "bestScore": 18
-    },
-    {
       "id": "clGoals-only-croatian",
       "most": "clGoals",
       "filter": "croatian",
@@ -2679,55 +2161,6 @@
       "filter": "uruguayan",
       "best": ["48280", "44352", "546543", "369081", "250845"],
       "bestScore": 78
-    },
-    {
-      "id": "clGoals-only-swedish",
-      "most": "clGoals",
-      "filter": "swedish",
-      "best": ["3455", "111078", "325443", "27505", "583189"],
-      "bestScore": 49
-    },
-    {
-      "id": "clGoals-only-cameroonian",
-      "most": "clGoals",
-      "filter": "cameroonian",
-      "best": ["147487", "45660", "4257", "45624", "354361"],
-      "bestScore": 32
-    },
-    {
-      "id": "clGoals-only-colombian",
-      "most": "clGoals",
-      "filter": "colombian",
-      "best": ["480692", "73794", "39152", "119228", "424784"],
-      "bestScore": 43
-    },
-    {
-      "id": "clGoals-only-ghanaian",
-      "most": "clGoals",
-      "filter": "ghanaian",
-      "best": ["543499", "45403", "16922", "548650", "17129"],
-      "bestScore": 13
-    },
-    {
-      "id": "clGoals-only-congolese-dr",
-      "most": "clGoals",
-      "filter": "congolese-dr",
-      "best": ["203348", "44624", "1016015", "612826", "181380"],
-      "bestScore": 12
-    },
-    {
-      "id": "clGoals-only-american",
-      "most": "clGoals",
-      "filter": "american",
-      "best": ["315779", "332697", "503770", "467437", "31041"],
-      "bestScore": 35
-    },
-    {
-      "id": "clGoals-only-japanese",
-      "most": "clGoals",
-      "filter": "japanese",
-      "best": ["165793", "356141", "81785", "66521", "27800"],
-      "bestScore": 15
     },
     {
       "id": "clApps-only-spanish",
@@ -2793,60 +2226,11 @@
       "bestScore": 294
     },
     {
-      "id": "clApps-only-senegalese",
-      "most": "clApps",
-      "filter": "senegalese",
-      "best": ["200512", "93128", "126665", "229005", "442531"],
-      "bestScore": 172
-    },
-    {
       "id": "clApps-only-belgian",
       "most": "clApps",
       "filter": "belgian",
       "best": ["108390", "88755", "35047", "50202", "140776"],
       "bestScore": 356
-    },
-    {
-      "id": "clApps-only-moroccan",
-      "most": "clApps",
-      "filter": "moroccan",
-      "best": ["398073", "314678", "217111", "340456", "45124"],
-      "bestScore": 240
-    },
-    {
-      "id": "clApps-only-ivorian",
-      "most": "clApps",
-      "filter": "ivorian",
-      "best": ["127032", "13091", "644771", "75287", "234781"],
-      "bestScore": 135
-    },
-    {
-      "id": "clApps-only-danish",
-      "most": "clApps",
-      "filter": "danish",
-      "best": ["196948", "69633", "157635", "91849", "34784"],
-      "bestScore": 202
-    },
-    {
-      "id": "clApps-only-serbian",
-      "most": "clApps",
-      "filter": "serbian",
-      "best": ["46156", "74683", "36139", "36827", "222813"],
-      "bestScore": 191
-    },
-    {
-      "id": "clApps-only-swiss",
-      "most": "clApps",
-      "filter": "swiss",
-      "best": ["284730", "42205", "257814", "59027", "2865"],
-      "bestScore": 236
-    },
-    {
-      "id": "clApps-only-austrian",
-      "most": "clApps",
-      "filter": "austrian",
-      "best": ["59016", "106987", "223967", "263361", "6636"],
-      "bestScore": 278
     },
     {
       "id": "clApps-only-croatian",
@@ -2861,97 +2245,6 @@
       "filter": "uruguayan",
       "best": ["369081", "250845", "44352", "48280", "54928"],
       "bestScore": 335
-    },
-    {
-      "id": "clApps-only-nigerian",
-      "most": "clApps",
-      "filter": "nigerian",
-      "best": ["401923", "406040", "168337", "401922", "30739"],
-      "bestScore": 111
-    },
-    {
-      "id": "clApps-only-swedish",
-      "most": "clApps",
-      "filter": "swedish",
-      "best": ["111078", "184573", "3455", "325443", "75458"],
-      "bestScore": 161
-    },
-    {
-      "id": "clApps-only-cameroonian",
-      "most": "clApps",
-      "filter": "cameroonian",
-      "best": ["234509", "82105", "45660", "147487", "45624"],
-      "bestScore": 174
-    },
-    {
-      "id": "clApps-only-malian",
-      "most": "clApps",
-      "filter": "malian",
-      "best": ["402008", "297070", "543382", "170929", "671594"],
-      "bestScore": 85
-    },
-    {
-      "id": "clApps-only-algerian",
-      "most": "clApps",
-      "filter": "algerian",
-      "best": ["171424", "60517", "284732", "57162", "118287"],
-      "bestScore": 160
-    },
-    {
-      "id": "clApps-only-polish",
-      "most": "clApps",
-      "filter": "polish",
-      "best": ["38253", "44058", "181136", "25727", "45184"],
-      "bestScore": 346
-    },
-    {
-      "id": "clApps-only-colombian",
-      "most": "clApps",
-      "filter": "colombian",
-      "best": ["91970", "88103", "480692", "341429", "119228"],
-      "bestScore": 224
-    },
-    {
-      "id": "clApps-only-ghanaian",
-      "most": "clApps",
-      "filter": "ghanaian",
-      "best": ["230784", "63531", "16922", "543499", "563963"],
-      "bestScore": 123
-    },
-    {
-      "id": "clApps-only-congolese-dr",
-      "most": "clApps",
-      "filter": "congolese-dr",
-      "best": ["203348", "477758", "181380", "86930", "130756"],
-      "bestScore": 76
-    },
-    {
-      "id": "clApps-only-american",
-      "most": "clApps",
-      "filter": "american",
-      "best": ["315779", "332697", "361104", "467437", "504215"],
-      "bestScore": 198
-    },
-    {
-      "id": "clApps-only-norwegian",
-      "most": "clApps",
-      "filter": "norwegian",
-      "best": ["418560", "370789", "316264", "238407", "186644"],
-      "bestScore": 171
-    },
-    {
-      "id": "clApps-only-japanese",
-      "most": "clApps",
-      "filter": "japanese",
-      "best": ["165793", "81785", "27800", "356141", "79522"],
-      "bestScore": 102
-    },
-    {
-      "id": "clApps-only-welsh",
-      "most": "clApps",
-      "filter": "welsh",
-      "best": ["39381", "50057", "192765", "3406", "34409"],
-      "bestScore": 150
     },
     {
       "id": "wins-only-spanish",
@@ -3017,60 +2310,11 @@
       "bestScore": 872
     },
     {
-      "id": "wins-only-senegalese",
-      "most": "wins",
-      "filter": "senegalese",
-      "best": ["200512", "126665", "93128", "135492", "238752"],
-      "bestScore": 720
-    },
-    {
       "id": "wins-only-belgian",
       "most": "wins",
       "filter": "belgian",
       "best": ["108390", "88755", "96341", "56416", "50202"],
       "bestScore": 1120
-    },
-    {
-      "id": "wins-only-moroccan",
-      "most": "wins",
-      "filter": "moroccan",
-      "best": ["398073", "314678", "223725", "272622", "45124"],
-      "bestScore": 572
-    },
-    {
-      "id": "wins-only-ivorian",
-      "most": "wins",
-      "filter": "ivorian",
-      "best": ["294808", "343052", "127032", "292818", "13091"],
-      "bestScore": 609
-    },
-    {
-      "id": "wins-only-danish",
-      "most": "wins",
-      "filter": "danish",
-      "best": ["69633", "167799", "16911", "196948", "157635"],
-      "bestScore": 767
-    },
-    {
-      "id": "wins-only-serbian",
-      "most": "wins",
-      "filter": "serbian",
-      "best": ["74683", "46156", "266302", "161011", "413507"],
-      "bestScore": 730
-    },
-    {
-      "id": "wins-only-swiss",
-      "most": "wins",
-      "filter": "swiss",
-      "best": ["111455", "42205", "284730", "148252", "86784"],
-      "bestScore": 910
-    },
-    {
-      "id": "wins-only-austrian",
-      "most": "wins",
-      "filter": "austrian",
-      "best": ["59016", "106987", "223967", "41384", "324278"],
-      "bestScore": 758
     },
     {
       "id": "wins-only-croatian",
@@ -3085,111 +2329,6 @@
       "filter": "uruguayan",
       "best": ["44352", "48280", "369081", "250845", "54928"],
       "bestScore": 925
-    },
-    {
-      "id": "wins-only-nigerian",
-      "most": "wins",
-      "filter": "nigerian",
-      "best": ["242631", "401922", "406040", "59866", "401923"],
-      "bestScore": 496
-    },
-    {
-      "id": "wins-only-swedish",
-      "most": "wins",
-      "filter": "swedish",
-      "best": ["3455", "184573", "19305", "111078", "431755"],
-      "bestScore": 562
-    },
-    {
-      "id": "wins-only-cameroonian",
-      "most": "wins",
-      "filter": "cameroonian",
-      "best": ["82105", "354361", "45660", "60577", "111508"],
-      "bestScore": 647
-    },
-    {
-      "id": "wins-only-malian",
-      "most": "wins",
-      "filter": "malian",
-      "best": ["127187", "297070", "402008", "410425", "170929"],
-      "bestScore": 491
-    },
-    {
-      "id": "wins-only-algerian",
-      "most": "wins",
-      "filter": "algerian",
-      "best": ["171424", "80293", "126656", "284732", "395693"],
-      "bestScore": 641
-    },
-    {
-      "id": "wins-only-polish",
-      "most": "wins",
-      "filter": "polish",
-      "best": ["38253", "181136", "44058", "29692", "25727"],
-      "bestScore": 1044
-    },
-    {
-      "id": "wins-only-colombian",
-      "most": "wins",
-      "filter": "colombian",
-      "best": ["91970", "73794", "119228", "88103", "119235"],
-      "bestScore": 752
-    },
-    {
-      "id": "wins-only-irish",
-      "most": "wins",
-      "filter": "irish",
-      "best": ["68390", "37304", "171679", "45333", "12124"],
-      "bestScore": 427
-    },
-    {
-      "id": "wins-only-ghanaian",
-      "most": "wins",
-      "filter": "ghanaian",
-      "best": ["230784", "255508", "108354", "63531", "184894"],
-      "bestScore": 696
-    },
-    {
-      "id": "wins-only-congolese-dr",
-      "most": "wins",
-      "filter": "congolese-dr",
-      "best": ["477758", "127048", "388165", "74297", "203348"],
-      "bestScore": 355
-    },
-    {
-      "id": "wins-only-american",
-      "most": "wins",
-      "filter": "american",
-      "best": ["315779", "332697", "124732", "370846", "49723"],
-      "bestScore": 536
-    },
-    {
-      "id": "wins-only-norwegian",
-      "most": "wins",
-      "filter": "norwegian",
-      "best": ["418560", "316264", "238407", "370789", "42234"],
-      "bestScore": 547
-    },
-    {
-      "id": "wins-only-scottish",
-      "most": "wins",
-      "filter": "scottish",
-      "best": ["234803", "315969", "193116", "41416", "300716"],
-      "bestScore": 593
-    },
-    {
-      "id": "wins-only-japanese",
-      "most": "wins",
-      "filter": "japanese",
-      "best": ["83002", "39259", "79642", "356141", "81785"],
-      "bestScore": 443
-    },
-    {
-      "id": "wins-only-welsh",
-      "most": "wins",
-      "filter": "welsh",
-      "best": ["50057", "192765", "39381", "67355", "51452"],
-      "bestScore": 579
     },
     {
       "id": "fees-only-spanish",
@@ -3255,55 +2394,6 @@
       "bestScore": 596
     },
     {
-      "id": "fees-only-senegalese",
-      "most": "fees",
-      "filter": "senegalese",
-      "best": ["200512", "410225", "93128", "126665", "291200"],
-      "bestScore": 383
-    },
-    {
-      "id": "fees-only-moroccan",
-      "most": "fees",
-      "filter": "moroccan",
-      "best": ["398073", "361914", "433049", "217111", "272622"],
-      "bestScore": 334
-    },
-    {
-      "id": "fees-only-ivorian",
-      "most": "fees",
-      "filter": "ivorian",
-      "best": ["181375", "343052", "659542", "182893", "216569"],
-      "bestScore": 404
-    },
-    {
-      "id": "fees-only-danish",
-      "most": "fees",
-      "filter": "danish",
-      "best": ["610442", "260827", "99331", "167799", "807386"],
-      "bestScore": 324
-    },
-    {
-      "id": "fees-only-serbian",
-      "most": "fees",
-      "filter": "serbian",
-      "best": ["51152", "257462", "357498", "74683", "266302"],
-      "bestScore": 412
-    },
-    {
-      "id": "fees-only-swiss",
-      "most": "fees",
-      "filter": "swiss",
-      "best": ["111455", "86792", "237662", "365108", "346890"],
-      "bestScore": 325
-    },
-    {
-      "id": "fees-only-austrian",
-      "most": "fees",
-      "filter": "austrian",
-      "best": ["41384", "263361", "659459", "106987", "186368"],
-      "bestScore": 218
-    },
-    {
       "id": "fees-only-croatian",
       "most": "fees",
       "filter": "croatian",
@@ -3316,104 +2406,6 @@
       "filter": "uruguayan",
       "best": ["546543", "476701", "44352", "48280", "354362"],
       "bestScore": 527
-    },
-    {
-      "id": "fees-only-nigerian",
-      "most": "fees",
-      "filter": "nigerian",
-      "best": ["401923", "406040", "1004834", "242631", "461883"],
-      "bestScore": 421
-    },
-    {
-      "id": "fees-only-cameroonian",
-      "most": "fees",
-      "filter": "cameroonian",
-      "best": ["413039", "234509", "354361", "973085", "241119"],
-      "bestScore": 227
-    },
-    {
-      "id": "fees-only-malian",
-      "most": "fees",
-      "filter": "malian",
-      "best": ["410425", "649016", "127187", "543387", "402008"],
-      "bestScore": 162
-    },
-    {
-      "id": "fees-only-algerian",
-      "most": "fees",
-      "filter": "algerian",
-      "best": ["171424", "418659", "290532", "578391", "122797"],
-      "bestScore": 298
-    },
-    {
-      "id": "fees-only-polish",
-      "most": "fees",
-      "filter": "polish",
-      "best": ["327757", "191891", "38253", "550108", "425918"],
-      "bestScore": 223
-    },
-    {
-      "id": "fees-only-colombian",
-      "most": "fees",
-      "filter": "colombian",
-      "best": ["88103", "480692", "649317", "91970", "185245"],
-      "bestScore": 493
-    },
-    {
-      "id": "fees-only-irish",
-      "most": "fees",
-      "filter": "irish",
-      "best": ["469050", "128229", "621993", "401320", "711544"],
-      "bestScore": 159
-    },
-    {
-      "id": "fees-only-ghanaian",
-      "most": "fees",
-      "filter": "ghanaian",
-      "best": ["543499", "583255", "746695", "955070", "230784"],
-      "bestScore": 362
-    },
-    {
-      "id": "fees-only-congolese-dr",
-      "most": "fees",
-      "filter": "congolese-dr",
-      "best": ["477758", "388165", "127048", "130756", "75471"],
-      "bestScore": 280
-    },
-    {
-      "id": "fees-only-american",
-      "most": "fees",
-      "filter": "american",
-      "best": ["315779", "467437", "332705", "393323", "503770"],
-      "bestScore": 255
-    },
-    {
-      "id": "fees-only-norwegian",
-      "most": "fees",
-      "filter": "norwegian",
-      "best": ["429983", "418560", "238407", "333014", "316264"],
-      "bestScore": 362
-    },
-    {
-      "id": "fees-only-scottish",
-      "most": "fees",
-      "filter": "scottish",
-      "best": ["341317", "315969", "300716", "423744", "346779"],
-      "bestScore": 139
-    },
-    {
-      "id": "fees-only-japanese",
-      "most": "fees",
-      "filter": "japanese",
-      "best": ["358504", "81785", "331560", "353892", "165793"],
-      "bestScore": 142
-    },
-    {
-      "id": "fees-only-welsh",
-      "most": "fees",
-      "filter": "welsh",
-      "best": ["470607", "319301", "51452", "297212", "503680"],
-      "bestScore": 221
     },
     {
       "id": "peakValue-only-spanish",
@@ -3479,60 +2471,11 @@
       "bestScore": 435
     },
     {
-      "id": "peakValue-only-senegalese",
-      "most": "peakValue",
-      "filter": "senegalese",
-      "best": ["200512", "93128", "623570", "776890", "568693"],
-      "bestScore": 380
-    },
-    {
       "id": "peakValue-only-belgian",
       "most": "peakValue",
       "filter": "belgian",
       "best": ["50202", "88755", "96341", "486049", "108390"],
       "bestScore": 550
-    },
-    {
-      "id": "peakValue-only-moroccan",
-      "most": "peakValue",
-      "filter": "moroccan",
-      "best": ["398073", "1097139", "217111", "314678", "724520"],
-      "bestScore": 265
-    },
-    {
-      "id": "peakValue-only-ivorian",
-      "most": "peakValue",
-      "filter": "ivorian",
-      "best": ["1390649", "343052", "294808", "145988", "536835"],
-      "bestScore": 325
-    },
-    {
-      "id": "peakValue-only-danish",
-      "most": "peakValue",
-      "filter": "danish",
-      "best": ["69633", "610442", "461496", "167799", "196948"],
-      "bestScore": 300
-    },
-    {
-      "id": "peakValue-only-serbian",
-      "most": "peakValue",
-      "filter": "serbian",
-      "best": ["266302", "357498", "257462", "161011", "74683"],
-      "bestScore": 315
-    },
-    {
-      "id": "peakValue-only-swiss",
-      "most": "peakValue",
-      "filter": "swiss",
-      "best": ["111455", "927353", "334526", "284730", "365108"],
-      "bestScore": 230
-    },
-    {
-      "id": "peakValue-only-austrian",
-      "most": "peakValue",
-      "filter": "austrian",
-      "best": ["59016", "106987", "324278", "41384", "223967"],
-      "bestScore": 214
     },
     {
       "id": "peakValue-only-croatian",
@@ -3547,104 +2490,6 @@
       "filter": "uruguayan",
       "best": ["369081", "44352", "546543", "250845", "480267"],
       "bestScore": 430
-    },
-    {
-      "id": "peakValue-only-nigerian",
-      "most": "peakValue",
-      "filter": "nigerian",
-      "best": ["401923", "406040", "274839", "656681", "242631"],
-      "bestScore": 317
-    },
-    {
-      "id": "peakValue-only-swedish",
-      "most": "peakValue",
-      "filter": "swedish",
-      "best": ["349066", "325443", "431755", "583189", "3455"],
-      "bestScore": 376
-    },
-    {
-      "id": "peakValue-only-cameroonian",
-      "most": "peakValue",
-      "filter": "cameroonian",
-      "best": ["413039", "973085", "234509", "4257", "1364454"],
-      "bestScore": 267
-    },
-    {
-      "id": "peakValue-only-malian",
-      "most": "peakValue",
-      "filter": "malian",
-      "best": ["808348", "543387", "410425", "543382", "127187"],
-      "bestScore": 165
-    },
-    {
-      "id": "peakValue-only-algerian",
-      "most": "peakValue",
-      "filter": "algerian",
-      "best": ["171424", "395693", "418659", "905011", "351816"],
-      "bestScore": 250
-    },
-    {
-      "id": "peakValue-only-polish",
-      "most": "peakValue",
-      "filter": "polish",
-      "best": ["38253", "181136", "191891", "327757", "44058"],
-      "bestScore": 260
-    },
-    {
-      "id": "peakValue-only-colombian",
-      "most": "peakValue",
-      "filter": "colombian",
-      "best": ["480692", "88103", "341429", "39152", "73794"],
-      "bestScore": 330
-    },
-    {
-      "id": "peakValue-only-irish",
-      "most": "peakValue",
-      "filter": "irish",
-      "best": ["648046", "469050", "340918", "171679", "68390"],
-      "bestScore": 167
-    },
-    {
-      "id": "peakValue-only-ghanaian",
-      "most": "peakValue",
-      "filter": "ghanaian",
-      "best": ["583255", "543499", "255508", "230784", "5588"],
-      "bestScore": 273
-    },
-    {
-      "id": "peakValue-only-congolese-dr",
-      "most": "peakValue",
-      "filter": "congolese-dr",
-      "best": ["388165", "477758", "727089", "127048", "612826"],
-      "bestScore": 167
-    },
-    {
-      "id": "peakValue-only-american",
-      "most": "peakValue",
-      "filter": "american",
-      "best": ["315779", "504215", "503770", "349701", "467437"],
-      "bestScore": 212
-    },
-    {
-      "id": "peakValue-only-scottish",
-      "most": "peakValue",
-      "filter": "scottish",
-      "best": ["234803", "315969", "193116", "300716", "591949"],
-      "bestScore": 224
-    },
-    {
-      "id": "peakValue-only-japanese",
-      "most": "peakValue",
-      "filter": "japanese",
-      "best": ["405398", "504849", "643574", "331560", "356141"],
-      "bestScore": 215
-    },
-    {
-      "id": "peakValue-only-welsh",
-      "most": "peakValue",
-      "filter": "welsh",
-      "best": ["39381", "470607", "50057", "277033", "392771"],
-      "bestScore": 245
     },
     {
       "id": "bestSeason-only-spanish",
@@ -3710,32 +2555,11 @@
       "bestScore": 101
     },
     {
-      "id": "bestSeason-only-senegalese",
-      "most": "bestSeason",
-      "filter": "senegalese",
-      "best": ["200512", "344888", "626913", "238752", "40205"],
-      "bestScore": 89
-    },
-    {
       "id": "bestSeason-only-belgian",
       "most": "bestSeason",
       "filter": "belgian",
       "best": ["56416", "96341", "368887", "50201", "179184"],
       "bestScore": 113
-    },
-    {
-      "id": "bestSeason-only-ivorian",
-      "most": "bestSeason",
-      "filter": "ivorian",
-      "best": ["343052", "13091", "659542", "28140", "81808"],
-      "bestScore": 95
-    },
-    {
-      "id": "bestSeason-only-serbian",
-      "most": "bestSeason",
-      "filter": "serbian",
-      "best": ["357498", "257462", "51152", "74300", "266302"],
-      "bestScore": 79
     },
     {
       "id": "bestSeason-only-croatian",
@@ -3750,55 +2574,6 @@
       "filter": "uruguayan",
       "best": ["44352", "48280", "59323", "396894", "193938"],
       "bestScore": 129
-    },
-    {
-      "id": "bestSeason-only-nigerian",
-      "most": "bestSeason",
-      "filter": "nigerian",
-      "best": ["401923", "194549", "538874", "62121", "406040"],
-      "bestScore": 95
-    },
-    {
-      "id": "bestSeason-only-swedish",
-      "most": "bestSeason",
-      "filter": "swedish",
-      "best": ["3455", "349066", "325443", "206542", "147573"],
-      "bestScore": 100
-    },
-    {
-      "id": "bestSeason-only-cameroonian",
-      "most": "bestSeason",
-      "filter": "cameroonian",
-      "best": ["413039", "315110", "147487", "59957", "170953"],
-      "bestScore": 77
-    },
-    {
-      "id": "bestSeason-only-algerian",
-      "most": "bestSeason",
-      "filter": "algerian",
-      "best": ["122797", "171424", "111039", "418659", "77826"],
-      "bestScore": 77
-    },
-    {
-      "id": "bestSeason-only-polish",
-      "most": "bestSeason",
-      "filter": "polish",
-      "best": ["38253", "327757", "191891", "29835", "37920"],
-      "bestScore": 100
-    },
-    {
-      "id": "bestSeason-only-colombian",
-      "most": "bestSeason",
-      "filter": "colombian",
-      "best": ["39152", "73794", "119228", "119235", "73782"],
-      "bestScore": 109
-    },
-    {
-      "id": "bestSeason-only-norwegian",
-      "most": "bestSeason",
-      "filter": "norwegian",
-      "best": ["418560", "238407", "91059", "316264", "429983"],
-      "bestScore": 104
     },
     {
       "id": "yellows-only-spanish",
@@ -3864,60 +2639,11 @@
       "bestScore": 286
     },
     {
-      "id": "yellows-only-senegalese",
-      "most": "yellows",
-      "filter": "senegalese",
-      "best": ["126665", "39907", "93128", "126534", "41063"],
-      "bestScore": 339
-    },
-    {
       "id": "yellows-only-belgian",
       "most": "yellows",
       "filter": "belgian",
       "best": ["50201", "43250", "96341", "9594", "140776"],
       "bestScore": 193
-    },
-    {
-      "id": "yellows-only-moroccan",
-      "most": "yellows",
-      "filter": "moroccan",
-      "best": ["129386", "272622", "287579", "232271", "286949"],
-      "bestScore": 221
-    },
-    {
-      "id": "yellows-only-ivorian",
-      "most": "yellows",
-      "filter": "ivorian",
-      "best": ["170481", "145988", "127032", "294808", "286384"],
-      "bestScore": 239
-    },
-    {
-      "id": "yellows-only-danish",
-      "most": "yellows",
-      "filter": "danish",
-      "best": ["167799", "260827", "63463", "48859", "99331"],
-      "bestScore": 229
-    },
-    {
-      "id": "yellows-only-serbian",
-      "most": "yellows",
-      "filter": "serbian",
-      "best": ["74683", "245056", "46105", "266302", "413507"],
-      "bestScore": 309
-    },
-    {
-      "id": "yellows-only-swiss",
-      "most": "yellows",
-      "filter": "swiss",
-      "best": ["111455", "135343", "334526", "21905", "148252"],
-      "bestScore": 336
-    },
-    {
-      "id": "yellows-only-austrian",
-      "most": "yellows",
-      "filter": "austrian",
-      "best": ["223974", "156990", "223967", "41384", "195736"],
-      "bestScore": 245
     },
     {
       "id": "yellows-only-croatian",
@@ -3932,111 +2658,6 @@
       "filter": "uruguayan",
       "best": ["76746", "290249", "54928", "59323", "143812"],
       "bestScore": 408
-    },
-    {
-      "id": "yellows-only-nigerian",
-      "most": "yellows",
-      "filter": "nigerian",
-      "best": ["274839", "236490", "160241", "295331", "401923"],
-      "bestScore": 169
-    },
-    {
-      "id": "yellows-only-swedish",
-      "most": "yellows",
-      "filter": "swedish",
-      "best": ["49275", "342405", "240786", "3455", "503075"],
-      "bestScore": 206
-    },
-    {
-      "id": "yellows-only-cameroonian",
-      "most": "yellows",
-      "filter": "cameroonian",
-      "best": ["111508", "60577", "354361", "82105", "469669"],
-      "bestScore": 235
-    },
-    {
-      "id": "yellows-only-malian",
-      "most": "yellows",
-      "filter": "malian",
-      "best": ["127187", "410425", "297070", "372712", "386552"],
-      "bestScore": 279
-    },
-    {
-      "id": "yellows-only-algerian",
-      "most": "yellows",
-      "filter": "algerian",
-      "best": ["284732", "80293", "245537", "351816", "560593"],
-      "bestScore": 277
-    },
-    {
-      "id": "yellows-only-polish",
-      "most": "yellows",
-      "filter": "polish",
-      "best": ["46552", "225873", "425334", "144143", "45184"],
-      "bestScore": 261
-    },
-    {
-      "id": "yellows-only-colombian",
-      "most": "yellows",
-      "filter": "colombian",
-      "best": ["91970", "262980", "131102", "51226", "39152"],
-      "bestScore": 302
-    },
-    {
-      "id": "yellows-only-irish",
-      "most": "yellows",
-      "filter": "irish",
-      "best": ["98240", "45333", "55742", "68390", "36861"],
-      "bestScore": 170
-    },
-    {
-      "id": "yellows-only-ghanaian",
-      "most": "yellows",
-      "filter": "ghanaian",
-      "best": ["230784", "45639", "108354", "250844", "145581"],
-      "bestScore": 309
-    },
-    {
-      "id": "yellows-only-congolese-dr",
-      "most": "yellows",
-      "filter": "congolese-dr",
-      "best": ["170463", "477758", "127048", "181380", "130756"],
-      "bestScore": 140
-    },
-    {
-      "id": "yellows-only-american",
-      "most": "yellows",
-      "filter": "american",
-      "best": ["124732", "332697", "49723", "349701", "332705"],
-      "bestScore": 189
-    },
-    {
-      "id": "yellows-only-norwegian",
-      "most": "yellows",
-      "filter": "norwegian",
-      "best": ["226524", "18918", "370789", "12384", "333014"],
-      "bestScore": 155
-    },
-    {
-      "id": "yellows-only-scottish",
-      "most": "yellows",
-      "filter": "scottish",
-      "best": ["193116", "15773", "41416", "234803", "28990"],
-      "bestScore": 217
-    },
-    {
-      "id": "yellows-only-japanese",
-      "most": "yellows",
-      "filter": "japanese",
-      "best": ["39259", "83002", "81789", "405398", "146310"],
-      "bestScore": 145
-    },
-    {
-      "id": "yellows-only-welsh",
-      "most": "yellows",
-      "filter": "welsh",
-      "best": ["192765", "392771", "67355", "39381", "12691"],
-      "bestScore": 182
     },
     {
       "id": "cleanSheets-only-spanish",
@@ -4100,13 +2721,6 @@
       "filter": "dutch",
       "best": ["125714", "124884", "33027", "565093", "26276"],
       "bestScore": 155
-    },
-    {
-      "id": "cleanSheets-only-senegalese",
-      "most": "cleanSheets",
-      "filter": "senegalese",
-      "best": ["442531", "448632", "163568", "164904", "333175"],
-      "bestScore": 144
     },
     {
       "id": "goals-only-defenders",
@@ -10439,13 +9053,6 @@
       "bestScore": 78
     },
     {
-      "id": "goals-only-danish",
-      "most": "goals",
-      "filter": "danish",
-      "best": ["95732"],
-      "bestScore": 64
-    },
-    {
       "id": "goals-only-serbian",
       "most": "goals",
       "filter": "serbian",
@@ -10458,13 +9065,6 @@
       "filter": "swiss",
       "best": ["237662"],
       "bestScore": 59
-    },
-    {
-      "id": "goals-only-austrian",
-      "most": "goals",
-      "filter": "austrian",
-      "best": ["41384"],
-      "bestScore": 81
     },
     {
       "id": "goals-only-croatian",
@@ -10481,13 +9081,6 @@
       "bestScore": 230
     },
     {
-      "id": "goals-only-nigerian",
-      "most": "goals",
-      "filter": "nigerian",
-      "best": ["401923"],
-      "bestScore": 78
-    },
-    {
       "id": "goals-only-swedish",
       "most": "goals",
       "filter": "swedish",
@@ -10502,13 +9095,6 @@
       "bestScore": 75
     },
     {
-      "id": "goals-only-malian",
-      "most": "goals",
-      "filter": "malian",
-      "best": ["78082"],
-      "bestScore": 54
-    },
-    {
       "id": "goals-only-algerian",
       "most": "goals",
       "filter": "algerian",
@@ -10521,62 +9107,6 @@
       "filter": "colombian",
       "best": ["73794"],
       "bestScore": 127
-    },
-    {
-      "id": "goals-only-irish",
-      "most": "goals",
-      "filter": "irish",
-      "best": ["37304"],
-      "bestScore": 43
-    },
-    {
-      "id": "goals-only-ghanaian",
-      "most": "goals",
-      "filter": "ghanaian",
-      "best": ["255508"],
-      "bestScore": 85
-    },
-    {
-      "id": "goals-only-congolese-dr",
-      "most": "goals",
-      "filter": "congolese-dr",
-      "best": ["388165"],
-      "bestScore": 56
-    },
-    {
-      "id": "goals-only-american",
-      "most": "goals",
-      "filter": "american",
-      "best": ["315779"],
-      "bestScore": 64
-    },
-    {
-      "id": "goals-only-norwegian",
-      "most": "goals",
-      "filter": "norwegian",
-      "best": ["418560"],
-      "bestScore": 174
-    },
-    {
-      "id": "goals-only-scottish",
-      "most": "goals",
-      "filter": "scottish",
-      "best": ["315969"],
-      "bestScore": 41
-    },
-    {
-      "id": "goals-only-japanese",
-      "most": "goals",
-      "filter": "japanese",
-      "best": ["79642"],
-      "bestScore": 43
-    },
-    {
-      "id": "goals-only-welsh",
-      "most": "goals",
-      "filter": "welsh",
-      "best": ["39381"],
-      "bestScore": 113
     },
     {
       "id": "games-only-spanish",
@@ -10663,13 +9193,6 @@
       "bestScore": 312
     },
     {
-      "id": "games-only-danish",
-      "most": "games",
-      "filter": "danish",
-      "best": ["69633"],
-      "bestScore": 384
-    },
-    {
       "id": "games-only-serbian",
       "most": "games",
       "filter": "serbian",
@@ -10682,13 +9205,6 @@
       "filter": "swiss",
       "best": ["111455"],
       "bestScore": 433
-    },
-    {
-      "id": "games-only-austrian",
-      "most": "games",
-      "filter": "austrian",
-      "best": ["59016"],
-      "bestScore": 331
     },
     {
       "id": "games-only-croatian",
@@ -10705,13 +9221,6 @@
       "bestScore": 324
     },
     {
-      "id": "games-only-nigerian",
-      "most": "games",
-      "filter": "nigerian",
-      "best": ["242631"],
-      "bestScore": 320
-    },
-    {
       "id": "games-only-swedish",
       "most": "games",
       "filter": "swedish",
@@ -10726,13 +9235,6 @@
       "bestScore": 324
     },
     {
-      "id": "games-only-malian",
-      "most": "games",
-      "filter": "malian",
-      "best": ["127187"],
-      "bestScore": 368
-    },
-    {
       "id": "games-only-algerian",
       "most": "games",
       "filter": "algerian",
@@ -10740,74 +9242,11 @@
       "bestScore": 385
     },
     {
-      "id": "games-only-polish",
-      "most": "games",
-      "filter": "polish",
-      "best": ["38253"],
-      "bestScore": 451
-    },
-    {
       "id": "games-only-colombian",
       "most": "games",
       "filter": "colombian",
       "best": ["91970"],
       "bestScore": 374
-    },
-    {
-      "id": "games-only-irish",
-      "most": "games",
-      "filter": "irish",
-      "best": ["68390"],
-      "bestScore": 319
-    },
-    {
-      "id": "games-only-ghanaian",
-      "most": "games",
-      "filter": "ghanaian",
-      "best": ["255508"],
-      "bestScore": 407
-    },
-    {
-      "id": "games-only-congolese-dr",
-      "most": "games",
-      "filter": "congolese-dr",
-      "best": ["477758"],
-      "bestScore": 233
-    },
-    {
-      "id": "games-only-american",
-      "most": "games",
-      "filter": "american",
-      "best": ["315779"],
-      "bestScore": 288
-    },
-    {
-      "id": "games-only-norwegian",
-      "most": "games",
-      "filter": "norwegian",
-      "best": ["91059"],
-      "bestScore": 232
-    },
-    {
-      "id": "games-only-scottish",
-      "most": "games",
-      "filter": "scottish",
-      "best": ["234803"],
-      "bestScore": 332
-    },
-    {
-      "id": "games-only-japanese",
-      "most": "games",
-      "filter": "japanese",
-      "best": ["39259"],
-      "bestScore": 273
-    },
-    {
-      "id": "games-only-welsh",
-      "most": "games",
-      "filter": "welsh",
-      "best": ["192765"],
-      "bestScore": 316
     },
     {
       "id": "assists-only-spanish",
@@ -10894,13 +9333,6 @@
       "bestScore": 43
     },
     {
-      "id": "assists-only-danish",
-      "most": "assists",
-      "filter": "danish",
-      "best": ["69633"],
-      "bestScore": 95
-    },
-    {
       "id": "assists-only-serbian",
       "most": "assists",
       "filter": "serbian",
@@ -10913,13 +9345,6 @@
       "filter": "swiss",
       "best": ["111455"],
       "bestScore": 40
-    },
-    {
-      "id": "assists-only-austrian",
-      "most": "assists",
-      "filter": "austrian",
-      "best": ["41384"],
-      "bestScore": 52
     },
     {
       "id": "assists-only-croatian",
@@ -10936,13 +9361,6 @@
       "bestScore": 110
     },
     {
-      "id": "assists-only-nigerian",
-      "most": "assists",
-      "filter": "nigerian",
-      "best": ["274862"],
-      "bestScore": 42
-    },
-    {
       "id": "assists-only-swedish",
       "most": "assists",
       "filter": "swedish",
@@ -10957,13 +9375,6 @@
       "bestScore": 32
     },
     {
-      "id": "assists-only-malian",
-      "most": "assists",
-      "filter": "malian",
-      "best": ["127187"],
-      "bestScore": 40
-    },
-    {
       "id": "assists-only-algerian",
       "most": "assists",
       "filter": "algerian",
@@ -10971,74 +9382,11 @@
       "bestScore": 65
     },
     {
-      "id": "assists-only-polish",
-      "most": "assists",
-      "filter": "polish",
-      "best": ["38253"],
-      "bestScore": 81
-    },
-    {
       "id": "assists-only-colombian",
       "most": "assists",
       "filter": "colombian",
       "best": ["91970"],
       "bestScore": 68
-    },
-    {
-      "id": "assists-only-irish",
-      "most": "assists",
-      "filter": "irish",
-      "best": ["37304"],
-      "bestScore": 27
-    },
-    {
-      "id": "assists-only-ghanaian",
-      "most": "assists",
-      "filter": "ghanaian",
-      "best": ["255508"],
-      "bestScore": 59
-    },
-    {
-      "id": "assists-only-congolese-dr",
-      "most": "assists",
-      "filter": "congolese-dr",
-      "best": ["74297"],
-      "bestScore": 26
-    },
-    {
-      "id": "assists-only-american",
-      "most": "assists",
-      "filter": "american",
-      "best": ["315779"],
-      "bestScore": 53
-    },
-    {
-      "id": "assists-only-norwegian",
-      "most": "assists",
-      "filter": "norwegian",
-      "best": ["316264"],
-      "bestScore": 45
-    },
-    {
-      "id": "assists-only-scottish",
-      "most": "assists",
-      "filter": "scottish",
-      "best": ["234803"],
-      "bestScore": 60
-    },
-    {
-      "id": "assists-only-japanese",
-      "most": "assists",
-      "filter": "japanese",
-      "best": ["356141"],
-      "bestScore": 32
-    },
-    {
-      "id": "assists-only-welsh",
-      "most": "assists",
-      "filter": "welsh",
-      "best": ["39381"],
-      "bestScore": 56
     },
     {
       "id": "titles-only-spanish",
@@ -11118,25 +9466,11 @@
       "bestScore": 6
     },
     {
-      "id": "titles-only-danish",
-      "most": "titles",
-      "filter": "danish",
-      "best": ["196948"],
-      "bestScore": 3
-    },
-    {
       "id": "titles-only-swiss",
       "most": "titles",
       "filter": "swiss",
       "best": ["2865"],
       "bestScore": 6
-    },
-    {
-      "id": "titles-only-austrian",
-      "most": "titles",
-      "filter": "austrian",
-      "best": ["59016"],
-      "bestScore": 11
     },
     {
       "id": "titles-only-croatian",
@@ -11174,32 +9508,11 @@
       "bestScore": 5
     },
     {
-      "id": "titles-only-polish",
-      "most": "titles",
-      "filter": "polish",
-      "best": ["38253"],
-      "bestScore": 11
-    },
-    {
       "id": "titles-only-colombian",
       "most": "titles",
       "filter": "colombian",
       "best": ["91970"],
       "bestScore": 7
-    },
-    {
-      "id": "titles-only-ghanaian",
-      "most": "titles",
-      "filter": "ghanaian",
-      "best": ["63531"],
-      "bestScore": 6
-    },
-    {
-      "id": "titles-only-welsh",
-      "most": "titles",
-      "filter": "welsh",
-      "best": ["39381"],
-      "bestScore": 3
     },
     {
       "id": "clGoals-only-spanish",
@@ -11293,13 +9606,6 @@
       "bestScore": 12
     },
     {
-      "id": "clGoals-only-danish",
-      "most": "clGoals",
-      "filter": "danish",
-      "best": ["610442"],
-      "bestScore": 8
-    },
-    {
       "id": "clGoals-only-serbian",
       "most": "clGoals",
       "filter": "serbian",
@@ -11311,13 +9617,6 @@
       "most": "clGoals",
       "filter": "swiss",
       "best": ["346890"],
-      "bestScore": 6
-    },
-    {
-      "id": "clGoals-only-austrian",
-      "most": "clGoals",
-      "filter": "austrian",
-      "best": ["59016"],
       "bestScore": 6
     },
     {
@@ -11333,13 +9632,6 @@
       "filter": "uruguayan",
       "best": ["48280"],
       "bestScore": 30
-    },
-    {
-      "id": "clGoals-only-nigerian",
-      "most": "clGoals",
-      "filter": "nigerian",
-      "best": ["401923"],
-      "bestScore": 16
     },
     {
       "id": "clGoals-only-swedish",
@@ -11368,62 +9660,6 @@
       "filter": "colombian",
       "best": ["480692"],
       "bestScore": 17
-    },
-    {
-      "id": "clGoals-only-irish",
-      "most": "clGoals",
-      "filter": "irish",
-      "best": ["434223"],
-      "bestScore": 3
-    },
-    {
-      "id": "clGoals-only-ghanaian",
-      "most": "clGoals",
-      "filter": "ghanaian",
-      "best": ["543499"],
-      "bestScore": 5
-    },
-    {
-      "id": "clGoals-only-congolese-dr",
-      "most": "clGoals",
-      "filter": "congolese-dr",
-      "best": ["203348"],
-      "bestScore": 5
-    },
-    {
-      "id": "clGoals-only-american",
-      "most": "clGoals",
-      "filter": "american",
-      "best": ["315779"],
-      "bestScore": 12
-    },
-    {
-      "id": "clGoals-only-norwegian",
-      "most": "clGoals",
-      "filter": "norwegian",
-      "best": ["418560"],
-      "bestScore": 57
-    },
-    {
-      "id": "clGoals-only-scottish",
-      "most": "clGoals",
-      "filter": "scottish",
-      "best": ["315969"],
-      "bestScore": 5
-    },
-    {
-      "id": "clGoals-only-japanese",
-      "most": "clGoals",
-      "filter": "japanese",
-      "best": ["165793"],
-      "bestScore": 6
-    },
-    {
-      "id": "clGoals-only-welsh",
-      "most": "clGoals",
-      "filter": "welsh",
-      "best": ["39381"],
-      "bestScore": 16
     },
     {
       "id": "clApps-only-spanish",
@@ -11517,13 +9753,6 @@
       "bestScore": 31
     },
     {
-      "id": "clApps-only-danish",
-      "most": "clApps",
-      "filter": "danish",
-      "best": ["196948"],
-      "bestScore": 49
-    },
-    {
       "id": "clApps-only-serbian",
       "most": "clApps",
       "filter": "serbian",
@@ -11536,13 +9765,6 @@
       "filter": "swiss",
       "best": ["284730"],
       "bestScore": 66
-    },
-    {
-      "id": "clApps-only-austrian",
-      "most": "clApps",
-      "filter": "austrian",
-      "best": ["59016"],
-      "bestScore": 113
     },
     {
       "id": "clApps-only-croatian",
@@ -11559,13 +9781,6 @@
       "bestScore": 79
     },
     {
-      "id": "clApps-only-nigerian",
-      "most": "clApps",
-      "filter": "nigerian",
-      "best": ["401923"],
-      "bestScore": 27
-    },
-    {
       "id": "clApps-only-swedish",
       "most": "clApps",
       "filter": "swedish",
@@ -11580,13 +9795,6 @@
       "bestScore": 45
     },
     {
-      "id": "clApps-only-malian",
-      "most": "clApps",
-      "filter": "malian",
-      "best": ["402008"],
-      "bestScore": 37
-    },
-    {
       "id": "clApps-only-algerian",
       "most": "clApps",
       "filter": "algerian",
@@ -11599,62 +9807,6 @@
       "filter": "colombian",
       "best": ["91970"],
       "bestScore": 67
-    },
-    {
-      "id": "clApps-only-irish",
-      "most": "clApps",
-      "filter": "irish",
-      "best": ["434223"],
-      "bestScore": 10
-    },
-    {
-      "id": "clApps-only-ghanaian",
-      "most": "clApps",
-      "filter": "ghanaian",
-      "best": ["230784"],
-      "bestScore": 49
-    },
-    {
-      "id": "clApps-only-congolese-dr",
-      "most": "clApps",
-      "filter": "congolese-dr",
-      "best": ["203348"],
-      "bestScore": 31
-    },
-    {
-      "id": "clApps-only-american",
-      "most": "clApps",
-      "filter": "american",
-      "best": ["315779"],
-      "bestScore": 63
-    },
-    {
-      "id": "clApps-only-norwegian",
-      "most": "clApps",
-      "filter": "norwegian",
-      "best": ["418560"],
-      "bestScore": 58
-    },
-    {
-      "id": "clApps-only-scottish",
-      "most": "clApps",
-      "filter": "scottish",
-      "best": ["234803"],
-      "bestScore": 66
-    },
-    {
-      "id": "clApps-only-japanese",
-      "most": "clApps",
-      "filter": "japanese",
-      "best": ["165793"],
-      "bestScore": 29
-    },
-    {
-      "id": "clApps-only-welsh",
-      "most": "clApps",
-      "filter": "welsh",
-      "best": ["39381"],
-      "bestScore": 57
     },
     {
       "id": "wins-only-spanish",
@@ -11748,13 +9900,6 @@
       "bestScore": 134
     },
     {
-      "id": "wins-only-danish",
-      "most": "wins",
-      "filter": "danish",
-      "best": ["69633"],
-      "bestScore": 204
-    },
-    {
       "id": "wins-only-serbian",
       "most": "wins",
       "filter": "serbian",
@@ -11767,13 +9912,6 @@
       "filter": "swiss",
       "best": ["111455"],
       "bestScore": 238
-    },
-    {
-      "id": "wins-only-austrian",
-      "most": "wins",
-      "filter": "austrian",
-      "best": ["59016"],
-      "bestScore": 251
     },
     {
       "id": "wins-only-croatian",
@@ -11790,13 +9928,6 @@
       "bestScore": 215
     },
     {
-      "id": "wins-only-nigerian",
-      "most": "wins",
-      "filter": "nigerian",
-      "best": ["242631"],
-      "bestScore": 127
-    },
-    {
       "id": "wins-only-swedish",
       "most": "wins",
       "filter": "swedish",
@@ -11811,13 +9942,6 @@
       "bestScore": 152
     },
     {
-      "id": "wins-only-malian",
-      "most": "wins",
-      "filter": "malian",
-      "best": ["127187"],
-      "bestScore": 123
-    },
-    {
       "id": "wins-only-algerian",
       "most": "wins",
       "filter": "algerian",
@@ -11830,62 +9954,6 @@
       "filter": "colombian",
       "best": ["91970"],
       "bestScore": 214
-    },
-    {
-      "id": "wins-only-irish",
-      "most": "wins",
-      "filter": "irish",
-      "best": ["68390"],
-      "bestScore": 126
-    },
-    {
-      "id": "wins-only-ghanaian",
-      "most": "wins",
-      "filter": "ghanaian",
-      "best": ["230784"],
-      "bestScore": 182
-    },
-    {
-      "id": "wins-only-congolese-dr",
-      "most": "wins",
-      "filter": "congolese-dr",
-      "best": ["477758"],
-      "bestScore": 97
-    },
-    {
-      "id": "wins-only-american",
-      "most": "wins",
-      "filter": "american",
-      "best": ["315779"],
-      "bestScore": 147
-    },
-    {
-      "id": "wins-only-norwegian",
-      "most": "wins",
-      "filter": "norwegian",
-      "best": ["418560"],
-      "bestScore": 129
-    },
-    {
-      "id": "wins-only-scottish",
-      "most": "wins",
-      "filter": "scottish",
-      "best": ["234803"],
-      "bestScore": 190
-    },
-    {
-      "id": "wins-only-japanese",
-      "most": "wins",
-      "filter": "japanese",
-      "best": ["83002"],
-      "bestScore": 99
-    },
-    {
-      "id": "wins-only-welsh",
-      "most": "wins",
-      "filter": "welsh",
-      "best": ["50057"],
-      "bestScore": 155
     },
     {
       "id": "fees-only-spanish",
@@ -11972,13 +10040,6 @@
       "bestScore": 116
     },
     {
-      "id": "fees-only-danish",
-      "most": "fees",
-      "filter": "danish",
-      "best": ["610442"],
-      "bestScore": 103
-    },
-    {
       "id": "fees-only-serbian",
       "most": "fees",
       "filter": "serbian",
@@ -11991,13 +10052,6 @@
       "filter": "swiss",
       "best": ["111455"],
       "bestScore": 84
-    },
-    {
-      "id": "fees-only-austrian",
-      "most": "fees",
-      "filter": "austrian",
-      "best": ["41384"],
-      "bestScore": 67
     },
     {
       "id": "fees-only-croatian",
@@ -12014,13 +10068,6 @@
       "bestScore": 184
     },
     {
-      "id": "fees-only-nigerian",
-      "most": "fees",
-      "filter": "nigerian",
-      "best": ["401923"],
-      "bestScore": 183
-    },
-    {
       "id": "fees-only-swedish",
       "most": "fees",
       "filter": "swedish",
@@ -12035,13 +10082,6 @@
       "bestScore": 82
     },
     {
-      "id": "fees-only-malian",
-      "most": "fees",
-      "filter": "malian",
-      "best": ["410425"],
-      "bestScore": 46
-    },
-    {
       "id": "fees-only-algerian",
       "most": "fees",
       "filter": "algerian",
@@ -12049,74 +10089,11 @@
       "bestScore": 103
     },
     {
-      "id": "fees-only-polish",
-      "most": "fees",
-      "filter": "polish",
-      "best": ["327757"],
-      "bestScore": 76
-    },
-    {
       "id": "fees-only-colombian",
       "most": "fees",
       "filter": "colombian",
       "best": ["88103"],
       "bestScore": 128
-    },
-    {
-      "id": "fees-only-irish",
-      "most": "fees",
-      "filter": "irish",
-      "best": ["469050"],
-      "bestScore": 65
-    },
-    {
-      "id": "fees-only-ghanaian",
-      "most": "fees",
-      "filter": "ghanaian",
-      "best": ["543499"],
-      "bestScore": 116
-    },
-    {
-      "id": "fees-only-congolese-dr",
-      "most": "fees",
-      "filter": "congolese-dr",
-      "best": ["477758"],
-      "bestScore": 73
-    },
-    {
-      "id": "fees-only-american",
-      "most": "fees",
-      "filter": "american",
-      "best": ["315779"],
-      "bestScore": 85
-    },
-    {
-      "id": "fees-only-norwegian",
-      "most": "fees",
-      "filter": "norwegian",
-      "best": ["429983"],
-      "bestScore": 93
-    },
-    {
-      "id": "fees-only-scottish",
-      "most": "fees",
-      "filter": "scottish",
-      "best": ["341317"],
-      "bestScore": 37
-    },
-    {
-      "id": "fees-only-japanese",
-      "most": "fees",
-      "filter": "japanese",
-      "best": ["358504"],
-      "bestScore": 41
-    },
-    {
-      "id": "fees-only-welsh",
-      "most": "fees",
-      "filter": "welsh",
-      "best": ["470607"],
-      "bestScore": 95
     },
     {
       "id": "peakValue-only-italian",
@@ -12189,13 +10166,6 @@
       "bestScore": 90
     },
     {
-      "id": "peakValue-only-danish",
-      "most": "peakValue",
-      "filter": "danish",
-      "best": ["69633"],
-      "bestScore": 100
-    },
-    {
       "id": "peakValue-only-serbian",
       "most": "peakValue",
       "filter": "serbian",
@@ -12208,13 +10178,6 @@
       "filter": "swiss",
       "best": ["111455"],
       "bestScore": 50
-    },
-    {
-      "id": "peakValue-only-austrian",
-      "most": "peakValue",
-      "filter": "austrian",
-      "best": ["59016"],
-      "bestScore": 65
     },
     {
       "id": "peakValue-only-croatian",
@@ -12231,13 +10194,6 @@
       "bestScore": 130
     },
     {
-      "id": "peakValue-only-nigerian",
-      "most": "peakValue",
-      "filter": "nigerian",
-      "best": ["401923"],
-      "bestScore": 120
-    },
-    {
       "id": "peakValue-only-swedish",
       "most": "peakValue",
       "filter": "swedish",
@@ -12252,13 +10208,6 @@
       "bestScore": 80
     },
     {
-      "id": "peakValue-only-malian",
-      "most": "peakValue",
-      "filter": "malian",
-      "best": ["808348"],
-      "bestScore": 40
-    },
-    {
       "id": "peakValue-only-algerian",
       "most": "peakValue",
       "filter": "algerian",
@@ -12266,67 +10215,11 @@
       "bestScore": 60
     },
     {
-      "id": "peakValue-only-polish",
-      "most": "peakValue",
-      "filter": "polish",
-      "best": ["38253"],
-      "bestScore": 90
-    },
-    {
       "id": "peakValue-only-colombian",
       "most": "peakValue",
       "filter": "colombian",
       "best": ["480692"],
       "bestScore": 85
-    },
-    {
-      "id": "peakValue-only-irish",
-      "most": "peakValue",
-      "filter": "irish",
-      "best": ["648046"],
-      "bestScore": 65
-    },
-    {
-      "id": "peakValue-only-ghanaian",
-      "most": "peakValue",
-      "filter": "ghanaian",
-      "best": ["583255"],
-      "bestScore": 80
-    },
-    {
-      "id": "peakValue-only-congolese-dr",
-      "most": "peakValue",
-      "filter": "congolese-dr",
-      "best": ["388165"],
-      "bestScore": 42
-    },
-    {
-      "id": "peakValue-only-american",
-      "most": "peakValue",
-      "filter": "american",
-      "best": ["315779"],
-      "bestScore": 60
-    },
-    {
-      "id": "peakValue-only-scottish",
-      "most": "peakValue",
-      "filter": "scottish",
-      "best": ["234803"],
-      "bestScore": 80
-    },
-    {
-      "id": "peakValue-only-japanese",
-      "most": "peakValue",
-      "filter": "japanese",
-      "best": ["405398"],
-      "bestScore": 60
-    },
-    {
-      "id": "peakValue-only-welsh",
-      "most": "peakValue",
-      "filter": "welsh",
-      "best": ["39381"],
-      "bestScore": 90
     },
     {
       "id": "bestSeason-only-spanish",
@@ -12427,13 +10320,6 @@
       "bestScore": 40
     },
     {
-      "id": "bestSeason-only-nigerian",
-      "most": "bestSeason",
-      "filter": "nigerian",
-      "best": ["401923"],
-      "bestScore": 26
-    },
-    {
       "id": "bestSeason-only-swedish",
       "most": "bestSeason",
       "filter": "swedish",
@@ -12455,25 +10341,11 @@
       "bestScore": 18
     },
     {
-      "id": "bestSeason-only-polish",
-      "most": "bestSeason",
-      "filter": "polish",
-      "best": ["38253"],
-      "bestScore": 41
-    },
-    {
       "id": "bestSeason-only-colombian",
       "most": "bestSeason",
       "filter": "colombian",
       "best": ["39152"],
       "bestScore": 28
-    },
-    {
-      "id": "bestSeason-only-norwegian",
-      "most": "bestSeason",
-      "filter": "norwegian",
-      "best": ["418560"],
-      "bestScore": 36
     },
     {
       "id": "yellows-only-spanish",
@@ -12560,13 +10432,6 @@
       "bestScore": 65
     },
     {
-      "id": "yellows-only-danish",
-      "most": "yellows",
-      "filter": "danish",
-      "best": ["167799"],
-      "bestScore": 60
-    },
-    {
       "id": "yellows-only-serbian",
       "most": "yellows",
       "filter": "serbian",
@@ -12579,13 +10444,6 @@
       "filter": "swiss",
       "best": ["111455"],
       "bestScore": 108
-    },
-    {
-      "id": "yellows-only-austrian",
-      "most": "yellows",
-      "filter": "austrian",
-      "best": ["223974"],
-      "bestScore": 54
     },
     {
       "id": "yellows-only-croatian",
@@ -12602,13 +10460,6 @@
       "bestScore": 116
     },
     {
-      "id": "yellows-only-nigerian",
-      "most": "yellows",
-      "filter": "nigerian",
-      "best": ["274839"],
-      "bestScore": 46
-    },
-    {
       "id": "yellows-only-swedish",
       "most": "yellows",
       "filter": "swedish",
@@ -12623,13 +10474,6 @@
       "bestScore": 89
     },
     {
-      "id": "yellows-only-malian",
-      "most": "yellows",
-      "filter": "malian",
-      "best": ["127187"],
-      "bestScore": 72
-    },
-    {
       "id": "yellows-only-algerian",
       "most": "yellows",
       "filter": "algerian",
@@ -12637,74 +10481,11 @@
       "bestScore": 70
     },
     {
-      "id": "yellows-only-polish",
-      "most": "yellows",
-      "filter": "polish",
-      "best": ["46552"],
-      "bestScore": 74
-    },
-    {
       "id": "yellows-only-colombian",
       "most": "yellows",
       "filter": "colombian",
       "best": ["91970"],
       "bestScore": 84
-    },
-    {
-      "id": "yellows-only-irish",
-      "most": "yellows",
-      "filter": "irish",
-      "best": ["98240"],
-      "bestScore": 40
-    },
-    {
-      "id": "yellows-only-ghanaian",
-      "most": "yellows",
-      "filter": "ghanaian",
-      "best": ["230784"],
-      "bestScore": 74
-    },
-    {
-      "id": "yellows-only-congolese-dr",
-      "most": "yellows",
-      "filter": "congolese-dr",
-      "best": ["170463"],
-      "bestScore": 36
-    },
-    {
-      "id": "yellows-only-american",
-      "most": "yellows",
-      "filter": "american",
-      "best": ["124732"],
-      "bestScore": 44
-    },
-    {
-      "id": "yellows-only-norwegian",
-      "most": "yellows",
-      "filter": "norwegian",
-      "best": ["226524"],
-      "bestScore": 44
-    },
-    {
-      "id": "yellows-only-scottish",
-      "most": "yellows",
-      "filter": "scottish",
-      "best": ["193116"],
-      "bestScore": 51
-    },
-    {
-      "id": "yellows-only-japanese",
-      "most": "yellows",
-      "filter": "japanese",
-      "best": ["39259"],
-      "bestScore": 38
-    },
-    {
-      "id": "yellows-only-welsh",
-      "most": "yellows",
-      "filter": "welsh",
-      "best": ["192765"],
-      "bestScore": 45
     },
     {
       "id": "cleanSheets-only-spanish",
