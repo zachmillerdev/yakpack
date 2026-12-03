@@ -133,6 +133,10 @@ describe("the categories", () => {
     ["word-first-names", "Grace Kelly"],
     ["american-pop-singers", "Taylor Swift"],
     ["american-businesswomen", "Martha Stewart"],
+    // Business executives and CEOs, not only "businessperson" and "entrepreneur".
+    ["american-businesswomen", "Elizabeth Holmes"],
+    ["american-businesswomen", "Marissa Mayer"],
+    ["american-businesswomen", "Mary Barra"],
     ["american-politicians", "Kamala Harris"],
     ["models-1990-later", "Gigi Hadid"],
     ["oscar-nominees", "Meryl Streep"],
@@ -181,6 +185,9 @@ describe("the categories", () => {
     ["word-first-names", "Taylor Swift"],
     ["american-pop-singers", "Dua Lipa"],
     ["american-politicians", "Margaret Thatcher"],
+    // A politician who was once a business executive.
+    ["business", "Margaret Thatcher"],
+    ["american-businesswomen", "Liz Cheney"],
     ["american-politicians", "Kate McKinnon"],
     ["models-1990-later", "Kate Moss"],
     ["oscar-nominees", "Zendaya"],

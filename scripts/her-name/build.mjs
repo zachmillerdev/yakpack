@@ -98,8 +98,9 @@ console.log(`  ${women.length} women`);
 // ── 2. Page views ──────────────────────────────────────────────────────
 // From Wikimedia's monthly page view file for last month (human readers only), streamed and filtered on the way in:
 // one ~6 GB download, but no rate limits (the API allows too few requests to fetch 72,000 articles in reasonable time).
+// VIEWS_MONTH=2026-10 keeps an earlier month's (cached) views, for a change that shouldn't move anyone's fame tier.
 const lastMonth = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 1));
-const month = `${lastMonth.getUTCFullYear()}-${String(lastMonth.getUTCMonth() + 1).padStart(2, "0")}`;
+const month = process.env.VIEWS_MONTH ?? `${lastMonth.getUTCFullYear()}-${String(lastMonth.getUTCMonth() + 1).padStart(2, "0")}`;
 console.log(`Page views (English Wikipedia, ${month})… this takes a while`);
 const views = await cached(`views-median-${month}.json`, async () => {
   const wanted = new Set(women.map((w) => w.title?.replace(/ /g, "_")).filter(Boolean));

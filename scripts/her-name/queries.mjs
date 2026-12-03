@@ -44,10 +44,12 @@ const MINOR_TITLES = [
   "Q1496077",
 ];
 
+const POLITICIAN = ["Q82955", "Q372436", "Q30185", "Q10547393", "Q4175034"];
+
 export const QUERIES = {
   // Explicit lists, not Wikidata's occupation tree: the tree is too loose (a professor or an autobiographer counts as a
   // scientist, a queen consort as a politician, a nun as an activist).
-  politicians: occ("Q82955", "Q372436", "Q30185", "Q10547393", "Q4175034"), // politician, statesperson, mayor, local politician, legislator
+  politicians: occ(...POLITICIAN), // politician, statesperson, mayor, local politician, legislator
   actresses: occ(...ACTRESS),
   singers: occ(...SINGER),
   "pop-singers": `?p wdt:P136/wdt:P279* wd:Q37073 . ${occ(...SINGER)}`,
@@ -82,7 +84,10 @@ export const QUERIES = {
   instrumentalists: "?p wdt:P1303 ?x . FILTER(?x != wd:Q17172850)",
   broadcasters: occ("Q947873", "Q1371925", "Q2722764", "Q13590141"),
   law: occ("Q40348", "Q16533"),
-  business: occ("Q43845", "Q131524"),
+  // Businessperson, entrepreneur; or business executive, CEO, business magnate, general manager (Elizabeth Holmes,
+  // Marissa Mayer, Mary Barra), but not a politician who once ran a business (Margaret Thatcher).
+  business: `{ ${occ("Q43845", "Q131524")} } UNION { ${occ("Q2961975", "Q484876", "Q1979607", "Q1210069")}
+    FILTER NOT EXISTS { ?p wdt:P106 ?pol . VALUES ?pol { ${POLITICIAN.map((i) => `wd:${i}`).join(" ")} } } }`,
   // Activist, women's rights activist, human rights defender, suffragist, environmentalist, suffragette, political
   // activist, trade unionist, social activist, peace activist, civil rights advocate, feminist, abolitionist, climate
   // activist.
