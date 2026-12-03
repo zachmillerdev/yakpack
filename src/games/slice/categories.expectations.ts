@@ -884,8 +884,8 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Chocolate", "Maple bar", "Cruller", "Powdered", "Apple fritter", "Donut hole", "Cinnamon sugar"],
   },
   "survey-music-decade": {
-    ok: { "80s": "1980s", "1980s": "1980s", eighties: "1980s", "70s": "1970s", seventies: "1970s", "60s": "1960s", sixties: "1960s", "90s": "1990s", nineties: "1990s", "2000s": "2000s", "2020s": "2020s", "2010s": "2010s", "50s": "1950s", fifties: "1950s" },
-    no: ["1940s", "40s", "Forties", "1930s", "Thirties"],
+    ok: { "80s": "1980s", "1980s": "1980s", eighties: "1980s", "70s": "1970s", seventies: "1970s", "60s": "1960s", sixties: "1960s", "90s": "1990s", nineties: "1990s", "2000s": "2000s / 2020s", aughts: "2000s / 2020s", "2020s": "2000s / 2020s", twenties: "2000s / 2020s" },
+    no: ["2010s", "Tens", "1950s", "50s", "Fifties", "1940s", "40s", "Forties"],
   },
 
 };
