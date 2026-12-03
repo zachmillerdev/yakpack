@@ -79,8 +79,12 @@
 
 /* ── Header ───────────────────────────────────────────────────────────── */
 
+/* In the same column as the cards, so the title lines up with them and How to play with their right edge. */
 .top {
   position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
 }
 .back {
   display: inline-block;

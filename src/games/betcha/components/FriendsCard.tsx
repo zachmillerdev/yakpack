@@ -77,11 +77,9 @@ export default function FriendsCard({ message, onEnterRoom }: Props) {
             }}
           />
         </div>
-        <div>
-          <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={creating} onClick={create}>
-            {creating ? "Creating…" : "Create a room"}
-          </button>
-        </div>
+        <button className={`${ui.btn} ${ui.primary} ${styles.full}`} type="button" disabled={creating} onClick={create}>
+          {creating ? "Creating…" : "Create a room"}
+        </button>
         <p className={ui.or} aria-hidden="true">
           or
         </p>
