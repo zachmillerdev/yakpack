@@ -73,7 +73,8 @@ export function scaleMax(max: number | null, counts: [number, number][]): number
  * deploy, say), is tried once more before giving up, so a card never sits on "Loading…" for good.
  */
 async function get<T>(path: string): Promise<T> {
-  await ensureSession();
+  // A read needn't wait for the session: without one there's nothing saved to read yet.
+  void ensureSession();
   for (let attempt = 1; ; attempt++) {
     try {
       return await withTimeout(async (signal) => {

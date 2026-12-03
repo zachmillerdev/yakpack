@@ -29,7 +29,8 @@ function writePending(ids: number[]) {
 
 /** Your list: what the server has, plus anything this browser hasn't saved yet. */
 export async function fetchNamed(): Promise<Named> {
-  await ensureSession();
+  // A read needn't wait for the session: without one there's nothing saved to read yet.
+  void ensureSession();
   const res = await fetch("/api/her-name/list", { credentials: "same-origin" });
   if (!res.ok) throw new Error(`Couldn't load your list (${res.status})`);
   const { named } = (await res.json()) as { named: [number, number][] };

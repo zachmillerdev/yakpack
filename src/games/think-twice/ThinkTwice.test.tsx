@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/render";
 import { api, calls } from "../../test/api";
 import { CATEGORIES, DIFFICULTIES, PUZZLES } from "./puzzles";
+import { PUZZLE_COUNT } from "./puzzleCount";
 
 const [first, second] = PUZZLES;
 const saved = () =>
@@ -14,6 +15,10 @@ async function answer(user: ReturnType<typeof renderApp>["user"], text = "It's 1
   await user.type(screen.getByLabelText("Your answer"), text);
   await user.click(screen.getByRole("button", { name: "Submit answer" }));
 }
+
+it("keeps the home page's puzzle count in step with the puzzles", () => {
+  expect(PUZZLE_COUNT).toBe(PUZZLES.length);
+});
 
 describe("answering a puzzle", () => {
   it("opens the first puzzle, and asks for an answer before grading", async () => {

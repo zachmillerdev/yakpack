@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { useBackToDaily } from "../../../lib/daily/useBackToDaily";
 import type { BallparkGameResult, GameResult } from "../../../lib/apiTypes";
-import { ensureSession } from "../../../lib/session";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { resolveQuestion } from "../generated";
 import type { Unit } from "../questions";
@@ -61,9 +60,8 @@ export default function Results() {
 
   useEffect(() => {
     let cancelled = false;
-    // With a session, the page can mark which player is you.
-    ensureSession()
-      .then(() => fetch(`/api/games/${encodeURIComponent(id)}`))
+    // With a session, the page can mark which player is you (without one, you weren't in the game).
+    fetch(`/api/games/${encodeURIComponent(id)}`)
       .then(async (res) => {
         if (cancelled) return;
         if (res.status === 404) setError("not_found");

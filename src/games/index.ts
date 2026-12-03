@@ -1,13 +1,7 @@
 import type { ComponentType } from "react";
-import ThinkTwice from "./think-twice/ThinkTwice";
-import { PUZZLES } from "./think-twice/puzzles";
+import { lazyPage } from "../lib/lazyPage";
+import { PUZZLE_COUNT } from "./think-twice/puzzleCount";
 import { loadProgress } from "./think-twice/lib/progress";
-import Ballpark from "./ballpark/Ballpark";
-import Slice from "./slice/Slice";
-import HerName from "./her-name/HerName";
-import Dibs from "./dibs/Dibs";
-import Offside from "./offside/Offside";
-import Betcha from "./betcha/Betcha";
 
 export type GameMode = "daily" | "solo" | "friends";
 
@@ -21,6 +15,7 @@ export interface Game {
   modes: GameMode[];
   /** Optional: how far the visitor has got, read from their browser. Shown on the card. */
   progress?: () => { done: number; total: number } | null;
+  /** Loaded only when the game is opened, so other pages don't download it (App.tsx shows nothing meanwhile). */
   Component: ComponentType;
 }
 
@@ -31,42 +26,42 @@ export const GAMES: Game[] = [
     title: "Slice",
     tagline: "Grab the biggest slices of the pie.",
     modes: ["daily", "friends"],
-    Component: Slice,
+    Component: lazyPage(() => import("./slice/Slice")),
   },
   {
     slug: "ballpark",
     title: "Ballpark",
     tagline: "The closer you get, the more you score.",
     modes: ["daily", "friends"],
-    Component: Ballpark,
+    Component: lazyPage(() => import("./ballpark/Ballpark")),
   },
   {
     slug: "dibs",
     title: "Dibs",
     tagline: "How many words can you find? Call dibs before your friends do.",
     modes: ["daily", "friends"],
-    Component: Dibs,
+    Component: lazyPage(() => import("./dibs/Dibs")),
   },
   {
     slug: "betcha",
     title: "Betcha",
     tagline: "Bid on how many you can name. Then prove it.",
     modes: ["friends"],
-    Component: Betcha,
+    Component: lazyPage(() => import("./betcha/Betcha")),
   },
   {
     slug: "offside",
     title: "Offside",
     tagline: "Pick Premier League players that rack up the biggest number, without going offside.",
     modes: ["daily", "friends"],
-    Component: Offside,
+    Component: lazyPage(() => import("./offside/Offside")),
   },
   {
     slug: "her-name",
     title: "Her name",
     tagline: "How many women can you name?",
     modes: ["daily", "solo"],
-    Component: HerName,
+    Component: lazyPage(() => import("./her-name/HerName")),
   },
   {
     slug: "think-twice",
@@ -75,8 +70,8 @@ export const GAMES: Game[] = [
     modes: ["solo"],
     progress: () => {
       const solved = Object.values(loadProgress()).filter((r) => r.status === "right").length;
-      return solved ? { done: solved, total: PUZZLES.length } : null;
+      return solved ? { done: solved, total: PUZZLE_COUNT } : null;
     },
-    Component: ThinkTwice,
+    Component: lazyPage(() => import("./think-twice/ThinkTwice")),
   },
 ];

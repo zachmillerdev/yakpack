@@ -50,7 +50,8 @@ export async function fetchGame(id: string): Promise<OffsideGameResult> {
 
 /** A day's question, without starting it (for the home card). */
 export async function fetchQuestion(day: string): Promise<{ question: ShownQuestion; number: number }> {
-  await ensureSession();
+  // A read needn't wait for the session: without one there's nothing saved to read yet.
+  void ensureSession();
   const res = await fetch(`/api/offside/daily/${day}/question`, { credentials: "same-origin" });
   if (!res.ok) throw new Error(`Couldn't load the question (${res.status})`);
   return (await res.json()) as { question: ShownQuestion; number: number };

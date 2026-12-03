@@ -28,7 +28,7 @@ import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveBallparkGame } from "./history";
-import { finishPlayStatements, startPlay } from "./daily";
+import { finishPlayStatements, startPlay, startPlayStatement } from "./daily";
 import { DAILY_GAME, DAILY_TIMER, dailyQuestions } from "../src/games/ballpark/dailySettings";
 import { USER_HEADER } from "./session";
 import { announceSaved } from "./db";
@@ -239,11 +239,10 @@ export class BallparkRoom extends DurableObject<Env> {
     room.players.push(player);
     room.hostId = player.id;
     this.startGame();
-    try {
-      await startPlay(this.env, DAILY_GAME, room.daily.day, userId);
-    } catch (err) {
-      console.error("Couldn't record the start of a Daily", err);
-    }
+    // Not waited on: the main database may be far away. Saving the finish records the start too, if it's missing.
+    this.ctx.waitUntil(
+      startPlay(this.env, DAILY_GAME, room.daily.day, userId).catch((err) => console.error("Couldn't record the start of a Daily", err)),
+    );
     return { player };
   }
 
@@ -677,8 +676,9 @@ export class BallparkRoom extends DurableObject<Env> {
             })),
             keepDisplayNames: true,
           },
-          (gameId) =>
-            finishPlayStatements(env, {
+          (gameId) => [
+            startPlayStatement(env, DAILY_GAME, daily.day, player.userId!),
+            ...finishPlayStatements(env, {
               game: DAILY_GAME,
               day: daily.day,
               userId: player.userId!,
@@ -687,6 +687,7 @@ export class BallparkRoom extends DurableObject<Env> {
               gameId,
               finishedAt,
             }),
+          ],
         ),
       );
     } catch (err) {

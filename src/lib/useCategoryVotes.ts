@@ -36,8 +36,9 @@ function load(gameType: string) {
   const store = storeFor(gameType);
   if (store.votes || store.loading) return;
   store.loading = true;
-  ensureSession()
-    .then(() => fetch(`/api/me/votes?type=${encodeURIComponent(gameType)}`))
+  // A read needn't wait for the session: without one there's nothing saved to read yet.
+  void ensureSession();
+  fetch(`/api/me/votes?type=${encodeURIComponent(gameType)}`)
     .then((res) => (res.ok ? (res.json() as Promise<MyVotes>) : Promise.reject(new Error(String(res.status)))))
     .then((votes) => update(store, votes))
     .catch(() => update(store, {})) // Couldn't load: still let them vote; the server keeps the first vote anyway.

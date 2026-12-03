@@ -4,7 +4,7 @@
 //   POST /api/offside/daily/:day/start    Start a day's Daily: its question (counts toward your streak)
 //   POST /api/offside/daily/:day/finish   Your team: { picks: ["Alan Shearer", …] } (Wikipedia titles, in pick order)
 import type { Env } from "./env";
-import { currentUser } from "./session";
+import { currentUser, later } from "./session";
 import { finishPlayStatements, getDay, hasFinished, startPlay, startPlayStatement } from "./daily";
 import { saveGameSummary } from "./history";
 import { OFFSIDE_DAILY } from "./offside-daily";
@@ -38,7 +38,8 @@ export async function offsideRoutes(request: Request, env: Env, pathname: string
   // The best answer stays on the server until the results.
   const { best: _best, bestScore: _bestScore, ...shown } = question;
   if (m[2] === "start") {
-    await startPlay(env, GAME, day, user.id);
+    // Saved after the response: the main database may be far away, and finishing records the start too.
+    await later(env, startPlay(env, GAME, day, user.id));
     return json({ question: shown, number: row.number });
   }
 

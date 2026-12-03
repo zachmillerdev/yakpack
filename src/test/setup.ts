@@ -2,10 +2,15 @@
 // WebSockets, reset between tests along with this browser's storage.
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { fakeFetch, resetApi } from "./api";
 import { FakeWebSocket } from "./socket";
 import { forgetSession } from "../lib/session";
+import { preloadPages } from "../lib/lazyPage";
+import "../App";
+
+// Every page's code, loaded up front, so tests see a page as soon as they render it (lazyPage.tsx).
+beforeAll(preloadPages);
 
 beforeEach(() => {
   localStorage.clear();

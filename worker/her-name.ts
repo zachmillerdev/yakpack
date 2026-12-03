@@ -7,7 +7,7 @@
 //   GET  /api/her-name/list                Every woman you've named in "Name them all"
 //   POST /api/her-name/list                Add women to it: { ids: [36153, …] }
 import type { Env } from "./env";
-import { currentUser, type User } from "./session";
+import { currentUser, later, type User } from "./session";
 import { COUNTS_TTL_MS, dayCounts, finishPlayStatements, getDay, hasFinished, myPlay, startPlay, startPlayStatement } from "./daily";
 import { NAMED_HER_SLOT, featuredOn } from "./her-name-featured";
 import { saveGameSummary } from "./history";
@@ -48,7 +48,8 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
   if (!row) return json({ error: "not_found" }, 404);
   if (finished) return json({ error: "finished" }, 409);
   if (!finishing) {
-    await startPlay(env, GAME, day, user.id);
+    // Saved after the response: the main database may be far away, and finishing records the start too.
+    await later(env, startPlay(env, GAME, day, user.id));
     return json({ categories: row.itemIds });
   }
   if (await limited(env, user)) return json({ error: "rate_limited" }, 429);

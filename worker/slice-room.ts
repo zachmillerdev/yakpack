@@ -40,7 +40,7 @@ import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveGameSummary } from "./history";
-import { finishPlayStatements, startPlay } from "./daily";
+import { finishPlayStatements, startPlay, startPlayStatement } from "./daily";
 import { DAILY_CATEGORIES, DAILY_GAME, DAILY_LIVES, DAILY_TIMER } from "../src/games/slice/dailySettings";
 import { USER_HEADER } from "./session";
 import { announceSaved } from "./db";
@@ -321,11 +321,12 @@ export class SliceRoom extends DurableObject<Env> {
     room.players.push(player);
     room.hostId = player.id;
     this.startGame();
-    try {
-      await startPlay(this.env, DAILY_GAME, room.daily.day, userId);
-    } catch (err) {
-      console.error("Couldn't record the start of a daily pie", err);
-    }
+    // Not waited on: the main database may be far away. Saving the finish records the start too, if it's missing.
+    this.ctx.waitUntil(
+      startPlay(this.env, DAILY_GAME, room.daily.day, userId).catch((err) =>
+        console.error("Couldn't record the start of a daily pie", err),
+      ),
+    );
     return { player };
   }
 
@@ -1019,8 +1020,9 @@ export class SliceRoom extends DurableObject<Env> {
             players: [{ userId: player.userId!, name: player.name, score: player.score }],
             keepDisplayNames: true,
           },
-          (gameId) =>
-            finishPlayStatements(env, {
+          (gameId) => [
+            startPlayStatement(env, DAILY_GAME, daily.day, player.userId!),
+            ...finishPlayStatements(env, {
               game: DAILY_GAME,
               day: daily.day,
               userId: player.userId!,
@@ -1029,6 +1031,7 @@ export class SliceRoom extends DurableObject<Env> {
               gameId,
               finishedAt,
             }),
+          ],
         ),
       );
     } catch (err) {

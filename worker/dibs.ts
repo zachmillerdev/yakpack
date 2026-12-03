@@ -4,7 +4,7 @@
 //   POST /api/dibs/daily/:day/finish   The words you found: { words: ["pear", …] }
 //   GET  /api/dibs/stats               Your games with friends: how many, and how often you came 1st, 2nd and 3rd
 import type { Env } from "./env";
-import { currentUser } from "./session";
+import { currentUser, later } from "./session";
 import { finishPlayStatements, getDay, hasFinished, startPlay, startPlayStatement } from "./daily";
 import { saveGameSummary } from "./history";
 import { DIBS_DAILY } from "./dibs-daily";
@@ -38,7 +38,8 @@ export async function dibsRoutes(request: Request, env: Env, pathname: string): 
   if (finished) return json({ error: "finished" }, 409);
   const grid = publicGrid(record);
   if (m[2] === "start") {
-    await startPlay(env, GAME, day, user.id);
+    // Saved after the response: the main database may be far away, and finishing records the start too.
+    await later(env, startPlay(env, GAME, day, user.id));
     return json({ grid, number: row.number });
   }
 
