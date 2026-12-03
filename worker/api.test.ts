@@ -189,7 +189,7 @@ describe("the nightly run", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("picks today and the next 7 days for each daily game", async () => {
-    // Her name's Woman of the day would look women up on Wikipedia: no network here (her-name-featured.test.ts).
+    // Her name's Woman of the day would look women up on Wikipedia: no network here.
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network down"));
     vi.spyOn(console, "error").mockImplementation(() => {});
     const ctx = createExecutionContext();

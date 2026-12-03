@@ -61,14 +61,5 @@ export default defineConfig({
         test: { name: "worker", include: ["worker/**/*.test.ts"], setupFiles: ["./worker/test/setup.ts"] },
       },
     ],
-    coverage: {
-      // `npm run coverage`. Counts all the code, the app and the Worker, whether or not any test loads it; only the
-      // tests themselves (and their test data and helpers) and type declarations are left out. Istanbul, because
-      // V8's own coverage doesn't work inside the Workers runtime.
-      provider: "istanbul",
-      include: ["src/**/*.{ts,tsx}", "worker/**/*.ts"],
-      exclude: ["**/*.test.{ts,tsx}", "**/*.expectations.ts", "**/*.d.ts", "worker/test/**", "src/test/**"],
-      reporter: ["text-summary", "json-summary"],
-    },
   },
 });

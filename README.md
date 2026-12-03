@@ -1,7 +1,5 @@
 # Yak Pack
 
-[![Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/zachmillerdev/c97456d1cee2e31852300fc6a8403fb9/raw/coverage.json)](https://github.com/zachmillerdev/yakpack/actions/workflows/test.yml)
-
 Yak Pack, a herd of games for curious minds, live at [yakpack.fun](https://yakpack.fun). Each game lives at `/<slug>`. The games used to live at zachmiller.dev/games (see "Moving to yakpack.fun" below).
 
 | Game                                                                                            | Address        |
@@ -179,59 +177,34 @@ The images are in `public/og/` (1200×630). To add a game, add it to `GAMES` in 
 
 ## Tests
 
-`npm test` runs the tests (Vitest). Each test file sits next to the file it tests. There are three sets (`test.projects` in `vite.config.ts`), run one with `npx vitest run --project ui`:
+Two kinds. The end-to-end tests (`e2e/`, below) play every game in a real browser, and are where screens, rooms and how the parts work together are tested. The unit tests (Vitest, `npm test`) are kept to what e2e can't check well: the rules, every category's and question's data, and the Worker's security and saving. Each test file sits next to the file it tests. There are three sets (`test.projects` in `vite.config.ts`), run one with `npx vitest run --project app`:
 
 - `app`: the game rules and data (`src/**/*.test.ts`), in Node.
-- `ui`: the screens (`src/**/*.test.tsx`), with React Testing Library in a stand-in browser (happy-dom).
+- `ui`: the room connection (`src/**/*.test.tsx`), in a stand-in browser (happy-dom).
 - `worker`: the Worker (`worker/**/*.test.ts`), inside Cloudflare's Workers runtime (`@cloudflare/vitest-plugin`).
 
-`npm run coverage` runs them and reports coverage: the share of lines the tests run, counting all the code (the app and the Worker), not just the files with tests. It's written to `coverage/` (not committed). It uses Istanbul, since V8's own coverage doesn't work inside the Workers runtime.
+A data check is one test per rule, run over every category or question, and it fails with a list of everything that breaks the rule ("pixar-box-office: \"Toy Stry\" → null (should be Toy Story)").
 
-GitHub Actions (`.github/workflows/test.yml`) runs the type check, lint, format check, tests with coverage and the end-to-end tests on every push. On `main`, it also posts the coverage to a Gist that the badge at the top reads. That needs a public Gist with a file named `coverage.json`, its id saved as the repository variable `COVERAGE_GIST_ID`, and a GitHub token that can edit Gists saved as the secret `GIST_TOKEN` (repo → Settings → Secrets and variables → Actions). A failing check doesn't stop Cloudflare from deploying.
+GitHub Actions (`.github/workflows/test.yml`) runs the type check, lint, format check, unit tests and end-to-end tests on every push. A failing check doesn't stop Cloudflare from deploying.
 
-Slice, in `src/games/slice/`:
+The rules and data, in `src/`:
 
-- `match.test.ts`: how typed guesses are matched, one kind of guess at a time (capitals and punctuation, a missing "the", typos by length, numbers, last-name shortcuts, names cut short, names marked as a different thing).
-- `categories.test.ts`: every category's data (5 to 8 answers, 100 points, pick-list ids that exist), and for every free-typing category, that each answer counts under its name and aliases, plus the guesses in `categories.expectations.ts`.
-- `categories.expectations.ts`: per category, guesses that must count (including what's right in context: "Sports" is Wii Sports among Wii games) and guesses that must not ("Zelda" when two Zelda games are on the list). For pick-list categories (`PICK_EXPECTATIONS`), list options that must not count: the real answers just below the top 8 and common wrong guesses (at least 3), plus tied answers that must. **Every new category needs an entry here**, or the tests fail.
+- Slice (`games/slice/`): `match.test.ts`, how typed guesses are matched (capitals and punctuation, a missing "the", typos by length, numbers, last names, names marked as a different thing); `categories.test.ts`, every category's data and what counts in it, from `categories.expectations.ts`: per category, guesses that must count (including what's right in context: "Sports" is Wii Sports among Wii games) and guesses that must not ("Zelda" when two Zelda games are on the list). For pick-list categories (`PICK_EXPECTATIONS`), list options that must not count: the real answers just below the top 8 and common wrong guesses (at least 3), plus tied answers that must. **Every new category needs an entry here**, or the tests fail. When a guess that's right in context isn't accepted, add it to the answer's `aliases`; when the matching accepts a different thing with a similar name ("Disneyland Paris" for Disneyland), add it to the answer's `not`. Then add both to `categories.expectations.ts`.
+- Ballpark (`games/ballpark/`): `scoring.test.ts`, scoring and reading typed guesses ("1.5k", "$142m"); `questions.test.ts`, every fixed question's data (a sensible answer for its unit, the unit in the prompt, a source, typing the answer scores full marks); `generated.test.ts`, every generated kind builds valid questions; `pickers.test.ts`, the pick lists and their search; `daily.test.ts`, which questions a Daily can have.
+- Her name (`games/her-name/`): `women.test.ts`, name matching on a small made-up list; `data.test.ts`, the real list (famous names that must match, names that mustn't, categories that must include or leave out someone, and be big enough). Run it after every rebuild.
+- Dibs (`games/dibs/`): `solver.test.ts`, finding words in a grid; `settings.test.ts`, points; `data.test.ts`, the real grids (every hidden word can be traced, no blocked word can, enough theme words).
+- Offside (`games/offside/data.test.ts`): well-known players against their real numbers, scoring, and every question's best answer.
+- Betcha (`games/betcha/categories.test.ts`): checking answers and the schedule of face-offs.
+- Think Twice (`games/think-twice/puzzles.test.ts`): the home page's puzzle count.
+- `lib/daily/daily.test.ts`: days in Chicago time, picking a day's items (no repeats, no group twice), Top % and the curve.
+- `lib/rooms/clock.test.ts` and `useRoomSocket.test.tsx`: the server's clock, and the room connection (reconnecting with backoff, the heartbeat, taps made while offline, another tab, errors and leaving), with a stand-in WebSocket (`src/test/socket.ts`).
 
-When a guess that's right in context isn't accepted, add it to the answer's `aliases`. When the matching accepts a different thing with a similar name ("Disneyland Paris" for Disneyland, "The Fast and the Furious" for Fast & Furious), add it to the answer's `not`. Then add both to `categories.expectations.ts`.
+The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: a local D1 database with every migration applied (`test/setup.ts`), real Durable Objects, and the rate limits. Each test file starts with an empty database. `test/helpers.ts` makes guests (with session cookies). The Claude API key is a stand-in (`test-key`), so no test can call the real API; grading tests fake Claude's replies.
 
-Ballpark, in `src/games/ballpark/`:
-
-- `scoring.test.ts`: scoring (exact, factor of 2, percentages near 0% and 100%, years, places in a sequence), reading typed guesses ("1.5k", "$142m", "2 billion"), the scale buttons, and how numbers are shown.
-- `questions.test.ts`: every fixed question's data: unique ids and prompts, a sensible answer for its unit, the unit named in the prompt, a source, and that typing the answer scores full marks.
-- `generated.test.ts`: every generated kind of question builds a valid question for hundreds of random setups, picked questions always have a good option to pick, and a game's questions are all different and mostly fixed ones.
-- `pickers.test.ts`: the country, president and language lists, and how they're searched and suggested.
-- `atBat.test.ts`: which at-bat each score is, and how far off a guess is in words, for every kind of unit.
-
-The screens. These render the real app (`src/test/render.tsx` puts `App` in a memory router at any address) and act like a player: typing, clicking and reading what's on screen. Nothing talks to a server: `src/test/api.ts` answers `fetch` from routes each test sets up (`api({ "GET /api/me/games": [...] })`), and `src/test/socket.ts` stands in for WebSockets, so a test plays the room server's part (`ws.receive({ type: "state", room })`, then checks `ws.messages`). `src/test/audio.ts` stands in for Web Audio. Storage is cleared between tests (`src/test/setup.ts`).
-
-- `src/pages/pages.test.tsx`: Yak Pack (the home page) and the not-found page.
-- `src/games/ballpark/Ballpark.test.tsx` and `src/games/slice/Slice.test.tsx`: each game's home page (creating and joining rooms, invite links, the Daily card, recent games) and room (lobby settings, guessing or picking, reveals, final scores, refusals, leaving, reconnecting, a Daily's room).
-- `pages/pages.test.tsx` in each game: your games and a game's summary.
-- `src/games/ballpark/components/AtBatSounds.test.tsx`: which sounds the reveal plays, and when (the bat's crack at take-off, the rest on landing).
-- `src/games/ballpark/components/RevealPanel.test.tsx`: the answer reveal's at-bat: the scores held back until the ball lands, each call, strikeouts, and everyone's tags.
-- `src/games/think-twice/ThinkTwice.test.tsx`: answering, grading (and marking your own when it fails), hints, keyboard shortcuts, filters, the answer sheet and saved progress.
-- `src/lib/daily/Daily.test.tsx`: both games' daily results pages, sharing, playing a day, and the list of past days.
-- `src/lib/rooms/useRoomSocket.test.tsx`: the room connection: reconnecting with backoff, the heartbeat, taps made while offline, errors and leaving (with fake timers).
-- `src/lib/sound.test.tsx`, `src/lib/session.test.tsx`, `src/games/ballpark/lib/viewport.test.tsx`: sound effects, the guest session, and the phone keyboard fix.
-- `src/games/her-name/HerName.test.tsx`, `women.test.ts`, `data.test.ts`: Her name's screens (a whole roll call with the clock faked, sharing, results, Name them all) on a small made-up list; name matching; and checks on the real list (famous names that must match, categories that must be big enough).
-- `src/games/dibs/Dibs.test.tsx`, `solver.test.ts`, `data.test.ts`: Dibs' screens (the home cards, a Daily played to the end, a room's lobby, round and game over); finding words in a grid; and checks on the real data (every grid's hidden word can be traced, no blocked word can, enough theme words, themes catch the right words).
-- `src/pages/AccountButton.test.tsx`: the sign-in button (not on a TV), the failed message, the account menu and signing out.
-
-The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: a local D1 database with every migration applied (`test/setup.ts`), real Durable Objects, and the rate limits. Each test file starts with an empty database, shared by the tests in that file. `test/helpers.ts` makes guests (with session cookies) and WebSocket clients; `test/rooms.ts` joins rooms and reaches into a room's Durable Object (to move a clock into the past, then run its alarm). The Claude API key is a stand-in (`test-key`), so no test can call the real API; grading tests fake Claude's replies.
-
-- `session.test.ts`: guest users and session cookies (made only before a save, only a hash stored, expiry pushed back, merged guests, the rate limit).
-- `dibs.test.ts`: Dibs' grids and points, the Daily (themes not repeated within 10 days, only real words counted, saved once) and rooms (first to claim a word gets it, the clock, saving, play again, back to the lobby, kicking, cleanup).
-- `her-name.test.ts`: Her name's roll call (two rounds a day, never the same group; starting, finishing once, Top % and streaks; bad saves refused) and the Name them all list (once each, moved on sign-in).
-- `auth.test.ts`: signing in with Google (Google's token endpoint faked): a guest becomes the account, a new browser joins it bringing its guest games, cancelled or tampered sign-ins change nothing, safe return pages, signing out.
-- `api.test.ts`: votes, history lists, creating and joining rooms, grading (with Claude's replies faked), the nightly run, unknown addresses.
-- `daily.test.ts`: picking days (numbering, no repeats within 21 days, Ballpark's generated questions), plays counted once, streaks, Top %, leftovers and results, and who can open a day's room.
-- `history.test.ts`: saving Ballpark and Slice games (shared places for ties, no user ids in results, all or nothing) and reading them back.
-- `sites.test.ts`: www.yakpack.fun redirects to yakpack.fun.
-- `previews.test.ts`: each page's link preview, with a stand-in for the built `index.html` (so no build is needed).
-- `ballpark-room.test.ts` and `slice-room.test.ts`: whole games over WebSockets between players: joining, host controls, guesses, timers, leaving and coming back, kicking, cleanup, saving, and each game's Daily.
+- `session.test.ts` and `auth.test.ts`: guest sessions (only a hash stored, expiry, merged guests, the rate limit) and signing in with Google (a guest becomes the account, tampered sign-ins change nothing, safe return pages, signing out).
+- `api.test.ts`: votes, creating rooms (and the rate limit), grading, the nightly run, unknown addresses.
+- `daily.test.ts` and `her-name.test.ts`: picking days (numbering, no repeats within 21 days), plays counted once, streaks, Top %, and Her name's saved roll calls and Name them all list (bad saves refused).
+- `history.test.ts` and `db.test.ts`: saving games (shared places for ties, no user ids in results, all or nothing) and reading them back.
 
 ### End-to-end tests
 
@@ -239,7 +212,7 @@ The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: 
 
 `e2e/serve.mjs` builds the app, makes a fresh local database in `.wrangler/e2e` (wiped each run, so it never touches the one `npm run dev:worker` uses), applies every migration and runs `wrangler dev` on port 8791, with stand-in keys for Claude and Google. Daily days are picked on the spot when first opened. Rooms are rate-limited per IP, so each test player sends its own made-up `cf-connecting-ip`.
 
-These cover what the screen tests above can't: real layout at both widths, real WebSockets between players, and the Worker and app working together. Keep the rules (scoring, matching, data) in the unit tests, where they're fast and exact.
+These test the screens, the rooms (real WebSockets between players) and the Worker and app working together, at both widths. Keep the rules (scoring, matching, data) in the unit tests, where they're fast and exact.
 
 - `ballpark.spec.ts`: two players in a room, from creating and joining to the final score, and a Daily lineup played to its results. Questions are random, so a test answers whatever comes up (a pick from the list, or a number that fits).
 - `slice.spec.ts`: two players taking turns in a room (one heart each, so categories end fast) through all 5 categories to the final results, and a Daily pie played to its results. Categories are random, so a guess is a nonsense answer, or a different suggestion each time from a pick list.
@@ -247,9 +220,10 @@ These cover what the screen tests above can't: real layout at both widths, real 
 - `her-name.spec.ts`: a Daily roll call through all 3 rounds (two women from the round's category, one already named, one from outside it, a made-up name, then Give up) to its results; and Name them all, whose list is still there after a reload. There are no rooms. Categories are random, so the tests read the list of women the browser downloads and name women from it.
 - `offside.spec.ts`: two players in a room through 3 rounds (Ann's pick hidden from Bob until both are in, then the reveal) to the final standings and its results page; and a Daily lineup of 5 picks to its results. Rounds are random, so players are picked from the list's suggestions; whether a pick fits the rule is left to the unit tests.
 - `betcha.spec.ts`: two players through a 2-round game (two face-offs): a bid and a "Prove it!", then a raise and the call, each time naming just enough (after an answer that isn't on the list, in a listed category), so it ends early as "Proved it", to the winner. Rooms only. Categories are random, so the test reads each face-off's category from the room's WebSocket and names answers from its list (or, in an open one, answers we know are right, so no judging).
+- `think-twice.spec.ts`: a puzzle answered and graded (the test answers `/api/grade` itself, so Claude isn't called), a hint, giving up, and progress kept after a reload.
 - `helpers.ts`: a new player (their own browser session and IP), picking from a list, starting today's Daily, and choosing a lobby setting (waiting until the room has it).
 
-On a failure, `npx playwright show-trace test-results/<test>/trace.zip` steps through it. In GitHub Actions, the `e2e` job runs them and keeps the report and traces of failures for 7 days. They don't count toward the coverage badge, which is the unit tests' alone.
+On a failure, `npx playwright show-trace test-results/<test>/trace.zip` steps through it. In GitHub Actions, the `e2e` job runs them and keeps the report and traces of failures for 7 days.
 
 ## Formatting and linting
 

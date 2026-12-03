@@ -74,7 +74,7 @@ Do all the picks before reporting. For each one:
 5. **Write the tests** in `src/games/her-name/data.test.ts`: in "includes", famous women who must count; in "leaves
    out", ones who mustn't (the near misses the rule is there for). New lead-ins go in "a round's prompt" in
    `women.test.ts`.
-6. **Run the checks:** `npm run format`, `npm run typecheck`, `npm run lint`, `npm run coverage`.
+6. **Run the checks:** `npm run format`, `npm run typecheck`, `npm run lint`, `npm test`.
 
 Then **update `declined.md`**: numbers Zach didn't pick go under "Passed over" (move a "passed once" idea to "passed
 twice"), and anything dropped goes under "Dropped" with the reason and date.

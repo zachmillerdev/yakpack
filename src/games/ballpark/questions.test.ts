@@ -45,66 +45,99 @@ describe("the question list", () => {
   });
 });
 
-describe.each(QUESTIONS.map((q) => [q.id, q] as const))("%s", (_, q) => {
+/**
+ * Every question `check` fails, as "id: what's wrong". A check fails by throwing (a failed expect), so each rule can
+ * be written as for one question.
+ */
+const failing = (check: (q: Question) => void) =>
+  QUESTIONS.flatMap((q) => {
+    try {
+      check(q);
+      return [];
+    } catch (err) {
+      return [`${q.id}: ${(err as Error).message.split("\n")[0]}`];
+    }
+  });
+
+describe("every question", () => {
   it("has a prompt, an answer as shown, an explanation and a source", () => {
-    expect(q.prompt).toMatch(/[?.]$/);
-    expect(q.answerText.trim()).not.toBe("");
-    expect(q.explanation.trim().length).toBeGreaterThan(20);
-    expect(q.source.label.trim()).not.toBe("");
-    expect(q.source.url).toMatch(/^https:\/\/\S+$/);
+    const bad = failing((q) => {
+      expect(q.prompt).toMatch(/[?.]$/);
+      expect(q.answerText.trim()).not.toBe("");
+      expect(q.explanation.trim().length).toBeGreaterThan(20);
+      expect(q.source.label.trim()).not.toBe("");
+      expect(q.source.url).toMatch(/^https:\/\/\S+$/);
+    });
+    expect(bad).toEqual([]);
   });
 
   it("has an answer that makes sense for its unit", () => {
-    expect(Number.isFinite(q.answer)).toBe(true);
-    expect(q.answer).toBeGreaterThan(0);
-    if (q.unit === "percent") expect(q.answer).toBeLessThan(100);
-    if (q.unit === "year") {
-      expect(Number.isInteger(q.answer)).toBe(true);
-      expect(q.answer).toBeLessThanOrEqual(thisYear);
-    }
-    if (q.unit === "ordinal") expect(Number.isInteger(q.answer)).toBe(true);
+    const bad = failing((q) => {
+      expect(Number.isFinite(q.answer)).toBe(true);
+      expect(q.answer).toBeGreaterThan(0);
+      if (q.unit === "percent") expect(q.answer).toBeLessThan(100);
+      if (q.unit === "year") {
+        expect(Number.isInteger(q.answer)).toBe(true);
+        expect(q.answer).toBeLessThanOrEqual(thisYear);
+      }
+      if (q.unit === "ordinal") expect(Number.isInteger(q.answer)).toBe(true);
+    });
+    expect(bad).toEqual([]);
   });
 
   it("shows the answer it scores against, so typing the answer as shown scores 100", () => {
-    // Only for an answer shown as one number ("About 0.54%", "$20.6 million"), not a range, a fraction or a time.
-    const text = q.answerText.split("(")[0];
-    if ((text.match(/\d[\d,.]*/g) ?? []).length !== 1 || /[¼½¾⅓⅔]/.test(text)) return;
-    const shown = parseGuess(
-      text
-        .replace(/^(about|around|roughly|over|under|almost|nearly)\s+/i, "")
-        .match(/^\$?[\d.,]+(\s*(thousand|million|billion|trillion)\b)?/i)?.[0] ?? "",
-    );
-    if (shown == null) return;
-    expect(isSpotOn(shown, q.answer, q.unit), `${q.answerText} for ${q.answer}`).toBe(true);
+    const bad = failing((q) => {
+      // Only for an answer shown as one number ("About 0.54%", "$20.6 million"), not a range, a fraction or a time.
+      const text = q.answerText.split("(")[0];
+      if ((text.match(/\d[\d,.]*/g) ?? []).length !== 1 || /[¼½¾⅓⅔]/.test(text)) return;
+      const shown = parseGuess(
+        text
+          .replace(/^(about|around|roughly|over|under|almost|nearly)\s+/i, "")
+          .match(/^\$?[\d.,]+(\s*(thousand|million|billion|trillion)\b)?/i)?.[0] ?? "",
+      );
+      if (shown == null) return;
+      expect(isSpotOn(shown, q.answer, q.unit), `${q.answerText} for ${q.answer}`).toBe(true);
+    });
+    expect(bad).toEqual([]);
   });
 
   it("has a sensible spread, if any: stricter than normal, and not for years or places in a sequence", () => {
-    if (q.spread == null) return;
-    expect(q.spread).toBeGreaterThan(1);
-    expect(q.spread).toBeLessThan(2);
-    expect(["year", "ordinal"]).not.toContain(q.unit);
+    const bad = failing((q) => {
+      if (q.spread == null) return;
+      expect(q.spread).toBeGreaterThan(1);
+      expect(q.spread).toBeLessThan(2);
+      expect(["year", "ordinal"]).not.toContain(q.unit);
+    });
+    expect(bad).toEqual([]);
   });
 
   it("has a count label if, and only if, it's a count", () => {
-    expect(!!q.countLabel?.trim()).toBe(q.unit === "count");
+    expect(failing((q) => expect(!!q.countLabel?.trim()).toBe(q.unit === "count"))).toEqual([]);
   });
 
   it("says its unit in the prompt", () => {
     // Percent, count, year and ordinal questions show the unit by the guess box instead.
-    expect(UNIT_WORDS[q.unit]?.test(q.prompt) ?? true, `"${q.prompt}" should say ${q.unit}`).toBe(true);
+    const bad = failing((q) => expect(UNIT_WORDS[q.unit]?.test(q.prompt) ?? true, `"${q.prompt}" should say ${q.unit}`).toBe(true));
+    expect(bad).toEqual([]);
   });
 
   it("scores 100 for its own answer, and less for a guess twice as big", () => {
-    expect(scoreGuess(q.answer, q.answer, q.unit, q.spread)).toBe(100);
-    if (q.unit !== "year" && q.unit !== "ordinal") expect(scoreGuess(q.answer * 2, q.answer, q.unit, q.spread)).toBeLessThan(100);
+    const bad = failing((q) => {
+      expect(scoreGuess(q.answer, q.answer, q.unit, q.spread)).toBe(100);
+      if (q.unit !== "year" && q.unit !== "ordinal") expect(scoreGuess(q.answer * 2, q.answer, q.unit, q.spread)).toBeLessThan(100);
+    });
+    expect(bad).toEqual([]);
   });
 
   it("scores near-perfect when the player types the answer the way the game shows numbers", () => {
-    // formatValue rounds to 3 significant figures, so allow a little off. Percentages are typed in full, since near
-    // 0% or 100% a rounded one ("99.9%" for 99.86%) is a real miss.
-    const typed = q.unit === "percent" ? `${q.answer}%` : formatValue(q.answer, q.unit);
-    const guess = parseGuess(typed);
-    expect(guess, typed).not.toBeNull();
-    expect(scoreGuess(guess!, q.answer, q.unit, q.spread)).toBeGreaterThanOrEqual(95);
+    const bad = failing((q) => {
+      // formatValue rounds to 3 significant figures, so allow a little off. Percentages are typed in full, since near
+      // 0% or 100% a rounded one ("99.9%" for 99.86%) is a real miss.
+      const typed = q.unit === "percent" ? `${q.answer}%` : formatValue(q.answer, q.unit);
+      const guess = parseGuess(typed);
+      expect(guess, typed).not.toBeNull();
+      expect(scoreGuess(guess!, q.answer, q.unit, q.spread)).toBeGreaterThanOrEqual(95);
+    });
+    expect(bad).toEqual([]);
   });
 });

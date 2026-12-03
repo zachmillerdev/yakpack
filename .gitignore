@@ -4,7 +4,6 @@ dist/
 .dev.vars
 .DS_Store
 Claude outputs/
-coverage/
 
 # Her name's data build downloads (scripts/her-name/build.mjs)
 scripts/her-name/.cache/

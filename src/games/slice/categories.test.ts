@@ -1,5 +1,5 @@
-// Checks every Slice category's data, and what players can type in the free-typing ones (see categories.expectations.ts).
-// Run with `npm test`.
+// Checks every Slice category's data, and what players can type or pick (see categories.expectations.ts). Each rule
+// is one test over every category, listing every category that breaks it. Run with `npm test`.
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, MAX_ANSWERS, MIN_ANSWERS, TOPICS, matchTyped, pickCategoryIds, type Category } from "./categories";
 import { LISTS } from "./lists";
@@ -14,6 +14,11 @@ const guess = (c: Category, text: string): string | null => {
 const typed = CATEGORIES.filter((c) => !c.list);
 const picked = CATEGORIES.filter((c) => c.list);
 const isArtist = (c: Category) => c.id in ARTIST_SONGS_OUTSIDE_TOP_8;
+const artists = typed.filter(isArtist);
+
+/** Every problem `check` finds in each category, as "id: problem". */
+const problems = (categories: Category[], check: (c: Category) => string[]) =>
+  categories.flatMap((c) => check(c).map((p) => `${c.id}: ${p}`));
 
 describe("every category", () => {
   it("has a unique id", () => {
@@ -21,28 +26,39 @@ describe("every category", () => {
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 
-  it.each(CATEGORIES.filter((c) => c.note).map((c) => [c.id, c] as const))("%s: a note of one sentence that names no answer", (_, c) => {
+  // Around a second here: every name tried against every note. More time, for slower CI machines.
+  it("has a note of one sentence at most, naming no answer", { timeout: 20_000 }, () => {
     // The note shows while the category is played, so it mustn't give anything away.
-    const note = c.note!;
-    expect(note.split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/), "one sentence").toHaveLength(1);
     const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const names = c.answers.flatMap((a) => {
-      const option = c.list ? LISTS[c.list].options.find((o) => o.id === a.id) : undefined;
-      return [a.label, ...(a.aliases ?? []), ...(option ? [option.name] : [])];
-    });
-    const named = names.filter((n) => n.length >= 3 && new RegExp(`(^|[^\\p{L}])${esc(n)}($|[^\\p{L}])`, "iu").test(note));
-    expect(named, "answers named in the note").toEqual([]);
+    const bad = problems(
+      CATEGORIES.filter((c) => c.note),
+      (c) => {
+        const note = c.note!;
+        const sentences = note.split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/).length;
+        const names = c.answers.flatMap((a) => {
+          const option = c.list ? LISTS[c.list].options.find((o) => o.id === a.id) : undefined;
+          return [a.label, ...(a.aliases ?? []), ...(option ? [option.name] : [])];
+        });
+        const named = names.filter((n) => n.length >= 3 && new RegExp(`(^|[^\\p{L}])${esc(n)}($|[^\\p{L}])`, "iu").test(note));
+        return [...(sentences > 1 ? [`${sentences} sentences`] : []), ...named.map((n) => `names ${n}`)];
+      },
+    );
+    expect(bad).toEqual([]);
   });
 
-  it.each(CATEGORIES.map((c) => [c.id, c] as const))("%s: 5 to 8 answers, worth 100 points in total, biggest first", (_, c) => {
-    expect(c.answers.length).toBeGreaterThanOrEqual(MIN_ANSWERS);
-    expect(c.answers.length).toBeLessThanOrEqual(MAX_ANSWERS);
-    expect(c.answers.reduce((sum, a) => sum + a.points, 0)).toBe(100);
-    expect(new Set(c.answers.map((a) => a.id)).size).toBe(c.answers.length);
-    for (const a of c.answers) expect(a.points).toBeGreaterThanOrEqual(1);
-    // Biggest slice first ("least" categories run the other way: smallest value first).
-    const points = c.answers.map((a) => a.points);
-    expect(points).toEqual([...points].sort((x, y) => y - x));
+  it("has 5 to 8 answers, worth 100 points in total, biggest first", () => {
+    const bad = problems(CATEGORIES, (c) => {
+      const points = c.answers.map((a) => a.points);
+      return [
+        c.answers.length < MIN_ANSWERS || c.answers.length > MAX_ANSWERS ? `${c.answers.length} answers` : "",
+        points.reduce((sum, p) => sum + p, 0) !== 100 ? `${points.reduce((sum, p) => sum + p, 0)} points` : "",
+        new Set(c.answers.map((a) => a.id)).size !== c.answers.length ? "a repeated answer" : "",
+        points.some((p) => p < 1) ? "an answer under 1 point" : "",
+        // Biggest slice first ("least" categories run the other way: smallest value first).
+        points.join() !== [...points].sort((x, y) => y - x).join() ? "not biggest first" : "",
+      ].filter(Boolean);
+    });
+    expect(bad).toEqual([]);
   });
 });
 
@@ -72,15 +88,15 @@ describe("topics", () => {
 });
 
 describe("pick-from-a-list categories", () => {
-  it.each(picked.map((c) => [c.id, c] as const))("%s: every answer is on its list", (_, c) => {
-    const onList = new Set(LISTS[c.list!].options.map((o) => o.id));
-    const missing = c.answers.flatMap((a) => [a.id, ...(a.altIds ?? [])]).filter((id) => !onList.has(id));
-    expect(missing).toEqual([]);
-  });
-
-  it.each(picked.map((c) => [c.id, c] as const))("%s: the list has wrong answers too", (_, c) => {
-    // Suggestions come from the list as you type, so a list of only right answers would give them away.
-    expect(LISTS[c.list!].options.length).toBeGreaterThan(c.answers.length * 2);
+  it("have every answer on their list, and wrong answers there too", () => {
+    const bad = problems(picked, (c) => {
+      const onList = new Set(LISTS[c.list!].options.map((o) => o.id));
+      const missing = c.answers.flatMap((a) => [a.id, ...(a.altIds ?? [])]).filter((id) => !onList.has(id));
+      // Suggestions come from the list as you type, so a list of only right answers would give them away.
+      const tooShort = LISTS[c.list!].options.length <= c.answers.length * 2 ? ["too few wrong answers on the list"] : [];
+      return [...missing.map((id) => `${id} isn't on the list`), ...tooShort];
+    });
+    expect(bad).toEqual([]);
   });
 
   it("each has expectations written for it, with at least 3 wrong picks", () => {
@@ -93,17 +109,25 @@ describe("pick-from-a-list categories", () => {
     expect(Object.keys(PICK_EXPECTATIONS).filter((id) => !ids.has(id))).toEqual([]);
   });
 
-  describe.each(picked.map((c) => [c.id, c] as const))("%s", (_, c) => {
-    /** The answer picking this list option (by its name or another name for it) counts as (its label), or null. */
-    const pick = (name: string): string | null => {
-      const option = LISTS[c.list!].options.find((o) => o.name === name || o.aliases.includes(name));
-      expect(option, `"${name}" isn't on the ${c.list} list`).toBeDefined();
-      const a = c.answers.find((a) => a.id === option!.id || a.altIds?.includes(option!.id));
-      return a?.label ?? null;
-    };
-    const { ok, no } = PICK_EXPECTATIONS[c.id] ?? { ok: {}, no: [] };
-    it.each(Object.entries(ok))('picking "%s" counts as %s', (name, label) => expect(pick(name)).toBe(label));
-    it.each(no)('picking "%s" is wrong', (name) => expect(pick(name)).toBeNull());
+  it("count the picks they should, and not the ones they shouldn't", () => {
+    const bad = problems(picked, (c) => {
+      /** The answer picking this list option (by its name or another name for it) counts as (its label), or null. */
+      const pick = (name: string): string | null | undefined => {
+        const option = LISTS[c.list!].options.find((o) => o.name === name || o.aliases.includes(name));
+        if (!option) return undefined;
+        return c.answers.find((a) => a.id === option.id || a.altIds?.includes(option.id))?.label ?? null;
+      };
+      const { ok, no } = PICK_EXPECTATIONS[c.id] ?? { ok: {}, no: [] };
+      return [
+        ...Object.entries(ok)
+          .filter(([name, label]) => pick(name) !== label)
+          .map(([name, label]) => `picking "${name}" → ${pick(name) === undefined ? "not on the list" : pick(name)} (should be ${label})`),
+        ...no
+          .filter((name) => pick(name) !== null)
+          .map((name) => `picking "${name}" → ${pick(name) ?? "not on the list"} (should be wrong)`),
+      ];
+    });
+    expect(bad).toEqual([]);
   });
 });
 
@@ -118,82 +142,91 @@ describe("free-typing categories", () => {
     expect([...Object.keys(EXPECTATIONS), ...Object.keys(ARTIST_SONGS_OUTSIDE_TOP_8)].filter((id) => !ids.has(id))).toEqual([]);
   });
 
-  describe.each(typed.map((c) => [c.id, c] as const))("%s", (_, c) => {
-    it("every answer counts under its name and each of its other names", () => {
-      const wrong = c.answers.flatMap((a) =>
+  it("count every answer under its name and each of its other names", () => {
+    const bad = problems(typed, (c) =>
+      c.answers.flatMap((a) =>
         [a.label, ...(a.aliases ?? [])]
           .filter((name) => guess(c, name) !== a.label)
           .map((name) => `${name} → ${guess(c, name)} (should be ${a.label})`),
-      );
-      expect(wrong).toEqual([]);
-    });
+      ),
+    );
+    expect(bad).toEqual([]);
+  });
 
-    it("capitals, punctuation and spaces don't matter", () => {
-      for (const a of c.answers) {
-        expect(guess(c, a.label.toUpperCase()), a.label.toUpperCase()).toBe(a.label);
-        expect(guess(c, `  ${a.label.toLowerCase()} `), a.label).toBe(a.label);
-        // (Blood types are the exception to punctuation: "O+" and "O−" differ only by it.)
-        if (!/[+−]/.test(a.label)) expect(guess(c, `${a.label.toLowerCase()}!!`), a.label).toBe(a.label);
-      }
-    });
+  it("don't mind capitals, punctuation and spaces", () => {
+    const bad = problems(typed, (c) =>
+      c.answers.flatMap((a) =>
+        [
+          a.label.toUpperCase(),
+          `  ${a.label.toLowerCase()} `,
+          // (Blood types are the exception to punctuation: "O+" and "O−" differ only by it.)
+          ...(/[+−]/.test(a.label) ? [] : [`${a.label.toLowerCase()}!!`]),
+        ]
+          .filter((text) => guess(c, text) !== a.label)
+          .map((text) => `"${text}" → ${guess(c, text)} (should be ${a.label})`),
+      ),
+    );
+    expect(bad).toEqual([]);
+  });
 
-    it("names marked as a different thing don't count", () => {
-      for (const a of c.answers) for (const name of a.not ?? []) expect(guess(c, name), name).not.toBe(a.label);
-    });
+  it("don't count names marked as a different thing", () => {
+    const bad = problems(typed, (c) =>
+      c.answers.flatMap((a) => (a.not ?? []).filter((name) => guess(c, name) === a.label).map((name) => `"${name}" counts as ${a.label}`)),
+    );
+    expect(bad).toEqual([]);
+  });
 
-    const expectation = EXPECTATIONS[c.id];
-    if (expectation) {
-      it.each(Object.entries(expectation.ok))('"%s" counts as %s', (text, label) => {
-        expect(
-          c.answers.map((a) => a.label),
-          "the expectation names an answer that isn't in the category",
-        ).toContain(label);
-        expect(guess(c, text)).toBe(label);
-      });
-      it.each(expectation.no)('"%s" is wrong', (text) => {
-        expect(guess(c, text)).toBeNull();
-      });
-    }
+  it("count what they should, and not what they shouldn't (categories.expectations.ts)", () => {
+    const bad = problems(
+      typed.filter((c) => EXPECTATIONS[c.id]),
+      (c) => {
+        const { ok, no } = EXPECTATIONS[c.id];
+        const labels = c.answers.map((a) => a.label);
+        return [
+          ...Object.entries(ok)
+            .filter(([text, label]) => !labels.includes(label) || guess(c, text) !== label)
+            .map(([text, label]) =>
+              labels.includes(label) ? `"${text}" → ${guess(c, text)} (should be ${label})` : `${label} isn't an answer`,
+            ),
+          ...no.filter((text) => guess(c, text) !== null).map((text) => `"${text}" → ${guess(c, text)} (should be wrong)`),
+        ];
+      },
+    );
+    expect(bad).toEqual([]);
   });
 });
 
 describe("artist categories", () => {
-  const artists = typed.filter(isArtist);
-
   it("there are some", () => {
     expect(artists.length).toBeGreaterThan(30);
   });
 
-  describe.each(artists.map((c) => [c.id, c] as const))("%s", (_, c) => {
-    it('a missing or extra "the" is fine', () => {
-      for (const a of c.answers) {
+  it('take a missing or extra "the", and one typo in titles of 5 letters or more', () => {
+    const bad = problems(artists, (c) =>
+      c.answers.flatMap((a) => {
+        const tries = [`the ${a.label}`];
         const words = a.label.toLowerCase().split(" ");
-        if (words.length > 1 && words.includes("the")) expect(guess(c, words.filter((w) => w !== "the").join(" ")), a.label).toBe(a.label);
-        expect(guess(c, `the ${a.label}`), a.label).toBe(a.label);
-      }
-    });
-
-    it("one typo is forgiven in titles of 5 letters or more", () => {
-      for (const a of c.answers) {
+        if (words.length > 1 && words.includes("the")) tries.push(words.filter((w) => w !== "the").join(" "));
         const letters = a.label.replace(/[^a-z]/gi, "");
-        if (letters.length < 5 || /\d/.test(a.label)) continue;
-        // Double the last letter of the title's last word ("Umbrellaa").
-        const at = a.label.search(/[a-z](?=[^a-z]*$)/i);
-        const doubled = a.label.slice(0, at) + a.label[at] + a.label.slice(at);
-        expect(guess(c, doubled), doubled).toBe(a.label);
-      }
-    });
+        if (letters.length >= 5 && !/\d/.test(a.label)) {
+          // Double the last letter of the title's last word ("Umbrellaa").
+          const at = a.label.search(/[a-z](?=[^a-z]*$)/i);
+          tries.push(a.label.slice(0, at) + a.label[at] + a.label.slice(at));
+        }
+        return tries.filter((text) => guess(c, text) !== a.label).map((text) => `"${text}" → ${guess(c, text)} (should be ${a.label})`);
+      }),
+    );
+    expect(bad).toEqual([]);
+  });
 
-    it("short titles need exact spelling", () => {
-      for (const a of c.answers) {
-        const letters = a.label.replace(/[^a-z0-9]/gi, "");
-        if (letters.length >= 5 || (a.aliases ?? []).length) continue;
-        expect(guess(c, `${a.label}x`), `${a.label}x`).toBeNull();
-      }
-    });
-
-    it.each(ARTIST_SONGS_OUTSIDE_TOP_8[c.id])('"%s" (not in the top 8) is wrong', (song) => {
-      expect(guess(c, song)).toBeNull();
-    });
+  it("need exact spelling for short titles, and don't count songs outside the top 8", () => {
+    const bad = problems(artists, (c) => [
+      ...c.answers
+        .filter((a) => a.label.replace(/[^a-z0-9]/gi, "").length < 5 && !(a.aliases ?? []).length)
+        .filter((a) => guess(c, `${a.label}x`) !== null)
+        .map((a) => `"${a.label}x" counts`),
+      ...ARTIST_SONGS_OUTSIDE_TOP_8[c.id].filter((song) => guess(c, song) !== null).map((song) => `"${song}" counts (not in the top 8)`),
+    ]);
+    expect(bad).toEqual([]);
   });
 });
