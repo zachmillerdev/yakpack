@@ -212,7 +212,8 @@ describe("picking the Woman of the day", () => {
     fakeWeb({ claudeFails: true });
     await pickDays("2039-02-01", 1);
     const her = (await featuredOn(env, "2039-02-01"))!;
-    expect(her.summary).toBe(`${her.name} was a physicist. She won two Nobel Prizes.`);
+    // Wikipedia's opening names her by her page's title, which can differ from her name ("Rosé (singer)").
+    expect(her.summary).toMatch(/^.+ was a physicist\. She won two Nobel Prizes\.$/);
     fakeWeb({ summary: "She won two Nobel Prizes, in physics and chemistry." });
     await ensureFeatured(env, "2039-02-01");
     expect((await featuredOn(env, "2039-02-01"))!.summary).toBe("She won two Nobel Prizes, in physics and chemistry.");

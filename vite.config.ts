@@ -34,7 +34,16 @@ export default defineConfig({
       // The Worker (worker/), inside Cloudflare's Workers runtime, with its bindings from wrangler.toml: a local D1
       // database with every migration applied (worker/test/setup.ts), and real Durable Objects.
       {
+        // The runner sends the Workers runtime every module it has loaded in one message, which can't be over 32 MiB,
+        // and each comes with an inline source map, far bigger than the code for the games' data. So the data goes
+        // without: JSON as one JSON.parse string (no map), and other big modules (Dibs's words) with none.
+        json: { stringify: true, namedExports: false },
         plugins: [
+          {
+            name: "no-data-source-maps",
+            enforce: "post",
+            transform: (code) => (code.length > 500_000 ? { code, map: { mappings: "" } } : undefined),
+          },
           cloudflareTest(async () => ({
             wrangler: { configPath: "./wrangler.toml" },
             // Stand-in keys, so no test can reach the real Claude API or Google with the ones in .dev.vars.
