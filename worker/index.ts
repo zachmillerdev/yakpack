@@ -34,9 +34,10 @@ import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
 import { CODE_PATTERN } from "../src/games/ballpark/protocol";
 import { findRoom, openRoom } from "./room-codes";
 import type { Me } from "../src/lib/apiTypes";
-import type { Env } from "./env";
+import type { Bindings, Env } from "./env";
 import { gameResult, myGames } from "./history";
-import { USER_HEADER, currentUser, endSession, getOrCreateUser, touchUser } from "./session";
+import { USER_HEADER, currentUser, endSession, getOrCreateUser, later, touchUser } from "./session";
+import { openSession, withBookmark } from "./db";
 import { finishGoogle, startGoogle } from "./auth";
 import { castVote, myVotes } from "./votes";
 import { servePage } from "./previews";
@@ -95,7 +96,7 @@ async function me(request: Request, env: Env): Promise<Response> {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
   const result = await getOrCreateUser(request, env);
   if (result === "rate_limited") return json({ error: "rate_limited" }, 429);
-  await touchUser(env, result.user.id);
+  await later(env, touchUser(env, result.user.id));
   const { account } = result.user;
   const body: Me = {
     id: result.user.id,
@@ -272,9 +273,10 @@ async function dailyRoutes(request: Request, env: Env, game: DailyGameName, rest
   // Playing: your own room for this day, set up on the first visit with the day's items.
   if (!rooms) return null;
   if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return json({ error: "expected_websocket" }, 426);
-  const row = user ? await getDay(env, daily, day) : null;
-  if (!user || !row) return refuseSocket("no_room");
-  if (await hasFinished(env, daily.game, day, user)) return refuseSocket("finished");
+  if (!user) return refuseSocket("no_room");
+  const [row, finished] = await Promise.all([getDay(env, daily, day), hasFinished(env, daily.game, day, user)]);
+  if (!row) return refuseSocket("no_room");
+  if (finished) return refuseSocket("finished");
   const url = new URL("https://room/daily");
   url.searchParams.set("day", day);
   url.searchParams.set("number", String(row.number));
@@ -297,153 +299,160 @@ export default {
     }
   },
 
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-    const { pathname } = url;
-
-    // One address per page: www.yakpack.fun → yakpack.fun.
-    if (url.hostname.startsWith("www.")) {
-      url.hostname = url.hostname.slice(4);
-      return Response.redirect(url.toString(), 301);
-    }
-
-    if (pathname.startsWith("/api/her-name/")) {
-      try {
-        const response = await herNameRoutes(request, env, pathname);
-        if (response) return response;
-      } catch (err) {
-        // Most likely the her_name_named table is missing: run npm run db:migrate:remote.
-        console.error("Her name error", err);
-        return json({ error: "server_error" }, 500);
-      }
-    }
-
-    if (pathname.startsWith("/api/dibs/daily/") || pathname === "/api/dibs/stats") {
-      try {
-        const response = await dibsRoutes(request, env, pathname);
-        if (response) return response;
-      } catch (err) {
-        console.error("Dibs error", err);
-        return json({ error: "server_error" }, 500);
-      }
-    }
-
-    if (pathname.startsWith("/api/offside/daily/")) {
-      try {
-        const response = await offsideRoutes(request, env, pathname);
-        if (response) return response;
-      } catch (err) {
-        console.error("Offside error", err);
-        return json({ error: "server_error" }, 500);
-      }
-    }
-
-    if (pathname === "/api/daily") {
-      try {
-        // In Yak Pack's order.
-        const games = (["slice", "ballpark", "dibs", "offside", "her-name"] as const).map(
-          (g) => [g, DAILY_GAMES[g].daily] as [string, DailyGame],
-        );
-        return json(await dailyOverview(env, games, await currentUser(request, env)));
-      } catch (err) {
-        console.error("Daily error", err);
-        return json({ error: "server_error" }, 500);
-      }
-    }
-
-    const lookup = pathname.match(/^\/api\/rooms\/([A-Za-z]+)$/);
-    if (lookup) {
-      const code = lookup[1].toUpperCase();
-      const game = CODE_PATTERN.test(code) ? await findRoom(env, code) : null;
-      return game ? json({ game, code }) : json({ error: "no_room" }, 404);
-    }
-
-    const daily = pathname.match(/^\/api\/(ballpark|slice|her-name|dibs|offside)\/daily(\/.*)?$/);
-    if (daily) {
-      try {
-        const response = await dailyRoutes(request, env, daily[1] as DailyGameName, daily[2] ?? "");
-        if (response) return response;
-      } catch (err) {
-        // Most likely the daily tables are missing: run npm run db:migrate:remote.
-        console.error("Daily error", err);
-        return json({ error: "server_error" }, 500);
-      }
-    }
-
-    const create = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha)\/rooms$/);
-    if (create) return createRoom(request, env, ROOM_GAMES[create[1] as RoomGame](env));
-
-    const join = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha)\/rooms\/([A-Za-z]+)\/ws$/);
-    if (join) {
-      const code = join[2].toUpperCase();
-      if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);
-      const rooms = ROOM_GAMES[join[1] as RoomGame](env);
-      const room = rooms.get(rooms.idFromName(code));
-      // Tell the room who this is, so it can save their games to their history. The header is set here, never
-      // passed through from the browser, so nobody can claim to be someone else.
-      const headers = new Headers(request.headers);
-      headers.delete(USER_HEADER);
-      const user = await currentUser(request, env);
-      if (user) headers.set(USER_HEADER, user.id);
-      return room.fetch(new Request(request, { headers }));
-    }
-
-    if (pathname === "/api/me") return me(request, env);
-
-    if (pathname === "/api/auth/google") return startGoogle(request, env);
-    if (pathname === "/api/auth/google/callback") return finishGoogle(request, env);
-    if (pathname === "/api/auth/signout") {
-      if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-      return json({ ok: true }, 200, { "set-cookie": await endSession(request, env) });
-    }
-
-    if (pathname === "/api/me/games") {
-      const user = await currentUser(request, env);
-      const type = new URL(request.url).searchParams.get("type") ?? "ballpark";
-      return json(user ? await myGames(env, user, type) : []);
-    }
-
-    if (pathname === "/api/me/votes") {
-      const user = await currentUser(request, env);
-      const type = new URL(request.url).searchParams.get("type") ?? "slice";
-      try {
-        return json(user ? await myVotes(env, user, type) : {});
-      } catch (err) {
-        // Most likely the category_votes table is missing: run npm run db:migrate:remote.
-        console.error("Couldn't read votes", err);
-        return json({ error: "server_error" }, 500);
-      }
-    }
-
-    if (pathname === "/api/votes") {
-      if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-      const user = await currentUser(request, env);
-      if (!user) return json({ error: "no_session" }, 401);
-      try {
-        const vote = await castVote(env, user, await request.json().catch(() => null));
-        return vote ? json({ vote }) : json({ error: "bad_request" }, 400);
-      } catch (err) {
-        console.error("Couldn't save a vote", err);
-        return json({ error: "server_error" }, 500);
-      }
-    }
-
-    const game = pathname.match(/^\/api\/games\/([A-Za-z0-9_-]+)$/);
-    if (game) {
-      const result = await gameResult(env, game[1], await currentUser(request, env));
-      return result ? json(result) : json({ error: "not_found" }, 404);
-    }
-
-    if (pathname === "/api/grade") {
-      try {
-        return await grade(request, env);
-      } catch (err) {
-        console.error(err);
-        return json({ error: "upstream_error" }, 502);
-      }
-    }
-    if (pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
-    // A page of the app (see run_worker_first in wrangler.toml): its HTML, with its link preview.
-    return servePage(request, env);
+  async fetch(request: Request, env: Bindings, ctx?: ExecutionContext): Promise<Response> {
+    // Reads can come from a database copy near the player, never older than what this browser has seen (db.ts).
+    const session = openSession(env.DB, request);
+    const response = await route(request, { ...env, DB: session, later: ctx && ((work) => ctx.waitUntil(work)) });
+    return withBookmark(response, session, request);
   },
 };
+
+async function route(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const { pathname } = url;
+
+  // One address per page: www.yakpack.fun → yakpack.fun.
+  if (url.hostname.startsWith("www.")) {
+    url.hostname = url.hostname.slice(4);
+    return Response.redirect(url.toString(), 301);
+  }
+
+  if (pathname.startsWith("/api/her-name/")) {
+    try {
+      const response = await herNameRoutes(request, env, pathname);
+      if (response) return response;
+    } catch (err) {
+      // Most likely the her_name_named table is missing: run npm run db:migrate:remote.
+      console.error("Her name error", err);
+      return json({ error: "server_error" }, 500);
+    }
+  }
+
+  if (pathname.startsWith("/api/dibs/daily/") || pathname === "/api/dibs/stats") {
+    try {
+      const response = await dibsRoutes(request, env, pathname);
+      if (response) return response;
+    } catch (err) {
+      console.error("Dibs error", err);
+      return json({ error: "server_error" }, 500);
+    }
+  }
+
+  if (pathname.startsWith("/api/offside/daily/")) {
+    try {
+      const response = await offsideRoutes(request, env, pathname);
+      if (response) return response;
+    } catch (err) {
+      console.error("Offside error", err);
+      return json({ error: "server_error" }, 500);
+    }
+  }
+
+  if (pathname === "/api/daily") {
+    try {
+      // In Yak Pack's order.
+      const games = (["slice", "ballpark", "dibs", "offside", "her-name"] as const).map(
+        (g) => [g, DAILY_GAMES[g].daily] as [string, DailyGame],
+      );
+      return json(await dailyOverview(env, games, await currentUser(request, env)));
+    } catch (err) {
+      console.error("Daily error", err);
+      return json({ error: "server_error" }, 500);
+    }
+  }
+
+  const lookup = pathname.match(/^\/api\/rooms\/([A-Za-z]+)$/);
+  if (lookup) {
+    const code = lookup[1].toUpperCase();
+    const game = CODE_PATTERN.test(code) ? await findRoom(env, code) : null;
+    return game ? json({ game, code }) : json({ error: "no_room" }, 404);
+  }
+
+  const daily = pathname.match(/^\/api\/(ballpark|slice|her-name|dibs|offside)\/daily(\/.*)?$/);
+  if (daily) {
+    try {
+      const response = await dailyRoutes(request, env, daily[1] as DailyGameName, daily[2] ?? "");
+      if (response) return response;
+    } catch (err) {
+      // Most likely the daily tables are missing: run npm run db:migrate:remote.
+      console.error("Daily error", err);
+      return json({ error: "server_error" }, 500);
+    }
+  }
+
+  const create = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha)\/rooms$/);
+  if (create) return createRoom(request, env, ROOM_GAMES[create[1] as RoomGame](env));
+
+  const join = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha)\/rooms\/([A-Za-z]+)\/ws$/);
+  if (join) {
+    const code = join[2].toUpperCase();
+    if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);
+    const rooms = ROOM_GAMES[join[1] as RoomGame](env);
+    const room = rooms.get(rooms.idFromName(code));
+    // Tell the room who this is, so it can save their games to their history. The header is set here, never
+    // passed through from the browser, so nobody can claim to be someone else.
+    const headers = new Headers(request.headers);
+    headers.delete(USER_HEADER);
+    const user = await currentUser(request, env);
+    if (user) headers.set(USER_HEADER, user.id);
+    return room.fetch(new Request(request, { headers }));
+  }
+
+  if (pathname === "/api/me") return me(request, env);
+
+  if (pathname === "/api/auth/google") return startGoogle(request, env);
+  if (pathname === "/api/auth/google/callback") return finishGoogle(request, env);
+  if (pathname === "/api/auth/signout") {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    return json({ ok: true }, 200, { "set-cookie": await endSession(request, env) });
+  }
+
+  if (pathname === "/api/me/games") {
+    const user = await currentUser(request, env);
+    const type = new URL(request.url).searchParams.get("type") ?? "ballpark";
+    return json(user ? await myGames(env, user, type) : []);
+  }
+
+  if (pathname === "/api/me/votes") {
+    const user = await currentUser(request, env);
+    const type = new URL(request.url).searchParams.get("type") ?? "slice";
+    try {
+      return json(user ? await myVotes(env, user, type) : {});
+    } catch (err) {
+      // Most likely the category_votes table is missing: run npm run db:migrate:remote.
+      console.error("Couldn't read votes", err);
+      return json({ error: "server_error" }, 500);
+    }
+  }
+
+  if (pathname === "/api/votes") {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: "no_session" }, 401);
+    try {
+      const vote = await castVote(env, user, await request.json().catch(() => null));
+      return vote ? json({ vote }) : json({ error: "bad_request" }, 400);
+    } catch (err) {
+      console.error("Couldn't save a vote", err);
+      return json({ error: "server_error" }, 500);
+    }
+  }
+
+  const game = pathname.match(/^\/api\/games\/([A-Za-z0-9_-]+)$/);
+  if (game) {
+    const result = await gameResult(env, game[1], await currentUser(request, env));
+    return result ? json(result) : json({ error: "not_found" }, 404);
+  }
+
+  if (pathname === "/api/grade") {
+    try {
+      return await grade(request, env);
+    } catch (err) {
+      console.error(err);
+      return json({ error: "upstream_error" }, 502);
+    }
+  }
+  if (pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+  // A page of the app (see run_worker_first in wrangler.toml): its HTML, with its link preview.
+  return servePage(request, env);
+}

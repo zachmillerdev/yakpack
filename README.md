@@ -329,6 +329,8 @@ npx wrangler d1 execute DB --remote --command "SELECT category_id, SUM(vote = 1)
 
 Pages: `/ballpark/history` lists your games, and `/ballpark/results/<id>` shows one game question by question (anyone with the link can see it). Slice has the same pair: `/slice/history` and `/slice/results/<id>`, category by category. `GET /api/games/:id` answers for either kind of game, with a `gameType` field, and each results page only shows its own kind.
 
+**Copies near players:** the database lives in the eastern US, and read replication keeps read-only copies around the world, so players far away (like in Asia) get faster reads. It's turned on in the Cloudflare dashboard (D1 → `games-db` → Settings → Read replication). Each request's queries run in a D1 session (`worker/db.ts`) that starts from the newest database state the browser has seen, kept in a `yak_db` cookie, so a copy that's behind it is never used and you always see your own saves. Rooms save games themselves, so they send that bookmark over the WebSocket after saving (a `saved` message), and the page stores it in the same cookie. Writes nobody waits on (like `last_seen_at`) happen after the response is sent.
+
 **Changing the tables:** never edit a migration that has already run. Add a new numbered file in `migrations/` (or run `npx wrangler d1 migrations create DB <name>`), then:
 
 ```sh

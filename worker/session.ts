@@ -80,9 +80,12 @@ export async function currentUser(request: Request, env: Env): Promise<User | nu
 
   // Keep active visitors signed in: push the expiry back once it's within 30 days.
   if (session.expires_at - now < 30 * DAY_MS) {
-    await env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?")
-      .bind(now + SESSION_DAYS * DAY_MS, hash)
-      .run();
+    await later(
+      env,
+      env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?")
+        .bind(now + SESSION_DAYS * DAY_MS, hash)
+        .run(),
+    );
   }
 
   // A guest that was merged into another account follows the merge (at most a few hops).
@@ -143,6 +146,12 @@ export async function endSession(request: Request, env: Env): Promise<string> {
       .bind(await sha256(token))
       .run();
   return `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+}
+
+/** A write nobody needs to wait for: done after the response is sent when it can be, else right away. */
+export async function later(env: Env, work: Promise<unknown>): Promise<void> {
+  if (env.later) env.later(work);
+  else await work;
 }
 
 /** Record that a user was just here. */

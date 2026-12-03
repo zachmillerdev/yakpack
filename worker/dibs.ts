@@ -5,7 +5,7 @@
 //   GET  /api/dibs/stats               Your games with friends: how many, and how often you came 1st, 2nd and 3rd
 import type { Env } from "./env";
 import { currentUser } from "./session";
-import { finishPlayStatements, getDay, hasFinished, startPlay } from "./daily";
+import { finishPlayStatements, getDay, hasFinished, startPlay, startPlayStatement } from "./daily";
 import { saveGameSummary } from "./history";
 import { DIBS_DAILY } from "./dibs-daily";
 import { gridById, publicGrid, wordPoints } from "./dibs-data";
@@ -32,10 +32,10 @@ export async function dibsRoutes(request: Request, env: Env, pathname: string): 
   const user = await currentUser(request, env);
   if (!user) return json({ error: "no_session" }, 401);
   const day = m[1];
-  const row = await getDay(env, DIBS_DAILY, day);
+  const [row, finished] = await Promise.all([getDay(env, DIBS_DAILY, day), hasFinished(env, GAME, day, user)]);
   const record = row ? gridById(row.itemIds[0]) : null;
   if (!row || !record) return json({ error: "not_found" }, 404);
-  if (await hasFinished(env, GAME, day, user)) return json({ error: "finished" }, 409);
+  if (finished) return json({ error: "finished" }, 409);
   const grid = publicGrid(record);
   if (m[2] === "start") {
     await startPlay(env, GAME, day, user.id);
@@ -49,7 +49,6 @@ export async function dibsRoutes(request: Request, env: Env, pathname: string): 
   const inGrid = new Set(grid.words);
   const found = [...new Set((body.words as string[]).map((w) => w.toLowerCase()))].filter((w) => inGrid.has(w));
   const total = found.reduce((sum, w) => sum + wordPoints(grid, w), 0);
-  await startPlay(env, GAME, day, user.id);
   const finishedAt = Date.now();
   const gameId = await saveGameSummary(
     env,
@@ -61,7 +60,11 @@ export async function dibsRoutes(request: Request, env: Env, pathname: string): 
       players: [{ userId: user.id, name: user.displayName || "You", score: total }],
       keepDisplayNames: true,
     },
-    (id) => finishPlayStatements(env, { game: GAME, day, userId: user.id, total, scores: [total], gameId: id, finishedAt }),
+    // Finishing without starting (a lost request) starts it too, so the play exists to finish.
+    (id) => [
+      startPlayStatement(env, GAME, day, user.id),
+      ...finishPlayStatements(env, { game: GAME, day, userId: user.id, total, scores: [total], gameId: id, finishedAt }),
+    ],
   );
   return json({ gameId, total });
 }

@@ -8,7 +8,7 @@
 //   POST /api/her-name/list                Add women to it: { ids: [36153, …] }
 import type { Env } from "./env";
 import { currentUser, type User } from "./session";
-import { COUNTS_TTL_MS, dayCounts, finishPlayStatements, getDay, hasFinished, myPlay, startPlay } from "./daily";
+import { COUNTS_TTL_MS, dayCounts, finishPlayStatements, getDay, hasFinished, myPlay, startPlay, startPlayStatement } from "./daily";
 import { NAMED_HER_SLOT, featuredOn } from "./her-name-featured";
 import { saveGameSummary } from "./history";
 import { HER_NAME_DAILY } from "./her-name-daily";
@@ -38,21 +38,24 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
   const user = await currentUser(request, env);
   if (!user) return json({ error: "no_session" }, 401);
   const day = m[1];
-  const row = await getDay(env, HER_NAME_DAILY, day);
+  const finishing = m[2] !== "start";
+  const [row, finished, featured] = await Promise.all([
+    getDay(env, HER_NAME_DAILY, day),
+    hasFinished(env, GAME, day, user),
+    // For finishing: the day's Woman of the day, to count her if you named her.
+    finishing ? env.DB.prepare("SELECT woman_id FROM her_name_featured WHERE day = ?").bind(day).first<{ woman_id: number }>() : null,
+  ]);
   if (!row) return json({ error: "not_found" }, 404);
-  if (await hasFinished(env, GAME, day, user)) return json({ error: "finished" }, 409);
-  if (m[2] === "start") {
+  if (finished) return json({ error: "finished" }, 409);
+  if (!finishing) {
     await startPlay(env, GAME, day, user.id);
     return json({ categories: row.itemIds });
   }
   if (await limited(env, user)) return json({ error: "rate_limited" }, 429);
   const rounds = parseRounds(await request.json().catch(() => null), row.itemIds.length);
   if (!rounds) return json({ error: "bad_request" }, 400);
-  // Finishing without starting (a lost request): start now, so the play exists to finish.
-  await startPlay(env, GAME, day, user.id);
   const total = rounds.reduce((sum, r) => sum + r.points, 0);
   // Named the day's Woman of the day (in any round): one more in her count.
-  const featured = await env.DB.prepare("SELECT woman_id FROM her_name_featured WHERE day = ?").bind(day).first<{ woman_id: number }>();
   const namedHer = featured != null && rounds.some((r) => r.named.includes(featured.woman_id));
   const finishedAt = Date.now();
   const gameId = await saveGameSummary(
@@ -65,12 +68,15 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
       players: [{ userId: user.id, name: user.displayName || "You", score: total }],
       keepDisplayNames: true,
     },
-    (id) =>
-      finishPlayStatements(
+    // Finishing without starting (a lost request) starts it too, so the play exists to finish.
+    (id) => [
+      startPlayStatement(env, GAME, day, user.id),
+      ...finishPlayStatements(
         env,
         { game: GAME, day, userId: user.id, total, scores: rounds.map((r) => r.points), gameId: id, finishedAt },
         namedHer ? [[NAMED_HER_SLOT, 1]] : [],
       ),
+    ],
   );
   return json({ gameId, total });
 }
@@ -81,9 +87,8 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
  */
 async function woman(request: Request, env: Env, day: string): Promise<Response> {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
-  const play = await myPlay(env, GAME, day, await currentUser(request, env));
+  const [play, featured] = await Promise.all([myPlay(env, GAME, day, await currentUser(request, env)), featuredOn(env, day)]);
   if (play?.finished_at == null) return json({ error: "not_finished" }, 403);
-  const featured = await featuredOn(env, day);
   if (!featured) return json({ woman: null, named: 0, players: 0 });
   // Just finished: read the counts fresh, so your own play is in them.
   const slots = await dayCounts(env, GAME, day, Date.now() - play.finished_at < COUNTS_TTL_MS);

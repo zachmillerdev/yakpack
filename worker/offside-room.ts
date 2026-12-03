@@ -38,6 +38,7 @@ import { moveRoom, movedResponse, openResponse } from "./room-codes";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveGameSummary } from "./history";
 import { USER_HEADER } from "./session";
+import { announceSaved } from "./db";
 import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 
 interface Player {
@@ -480,20 +481,22 @@ export class OffsideRoom extends DurableObject<Env> {
     // Each question's picks, by the player's name (that's how the results page shows them).
     const names = new Map(room.players.map((p) => [p.id, p.name]));
     try {
-      room.gameId = await saveGameSummary(this.env, {
-        gameType: GAME,
-        settings: {
-          mode: "friends",
-          seconds: room.settings.seconds,
-          questions: room.questions.map((id, i) => ({
-            id,
-            picks: Object.fromEntries(Object.entries(room.history[i] ?? {}).map(([pid, pick]) => [names.get(pid) ?? "Someone", pick])),
-          })),
-        },
-        startedAt: room.startedAt ?? Date.now(),
-        finishedAt: Date.now(),
-        players: saved.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
-      });
+      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
+        saveGameSummary(env, {
+          gameType: GAME,
+          settings: {
+            mode: "friends",
+            seconds: room.settings.seconds,
+            questions: room.questions.map((id, i) => ({
+              id,
+              picks: Object.fromEntries(Object.entries(room.history[i] ?? {}).map(([pid, pick]) => [names.get(pid) ?? "Someone", pick])),
+            })),
+          },
+          startedAt: room.startedAt ?? Date.now(),
+          finishedAt: Date.now(),
+          players: saved.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
+        }),
+      );
     } catch (err) {
       console.error("Couldn't save an Offside game", err);
     }

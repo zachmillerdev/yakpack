@@ -43,6 +43,7 @@ import { saveGameSummary } from "./history";
 import { finishPlayStatements, startPlay } from "./daily";
 import { DAILY_CATEGORIES, DAILY_GAME, DAILY_LIVES, DAILY_TIMER } from "../src/games/slice/dailySettings";
 import { USER_HEADER } from "./session";
+import { announceSaved } from "./db";
 import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 
 interface Player {
@@ -964,21 +965,23 @@ export class SliceRoom extends DurableObject<Env> {
     // A game played alone isn't kept: it isn't in anyone's recent games or stats.
     if (players.length < 2) return;
     try {
-      room.gameId = await saveGameSummary(this.env, {
-        gameType: "slice",
-        // The settings, plus what happened in each category, so a results page can be built later.
-        settings: {
-          ...room.settings,
-          categories: room.history.map((c) => ({
-            id: c.categoryId,
-            foundBy: c.foundBy.map((id) => (id ? (nameOf.get(id) ?? null) : null)),
-          })),
-          colors: Object.fromEntries(room.players.map((p) => [p.name, p.color])),
-        },
-        startedAt: room.startedAt ?? Date.now(),
-        finishedAt: Date.now(),
-        players: players.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
-      });
+      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
+        saveGameSummary(env, {
+          gameType: "slice",
+          // The settings, plus what happened in each category, so a results page can be built later.
+          settings: {
+            ...room.settings,
+            categories: room.history.map((c) => ({
+              id: c.categoryId,
+              foundBy: c.foundBy.map((id) => (id ? (nameOf.get(id) ?? null) : null)),
+            })),
+            colors: Object.fromEntries(room.players.map((p) => [p.name, p.color])),
+          },
+          startedAt: room.startedAt ?? Date.now(),
+          finishedAt: Date.now(),
+          players: players.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
+        }),
+      );
     } catch (err) {
       console.error("Couldn't save the game", err);
     }
@@ -998,33 +1001,35 @@ export class SliceRoom extends DurableObject<Env> {
     });
     const finishedAt = Date.now();
     try {
-      room.gameId = await saveGameSummary(
-        this.env,
-        {
-          gameType: "slice",
-          settings: {
-            ...room.settings,
-            mode: "daily",
-            day: daily.day,
-            number: daily.number,
-            categories: history.map((c) => ({ id: c.categoryId, foundBy: c.foundBy.map((id) => (id ? player.name : null)) })),
-            colors: { [player.name]: player.color },
-          },
-          startedAt: room.startedAt ?? finishedAt,
-          finishedAt,
-          players: [{ userId: player.userId!, name: player.name, score: player.score }],
-          keepDisplayNames: true,
-        },
-        (gameId) =>
-          finishPlayStatements(this.env, {
-            game: DAILY_GAME,
-            day: daily.day,
-            userId: player.userId!,
-            total: player.score,
-            scores,
-            gameId,
+      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
+        saveGameSummary(
+          env,
+          {
+            gameType: "slice",
+            settings: {
+              ...room.settings,
+              mode: "daily",
+              day: daily.day,
+              number: daily.number,
+              categories: history.map((c) => ({ id: c.categoryId, foundBy: c.foundBy.map((id) => (id ? player.name : null)) })),
+              colors: { [player.name]: player.color },
+            },
+            startedAt: room.startedAt ?? finishedAt,
             finishedAt,
-          }),
+            players: [{ userId: player.userId!, name: player.name, score: player.score }],
+            keepDisplayNames: true,
+          },
+          (gameId) =>
+            finishPlayStatements(env, {
+              game: DAILY_GAME,
+              day: daily.day,
+              userId: player.userId!,
+              total: player.score,
+              scores,
+              gameId,
+              finishedAt,
+            }),
+        ),
       );
     } catch (err) {
       console.error("Couldn't save a daily pie", err);

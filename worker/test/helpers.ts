@@ -24,7 +24,7 @@ export async function getJson<T = unknown>(path: string, cookie?: string): Promi
 /** A new guest: their id and the session cookie to send as them. */
 export async function newGuest(): Promise<{ id: string; cookie: string }> {
   const res = await call("/api/me");
-  const setCookie = res.headers.get("set-cookie") ?? "";
+  const setCookie = res.headers.getSetCookie().find((c) => c.startsWith("yak_session=")) ?? "";
   const { id } = (await res.json()) as { id: string };
   return { id, cookie: setCookie.split(";")[0] };
 }

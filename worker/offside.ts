@@ -5,7 +5,7 @@
 //   POST /api/offside/daily/:day/finish   Your team: { picks: ["Alan Shearer", …] } (Wikipedia titles, in pick order)
 import type { Env } from "./env";
 import { currentUser } from "./session";
-import { finishPlayStatements, getDay, hasFinished, startPlay } from "./daily";
+import { finishPlayStatements, getDay, hasFinished, startPlay, startPlayStatement } from "./daily";
 import { saveGameSummary } from "./history";
 import { OFFSIDE_DAILY } from "./offside-daily";
 import { getDailyQuestion, getPlayer, knows, teamResult } from "../src/games/offside/data";
@@ -31,10 +31,10 @@ export async function offsideRoutes(request: Request, env: Env, pathname: string
   const user = await currentUser(request, env);
   if (!user) return json({ error: "no_session" }, 401);
   const day = m[1];
-  const row = await getDay(env, OFFSIDE_DAILY, day);
+  const [row, finished] = await Promise.all([getDay(env, OFFSIDE_DAILY, day), hasFinished(env, GAME, day, user)]);
   const question = row ? getDailyQuestion(row.itemIds[0]) : null;
   if (!row || !question) return json({ error: "not_found" }, 404);
-  if (await hasFinished(env, GAME, day, user)) return json({ error: "finished" }, 409);
+  if (finished) return json({ error: "finished" }, 409);
   // The best answer stays on the server until the results.
   const { best: _best, bestScore: _bestScore, ...shown } = question;
   if (m[2] === "start") {
@@ -50,7 +50,6 @@ export async function offsideRoutes(request: Request, env: Env, pathname: string
   if (new Set(picks).size !== picks.length) return json({ error: "bad_request" }, 400);
   const team = (picks as string[]).map((id) => getPlayer(id)!);
   const points = teamResult(team, question).score;
-  await startPlay(env, GAME, day, user.id);
   const finishedAt = Date.now();
   const gameId = await saveGameSummary(
     env,
@@ -62,7 +61,11 @@ export async function offsideRoutes(request: Request, env: Env, pathname: string
       players: [{ userId: user.id, name: user.displayName || "You", score: points }],
       keepDisplayNames: true,
     },
-    (id) => finishPlayStatements(env, { game: GAME, day, userId: user.id, total: points, scores: [points], gameId: id, finishedAt }),
+    // Finishing without starting (a lost request) starts it too, so the play exists to finish.
+    (id) => [
+      startPlayStatement(env, GAME, day, user.id),
+      ...finishPlayStatements(env, { game: GAME, day, userId: user.id, total: points, scores: [points], gameId: id, finishedAt }),
+    ],
   );
   return json({ gameId, total: points });
 }

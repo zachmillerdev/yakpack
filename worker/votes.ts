@@ -27,14 +27,18 @@ export async function castVote(env: Env, user: User, body: unknown): Promise<Cat
   const { type, categoryId, vote } = (body ?? {}) as { type?: unknown; categoryId?: unknown; vote?: unknown };
   if (typeof type !== "string" || typeof categoryId !== "string" || (vote !== "like" && vote !== "dislike")) return null;
   if (!CATEGORY_EXISTS[type]?.(categoryId)) return null;
-  await env.DB.prepare(
-    `INSERT INTO category_votes (user_id, game_type, category_id, vote, created_at) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT (user_id, game_type, category_id) DO NOTHING`,
-  )
-    .bind(user.id, type, categoryId, vote === "like" ? 1 : -1, Date.now())
-    .run();
-  const stored = await env.DB.prepare("SELECT vote FROM category_votes WHERE user_id = ? AND game_type = ? AND category_id = ?")
-    .bind(user.id, type, categoryId)
-    .first<number>("vote");
+  // One trip: save it, then read back the vote that stands.
+  const [, read] = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO category_votes (user_id, game_type, category_id, vote, created_at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (user_id, game_type, category_id) DO NOTHING`,
+    ).bind(user.id, type, categoryId, vote === "like" ? 1 : -1, Date.now()),
+    env.DB.prepare("SELECT vote FROM category_votes WHERE user_id = ? AND game_type = ? AND category_id = ?").bind(
+      user.id,
+      type,
+      categoryId,
+    ),
+  ]);
+  const stored = (read.results[0] as { vote: number } | undefined)?.vote;
   return stored == null ? null : toVote(stored);
 }

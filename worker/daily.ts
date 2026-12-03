@@ -194,9 +194,18 @@ export function finishPlayStatements(
 
 /** Record that someone started a day's daily (once; starting again changes nothing). */
 export async function startPlay(env: Env, game: string, day: string, userId: string): Promise<void> {
-  await env.DB.prepare("INSERT OR IGNORE INTO daily_plays (game, day, user_id, started_at, on_time) VALUES (?, ?, ?, ?, ?)")
-    .bind(game, day, userId, Date.now(), day === dailyDay() ? 1 : 0)
-    .run();
+  await startPlayStatement(env, game, day, userId).run();
+}
+
+/** startPlay's statement, to run in the same batch as finishPlayStatements (before them) when finishing. */
+export function startPlayStatement(env: Env, game: string, day: string, userId: string): D1PreparedStatement {
+  return env.DB.prepare("INSERT OR IGNORE INTO daily_plays (game, day, user_id, started_at, on_time) VALUES (?, ?, ?, ?, ?)").bind(
+    game,
+    day,
+    userId,
+    Date.now(),
+    day === dailyDay() ? 1 : 0,
+  );
 }
 
 interface PlayRow {
@@ -227,11 +236,14 @@ export async function hasFinished(env: Env, game: string, day: string, user: Use
 /** GET /api/<game>/daily */
 export async function today(env: Env, g: DailyGame, user: User | null): Promise<DailyToday | null> {
   const day = dailyDay();
-  const row = await getDay(env, g, day);
+  const [row, play, streak] = await Promise.all([
+    getDay(env, g, day),
+    myPlay(env, g.game, day, user),
+    user ? streakOf(env, g.game, user, day) : 0,
+  ]);
   if (!row) return null;
-  const play = await myPlay(env, g.game, day, user);
   const justFinished = play?.finished_at != null && Date.now() - play.finished_at < COUNTS_TTL_MS;
-  const [slots, streak] = await Promise.all([dayCounts(env, g.game, day, justFinished), user ? streakOf(env, g.game, user, day) : 0]);
+  const slots = await dayCounts(env, g.game, day, justFinished);
   const totals = slots.get(-1) ?? [];
   return {
     day,
@@ -295,28 +307,30 @@ async function streakOf(env: Env, game: string | null, user: User, today: string
 
 /** GET /api/<game>/daily/leftovers: every day so far (today's included), newest first, with your play and Top % where you've played. */
 export async function leftovers(env: Env, g: DailyGame, user: User | null): Promise<DailyLeftover[]> {
-  const { results } = await env.DB.prepare(
-    `SELECT d.day, d.number, p.started_at, p.finished_at, p.total, p.scores, p.game_id
-       FROM daily d LEFT JOIN daily_plays p ON p.game = d.game AND p.day = d.day AND p.user_id = ?
-      WHERE d.game = ? AND d.day <= ? ORDER BY d.day DESC LIMIT 400`,
-  )
-    .bind(user?.id ?? "", g.game, dailyDay())
-    .all<PlayRow & { number: number }>();
-  // Top % for the days you've finished, from those days' total counts (one query for all of them).
-  const finished = results.filter((r) => r.finished_at != null);
-  const totalsByDay = new Map<string, ScoreCounts>();
-  if (finished.length) {
-    const { results: counts } = await env.DB.prepare(
-      `SELECT c.day, c.score, c.n FROM daily_counts c
-         JOIN daily_plays p ON p.game = c.game AND p.day = c.day AND p.user_id = ? AND p.finished_at IS NOT NULL
-        WHERE c.game = ? AND c.slot = -1`,
+  // Both at once: the days with your plays, and the total counts of the days you've finished (for their Top %).
+  const [{ results }, counts] = await Promise.all([
+    env.DB.prepare(
+      `SELECT d.day, d.number, p.started_at, p.finished_at, p.total, p.scores, p.game_id
+         FROM daily d LEFT JOIN daily_plays p ON p.game = d.game AND p.day = d.day AND p.user_id = ?
+        WHERE d.game = ? AND d.day <= ? ORDER BY d.day DESC LIMIT 400`,
     )
-      .bind(user?.id ?? "", g.game)
-      .all<{ day: string; score: number; n: number }>();
-    for (const c of counts) {
-      if (!totalsByDay.has(c.day)) totalsByDay.set(c.day, []);
-      totalsByDay.get(c.day)!.push([c.score, c.n]);
-    }
+      .bind(user?.id ?? "", g.game, dailyDay())
+      .all<PlayRow & { number: number }>(),
+    user
+      ? env.DB.prepare(
+          `SELECT c.day, c.score, c.n FROM daily_counts c
+             JOIN daily_plays p ON p.game = c.game AND p.day = c.day AND p.user_id = ? AND p.finished_at IS NOT NULL
+            WHERE c.game = ? AND c.slot = -1`,
+        )
+          .bind(user.id, g.game)
+          .all<{ day: string; score: number; n: number }>()
+          .then((r) => r.results)
+      : [],
+  ]);
+  const totalsByDay = new Map<string, ScoreCounts>();
+  for (const c of counts) {
+    if (!totalsByDay.has(c.day)) totalsByDay.set(c.day, []);
+    totalsByDay.get(c.day)!.push([c.score, c.n]);
   }
   return results.map((r) => ({
     day: r.day,
@@ -327,9 +341,8 @@ export async function leftovers(env: Env, g: DailyGame, user: User | null): Prom
 
 /** GET /api/<game>/daily/:day/results */
 export async function results(env: Env, g: DailyGame, day: string, user: User | null): Promise<DailyResults> {
-  const row = await getDay(env, g, day);
+  const [row, play] = await Promise.all([getDay(env, g, day), myPlay(env, g.game, day, user)]);
   if (!row) return { status: "not_found" };
-  const play = await myPlay(env, g.game, day, user);
   if (!play) return { status: "not_played", day, number: row.number };
   if (play.finished_at == null || play.total == null) return { status: "in_progress", day, number: row.number };
   // Just finished: read the counts fresh, so your own play is in them.

@@ -31,6 +31,7 @@ import { saveBallparkGame } from "./history";
 import { finishPlayStatements, startPlay } from "./daily";
 import { DAILY_GAME, DAILY_TIMER, dailyQuestions } from "../src/games/ballpark/dailySettings";
 import { USER_HEADER } from "./session";
+import { announceSaved } from "./db";
 import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 
 interface Player {
@@ -622,22 +623,25 @@ export class BallparkRoom extends DurableObject<Env> {
     // A game played alone isn't kept: it isn't in anyone's recent games or stats.
     if (players.length < 2) return;
     const userOf = new Map(players.map((p) => [p.id, p.userId!]));
+    const history = room.history;
     try {
-      room.gameId = await saveBallparkGame(this.env, {
-        settings: room.settings,
-        startedAt: room.startedAt ?? Date.now(),
-        finishedAt: Date.now(),
-        players: players.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
-        questions: room.history.map((r) => ({
-          questionId: r.questionId,
-          prompt: r.prompt,
-          unit: r.unit,
-          answer: r.answer,
-          guesses: r.results
-            .filter((g) => userOf.has(g.playerId))
-            .map((g) => ({ userId: userOf.get(g.playerId)!, guess: g.guess, pick: g.pick, points: g.points })),
-        })),
-      });
+      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
+        saveBallparkGame(env, {
+          settings: room.settings,
+          startedAt: room.startedAt ?? Date.now(),
+          finishedAt: Date.now(),
+          players: players.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
+          questions: history.map((r) => ({
+            questionId: r.questionId,
+            prompt: r.prompt,
+            unit: r.unit,
+            answer: r.answer,
+            guesses: r.results
+              .filter((g) => userOf.has(g.playerId))
+              .map((g) => ({ userId: userOf.get(g.playerId)!, guess: g.guess, pick: g.pick, points: g.points })),
+          })),
+        }),
+      );
     } catch (err) {
       console.error("Couldn't save the game", err);
     }
@@ -654,34 +658,36 @@ export class BallparkRoom extends DurableObject<Env> {
     const scores = history.map((r) => r.results.find((g) => g.playerId === player.id)?.points ?? 0);
     const finishedAt = Date.now();
     try {
-      room.gameId = await saveBallparkGame(
-        this.env,
-        {
-          settings: { ...room.settings, mode: "daily", day: daily.day, number: daily.number },
-          startedAt: room.startedAt ?? finishedAt,
-          finishedAt,
-          players: [{ userId: player.userId!, name: player.name, score: player.score }],
-          questions: history.map((r) => ({
-            questionId: r.questionId,
-            prompt: r.prompt,
-            unit: r.unit,
-            answer: r.answer,
-            guesses: r.results
-              .filter((g) => g.playerId === player.id)
-              .map((g) => ({ userId: player.userId!, guess: g.guess, pick: g.pick, points: g.points })),
-          })),
-          keepDisplayNames: true,
-        },
-        (gameId) =>
-          finishPlayStatements(this.env, {
-            game: DAILY_GAME,
-            day: daily.day,
-            userId: player.userId!,
-            total: player.score,
-            scores,
-            gameId,
+      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
+        saveBallparkGame(
+          env,
+          {
+            settings: { ...room.settings, mode: "daily", day: daily.day, number: daily.number },
+            startedAt: room.startedAt ?? finishedAt,
             finishedAt,
-          }),
+            players: [{ userId: player.userId!, name: player.name, score: player.score }],
+            questions: history.map((r) => ({
+              questionId: r.questionId,
+              prompt: r.prompt,
+              unit: r.unit,
+              answer: r.answer,
+              guesses: r.results
+                .filter((g) => g.playerId === player.id)
+                .map((g) => ({ userId: player.userId!, guess: g.guess, pick: g.pick, points: g.points })),
+            })),
+            keepDisplayNames: true,
+          },
+          (gameId) =>
+            finishPlayStatements(env, {
+              game: DAILY_GAME,
+              day: daily.day,
+              userId: player.userId!,
+              total: player.score,
+              scores,
+              gameId,
+              finishedAt,
+            }),
+        ),
       );
     } catch (err) {
       console.error("Couldn't save a Daily", err);

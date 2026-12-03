@@ -29,6 +29,7 @@ import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveGameSummary } from "./history";
 import { bestMissed, gridById, publicGrid, randomGrid, wordPoints } from "./dibs-data";
 import { USER_HEADER } from "./session";
+import { announceSaved } from "./db";
 import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 
 interface Player {
@@ -458,20 +459,22 @@ export class DibsRoom extends DurableObject<Env> {
     // A game played alone isn't kept: it isn't in anyone's recent games or stats.
     if (!grid || saved.length < 2) return;
     try {
-      room.gameId = await saveGameSummary(this.env, {
-        gameType: GAME,
-        // Only what the stats need (with the players' scores and places): the words stay in the room, for its
-        // "All words", until the next round.
-        settings: {
-          mode: "friends",
-          size: room.settings.size,
-          seconds: room.settings.seconds,
-          ...(this.mode() === "share" && { share: true }),
-        },
-        startedAt: room.startedAt ?? Date.now(),
-        finishedAt: Date.now(),
-        players: saved.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
-      });
+      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
+        saveGameSummary(env, {
+          gameType: GAME,
+          // Only what the stats need (with the players' scores and places): the words stay in the room, for its
+          // "All words", until the next round.
+          settings: {
+            mode: "friends",
+            size: room.settings.size,
+            seconds: room.settings.seconds,
+            ...(this.mode() === "share" && { share: true }),
+          },
+          startedAt: room.startedAt ?? Date.now(),
+          finishedAt: Date.now(),
+          players: saved.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
+        }),
+      );
     } catch (err) {
       console.error("Couldn't save a Dibs game", err);
     }

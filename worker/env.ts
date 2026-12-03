@@ -18,6 +18,16 @@ export interface Env {
   BETCHA_ROOMS: DurableObjectNamespace;
   /** The built React app (dist/), for serving its pages with their link previews (see previews.ts). */
   ASSETS: Fetcher;
-  /** The site's database (D1). See migrations/ for its tables. */
+  /**
+   * The site's database (D1). See migrations/ for its tables. In a request it's that request's session (db.ts), so
+   * reads can come from a nearby copy; in rooms and the nightly cron it's the database itself.
+   */
+  DB: D1Database | D1DatabaseSession;
+  /** In a request: run this after the response is sent (ctx.waitUntil), for writes nobody waits on. */
+  later?: (work: Promise<unknown>) => void;
+}
+
+/** What Cloudflare passes in (wrangler.toml): the database itself, before a request opens its session on it. */
+export interface Bindings extends Omit<Env, "DB" | "later"> {
   DB: D1Database;
 }

@@ -9,7 +9,7 @@ describe("GET /api/me", () => {
   it("makes a guest with a session cookie on the first visit", async () => {
     const res = await call("/api/me");
     expect(res.status).toBe(200);
-    const cookie = res.headers.get("set-cookie") ?? "";
+    const cookie = res.headers.getSetCookie().find((c) => c.startsWith("yak_session=")) ?? "";
     expect(cookie).toMatch(/^yak_session=s_[\w-]+; Path=\/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax$/);
     const me = (await res.json()) as { id: string; displayName: string | null };
     expect(me.id).toMatch(/^u_/);
@@ -19,7 +19,7 @@ describe("GET /api/me", () => {
   it("knows a returning guest by their cookie, without a new one", async () => {
     const guest = await newGuest();
     const res = await call("/api/me", { cookie: guest.cookie });
-    expect(res.headers.get("set-cookie")).toBeNull();
+    expect(res.headers.getSetCookie().filter((c) => c.startsWith("yak_session="))).toEqual([]);
     expect(((await res.json()) as { id: string }).id).toBe(guest.id);
   });
 
