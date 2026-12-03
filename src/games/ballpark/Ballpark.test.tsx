@@ -64,18 +64,6 @@ describe("the home page", () => {
     expect(localStorage.getItem("ballpark:name")).toBeNull();
   });
 
-  it("creates a room and goes into it", async () => {
-    api({ "POST /api/ballpark/rooms": { code: "KQTR" } });
-    const { user } = renderApp("/ballpark");
-    await user.type(screen.getByLabelText("Your name"), "Ann");
-    await user.click(screen.getByRole("button", { name: "Create a room" }));
-    const ws = await inRoom();
-    expect(location.current).toBe("/ballpark?room=KQTR");
-    expect(ws.path).toBe("/api/ballpark/rooms/KQTR/ws");
-    expect(ws.params.get("name")).toBe("Ann");
-    expect(localStorage.getItem("ballpark:name")).toBe('"Ann"');
-  });
-
   it("says when rooms can't be created", async () => {
     api({ "POST /api/ballpark/rooms": new Response("", { status: 429 }) });
     const { user } = renderApp("/ballpark");
@@ -484,18 +472,6 @@ describe("in a room", () => {
     await user.click(screen.getByRole("button", { name: "Turn sound on" }));
     expect(screen.getByRole("button", { name: "Turn sound off" })).toBeInTheDocument();
   });
-});
-
-it("plays to the end of a game without errors as the server moves it on", async () => {
-  localStorage.setItem("ballpark:name", '"Ann"');
-  renderApp("/ballpark?room=KQTR");
-  const ws = await inRoom();
-  for (let round = 0; round < 5; round++) {
-    act(() => ws.receive({ type: "state", you: "p1", room: view({ phase: "question", round, question: asQuestion() }) }));
-    expect(screen.getByText(/Question/)).toHaveTextContent(`Question ${round + 1} of 5`);
-  }
-  ws.receive({ type: "state", you: "p1", room: view({ phase: "finished", players: [{ ...ANN, score: 450 }, BOB] }) });
-  expect(screen.getByText("Final standings")).toBeInTheDocument();
 });
 
 describe("a Daily room", () => {

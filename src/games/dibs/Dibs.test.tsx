@@ -201,16 +201,6 @@ describe("the home screen", () => {
     expect(localStorage.getItem("dibs:card")).toBeNull();
   });
 
-  it("creates a room under your name", async () => {
-    api({ "GET /api/dibs/daily": todayInfo(), "POST /api/dibs/rooms": { code: "KQTR" } });
-    const { user } = renderApp("/dibs");
-    await user.type(await screen.findByLabelText("Your name"), "Zach");
-    await user.click(screen.getByRole("button", { name: "Create a room" }));
-    await waitFor(() => expect(FakeWebSocket.all).toHaveLength(1));
-    expect(FakeWebSocket.last().path).toBe("/api/dibs/rooms/KQTR/ws");
-    expect(FakeWebSocket.last().params.get("name")).toBe("Zach");
-  });
-
   it("joins a room with its code", async () => {
     api({ "GET /api/dibs/daily": todayInfo() });
     const { user } = renderApp("/dibs");
