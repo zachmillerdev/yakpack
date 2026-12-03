@@ -30,6 +30,7 @@ import type { Env } from "./env";
 import { newId, type User } from "./session";
 import { topPercent } from "../src/lib/daily/daily";
 import { DEFAULT_RACE_TIMER } from "../src/games/slice/protocol";
+import { memo } from "./memo";
 
 // ── Saving ────────────────────────────────────────────────────────────────
 
@@ -135,33 +136,28 @@ export async function saveGameSummary(
 /** GET /api/me/games: the visitor's most recent finished games of one kind (Ballpark unless `?type=` says). */
 export async function myGames(env: Env, user: User, gameType = "ballpark"): Promise<MyGame[]> {
   const { results } = await env.DB.prepare(
-    // For daily games, also count how many of the players of the same day's daily scored higher, the same and lower,
-    // to work out "Top N%" (topPercent, the same as the results page). Each daily play is its own game, marked in
-    // its settings JSON.
+    // For daily games, also how many of that day's players scored higher, the same and lower, to work out "Top N%"
+    // (topPercent, the same as the results page), from the day's score counts (daily_counts, slot -1: totals). Each
+    // daily play is its own game, marked in its settings JSON. CROSS JOIN starts from your own games (by the
+    // game_players_by_user index), not every game of the kind.
     `WITH mine AS (
        SELECT g.id, g.game_type, g.settings, g.finished_at, me.score, me.place,
               json_extract(g.settings, '$.mode') AS mode, json_extract(g.settings, '$.day') AS day
          FROM game_players me
-         JOIN games g ON g.id = me.game_id
+        CROSS JOIN games g ON g.id = me.game_id
         WHERE me.user_id = ? AND g.game_type = ?
         ORDER BY g.finished_at DESC
         LIMIT 200
-     ),
-     daily AS (
-       SELECT json_extract(g.settings, '$.day') AS day, p.score
-         FROM games g JOIN game_players p ON p.game_id = g.id
-        WHERE g.game_type = ? AND json_extract(g.settings, '$.mode') = 'daily'
-          AND json_extract(g.settings, '$.day') IN (SELECT day FROM mine WHERE mode = 'daily')
      )
      SELECT m.id, m.game_type, m.settings, m.finished_at, m.score, m.place,
             (SELECT COUNT(*) FROM game_players p WHERE p.game_id = m.id) AS player_count,
-            CASE WHEN m.mode = 'daily' THEN (SELECT COUNT(*) FROM daily d WHERE d.day = m.day AND d.score > m.score) END AS daily_higher,
-            CASE WHEN m.mode = 'daily' THEN (SELECT COUNT(*) FROM daily d WHERE d.day = m.day AND d.score = m.score) END AS daily_same,
-            CASE WHEN m.mode = 'daily' THEN (SELECT COUNT(*) FROM daily d WHERE d.day = m.day AND d.score < m.score) END AS daily_lower
+            CASE WHEN m.mode = 'daily' THEN (SELECT COALESCE(SUM(c.n), 0) FROM daily_counts c WHERE c.game = m.game_type AND c.day = m.day AND c.slot = -1 AND c.score > m.score) END AS daily_higher,
+            CASE WHEN m.mode = 'daily' THEN (SELECT COALESCE(SUM(c.n), 0) FROM daily_counts c WHERE c.game = m.game_type AND c.day = m.day AND c.slot = -1 AND c.score = m.score) END AS daily_same,
+            CASE WHEN m.mode = 'daily' THEN (SELECT COALESCE(SUM(c.n), 0) FROM daily_counts c WHERE c.game = m.game_type AND c.day = m.day AND c.slot = -1 AND c.score < m.score) END AS daily_lower
        FROM mine m
       ORDER BY m.finished_at DESC`,
   )
-    .bind(user.id, gameType, gameType)
+    .bind(user.id, gameType)
     .all<{
       id: string;
       game_type: string;
@@ -213,9 +209,32 @@ interface PlayerRow {
   score: number;
   place: number;
 }
-interface Loaded {
+export interface Loaded {
   game: GameRow;
   players: PlayerRow[];
+}
+
+/**
+ * Saved games, kept a minute per Worker instance: a finished game's results page is often opened by everyone who played
+ * it at once, and a link preview reads it too. A minute, not longer, since signing in moves a guest's games to their
+ * account (and a game's players are how its page knows which one is you).
+ */
+const loadedGames = memo<Loaded | null>(60_000, 500);
+const ballparkDetails = memo<[D1Result, D1Result]>(60_000, 500);
+
+/** A saved game and its players (best first), or null if there's no such game. One trip to the database. */
+export async function loadGame(env: Env, id: string): Promise<Loaded | null> {
+  const hit = loadedGames.get(id);
+  if (hit !== undefined) return hit;
+  const [games, players] = await env.DB.batch([
+    env.DB.prepare("SELECT id, game_type, settings, started_at, finished_at FROM games WHERE id = ?").bind(id),
+    env.DB.prepare("SELECT user_id, display_name, score, place FROM game_players WHERE game_id = ? ORDER BY place, display_name").bind(id),
+  ]);
+  const game = (games.results as GameRow[])[0];
+  const loaded = game ? { game, players: players.results as PlayerRow[] } : null;
+  // A game that isn't there yet may be about to be (its room is saving it): only found games are kept.
+  if (loaded) loadedGames.set(id, loaded);
+  return loaded;
 }
 
 /**
@@ -223,13 +242,9 @@ interface Loaded {
  * read in one trip to the database (each trip is a wait); only Ballpark needs a second, for its questions.
  */
 export async function gameResult(env: Env, id: string, viewer: User | null): Promise<GameResult | null> {
-  const [games, players] = await env.DB.batch([
-    env.DB.prepare("SELECT id, game_type, settings, started_at, finished_at FROM games WHERE id = ?").bind(id),
-    env.DB.prepare("SELECT user_id, display_name, score, place FROM game_players WHERE game_id = ? ORDER BY place, display_name").bind(id),
-  ]);
-  const game = (games.results as GameRow[])[0];
-  if (!game) return null;
-  const loaded: Loaded = { game, players: players.results as PlayerRow[] };
+  const loaded = await loadGame(env, id);
+  if (!loaded) return null;
+  const { game } = loaded;
   if (game.game_type === "ballpark") return ballparkGame(env, loaded, viewer);
   if (game.game_type === "slice") return sliceGame(loaded, viewer);
   if (game.game_type === GAME) return herNameGame(loaded, viewer);
@@ -245,12 +260,18 @@ export async function gameResult(env: Env, id: string, viewer: User | null): Pro
 async function ballparkGame(env: Env, { game, players: playerRows }: Loaded, viewer: User | null): Promise<BallparkGameResult> {
   const id = game.id;
   // These two queries don't depend on each other, so send them together.
-  const [questions, guesses] = await env.DB.batch([
-    env.DB.prepare("SELECT position, question_id, prompt, unit, answer FROM ballpark_questions WHERE game_id = ? ORDER BY position").bind(
-      id,
-    ),
-    env.DB.prepare("SELECT position, user_id, guess, pick, points FROM ballpark_guesses WHERE game_id = ?").bind(id),
-  ]);
+  let details = ballparkDetails.get(id);
+  if (!details) {
+    const [questions, guesses] = await env.DB.batch([
+      env.DB.prepare("SELECT position, question_id, prompt, unit, answer FROM ballpark_questions WHERE game_id = ? ORDER BY position").bind(
+        id,
+      ),
+      env.DB.prepare("SELECT position, user_id, guess, pick, points FROM ballpark_guesses WHERE game_id = ?").bind(id),
+    ]);
+    details = [questions, guesses];
+    ballparkDetails.set(id, details);
+  }
+  const [questions, guesses] = details;
 
   const index = new Map(playerRows.map((p, i) => [p.user_id, i]));
   const guessRows = guesses.results as { position: number; user_id: string; guess: number | null; pick: string | null; points: number }[];

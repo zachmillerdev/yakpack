@@ -423,6 +423,8 @@ describe("Name them all", () => {
     expect(screen.getAllByRole("listitem").map((li) => li.firstChild?.textContent)).toEqual(["Frida Kahlo", "Beyoncé", "Cleopatra"]);
     expect(screen.getByText("named").previousSibling).toHaveTextContent("3");
     act(() => void vi.advanceTimersByTime(3500));
-    await waitFor(() => expect(calls.find((c) => c.method === "POST")?.body).toEqual({ ids: [36153, 5588] }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "POST" && c.path === "/api/her-name/list")?.body).toEqual({ ids: [36153, 5588] }),
+    );
   });
 });

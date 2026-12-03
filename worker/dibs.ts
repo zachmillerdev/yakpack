@@ -77,6 +77,7 @@ const STATS_CACHE_SECONDS = 300;
 /**
  * Your games with friends (not Dailies): how many you've played, and how often you finished 1st, 2nd and 3rd (a tie
  * counts as the shared place). Games where you were the only player are left out, so practice doesn't count as a win.
+ * CROSS JOIN starts from your own games (by the game_players_by_user index), not every Dibs game.
  */
 export async function dibsStats(env: Env, userId: string): Promise<DibsStats> {
   const row = await env.DB.prepare(
@@ -84,7 +85,8 @@ export async function dibsStats(env: Env, userId: string): Promise<DibsStats> {
             COALESCE(SUM(p.place = 1), 0) AS first,
             COALESCE(SUM(p.place = 2), 0) AS second,
             COALESCE(SUM(p.place = 3), 0) AS third
-       FROM game_players p JOIN games g ON g.id = p.game_id
+       FROM game_players p
+      CROSS JOIN games g ON g.id = p.game_id
       WHERE p.user_id = ? AND g.game_type = ? AND json_extract(g.settings, '$.mode') = 'friends'
         AND (SELECT COUNT(*) FROM game_players o WHERE o.game_id = g.id) > 1`,
   )

@@ -1,7 +1,6 @@
 // Reading a game's dailies from the server (GET /api/<game>/daily…, see worker/index.ts), and sharing a result.
 // Each game sets this up with its own DailyInfo (Slice's in src/games/slice/lib/dailyApi.ts).
 import type { DailyLeftover, DailyOverview, DailyResults, DailyToday } from "../apiTypes";
-import { ensureSession } from "../session";
 import { withTimeout } from "../timeout";
 import { topBand, topPercent } from "./daily";
 
@@ -73,8 +72,6 @@ export function scaleMax(max: number | null, counts: [number, number][]): number
  * deploy, say), is tried once more before giving up, so a card never sits on "Loading…" for good.
  */
 async function get<T>(path: string): Promise<T> {
-  // A read needn't wait for the session: without one there's nothing saved to read yet.
-  void ensureSession();
   for (let attempt = 1; ; attempt++) {
     try {
       return await withTimeout(async (signal) => {

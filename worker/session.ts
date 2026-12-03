@@ -1,7 +1,9 @@
-// Who is this visitor? Every browser gets a guest user the first time it calls GET /api/me, and a cookie
-// that identifies it from then on. The cookie holds a random secret token; the database stores only the
+// Who is this visitor? A browser gets a guest user the first time it saves something (POST /api/me, which the app
+// calls before its first save), and a cookie that identifies it from then on. Just looking around makes no one, so
+// visits that never save (most of them, bots included) cost the database nothing. The cookie holds a random secret token; the database stores only the
 // token's SHA-256 hash, so someone who reads the database still can't sign in as anyone.
 import type { Env } from "./env";
+import { memo } from "./memo";
 
 const COOKIE = "yak_session";
 
@@ -15,6 +17,8 @@ export interface User {
   displayName: string | null;
   /** Set when the user is signed in with Google (auth.ts); null for a guest. */
   account: { googleSub: string; name: string | null; email: string | null } | null;
+  /** When they were last here (users.last_seen_at), if read with them. */
+  lastSeenAt?: number;
 }
 
 /** A random id with a readable prefix, like "u_k3j9…". */
@@ -53,22 +57,33 @@ interface UserRow {
   google_sub: string | null;
   account_name: string | null;
   email: string | null;
+  last_seen_at: number;
 }
 
-const USER_COLUMNS = "u.id, u.display_name, u.merged_into, u.google_sub, u.account_name, u.email";
+const USER_COLUMNS = "u.id, u.display_name, u.merged_into, u.google_sub, u.account_name, u.email, u.last_seen_at";
 
 const toUser = (row: UserRow): User => ({
   id: row.id,
   displayName: row.display_name,
   account: row.google_sub ? { googleSub: row.google_sub, name: row.account_name, email: row.email } : null,
+  lastSeenAt: row.last_seen_at,
 });
 
+/**
+ * Who each session is, kept a minute per Worker instance: nearly every request starts by asking, and it rarely
+ * changes. Signing out drops it here (endSession) and deletes the cookie, so it can't be used after. `fresh` skips it,
+ * for GET /api/me, which shows your name and account.
+ */
+const sessionCache = memo<{ user: User; expiresAt: number }>(60_000, 5_000);
+
 /** The signed-in user for this request, or null if there's no valid session cookie. */
-export async function currentUser(request: Request, env: Env): Promise<User | null> {
+export async function currentUser(request: Request, env: Env, { fresh = false } = {}): Promise<User | null> {
   const token = readCookie(request);
   if (!token) return null;
   const hash = await sha256(token);
   const now = Date.now();
+  const cached = sessionCache.get(hash);
+  if (cached && !fresh && cached.expiresAt > now) return cached.user;
   const session = await env.DB.prepare(
     `SELECT ${USER_COLUMNS}, s.expires_at
        FROM sessions s JOIN users u ON u.id = s.user_id
@@ -76,16 +91,16 @@ export async function currentUser(request: Request, env: Env): Promise<User | nu
   )
     .bind(hash, now)
     .first<UserRow & { expires_at: number }>();
-  if (!session) return null;
+  if (!session) {
+    sessionCache.delete(hash);
+    return null;
+  }
 
   // Keep active visitors signed in: push the expiry back once it's within 30 days.
-  if (session.expires_at - now < 30 * DAY_MS) {
-    await later(
-      env,
-      env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?")
-        .bind(now + SESSION_DAYS * DAY_MS, hash)
-        .run(),
-    );
+  let expiresAt = session.expires_at;
+  if (expiresAt - now < 30 * DAY_MS) {
+    expiresAt = now + SESSION_DAYS * DAY_MS;
+    await later(env, env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?").bind(expiresAt, hash).run());
   }
 
   // A guest that was merged into another account follows the merge (at most a few hops).
@@ -97,7 +112,9 @@ export async function currentUser(request: Request, env: Env): Promise<User | nu
     if (!next) break;
     user = next;
   }
-  return toUser(user);
+  const found = toUser(user);
+  sessionCache.set(hash, { user: found, expiresAt });
+  return found;
 }
 
 /**
@@ -105,7 +122,7 @@ export async function currentUser(request: Request, env: Env): Promise<User | nu
  * created, `setCookie` is the Set-Cookie header to send back.
  */
 export async function getOrCreateUser(request: Request, env: Env): Promise<{ user: User; setCookie?: string } | "rate_limited"> {
-  const existing = await currentUser(request, env);
+  const existing = await currentUser(request, env, { fresh: true });
   if (existing) return { user: existing };
 
   if (env.USER_LIMITER) {
@@ -141,10 +158,11 @@ export async function newSession(env: Env, userId: string): Promise<{ statement:
 /** End this browser's session (signing out): its row goes, and the Set-Cookie header that clears the cookie. */
 export async function endSession(request: Request, env: Env): Promise<string> {
   const token = readCookie(request);
-  if (token)
-    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?")
-      .bind(await sha256(token))
-      .run();
+  if (token) {
+    const hash = await sha256(token);
+    sessionCache.delete(hash);
+    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(hash).run();
+  }
   return `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 }
 
@@ -154,7 +172,14 @@ export async function later(env: Env, work: Promise<unknown>): Promise<void> {
   else await work;
 }
 
-/** Record that a user was just here. */
-export async function touchUser(env: Env, userId: string): Promise<void> {
-  await env.DB.prepare("UPDATE users SET last_seen_at = ? WHERE id = ?").bind(Date.now(), userId).run();
+/** Drop this browser's session from the cache, after signing in changes who it is. */
+export async function forgetCachedSession(request: Request): Promise<void> {
+  const token = readCookie(request);
+  if (token) sessionCache.delete(await sha256(token));
+}
+
+/** Record that a user was here today: a write at most once a day each, since nothing needs it closer than that. */
+export async function touchUser(env: Env, user: User): Promise<void> {
+  if (user.lastSeenAt != null && Date.now() - user.lastSeenAt < DAY_MS) return;
+  await env.DB.prepare("UPDATE users SET last_seen_at = ? WHERE id = ?").bind(Date.now(), user.id).run();
 }

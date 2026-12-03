@@ -7,6 +7,7 @@
 import type { Env } from "./env";
 import { DAILY_ROUNDS, ROUND_SECONDS } from "../src/games/her-name/settings";
 import { dailyQuestions } from "../src/games/ballpark/dailySettings";
+import { loadGame } from "./history";
 
 interface Preview {
   title: string;
@@ -141,14 +142,13 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
 /** "Zach won Slice with 512 points", from the saved game. Null if it can't be found. */
 async function resultsPreview(env: Env, game: Preview & { name: string }, id: string): Promise<Preview | null> {
   try {
-    const rows = await env.DB.prepare(
-      `SELECT g.settings, p.display_name AS name, p.score, p.place
-         FROM games g JOIN game_players p ON p.game_id = g.id
-        WHERE g.id = ? ORDER BY p.place, p.display_name`,
-    )
-      .bind(id)
-      .all<{ settings: string; name: string; score: number; place: number }>();
-    const players = rows.results;
+    const loaded = await loadGame(env, id);
+    const players = (loaded?.players ?? []).map((p) => ({
+      settings: loaded!.game.settings,
+      name: p.display_name,
+      score: p.score,
+      place: p.place,
+    }));
     if (!players.length) return null;
     if (game.name === "Her name") {
       const number = Number((JSON.parse(players[0].settings || "{}") as { number?: number }).number) || null;

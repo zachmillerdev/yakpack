@@ -20,6 +20,7 @@ import {
 } from "../src/lib/daily/daily";
 import type { DailyLeftover, DailyOverview, DailyPlay, DailyResults, DailyToday } from "../src/lib/apiTypes";
 import type { DailyGame } from "../src/lib/daily/daily";
+import { memo } from "./memo";
 
 export type { DailyGame };
 import type { Env } from "./env";
@@ -124,10 +125,16 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
   await env.DB.batch(statements);
 }
 
+/** Each day's pie, kept an hour per Worker instance: the most read row of all, and picked once, never changed. */
+const days = memo<DailyRow>(60 * 60 * 1000);
+
 /** One day's pie, or null if there's none (a future day, or before the first one). Picks today's if it's missing. */
 export async function getDay(env: Env, g: DailyGame, day: string): Promise<DailyRow | null> {
   const today = dailyDay();
   if (day > today) return null;
+  const key = `${g.game}:${day}`;
+  const hit = days.get(key);
+  if (hit) return hit;
   const read = () =>
     env.DB.prepare("SELECT day, number, item_ids FROM daily WHERE game = ? AND day = ?").bind(g.game, day).first<DailyDbRow>();
   let row = await read();
@@ -135,7 +142,10 @@ export async function getDay(env: Env, g: DailyGame, day: string): Promise<Daily
     await ensureDays(env, g, today, 1);
     row = await read();
   }
-  return row ? toRow(row) : null;
+  if (!row) return null;
+  const found = toRow(row);
+  days.set(key, found);
+  return found;
 }
 
 // ── Counts (for percentiles) ─────────────────────────────────────────────

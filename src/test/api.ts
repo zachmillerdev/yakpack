@@ -11,6 +11,7 @@ export interface ApiCall {
 
 const DEFAULT_ROUTES: Record<string, Reply> = {
   "GET /api/me": { id: "u_me", displayName: null, account: null },
+  "POST /api/me": { id: "u_me", displayName: null, account: null },
 };
 
 let routes: Record<string, Reply> = { ...DEFAULT_ROUTES };

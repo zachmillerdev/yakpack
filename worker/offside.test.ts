@@ -23,6 +23,7 @@ import type { DailyToday, OffsideFriendsResult, OffsideGameResult } from "../src
 import type { RoomView } from "../src/games/offside/protocol";
 import { call, connect, getJson, newGuest } from "./test/helpers";
 import { createRoom, editRoom, eventually, join as joinRoom, readRoom, roomStub, type Player } from "./test/rooms";
+import { forgetMemos } from "./memo";
 
 const post = (path: string, cookie: string, body?: unknown) =>
   call(path, {
@@ -94,6 +95,7 @@ describe("the Daily", () => {
     await env.DB.prepare("UPDATE daily SET item_ids = ? WHERE game = 'offside' AND day = ?")
       .bind(JSON.stringify([id]), day)
       .run();
+    forgetMemos(); // The day was read (and kept) before the change.
     try {
       const q = getDailyQuestion(id)!;
       // Over the limit, or (with a filter) two picks that don't fit, among the best team's first three.
@@ -108,6 +110,7 @@ describe("the Daily", () => {
       if (filterOf(q)) expect(result.score).toBe(q.best.slice(0, 3).reduce((n, p) => n + getPlayer(p)![q.most], 0));
     } finally {
       await env.DB.prepare("UPDATE daily SET item_ids = ? WHERE game = 'offside' AND day = ?").bind(item_ids, day).run();
+      forgetMemos();
     }
   });
 });

@@ -16,7 +16,7 @@
 // - a new Google account: the guest this browser was playing as becomes the account, with everything it already had.
 //   (A browser signed in as another account gets a new user instead.)
 import type { Env } from "./env";
-import { currentUser, newId, newSession, type User } from "./session";
+import { currentUser, forgetCachedSession, newId, newSession, type User } from "./session";
 
 const GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN = "https://oauth2.googleapis.com/token";
@@ -155,6 +155,8 @@ export async function finishGoogle(request: Request, env: Env): Promise<Response
   if (!claims) return redirect(back(true), [clear]);
 
   const setCookie = await signIn(request, env, claims);
+  // Who this browser's session is may have changed (a guest became an account), so it's read fresh next time.
+  await forgetCachedSession(request);
   return redirect(back(), setCookie ? [clear, setCookie] : [clear]);
 }
 
@@ -164,7 +166,8 @@ export async function finishGoogle(request: Request, env: Env): Promise<Response
  */
 async function signIn(request: Request, env: Env, claims: GoogleClaims): Promise<string | null> {
   const db = env.DB;
-  const current: User | null = await currentUser(request, env);
+  // Fresh, not cached: who this browser is decides what signing in does.
+  const current: User | null = await currentUser(request, env, { fresh: true });
   const name = claims.given_name ?? claims.name ?? null;
   const email = claims.email && claims.email_verified !== false ? claims.email : null;
   const known = await db.prepare("SELECT id FROM users WHERE google_sub = ?").bind(claims.sub).first<string>("id");

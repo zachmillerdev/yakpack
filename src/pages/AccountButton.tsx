@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import type { Me } from "../lib/apiTypes";
-import { ensureSession } from "../lib/session";
+import { fetchMe } from "../lib/session";
 import { isTvBrowser } from "../lib/tvBrowser";
 import styles from "./AccountButton.module.css";
 
@@ -22,7 +22,7 @@ export default function AccountButton() {
 
   useEffect(() => {
     let cancelled = false;
-    void ensureSession().then((m) => !cancelled && setMe(m));
+    void fetchMe().then((m) => !cancelled && setMe(m));
     return () => {
       cancelled = true;
     };

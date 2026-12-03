@@ -107,8 +107,6 @@ export function statsChanged(): void {
 
 /** Your games with friends, and how often you came 1st, 2nd and 3rd. */
 export async function fetchStats(): Promise<DibsStats> {
-  // A read needn't wait for the session: without one there's nothing saved to read yet.
-  void ensureSession();
   let since: string | null = null;
   try {
     since = localStorage.getItem(STATS_SINCE_KEY);

@@ -222,7 +222,7 @@ The screens. These render the real app (`src/test/render.tsx` puts `App` in a me
 
 The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: a local D1 database with every migration applied (`test/setup.ts`), real Durable Objects, and the rate limits. Each test file starts with an empty database, shared by the tests in that file. `test/helpers.ts` makes guests (with session cookies) and WebSocket clients; `test/rooms.ts` joins rooms and reaches into a room's Durable Object (to move a clock into the past, then run its alarm). The Claude API key is a stand-in (`test-key`), so no test can call the real API; grading tests fake Claude's replies.
 
-- `session.test.ts`: guest users and session cookies (only a hash stored, expiry pushed back, merged guests, the rate limit).
+- `session.test.ts`: guest users and session cookies (made only before a save, only a hash stored, expiry pushed back, merged guests, the rate limit).
 - `dibs.test.ts`: Dibs' grids and points, the Daily (themes not repeated within 10 days, only real words counted, saved once) and rooms (first to claim a word gets it, the clock, saving, play again, back to the lobby, kicking, cleanup).
 - `her-name.test.ts`: Her name's roll call (two rounds a day, never the same group; starting, finishing once, Top % and streaks; bad saves refused) and the Name them all list (once each, moved on sign-in).
 - `auth.test.ts`: signing in with Google (Google's token endpoint faked): a guest becomes the account, a new browser joins it bringing its guest games, cancelled or tampered sign-ins change nothing, safe return pages, signing out.
@@ -313,7 +313,7 @@ To try the nightly run locally: `npx wrangler dev --test-scheduled`, then open `
 
 The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to the Worker as `env.DB` (see `[[d1_databases]]` in `wrangler.toml`). It holds:
 
-- `users` and `sessions`: every browser gets a guest user and a session cookie (`yak_session`) on its first `GET /api/me`. The cookie holds a random token; only its SHA-256 hash is stored. Signing in with Google adds `google_sub`, `email` and `account_name` to the user (see [Signing in](#signing-in-with-google)).
+- `users` and `sessions`: a browser gets a guest user and a session cookie (`yak_session`) before its first save (`POST /api/me`, which the app sends through `ensureSession()` before joining a room, starting a Daily, voting or saving a Her name list). Just looking around makes no one: `GET /api/me` answers `null` without a session. `last_seen_at` is written at most once a day. The cookie holds a random token; only its SHA-256 hash is stored. Signing in with Google adds `google_sub`, `email` and `account_name` to the user (see [Signing in](#signing-in-with-google)).
 - `games` and `game_players`: one row per finished game of any kind, and who played it. Shared by every game. A game played alone in a room isn't saved (Dailies are).
 - `ballpark_questions` and `ballpark_guesses`: Ballpark's details for each game, saved by the room when the host finishes the game, in one transaction.
 - `think_twice_progress`: not used yet.
@@ -330,6 +330,8 @@ npx wrangler d1 execute DB --remote --command "SELECT category_id, SUM(vote = 1)
 Pages: `/ballpark/history` lists your games, and `/ballpark/results/<id>` shows one game question by question (anyone with the link can see it). Slice has the same pair: `/slice/history` and `/slice/results/<id>`, category by category. `GET /api/games/:id` answers for either kind of game, with a `gameType` field, and each results page only shows its own kind.
 
 **Copies near players:** the database lives in the eastern US, and read replication keeps read-only copies around the world, so players far away (like in Asia) get faster reads. It's turned on in the Cloudflare dashboard (D1 → `games-db` → Settings → Read replication). Each request's queries run in a D1 session (`worker/db.ts`) that starts from the newest database state the browser has seen, kept in a `yak_db` cookie, so a copy that's behind it is never used and you always see your own saves. Rooms save games themselves, so they send that bookmark over the WebSocket after saving (a `saved` message), and the page stores it in the same cookie. Writes nobody waits on (like `last_seen_at`) happen after the response is sent.
+
+**Kept in memory:** each Worker instance keeps a few reads for a while (`worker/memo.ts`), since nearly every request needs them and they rarely change: each day's puzzle (an hour; picked once and never changed), who a session is (a minute; `GET /api/me` and signing in always read it fresh), saved games for results pages and link previews (a minute, since signing in moves a guest's games to their account), and the Woman of the day (10 minutes, since the nightly run may rewrite a summary). Worker tests start each test with them empty (`worker/test/setup.ts`); a test that changes the database partway through calls `forgetMemos()`.
 
 **Changing the tables:** never edit a migration that has already run. Add a new numbered file in `migrations/` (or run `npx wrangler d1 migrations create DB <name>`), then:
 

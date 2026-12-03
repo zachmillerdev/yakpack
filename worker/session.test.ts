@@ -1,4 +1,4 @@
-// Guest users and their session cookies (session.ts), through GET /api/me.
+// Guest users and their session cookies (session.ts), through /api/me: POST makes a guest, GET only looks.
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { call, getJson, newGuest } from "./test/helpers";
@@ -6,8 +6,17 @@ import { call, getJson, newGuest } from "./test/helpers";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 describe("GET /api/me", () => {
-  it("makes a guest with a session cookie on the first visit", async () => {
+  it("makes no one for a visit that only looks", async () => {
+    const before = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first<number>("n");
     const res = await call("/api/me");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toBeNull();
+    expect(res.headers.getSetCookie().filter((c) => c.startsWith("yak_session="))).toEqual([]);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first<number>("n")).toBe(before);
+  });
+
+  it("makes a guest with a session cookie before the first save", async () => {
+    const res = await call("/api/me", { method: "POST" });
     expect(res.status).toBe(200);
     const cookie = res.headers.getSetCookie().find((c) => c.startsWith("yak_session=")) ?? "";
     expect(cookie).toMatch(/^yak_session=s_[\w-]+; Path=\/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax$/);
@@ -32,12 +41,13 @@ describe("GET /api/me", () => {
   });
 
   it("makes a new guest for an unknown or expired cookie", async () => {
-    const unknown = await getJson<{ id: string }>("/api/me", "yak_session=s_nope");
+    const post = (cookie: string) => call("/api/me", { method: "POST", cookie }).then((r) => r.json() as Promise<{ id: string }>);
+    const unknown = await post("yak_session=s_nope");
     const guest = await newGuest();
     await env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE user_id = ?")
       .bind(Date.now() - 1, guest.id)
       .run();
-    const again = await getJson<{ id: string }>("/api/me", guest.cookie);
+    const again = await post(guest.cookie);
     expect(again.id).not.toBe(guest.id);
     expect(unknown.id).not.toBe(guest.id);
   });
@@ -67,14 +77,22 @@ describe("GET /api/me", () => {
     expect(seen!).toBeGreaterThan(Date.now() - 60_000);
   });
 
-  it("only answers GET", async () => {
-    expect((await call("/api/me", { method: "POST" })).status).toBe(405);
+  it("writes when a guest was last seen at most once a day", async () => {
+    const guest = await newGuest();
+    const recent = Date.now() - 60 * 60 * 1000;
+    await env.DB.prepare("UPDATE users SET last_seen_at = ? WHERE id = ?").bind(recent, guest.id).run();
+    await call("/api/me", { cookie: guest.cookie });
+    expect(await env.DB.prepare("SELECT last_seen_at FROM users WHERE id = ?").bind(guest.id).first<number>("last_seen_at")).toBe(recent);
+  });
+
+  it("only answers GET and POST", async () => {
+    expect((await call("/api/me", { method: "PUT" })).status).toBe(405);
   });
 
   it("limits how many guests one address can make", async () => {
     const headers = { "cf-connecting-ip": "203.0.113.7" };
     const statuses: number[] = [];
-    for (let i = 0; i < 21; i++) statuses.push((await call("/api/me", { headers })).status);
+    for (let i = 0; i < 21; i++) statuses.push((await call("/api/me", { method: "POST", headers })).status);
     expect(statuses.slice(0, 20).every((s) => s === 200)).toBe(true);
     expect(statuses[20]).toBe(429);
   });

@@ -43,7 +43,7 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
     getDay(env, HER_NAME_DAILY, day),
     hasFinished(env, GAME, day, user),
     // For finishing: the day's Woman of the day, to count her if you named her.
-    finishing ? env.DB.prepare("SELECT woman_id FROM her_name_featured WHERE day = ?").bind(day).first<{ woman_id: number }>() : null,
+    finishing ? featuredOn(env, day) : null,
   ]);
   if (!row) return json({ error: "not_found" }, 404);
   if (finished) return json({ error: "finished" }, 409);
@@ -57,7 +57,7 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
   if (!rounds) return json({ error: "bad_request" }, 400);
   const total = rounds.reduce((sum, r) => sum + r.points, 0);
   // Named the day's Woman of the day (in any round): one more in her count.
-  const namedHer = featured != null && rounds.some((r) => r.named.includes(featured.woman_id));
+  const namedHer = featured != null && rounds.some((r) => r.named.includes(featured.id));
   const finishedAt = Date.now();
   const gameId = await saveGameSummary(
     env,

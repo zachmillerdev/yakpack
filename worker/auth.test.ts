@@ -159,15 +159,13 @@ describe("coming back from Google", () => {
   });
 });
 
-it("signs out: the session ends, and the browser is a fresh guest", async () => {
+it("signs out: the session ends, and the browser is no one until it saves", async () => {
   const guest = await newGuest();
   googleSays({ sub: "g-out", email: "out@example.com" });
   await signIn(guest.cookie);
   const res = await worker.fetch(new Request(`${ORIGIN}/api/auth/signout`, { method: "POST", headers: { cookie: guest.cookie } }), env);
   expect(res.status).toBe(200);
   expect(res.headers.get("set-cookie")).toMatch(/^yak_session=; Path=\/; Max-Age=0/);
-  const after = await me(guest.cookie);
-  expect(after.id).not.toBe(guest.id);
-  expect(after.account).toBeNull();
+  expect(await me(guest.cookie)).toBeNull();
   expect((await worker.fetch(new Request(`${ORIGIN}/api/auth/signout`), env)).status).toBe(405);
 });

@@ -36,7 +36,7 @@ import { findRoom, openRoom } from "./room-codes";
 import type { Me } from "../src/lib/apiTypes";
 import type { Bindings, Env } from "./env";
 import { gameResult, myGames } from "./history";
-import { USER_HEADER, currentUser, endSession, getOrCreateUser, later, touchUser } from "./session";
+import { USER_HEADER, currentUser, endSession, getOrCreateUser, later, touchUser, type User } from "./session";
 import { openSession, withBookmark } from "./db";
 import { finishGoogle, startGoogle } from "./auth";
 import { castVote, myVotes } from "./votes";
@@ -92,18 +92,28 @@ function json(data: unknown, status = 200, extraHeaders: Record<string, string> 
   });
 }
 
+/**
+ * GET /api/me: who you are, or null without a session (it makes no one). POST /api/me: the same, making you a guest
+ * first if you aren't anyone yet; the app calls it before its first save.
+ */
 async function me(request: Request, env: Env): Promise<Response> {
-  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
-  const result = await getOrCreateUser(request, env);
-  if (result === "rate_limited") return json({ error: "rate_limited" }, 429);
-  await later(env, touchUser(env, result.user.id));
-  const { account } = result.user;
+  let user: User | null;
+  let setCookie: string | undefined;
+  if (request.method === "GET") user = await currentUser(request, env, { fresh: true });
+  else if (request.method === "POST") {
+    const result = await getOrCreateUser(request, env);
+    if (result === "rate_limited") return json({ error: "rate_limited" }, 429);
+    ({ user, setCookie } = result);
+  } else return json({ error: "method_not_allowed" }, 405);
+  if (!user) return json(null);
+  if (!setCookie) await later(env, touchUser(env, user));
+  const { account } = user;
   const body: Me = {
-    id: result.user.id,
-    displayName: result.user.displayName,
+    id: user.id,
+    displayName: user.displayName,
     account: account ? { name: account.name, email: account.email } : null,
   };
-  return json(body, 200, result.setCookie ? { "set-cookie": result.setCookie } : {});
+  return json(body, 200, setCookie ? { "set-cookie": setCookie } : {});
 }
 
 /** Turn a puzzle's HTML into plain text for the grader. */

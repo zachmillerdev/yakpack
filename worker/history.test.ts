@@ -96,6 +96,14 @@ describe("Ballpark games", () => {
     await daily(b.id, 100);
     await daily(b.id, 999, "2026-01-02");
     await daily(me.id, 500);
+    // The day's score counts, as saving a real Daily records them (finishPlayStatements).
+    for (const [day, score] of [
+      ["2026-01-01", 900],
+      ["2026-01-01", 100],
+      ["2026-01-02", 999],
+      ["2026-01-01", 500],
+    ] as const)
+      await env.DB.prepare("INSERT INTO daily_counts (game, day, slot, score, n) VALUES ('ballpark', ?, -1, ?, 1)").bind(day, score).run();
     const [mine] = await getJson<MyGame[]>("/api/me/games?type=ballpark", me.cookie);
     expect(mine.topPercent).toBe(50);
     expect(await displayName(me.id)).toBeNull();

@@ -13,6 +13,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import FEATURED from "../src/games/her-name/data/featured.json";
 import { levelOf } from "../src/games/her-name/categories";
 import type { Env } from "./env";
+import { memo } from "./memo";
 
 /** [Wikidata number, English Wikipedia title], best known first, by category. */
 const CANDIDATES = FEATURED as unknown as Record<string, [number, string][]>;
@@ -50,7 +51,18 @@ interface FeaturedRow {
   wiki_url: string;
 }
 
+/** Each day's Woman of the day, kept 10 minutes per Worker instance (the nightly run may rewrite a summary). */
+const featured = memo<FeaturedWoman | null>(10 * 60 * 1000);
+
 export async function featuredOn(env: Env, day: string): Promise<FeaturedWoman | null> {
+  const hit = featured.get(day);
+  if (hit !== undefined) return hit;
+  const woman = await readFeatured(env, day);
+  featured.set(day, woman);
+  return woman;
+}
+
+async function readFeatured(env: Env, day: string): Promise<FeaturedWoman | null> {
   const r = await env.DB.prepare(
     "SELECT woman_id, name, description, summary, photo_url, photo_credit, photo_page, wiki_url FROM her_name_featured WHERE day = ?",
   )
@@ -142,6 +154,7 @@ export async function ensureFeatured(env: Env, through: string): Promise<void> {
            ON CONFLICT (game, day, slot, score) DO NOTHING`,
         ).bind(day, NAMED_HER_SLOT, woman.id),
       ]);
+      featured.delete(day);
       lastFeatured.set(woman.id, day);
       filled.add(day);
     } catch (err) {
@@ -162,6 +175,7 @@ export async function ensureFeatured(env: Env, through: string): Promise<void> {
       await env.DB.prepare("UPDATE her_name_featured SET summary = ? WHERE day = ?")
         .bind(await writeSummary(env, page), row.day)
         .run();
+      featured.delete(row.day);
     } catch (err) {
       console.error("Woman of the day summary redo", row.day, err);
     }
