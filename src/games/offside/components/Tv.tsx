@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import { PLAYER_COLORS, type Answer, type PublicPlayer, type RoomView, type ShownPick } from "../protocol";
 import { STATS, shortCount } from "../settings";
-import { getPlayer, questionLine, questionNote, questionTitle, ruleCell, ruleHeading, type Round } from "../data";
+import { getPlayer, questionTitle, ruleCell, ruleHeading, type Round } from "../data";
 import { CALL_MS, CHECK_MS, checkOrder, varMs } from "../lib/var";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useTicks } from "../../ballpark/lib/useSounds";
@@ -132,7 +132,6 @@ function TvQuestion({ room }: { room: RoomView }) {
   return (
     <div className={tv.center}>
       <h2 className={tv.title}>{questionTitle(q)}</h2>
-      {questionNote(q) && <p className={tv.note}>{questionNote(q)}</p>}
       <p className={tv.rule}>{ruleTitle(q)}</p>
       {room.deadline && secondsLeft != null && (
         <div className={tv.clock}>
@@ -225,7 +224,7 @@ function TvReveal({ room, onDone }: { room: RoomView; onDone: () => void }) {
   return (
     <div className={tv.var}>
       <p className={tv.small}>
-        {questionLine(q)} · <span className={tv.smallRule}>{ruleTitle(q)}</span>
+        {questionTitle(q)} · <span className={tv.smallRule}>{ruleTitle(q)}</span>
       </p>
       <div className={tv.varRow}>
         <div className={tv.monitor} aria-live="polite">
@@ -298,7 +297,7 @@ function TvBoard({ room }: { room: RoomView }) {
   return (
     <div className={tv.var}>
       <p className={tv.small}>
-        {questionLine(q)} · <span className={tv.smallRule}>{ruleTitle(q)}</span>
+        {questionTitle(q)} · <span className={tv.smallRule}>{ruleTitle(q)}</span>
       </p>
       {room.best && (
         <div className={tv.best}>

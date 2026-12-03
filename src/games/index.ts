@@ -52,7 +52,7 @@ export const GAMES: Game[] = [
   {
     slug: "offside",
     title: "Offside",
-    tagline: "Pick Premier League players that rack up the biggest number, without going offside.",
+    tagline: "Pick players from Europe's top leagues since 2012–13 that rack up the biggest number, without going offside.",
     modes: ["daily", "friends"],
     Component: lazyPage(() => import("./offside/Offside")),
   },

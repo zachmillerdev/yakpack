@@ -19,7 +19,7 @@ import type { BackLink } from "../../lib/daily/useBackToDaily";
 type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
 
 /**
- * Offside: get the biggest number you can (Premier League goals, games) without going over a limit on another
+ * Offside: get the biggest number you can (league goals, Champions League games) without going over a limit on another
  * (titles, games, clubs), or with only one kind of player (Spanish, defenders). The Daily is a team of 5 under a shared limit, the same question for everyone; with friends,
  * one player a question, scored out of 100. The address is /offside, or /offside?room=CODE while you're in a room.
  */
@@ -107,7 +107,9 @@ export function OffsideShell({
               <Flag className={styles.logo} />
               <div>
                 <h1 className={styles.title}>Offside</h1>
-                <p className={styles.tagline}>Pick Premier League players that rack up the biggest number, without going offside.</p>
+                <p className={styles.tagline}>
+                  Pick players from Europe's top leagues since 2012–13 that rack up the biggest number, without going offside.
+                </p>
               </div>
             </div>
           </header>

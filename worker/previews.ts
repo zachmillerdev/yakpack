@@ -45,7 +45,7 @@ const GAMES: Record<string, Preview & { name: string }> = {
   offside: {
     name: "Offside",
     title: "Offside",
-    description: "Rack up the biggest number without going offside. A Premier League game, daily or with friends.",
+    description: "Rack up the biggest number without going offside. A football game from Europe's top leagues, daily or with friends.",
     image: "/og/offside.png",
   },
   betcha: {

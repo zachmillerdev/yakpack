@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import OptionPicker from "../../ballpark/components/OptionPicker";
-import { getPlayer, offsidePicks as offsideOf, questionNote, questionTitle, roundOptions, teamResult } from "../data";
+import { STATS_SINCE, getPlayer, offsidePicks as offsideOf, questionTitle, roundOptions, teamResult } from "../data";
 import { TEAM_SIZE } from "../settings";
 import { dailyName, finishDaily, loadPicks, savePicks, startDaily, type ShownQuestion } from "../lib/api";
 import { EmptyPick, OFFSIDE_TOAST_MS, OffsideToast, PickHead, PickRow, RuleBar, ordinal } from "./Parts";
@@ -120,7 +120,7 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
       <div>
         <h2 className={styles.question}>{questionTitle(q)}</h2>
         <p className={styles.hint}>
-          {questionNote(q) && `${questionNote(q)}. `}Pick {TEAM_SIZE} players. Each pick is final.
+          Pick {TEAM_SIZE} players. Each pick is final. {STATS_SINCE}
         </p>
       </div>
       <RuleBar q={q} used={used} team />

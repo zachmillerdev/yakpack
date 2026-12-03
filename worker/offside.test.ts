@@ -86,7 +86,7 @@ describe("the Daily", () => {
     expect(game.picks.map((p) => p.id)).toEqual(q.best);
   });
 
-  it.each(["goals-titles-1", "goals-only-spanish"])("takes points off a team that's offside (%s)", async (id) => {
+  it.each(["goals-titles-2", "goals-only-spanish"])("takes points off a team that's offside (%s)", async (id) => {
     const ann = await newGuest();
     await getJson(`/api/offside/daily/${day}/question`, ann.cookie);
     const { item_ids } = (await env.DB.prepare("SELECT item_ids FROM daily WHERE game = 'offside' AND day = ?").bind(day).first<{
@@ -384,40 +384,5 @@ describe("a TV showing a room", () => {
 
   it("can't show a room that doesn't exist", async () => {
     expect((await tv("ZZZZ")).first).toMatchObject({ type: "error", error: "no_room" });
-  });
-});
-
-describe("games from before an offside pick scored nothing", () => {
-  // Saved straight to the database, finished long before the change.
-  async function saveOld(id: string, settings: unknown, userId: string, score: number) {
-    await env.DB.batch([
-      env.DB.prepare("INSERT INTO games (id, game_type, settings, started_at, finished_at) VALUES (?, 'offside', ?, 1, 2)").bind(
-        id,
-        JSON.stringify(settings),
-      ),
-      env.DB.prepare("INSERT INTO game_players (game_id, user_id, display_name, score, place) VALUES (?, ?, 'Ann', ?, 1)").bind(
-        id,
-        userId,
-        score,
-      ),
-    ]);
-  }
-
-  it("keeps a Daily's saved score", async () => {
-    const { id, cookie } = await newGuest();
-    const question = getDailyQuestion("goals-titles-3")!;
-    await saveOld("g_olddaily", { mode: "daily", day: "2026-01-01", number: 1, question: question.id, picks: question.best }, id, 123);
-    const game = await getJson<OffsideGameResult>("/api/games/g_olddaily", cookie);
-    expect(game).toMatchObject({ score: 123, offside: false, offsidePicks: [false, false, false, false, false] });
-  });
-
-  it("keeps a friends round's old points: going over a small limit cost a quarter for each one over", async () => {
-    const { id, cookie } = await newGuest();
-    const q = FRIENDS_QUESTIONS.find((f) => f.limited === "titles" && f.limit === 1)!;
-    const over = PLAYERS.find((p) => knows(p, q) && p.titles === 2 && p[q.most] > 0)!;
-    await saveOld("g_oldfriends", { mode: "friends", questions: [{ id: q.id, picks: { Ann: over.id } }] }, id, 0);
-    const game = await getJson<OffsideFriendsResult>("/api/games/g_oldfriends", cookie);
-    expect(game.questions[0].answers[0].points).toBe(Math.min(100, Math.round((100 * Math.round(over[q.most] * 0.75)) / q.bestScore)));
-    expect(pickPoints(over, q)).toBe(0);
   });
 });

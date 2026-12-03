@@ -1,986 +1,926 @@
 [
   {
+    "code": "ES",
+    "name": "Spain",
+    "adjective": "Spanish",
+    "flag": "🇪🇸",
+    "transfermarkt": ["Spain"]
+  },
+  {
+    "code": "FR",
+    "name": "France",
+    "adjective": "French",
+    "flag": "🇫🇷",
+    "transfermarkt": ["France", "Guadeloupe", "Martinique", "French Guiana", "Neukaledonien", "New Caledonia"]
+  },
+  {
+    "code": "IT",
+    "name": "Italy",
+    "adjective": "Italian",
+    "flag": "🇮🇹",
+    "transfermarkt": ["Italy"]
+  },
+  {
+    "code": "DE",
+    "name": "Germany",
+    "adjective": "German",
+    "flag": "🇩🇪",
+    "transfermarkt": ["Germany"]
+  },
+  {
     "code": "ENG",
     "name": "England",
     "adjective": "English",
     "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
-    "categories": ["English"],
-    "teams": ["England"]
+    "transfermarkt": ["England"]
+  },
+  {
+    "code": "BR",
+    "name": "Brazil",
+    "adjective": "Brazilian",
+    "flag": "🇧🇷",
+    "transfermarkt": ["Brazil"]
+  },
+  {
+    "code": "AR",
+    "name": "Argentina",
+    "adjective": "Argentine",
+    "flag": "🇦🇷",
+    "transfermarkt": ["Argentina"]
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "adjective": "Portuguese",
+    "flag": "🇵🇹",
+    "transfermarkt": ["Portugal"]
+  },
+  {
+    "code": "NL",
+    "name": "Netherlands",
+    "adjective": "Dutch",
+    "flag": "🇳🇱",
+    "transfermarkt": ["Netherlands"]
+  },
+  {
+    "code": "SN",
+    "name": "Senegal",
+    "adjective": "Senegalese",
+    "flag": "🇸🇳",
+    "transfermarkt": ["Senegal"]
+  },
+  {
+    "code": "BE",
+    "name": "Belgium",
+    "adjective": "Belgian",
+    "flag": "🇧🇪",
+    "transfermarkt": ["Belgium"]
+  },
+  {
+    "code": "MA",
+    "name": "Morocco",
+    "adjective": "Moroccan",
+    "flag": "🇲🇦",
+    "transfermarkt": ["Morocco"]
+  },
+  {
+    "code": "CI",
+    "name": "Ivory Coast",
+    "adjective": "Ivorian",
+    "flag": "🇨🇮",
+    "transfermarkt": ["Cote d'Ivoire"]
+  },
+  {
+    "code": "DK",
+    "name": "Denmark",
+    "adjective": "Danish",
+    "flag": "🇩🇰",
+    "transfermarkt": ["Denmark"]
+  },
+  {
+    "code": "RS",
+    "name": "Serbia",
+    "adjective": "Serbian",
+    "flag": "🇷🇸",
+    "transfermarkt": ["Serbia"]
+  },
+  {
+    "code": "CH",
+    "name": "Switzerland",
+    "adjective": "Swiss",
+    "flag": "🇨🇭",
+    "transfermarkt": ["Switzerland"]
+  },
+  {
+    "code": "AT",
+    "name": "Austria",
+    "adjective": "Austrian",
+    "flag": "🇦🇹",
+    "transfermarkt": ["Austria"]
+  },
+  {
+    "code": "HR",
+    "name": "Croatia",
+    "adjective": "Croatian",
+    "flag": "🇭🇷",
+    "transfermarkt": ["Croatia"]
+  },
+  {
+    "code": "UY",
+    "name": "Uruguay",
+    "adjective": "Uruguayan",
+    "flag": "🇺🇾",
+    "transfermarkt": ["Uruguay"]
+  },
+  {
+    "code": "NG",
+    "name": "Nigeria",
+    "adjective": "Nigerian",
+    "flag": "🇳🇬",
+    "transfermarkt": ["Nigeria"]
+  },
+  {
+    "code": "SE",
+    "name": "Sweden",
+    "adjective": "Swedish",
+    "flag": "🇸🇪",
+    "transfermarkt": ["Sweden"]
+  },
+  {
+    "code": "CM",
+    "name": "Cameroon",
+    "adjective": "Cameroonian",
+    "flag": "🇨🇲",
+    "transfermarkt": ["Cameroon"]
+  },
+  {
+    "code": "ML",
+    "name": "Mali",
+    "adjective": "Malian",
+    "flag": "🇲🇱",
+    "transfermarkt": ["Mali"]
+  },
+  {
+    "code": "DZ",
+    "name": "Algeria",
+    "adjective": "Algerian",
+    "flag": "🇩🇿",
+    "transfermarkt": ["Algeria"]
+  },
+  {
+    "code": "PL",
+    "name": "Poland",
+    "adjective": "Polish",
+    "flag": "🇵🇱",
+    "transfermarkt": ["Poland"]
+  },
+  {
+    "code": "CO",
+    "name": "Colombia",
+    "adjective": "Colombian",
+    "flag": "🇨🇴",
+    "transfermarkt": ["Colombia"]
+  },
+  {
+    "code": "IE",
+    "name": "Ireland",
+    "adjective": "Irish",
+    "flag": "🇮🇪",
+    "transfermarkt": ["Ireland"]
+  },
+  {
+    "code": "GH",
+    "name": "Ghana",
+    "adjective": "Ghanaian",
+    "flag": "🇬🇭",
+    "transfermarkt": ["Ghana"]
+  },
+  {
+    "code": "CD",
+    "name": "DR Congo",
+    "adjective": "Congolese (DR)",
+    "flag": "🇨🇩",
+    "transfermarkt": ["DR Congo"]
+  },
+  {
+    "code": "US",
+    "name": "United States",
+    "adjective": "American",
+    "flag": "🇺🇸",
+    "transfermarkt": ["United States"]
+  },
+  {
+    "code": "NO",
+    "name": "Norway",
+    "adjective": "Norwegian",
+    "flag": "🇳🇴",
+    "transfermarkt": ["Norway"]
   },
   {
     "code": "SCO",
     "name": "Scotland",
     "adjective": "Scottish",
     "flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
-    "categories": ["Scottish"],
-    "teams": ["Scotland"]
+    "transfermarkt": ["Scotland"]
+  },
+  {
+    "code": "JP",
+    "name": "Japan",
+    "adjective": "Japanese",
+    "flag": "🇯🇵",
+    "transfermarkt": ["Japan"]
+  },
+  {
+    "code": "CZ",
+    "name": "Czech Republic",
+    "adjective": "Czech",
+    "flag": "🇨🇿",
+    "transfermarkt": ["Czech Republic"]
   },
   {
     "code": "WAL",
     "name": "Wales",
     "adjective": "Welsh",
     "flag": "🏴󠁧󠁢󠁷󠁬󠁳󠁿",
-    "categories": ["Welsh"],
-    "teams": ["Wales"]
+    "transfermarkt": ["Wales"]
+  },
+  {
+    "code": "GR",
+    "name": "Greece",
+    "adjective": "Greek",
+    "flag": "🇬🇷",
+    "transfermarkt": ["Greece"]
+  },
+  {
+    "code": "TR",
+    "name": "Turkey",
+    "adjective": "Turkish",
+    "flag": "🇹🇷",
+    "transfermarkt": ["Türkiye", "Turkey"]
+  },
+  {
+    "code": "CL",
+    "name": "Chile",
+    "adjective": "Chilean",
+    "flag": "🇨🇱",
+    "transfermarkt": ["Chile"]
+  },
+  {
+    "code": "TN",
+    "name": "Tunisia",
+    "adjective": "Tunisian",
+    "flag": "🇹🇳",
+    "transfermarkt": ["Tunisia"]
+  },
+  {
+    "code": "GN",
+    "name": "Guinea",
+    "adjective": "Guinean",
+    "flag": "🇬🇳",
+    "transfermarkt": ["Guinea"]
+  },
+  {
+    "code": "BA",
+    "name": "Bosnia and Herzegovina",
+    "adjective": "Bosnian",
+    "flag": "🇧🇦",
+    "transfermarkt": ["Bosnia-Herzegovina"]
+  },
+  {
+    "code": "AL",
+    "name": "Albania",
+    "adjective": "Albanian",
+    "flag": "🇦🇱",
+    "transfermarkt": ["Albania"]
+  },
+  {
+    "code": "SI",
+    "name": "Slovenia",
+    "adjective": "Slovenian",
+    "flag": "🇸🇮",
+    "transfermarkt": ["Slovenia"]
+  },
+  {
+    "code": "RO",
+    "name": "Romania",
+    "adjective": "Romanian",
+    "flag": "🇷🇴",
+    "transfermarkt": ["Romania"]
+  },
+  {
+    "code": "SK",
+    "name": "Slovakia",
+    "adjective": "Slovak",
+    "flag": "🇸🇰",
+    "transfermarkt": ["Slovakia"]
+  },
+  {
+    "code": "VE",
+    "name": "Venezuela",
+    "adjective": "Venezuelan",
+    "flag": "🇻🇪",
+    "transfermarkt": ["Venezuela"]
+  },
+  {
+    "code": "MX",
+    "name": "Mexico",
+    "adjective": "Mexican",
+    "flag": "🇲🇽",
+    "transfermarkt": ["Mexico"]
+  },
+  {
+    "code": "KR",
+    "name": "South Korea",
+    "adjective": "South Korean",
+    "flag": "🇰🇷",
+    "transfermarkt": ["Korea, South"]
+  },
+  {
+    "code": "PY",
+    "name": "Paraguay",
+    "adjective": "Paraguayan",
+    "flag": "🇵🇾",
+    "transfermarkt": ["Paraguay"]
+  },
+  {
+    "code": "JM",
+    "name": "Jamaica",
+    "adjective": "Jamaican",
+    "flag": "🇯🇲",
+    "transfermarkt": ["Jamaica"]
+  },
+  {
+    "code": "HU",
+    "name": "Hungary",
+    "adjective": "Hungarian",
+    "flag": "🇭🇺",
+    "transfermarkt": ["Hungary"]
+  },
+  {
+    "code": "XK",
+    "name": "Kosovo",
+    "adjective": "Kosovan",
+    "flag": "🇽🇰",
+    "transfermarkt": ["Kosovo"]
+  },
+  {
+    "code": "UA",
+    "name": "Ukraine",
+    "adjective": "Ukrainian",
+    "flag": "🇺🇦",
+    "transfermarkt": ["Ukraine"]
   },
   {
     "code": "NIR",
     "name": "Northern Ireland",
     "adjective": "Northern Irish",
     "flag": null,
-    "categories": ["Northern Ireland", "Northern Irish"],
-    "teams": ["Northern Ireland"]
+    "transfermarkt": ["Northern Ireland"]
   },
   {
-    "code": "IRL",
-    "name": "Ireland",
-    "adjective": "Irish",
-    "flag": "🇮🇪",
-    "categories": ["Irish", "Republic of Ireland"],
-    "teams": ["Ireland", "Republic of Ireland"]
-  },
-  {
-    "code": "FRA",
-    "name": "France",
-    "adjective": "French",
-    "flag": "🇫🇷",
-    "categories": ["French"],
-    "teams": ["France"]
-  },
-  {
-    "code": "NED",
-    "name": "Netherlands",
-    "adjective": "Dutch",
-    "flag": "🇳🇱",
-    "categories": ["Dutch"],
-    "teams": ["Netherlands"]
-  },
-  {
-    "code": "ESP",
-    "name": "Spain",
-    "adjective": "Spanish",
-    "flag": "🇪🇸",
-    "categories": ["Spanish"],
-    "teams": ["Spain"]
-  },
-  {
-    "code": "BRA",
-    "name": "Brazil",
-    "adjective": "Brazilian",
-    "flag": "🇧🇷",
-    "categories": ["Brazilian"],
-    "teams": ["Brazil"]
-  },
-  {
-    "code": "GER",
-    "name": "Germany",
-    "adjective": "German",
-    "flag": "🇩🇪",
-    "categories": ["East German", "German", "West German"],
-    "teams": ["East Germany", "Germany", "West Germany"]
-  },
-  {
-    "code": "POR",
-    "name": "Portugal",
-    "adjective": "Portuguese",
-    "flag": "🇵🇹",
-    "categories": ["Portuguese"],
-    "teams": ["Portugal"]
-  },
-  {
-    "code": "ARG",
-    "name": "Argentina",
-    "adjective": "Argentine",
-    "flag": "🇦🇷",
-    "categories": ["Argentine", "Argentinian"],
-    "teams": ["Argentina"]
-  },
-  {
-    "code": "BEL",
-    "name": "Belgium",
-    "adjective": "Belgian",
-    "flag": "🇧🇪",
-    "categories": ["Belgian"],
-    "teams": ["Belgium"]
-  },
-  {
-    "code": "NGA",
-    "name": "Nigeria",
-    "adjective": "Nigerian",
-    "flag": "🇳🇬",
-    "categories": ["Nigerian"],
-    "teams": ["Nigeria"]
-  },
-  {
-    "code": "NOR",
-    "name": "Norway",
-    "adjective": "Norwegian",
-    "flag": "🇳🇴",
-    "categories": ["Norwegian"],
-    "teams": ["Norway"]
-  },
-  {
-    "code": "ITA",
-    "name": "Italy",
-    "adjective": "Italian",
-    "flag": "🇮🇹",
-    "categories": ["Italian"],
-    "teams": ["Italy"]
-  },
-  {
-    "code": "DEN",
-    "name": "Denmark",
-    "adjective": "Danish",
-    "flag": "🇩🇰",
-    "categories": ["Danish"],
-    "teams": ["Denmark"]
-  },
-  {
-    "code": "SWE",
-    "name": "Sweden",
-    "adjective": "Swedish",
-    "flag": "🇸🇪",
-    "categories": ["Swedish"],
-    "teams": ["Sweden"]
-  },
-  {
-    "code": "SEN",
-    "name": "Senegal",
-    "adjective": "Senegalese",
-    "flag": "🇸🇳",
-    "categories": ["Senegalese"],
-    "teams": ["Senegal"]
-  },
-  {
-    "code": "JAM",
-    "name": "Jamaica",
-    "adjective": "Jamaican",
-    "flag": "🇯🇲",
-    "categories": ["Jamaican"],
-    "teams": ["Jamaica"]
-  },
-  {
-    "code": "CIV",
-    "name": "Ivory Coast",
-    "adjective": "Ivorian",
-    "flag": "🇨🇮",
-    "categories": ["Ivorian"],
-    "teams": ["Ivory Coast"]
-  },
-  {
-    "code": "SUI",
-    "name": "Switzerland",
-    "adjective": "Swiss",
-    "flag": "🇨🇭",
-    "categories": ["Swiss"],
-    "teams": ["Switzerland"]
-  },
-  {
-    "code": "USA",
-    "name": "United States",
-    "adjective": "American",
-    "flag": "🇺🇸",
-    "categories": ["American"],
-    "teams": ["United States"]
-  },
-  {
-    "code": "AUS",
-    "name": "Australia",
-    "adjective": "Australian",
-    "flag": "🇦🇺",
-    "categories": ["Australian"],
-    "teams": ["Australia"]
-  },
-  {
-    "code": "CAN",
+    "code": "CA",
     "name": "Canada",
     "adjective": "Canadian",
     "flag": "🇨🇦",
-    "categories": ["Canadian"],
-    "teams": ["Canada"]
+    "transfermarkt": ["Canada"]
   },
   {
-    "code": "COD",
-    "name": "DR Congo",
-    "adjective": "DR Congo",
-    "flag": "🇨🇩",
-    "categories": ["DR Congo", "Democratic Republic of the Congo"],
-    "teams": ["Congo DR", "DR Congo"]
+    "code": "BF",
+    "name": "Burkina Faso",
+    "adjective": "Burkinabé",
+    "flag": "🇧🇫",
+    "transfermarkt": ["Burkina Faso"]
   },
   {
-    "code": "CGO",
-    "name": "Congo",
-    "adjective": "Congolese",
-    "flag": "🇨🇬",
-    "categories": ["Congolese", "Republic of the Congo"],
-    "teams": ["Congo"]
+    "code": "AU",
+    "name": "Australia",
+    "adjective": "Australian",
+    "flag": "🇦🇺",
+    "transfermarkt": ["Australia"]
   },
   {
-    "code": "MAR",
-    "name": "Morocco",
-    "adjective": "Moroccan",
-    "flag": "🇲🇦",
-    "categories": ["Moroccan"],
-    "teams": ["Morocco"]
-  },
-  {
-    "code": "COL",
-    "name": "Colombia",
-    "adjective": "Colombian",
-    "flag": "🇨🇴",
-    "categories": ["Colombian"],
-    "teams": ["Colombia"]
-  },
-  {
-    "code": "CRO",
-    "name": "Croatia",
-    "adjective": "Croatian",
-    "flag": "🇭🇷",
-    "categories": ["Croatian"],
-    "teams": ["Croatia"]
-  },
-  {
-    "code": "CMR",
-    "name": "Cameroon",
-    "adjective": "Cameroonian",
-    "flag": "🇨🇲",
-    "categories": ["Cameroonian"],
-    "teams": ["Cameroon"]
-  },
-  {
-    "code": "GHA",
-    "name": "Ghana",
-    "adjective": "Ghanaian",
-    "flag": "🇬🇭",
-    "categories": ["Ghanaian"],
-    "teams": ["Ghana"]
-  },
-  {
-    "code": "SRB",
-    "name": "Serbia",
-    "adjective": "Serbian",
-    "flag": "🇷🇸",
-    "categories": ["Serbian"],
-    "teams": ["Serbia"]
-  },
-  {
-    "code": "MLI",
-    "name": "Mali",
-    "adjective": "Malian",
-    "flag": "🇲🇱",
-    "categories": ["Malian"],
-    "teams": ["Mali"]
-  },
-  {
-    "code": "FIN",
-    "name": "Finland",
-    "adjective": "Finnish",
-    "flag": "🇫🇮",
-    "categories": ["Finnish"],
-    "teams": ["Finland"]
-  },
-  {
-    "code": "URU",
-    "name": "Uruguay",
-    "adjective": "Uruguayan",
-    "flag": "🇺🇾",
-    "categories": ["Uruguayan"],
-    "teams": ["Uruguay"]
-  },
-  {
-    "code": "CZE",
-    "name": "Czech Republic",
-    "adjective": "Czech",
-    "flag": "🇨🇿",
-    "categories": ["Czech"],
-    "teams": ["Czech Republic"]
-  },
-  {
-    "code": "ISL",
+    "code": "IS",
     "name": "Iceland",
     "adjective": "Icelandic",
     "flag": "🇮🇸",
-    "categories": ["Icelandic"],
-    "teams": ["Iceland"]
+    "transfermarkt": ["Iceland"]
   },
   {
-    "code": "JPN",
-    "name": "Japan",
-    "adjective": "Japanese",
-    "flag": "🇯🇵",
-    "categories": ["Japanese"],
-    "teams": ["Japan"]
-  },
-  {
-    "code": "POL",
-    "name": "Poland",
-    "adjective": "Polish",
-    "flag": "🇵🇱",
-    "categories": ["Polish"],
-    "teams": ["Poland"]
-  },
-  {
-    "code": "TUR",
-    "name": "Turkey",
-    "adjective": "Turkish",
-    "flag": "🇹🇷",
-    "categories": ["Turkish"],
-    "teams": ["Turkey"]
-  },
-  {
-    "code": "GRE",
-    "name": "Greece",
-    "adjective": "Greek",
-    "flag": "🇬🇷",
-    "categories": ["Greek"],
-    "teams": ["Greece"]
-  },
-  {
-    "code": "KOR",
-    "name": "South Korea",
-    "adjective": "South Korean",
-    "flag": "🇰🇷",
-    "categories": ["South Korean"],
-    "teams": ["South Korea"]
-  },
-  {
-    "code": "AUT",
-    "name": "Austria",
-    "adjective": "Austrian",
-    "flag": "🇦🇹",
-    "categories": ["Austrian"],
-    "teams": ["Austria"]
-  },
-  {
-    "code": "EGY",
-    "name": "Egypt",
-    "adjective": "Egyptian",
-    "flag": "🇪🇬",
-    "categories": ["Egyptian"],
-    "teams": ["Egypt"]
-  },
-  {
-    "code": "UKR",
-    "name": "Ukraine",
-    "adjective": "Ukrainian",
-    "flag": "🇺🇦",
-    "categories": ["Ukrainian"],
-    "teams": ["Ukraine"]
-  },
-  {
-    "code": "TRI",
-    "name": "Trinidad and Tobago",
-    "adjective": "Trinidadian",
-    "flag": "🇹🇹",
-    "categories": ["Trinidad and Tobago", "Trinidadian"],
-    "teams": ["Trinidad and Tobago"]
-  },
-  {
-    "code": "ECU",
-    "name": "Ecuador",
-    "adjective": "Ecuadorian",
-    "flag": "🇪🇨",
-    "categories": ["Ecuadorian"],
-    "teams": ["Ecuador"]
-  },
-  {
-    "code": "ALG",
-    "name": "Algeria",
-    "adjective": "Algerian",
-    "flag": "🇩🇿",
-    "categories": ["Algerian"],
-    "teams": ["Algeria"]
-  },
-  {
-    "code": "ROU",
-    "name": "Romania",
-    "adjective": "Romanian",
-    "flag": "🇷🇴",
-    "categories": ["Romanian"],
-    "teams": ["Romania"]
-  },
-  {
-    "code": "RUS",
-    "name": "Russia",
-    "adjective": "Russian",
-    "flag": "🇷🇺",
-    "categories": ["Russian"],
-    "teams": ["Russia"]
-  },
-  {
-    "code": "ISR",
-    "name": "Israel",
-    "adjective": "Israeli",
-    "flag": "🇮🇱",
-    "categories": ["Israeli"],
-    "teams": ["Israel"]
-  },
-  {
-    "code": "PAR",
-    "name": "Paraguay",
-    "adjective": "Paraguayan",
-    "flag": "🇵🇾",
-    "categories": ["Paraguayan"],
-    "teams": ["Paraguay"]
-  },
-  {
-    "code": "CHI",
-    "name": "Chile",
-    "adjective": "Chilean",
-    "flag": "🇨🇱",
-    "categories": ["Chilean"],
-    "teams": ["Chile"]
-  },
-  {
-    "code": "BIH",
-    "name": "Bosnia and Herzegovina",
-    "adjective": "Bosnian",
-    "flag": "🇧🇦",
-    "categories": ["Bosnia and Herzegovina", "Bosnian"],
-    "teams": ["Bosnia and Herzegovina"]
-  },
-  {
-    "code": "MEX",
-    "name": "Mexico",
-    "adjective": "Mexican",
-    "flag": "🇲🇽",
-    "categories": ["Mexican"],
-    "teams": ["Mexico"]
-  },
-  {
-    "code": "RSA",
-    "name": "South Africa",
-    "adjective": "South African",
-    "flag": "🇿🇦",
-    "categories": ["South African"],
-    "teams": ["South Africa"]
-  },
-  {
-    "code": "HUN",
-    "name": "Hungary",
-    "adjective": "Hungarian",
-    "flag": "🇭🇺",
-    "categories": ["Hungarian"],
-    "teams": ["Hungary"]
-  },
-  {
-    "code": "CUW",
-    "name": "Curaçao",
-    "adjective": "Curaçaoan",
-    "flag": "🇨🇼",
-    "categories": ["Curaçaoan"],
-    "teams": ["Curaçao"]
-  },
-  {
-    "code": "BUL",
-    "name": "Bulgaria",
-    "adjective": "Bulgarian",
-    "flag": "🇧🇬",
-    "categories": ["Bulgarian"],
-    "teams": ["Bulgaria"]
-  },
-  {
-    "code": "CRC",
-    "name": "Costa Rica",
-    "adjective": "Costa Rican",
-    "flag": "🇨🇷",
-    "categories": ["Costa Rican"],
-    "teams": ["Costa Rica"]
-  },
-  {
-    "code": "ZIM",
-    "name": "Zimbabwe",
-    "adjective": "Zimbabwean",
-    "flag": "🇿🇼",
-    "categories": ["Zimbabwean"],
-    "teams": ["Zimbabwe"]
-  },
-  {
-    "code": "TUN",
-    "name": "Tunisia",
-    "adjective": "Tunisian",
-    "flag": "🇹🇳",
-    "categories": ["Tunisian"],
-    "teams": ["Tunisia"]
-  },
-  {
-    "code": "NZL",
-    "name": "New Zealand",
-    "adjective": "New Zealand",
-    "flag": "🇳🇿",
-    "categories": ["New Zealand"],
-    "teams": ["New Zealand"]
-  },
-  {
-    "code": "SVK",
-    "name": "Slovakia",
-    "adjective": "Slovak",
-    "flag": "🇸🇰",
-    "categories": ["Slovak"],
-    "teams": ["Slovakia"]
-  },
-  {
-    "code": "GAB",
-    "name": "Gabon",
-    "adjective": "Gabonese",
-    "flag": "🇬🇦",
-    "categories": ["Gabonese"],
-    "teams": ["Gabon"]
-  },
-  {
-    "code": "BFA",
-    "name": "Burkina Faso",
-    "adjective": "Burkinabe",
-    "flag": "🇧🇫",
-    "categories": ["Burkinabe"],
-    "teams": ["Burkina Faso"]
-  },
-  {
-    "code": "IRN",
-    "name": "Iran",
-    "adjective": "Iranian",
-    "flag": "🇮🇷",
-    "categories": ["Iranian"],
-    "teams": ["Iran"]
-  },
-  {
-    "code": "PER",
-    "name": "Peru",
-    "adjective": "Peruvian",
-    "flag": "🇵🇪",
-    "categories": ["Peruvian"],
-    "teams": ["Peru"]
-  },
-  {
-    "code": "BEN",
-    "name": "Benin",
-    "adjective": "Beninese",
-    "flag": "🇧🇯",
-    "categories": ["Beninese"],
-    "teams": ["Benin"]
-  },
-  {
-    "code": "ALB",
-    "name": "Albania",
-    "adjective": "Albanian",
-    "flag": "🇦🇱",
-    "categories": ["Albanian"],
-    "teams": ["Albania"]
-  },
-  {
-    "code": "KOS",
-    "name": "Kosovo",
-    "adjective": "Kosovan",
-    "flag": "🇽🇰",
-    "categories": ["Kosovan"],
-    "teams": ["Kosovo"]
-  },
-  {
-    "code": "MTQ",
-    "name": "Martinique",
-    "adjective": "Martiniquais",
-    "flag": "🇲🇶",
-    "categories": ["Martiniquais"],
-    "teams": ["Martinique"]
-  },
-  {
-    "code": "GRN",
-    "name": "Grenada",
-    "adjective": "Grenadian",
-    "flag": "🇬🇩",
-    "categories": ["Grenadian"],
-    "teams": ["Grenada"]
-  },
-  {
-    "code": "HON",
-    "name": "Honduras",
-    "adjective": "Honduran",
-    "flag": "🇭🇳",
-    "categories": ["Honduran"],
-    "teams": ["Honduras"]
-  },
-  {
-    "code": "SLE",
-    "name": "Sierra Leone",
-    "adjective": "Sierra Leonean",
-    "flag": "🇸🇱",
-    "categories": ["Sierra Leonean"],
-    "teams": ["Sierra Leone"]
-  },
-  {
-    "code": "VEN",
-    "name": "Venezuela",
-    "adjective": "Venezuelan",
-    "flag": "🇻🇪",
-    "categories": ["Venezuelan"],
-    "teams": ["Venezuela"]
-  },
-  {
-    "code": "GLP",
-    "name": "Guadeloupe",
-    "adjective": "Guadeloupean",
-    "flag": "🇬🇵",
-    "categories": ["Guadeloupean"],
-    "teams": ["Guadeloupe"]
-  },
-  {
-    "code": "EST",
-    "name": "Estonia",
-    "adjective": "Estonian",
-    "flag": "🇪🇪",
-    "categories": ["Estonian"],
-    "teams": ["Estonia"]
-  },
-  {
-    "code": "GUY",
-    "name": "Guyana",
-    "adjective": "Guyanese",
-    "flag": "🇬🇾",
-    "categories": ["Guyanese"],
-    "teams": ["Guyana"]
-  },
-  {
-    "code": "GEO",
-    "name": "Georgia",
-    "adjective": "Georgian",
-    "flag": "🇬🇪",
-    "categories": ["Georgian"],
-    "teams": ["Georgia"]
-  },
-  {
-    "code": "HAI",
-    "name": "Haiti",
-    "adjective": "Haitian",
-    "flag": "🇭🇹",
-    "categories": ["Haitian"],
-    "teams": ["Haiti"]
-  },
-  {
-    "code": "ZAM",
-    "name": "Zambia",
-    "adjective": "Zambian",
-    "flag": "🇿🇲",
-    "categories": ["Zambian"],
-    "teams": ["Zambia"]
-  },
-  {
-    "code": "GAM",
-    "name": "Gambia",
-    "adjective": "Gambian",
-    "flag": "🇬🇲",
-    "categories": ["Gambian"],
-    "teams": ["Gambia", "The Gambia"]
-  },
-  {
-    "code": "SVN",
-    "name": "Slovenia",
-    "adjective": "Slovenian",
-    "flag": "🇸🇮",
-    "categories": ["Slovenian"],
-    "teams": ["Slovenia"]
-  },
-  {
-    "code": "TOG",
-    "name": "Togo",
-    "adjective": "Togolese",
-    "flag": "🇹🇬",
-    "categories": ["Togolese"],
-    "teams": ["Togo"]
-  },
-  {
-    "code": "BRB",
-    "name": "Barbados",
-    "adjective": "Barbadian",
-    "flag": "🇧🇧",
-    "categories": ["Barbadian"],
-    "teams": ["Barbados"]
-  },
-  {
-    "code": "GIB",
-    "name": "Gibraltar",
-    "adjective": "Gibraltarian",
-    "flag": "🇬🇮",
-    "categories": ["Gibraltarian"],
-    "teams": ["Gibraltar"]
-  },
-  {
-    "code": "KEN",
-    "name": "Kenya",
-    "adjective": "Kenyan",
-    "flag": "🇰🇪",
-    "categories": ["Kenyan"],
-    "teams": ["Kenya"]
-  },
-  {
-    "code": "GUF",
-    "name": "French Guiana",
-    "adjective": "French Guianan",
-    "flag": "🇬🇫",
-    "categories": ["French Guianan"],
-    "teams": ["French Guiana"]
-  },
-  {
-    "code": "BDI",
-    "name": "Burundi",
-    "adjective": "Burundian",
-    "flag": "🇧🇮",
-    "categories": ["Burundian"],
-    "teams": ["Burundi"]
-  },
-  {
-    "code": "LVA",
-    "name": "Latvia",
-    "adjective": "Latvian",
-    "flag": "🇱🇻",
-    "categories": ["Latvian"],
-    "teams": ["Latvia"]
-  },
-  {
-    "code": "CHN",
-    "name": "China",
-    "adjective": "Chinese",
-    "flag": "🇨🇳",
-    "categories": ["Chinese"],
-    "teams": ["China", "China PR"]
-  },
-  {
-    "code": "OMA",
-    "name": "Oman",
-    "adjective": "Omani",
-    "flag": "🇴🇲",
-    "categories": ["Omani"],
-    "teams": ["Oman"]
-  },
-  {
-    "code": "BLR",
-    "name": "Belarus",
-    "adjective": "Belarusian",
-    "flag": "🇧🇾",
-    "categories": ["Belarusian"],
-    "teams": ["Belarus"]
-  },
-  {
-    "code": "GNB",
-    "name": "Guinea-Bissau",
-    "adjective": "Bissau-Guinean",
-    "flag": "🇬🇼",
-    "categories": ["Bissau-Guinean"],
-    "teams": ["Guinea-Bissau"]
-  },
-  {
-    "code": "EQG",
-    "name": "Equatorial Guinea",
-    "adjective": "Equatoguinean",
-    "flag": "🇬🇶",
-    "categories": ["Equatoguinean"],
-    "teams": ["Equatorial Guinea"]
-  },
-  {
-    "code": "GUI",
-    "name": "Guinea",
-    "adjective": "Guinean",
-    "flag": "🇬🇳",
-    "categories": ["Guinean"],
-    "teams": ["Guinea"]
-  },
-  {
-    "code": "ARM",
-    "name": "Armenia",
-    "adjective": "Armenian",
-    "flag": "🇦🇲",
-    "categories": ["Armenian"],
-    "teams": ["Armenia"]
-  },
-  {
-    "code": "ATG",
-    "name": "Antigua and Barbuda",
-    "adjective": "Antiguan",
-    "flag": "🇦🇬",
-    "categories": ["Antigua and Barbuda", "Antiguan"],
-    "teams": ["Antigua and Barbuda"]
-  },
-  {
-    "code": "BAN",
-    "name": "Bangladesh",
-    "adjective": "Bangladeshi",
-    "flag": "🇧🇩",
-    "categories": ["Bangladeshi"],
-    "teams": ["Bangladesh"]
-  },
-  {
-    "code": "IDN",
-    "name": "Indonesia",
-    "adjective": "Indonesian",
-    "flag": "🇮🇩",
-    "categories": ["Indonesian"],
-    "teams": ["Indonesia"]
-  },
-  {
-    "code": "SEY",
-    "name": "Seychelles",
-    "adjective": "Seychellois",
-    "flag": "🇸🇨",
-    "categories": ["Seychellois"],
-    "teams": ["Seychelles"]
-  },
-  {
-    "code": "ANG",
+    "code": "AO",
     "name": "Angola",
     "adjective": "Angolan",
     "flag": "🇦🇴",
-    "categories": ["Angolan"],
-    "teams": ["Angola"]
+    "transfermarkt": ["Angola"]
   },
   {
-    "code": "DOM",
-    "name": "Dominican Republic",
-    "adjective": "Dominican",
-    "flag": "🇩🇴",
-    "categories": ["Dominican", "Dominican Republic"],
-    "teams": ["Dominican Republic"]
+    "code": "TG",
+    "name": "Togo",
+    "adjective": "Togolese",
+    "flag": "🇹🇬",
+    "transfermarkt": ["Togo"]
   },
   {
-    "code": "PHI",
-    "name": "Philippines",
-    "adjective": "Filipino",
-    "flag": "🇵🇭",
-    "categories": ["Filipino"],
-    "teams": ["Philippines"]
+    "code": "EC",
+    "name": "Ecuador",
+    "adjective": "Ecuadorian",
+    "flag": "🇪🇨",
+    "transfermarkt": ["Ecuador"]
   },
   {
-    "code": "MKD",
-    "name": "North Macedonia",
-    "adjective": "Macedonian",
-    "flag": "🇲🇰",
-    "categories": ["Macedonian"],
-    "teams": ["Macedonia", "North Macedonia"]
+    "code": "IL",
+    "name": "Israel",
+    "adjective": "Israeli",
+    "flag": "🇮🇱",
+    "transfermarkt": ["Israel"]
   },
   {
-    "code": "UZB",
-    "name": "Uzbekistan",
-    "adjective": "Uzbekistani",
-    "flag": "🇺🇿",
-    "categories": ["Uzbekistani"],
-    "teams": ["Uzbekistan"]
+    "code": "GA",
+    "name": "Gabon",
+    "adjective": "Gabonese",
+    "flag": "🇬🇦",
+    "transfermarkt": ["Gabon"]
   },
   {
-    "code": "MOZ",
-    "name": "Mozambique",
-    "adjective": "Mozambican",
-    "flag": "🇲🇿",
-    "categories": ["Mozambican"],
-    "teams": ["Mozambique"]
+    "code": "GE",
+    "name": "Georgia",
+    "adjective": "Georgian",
+    "flag": "🇬🇪",
+    "transfermarkt": ["Georgia"]
   },
   {
-    "code": "MNE",
+    "code": "BJ",
+    "name": "Benin",
+    "adjective": "Beninese",
+    "flag": "🇧🇯",
+    "transfermarkt": ["Benin"]
+  },
+  {
+    "code": "KM",
+    "name": "Comoros",
+    "adjective": "Comorian",
+    "flag": "🇰🇲",
+    "transfermarkt": ["Comoros"]
+  },
+  {
+    "code": "CV",
+    "name": "Cape Verde",
+    "adjective": "Cape Verdean",
+    "flag": "🇨🇻",
+    "transfermarkt": ["Cape Verde"]
+  },
+  {
+    "code": "PE",
+    "name": "Peru",
+    "adjective": "Peruvian",
+    "flag": "🇵🇪",
+    "transfermarkt": ["Peru"]
+  },
+  {
+    "code": "GW",
+    "name": "Guinea-Bissau",
+    "adjective": "Bissau-Guinean",
+    "flag": "🇬🇼",
+    "transfermarkt": ["Guinea-Bissau"]
+  },
+  {
+    "code": "CR",
+    "name": "Costa Rica",
+    "adjective": "Costa Rican",
+    "flag": "🇨🇷",
+    "transfermarkt": ["Costa Rica"]
+  },
+  {
+    "code": "HT",
+    "name": "Haiti",
+    "adjective": "Haitian",
+    "flag": "🇭🇹",
+    "transfermarkt": ["Haiti"]
+  },
+  {
+    "code": "EG",
+    "name": "Egypt",
+    "adjective": "Egyptian",
+    "flag": "🇪🇬",
+    "transfermarkt": ["Egypt"]
+  },
+  {
+    "code": "GM",
+    "name": "Gambia",
+    "adjective": "Gambian",
+    "flag": "🇬🇲",
+    "transfermarkt": ["The Gambia"]
+  },
+  {
+    "code": "FI",
+    "name": "Finland",
+    "adjective": "Finnish",
+    "flag": "🇫🇮",
+    "transfermarkt": ["Finland"]
+  },
+  {
+    "code": "ME",
     "name": "Montenegro",
     "adjective": "Montenegrin",
     "flag": "🇲🇪",
-    "categories": ["Montenegrin"],
-    "teams": ["Montenegro"]
+    "transfermarkt": ["Montenegro"]
   },
   {
-    "code": "CUB",
-    "name": "Cuba",
-    "adjective": "Cuban",
-    "flag": "🇨🇺",
-    "categories": ["Cuban"],
-    "teams": ["Cuba"]
+    "code": "RU",
+    "name": "Russia",
+    "adjective": "Russian",
+    "flag": "🇷🇺",
+    "transfermarkt": ["Russia"]
   },
   {
-    "code": "MTN",
+    "code": "CG",
+    "name": "Congo",
+    "adjective": "Congolese",
+    "flag": "🇨🇬",
+    "transfermarkt": ["Congo"]
+  },
+  {
+    "code": "MK",
+    "name": "North Macedonia",
+    "adjective": "Macedonian",
+    "flag": "🇲🇰",
+    "transfermarkt": ["North Macedonia"]
+  },
+  {
+    "code": "ZA",
+    "name": "South Africa",
+    "adjective": "South African",
+    "flag": "🇿🇦",
+    "transfermarkt": ["South Africa"]
+  },
+  {
+    "code": "CW",
+    "name": "Curaçao",
+    "adjective": "Curaçaoan",
+    "flag": "🇨🇼",
+    "transfermarkt": ["Curacao"]
+  },
+  {
+    "code": "BG",
+    "name": "Bulgaria",
+    "adjective": "Bulgarian",
+    "flag": "🇧🇬",
+    "transfermarkt": ["Bulgaria"]
+  },
+  {
+    "code": "IR",
+    "name": "Iran",
+    "adjective": "Iranian",
+    "flag": "🇮🇷",
+    "transfermarkt": ["Iran"]
+  },
+  {
+    "code": "MG",
+    "name": "Madagascar",
+    "adjective": "Malagasy",
+    "flag": "🇲🇬",
+    "transfermarkt": ["Madagascar"]
+  },
+  {
+    "code": "GQ",
+    "name": "Equatorial Guinea",
+    "adjective": "Equatoguinean",
+    "flag": "🇬🇶",
+    "transfermarkt": ["Equatorial Guinea"]
+  },
+  {
+    "code": "CF",
+    "name": "Central African Republic",
+    "adjective": "Central African",
+    "flag": "🇨🇫",
+    "transfermarkt": ["Central African Republic"]
+  },
+  {
+    "code": "ZM",
+    "name": "Zambia",
+    "adjective": "Zambian",
+    "flag": "🇿🇲",
+    "transfermarkt": ["Zambia"]
+  },
+  {
+    "code": "HN",
+    "name": "Honduras",
+    "adjective": "Honduran",
+    "flag": "🇭🇳",
+    "transfermarkt": ["Honduras"]
+  },
+  {
+    "code": "MR",
     "name": "Mauritania",
     "adjective": "Mauritanian",
     "flag": "🇲🇷",
-    "categories": ["Mauritanian"],
-    "teams": ["Mauritania"]
+    "transfermarkt": ["Mauritania"]
   },
   {
-    "code": "CYP",
-    "name": "Cyprus",
-    "adjective": "Cypriot",
-    "flag": "🇨🇾",
-    "categories": ["Cypriot"],
-    "teams": ["Cyprus"]
+    "code": "LU",
+    "name": "Luxembourg",
+    "adjective": "Luxembourgish",
+    "flag": "🇱🇺",
+    "transfermarkt": ["Luxembourg"]
   },
   {
-    "code": "PAK",
-    "name": "Pakistan",
-    "adjective": "Pakistani",
-    "flag": "🇵🇰",
-    "categories": ["Pakistani"],
-    "teams": ["Pakistan"]
+    "code": "ZW",
+    "name": "Zimbabwe",
+    "adjective": "Zimbabwean",
+    "flag": "🇿🇼",
+    "transfermarkt": ["Zimbabwe"]
   },
   {
-    "code": "GUA",
-    "name": "Guatemala",
-    "adjective": "Guatemalan",
-    "flag": "🇬🇹",
-    "categories": ["Guatemalan"],
-    "teams": ["Guatemala"]
+    "code": "NZ",
+    "name": "New Zealand",
+    "adjective": "New Zealander",
+    "flag": "🇳🇿",
+    "transfermarkt": ["New Zealand"]
   },
   {
-    "code": "LBR",
-    "name": "Liberia",
-    "adjective": "Liberian",
-    "flag": "🇱🇷",
-    "categories": ["Liberian"],
-    "teams": ["Liberia"]
+    "code": "ID",
+    "name": "Indonesia",
+    "adjective": "Indonesian",
+    "flag": "🇮🇩",
+    "transfermarkt": ["Indonesia"]
   },
   {
-    "code": "SUR",
+    "code": "SR",
     "name": "Suriname",
     "adjective": "Surinamese",
     "flag": "🇸🇷",
-    "categories": ["Surinamese"],
-    "teams": ["Suriname"]
+    "transfermarkt": ["Suriname"]
   },
   {
-    "code": "NCL",
-    "name": "New Caledonia",
-    "adjective": "New Caledonian",
-    "flag": "🇳🇨",
-    "categories": ["New Caledonian"],
-    "teams": ["New Caledonia"]
+    "code": "DO",
+    "name": "Dominican Republic",
+    "adjective": "Dominican",
+    "flag": "🇩🇴",
+    "transfermarkt": ["Dominican Republic"]
   },
   {
-    "code": "CHA",
+    "code": "EE",
+    "name": "Estonia",
+    "adjective": "Estonian",
+    "flag": "🇪🇪",
+    "transfermarkt": ["Estonia"]
+  },
+  {
+    "code": "PH",
+    "name": "Philippines",
+    "adjective": "Filipino",
+    "flag": "🇵🇭",
+    "transfermarkt": ["Philippines"]
+  },
+  {
+    "code": "KE",
+    "name": "Kenya",
+    "adjective": "Kenyan",
+    "flag": "🇰🇪",
+    "transfermarkt": ["Kenya"]
+  },
+  {
+    "code": "MZ",
+    "name": "Mozambique",
+    "adjective": "Mozambican",
+    "flag": "🇲🇿",
+    "transfermarkt": ["Mozambique"]
+  },
+  {
+    "code": "SL",
+    "name": "Sierra Leone",
+    "adjective": "Sierra Leonean",
+    "flag": "🇸🇱",
+    "transfermarkt": ["Sierra Leone"]
+  },
+  {
+    "code": "LY",
+    "name": "Libya",
+    "adjective": "Libyan",
+    "flag": "🇱🇾",
+    "transfermarkt": ["Libya"]
+  },
+  {
+    "code": "AM",
+    "name": "Armenia",
+    "adjective": "Armenian",
+    "flag": "🇦🇲",
+    "transfermarkt": ["Armenia"]
+  },
+  {
+    "code": "QA",
+    "name": "Qatar",
+    "adjective": "Qatari",
+    "flag": "🇶🇦",
+    "transfermarkt": ["Qatar"]
+  },
+  {
+    "code": "CY",
+    "name": "Cyprus",
+    "adjective": "Cypriot",
+    "flag": "🇨🇾",
+    "transfermarkt": ["Cyprus"]
+  },
+  {
+    "code": "BI",
+    "name": "Burundi",
+    "adjective": "Burundian",
+    "flag": "🇧🇮",
+    "transfermarkt": ["Burundi"]
+  },
+  {
+    "code": "MT",
+    "name": "Malta",
+    "adjective": "Maltese",
+    "flag": "🇲🇹",
+    "transfermarkt": ["Malta"]
+  },
+  {
+    "code": "UZ",
+    "name": "Uzbekistan",
+    "adjective": "Uzbek",
+    "flag": "🇺🇿",
+    "transfermarkt": ["Uzbekistan"]
+  },
+  {
+    "code": "NE",
+    "name": "Niger",
+    "adjective": "Nigerien",
+    "flag": "🇳🇪",
+    "transfermarkt": ["Niger"]
+  },
+  {
+    "code": "AG",
+    "name": "Antigua and Barbuda",
+    "adjective": "Antiguan",
+    "flag": "🇦🇬",
+    "transfermarkt": ["Antigua and Barbuda"]
+  },
+  {
+    "code": "BB",
+    "name": "Barbados",
+    "adjective": "Barbadian",
+    "flag": "🇧🇧",
+    "transfermarkt": ["Barbados"]
+  },
+  {
+    "code": "OM",
+    "name": "Oman",
+    "adjective": "Omani",
+    "flag": "🇴🇲",
+    "transfermarkt": ["Oman"]
+  },
+  {
+    "code": "TT",
+    "name": "Trinidad and Tobago",
+    "adjective": "Trinidadian",
+    "flag": "🇹🇹",
+    "transfermarkt": ["Trinidad and Tobago"]
+  },
+  {
+    "code": "SC",
+    "name": "Seychelles",
+    "adjective": "Seychellois",
+    "flag": "🇸🇨",
+    "transfermarkt": ["Seychelles"]
+  },
+  {
+    "code": "BY",
+    "name": "Belarus",
+    "adjective": "Belarusian",
+    "flag": "🇧🇾",
+    "transfermarkt": ["Belarus"]
+  },
+  {
+    "code": "LI",
+    "name": "Liechtenstein",
+    "adjective": "Liechtensteiner",
+    "flag": "🇱🇮",
+    "transfermarkt": ["Liechtenstein"]
+  },
+  {
+    "code": "MD",
+    "name": "Moldova",
+    "adjective": "Moldovan",
+    "flag": "🇲🇩",
+    "transfermarkt": ["Moldova"]
+  },
+  {
+    "code": "LV",
+    "name": "Latvia",
+    "adjective": "Latvian",
+    "flag": "🇱🇻",
+    "transfermarkt": ["Latvia"]
+  },
+  {
+    "code": "CU",
+    "name": "Cuba",
+    "adjective": "Cuban",
+    "flag": "🇨🇺",
+    "transfermarkt": ["Cuba"]
+  },
+  {
+    "code": "GT",
+    "name": "Guatemala",
+    "adjective": "Guatemalan",
+    "flag": "🇬🇹",
+    "transfermarkt": ["Guatemala"]
+  },
+  {
+    "code": "LA",
+    "name": "Laos",
+    "adjective": "Laotian",
+    "flag": "🇱🇦",
+    "transfermarkt": ["Laos"]
+  },
+  {
+    "code": "MU",
+    "name": "Mauritius",
+    "adjective": "Mauritian",
+    "flag": "🇲🇺",
+    "transfermarkt": ["Mauritius"]
+  },
+  {
+    "code": "CN",
+    "name": "China",
+    "adjective": "Chinese",
+    "flag": "🇨🇳",
+    "transfermarkt": ["China"]
+  },
+  {
+    "code": "TZ",
+    "name": "Tanzania",
+    "adjective": "Tanzanian",
+    "flag": "🇹🇿",
+    "transfermarkt": ["Tanzania"]
+  },
+  {
+    "code": "SY",
+    "name": "Syria",
+    "adjective": "Syrian",
+    "flag": "🇸🇾",
+    "transfermarkt": ["Syria"]
+  },
+  {
+    "code": "IQ",
+    "name": "Iraq",
+    "adjective": "Iraqi",
+    "flag": "🇮🇶",
+    "transfermarkt": ["Iraq"]
+  },
+  {
+    "code": "BD",
+    "name": "Bangladesh",
+    "adjective": "Bangladeshi",
+    "flag": "🇧🇩",
+    "transfermarkt": ["Bangladesh"]
+  },
+  {
+    "code": "PA",
+    "name": "Panama",
+    "adjective": "Panamanian",
+    "flag": "🇵🇦",
+    "transfermarkt": ["Panama"]
+  },
+  {
+    "code": "TD",
     "name": "Chad",
     "adjective": "Chadian",
     "flag": "🇹🇩",
-    "categories": ["Chadian"],
-    "teams": ["Chad"]
+    "transfermarkt": ["Chad"]
   },
   {
-    "code": "SAM",
-    "name": "Samoa",
-    "adjective": "Samoan",
-    "flag": "🇼🇸",
-    "categories": ["Samoan"],
-    "teams": ["Samoa"]
+    "code": "MY",
+    "name": "Malaysia",
+    "adjective": "Malaysian",
+    "flag": "🇲🇾",
+    "transfermarkt": ["Malaysia"]
   },
   {
-    "code": "JEY",
-    "name": "Jersey",
-    "adjective": "Jersey",
-    "flag": "🇯🇪",
-    "categories": ["Jersey"],
-    "teams": ["Jersey"]
+    "code": "GD",
+    "name": "Grenada",
+    "adjective": "Grenadian",
+    "flag": "🇬🇩",
+    "transfermarkt": ["Grenada"]
   },
   {
-    "code": "GGY",
-    "name": "Guernsey",
-    "adjective": "Guernsey",
-    "flag": "🇬🇬",
-    "categories": ["Guernsey"],
-    "teams": ["Guernsey"]
+    "code": "JO",
+    "name": "Jordan",
+    "adjective": "Jordanian",
+    "flag": "🇯🇴",
+    "transfermarkt": ["Jordan"]
   },
   {
-    "code": "IMN",
-    "name": "Isle of Man",
-    "adjective": "Manx",
-    "flag": "🇮🇲",
-    "categories": ["Manx"],
-    "teams": ["Isle of Man"]
+    "code": "SA",
+    "name": "Saudi Arabia",
+    "adjective": "Saudi",
+    "flag": "🇸🇦",
+    "transfermarkt": ["Saudi Arabia"]
+  },
+  {
+    "code": "LT",
+    "name": "Lithuania",
+    "adjective": "Lithuanian",
+    "flag": "🇱🇹",
+    "transfermarkt": ["Lithuania"]
   }
 ]

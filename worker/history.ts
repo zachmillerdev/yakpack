@@ -13,17 +13,8 @@ import type {
   OffsidePlayer,
   SliceGameResult,
 } from "../src/lib/apiTypes";
-import {
-  FRIENDS_QUESTIONS,
-  getDailyQuestion,
-  getPlayer,
-  pickPoints,
-  roundOf,
-  statOf,
-  teamResult,
-  type Question,
-} from "../src/games/offside/data";
-import { GAME as OFFSIDE, STAT_KEYS, answerPoints } from "../src/games/offside/settings";
+import { FRIENDS_QUESTIONS, getDailyQuestion, getPlayer, pickPoints, roundOf, statOf, teamResult } from "../src/games/offside/data";
+import { GAME as OFFSIDE, STAT_KEYS } from "../src/games/offside/settings";
 import { bestMissed, gridById, scoringGrid, wordPoints } from "./dibs-data";
 import { DAILY_SECONDS } from "../src/games/dibs/settings";
 import type { Env } from "./env";
@@ -454,23 +445,6 @@ function dibsGame({ game, players: playerRows }: Loaded, viewer: User | null): D
 }
 
 /**
- * When an offside pick started scoring nothing. Before then, going over a limit cost a share of the score instead: Dailies
- * keep their saved score, and friends rounds their old points (see `legacyPoints`).
- */
-const OFFSIDE_SCORES_NOTHING = 1795631043000;
-
-/**
- * A friends pick's points before an offside pick scored nothing: going over the limit cost 25% for each one over a limit
- * under 5, or the share it went over by, of its stat.
- */
-function legacyPoints(p: OffsidePlayer, q: Question): number {
-  if (!q.limited) return pickPoints(p, q);
-  const over = Math.max(0, p[q.limited] - q.limit);
-  const cost = Math.min(1, q.limit < 5 ? over * 0.25 : over / q.limit);
-  return answerPoints(Math.round(statOf(p, q) * (1 - cost)), q.bestScore);
-}
-
-/**
  * One Offside Daily (anyone with the link can see it). Which picks were offside is worked out again from the players'
  * stats; the score is the saved one.
  */
@@ -481,7 +455,7 @@ function offsideGame(loaded: Loaded, viewer: User | null): OffsideGameResult | O
   const settings = JSON.parse(game.settings) as { mode: "daily"; day: string; number: number; question: string; picks: string[] };
   const question = getDailyQuestion(settings.question);
   if (!player || !question) return null;
-  // A player who has since left the list (a rebuild that couldn't read their article) shows with no stats.
+  // A player who has since left the list shows with no stats.
   const shown = (id: string): OffsidePlayer =>
     getPlayer(id) ?? ({ id, name: id, traits: {}, ...Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) } as OffsidePlayer);
   const picks = settings.picks.map(shown);
@@ -506,7 +480,6 @@ function offsideGame(loaded: Loaded, viewer: User | null): OffsideGameResult | O
 /** One Offside game with friends: the standings, and each question's picks (saved by name) with their points. */
 function offsideFriendsGame({ game, players }: Loaded, viewer: User | null): OffsideFriendsResult {
   const settings = JSON.parse(game.settings) as { mode: "friends"; questions: { id: string; picks: Record<string, string> }[] };
-  const points = game.finished_at < OFFSIDE_SCORES_NOTHING ? legacyPoints : pickPoints;
   return {
     id: game.id,
     gameType: OFFSIDE,
@@ -522,7 +495,7 @@ function offsideFriendsGame({ game, players }: Loaded, viewer: User | null): Off
       };
       const answers = players.map(({ display_name: name }) => {
         const player = picks[name] ? getPlayer(picks[name]) : undefined;
-        return { name, pick: player ? shown(player.id) : null, points: player ? points(player, q) : 0 };
+        return { name, pick: player ? shown(player.id) : null, points: player ? pickPoints(player, q) : 0 };
       });
       return [
         {

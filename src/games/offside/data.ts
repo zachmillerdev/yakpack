@@ -1,8 +1,8 @@
-// Offside's players and questions, built from Wikipedia by scripts/offside/build.mjs (never edited by hand).
+// Offside's players and questions, built from Transfermarkt by scripts/offside/build.mjs (never edited by hand).
 // Shared by the browser and the server.
 import PLAYERS_JSON from "./data/players.json";
 import QUESTIONS_JSON from "./data/questions.json";
-import { STATS, STAT_KEYS, answerPoints, count, type Stat } from "./settings";
+import { FIRST_SEASON, STATS, STAT_KEYS, answerPoints, count, type Stat } from "./settings";
 import {
   filterHeading,
   filterLabel,
@@ -18,9 +18,9 @@ import {
   type Traits,
 } from "./filters";
 
-/** A footballer and their stats (see STATS). A stat the article doesn't give is 0 here, and listed in `unknown`. */
+/** A footballer and their stats (see STATS). A stat we don't know is 0 here, and listed in `unknown`. */
 export type Player = {
-  /** Its Wikipedia title: stable across rebuilds, so saved games can point at it. */
+  /** Their Transfermarkt id: stable across rebuilds, so saved games can point at it. */
   id: string;
   name: string;
   unknown?: Stat[];
@@ -29,7 +29,7 @@ export type Player = {
 } & Record<Stat, number>;
 
 /**
- * A round's one rule: a limit on another stat ("max 3 Premier League titles"; for the whole team in a Daily, for the one
+ * A round's one rule: a limit on another stat ("max 3 league titles"; for the whole team in a Daily, for the one
  * player with friends), or a filter on what kind of player counts ("Spanish players only", by its id in filters.json).
  */
 export type Rule = { limited: Stat; limit: number; filter?: undefined } | { filter: string; limited?: undefined; limit?: undefined };
@@ -64,40 +64,35 @@ export const getDailyQuestion = (id: string) => DAILY_BY_ID.get(id);
 export type Ruled = Pick<Round, "most"> & Rule;
 
 /**
- * What a round's stat is about, so a Daily or a room's game doesn't keep coming back to the same one: goals and
- * appearances have a kind each, other stats are grouped (career, Europe, international, cups, awards…), and rounds
- * that count only some seasons are two more kinds: a club's ("Everton only", "Man Utd, 2004–05 to 2009–10") and the rest.
+ * What a round's stat is about, so a Daily or a room's game doesn't keep coming back to the same one: goals, appearances
+ * and assists have a kind each, other stats are grouped (Europe, honours, cards, money…), and rounds about a club
+ * ("Played for Inter", "Real Madrid only"), a league ("Never played in the Premier League", "La Liga only") or some
+ * seasons ("2014–15 only", "Before turning 21") are three more kinds, whatever they count.
  */
 const STAT_KINDS: Record<Stat, string> = {
   goals: "goals",
   games: "games",
-  bestSeason: "season goals",
-  tenGoalSeasons: "season goals",
-  careerGoals: "career",
-  careerApps: "career",
-  europe: "europe",
-  europeGoals: "europe",
-  clTitles: "europe",
-  caps: "international",
-  intlGoals: "international",
-  titles: "honours",
-  faCups: "honours",
-  leagueCups: "honours",
-  titlesAbroad: "honours",
-  goldenBoots: "awards",
-  pfa: "awards",
-  potm: "awards",
-  toty: "awards",
-  seasons: "longevity",
-  clubs: "longevity",
   assists: "assists",
+  titles: "honours",
+  clTitles: "honours",
+  clApps: "europe",
+  clGoals: "europe",
+  cleanSheets: "keepers",
+  wins: "wins",
+  hatTricks: "big seasons",
+  tenGoalSeasons: "big seasons",
+  bestSeason: "big seasons",
+  clubs: "games",
+  seasons: "games",
   yellows: "cards",
   fees: "money",
   peakValue: "money",
 };
 export function kindOf(q: Round): string {
   const f = filterOf(q);
-  if (f && isWindow(f)) return f.club ? "club" : "seasons";
+  if (f?.trait === "club" || (f?.trait === "window" && f.club)) return "club";
+  if (f?.trait === "league" || f?.trait === "notLeague" || (f?.trait === "window" && f.league)) return "league";
+  if (f && isWindow(f)) return "seasons";
   return STAT_KINDS[q.most];
 }
 
@@ -116,7 +111,7 @@ export function statOf(p: Player, q: Ruled): number {
   return f && isWindow(f) ? windowValue(p.traits, f, q.most) : p[q.most];
 }
 
-/** The season a player scored the most goals in ("1994–95"), for rounds asking for the most goals in one season. */
+/** The season a player scored the most goals in ("2015–16"), for rounds asking for the most goals in one season. */
 export function bestSeasonName(p: Player): string | null {
   const by = new Map<number, number>();
   for (const r of seasonRows(p.traits)) by.set(r.season, (by.get(r.season) ?? 0) + r.goals);
@@ -137,24 +132,16 @@ export const pickFits = (p: Player, q: Rule) => {
   return !f || fits(p.traits, f);
 };
 
-/** "Most Premier League goals", "Most international caps" */
+/** "Most league goals", "Most Champions League appearances" */
+/** Under every question, since the stats start there ("Stats since 2012–13."). */
+export const STATS_SINCE = `Stats since ${seasonName(FIRST_SEASON)}.`;
 export const questionTitle = (q: Pick<Round, "most">) => `Most ${STATS[q.most].most}`;
-/** For a stat known only from some season ("Starting from 2012–13"), or null: shown with the round's title. */
-export const questionNote = (q: Pick<Round, "most">) => {
-  const from = STATS[q.most].from;
-  return from != null ? `Starting from ${seasonName(from)}` : null;
-};
-/** The title with its note, where there's one line: "Most Premier League assists (starting from 2012–13)". */
-export const questionLine = (q: Pick<Round, "most">) => {
-  const note = questionNote(q);
-  return note ? `${questionTitle(q)} (${note.toLowerCase()})` : questionTitle(q);
-};
-/** The rule, as a round says it: "Max 3 Premier League titles", "Spanish players only". */
+/** The rule, as a round says it: "Max 3 league titles", "Spanish players only". */
 export const ruleText = (q: Rule) => {
   const f = filterOf(q);
   return f ? filterLabel(f) : `Max ${count(q.limit!, q.limited!)}`;
 };
-/** The heading over a pick's rule column: the limited stat ("PL titles"), or what the filter checks ("Nation"). */
+/** The heading over a pick's rule column: the limited stat ("titles"), or what the filter checks ("Nation"). */
 export const ruleHeading = (q: Rule) => {
   const f = filterOf(q);
   return f ? filterHeading(f) : STATS[q.limited!].short;

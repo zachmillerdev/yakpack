@@ -31,7 +31,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <ol>
-          <li>Pick Premier League players to rack up the biggest number.</li>
+          <li>Pick players to rack up the biggest number.</li>
           <li>Each round has a rule. Break it and you're offside.</li>
           <li>
             <strong>Daily lineup:</strong> pick {TEAM_SIZE} players. Each pick is final.
@@ -40,7 +40,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
             <strong>With friends:</strong> up to {MAX_PLAYERS} of you, one pick each per round.
           </li>
         </ol>
-        <p className={styles.credit}>Stats from Wikipedia and Transfermarkt.</p>
+        <p className={styles.credit}>Stats: Europe's top 5 leagues and the Champions League, 2012–13 to 2025–26. From Transfermarkt.</p>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus style={{ width: "100%" }}>
           Got it
         </button>

@@ -1,8 +1,158 @@
 [
   {
+    "id": "spanish",
+    "trait": "nation",
+    "is": "ES"
+  },
+  {
+    "id": "french",
+    "trait": "nation",
+    "is": "FR"
+  },
+  {
+    "id": "italian",
+    "trait": "nation",
+    "is": "IT"
+  },
+  {
+    "id": "german",
+    "trait": "nation",
+    "is": "DE"
+  },
+  {
     "id": "english",
     "trait": "nation",
     "is": "ENG"
+  },
+  {
+    "id": "brazilian",
+    "trait": "nation",
+    "is": "BR"
+  },
+  {
+    "id": "argentine",
+    "trait": "nation",
+    "is": "AR"
+  },
+  {
+    "id": "portuguese",
+    "trait": "nation",
+    "is": "PT"
+  },
+  {
+    "id": "dutch",
+    "trait": "nation",
+    "is": "NL"
+  },
+  {
+    "id": "senegalese",
+    "trait": "nation",
+    "is": "SN"
+  },
+  {
+    "id": "belgian",
+    "trait": "nation",
+    "is": "BE"
+  },
+  {
+    "id": "moroccan",
+    "trait": "nation",
+    "is": "MA"
+  },
+  {
+    "id": "ivorian",
+    "trait": "nation",
+    "is": "CI"
+  },
+  {
+    "id": "danish",
+    "trait": "nation",
+    "is": "DK"
+  },
+  {
+    "id": "serbian",
+    "trait": "nation",
+    "is": "RS"
+  },
+  {
+    "id": "swiss",
+    "trait": "nation",
+    "is": "CH"
+  },
+  {
+    "id": "austrian",
+    "trait": "nation",
+    "is": "AT"
+  },
+  {
+    "id": "croatian",
+    "trait": "nation",
+    "is": "HR"
+  },
+  {
+    "id": "uruguayan",
+    "trait": "nation",
+    "is": "UY"
+  },
+  {
+    "id": "nigerian",
+    "trait": "nation",
+    "is": "NG"
+  },
+  {
+    "id": "swedish",
+    "trait": "nation",
+    "is": "SE"
+  },
+  {
+    "id": "cameroonian",
+    "trait": "nation",
+    "is": "CM"
+  },
+  {
+    "id": "malian",
+    "trait": "nation",
+    "is": "ML"
+  },
+  {
+    "id": "algerian",
+    "trait": "nation",
+    "is": "DZ"
+  },
+  {
+    "id": "polish",
+    "trait": "nation",
+    "is": "PL"
+  },
+  {
+    "id": "colombian",
+    "trait": "nation",
+    "is": "CO"
+  },
+  {
+    "id": "irish",
+    "trait": "nation",
+    "is": "IE"
+  },
+  {
+    "id": "ghanaian",
+    "trait": "nation",
+    "is": "GH"
+  },
+  {
+    "id": "congolese-dr",
+    "trait": "nation",
+    "is": "CD"
+  },
+  {
+    "id": "american",
+    "trait": "nation",
+    "is": "US"
+  },
+  {
+    "id": "norwegian",
+    "trait": "nation",
+    "is": "NO"
   },
   {
     "id": "scottish",
@@ -10,79 +160,14 @@
     "is": "SCO"
   },
   {
+    "id": "japanese",
+    "trait": "nation",
+    "is": "JP"
+  },
+  {
     "id": "welsh",
     "trait": "nation",
     "is": "WAL"
-  },
-  {
-    "id": "irish",
-    "trait": "nation",
-    "is": "IRL"
-  },
-  {
-    "id": "french",
-    "trait": "nation",
-    "is": "FRA"
-  },
-  {
-    "id": "dutch",
-    "trait": "nation",
-    "is": "NED"
-  },
-  {
-    "id": "spanish",
-    "trait": "nation",
-    "is": "ESP"
-  },
-  {
-    "id": "brazilian",
-    "trait": "nation",
-    "is": "BRA"
-  },
-  {
-    "id": "german",
-    "trait": "nation",
-    "is": "GER"
-  },
-  {
-    "id": "portuguese",
-    "trait": "nation",
-    "is": "POR"
-  },
-  {
-    "id": "argentine",
-    "trait": "nation",
-    "is": "ARG"
-  },
-  {
-    "id": "belgian",
-    "trait": "nation",
-    "is": "BEL"
-  },
-  {
-    "id": "norwegian",
-    "trait": "nation",
-    "is": "NOR"
-  },
-  {
-    "id": "danish",
-    "trait": "nation",
-    "is": "DEN"
-  },
-  {
-    "id": "nigerian",
-    "trait": "nation",
-    "is": "NGA"
-  },
-  {
-    "id": "italian",
-    "trait": "nation",
-    "is": "ITA"
-  },
-  {
-    "id": "swedish",
-    "trait": "nation",
-    "is": "SWE"
   },
   {
     "id": "goalkeepers",
@@ -105,20 +190,14 @@
     "is": "F"
   },
   {
-    "id": "born-before-1970",
+    "id": "born-before-1985",
     "trait": "born",
-    "to": 1970
+    "to": 1985
   },
   {
-    "id": "born-1970s",
+    "id": "born-1985-1989",
     "trait": "born",
-    "from": 1970,
-    "to": 1980
-  },
-  {
-    "id": "born-1980s",
-    "trait": "born",
-    "from": 1980,
+    "from": 1985,
     "to": 1990
   },
   {
@@ -143,55 +222,409 @@
     "from": 75
   },
   {
-    "id": "played-1990s",
-    "trait": "played",
-    "from": 1990,
-    "to": 2000
+    "id": "played-premier-league",
+    "trait": "league",
+    "is": "GB1"
   },
   {
-    "id": "played-2000s",
-    "trait": "played",
-    "from": 2000,
-    "to": 2010
+    "id": "played-la-liga",
+    "trait": "league",
+    "is": "ES1"
   },
   {
-    "id": "played-2010s",
-    "trait": "played",
-    "from": 2010,
-    "to": 2020
+    "id": "played-serie-a",
+    "trait": "league",
+    "is": "IT1"
   },
   {
-    "id": "played-2020s",
-    "trait": "played",
-    "from": 2020
+    "id": "played-bundesliga",
+    "trait": "league",
+    "is": "L1"
   },
   {
-    "id": "world-cup-winners",
-    "trait": "worldCup"
+    "id": "played-ligue-1",
+    "trait": "league",
+    "is": "FR1"
   },
   {
-    "id": "world-cup-final",
-    "trait": "worldCupFinal"
+    "id": "never-premier-league",
+    "trait": "notLeague",
+    "is": "GB1"
   },
   {
-    "id": "world-cup-semi",
-    "trait": "worldCupSemi"
+    "id": "never-la-liga",
+    "trait": "notLeague",
+    "is": "ES1"
   },
   {
-    "id": "euros-winners",
-    "trait": "euros"
+    "id": "never-serie-a",
+    "trait": "notLeague",
+    "is": "IT1"
   },
   {
-    "id": "season-2010",
+    "id": "never-bundesliga",
+    "trait": "notLeague",
+    "is": "L1"
+  },
+  {
+    "id": "never-ligue-1",
+    "trait": "notLeague",
+    "is": "FR1"
+  },
+  {
+    "id": "played-for-manchester-united",
+    "trait": "club",
+    "clubs": ["Manchester United"]
+  },
+  {
+    "id": "played-for-manchester-city",
+    "trait": "club",
+    "clubs": ["Manchester City"]
+  },
+  {
+    "id": "played-for-liverpool",
+    "trait": "club",
+    "clubs": ["Liverpool"]
+  },
+  {
+    "id": "played-for-arsenal",
+    "trait": "club",
+    "clubs": ["Arsenal"]
+  },
+  {
+    "id": "played-for-chelsea",
+    "trait": "club",
+    "clubs": ["Chelsea"]
+  },
+  {
+    "id": "played-for-tottenham-hotspur",
+    "trait": "club",
+    "clubs": ["Tottenham Hotspur"]
+  },
+  {
+    "id": "played-for-newcastle-united",
+    "trait": "club",
+    "clubs": ["Newcastle United"]
+  },
+  {
+    "id": "played-for-everton",
+    "trait": "club",
+    "clubs": ["Everton"]
+  },
+  {
+    "id": "played-for-real-madrid",
+    "trait": "club",
+    "clubs": ["Real Madrid"]
+  },
+  {
+    "id": "played-for-barcelona",
+    "trait": "club",
+    "clubs": ["Barcelona"]
+  },
+  {
+    "id": "played-for-atletico-madrid",
+    "trait": "club",
+    "clubs": ["Atlético Madrid"]
+  },
+  {
+    "id": "played-for-sevilla",
+    "trait": "club",
+    "clubs": ["Sevilla"]
+  },
+  {
+    "id": "played-for-bayern-munich",
+    "trait": "club",
+    "clubs": ["Bayern Munich"]
+  },
+  {
+    "id": "played-for-borussia-dortmund",
+    "trait": "club",
+    "clubs": ["Borussia Dortmund"]
+  },
+  {
+    "id": "played-for-bayer-leverkusen",
+    "trait": "club",
+    "clubs": ["Bayer Leverkusen"]
+  },
+  {
+    "id": "played-for-juventus",
+    "trait": "club",
+    "clubs": ["Juventus"]
+  },
+  {
+    "id": "played-for-inter",
+    "trait": "club",
+    "clubs": ["Inter"]
+  },
+  {
+    "id": "played-for-ac-milan",
+    "trait": "club",
+    "clubs": ["AC Milan"]
+  },
+  {
+    "id": "played-for-napoli",
+    "trait": "club",
+    "clubs": ["Napoli"]
+  },
+  {
+    "id": "played-for-roma",
+    "trait": "club",
+    "clubs": ["Roma"]
+  },
+  {
+    "id": "played-for-lazio",
+    "trait": "club",
+    "clubs": ["Lazio"]
+  },
+  {
+    "id": "played-for-paris-saint-germain",
+    "trait": "club",
+    "clubs": ["Paris Saint-Germain"]
+  },
+  {
+    "id": "played-for-marseille",
+    "trait": "club",
+    "clubs": ["Marseille"]
+  },
+  {
+    "id": "played-for-lyon",
+    "trait": "club",
+    "clubs": ["Lyon"]
+  },
+  {
+    "id": "played-for-monaco",
+    "trait": "club",
+    "clubs": ["Monaco"]
+  },
+  {
+    "id": "played-for-real-madrid-or-barcelona",
+    "trait": "club",
+    "clubs": ["Real Madrid", "Barcelona"]
+  },
+  {
+    "id": "played-for-real-madrid-or-atletico-madrid",
+    "trait": "club",
+    "clubs": ["Real Madrid", "Atlético Madrid"]
+  },
+  {
+    "id": "played-for-real-madrid-or-inter",
+    "trait": "club",
+    "clubs": ["Real Madrid", "Inter"]
+  },
+  {
+    "id": "played-for-ac-milan-or-inter",
+    "trait": "club",
+    "clubs": ["AC Milan", "Inter"]
+  },
+  {
+    "id": "played-for-juventus-or-inter",
+    "trait": "club",
+    "clubs": ["Juventus", "Inter"]
+  },
+  {
+    "id": "played-for-roma-or-lazio",
+    "trait": "club",
+    "clubs": ["Roma", "Lazio"]
+  },
+  {
+    "id": "played-for-manchester-united-or-manchester-city",
+    "trait": "club",
+    "clubs": ["Manchester United", "Manchester City"]
+  },
+  {
+    "id": "played-for-liverpool-or-everton",
+    "trait": "club",
+    "clubs": ["Liverpool", "Everton"]
+  },
+  {
+    "id": "played-for-arsenal-or-tottenham-hotspur",
+    "trait": "club",
+    "clubs": ["Arsenal", "Tottenham Hotspur"]
+  },
+  {
+    "id": "played-for-chelsea-or-arsenal",
+    "trait": "club",
+    "clubs": ["Chelsea", "Arsenal"]
+  },
+  {
+    "id": "played-for-liverpool-or-manchester-united",
+    "trait": "club",
+    "clubs": ["Liverpool", "Manchester United"]
+  },
+  {
+    "id": "played-for-bayern-munich-or-borussia-dortmund",
+    "trait": "club",
+    "clubs": ["Bayern Munich", "Borussia Dortmund"]
+  },
+  {
+    "id": "played-for-paris-saint-germain-or-marseille",
+    "trait": "club",
+    "clubs": ["Paris Saint-Germain", "Marseille"]
+  },
+  {
+    "id": "played-for-barcelona-or-liverpool",
+    "trait": "club",
+    "clubs": ["Barcelona", "Liverpool"]
+  },
+  {
+    "id": "played-for-juventus-or-chelsea",
+    "trait": "club",
+    "clubs": ["Juventus", "Chelsea"]
+  },
+  {
+    "id": "played-for-bayern-munich-or-real-madrid",
+    "trait": "club",
+    "clubs": ["Bayern Munich", "Real Madrid"]
+  },
+  {
+    "id": "manchester-united-only",
     "trait": "window",
-    "from": 2010,
-    "to": 2011
+    "club": "Manchester United"
   },
   {
-    "id": "season-2011",
+    "id": "manchester-city-only",
     "trait": "window",
-    "from": 2011,
-    "to": 2012
+    "club": "Manchester City"
+  },
+  {
+    "id": "liverpool-only",
+    "trait": "window",
+    "club": "Liverpool"
+  },
+  {
+    "id": "arsenal-only",
+    "trait": "window",
+    "club": "Arsenal"
+  },
+  {
+    "id": "chelsea-only",
+    "trait": "window",
+    "club": "Chelsea"
+  },
+  {
+    "id": "tottenham-hotspur-only",
+    "trait": "window",
+    "club": "Tottenham Hotspur"
+  },
+  {
+    "id": "newcastle-united-only",
+    "trait": "window",
+    "club": "Newcastle United"
+  },
+  {
+    "id": "everton-only",
+    "trait": "window",
+    "club": "Everton"
+  },
+  {
+    "id": "real-madrid-only",
+    "trait": "window",
+    "club": "Real Madrid"
+  },
+  {
+    "id": "barcelona-only",
+    "trait": "window",
+    "club": "Barcelona"
+  },
+  {
+    "id": "atletico-madrid-only",
+    "trait": "window",
+    "club": "Atlético Madrid"
+  },
+  {
+    "id": "sevilla-only",
+    "trait": "window",
+    "club": "Sevilla"
+  },
+  {
+    "id": "bayern-munich-only",
+    "trait": "window",
+    "club": "Bayern Munich"
+  },
+  {
+    "id": "borussia-dortmund-only",
+    "trait": "window",
+    "club": "Borussia Dortmund"
+  },
+  {
+    "id": "bayer-leverkusen-only",
+    "trait": "window",
+    "club": "Bayer Leverkusen"
+  },
+  {
+    "id": "juventus-only",
+    "trait": "window",
+    "club": "Juventus"
+  },
+  {
+    "id": "inter-only",
+    "trait": "window",
+    "club": "Inter"
+  },
+  {
+    "id": "ac-milan-only",
+    "trait": "window",
+    "club": "AC Milan"
+  },
+  {
+    "id": "napoli-only",
+    "trait": "window",
+    "club": "Napoli"
+  },
+  {
+    "id": "roma-only",
+    "trait": "window",
+    "club": "Roma"
+  },
+  {
+    "id": "lazio-only",
+    "trait": "window",
+    "club": "Lazio"
+  },
+  {
+    "id": "paris-saint-germain-only",
+    "trait": "window",
+    "club": "Paris Saint-Germain"
+  },
+  {
+    "id": "marseille-only",
+    "trait": "window",
+    "club": "Marseille"
+  },
+  {
+    "id": "lyon-only",
+    "trait": "window",
+    "club": "Lyon"
+  },
+  {
+    "id": "monaco-only",
+    "trait": "window",
+    "club": "Monaco"
+  },
+  {
+    "id": "premier-league-only",
+    "trait": "window",
+    "league": "GB1"
+  },
+  {
+    "id": "la-liga-only",
+    "trait": "window",
+    "league": "ES1"
+  },
+  {
+    "id": "serie-a-only",
+    "trait": "window",
+    "league": "IT1"
+  },
+  {
+    "id": "bundesliga-only",
+    "trait": "window",
+    "league": "L1"
+  },
+  {
+    "id": "ligue-1-only",
+    "trait": "window",
+    "league": "FR1"
   },
   {
     "id": "season-2012",
@@ -278,118 +711,52 @@
     "to": 2026
   },
   {
-    "id": "seasons-2013-2016",
+    "id": "seasons-2012-2015",
     "trait": "window",
-    "from": 2013,
-    "to": 2016
-  },
-  {
-    "id": "seasons-2016-2019",
-    "trait": "window",
-    "from": 2016,
-    "to": 2019
-  },
-  {
-    "id": "seasons-2019-2022",
-    "trait": "window",
-    "from": 2019,
-    "to": 2022
-  },
-  {
-    "id": "seasons-2022-2025",
-    "trait": "window",
-    "from": 2022,
-    "to": 2025
-  },
-  {
-    "id": "seasons-2000-2005",
-    "trait": "window",
-    "from": 2000,
-    "to": 2005
-  },
-  {
-    "id": "seasons-2005-2010",
-    "trait": "window",
-    "from": 2005,
-    "to": 2010
-  },
-  {
-    "id": "seasons-2010-2015",
-    "trait": "window",
-    "from": 2010,
+    "from": 2012,
     "to": 2015
   },
   {
-    "id": "seasons-2015-2020",
+    "id": "seasons-2015-2018",
     "trait": "window",
     "from": 2015,
-    "to": 2020
+    "to": 2018
   },
   {
-    "id": "seasons-2020-2025",
+    "id": "seasons-2018-2021",
     "trait": "window",
-    "from": 2020,
-    "to": 2025
+    "from": 2018,
+    "to": 2021
   },
   {
-    "id": "seasons-1995-2005",
+    "id": "seasons-2021-2024",
     "trait": "window",
-    "from": 1995,
-    "to": 2005
-  },
-  {
-    "id": "seasons-2005-2015",
-    "trait": "window",
-    "from": 2005,
-    "to": 2015
-  },
-  {
-    "id": "seasons-2015-2025",
-    "trait": "window",
-    "from": 2015,
-    "to": 2025
-  },
-  {
-    "id": "man-utd-2004-2010",
-    "trait": "window",
-    "club": "Manchester United",
-    "from": 2004,
-    "to": 2010
-  },
-  {
-    "id": "arsenal-2001-2006",
-    "trait": "window",
-    "club": "Arsenal",
-    "from": 2001,
-    "to": 2006
-  },
-  {
-    "id": "chelsea-2004-2010",
-    "trait": "window",
-    "club": "Chelsea",
-    "from": 2004,
-    "to": 2010
-  },
-  {
-    "id": "liverpool-2017-2024",
-    "trait": "window",
-    "club": "Liverpool",
-    "from": 2017,
+    "from": 2021,
     "to": 2024
   },
   {
-    "id": "man-city-2016-2025",
+    "id": "seasons-2023-2026",
     "trait": "window",
-    "club": "Manchester City",
-    "from": 2016,
-    "to": 2025
+    "from": 2023,
+    "to": 2026
   },
   {
-    "id": "spurs-2014-2021",
+    "id": "seasons-2012-2017",
     "trait": "window",
-    "club": "Tottenham Hotspur",
-    "from": 2014,
-    "to": 2021
+    "from": 2012,
+    "to": 2017
+  },
+  {
+    "id": "seasons-2017-2022",
+    "trait": "window",
+    "from": 2017,
+    "to": 2022
+  },
+  {
+    "id": "seasons-2021-2026",
+    "trait": "window",
+    "from": 2021,
+    "to": 2026
   },
   {
     "id": "under-21",
@@ -404,110 +771,5 @@
   {
     "id": "title-seasons",
     "trait": "titleSeasons"
-  },
-  {
-    "id": "club-arsenal",
-    "trait": "window",
-    "club": "Arsenal"
-  },
-  {
-    "id": "club-aston-villa",
-    "trait": "window",
-    "club": "Aston Villa"
-  },
-  {
-    "id": "club-blackburn-rovers",
-    "trait": "window",
-    "club": "Blackburn Rovers"
-  },
-  {
-    "id": "club-bolton-wanderers",
-    "trait": "window",
-    "club": "Bolton Wanderers"
-  },
-  {
-    "id": "club-chelsea",
-    "trait": "window",
-    "club": "Chelsea"
-  },
-  {
-    "id": "club-crystal-palace",
-    "trait": "window",
-    "club": "Crystal Palace"
-  },
-  {
-    "id": "club-everton",
-    "trait": "window",
-    "club": "Everton"
-  },
-  {
-    "id": "club-fulham",
-    "trait": "window",
-    "club": "Fulham"
-  },
-  {
-    "id": "club-leeds-united",
-    "trait": "window",
-    "club": "Leeds United"
-  },
-  {
-    "id": "club-leicester-city",
-    "trait": "window",
-    "club": "Leicester City"
-  },
-  {
-    "id": "club-liverpool",
-    "trait": "window",
-    "club": "Liverpool"
-  },
-  {
-    "id": "club-manchester-city",
-    "trait": "window",
-    "club": "Manchester City"
-  },
-  {
-    "id": "club-manchester-united",
-    "trait": "window",
-    "club": "Manchester United"
-  },
-  {
-    "id": "club-middlesbrough",
-    "trait": "window",
-    "club": "Middlesbrough"
-  },
-  {
-    "id": "club-newcastle-united",
-    "trait": "window",
-    "club": "Newcastle United"
-  },
-  {
-    "id": "club-southampton",
-    "trait": "window",
-    "club": "Southampton"
-  },
-  {
-    "id": "club-sunderland",
-    "trait": "window",
-    "club": "Sunderland"
-  },
-  {
-    "id": "club-tottenham-hotspur",
-    "trait": "window",
-    "club": "Tottenham Hotspur"
-  },
-  {
-    "id": "club-west-bromwich-albion",
-    "trait": "window",
-    "club": "West Bromwich Albion"
-  },
-  {
-    "id": "club-west-ham-united",
-    "trait": "window",
-    "club": "West Ham United"
-  },
-  {
-    "id": "club-wolverhampton-wanderers",
-    "trait": "window",
-    "club": "Wolverhampton Wanderers"
   }
 ]

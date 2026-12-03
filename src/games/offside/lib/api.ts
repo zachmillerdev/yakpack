@@ -23,7 +23,7 @@ export const OFFSIDE_DAILY_INFO: DailyInfo = {
   itemWord: "round",
   past: { label: "Past lineups", path: "/offside/past-lineups" },
   evenCards: false,
-  // Just the number, with Top % beside it: the question's chips, just above, say what it counts ("Premier League goals
+  // Just the number, with Top % beside it: the question's chips, just above, say what it counts ("league goals
   // in one season" after the number was a mouthful).
   bareScore: true,
   // "Offside #12 · Top 8%", then a square per pick for how good it was, or 🚩 for an offside one. No numbers or

@@ -3,11 +3,11 @@ import {
   bestSeasonName,
   filterOf,
   getPlayer,
-  questionLine,
   ruleCell,
   ruleHeading,
   ruleText,
   pickFits,
+  questionTitle,
   statOf,
   type Player,
   type Ruled,
@@ -19,11 +19,11 @@ import styles from "../Offside.module.css";
 
 type Shown = Ruled;
 
-/** The question at a glance: "Most Premier League goals", "Max 3 Premier League titles" (or "Spanish players only"). */
+/** The question at a glance: "Most league goals", "Max 3 league titles" (or "Spanish players only"). */
 export function QuestionChips({ q }: { q: Shown }) {
   return (
     <div className={styles.chips}>
-      <span className={`${styles.chip} ${styles.chipMost}`}>{questionLine(q)}</span>
+      <span className={`${styles.chip} ${styles.chipMost}`}>{questionTitle(q)}</span>
       <span className={`${styles.chip} ${styles.chipLimit}`}>{ruleText(q)}</span>
     </div>
   );
@@ -81,7 +81,7 @@ export function RuleBar({ q, used = 0, team = false }: { q: Shown; used?: number
   );
 }
 
-/** The rule in a heading: "Max 3 Premier League titles", or the filter with its icon ("🇪🇸 Spanish players only"). */
+/** The rule in a heading: "Max 3 league titles", or the filter with its icon ("🇪🇸 Spanish players only"). */
 export function ruleTitle(q: Shown): string {
   const f = filterOf(q);
   return f ? `${filterIcon(f)} ${filterLabel(f)}` : ruleText(q);
@@ -94,19 +94,19 @@ export function pickIsOffside(pick: ShownPick, q: Shown): boolean {
   return !p || !pickFits(p, q);
 }
 
-/** A pick's numbers in a line: "184 PL goals · 2 PL titles", or with a filter "85 PL goals · 🇪🇸". */
+/** A pick's numbers in a line: "184 goals · 2 titles", or with a filter "85 goals · 🇪🇸". */
 export function pickSummary(pick: ShownPick, q: Shown): string {
   const p = getPlayer(pick.id);
   const rule = filterOf(q) ? (p ? ruleCell(p, q) : "") : shortCount(pick.limited ?? 0, q.limited!);
   return `${shortCount(pick.most, q.most)}${rule ? ` · ${rule}` : ""}`;
 }
 
-/** The best answer in a line: "Alan Shearer · 260 Premier League goals, 1 Premier League title" (no limit: no second part). */
+/** The best answer in a line: "Lionel Messi · 327 league goals, 7 league titles" (no limit: no second part). */
 export function bestLine(best: ShownPick, q: Shown): string {
   return `${best.name} · ${count(best.most, q.most)}${q.limited ? `, ${count(best.limited ?? 0, q.limited)}` : ""}`;
 }
 
-/** Headings over the picks: what each column is ("PL goals", then "PL titles" or "Nation"), so rows show values only. */
+/** Headings over the picks: what each column is ("goals", then "titles" or "Nation"), so rows show values only. */
 export function PickHead({ q }: { q: Shown }) {
   return (
     <li className={styles.pickHead}>

@@ -1,55 +1,36 @@
-// Offside's filters: a round can ask for one kind of player ("Spanish players only", "Born in the 1990s") instead of
-// setting a limit. The list is filters.json and the nations nations.json (both by hand); each player's traits come from
-// their Wikipedia article (scripts/offside/build.mjs). Anyone can be picked in a filter round, but a pick that doesn't
-// fit scores nothing: that's offside.
+// Offside's filters: a round can ask for one kind of player ("Spanish players only", "Played for Real Madrid or Inter")
+// instead of setting a limit. The list is filters.json and the nations nations.json (both by hand); each player's traits
+// come from Transfermarkt (scripts/offside/build.mjs). Anyone can be picked in a filter round, but a pick that doesn't fit
+// scores nothing: that's offside.
 //
-// Some filters count only some seasons instead ("2014–15 only", "Man Utd, 2004–05 to 2009–10", "Before turning 21",
+// Some filters count only some seasons instead ("2014–15 only", "Real Madrid only", "La Liga only", "Before turning 21",
 // "Title-winning seasons only"): a pick scores what they did in those seasons, and one who didn't play in them is offside.
 import CLUBS_JSON from "./data/clubs.json";
 import FILTERS_JSON from "./filters.json";
 import NATIONS_JSON from "./nations.json";
+import { FIRST_SEASON } from "./settings";
 
 /**
- * What a player is (see `traits` in scripts/offside/build.mjs): n nations (codes from nations.json), p main position
- * (letters: G goalkeeper, D defender, M midfielder, F forward; a winger is MF), b birth year, h height in cm, s first and
- * last Premier League seasons (2004 for 2004–05), d the decades they played here (a bit each, from the 1990s), w and e
- * the years they won the World Cup and the Euros, wf and ws the years they played in a World Cup final and semi-final
- * (started or came on), bd the day they were born (1024 for 24 October), and y their Premier League seasons, four numbers
- * each: the season − 1992, the club (its place in data/clubs.json), games and goals. A missing n, p, b or h means the
- * article doesn't say.
+ * What a player is (see scripts/offside/build.mjs): n nation (a code from nations.json), p main position (letters: G
+ * goalkeeper, D defender, M midfielder, F forward; a winger is MF), b birth year, bd the day they were born (1024 for 24
+ * October), h height in cm, y their big-five league seasons, five numbers each: the season − FIRST_SEASON, the club (its
+ * place in data/clubs.json), games, goals and assists. A missing n, p, b or h means Transfermarkt doesn't say.
  */
 export interface Traits {
-  n?: string[];
+  n?: string;
   p?: string;
   b?: number;
-  h?: number;
-  s?: [number, number];
-  d?: number;
-  w?: number[];
-  e?: number[];
-  wf?: number[];
-  ws?: number[];
   bd?: number;
+  h?: number;
   y?: number[];
 }
 
-export type Trait =
-  | "nation"
-  | "position"
-  | "born"
-  | "height"
-  | "played"
-  | "worldCup"
-  | "euros"
-  | "worldCupFinal"
-  | "worldCupSemi"
-  | "window"
-  | "age"
-  | "titleSeasons";
+export type Trait = "nation" | "position" | "born" | "height" | "league" | "notLeague" | "club" | "window" | "age" | "titleSeasons";
 
 /**
- * A filter: a nation or position (`is`), or a range (`from` up to but not including `to`): years, inches for height, the
- * seasons a window counts (by the year they started, at one `club` or any) or the ages it counts (on 1 August).
+ * A filter: a nation, position or league (`is`), clubs played for (`clubs`: any of them), or a range (`from` up to but not
+ * including `to`): years, inches for height, the seasons a window counts (by the year they started, at one `club`, in one
+ * `league` or anywhere) or the ages it counts (on 1 August).
  */
 export interface Filter {
   id: string;
@@ -58,6 +39,8 @@ export interface Filter {
   from?: number;
   to?: number;
   club?: string;
+  league?: string;
+  clubs?: string[];
 }
 
 export const FILTERS = FILTERS_JSON as Filter[];
@@ -73,34 +56,58 @@ interface Nation {
 const NATIONS = new Map((NATIONS_JSON as Nation[]).map((n) => [n.code, n]));
 const nation = (code: string) => NATIONS.get(code)!;
 
+/** The big five leagues, by Transfermarkt's code: as a sentence says them, and their flags. */
+export const LEAGUES: Record<string, { name: string; inSentence: string; flag: string }> = {
+  GB1: { name: "Premier League", inSentence: "the Premier League", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+  ES1: { name: "La Liga", inSentence: "La Liga", flag: "🇪🇸" },
+  IT1: { name: "Serie A", inSentence: "Serie A", flag: "🇮🇹" },
+  L1: { name: "Bundesliga", inSentence: "the Bundesliga", flag: "🇩🇪" },
+  FR1: { name: "Ligue 1", inSentence: "Ligue 1", flag: "🇫🇷" },
+};
+
 const inches = (cm: number) => Math.round(cm / 2.54);
 /** 68 → 5′8″ */
 const feet = (i: number) => `${Math.floor(i / 12)}′${i % 12}″`;
 const between = (v: number, f: Filter) => v >= (f.from ?? -Infinity) && v < (f.to ?? Infinity);
 
-/** The clubs a player's seasons point at, and each season's champions (by the year it started) as places in that list. */
-const { clubs: CLUBS, champions: CHAMPIONS } = CLUBS_JSON as { clubs: string[]; champions: Record<string, number> };
+/**
+ * The clubs a player's seasons point at, each club's league (null outside the big five), and each league season's
+ * champions (by the year it started) as places in that list.
+ */
+const {
+  clubs: CLUBS,
+  leagues: CLUB_LEAGUES,
+  champions: CHAMPIONS,
+} = CLUBS_JSON as { clubs: string[]; leagues: (string | null)[]; champions: Record<string, Record<string, number>> };
+const CLUB_INDEX = new Map(CLUBS.map((c, i) => [c, i]));
+/** The league a club plays in (null outside the big five). */
+export const leagueOf = (club: string) => CLUB_LEAGUES[CLUB_INDEX.get(club) ?? -1] ?? null;
 
-/** A season of a player's: the year it started (2004 for 2004–05), the club, games and goals. */
+/** A season of a player's: the year it started (2014 for 2014–15), the club, games, goals and assists. */
 export interface SeasonRow {
   season: number;
   club: string;
   apps: number;
   goals: number;
+  assists: number;
 }
 
-/** A player's Premier League seasons, one row per season and club. */
+/** A player's big-five league seasons, one row per season and club. */
 export function seasonRows(t: Traits): SeasonRow[] {
   const y = t.y ?? [];
   const rows: SeasonRow[] = [];
-  for (let i = 0; i + 3 < y.length; i += 4) rows.push({ season: 1992 + y[i], club: CLUBS[y[i + 1]], apps: y[i + 2], goals: y[i + 3] });
+  for (let i = 0; i + 4 < y.length; i += 5)
+    rows.push({ season: FIRST_SEASON + y[i], club: CLUBS[y[i + 1]], apps: y[i + 2], goals: y[i + 3], assists: y[i + 4] });
   return rows;
 }
 
-/** "2004–05", "1999–2000": a season by the year it started. */
+/** The leagues a player played in. */
+const leaguesOf = (t: Traits) => new Set(seasonRows(t).map((r) => leagueOf(r.club)));
+
+/** "2014–15", "1999–2000": a season by the year it started. */
 export const seasonName = (y: number) => `${y}–${y === 1999 ? 2000 : String(y + 1).slice(2)}`;
 
-/** "2001–09": from the start of the first season to the end of the last. */
+/** "2014–19": from the start of the first season to the end of the last. */
 function span(first: number, last: number) {
   const end = last + 1;
   return `${first}–${Math.floor(first / 100) === Math.floor(end / 100) ? String(end).slice(2) : end}`;
@@ -123,21 +130,24 @@ export function windowRows(t: Traits, f: Filter): SeasonRow[] {
   const rows = seasonRows(t);
   switch (f.trait) {
     case "window":
-      return rows.filter((r) => between(r.season, f) && (!f.club || r.club === f.club));
+      return rows.filter((r) => between(r.season, f) && (!f.club || r.club === f.club) && (!f.league || leagueOf(r.club) === f.league));
     case "age":
       return t.b == null ? [] : rows.filter((r) => between(ageAt(t, r.season), f));
     case "titleSeasons":
-      return rows.filter((r) => CHAMPIONS[r.season] != null && CLUBS[CHAMPIONS[r.season]] === r.club);
+      return rows.filter((r) => {
+        const champion = CHAMPIONS[leagueOf(r.club) ?? ""]?.[r.season];
+        return champion != null && CLUBS[champion] === r.club;
+      });
     default:
       return rows;
   }
 }
 
-/** What a player did in a window's seasons: games (for a round counting appearances) or goals. */
+/** What a player did in a window's seasons: games (for a round counting appearances), goals or assists. */
 export const windowValue = (t: Traits, f: Filter, most: string) =>
-  windowRows(t, f).reduce((n, r) => n + (most === "games" ? r.apps : r.goals), 0);
+  windowRows(t, f).reduce((n, r) => n + (most === "games" ? r.apps : most === "assists" ? r.assists : r.goals), 0);
 
-/** Clubs as a column shows them: "Man Utd", "Spurs". */
+/** Clubs as a column or a rule shows them: "Man Utd", "PSG". */
 const CLUB_SHORT: Record<string, string> = {
   "Manchester United": "Man Utd",
   "Manchester City": "Man City",
@@ -148,19 +158,29 @@ const CLUB_SHORT: Record<string, string> = {
   "Queens Park Rangers": "QPR",
   "Nottingham Forest": "Forest",
   "Sheffield United": "Sheff Utd",
-  "Sheffield Wednesday": "Sheff Wed",
   "Crystal Palace": "Palace",
+  "Paris Saint-Germain": "PSG",
+  "Borussia Dortmund": "Dortmund",
+  "Borussia Mönchengladbach": "Gladbach",
+  "Bayer Leverkusen": "Leverkusen",
+  "Atlético Madrid": "Atlético",
+  "Deportivo La Coruña": "Deportivo",
+  "Eintracht Frankfurt": "Frankfurt",
+  "Eintracht Braunschweig": "Braunschweig",
+  "Fortuna Düsseldorf": "Düsseldorf",
+  "Arminia Bielefeld": "Bielefeld",
+  "Hertha Berlin": "Hertha",
+  "Athletic Bilbao": "Athletic",
 };
 export const clubShort = (club: string) => CLUB_SHORT[club] ?? club.replace(/ (?:United|City|Town|Athletic|Rovers|Wanderers|County)$/, "");
 
-/** Whether the article says enough to tell: a player who isn't known sits out the filter's rounds. */
+/** Whether we know enough to tell: a player who isn't known sits out the filter's rounds. */
 export function knowsTrait(t: Traits, f: Filter): boolean {
-  if (f.trait === "nation") return !!t.n?.length;
-  if (f.trait === "position") return !!t.p;
+  if (f.trait === "nation") return t.n != null;
+  if (f.trait === "position") return t.p != null;
   if (f.trait === "born") return t.b != null;
   if (f.trait === "height") return t.h != null;
   if (f.trait === "age") return t.b != null && !!t.y?.length;
-  if (isWindow(f)) return !!t.y?.length;
   return true;
 }
 
@@ -168,24 +188,19 @@ export function knowsTrait(t: Traits, f: Filter): boolean {
 export function fits(t: Traits, f: Filter): boolean {
   switch (f.trait) {
     case "nation":
-      return !!t.n?.includes(f.is!);
+      return t.n === f.is;
     case "position":
       return !!t.p?.includes(f.is!);
     case "born":
       return t.b != null && between(t.b, f);
     case "height":
       return t.h != null && between(inches(t.h), f);
-    case "played":
-      return [0, 1, 2, 3, 4].some((i) => (t.d ?? 0) & (1 << i) && between(1990 + 10 * i, f));
-    case "worldCup":
-      return !!t.w?.length;
-    case "euros":
-      return !!t.e?.length;
-    case "worldCupFinal":
-      return !!t.wf?.length;
-    // Playing in the final counts as getting there, even for someone who missed the semi.
-    case "worldCupSemi":
-      return !!(t.ws?.length || t.wf?.length);
+    case "league":
+      return leaguesOf(t).has(f.is!);
+    case "notLeague":
+      return !leaguesOf(t).has(f.is!);
+    case "club":
+      return playedFor(t, f).length > 0;
     // Played in the window's seasons (what they did in them is what scores).
     case "window":
     case "age":
@@ -194,14 +209,20 @@ export function fits(t: Traits, f: Filter): boolean {
   }
 }
 
-const POSITIONS: Record<string, { many: string; one: string; icon: string }> = {
-  G: { many: "Goalkeepers", one: "a goalkeeper", icon: "🧤" },
-  D: { many: "Defenders", one: "a defender", icon: "🛡️" },
-  M: { many: "Midfielders", one: "a midfielder", icon: "🎯" },
-  F: { many: "Forwards", one: "a forward", icon: "⚽" },
+/** Which of a "Played for" filter's clubs a player played for. */
+function playedFor(t: Traits, f: Filter): string[] {
+  const theirs = new Set(seasonRows(t).map((r) => r.club));
+  return (f.clubs ?? []).filter((c) => theirs.has(c));
+}
+
+const POSITIONS: Record<string, { many: string; icon: string }> = {
+  G: { many: "Goalkeepers", icon: "🧤" },
+  D: { many: "Defenders", icon: "🛡️" },
+  M: { many: "Midfielders", icon: "🎯" },
+  F: { many: "Forwards", icon: "⚽" },
 };
 
-/** The filter as a round shows it: "Spanish players only", "Born in the 1990s", "Under 5′8″". */
+/** The filter as a round shows it: "Spanish players only", "Played for Real Madrid or Inter", "Under 5′8″". */
 export function filterLabel(f: Filter): string {
   switch (f.trait) {
     case "nation":
@@ -209,23 +230,21 @@ export function filterLabel(f: Filter): string {
     case "position":
       return `${POSITIONS[f.is!].many} only`;
     case "born":
-      return f.from == null ? `Born before ${f.to}` : `Born in the ${f.from}s`;
+      if (f.from == null) return `Born before ${f.to}`;
+      if (f.to == null) return f.from % 10 === 0 ? `Born in the ${f.from}s` : `Born in ${f.from} or later`;
+      return f.from % 10 === 0 && f.to - f.from === 10 ? `Born in the ${f.from}s` : `Born ${span(f.from, f.to - 2)}`;
     case "height":
       return f.from == null ? `Under ${feet(f.to!)}` : `${feet(f.from)} or taller`;
-    case "played":
-      return `Played in the ${f.from}s`;
-    case "worldCup":
-      return "World Cup winners";
-    case "euros":
-      return "Euros winners";
-    case "worldCupFinal":
-      return "Played in a World Cup final";
-    case "worldCupSemi":
-      return "Played in a World Cup semi";
+    case "league":
+      return `Played in ${LEAGUES[f.is!].inSentence}`;
+    case "notLeague":
+      return `Never played in ${LEAGUES[f.is!].inSentence}`;
+    case "club":
+      return `Played for ${f.clubs!.map(clubShort).join(" or ")}`;
     case "window": {
-      if (f.from == null) return `${clubShort(f.club!)} only`;
-      const seasons = isSingleSeason(f) ? `${seasonName(f.from!)} only` : `${seasonName(f.from!)} to ${seasonName(f.to! - 1)}`;
-      return f.club ? `${clubShort(f.club)}, ${seasons.replace(/ only$/, "")}` : seasons;
+      if (f.club) return `${clubShort(f.club)} only`;
+      if (f.league) return `${LEAGUES[f.league].name} only`;
+      return isSingleSeason(f) ? `${seasonName(f.from!)} only` : `${seasonName(f.from!)} to ${seasonName(f.to! - 1)}`;
     }
     case "age":
       return f.to != null ? `Before turning ${f.to}` : `After turning ${f.from}`;
@@ -234,23 +253,15 @@ export function filterLabel(f: Filter): string {
   }
 }
 
-/** The filter's icon, before its label: the nation's flag, or one for the kind of filter. */
+/** The filter's icon, before its label: the nation's or league's flag, or one for the kind of filter. */
 export function filterIcon(f: Filter): string {
   if (f.trait === "nation") return nation(f.is!).flag ?? "🏳️";
   if (f.trait === "position") return POSITIONS[f.is!].icon;
+  if (f.trait === "league") return LEAGUES[f.is!].flag;
   if (f.trait === "age") return f.to != null ? "🐣" : "🧓";
-  if (f.trait === "window" && f.from == null) return "👕";
-  return {
-    born: "🎂",
-    height: "📏",
-    played: "📅",
-    worldCup: "🏆",
-    euros: "🏆",
-    worldCupFinal: "🏟️",
-    worldCupSemi: "🏟️",
-    window: "📅",
-    titleSeasons: "🏆",
-  }[f.trait];
+  if (f.trait === "window" && f.league) return LEAGUES[f.league].flag;
+  if (f.trait === "window" && f.club) return "👕";
+  return { born: "🎂", height: "📏", notLeague: "🚫", club: "👕", window: "📅", titleSeasons: "🏆" }[f.trait];
 }
 
 /** The heading over the column showing each pick's trait. */
@@ -261,42 +272,37 @@ export function filterHeading(f: Filter): string {
     position: "Position",
     born: "Born",
     height: "Height",
-    played: "PL years",
-    worldCup: "World Cup",
-    euros: "Euros",
-    worldCupFinal: "WC final",
-    worldCupSemi: "WC semi",
+    league: "Leagues",
+    notLeague: "Leagues",
+    club: "Played for",
     window: "Seasons",
     age: "Seasons",
     titleSeasons: "Titles",
   }[f.trait];
 }
 
-/** A pick's trait, in its column: 🇪🇸, "DEF", "1994", "5′7″", "2001–09", "2010". The flag that fits, if one does. */
+/** A pick's trait, in its column: 🇪🇸, "DEF", "1994", "5′7″", 🇪🇸🇮🇹, "Inter", "2014–19". */
 export function traitText(t: Traits, f: Filter): string {
   switch (f.trait) {
-    case "nation": {
-      const codes = t.n ?? [];
-      const code = codes.includes(f.is!) ? f.is! : codes[0];
-      return code ? (nation(code).flag ?? code) : "?";
-    }
+    case "nation":
+      return t.n ? (nation(t.n).flag ?? t.n) : "?";
     case "position":
       return t.p === "MF" ? "Winger" : ({ G: "GK", D: "DEF", M: "MID", F: "FWD" }[t.p?.[0] ?? ""] ?? "?");
     case "born":
       return t.b != null ? String(t.b) : "?";
     case "height":
       return t.h != null ? feet(inches(t.h)) : "?";
-    case "played":
-      return t.s ? span(t.s[0], t.s[1]) : "?";
-    case "worldCup":
-      return t.w?.length ? t.w.join(", ") : "No";
-    case "euros":
-      return t.e?.length ? t.e.join(", ") : "No";
-    case "worldCupFinal":
-      return t.wf?.length ? t.wf.join(", ") : "No";
-    case "worldCupSemi": {
-      const years = [...new Set([...(t.ws ?? []), ...(t.wf ?? [])])].sort();
-      return years.length ? years.join(", ") : "No";
+    case "league":
+    case "notLeague": {
+      const theirs = leaguesOf(t);
+      return Object.keys(LEAGUES)
+        .filter((l) => theirs.has(l))
+        .map((l) => LEAGUES[l].flag)
+        .join("");
+    }
+    case "club": {
+      const clubs = playedFor(t, f);
+      return clubs.length ? clubs.map(clubShort).join(" / ") : "No";
     }
     // A single season: the club (or clubs) they played for. Several: the seasons they played in. Title seasons: how many.
     case "window":
@@ -305,7 +311,7 @@ export function traitText(t: Traits, f: Filter): string {
       const rows = windowRows(t, f).filter((r) => r.apps > 0);
       if (f.trait === "titleSeasons") return String(new Set(rows.map((r) => r.season)).size);
       if (!rows.length) return "—";
-      if (isSingleSeason(f)) return rows.map((r) => (r.club ? clubShort(r.club) : "?")).join(" / ");
+      if (isSingleSeason(f)) return rows.map((r) => clubShort(r.club)).join(" / ");
       return span(rows[0].season, rows.at(-1)!.season);
     }
   }

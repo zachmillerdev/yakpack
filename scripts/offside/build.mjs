@@ -1,725 +1,619 @@
-// Builds Offside's data from English Wikipedia:
-//   node scripts/offside/build.mjs            (uses the cached articles)
-//   node scripts/offside/build.mjs --refresh  (downloads every article again first: about 15 minutes, free)
-// Writes src/games/offside/data/players.json and questions.json. Run it at the end of each season, then the tests.
+// Builds Offside's data from transfermarkt-datasets (transfermarkt.mjs):
+//   node scripts/offside/build.mjs            (uses the cached files)
+//   node scripts/offside/build.mjs --refresh  (downloads them again first: about 60 MB, free)
+// Writes src/games/offside/data/players.json, questions.json and clubs.json. Then run the tests.
 //
-// Who's in: every article in Wikipedia's "Premier League players" category whose statistics table we can read (see
-// parse.mjs), with at least MIN_GAMES Premier League games. The Premier League's own stats can't be used: its terms
-// forbid building a database from its site. Wikipedia's text is free to reuse with credit (the How to play sheet gives it).
+// Everything counts from 2012–13 (the first season the dataset has every game of) to 2025–26 (its last), in the top
+// flights of England, Spain, Italy, Germany and France (the big five), plus the Champions League. Who's in: everyone
+// with at least MIN_GAMES big-five league games in those seasons.
 //
-// Saved games point at players by their Wikipedia title, which doesn't change when the list is rebuilt.
+// Players are saved by their Transfermarkt id, which a rebuild doesn't change.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  HONOURS,
-  LEAGUES_ABROAD,
-  birthMonthDay,
-  birthYear,
-  careerTotals,
-  clubSpells,
-  honourCount,
-  heightCm,
-  honours,
-  internationals,
-  lineup,
-  matches,
-  nations,
-  playerOfTheMonth,
-  positions,
-  premierLeagueSeasons,
-  premierLeagueTitles,
-  seasonEurope,
-  seasonInPremierLeague,
-  seasonLeague,
-  seasonName,
-  seasonLinks,
-  teamOfTheYear,
-} from "./parse.mjs";
-import { FIRST_SEASON as TM_FIRST, downloadTransfermarkt, transfermarktStats } from "./transfermarkt.mjs";
+import { FIRST_SEASON, LAST_SEASON, downloadTransfermarkt, rows } from "./transfermarkt.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const CACHE = path.join(HERE, ".cache");
-const PAGES = path.join(CACHE, "wikipedia-pages.json");
-const SEASON_PAGES = path.join(CACHE, "season-pages.json");
-const AWARD_PAGES = path.join(CACHE, "award-pages.json");
-const WORLD_CUP_PAGES = path.join(CACHE, "world-cup-pages.json");
-/** The award lists: Player of the Month, and the PFA Team of the Year, one article per decade. */
-const POTM = "Premier League Player of the Month";
-const TOTY = [
-  "PFA Team of the Year (1990s)",
-  "PFA Team of the Year (2000s)",
-  "PFA Team of the Year (2010s)",
-  "PFA Team of the Year (2020s)",
-];
+const CACHE = path.join(HERE, ".cache", "transfermarkt");
 const OUT = path.join(HERE, "../../src/games/offside/data");
-const API = "https://en.wikipedia.org/w/api.php";
-const AGENT = "yakpack-data-build/1.0 (https://yakpack.fun)";
-/**
- * Players with fewer Premier League games than this are left out, so the search isn't full of one-game loanees, unless
- * they're famous: at least FAMOUS_VIEWS views of their English Wikipedia article on a typical day (the median of the last
- * 60 days), like Henrik Larsson or Gonzalo Higuaín. Not players at a Premier League club this season: they're new, often in
- * the news for now, and will pass MIN_GAMES soon enough.
- */
-const MIN_GAMES = 20;
-const FAMOUS_VIEWS = 500;
-const VIEWS = path.join(CACHE, "page-views.json");
-const TEAM = 5;
-/** The nations a player can be from, and the filters a round can have instead of a limit (see filters.ts). */
 const NATIONS = JSON.parse(fs.readFileSync(path.join(HERE, "../../src/games/offside/nations.json"), "utf8"));
 const FILTERS = JSON.parse(fs.readFileSync(path.join(HERE, "../../src/games/offside/filters.json"), "utf8"));
+/** Players with fewer big-five league games than this are left out, so the search isn't full of one-game loanees. */
+const MIN_GAMES = 20;
+const TEAM = 5;
+/** League games for the champions that count as winning the title (as for a Premier League medal). */
+const TITLE_GAMES = 5;
+/** The big five leagues, by Transfermarkt's code. */
+const LEAGUES = ["GB1", "ES1", "IT1", "L1", "FR1"];
+const CHAMPIONS_LEAGUE = "CL";
 
 /**
- * What a player is, for rounds with a filter ("Spanish players only"), kept compact: n nations, p positions (G, D, M, F),
- * b the year they were born, h height in cm, s their first and last Premier League seasons, d the decades they played in
- * the Premier League (a bit each from the 1990s), w and e the years they won the World Cup and the Euros (wf and ws, the
- * World Cup finals and semi-finals they played in, are added later from the match line-ups), bd the day they were born
- * (1024 for 24 October), and y their Premier League seasons (added at the end: see `seasonRows`). Left out when
- * the article doesn't say (nations, positions, birth year, height): the player then sits out rounds that need it.
+ * Clubs as the game names them, by Transfermarkt id: every big-five club since 2012–13. Transfermarkt's own names are often
+ * long ("Società Sportiva Lazio S.p.A.").
  */
-function traits(text, seasons) {
-  const years = seasons.filter((s) => s.apps > 0).map((s) => s.season);
-  const t = {
-    n: nations(text, NATIONS),
-    p: positions(text),
-    b: birthYear(text),
-    bd: birthMonthDay(text),
-    h: heightCm(text),
-    s: [Math.min(...years), Math.max(...years)],
-    d: years.reduce((bits, y) => bits | (1 << Math.max(0, Math.floor((y - 1990) / 10))), 0),
-    w: honours(text, /FIFA World Cup/) ?? [],
-    e: honours(text, /(?:UEFA )?(?:European Championship|Euro \d{4})/) ?? [],
-  };
-  return Object.fromEntries(Object.entries(t).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && !v.length)));
-}
-
-/** Keep in step with `fits` in src/games/offside/filters.ts (data.test.ts checks every best answer with it). */
-function fits(t, f) {
-  if (f.trait === "nation") return !!t.n?.includes(f.is);
-  if (f.trait === "position") return !!t.p?.includes(f.is);
-  const between = (v) => v != null && v >= (f.from ?? -Infinity) && v < (f.to ?? Infinity);
-  if (f.trait === "born") return between(t.b);
-  if (f.trait === "height") return between(t.h == null ? null : Math.round(t.h / 2.54));
-  if (f.trait === "played") return [0, 1, 2, 3, 4].some((i) => t.d & (1 << i) && between(1990 + 10 * i));
-  if (f.trait === "worldCup") return !!t.w?.length;
-  if (f.trait === "euros") return !!t.e?.length;
-  if (f.trait === "worldCupFinal") return !!t.wf?.length;
-  if (f.trait === "worldCupSemi") return !!(t.ws?.length || t.wf?.length);
-  throw new Error(`Unknown filter ${f.id}`);
-}
-/** Whether the article says enough for the filter: a player who isn't known sits out its rounds. */
-const knowsTrait = (t, f) => ({ nation: !!t.n, position: !!t.p, born: t.b != null, height: t.h != null })[f.trait] ?? true;
-
-/**
- * A player's Premier League seasons, one row per season and club ({ season, club, apps, goals }), with two rows for the same
- * club in one season (a loan back) added together. Only seasons they played in.
- */
-function seasonRows(seasons) {
-  const by = new Map();
-  for (const s of seasons) {
-    if (!s.apps) continue;
-    const key = `${s.season}|${s.club}`;
-    const row = by.get(key) ?? { season: s.season, club: s.club, apps: 0, goals: 0 };
-    row.apps += s.apps;
-    row.goals += s.goals;
-    by.set(key, row);
-  }
-  return [...by.values()].sort((a, b) => a.season - b.season || a.club.localeCompare(b.club));
-}
-
-/** Goals in each season (all clubs together). */
-const goalsBySeason = (rows) => {
-  const by = new Map();
-  for (const r of rows) by.set(r.season, (by.get(r.season) ?? 0) + r.goals);
-  return [...by.values()];
+const CLUB_NAMES = {
+  // England
+  11: "Arsenal",
+  405: "Aston Villa",
+  989: "Bournemouth",
+  1148: "Brentford",
+  1237: "Brighton & Hove Albion",
+  1132: "Burnley",
+  603: "Cardiff City",
+  631: "Chelsea",
+  873: "Crystal Palace",
+  29: "Everton",
+  931: "Fulham",
+  1110: "Huddersfield Town",
+  3008: "Hull City",
+  677: "Ipswich Town",
+  399: "Leeds United",
+  1003: "Leicester City",
+  31: "Liverpool",
+  1031: "Luton Town",
+  281: "Manchester City",
+  985: "Manchester United",
+  641: "Middlesbrough",
+  762: "Newcastle United",
+  1123: "Norwich City",
+  703: "Nottingham Forest",
+  1039: "Queens Park Rangers",
+  1032: "Reading",
+  350: "Sheffield United",
+  180: "Southampton",
+  512: "Stoke City",
+  289: "Sunderland",
+  2288: "Swansea City",
+  148: "Tottenham Hotspur",
+  1010: "Watford",
+  984: "West Bromwich Albion",
+  379: "West Ham United",
+  1071: "Wigan Athletic",
+  543: "Wolverhampton Wanderers",
+  // Spain
+  1108: "Alavés",
+  3302: "Almería",
+  621: "Athletic Bilbao",
+  13: "Atlético Madrid",
+  131: "Barcelona",
+  2687: "Cádiz",
+  940: "Celta Vigo",
+  993: "Córdoba",
+  897: "Deportivo La Coruña",
+  1533: "Eibar",
+  1531: "Elche",
+  714: "Espanyol",
+  3709: "Getafe",
+  12321: "Girona",
+  16795: "Granada",
+  5358: "Huesca",
+  472: "Las Palmas",
+  1244: "Leganés",
+  3368: "Levante",
+  1084: "Málaga",
+  237: "Mallorca",
+  331: "Osasuna",
+  367: "Rayo Vallecano",
+  150: "Real Betis",
+  418: "Real Madrid",
+  2497: "Real Oviedo",
+  681: "Real Sociedad",
+  366: "Real Valladolid",
+  142: "Real Zaragoza",
+  368: "Sevilla",
+  2448: "Sporting Gijón",
+  1049: "Valencia",
+  1050: "Villarreal",
+  // Italy
+  800: "Atalanta",
+  4171: "Benevento",
+  1025: "Bologna",
+  19: "Brescia",
+  1390: "Cagliari",
+  4102: "Carpi",
+  1627: "Catania",
+  1429: "Cesena",
+  862: "Chievo",
+  1047: "Como",
+  2239: "Cremonese",
+  4083: "Crotone",
+  749: "Empoli",
+  430: "Fiorentina",
+  8970: "Frosinone",
+  252: "Genoa",
+  276: "Hellas Verona",
+  46: "Inter",
+  506: "Juventus",
+  398: "Lazio",
+  1005: "Lecce",
+  1210: "Livorno",
+  5: "AC Milan",
+  2919: "Monza",
+  6195: "Napoli",
+  458: "Palermo",
+  130: "Parma",
+  2921: "Pescara",
+  4172: "Pisa",
+  12: "Roma",
+  380: "Salernitana",
+  1038: "Sampdoria",
+  6574: "Sassuolo",
+  1387: "Siena",
+  2722: "SPAL",
+  3522: "Spezia",
+  416: "Torino",
+  410: "Udinese",
+  607: "Venezia",
+  // Germany
+  10: "Arminia Bielefeld",
+  167: "Augsburg",
+  15: "Bayer Leverkusen",
+  27: "Bayern Munich",
+  80: "Bochum",
+  16: "Borussia Dortmund",
+  18: "Borussia Mönchengladbach",
+  105: "Darmstadt",
+  23: "Eintracht Braunschweig",
+  24: "Eintracht Frankfurt",
+  38: "Fortuna Düsseldorf",
+  60: "Freiburg",
+  65: "Greuther Fürth",
+  41: "Hamburg",
+  42: "Hannover",
+  2036: "Heidenheim",
+  44: "Hertha Berlin",
+  533: "Hoffenheim",
+  269: "Holstein Kiel",
+  4795: "Ingolstadt",
+  3: "Köln",
+  39: "Mainz",
+  4: "Nürnberg",
+  127: "Paderborn",
+  23826: "RB Leipzig",
+  33: "Schalke",
+  35: "St. Pauli",
+  79: "Stuttgart",
+  89: "Union Berlin",
+  86: "Werder Bremen",
+  82: "Wolfsburg",
+  // France
+  1147: "AC Ajaccio",
+  1416: "Amiens",
+  1420: "Angers",
+  290: "Auxerre",
+  595: "Bastia",
+  40: "Bordeaux",
+  3911: "Brest",
+  1162: "Caen",
+  3524: "Clermont",
+  2969: "Dijon",
+  14171: "Évian",
+  3558: "GFC Ajaccio",
+  855: "Guingamp",
+  738: "Le Havre",
+  826: "Lens",
+  1082: "Lille",
+  1158: "Lorient",
+  1041: "Lyon",
+  244: "Marseille",
+  347: "Metz",
+  162: "Monaco",
+  969: "Montpellier",
+  1159: "Nancy",
+  995: "Nantes",
+  417: "Nice",
+  1160: "Nîmes",
+  10004: "Paris FC",
+  583: "Paris Saint-Germain",
+  1421: "Reims",
+  273: "Rennes",
+  618: "Saint-Étienne",
+  750: "Sochaux",
+  667: "Strasbourg",
+  415: "Toulouse",
+  1095: "Troyes",
+  1423: "Valenciennes",
 };
 
-/** How old a player was when a season started (1 August), from their birth year and day (1 January if unknown). */
-const ageAt = (t, season) => season - t.b - ((t.bd ?? 101) > 801 ? 1 : 0);
+await downloadTransfermarkt(CACHE, process.argv.includes("--refresh"));
+const file = (f) => path.join(CACHE, `${f}.csv.gz`);
+const inSeasons = (s) => s >= FIRST_SEASON && s <= LAST_SEASON;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-async function api(params) {
-  const body = new URLSearchParams({ ...params, format: "json", formatversion: "2", maxlag: "5" });
-  for (let attempt = 1; ; attempt++) {
-    const res = await fetch(API, { method: "POST", body, headers: { "User-Agent": AGENT } });
-    if (res.ok) return res.json();
-    if (attempt === 8) throw new Error(`Wikipedia said ${res.status}`);
-    // Too many requests: wait as long as it asks.
-    await sleep((Number(res.headers.get("retry-after")) || 15 * attempt) * 1000);
-  }
-}
-
-/** Every article in the category, downloaded slowly (Wikipedia limits how fast you can ask), saved as we go. */
-async function download() {
-  const titles = [];
-  let cont = {};
-  for (;;) {
-    const d = await api({
-      action: "query",
-      list: "categorymembers",
-      cmtitle: "Category:Premier League players",
-      cmlimit: "500",
-      cmnamespace: "0",
-      ...cont,
-    });
-    titles.push(...d.query.categorymembers.map((m) => m.title));
-    if (!d.continue) break;
-    cont = { cmcontinue: d.continue.cmcontinue };
-  }
-  const pages = {};
-  for (let i = 0; i < titles.length; i += 20) {
-    const d = await api({
-      action: "query",
-      prop: "revisions",
-      rvprop: "content",
-      rvslots: "main",
-      titles: titles.slice(i, i + 20).join("|"),
-    });
-    for (const p of d.query.pages) if (p.revisions) pages[p.title] = p.revisions[0].slots.main.content;
-    if (i % 400 === 0) console.log(`  ${i} of ${titles.length}`);
-    await sleep(2000);
-  }
-  fs.mkdirSync(CACHE, { recursive: true });
-  fs.writeFileSync(PAGES, JSON.stringify(pages));
-  return pages;
-}
-
-const pages = process.argv.includes("--refresh") || !fs.existsSync(PAGES) ? await download() : JSON.parse(fs.readFileSync(PAGES, "utf8"));
-console.log(`${Object.keys(pages).length} articles`);
-
-// First pass: which clubs were in the Premier League each season, for tables with no league column.
-const plClubs = new Set();
-for (const text of Object.values(pages)) {
-  try {
-    for (const s of premierLeagueSeasons(text) ?? []) plClubs.add(`${s.club}|${s.season}`);
-  } catch {
-    // An article we can't read: skipped in the second pass too.
-  }
-}
-
-// Second pass: each player's totals. Those under MIN_GAMES wait in `short` until we know who's famous.
-const players = [];
-const short = [];
-for (const [title, text] of Object.entries(pages)) {
-  let seasons;
-  try {
-    seasons = premierLeagueSeasons(text, plClubs);
-  } catch {
-    continue;
-  }
-  if (!seasons?.length) continue;
-  const games = seasons.reduce((n, s) => n + s.apps, 0);
-  (games < MIN_GAMES ? short : players).push({
-    lastSeason: Math.max(...seasons.map((s) => s.season)),
-    id: title,
-    name: title.replace(/\s*\((?:[^)]*footballer[^)]*|[^)]*born[^)]*)\)$/, ""),
-    born: title.match(/born (\d{4})/)?.[1] ?? null,
-    goals: seasons.reduce((n, s) => n + s.goals, 0),
-    games,
-    titles: premierLeagueTitles(text)?.length ?? 0,
-    // Unknown when the table leaves out the club.
-    clubs: seasons.some((s) => !s.club) ? null : new Set(seasons.map((s) => s.club)).size,
-    seasons: new Set(seasons.map((s) => s.season)).size,
-    // Unknown (null) when the table doesn't have them: those players sit out rounds that use them.
-    ...careerTotals(text),
-    ...internationals(text),
-    // No Honours section: no honours.
-    ...Object.fromEntries(Object.entries(HONOURS).map(([key, name]) => [key, honours(text, name)?.length ?? 0])),
-    titlesAbroad: honourCount(text, LEAGUES_ABROAD) ?? 0,
-    traits: traits(text, seasons),
-    rows: seasonRows(seasons),
-    titleYears: premierLeagueTitles(text) ?? [],
+// The games: big-five league games and Champions League games (qualifiers aside), 2012–13 to 2025–26.
+const games = new Map();
+for (const g of rows(file("games"))) {
+  const season = Number(g.season);
+  if (!inSeasons(season) || (!LEAGUES.includes(g.competition_id) && g.competition_id !== CHAMPIONS_LEAGUE)) continue;
+  games.set(g.game_id, {
+    league: g.competition_id,
+    season,
+    round: g.round,
+    home: g.home_club_id,
+    away: g.away_club_id,
+    homeGoals: Number(g.home_club_goals),
+    awayGoals: Number(g.away_club_goals),
   });
 }
-// Famous players with fewer than MIN_GAMES games: their articles' page views, from Wikipedia's API (60 days at a time, 50
-// articles a request; free). Cached; --refresh asks again.
-const views = !process.argv.includes("--refresh") && fs.existsSync(VIEWS) ? JSON.parse(fs.readFileSync(VIEWS, "utf8")) : {};
-const toAsk = short.filter((p) => p.games > 0 && !(p.id in views)).map((p) => p.id);
-if (toAsk.length) console.log(`Page views for ${toAsk.length} players with under ${MIN_GAMES} games`);
-for (let i = 0; i < toAsk.length; i += 50) {
-  let params = { action: "query", prop: "pageviews", pvipdays: "60", titles: toAsk.slice(i, i + 50).join("|") };
-  for (let page = 0; page < 20; page++) {
-    const d = await api(params);
-    for (const pg of d.query?.pages ?? []) {
-      if (!pg.pageviews) continue;
-      const days = Object.values(pg.pageviews)
-        .map((v) => v ?? 0)
-        .sort((a, b) => a - b);
-      views[pg.title] = days[Math.floor(days.length / 2)] ?? 0;
-    }
-    if (!d.continue) break;
-    params = { ...params, ...d.continue };
-    await sleep(1000);
-  }
-  await sleep(1000);
-}
-if (toAsk.length) fs.writeFileSync(VIEWS, JSON.stringify(views));
-const thisSeason = Math.max(...[...plClubs].map((c) => Number(c.split("|").at(-1))));
-const famous = short.filter((p) => p.games > 0 && p.lastSeason < thisSeason && (views[p.id] ?? 0) >= FAMOUS_VIEWS);
-players.push(...famous);
-console.log(`Famous players with under ${MIN_GAMES} games: ${famous.length} (${famous.map((p) => p.name).join(", ")})`);
+const clubName = (id) => {
+  const name = CLUB_NAMES[id];
+  if (!name) throw new Error(`No name for club ${id}: add it to CLUB_NAMES`);
+  return name;
+};
 
-// Club-season articles ("2009–10 Everton F.C. season"), downloaded once and cached (null for a season with no article);
-// --refresh downloads them again.
-const seasonPages =
-  !process.argv.includes("--refresh") && fs.existsSync(SEASON_PAGES) ? JSON.parse(fs.readFileSync(SEASON_PAGES, "utf8")) : {};
-async function fetchSeasons(titles) {
-  const toFetch = [...new Set(titles)].filter((t) => !(t in seasonPages));
-  if (toFetch.length) console.log(`Downloading ${toFetch.length} season articles`);
-  for (let i = 0; i < toFetch.length; i += 20) {
-    const batch = toFetch.slice(i, i + 20);
-    const d = await api({
-      action: "query",
-      prop: "revisions",
-      rvprop: "content",
-      rvslots: "main",
-      redirects: "1",
-      titles: batch.join("|"),
+// Each league season's champions: the most points, then goal difference, then goals (data.test.ts checks them).
+const tables = new Map();
+for (const g of games.values()) {
+  if (g.league === CHAMPIONS_LEAGUE) continue;
+  const key = `${g.league} ${g.season}`;
+  if (!tables.has(key)) tables.set(key, new Map());
+  const t = tables.get(key);
+  for (const [club, f, a] of [
+    [g.home, g.homeGoals, g.awayGoals],
+    [g.away, g.awayGoals, g.homeGoals],
+  ]) {
+    const row = t.get(club) ?? { points: 0, diff: 0, goals: 0 };
+    row.points += f > a ? 3 : f === a ? 1 : 0;
+    row.diff += f - a;
+    row.goals += f;
+    t.set(club, row);
+  }
+}
+const champions = {}; // league → season → club id
+for (const [key, t] of tables) {
+  const [league, season] = key.split(" ");
+  const [club] = [...t].sort(([, a], [, b]) => b.points - a.points || b.diff - a.diff || b.goals - a.goals)[0];
+  (champions[league] ??= {})[season] = club;
+}
+// The Champions League's winners, by its final (a shoot-out is in the score). The 2025–26 final isn't in the dataset.
+const clWinners = {};
+for (const g of games.values())
+  if (g.league === CHAMPIONS_LEAGUE && g.round === "Final") clWinners[g.season] = g.homeGoals > g.awayGoals ? g.home : g.away;
+
+// Everyone's numbers, from every appearance.
+const tmPlayers = new Map();
+for (const r of rows(file("players"))) tmPlayers.set(r.player_id, r);
+const stats = new Map();
+const statsOf = (id) => {
+  if (!stats.has(id))
+    stats.set(id, {
+      id,
+      rows: new Map(), // "season club" → { season, club, apps, goals, assists }
+      clApps: 0,
+      clGoals: 0,
+      clClubs: new Set(), // "season club" they played in the Champions League for
+      cleanSheets: 0,
+      wins: 0,
+      hatTricks: 0,
+      yellows: 0,
     });
-    // Asked-for title → the article's own title, through spelling fixes and redirects.
-    const to = new Map([...(d.query.normalized ?? []), ...(d.query.redirects ?? [])].map((r) => [r.from, r.to]));
-    const found = new Map(d.query.pages.filter((p) => p.revisions).map((p) => [p.title, p.revisions[0].slots.main.content]));
-    for (const t of batch) {
-      let title = t;
-      while (to.has(title)) title = to.get(title);
-      seasonPages[t] = found.get(title) ?? null;
-    }
-    if (i % 400 === 0) {
-      console.log(`  ${i} of ${toFetch.length}`);
-      fs.writeFileSync(SEASON_PAGES, JSON.stringify(seasonPages));
-    }
-    await sleep(2000);
+  return stats.get(id);
+};
+/** One player's game: their club, goals, assists, cards and minutes (Transfermarkt's appearances, or filled in below). */
+function addAppearance(a) {
+  const g = games.get(a.game_id);
+  if (!g) return;
+  const p = statsOf(a.player_id);
+  const goals = Number(a.goals) || 0;
+  if (g.league === CHAMPIONS_LEAGUE) {
+    p.clApps++;
+    p.clGoals += goals;
+    p.clClubs.add(`${g.season} ${a.player_club_id}`);
+    return;
   }
-  if (toFetch.length) fs.writeFileSync(SEASON_PAGES, JSON.stringify(seasonPages));
+  const home = a.player_club_id === g.home;
+  const [f, against] = home ? [g.homeGoals, g.awayGoals] : [g.awayGoals, g.homeGoals];
+  const key = `${g.season} ${a.player_club_id}`;
+  const row = p.rows.get(key) ?? { season: g.season, club: a.player_club_id, apps: 0, goals: 0, assists: 0 };
+  row.apps++;
+  row.goals += goals;
+  row.assists += Number(a.assists) || 0;
+  p.rows.set(key, row);
+  if (f > against) p.wins++;
+  if (goals >= 3) p.hatTricks++;
+  if (tmPlayers.get(a.player_id)?.position === "Goalkeeper" && against === 0 && Number(a.minutes_played) >= 90) p.cleanSheets++;
+  p.yellows += Number(a.yellow_cards) || 0;
 }
-
-// Articles with no statistics table we can read: their Premier League games and goals from the club-season articles of
-// each club in their infobox, for the seasons that club was in the Premier League. Only when every one of those seasons
-// can be read, and the games add up to the infobox's league games for each spell (within a few: the infobox and the
-// season articles are kept up by different people). Their career totals and European games stay unknown.
-const known = new Set(players.map((p) => p.id));
-const candidates = [];
-for (const [title, text] of Object.entries(pages)) {
-  if (known.has(title)) continue;
-  let rows;
-  try {
-    rows = premierLeagueSeasons(text, plClubs);
-  } catch {
-    rows = null;
+const appeared = new Set(); // "game player"
+for (const a of rows(file("appearances"))) {
+  if (!games.has(a.game_id)) continue;
+  appeared.add(`${a.game_id} ${a.player_id}`);
+  addAppearance(a);
+}
+// The appearances miss some players' games, a few whole team seasons (Atlético Madrid's 2014–15, Real Madrid's
+// 2020–21): those are filled in from the line-ups (starters, and subs who came on) and the match events (goals, own goals
+// aside, assists, cards, and substitutions for the minutes). Goals read this way match the appearances exactly; assists
+// and cards nearly always.
+const events = new Map(); // "game player" → what they did
+const eventsOf = (key) => {
+  if (!events.has(key)) events.set(key, { goals: 0, assists: 0, yellows: 0, reds: 0, off: false, on: false });
+  return events.get(key);
+};
+for (const e of rows(file("game_events"))) {
+  if (!games.has(e.game_id)) continue;
+  const key = `${e.game_id} ${e.player_id}`;
+  if (e.type === "Goals") {
+    if (!e.description.startsWith(", Own-goal")) eventsOf(key).goals++;
+    if (e.player_assist_id) eventsOf(`${e.game_id} ${e.player_assist_id}`).assists++;
+  } else if (e.type === "Cards") {
+    if (/Second yellow|Red card/.test(e.description)) eventsOf(key).reds++;
+    else eventsOf(key).yellows++;
+  } else if (e.type === "Substitutions") {
+    eventsOf(key).off = true;
+    if (e.player_in_id) eventsOf(`${e.game_id} ${e.player_in_id}`).on = true;
   }
-  if (rows?.length) continue;
-  // Each spell's seasons at a Premier League club: from the season before it started (a January move) to its last.
-  const spells = clubSpells(text).map((s) => ({
-    ...s,
-    seasons: Array.from({ length: s.to - s.from + 2 }, (_, k) => s.from - 1 + k).filter((y) => y >= 1992 && plClubs.has(`${s.club}|${y}`)),
-  }));
-  if (spells.some((s) => s.seasons.length)) candidates.push({ title, text, spells });
 }
-await fetchSeasons(candidates.flatMap((c) => c.spells.flatMap((s) => s.seasons.map((y) => `${seasonName(y)} ${s.link} season`))));
-let added = 0;
-for (const { title, text, spells } of candidates) {
-  const name = title.replace(/\s*\(.*\)$/, "");
-  const seasons = [];
-  let ok = true;
-  for (const s of spells) {
-    let apps = 0;
-    for (const y of s.seasons) {
-      const article = seasonPages[`${seasonName(y)} ${s.link} season`];
-      if (!article) {
-        ok = false;
-        break;
-      }
-      if (!seasonInPremierLeague(article)) continue;
-      const league = seasonLeague(article, title, name);
-      // Not in the season's table: fine at either end of a spell (they'd left, or not yet arrived), not in the middle.
-      if (!league) {
-        if (y === s.from - 1 || y === s.from || y === s.to) continue;
-        ok = false;
-        break;
-      }
-      apps += league.apps;
-      if (league.apps) seasons.push({ season: y, club: s.club, ...league });
-    }
-    // Check against the infobox: the same, give or take, for a spell all in the Premier League; no more for one that wasn't.
-    const allIn = s.from >= 1992 && s.seasons.length >= s.to - s.from;
-    if (ok && s.apps != null && (allIn ? Math.abs(apps - s.apps) > Math.max(2, s.apps * 0.05) : apps > s.apps + 2)) ok = false;
-    if (!ok) break;
-  }
-  const games = seasons.reduce((n, s) => n + s.apps, 0);
-  if (!ok || games < MIN_GAMES) continue;
-  players.push({
-    id: title,
-    name: title.replace(/\s*\((?:[^)]*footballer[^)]*|[^)]*born[^)]*)\)$/, ""),
-    born: title.match(/born (\d{4})/)?.[1] ?? null,
-    goals: seasons.reduce((n, s) => n + s.goals, 0),
-    games,
-    titles: premierLeagueTitles(text)?.length ?? 0,
-    // Unknown when the table leaves out the club.
-    clubs: seasons.some((s) => !s.club) ? null : new Set(seasons.map((s) => s.club)).size,
-    seasons: new Set(seasons.map((s) => s.season)).size,
-    europeApps: null,
-    europeGoals: null,
-    careerApps: null,
-    careerGoals: null,
-    ...internationals(text),
-    ...Object.fromEntries(Object.entries(HONOURS).map(([key, name]) => [key, honours(text, name)?.length ?? 0])),
-    titlesAbroad: honourCount(text, LEAGUES_ABROAD) ?? 0,
-    traits: traits(text, seasons),
-    rows: seasonRows(seasons),
-    titleYears: premierLeagueTitles(text) ?? [],
-  });
-  added++;
-}
-console.log(`From club-season articles: ${added} more players (of ${candidates.length} without a readable table)`);
-
-// Two players with the same name: say which is which by their birth year (from the article's title).
-const byName = Map.groupBy(players, (p) => p.name);
-for (const same of byName.values()) if (same.length > 1) for (const p of same) if (p.born) p.name = `${p.name} (born ${p.born})`;
-players.sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
-console.log(`${players.length} players`);
-
-// ── Questions: what to get the most of, what's limited, and the limit. Daily: a team of 5 under a shared limit;
-// with friends: one player under a limit. Each with its best possible answer, worked out exactly.
-// The stats, in the order players.json stores them: keep in step with STAT_KEYS in src/games/offside/settings.ts.
-const STATS = [
-  "goals",
-  "games",
-  "titles",
-  "clubs",
-  "seasons",
-  "europe",
-  "europeGoals",
-  "careerGoals",
-  "caps",
-  "intlGoals",
-  "clTitles",
-  "faCups",
-  "leagueCups",
-  "goldenBoots",
-  "pfa",
-  "careerApps",
-  "titlesAbroad",
-  "potm",
-  "toty",
-  "tenGoalSeasons",
-  "bestSeason",
-  "assists",
-  "yellows",
-  "fees",
-  "peakValue",
-];
-for (const p of players) {
-  const goals = goalsBySeason(p.rows);
-  p.tenGoalSeasons = goals.filter((g) => g >= 10).length;
-  p.bestSeason = Math.max(0, ...goals);
-  p.europe = p.europeApps;
-  delete p.europeApps;
-}
-
-// Many articles lump European games in with "Other". For those players, add them up from the club-season articles their
-// article links to ("2009–10 Everton F.C. season"), but only when every season can be read. Downloaded once and cached
-// (null for a season with no article); --refresh downloads them again.
-const unknownEurope = players.filter((p) => p.europe == null);
-await fetchSeasons(unknownEurope.flatMap((p) => seasonLinks(pages[p.id])));
 let filled = 0;
-for (const p of unknownEurope) {
-  const name = p.id.replace(/\s*\(.*\)$/, "");
-  let apps = 0;
-  let goals = 0;
-  const links = seasonLinks(pages[p.id]);
-  let readable = links.length > 0;
-  for (const link of links) {
-    // No article: a club too small to have one, so not in Europe.
-    if (!seasonPages[link]) continue;
-    const e = seasonEurope(seasonPages[link], p.id, name);
-    if (!e) {
-      readable = false;
-      break;
-    }
-    apps += e.apps;
-    goals += e.goals;
-  }
-  if (!readable) continue;
-  p.europe = apps;
-  p.europeGoals ??= goals;
+for (const l of rows(file("game_lineups"))) {
+  const key = `${l.game_id} ${l.player_id}`;
+  if (!games.has(l.game_id) || appeared.has(key)) continue;
+  const e = events.get(key) ?? { goals: 0, assists: 0, yellows: 0, reds: 0, off: false, on: false };
+  if (l.type !== "starting_lineup" && !e.on) continue;
+  appeared.add(key);
   filled++;
+  if (!tmPlayers.has(l.player_id)) tmPlayers.set(l.player_id, { player_id: l.player_id, name: l.player_name });
+  addAppearance({
+    game_id: l.game_id,
+    player_id: l.player_id,
+    player_club_id: l.club_id,
+    goals: e.goals,
+    assists: e.assists,
+    yellow_cards: e.yellows,
+    minutes_played: l.type === "starting_lineup" && !e.off && !e.reds ? 90 : 0,
+  });
 }
-console.log(`European games from season articles: ${filled} of ${unknownEurope.length} players`);
+console.log(`Filled in ${filled} games missing from the appearances, from line-ups and match events`);
+// Transfer fees paid for them from the summer of 2012 on, in millions of euros.
+const fees = new Map();
+for (const t of rows(file("transfers"))) {
+  const d = t.transfer_date;
+  if (d < `${FIRST_SEASON}-07-01` || d > `${LAST_SEASON + 1}-06-30`) continue;
+  fees.set(t.player_id, (fees.get(t.player_id) ?? 0) + (Number(t.transfer_fee) || 0));
+}
 
-// A career total with fewer games than the Premier League alone is a table we've misread.
-for (const p of players) if (p.careerApps != null && p.careerApps < p.games) p.careerApps = null;
+/** The league each big-five club plays in (each stays in its country's league). */
+const leagueByClub = {};
+for (const g of games.values()) if (g.league !== CHAMPIONS_LEAGUE) leagueByClub[g.home] = g.league;
+const leagueOf = (club) => leagueByClub[club] ?? null;
 
-// Assists and yellow cards (Premier League, 2012–13 to 2025–26), transfer fees and peak market value, from
-// transfermarkt-datasets (transfermarkt.mjs). Its assists and cards start in 2012–13, so they're known only for players
-// who started here then or later (whole careers, up to 2025–26): anyone else sits out those rounds, which say so
-// ("Starting from 2012–13"). Fees and value are unknown unless they're matched.
-const TRANSFERMARKT = path.join(CACHE, "transfermarkt");
-await downloadTransfermarkt(TRANSFERMARKT, process.argv.includes("--refresh"));
-const tm = transfermarktStats(TRANSFERMARKT, players);
-for (const p of players) {
-  const s = tm.stats.get(p.id);
-  const started = Math.min(...p.rows.map((r) => r.season)) >= TM_FIRST;
-  p.assists = s && started ? s.assists : null;
-  p.yellows = s && started ? s.yellows : null;
-  p.fees = s?.fees ?? null;
-  p.peakValue = s?.peakValue ?? null;
+const nationOf = new Map(NATIONS.flatMap((n) => n.transfermarkt.map((t) => [t, n.code])));
+/** Main position: G, D, M or F, and MF for a winger (who counts as a midfielder and a forward). */
+function position(r) {
+  if (/Winger/.test(r.sub_position)) return "MF";
+  return { Goalkeeper: "G", Defender: "D", Midfield: "M", Attack: "F" }[r.position];
 }
-console.log(`Transfermarkt, matched loosely (check by eye):\n  ${tm.loose.join("\n  ")}`);
-console.log(
-  `Transfermarkt: ${tm.stats.size} players matched; not matched, though they played here since 2012–13: ${tm.unmatched.map((u) => u.id).join(", ")}`,
-);
 
-// Player of the Month awards and PFA Team of the Year picks, counted from Wikipedia's lists of winners. The lists link a
-// winner by any name that leads to their article, so names that aren't a player's title are looked up (redirects).
-async function fetchPages(titles) {
-  const out = {};
-  for (let i = 0; i < titles.length; i += 20) {
-    const batch = titles.slice(i, i + 20);
-    const d = await api({
-      action: "query",
-      prop: "revisions",
-      rvprop: "content",
-      rvslots: "main",
-      redirects: "1",
-      titles: batch.join("|"),
-    });
-    const to = new Map([...(d.query.normalized ?? []), ...(d.query.redirects ?? [])].map((r) => [r.from, r.to]));
-    const found = new Map(d.query.pages.map((p) => [p.title, p.revisions?.[0].slots.main.content ?? null]));
-    for (const t of batch) {
-      let title = t;
-      while (to.has(title)) title = to.get(title);
-      out[t] = { title, text: found.get(title) ?? null };
-    }
-    await sleep(2000);
-  }
-  return out;
-}
-const awardPages =
-  !process.argv.includes("--refresh") && fs.existsSync(AWARD_PAGES) ? JSON.parse(fs.readFileSync(AWARD_PAGES, "utf8")) : null;
-const lists = awardPages?.lists ?? Object.fromEntries(Object.entries(await fetchPages([POTM, ...TOTY])).map(([t, p]) => [t, p.text]));
-const winners = { potm: playerOfTheMonth(lists[POTM]), toty: TOTY.flatMap((t) => teamOfTheYear(lists[t])) };
-const ids = new Set(players.map((p) => p.id));
-const unmatched = [...new Set(Object.values(winners).flat())].filter((t) => !ids.has(t));
-const aliases = { ...awardPages?.aliases };
-const toLook = unmatched.filter((t) => !(t in aliases));
-if (toLook.length) for (const [t, p] of Object.entries(await fetchPages(toLook))) aliases[t] = p.title;
-fs.writeFileSync(AWARD_PAGES, JSON.stringify({ lists, aliases }));
-for (const p of players) {
-  p.potm = 0;
-  p.toty = 0;
-}
-const byId = new Map(players.map((p) => [p.id, p]));
-for (const [stat, list] of Object.entries(winners)) {
-  const missed = [];
-  for (const t of list) {
-    const p = byId.get(t) ?? byId.get(aliases[t]);
-    if (p) p[stat]++;
-    else missed.push(t);
-  }
-  console.log(
-    `${stat}: ${list.length} awards, ${missed.length} to players not in the game${missed.length ? ` (${missed.join(", ")})` : ""}`,
+const players = [];
+const missingNations = new Set();
+for (const s of stats.values()) {
+  const rs = [...s.rows.values()].sort((a, b) => a.season - b.season || clubName(a.club).localeCompare(clubName(b.club)));
+  const games = rs.reduce((n, r) => n + r.apps, 0);
+  if (games < MIN_GAMES) continue;
+  const tm = tmPlayers.get(s.id);
+  if (!tm) throw new Error(`No player ${s.id}`);
+  const goalsBySeason = new Map();
+  for (const r of rs) goalsBySeason.set(r.season, (goalsBySeason.get(r.season) ?? 0) + r.goals);
+  const born = tm.date_of_birth?.slice(0, 10);
+  const nation = nationOf.get(tm.country_of_citizenship);
+  if (tm.country_of_citizenship && !nation) missingNations.add(tm.country_of_citizenship);
+  const traits = Object.fromEntries(
+    Object.entries({
+      n: nation,
+      p: position(tm),
+      b: born ? Number(born.slice(0, 4)) : null,
+      bd: born ? Number(born.slice(5, 7)) * 100 + Number(born.slice(8, 10)) : null,
+      h: Number(tm.height_in_cm) || null,
+    }).filter(([, v]) => v != null),
   );
+  players.push({
+    id: s.id,
+    name: tm.name,
+    rows: rs.map((r) => ({ ...r, club: clubName(r.club) })),
+    traits,
+    goals: rs.reduce((n, r) => n + r.goals, 0),
+    games,
+    assists: rs.reduce((n, r) => n + r.assists, 0),
+    titles: rs.filter((r) => r.apps >= TITLE_GAMES && champions[leagueOf(r.club)]?.[r.season] === r.club).length,
+    clubs: new Set(rs.map((r) => r.club)).size,
+    seasons: goalsBySeason.size,
+    clApps: s.clApps,
+    clGoals: s.clGoals,
+    clTitles: [...s.clClubs].filter((k) => {
+      const [season, club] = k.split(" ");
+      return clWinners[season] === club;
+    }).length,
+    cleanSheets: s.cleanSheets,
+    wins: s.wins,
+    hatTricks: s.hatTricks,
+    tenGoalSeasons: [...goalsBySeason.values()].filter((g) => g >= 10).length,
+    bestSeason: Math.max(0, ...goalsBySeason.values()),
+    yellows: s.yellows,
+    fees: Math.round((fees.get(s.id) ?? 0) / 1e6),
+    peakValue: Math.round((Number(tm.highest_market_value_in_eur) || 0) / 1e6),
+  });
 }
-// The World Cup finals and semi-finals each player played in (started, or came on), from the line-ups in Wikipedia's
-// "2018 FIFA World Cup final" and "2018 FIFA World Cup knockout stage" articles, or a semi-final's own article when it
-// has one. From 1982: no one from an earlier World Cup played in the Premier League. Line-ups link players by any name
-// that leads to their article, so those that aren't a player's title are looked up (redirects). Cached; --refresh asks again.
-const cupYears = [];
-for (let y = 1982; y <= thisSeason + 1; y += 4) cupYears.push(y);
-const cupCache =
-  !process.argv.includes("--refresh") && fs.existsSync(WORLD_CUP_PAGES)
-    ? JSON.parse(fs.readFileSync(WORLD_CUP_PAGES, "utf8"))
-    : { pages: {}, aliases: {} };
-async function cupPages(titles) {
-  const toFetch = titles.filter((t) => !(t in cupCache.pages));
-  if (toFetch.length) for (const [t, p] of Object.entries(await fetchPages(toFetch))) cupCache.pages[t] = p.text;
-  return titles.map((t) => cupCache.pages[t]);
-}
-const finals = await cupPages(cupYears.map((y) => `${y} FIFA World Cup final`));
-const knockouts = await cupPages(cupYears.map((y) => `${y} FIFA World Cup knockout stage`));
-const semis = cupYears.map((_, i) => (knockouts[i] ? matches(knockouts[i], /Semi-?finals?/) : []));
-// A semi-final with its own article ("Brazil v Germany (2014 FIFA World Cup)") has its line-ups there.
-const own = semis.flat().filter((m) => m.main && lineup(m.text).length < 22);
-const ownTexts = await cupPages(own.map((m) => m.main));
-const played = { wf: [], ws: [] }; // [year, linked title]
-cupYears.forEach((y, i) => {
-  if (finals[i]) for (const t of lineup(finals[i])) played.wf.push([y, t]);
-  for (const m of semis[i]) {
-    const text = own.includes(m) ? ownTexts[own.indexOf(m)] : m.text;
-    for (const t of lineup(text ?? "")) played.ws.push([y, t]);
-  }
-});
-const cupLinks = [...new Set([...played.wf, ...played.ws].map(([, t]) => t))];
-const cupToLook = cupLinks.filter((t) => !byId.has(t) && !(t in cupCache.aliases));
-if (cupToLook.length) for (const [t, p] of Object.entries(await fetchPages(cupToLook))) cupCache.aliases[t] = p.title;
-fs.writeFileSync(WORLD_CUP_PAGES, JSON.stringify(cupCache));
-for (const [key, list] of Object.entries(played)) {
-  const games = cupYears.filter((y) => list.some(([x]) => x === y)).length;
-  let matched = 0;
-  for (const [y, t] of list) {
-    const p = byId.get(t) ?? byId.get(cupCache.aliases[t]);
-    if (!p) continue;
-    matched++;
-    p.traits[key] = [...new Set([...(p.traits[key] ?? []), y])].sort();
-  }
-  console.log(`${key}: ${list.length} appearances in ${games} World Cups, ${matched} by players in the game`);
-}
+if (missingNations.size) throw new Error(`Nations to add to nations.json: ${[...missingNations].join(", ")}`);
 
-// Each season's champions, from the players' Honours sections: the club most of that season's title winners played
-// for. The season under way has none yet.
-const champions = {};
-for (let y = 1992; y < thisSeason; y++) {
-  const votes = new Map();
-  for (const p of players)
-    if (p.titleYears.includes(y)) for (const r of p.rows) if (r.season === y) votes.set(r.club, (votes.get(r.club) ?? 0) + 1);
-  const [club, n] = [...votes].reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0]);
-  if (n < 5) throw new Error(`No champions for ${seasonName(y)}`);
-  champions[y] = club;
+// Two players with the same name get their birth year after it ("Danilo (born 1991)"), and the club where they played
+// the most if that's the same too.
+const byName = Map.groupBy(players, (p) => p.name);
+for (const same of byName.values()) {
+  if (same.length < 2) continue;
+  for (const p of same) {
+    const year = same.filter((q) => q.traits.b === p.traits.b).length > 1 ? null : p.traits.b;
+    const club = Object.entries(Object.groupBy(p.rows, (r) => r.club))
+      .map(([c, rs]) => [c, rs.reduce((n, r) => n + r.apps, 0)])
+      .sort((a, b) => b[1] - a[1])[0][0];
+    p.name = `${p.name} (${year != null ? `born ${year}` : club})`;
+  }
 }
+players.sort((a, b) => a.name.localeCompare(b.name));
+if (new Set(players.map((p) => p.name)).size !== players.length) throw new Error("Two players with the same name");
+
+// The clubs, each with its league (null outside the big five), and each league season's champions as places in the list.
+const clubNames = [...new Set(Object.values(CLUB_NAMES))].sort((a, b) => a.localeCompare(b));
+const clubIndex = new Map(clubNames.map((c, i) => [c, i]));
+const clubLeague = clubNames.map((c) => {
+  const id = Object.keys(CLUB_NAMES).find((k) => CLUB_NAMES[k] === c);
+  return leagueOf(id);
+});
+const championsByName = Object.fromEntries(
+  Object.entries(champions).map(([league, bySeason]) => [
+    league,
+    Object.fromEntries(Object.entries(bySeason).map(([s, id]) => [s, clubName(id)])),
+  ]),
+);
+for (const [league, bySeason] of Object.entries(championsByName))
+  console.log(
+    `Champions, ${league}: ${Object.entries(bySeason)
+      .map(([s, c]) => `${s} ${c}`)
+      .join(", ")}`,
+  );
 console.log(
-  `Champions: ${Object.entries(champions)
-    .map(([y, c]) => `${y} ${c}`)
+  `Champions League: ${Object.entries(clWinners)
+    .map(([s, c]) => `${s} ${clubName(c)}`)
     .join(", ")}`,
 );
 
-/**
- * Rounds that count only some seasons ("2014–15 only", "Man Utd, 2004–05 to 2009–10", "Before turning 21", "Title-winning
- * seasons only"): a player's rows in it. Keep in step with `windowRows` in src/games/offside/filters.ts.
- */
+/** Keep in step with `windowRows` in src/games/offside/filters.ts. */
+const ageAt = (t, season) => season - t.b - ((t.bd ?? 101) > 801 ? 1 : 0);
 function windowRows(p, f) {
+  const between = (v) => v >= (f.from ?? -Infinity) && v < (f.to ?? Infinity);
   if (f.trait === "window")
-    return p.rows.filter((r) => r.season >= (f.from ?? 0) && r.season < (f.to ?? Infinity) && (!f.club || r.club === f.club));
-  if (f.trait === "age")
-    return p.traits.b == null
-      ? []
-      : p.rows.filter((r) => ageAt(p.traits, r.season) >= (f.from ?? 0) && ageAt(p.traits, r.season) < (f.to ?? 99));
-  if (f.trait === "titleSeasons") return p.rows.filter((r) => champions[r.season] === r.club);
+    return p.rows.filter(
+      (r) => between(r.season) && (!f.club || r.club === f.club) && (!f.league || clubLeague[clubIndex.get(r.club)] === f.league),
+    );
+  if (f.trait === "age") return p.traits.b == null ? [] : p.rows.filter((r) => between(ageAt(p.traits, r.season)));
+  if (f.trait === "titleSeasons") return p.rows.filter((r) => championsByName[clubLeague[clubIndex.get(r.club)]]?.[r.season] === r.club);
   return null;
 }
 const isWindow = (f) => ["window", "age", "titleSeasons"].includes(f.trait);
-for (const f of FILTERS.filter((f) => f.club))
-  if (!players.some((p) => p.rows.some((r) => r.club === f.club))) throw new Error(`No club ${f.club}`);
+/** Keep in step with `fits` in src/games/offside/filters.ts (data.test.ts checks every best answer with it). */
+function fits(p, f) {
+  const t = p.traits;
+  const between = (v) => v != null && v >= (f.from ?? -Infinity) && v < (f.to ?? Infinity);
+  const leagues = new Set(p.rows.map((r) => clubLeague[clubIndex.get(r.club)]));
+  switch (f.trait) {
+    case "nation":
+      return t.n === f.is;
+    case "position":
+      return !!t.p?.includes(f.is);
+    case "born":
+      return between(t.b);
+    case "height":
+      return between(t.h == null ? null : Math.round(t.h / 2.54));
+    case "league":
+      return leagues.has(f.is);
+    case "notLeague":
+      return !leagues.has(f.is);
+    case "club":
+      return f.clubs.some((c) => p.rows.some((r) => r.club === c));
+  }
+  throw new Error(`Unknown filter ${f.id}`);
+}
+const knowsTrait = (t, f) =>
+  ({ nation: t.n != null, position: t.p != null, born: t.b != null, height: t.h != null, age: t.b != null })[f.trait] ?? true;
+for (const f of FILTERS)
+  for (const c of [...(f.clubs ?? []), ...(f.club ? [f.club] : [])]) if (!clubIndex.has(c)) throw new Error(`No club ${c} (${f.id})`);
 
+// Rounds with a limit: [what to get the most of, what's limited, the limits]. A bigger limit that doesn't change the
+// best answer is the same question twice, so it's skipped.
 const DAILY = [
-  ["goals", "titles", [0, 1, 2, 3, 4, 5, 6]],
-  ["games", "titles", [0, 1, 2, 3, 4, 5, 6]],
-  ["goals", "games", [600, 800, 1000, 1200]],
+  ["goals", "titles", [0, 1, 2, 3, 5]],
+  ["games", "titles", [0, 1, 2, 3]],
+  ["goals", "games", [500, 800, 1100]],
   ["games", "clubs", [5, 6, 7, 8]],
-  ["goals", "caps", [25, 50, 100, 200]],
-  ["goals", "europe", [50, 100, 200]],
-  ["europe", "titles", [0, 1, 2]],
-  ["caps", "titles", [0, 1, 2]],
-  ["careerGoals", "goals", [50, 100, 200]],
-  ["goals", "goldenBoots", [0, 1]],
-  ["faCups", "titles", [0, 1, 2]],
-  ["clTitles", "titles", [0, 1, 2]],
-  ["leagueCups", "titles", [0, 1]],
-  ["seasons", "titles", [0, 1]],
-  ["careerApps", "games", [400, 750]],
-  ["careerApps", "titles", [0]],
-  ["titlesAbroad", "titles", [0]],
-  ["titlesAbroad", "games", [250]],
-  ["potm", "titles", [0, 2]],
-  ["goals", "potm", [0, 1, 2]],
-  ["toty", "titles", [0, 2]],
-  ["games", "toty", [0, 1]],
-  ["tenGoalSeasons", "titles", [0, 1]],
-  ["bestSeason", "titles", [0, 1]],
-  // Assists and yellow cards are only known for players who started here from 2012–13, so they're never the limit (most
-  // players would sit out).
-  ["intlGoals", "titles", [0, 1, 2]],
-  ["intlGoals", "goals", [25, 50, 100]],
-  ["europeGoals", "titles", [0, 1, 2]],
-  ["caps", "goals", [10, 25, 50]],
-  ["seasons", "clubs", [5, 6]],
-  ["clubs", "titles", [0, 1]],
+  ["goals", "clApps", [0, 25, 50, 100, 200]],
+  ["goals", "fees", [0, 25, 50, 100, 200]],
+  ["goals", "peakValue", [50, 100, 200]],
   ["assists", "titles", [0, 1, 2]],
   ["assists", "goals", [25, 50, 100]],
+  ["titles", "games", [600, 900, 1200]],
+  ["titles", "clubs", [5, 7]],
+  ["clApps", "titles", [0, 2, 4]],
+  ["clGoals", "titles", [0, 1, 3]],
+  ["clGoals", "goals", [100, 200, 400]],
+  ["clTitles", "titles", [0, 2, 5]],
+  ["cleanSheets", "titles", [0, 1, 2]],
+  ["cleanSheets", "clApps", [0, 25, 50]],
+  ["wins", "titles", [0, 1, 2]],
+  ["wins", "games", [800, 1100]],
+  ["hatTricks", "titles", [0, 1, 2]],
+  ["hatTricks", "goals", [200, 300, 400]],
+  ["bestSeason", "titles", [0, 1]],
+  ["tenGoalSeasons", "titles", [0, 1]],
+  ["tenGoalSeasons", "clubs", [5, 7]],
+  ["yellows", "games", [500, 800, 1100]],
   ["yellows", "titles", [0, 1]],
-  ["yellows", "goals", [5, 10, 20]],
   ["fees", "titles", [0, 1, 2]],
-  ["fees", "goals", [25, 50, 100]],
-  ["peakValue", "titles", [0, 1]],
-  ["peakValue", "games", [150, 300]],
+  ["fees", "goals", [50, 100, 200]],
+  ["peakValue", "titles", [0, 1, 2]],
+  ["peakValue", "games", [300, 500]],
+  ["seasons", "titles", [0, 1]],
+  ["seasons", "clubs", [5, 6]],
 ];
 const FRIENDS = [
   ["goals", "titles", [0, 1, 2]],
   ["games", "titles", [0, 1]],
-  ["goals", "games", [50, 75, 100, 150, 300, 400]],
-  ["games", "clubs", [1, 4]],
+  ["goals", "games", [50, 100, 150, 250]],
+  ["games", "clubs", [1, 2]],
   // One player at a time also suits a few that would be dull for a team: one-club scorers, defenders who never scored,
   // and squad players with a cupboard of medals.
   ["goals", "clubs", [1, 2]],
-  ["games", "goals", [0, 55]],
-  ["titles", "games", [50, 100, 150, 250, 350, 400, 500]],
-  ["goals", "caps", [0, 1, 5, 20]],
-  ["goals", "europe", [0, 20, 40, 50]],
-  ["europe", "titles", [0]],
-  ["caps", "titles", [0]],
-  ["careerGoals", "goals", [10, 25, 50, 75]],
-  ["goals", "goldenBoots", [0]],
-  ["faCups", "titles", [0]],
-  ["clTitles", "titles", [0]],
-  ["leagueCups", "titles", [0]],
-  ["seasons", "titles", [0]],
-  ["goals", "pfa", [0]],
-  ["careerApps", "games", [50, 100, 200]],
-  ["careerApps", "titles", [0]],
-  ["titlesAbroad", "titles", [0]],
-  ["titlesAbroad", "games", [50, 100]],
-  ["potm", "titles", [0]],
-  ["potm", "goals", [25, 50]],
-  ["goals", "potm", [0]],
-  ["toty", "titles", [0, 1]],
-  ["toty", "goals", [10, 25]],
-  ["games", "toty", [0]],
-  ["tenGoalSeasons", "titles", [0]],
-  ["bestSeason", "titles", [0]],
-  ["intlGoals", "titles", [0, 1]],
-  ["intlGoals", "goals", [5, 20]],
-  ["europeGoals", "titles", [0]],
-  ["caps", "goals", [0, 5]],
-  ["seasons", "clubs", [1]],
-  ["clubs", "titles", [0, 1]],
+  ["games", "goals", [0, 5]],
+  ["titles", "games", [50, 100, 150, 250]],
+  ["goals", "clApps", [0, 10, 25]],
+  ["goals", "fees", [0, 10, 25, 50]],
+  ["goals", "peakValue", [10, 25, 50]],
   ["assists", "titles", [0, 1]],
-  ["assists", "goals", [10, 25]],
+  ["assists", "goals", [5, 10, 25]],
+  ["clApps", "titles", [0, 1]],
+  ["clGoals", "titles", [0, 1]],
+  ["clTitles", "titles", [0, 1]],
+  ["clTitles", "clApps", [25, 50]],
+  ["cleanSheets", "titles", [0, 1]],
+  ["wins", "titles", [0]],
+  ["hatTricks", "titles", [0]],
+  ["hatTricks", "goals", [50, 100]],
+  ["bestSeason", "titles", [0]],
+  ["tenGoalSeasons", "titles", [0]],
+  ["yellows", "games", [100, 200]],
   ["yellows", "titles", [0]],
-  ["yellows", "goals", [0, 3]],
   ["fees", "titles", [0, 1]],
   ["fees", "goals", [5, 20]],
   ["peakValue", "titles", [0]],
   ["peakValue", "games", [30, 75]],
+  ["seasons", "titles", [0]],
+  ["seasons", "clubs", [1]],
 ];
 
 /** The best team of `size` under the limit: most `most`, with the total `limited` at most `limit`. Exact (by DP). */
 function bestTeam(most, limited, limit, size) {
-  const pool = players.filter((p) => p[most] != null && p[limited] != null && p[limited] <= limit);
-  // best[k][b] = { score, picks } for k players using exactly b of the limit.
-  let best = Array.from({ length: size + 1 }, () => Array.from({ length: limit + 1 }, () => null));
+  // Players worth nothing only fill a team, so a few of the cheapest are enough.
+  const zero = players.filter((p) => p[most] === 0 && p[limited] <= limit).sort((a, b) => a[limited] - b[limited]);
+  const pool = [...players.filter((p) => p[most] > 0 && p[limited] <= limit), ...zero.slice(0, size)];
+  // best[k][b] = { score, picks } for k players using exactly b of the limit (0/1: each player once).
+  const best = Array.from({ length: size + 1 }, () => Array.from({ length: limit + 1 }, () => null));
   best[0][0] = { score: 0, picks: [] };
   for (const p of pool) {
-    const next = best.map((row) => row.slice());
-    for (let k = 0; k < size; k++)
-      for (let b = 0; b + p[limited] <= limit; b++) {
+    const w = p[limited];
+    for (let k = size - 1; k >= 0; k--)
+      for (let b = limit - w; b >= 0; b--) {
         const cur = best[k][b];
         if (!cur) continue;
-        const nb = b + p[limited];
         const score = cur.score + p[most];
-        if (!next[k + 1][nb] || next[k + 1][nb].score < score) next[k + 1][nb] = { score, picks: [...cur.picks, p.id] };
+        const at = best[k + 1][b + w];
+        if (!at || at.score < score) best[k + 1][b + w] = { score, picks: [...cur.picks, p.id] };
       }
-    best = next;
   }
   return best[size].filter(Boolean).reduce((a, b) => (b.score > a.score ? b : a));
 }
 
-// A bigger limit that doesn't change the best answer is the same question twice, so it's skipped.
 const questions = { daily: [], friends: [] };
 for (const [most, limited, limits] of DAILY) {
   let last = null;
   for (const limit of limits) {
     const { score, picks } = bestTeam(most, limited, limit, TEAM);
-    if (score === last) continue;
+    if (score === last || score === 0) continue;
     last = score;
     questions.daily.push({ id: `${most}-${limited}-${limit}`, most, limited, limit, best: picks, bestScore: score });
   }
@@ -727,162 +621,162 @@ for (const [most, limited, limits] of DAILY) {
 for (const [most, limited, limits] of FRIENDS) {
   let last = null;
   for (const limit of limits) {
-    const p = players
-      .filter((q) => q[most] != null && q[limited] != null && q[limited] <= limit)
-      .reduce((a, b) => (b[most] > a[most] ? b : a));
-    if (p[most] === last) continue;
+    const p = players.filter((q) => q[limited] <= limit).reduce((a, b) => (b[most] > a[most] ? b : a));
+    if (p[most] === last || p[most] === 0) continue;
     last = p[most];
     questions.friends.push({ id: `${most}-${limited}-${limit}`, most, limited, limit, best: [p.id], bestScore: p[most] });
   }
 }
 
 // Rounds with a filter instead of a limit ("most goals, Spanish players only"): the best answer is simply the top of the
-// filtered list. Anyone can be picked (a pick that doesn't fit scores nothing), but only players the article says enough
-// about. A filter that doesn't change the best answer, or leaves too few players to choose from, is skipped.
-const NATIONS_BIG = ["english", "scottish", "welsh", "irish", "french", "dutch", "spanish", "brazilian", "german", "portuguese"];
-const NATIONS_MORE = ["argentine", "belgian", "norwegian", "danish", "nigerian", "italian", "swedish"];
-const BORN = ["born-before-1970", "born-1970s", "born-1980s", "born-1990s", "born-2000s"];
-// Rounds that count only some seasons: single seasons (goals only: too many players play all 38 games), 3, 5 and 10
-// seasons, a big club's era, by age, and title-winning seasons.
-const SINGLE_SEASONS = FILTERS.filter((f) => f.trait === "window" && f.to - f.from === 1).map((f) => f.id);
-// A club's whole Premier League history ("Everton only"), for the most goals or appearances there.
-const CLUBS_ALL = FILTERS.filter((f) => f.trait === "window" && f.club && f.from == null).map((f) => f.id);
-const SPANS = FILTERS.filter(
-  (f) => (f.trait === "window" && f.from != null && f.to - f.from > 1) || f.trait === "age" || f.trait === "titleSeasons",
-).map((f) => f.id);
-const BEST_SEASON = [...NATIONS_BIG, "defenders", "midfielders", "under-5ft8", "born-1990s"];
-const DAILY_ONLY = [
-  ["goals", [...SINGLE_SEASONS, ...SPANS, ...CLUBS_ALL]],
-  ["games", [...SPANS, ...CLUBS_ALL]],
-  ["bestSeason", BEST_SEASON],
-  [
+// filtered list. Anyone can be picked (a pick that doesn't fit scores nothing), but only players we know enough about. A
+// filter that doesn't change the best answer, leaves too few players to choose from, or too few who have any of the
+// stat, is skipped.
+const ofKind = (...traits) => FILTERS.filter((f) => traits.includes(f.trait)).map((f) => f.id);
+const windows = (test) => FILTERS.filter((f) => f.trait === "window" && test(f)).map((f) => f.id);
+const SINGLE_SEASONS = windows((f) => f.from != null && f.to - f.from === 1);
+const SPANS = [...windows((f) => f.from != null && f.to - f.from > 1), ...ofKind("age", "titleSeasons")];
+const CLUB_ONLY = windows((f) => f.club || f.league);
+const CLUBS = ofKind("club");
+const LEAGUE = ofKind("league", "notLeague");
+const ROUNDS = [
+  // Seasons that count: a club's or a league's, single seasons (goals and assists only: too many players play every
+  // game), spans, by age and title-winning seasons.
+  ...["goals", "games", "assists"].map((m) => [m, [...CLUB_ONLY, ...SPANS]]),
+  ...["goals", "assists"].map((m) => [m, SINGLE_SEASONS]),
+  // Who they are, over their whole time in the big five.
+  ...["goals", "games", "assists", "titles", "clGoals", "clApps", "wins", "fees", "peakValue", "bestSeason", "yellows"].map((m) => [
+    m,
+    ofKind("nation"),
+  ]),
+  ["cleanSheets", ofKind("nation").slice(0, 12)],
+  ...["goals", "games", "assists", "titles", "clApps", "wins", "fees", "peakValue", "yellows"].map((m) => [m, ofKind("position")]),
+  ...["goals", "games", "assists", "titles", "clGoals", "fees", "peakValue", "hatTricks"].map((m) => [m, ofKind("born")]),
+  ...["goals", "games", "assists", "titles", "peakValue", "bestSeason"].map((m) => [m, ofKind("height")]),
+  ...[
     "goals",
-    [
-      ...NATIONS_BIG,
-      ...NATIONS_MORE,
-      "defenders",
-      "midfielders",
-      ...BORN,
-      "under-5ft8",
-      "6ft3-or-taller",
-      "played-1990s",
-      "played-2020s",
-      "world-cup-winners",
-      "world-cup-final",
-      "world-cup-semi",
-      "euros-winners",
-    ],
-  ],
-  [
     "games",
-    [
-      ...NATIONS_BIG,
-      "goalkeepers",
-      "forwards",
-      "born-1990s",
-      "under-5ft8",
-      "played-2020s",
-      "world-cup-winners",
-      "world-cup-final",
-      "world-cup-semi",
-    ],
-  ],
-];
-const FRIENDS_ONLY = [
-  ["goals", [...SINGLE_SEASONS, ...SPANS, ...CLUBS_ALL]],
-  ["games", [...SPANS, ...CLUBS_ALL]],
-  ["bestSeason", BEST_SEASON],
-  [
-    "goals",
-    [
-      ...NATIONS_BIG,
-      ...NATIONS_MORE,
-      "defenders",
-      "midfielders",
-      ...BORN,
-      "under-5ft8",
-      "6ft3-or-taller",
-      "played-1990s",
-      "played-2000s",
-      "played-2010s",
-      "played-2020s",
-      "world-cup-winners",
-      "world-cup-final",
-      "world-cup-semi",
-      "euros-winners",
-    ],
-  ],
-  [
-    "games",
-    [
-      ...NATIONS_BIG,
-      "goalkeepers",
-      "forwards",
-      "born-1990s",
-      "born-2000s",
-      "under-5ft8",
-      "played-2020s",
-      "world-cup-winners",
-      "world-cup-final",
-      "world-cup-semi",
-      "euros-winners",
-    ],
-  ],
+    "assists",
+    "titles",
+    "clGoals",
+    "clApps",
+    "clTitles",
+    "fees",
+    "peakValue",
+    "cleanSheets",
+    "wins",
+    "hatTricks",
+    "yellows",
+    "bestSeason",
+  ].map((m) => [m, [...CLUBS, ...LEAGUE]]),
 ];
 const MIN_POOL = 30;
-const top = (pool, value, n) => [...pool].sort((a, b) => value(b) - value(a) || a.name.localeCompare(b.name)).slice(0, n);
-for (const [list, size, out] of [
-  [DAILY_ONLY, TEAM, questions.daily],
-  [FRIENDS_ONLY, 1, questions.friends],
+/**
+ * A "most goals in one season" round needs a big season or two to aim for: one whose best team of 5 scores fewer than
+ * this is skipped (Morocco's best five seasons add up to 64), in the Daily and with friends alike.
+ */
+const MIN_BEST_SEASONS = 70;
+/**
+ * A team round where one player is most of the best team's total (Lewandowski is 66% of Poland's goals) is skipped: after
+ * the obvious pick, the rest hardly score.
+ */
+const MAX_SHARE = 0.45;
+/** A round whose best pick is worth this little is skipped: dozens tie at the top (any five of Barcelona's 2015 winners). */
+const MIN_TOP = 3;
+/** Keepers' goals and assists are too few to play for. */
+const NOT_FOR_KEEPERS = new Set(["goals", "assists"]);
+const top = (pool, value, n) =>
+  [...pool]
+    .filter((p) => value(p) > 0)
+    .sort((a, b) => value(b) - value(a) || a.name.localeCompare(b.name))
+    .slice(0, n);
+for (const [size, out] of [
+  [TEAM, questions.daily],
+  [1, questions.friends],
 ]) {
-  for (const [most, ids] of list) {
-    const all = players.filter((p) => p[most] != null);
+  for (const [most, ids] of ROUNDS) {
     const whole = (p) => p[most];
-    const unfiltered = top(all, whole, size).reduce((n, p) => n + whole(p), 0);
+    const unfiltered = top(players, whole, size).reduce((n, p) => n + whole(p), 0);
     for (const id of ids) {
       const f = FILTERS.find((x) => x.id === id);
       if (!f) throw new Error(`No filter ${id}`);
-      // A round that counts only some seasons: what a player did in them, and anyone who played in them fits.
       const windowed = isWindow(f);
-      if (windowed && most !== "goals" && most !== "games") throw new Error(`${id} counts goals or games only`);
-      const key = most === "games" ? "apps" : "goals";
+      const key = { goals: "goals", games: "apps", assists: "assists" }[most];
+      if (windowed && !key) throw new Error(`${id} counts goals, games or assists only`);
       const value = windowed ? (p) => windowRows(p, f).reduce((n, r) => n + r[key], 0) : whole;
-      const pool = all.filter((p) => (windowed ? windowRows(p, f).length > 0 : knowsTrait(p.traits, f) && fits(p.traits, f)));
+      const pool = players.filter((p) => knowsTrait(p.traits, f) && (windowed ? windowRows(p, f).length > 0 : fits(p, f)));
       const best = top(pool, value, size);
       const bestScore = best.reduce((n, p) => n + value(p), 0);
-      if (pool.length < MIN_POOL || (!windowed && bestScore === unfiltered)) {
-        console.log(`Skipped ${most}-only-${id}: ${pool.length} players, best ${bestScore}`);
-        continue;
-      }
+      if (pool.length < MIN_POOL || best.length < size || (!windowed && bestScore === unfiltered)) continue;
+      if (most === "bestSeason" && top(pool, value, TEAM).reduce((n, p) => n + value(p), 0) < MIN_BEST_SEASONS) continue;
+      if (value(best[0]) < MIN_TOP || (size > 1 && value(best[0]) > bestScore * MAX_SHARE)) continue;
+      if (f.trait === "position" && f.is === "G" && NOT_FOR_KEEPERS.has(most)) continue;
       out.push({ id: `${most}-only-${id}`, most, filter: id, best: best.map((p) => p.id), bestScore });
     }
   }
+  // "Played for Liverpool or Celtic" is no question of its own when its best answer is Liverpool's alone, or a whole
+  // league's ("Played for Real Madrid or Barcelona" and La Liga).
+  const answer = (q) => `${q.most} ${[...q.best].sort().join()}`;
+  const single = new Set(
+    out.filter((q) => q.filter && (FILTERS.find((f) => f.id === q.filter).clubs?.length === 1 || LEAGUE.includes(q.filter))).map(answer),
+  );
+  out.splice(
+    0,
+    out.length,
+    ...out.filter((q) => !(q.filter && FILTERS.find((f) => f.id === q.filter).clubs?.length > 1 && single.has(answer(q)))),
+  );
 }
-for (const q of [...questions.daily, ...questions.friends].filter((q) => q.filter))
-  console.log(
-    `${q.id.padEnd(32)} best ${String(q.bestScore).padStart(5)}: ${q.best.map((id) => players.find((p) => p.id === id).name).join(", ")}`,
-  );
-for (const q of [...questions.daily, ...questions.friends].slice(0, 99))
-  console.log(
-    `${q.id.padEnd(18)} best ${String(q.bestScore).padStart(5)}: ${q.best.map((id) => players.find((p) => p.id === id).name).join(", ")}`,
-  );
-
-// Each player's seasons, compact: four numbers a row, [season − 1992, club (its place in clubs.json), games, goals].
-const clubs = [...new Set(players.flatMap((p) => p.rows.map((r) => r.club)))].sort();
-const clubIndex = new Map(clubs.map((c, i) => [c, i]));
-for (const p of players) p.traits.y = p.rows.flatMap((r) => [r.season - 1992, clubIndex.get(r.club), r.apps, r.goals]);
+const nameOf = new Map(players.map((p) => [p.id, p.name]));
+for (const q of questions.daily.filter((_, i) => i % 25 === 0))
+  console.log(`${q.id.padEnd(40)} best ${String(q.bestScore).padStart(5)}: ${q.best.map((id) => nameOf.get(id)).join(", ")}`);
+console.log(`${players.length} players; ${questions.daily.length} Daily questions, ${questions.friends.length} with friends`);
 
 fs.mkdirSync(OUT, { recursive: true });
-// Compact: [id, name, ...STATS, traits]; the name is left out (null) when it's the same as the id, and a stat is null when
-// the article doesn't give it.
+// Compact: [id, name, ...STATS, traits]. Traits add y, every season's rows, five numbers each: [season − FIRST_SEASON,
+// club (its place in clubs.json), games, goals, assists].
 // One player per line (Prettier leaves it alone: see .prettierignore).
+const STATS = [
+  "goals",
+  "games",
+  "assists",
+  "titles",
+  "clubs",
+  "seasons",
+  "clApps",
+  "clGoals",
+  "clTitles",
+  "cleanSheets",
+  "wins",
+  "hatTricks",
+  "tenGoalSeasons",
+  "bestSeason",
+  "yellows",
+  "fees",
+  "peakValue",
+]; // Keep in step with STAT_KEYS in src/games/offside/settings.ts.
+for (const p of players) {
+  p.traits.y = p.rows.flatMap((r) => [r.season - FIRST_SEASON, clubIndex.get(r.club), r.apps, r.goals, r.assists]);
+}
 fs.writeFileSync(
   path.join(OUT, "players.json"),
-  `[\n${players.map((p) => JSON.stringify([p.id, p.name === p.id ? null : p.name, ...STATS.map((s) => p[s]), p.traits])).join(",\n")}\n]\n`,
+  `[\n${players.map((p) => JSON.stringify([p.id, p.name, ...STATS.map((s) => p[s]), p.traits])).join(",\n")}\n]\n`,
 );
 fs.writeFileSync(path.join(OUT, "questions.json"), JSON.stringify(questions, null, 1));
 fs.writeFileSync(
   path.join(OUT, "clubs.json"),
-  JSON.stringify({ clubs, champions: Object.fromEntries(Object.entries(champions).map(([y, c]) => [y, clubIndex.get(c)])) }, null, 1),
+  JSON.stringify(
+    {
+      clubs: clubNames,
+      leagues: clubLeague,
+      champions: Object.fromEntries(
+        Object.entries(championsByName).map(([l, by]) => [
+          l,
+          Object.fromEntries(Object.entries(by).map(([s, c]) => [s, clubIndex.get(c)])),
+        ]),
+      ),
+    },
+    null,
+    1,
+  ),
 );
-console.log("Wrote players.json and questions.json");
+console.log("Wrote players.json, questions.json and clubs.json");

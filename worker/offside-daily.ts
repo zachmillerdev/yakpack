@@ -3,9 +3,9 @@
 //
 // A day first picks a kind of round (goals, Europe, transfer fees…: see `kindOf`), one not used in the last KIND_REPEAT_WINDOW
 // days, then one of its questions not used in the last REPEAT_WINDOW. So goals, with the most questions, don't take
-// over. And its prompt ("Most Premier League appearances") can't have been asked in the last PROMPT_REPEAT_WINDOW days,
-// though appearances come up in other kinds too ("Everton only", "2015–16 to 2019–20").
-import { DAILY_QUESTIONS, getDailyQuestion, kindOf, questionLine, ruleText, type Question } from "../src/games/offside/data";
+// over. And its prompt ("Most league appearances") can't have been asked in the last PROMPT_REPEAT_WINDOW days,
+// though appearances come up in other kinds too ("Real Madrid only", "2015–16 to 2019–20").
+import { DAILY_QUESTIONS, getDailyQuestion, kindOf, questionTitle, ruleText, type Question } from "../src/games/offside/data";
 import { GAME, KIND_REPEAT_WINDOW, PROMPT_REPEAT_WINDOW, REPEAT_WINDOW } from "../src/games/offside/settings";
 import type { DailyGame } from "../src/lib/daily/daily";
 
@@ -37,6 +37,6 @@ export const OFFSIDE_DAILY: DailyGame = {
   },
   title: (id) => {
     const q = getDailyQuestion(id);
-    return q ? `${questionLine(q)}, ${ruleText(q).replace(/^Max/, "max")}` : "A retired question";
+    return q ? `${questionTitle(q)}, ${ruleText(q).replace(/^Max/, "max")}` : "A retired question";
   },
 };
