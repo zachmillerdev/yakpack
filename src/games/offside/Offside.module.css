@@ -481,6 +481,9 @@
 .pickTrait {
   background: none;
   color: var(--pitch-dark);
+  /* Two clubs ("Barcelona / PSG") wrap onto a second line instead of running into the number beside them. */
+  white-space: normal;
+  text-align: right;
 }
 .pickLimitedOver {
   color: #8a1323;
@@ -577,6 +580,11 @@
 }
 .teamOver {
   color: var(--bad);
+}
+/* The team's last column (a limit's number or a filter's trait): two clubs wrap, as in the picks. */
+.teamRow > .teamStats:last-child {
+  white-space: normal;
+  text-align: right;
 }
 .offsideTag {
   flex: none;

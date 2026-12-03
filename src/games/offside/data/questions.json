@@ -609,6 +609,46 @@
       "bestScore": 554
     },
     {
+      "id": "penalties-titles-0",
+      "most": "penalties",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["93720", "46580", "105521", "177843", "72047"],
+      "bestScore": 220
+    },
+    {
+      "id": "penalties-titles-2",
+      "most": "penalties",
+      "limited": "titles",
+      "limit": 2,
+      "best": ["93720", "105521", "177843", "132098", "72047"],
+      "bestScore": 240
+    },
+    {
+      "id": "headers-titles-0",
+      "most": "headers",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["46413", "50512", "29124", "50201", "73794"],
+      "bestScore": 156
+    },
+    {
+      "id": "headers-titles-1",
+      "most": "headers",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["46413", "50512", "50201", "73794", "82442"],
+      "bestScore": 173
+    },
+    {
+      "id": "headers-titles-2",
+      "most": "headers",
+      "limited": "titles",
+      "limit": 2,
+      "best": ["46413", "50512", "50201", "73794", "132098"],
+      "bestScore": 185
+    },
+    {
       "id": "fees-titles-0",
       "most": "fees",
       "limited": "titles",
@@ -2660,6 +2700,153 @@
       "bestScore": 408
     },
     {
+      "id": "penalties-only-spanish",
+      "most": "penalties",
+      "filter": "spanish",
+      "best": ["72047", "59561", "351478", "177467", "29124"],
+      "bestScore": 150
+    },
+    {
+      "id": "penalties-only-french",
+      "most": "penalties",
+      "filter": "french",
+      "best": ["93720", "146854", "342229", "127156", "18922"],
+      "bestScore": 162
+    },
+    {
+      "id": "penalties-only-italian",
+      "most": "penalties",
+      "filter": "italian",
+      "best": ["105521", "177843", "185077", "167727", "133964"],
+      "bestScore": 185
+    },
+    {
+      "id": "penalties-only-german",
+      "most": "penalties",
+      "filter": "german",
+      "best": ["36182", "35207", "75489", "58358", "119296"],
+      "bestScore": 79
+    },
+    {
+      "id": "penalties-only-english",
+      "most": "penalties",
+      "filter": "english",
+      "best": ["132098", "197838", "31835", "568177", "3109"],
+      "bestScore": 140
+    },
+    {
+      "id": "penalties-only-brazilian",
+      "most": "penalties",
+      "filter": "brazilian",
+      "best": ["68290", "225693", "122155", "411295", "154059"],
+      "bestScore": 84
+    },
+    {
+      "id": "penalties-only-argentine",
+      "most": "penalties",
+      "filter": "argentine",
+      "best": ["28003", "206050", "26399", "68863", "54984"],
+      "bestScore": 134
+    },
+    {
+      "id": "penalties-only-dutch",
+      "most": "penalties",
+      "filter": "dutch",
+      "best": ["18021", "167850", "228645", "330659", "183720"],
+      "bestScore": 58
+    },
+    {
+      "id": "penalties-only-belgian",
+      "most": "penalties",
+      "filter": "belgian",
+      "best": ["96341", "50202", "303259", "56416", "50201"],
+      "bestScore": 75
+    },
+    {
+      "id": "penalties-only-uruguayan",
+      "most": "penalties",
+      "filter": "uruguayan",
+      "best": ["48280", "59323", "44352", "290249", "193938"],
+      "bestScore": 75
+    },
+    {
+      "id": "headers-only-spanish",
+      "most": "headers",
+      "filter": "spanish",
+      "best": ["128223", "29124", "25557", "81999", "34601"],
+      "bestScore": 129
+    },
+    {
+      "id": "headers-only-french",
+      "most": "headers",
+      "filter": "french",
+      "best": ["82442", "18922", "50512", "283994", "125781"],
+      "bestScore": 154
+    },
+    {
+      "id": "headers-only-italian",
+      "most": "headers",
+      "filter": "italian",
+      "best": ["64793", "105521", "167727", "256448", "88683"],
+      "bestScore": 100
+    },
+    {
+      "id": "headers-only-german",
+      "most": "headers",
+      "filter": "german",
+      "best": ["6237", "42936", "309400", "75489", "39743"],
+      "bestScore": 90
+    },
+    {
+      "id": "headers-only-english",
+      "most": "headers",
+      "filter": "english",
+      "best": ["132098", "306024", "67063", "324358", "123682"],
+      "bestScore": 134
+    },
+    {
+      "id": "headers-only-brazilian",
+      "most": "headers",
+      "filter": "brazilian",
+      "best": ["131789", "378710", "16306", "181767", "516716"],
+      "bestScore": 100
+    },
+    {
+      "id": "headers-only-argentine",
+      "most": "headers",
+      "filter": "argentine",
+      "best": ["68863", "406625", "282388", "26399", "184672"],
+      "bestScore": 102
+    },
+    {
+      "id": "headers-only-dutch",
+      "most": "headers",
+      "filter": "dutch",
+      "best": ["139208", "111196", "228645", "72522", "56331"],
+      "bestScore": 74
+    },
+    {
+      "id": "headers-only-belgian",
+      "most": "headers",
+      "filter": "belgian",
+      "best": ["96341", "50201", "39679", "148368", "368887"],
+      "bestScore": 98
+    },
+    {
+      "id": "headers-only-croatian",
+      "most": "headers",
+      "filter": "croatian",
+      "best": ["46413", "34572", "42460", "46580", "205938"],
+      "bestScore": 98
+    },
+    {
+      "id": "headers-only-uruguayan",
+      "most": "headers",
+      "filter": "uruguayan",
+      "best": ["48280", "59323", "44352", "396894", "54928"],
+      "bestScore": 120
+    },
+    {
       "id": "cleanSheets-only-spanish",
       "most": "cleanSheets",
       "filter": "spanish",
@@ -2945,6 +3132,20 @@
       "filter": "forwards",
       "best": ["34601", "177843", "72047", "103565", "59323"],
       "bestScore": 428
+    },
+    {
+      "id": "headers-only-defenders",
+      "most": "headers",
+      "filter": "defenders",
+      "best": ["139208", "25557", "93740", "181767", "516716"],
+      "bestScore": 100
+    },
+    {
+      "id": "headers-only-midfielders",
+      "most": "headers",
+      "filter": "midfielders",
+      "best": ["16306", "39381", "200512", "7971", "266302"],
+      "bestScore": 90
     },
     {
       "id": "goals-only-born-before-1985",
@@ -3239,6 +3440,20 @@
       "filter": "6ft3-or-taller",
       "best": ["3455", "418560", "28396", "96341", "6237"],
       "bestScore": 153
+    },
+    {
+      "id": "headers-only-under-5ft8",
+      "most": "headers",
+      "filter": "under-5ft8",
+      "best": ["146854", "40433", "134425", "28003", "93844"],
+      "bestScore": 61
+    },
+    {
+      "id": "headers-only-6ft3-or-taller",
+      "most": "headers",
+      "filter": "6ft3-or-taller",
+      "best": ["82442", "96341", "50201", "46413", "28396"],
+      "bestScore": 171
     },
     {
       "id": "goals-only-played-for-manchester-united",
@@ -7509,6 +7724,2575 @@
       "filter": "never-ligue-1",
       "best": ["8198", "38253", "44352", "418560", "39153"],
       "bestScore": 201
+    },
+    {
+      "id": "penalties-only-played-for-manchester-united",
+      "most": "penalties",
+      "filter": "played-for-manchester-united",
+      "best": ["8198", "3455", "48280", "240306", "96341"],
+      "bestScore": 175
+    },
+    {
+      "id": "penalties-only-played-for-manchester-city",
+      "most": "penalties",
+      "filter": "played-for-manchester-city",
+      "best": ["418560", "26399", "568177", "45146", "3333"],
+      "bestScore": 102
+    },
+    {
+      "id": "penalties-only-played-for-liverpool",
+      "most": "penalties",
+      "filter": "played-for-liverpool",
+      "best": ["72047", "148455", "225693", "45146", "3109"],
+      "bestScore": 131
+    },
+    {
+      "id": "penalties-only-played-for-arsenal",
+      "most": "penalties",
+      "filter": "played-for-arsenal",
+      "best": ["93720", "102017", "58864", "15799", "343052"],
+      "bestScore": 123
+    },
+    {
+      "id": "penalties-only-played-for-chelsea",
+      "most": "penalties",
+      "filter": "played-for-chelsea",
+      "best": ["148455", "102017", "58864", "96341", "39152"],
+      "bestScore": 131
+    },
+    {
+      "id": "penalties-only-played-for-newcastle-united",
+      "most": "penalties",
+      "filter": "played-for-newcastle-united",
+      "best": ["123682", "81999", "349066", "184892", "251664"],
+      "bestScore": 66
+    },
+    {
+      "id": "penalties-only-played-for-everton",
+      "most": "penalties",
+      "filter": "played-for-everton",
+      "best": ["96341", "91059", "90466", "13507", "3332"],
+      "bestScore": 71
+    },
+    {
+      "id": "penalties-only-played-for-real-madrid",
+      "most": "penalties",
+      "filter": "played-for-real-madrid",
+      "best": ["8198", "342229", "18922", "225693", "50202"],
+      "bestScore": 158
+    },
+    {
+      "id": "penalties-only-played-for-barcelona",
+      "most": "penalties",
+      "filter": "played-for-barcelona",
+      "best": ["38253", "28003", "68290", "58864", "26399"],
+      "bestScore": 165
+    },
+    {
+      "id": "penalties-only-played-for-atletico-madrid",
+      "most": "penalties",
+      "filter": "played-for-atletico-madrid",
+      "best": ["39152", "34601", "27389", "167850", "44352"],
+      "bestScore": 86
+    },
+    {
+      "id": "penalties-only-played-for-sevilla",
+      "most": "penalties",
+      "filter": "played-for-sevilla",
+      "best": ["105521", "72047", "146854", "54984", "198008"],
+      "bestScore": 166
+    },
+    {
+      "id": "penalties-only-played-for-bayern-munich",
+      "most": "penalties",
+      "filter": "played-for-bayern-munich",
+      "best": ["132098", "38253", "58358", "119296", "37666"],
+      "bestScore": 141
+    },
+    {
+      "id": "penalties-only-played-for-borussia-dortmund",
+      "most": "penalties",
+      "filter": "played-for-borussia-dortmund",
+      "best": ["105521", "38253", "418560", "58864", "270541"],
+      "bestScore": 168
+    },
+    {
+      "id": "penalties-only-played-for-bayer-leverkusen",
+      "most": "penalties",
+      "filter": "played-for-bayer-leverkusen",
+      "best": ["126414", "278359", "119296", "232454", "242086"],
+      "bestScore": 77
+    },
+    {
+      "id": "penalties-only-played-for-juventus",
+      "most": "penalties",
+      "filter": "played-for-juventus",
+      "best": ["8198", "206050", "22328", "357498", "533738"],
+      "bestScore": 168
+    },
+    {
+      "id": "penalties-only-played-for-inter",
+      "most": "penalties",
+      "filter": "played-for-inter",
+      "best": ["126414", "96341", "25488", "68863", "406625"],
+      "bestScore": 102
+    },
+    {
+      "id": "penalties-only-played-for-ac-milan",
+      "most": "penalties",
+      "filter": "played-for-ac-milan",
+      "best": ["3455", "126414", "294808", "45146", "198008"],
+      "bestScore": 116
+    },
+    {
+      "id": "penalties-only-played-for-napoli",
+      "most": "penalties",
+      "filter": "played-for-napoli",
+      "best": ["48280", "133964", "102017", "96341", "199258"],
+      "bestScore": 117
+    },
+    {
+      "id": "penalties-only-played-for-roma",
+      "most": "penalties",
+      "filter": "played-for-roma",
+      "best": ["148455", "206050", "167727", "96341", "164771"],
+      "bestScore": 142
+    },
+    {
+      "id": "penalties-only-played-for-paris-saint-germain",
+      "most": "penalties",
+      "filter": "played-for-paris-saint-germain",
+      "best": ["28003", "342229", "3455", "68290", "48280"],
+      "bestScore": 165
+    },
+    {
+      "id": "penalties-only-played-for-marseille",
+      "most": "penalties",
+      "filter": "played-for-marseille",
+      "best": ["58864", "164771", "45146", "37647", "532826"],
+      "bestScore": 95
+    },
+    {
+      "id": "penalties-only-played-for-lyon",
+      "most": "penalties",
+      "filter": "played-for-lyon",
+      "best": ["93720", "164771", "353399", "167850", "203496"],
+      "bestScore": 108
+    },
+    {
+      "id": "penalties-only-played-for-monaco",
+      "most": "penalties",
+      "filter": "played-for-monaco",
+      "best": ["146854", "342229", "39152", "225693", "189441"],
+      "bestScore": 126
+    },
+    {
+      "id": "penalties-only-played-for-real-madrid-or-barcelona",
+      "most": "penalties",
+      "filter": "played-for-real-madrid-or-barcelona",
+      "best": ["8198", "38253", "28003", "342229", "68290"],
+      "bestScore": 215
+    },
+    {
+      "id": "penalties-only-played-for-real-madrid-or-atletico-madrid",
+      "most": "penalties",
+      "filter": "played-for-real-madrid-or-atletico-madrid",
+      "best": ["8198", "342229", "18922", "39152", "34601"],
+      "bestScore": 165
+    },
+    {
+      "id": "penalties-only-played-for-real-madrid-or-inter",
+      "most": "penalties",
+      "filter": "played-for-real-madrid-or-inter",
+      "best": ["8198", "342229", "126414", "18922", "96341"],
+      "bestScore": 173
+    },
+    {
+      "id": "penalties-only-played-for-ac-milan-or-inter",
+      "most": "penalties",
+      "filter": "played-for-ac-milan-or-inter",
+      "best": ["3455", "126414", "96341", "294808", "25488"],
+      "bestScore": 126
+    },
+    {
+      "id": "penalties-only-played-for-juventus-or-inter",
+      "most": "penalties",
+      "filter": "played-for-juventus-or-inter",
+      "best": ["8198", "206050", "22328", "126414", "96341"],
+      "bestScore": 177
+    },
+    {
+      "id": "penalties-only-played-for-roma-or-lazio",
+      "most": "penalties",
+      "filter": "played-for-roma-or-lazio",
+      "best": ["105521", "148455", "206050", "167727", "96341"],
+      "bestScore": 171
+    },
+    {
+      "id": "penalties-only-played-for-manchester-united-or-manchester-city",
+      "most": "penalties",
+      "filter": "played-for-manchester-united-or-manchester-city",
+      "best": ["8198", "3455", "48280", "418560", "240306"],
+      "bestScore": 179
+    },
+    {
+      "id": "penalties-only-played-for-liverpool-or-everton",
+      "most": "penalties",
+      "filter": "played-for-liverpool-or-everton",
+      "best": ["72047", "148455", "96341", "225693", "45146"],
+      "bestScore": 137
+    },
+    {
+      "id": "penalties-only-played-for-arsenal-or-tottenham-hotspur",
+      "most": "penalties",
+      "filter": "played-for-arsenal-or-tottenham-hotspur",
+      "best": ["132098", "93720", "102017", "58864", "15799"],
+      "bestScore": 164
+    },
+    {
+      "id": "penalties-only-played-for-chelsea-or-arsenal",
+      "most": "penalties",
+      "filter": "played-for-chelsea-or-arsenal",
+      "best": ["93720", "148455", "102017", "58864", "96341"],
+      "bestScore": 148
+    },
+    {
+      "id": "penalties-only-played-for-liverpool-or-manchester-united",
+      "most": "penalties",
+      "filter": "played-for-liverpool-or-manchester-united",
+      "best": ["8198", "72047", "148455", "3455", "48280"],
+      "bestScore": 201
+    },
+    {
+      "id": "penalties-only-played-for-bayern-munich-or-borussia-dortmund",
+      "most": "penalties",
+      "filter": "played-for-bayern-munich-or-borussia-dortmund",
+      "best": ["132098", "105521", "38253", "418560", "58864"],
+      "bestScore": 209
+    },
+    {
+      "id": "penalties-only-played-for-barcelona-or-liverpool",
+      "most": "penalties",
+      "filter": "played-for-barcelona-or-liverpool",
+      "best": ["38253", "72047", "28003", "148455", "68290"],
+      "bestScore": 194
+    },
+    {
+      "id": "penalties-only-played-for-juventus-or-chelsea",
+      "most": "penalties",
+      "filter": "played-for-juventus-or-chelsea",
+      "best": ["8198", "148455", "206050", "22328", "102017"],
+      "bestScore": 187
+    },
+    {
+      "id": "penalties-only-played-for-bayern-munich-or-real-madrid",
+      "most": "penalties",
+      "filter": "played-for-bayern-munich-or-real-madrid",
+      "best": ["8198", "132098", "38253", "342229", "18922"],
+      "bestScore": 228
+    },
+    {
+      "id": "penalties-only-played-premier-league",
+      "most": "penalties",
+      "filter": "played-premier-league",
+      "best": ["8198", "132098", "72047", "93720", "46580"],
+      "bestScore": 239
+    },
+    {
+      "id": "penalties-only-played-la-liga",
+      "most": "penalties",
+      "filter": "played-la-liga",
+      "best": ["8198", "105521", "38253", "72047", "28003"],
+      "bestScore": 243
+    },
+    {
+      "id": "penalties-only-played-serie-a",
+      "most": "penalties",
+      "filter": "played-serie-a",
+      "best": ["8198", "105521", "177843", "148455", "206050"],
+      "bestScore": 232
+    },
+    {
+      "id": "penalties-only-played-bundesliga",
+      "most": "penalties",
+      "filter": "played-bundesliga",
+      "best": ["132098", "105521", "38253", "46580", "185077"],
+      "bestScore": 224
+    },
+    {
+      "id": "penalties-only-played-ligue-1",
+      "most": "penalties",
+      "filter": "played-ligue-1",
+      "best": ["105521", "93720", "28003", "146854", "342229"],
+      "bestScore": 201
+    },
+    {
+      "id": "penalties-only-never-premier-league",
+      "most": "penalties",
+      "filter": "never-premier-league",
+      "best": ["105521", "177843", "38253", "28003", "146854"],
+      "bestScore": 223
+    },
+    {
+      "id": "penalties-only-never-la-liga",
+      "most": "penalties",
+      "filter": "never-la-liga",
+      "best": ["132098", "177843", "93720", "46580", "148455"],
+      "bestScore": 218
+    },
+    {
+      "id": "penalties-only-never-serie-a",
+      "most": "penalties",
+      "filter": "never-serie-a",
+      "best": ["132098", "38253", "72047", "93720", "28003"],
+      "bestScore": 225
+    },
+    {
+      "id": "penalties-only-never-bundesliga",
+      "most": "penalties",
+      "filter": "never-bundesliga",
+      "best": ["8198", "177843", "72047", "93720", "28003"],
+      "bestScore": 232
+    },
+    {
+      "id": "penalties-only-never-ligue-1",
+      "most": "penalties",
+      "filter": "never-ligue-1",
+      "best": ["8198", "132098", "177843", "38253", "72047"],
+      "bestScore": 259
+    },
+    {
+      "id": "headers-only-played-for-manchester-united",
+      "most": "headers",
+      "filter": "played-for-manchester-united",
+      "best": ["8198", "48280", "96341", "16306", "39152"],
+      "bestScore": 165
+    },
+    {
+      "id": "headers-only-played-for-manchester-city",
+      "most": "headers",
+      "filter": "played-for-manchester-city",
+      "best": ["28396", "418560", "26399", "18644", "363205"],
+      "bestScore": 99
+    },
+    {
+      "id": "headers-only-played-for-liverpool",
+      "most": "headers",
+      "filter": "played-for-liverpool",
+      "best": ["50201", "44352", "139208", "131789", "200512"],
+      "bestScore": 123
+    },
+    {
+      "id": "headers-only-played-for-arsenal",
+      "most": "headers",
+      "filter": "played-for-arsenal",
+      "best": ["82442", "58864", "67063", "309400", "435338"],
+      "bestScore": 119
+    },
+    {
+      "id": "headers-only-played-for-chelsea",
+      "most": "headers",
+      "filter": "played-for-chelsea",
+      "best": ["82442", "96341", "128223", "58864", "39152"],
+      "bestScore": 154
+    },
+    {
+      "id": "headers-only-played-for-tottenham-hotspur",
+      "most": "headers",
+      "filter": "played-for-tottenham-hotspur",
+      "best": ["132098", "35564", "378710", "39381", "42460"],
+      "bestScore": 134
+    },
+    {
+      "id": "headers-only-played-for-newcastle-united",
+      "most": "headers",
+      "filter": "played-for-newcastle-united",
+      "best": ["108725", "81999", "123682", "51152", "48066"],
+      "bestScore": 96
+    },
+    {
+      "id": "headers-only-played-for-everton",
+      "most": "headers",
+      "filter": "played-for-everton",
+      "best": ["96341", "378710", "306024", "157509", "80197"],
+      "bestScore": 107
+    },
+    {
+      "id": "headers-only-played-for-real-madrid",
+      "most": "headers",
+      "filter": "played-for-real-madrid",
+      "best": ["8198", "18922", "128223", "25557", "81999"],
+      "bestScore": 163
+    },
+    {
+      "id": "headers-only-played-for-barcelona",
+      "most": "headers",
+      "filter": "played-for-barcelona",
+      "best": ["38253", "44352", "125781", "58864", "26399"],
+      "bestScore": 143
+    },
+    {
+      "id": "headers-only-played-for-atletico-madrid",
+      "most": "headers",
+      "filter": "played-for-atletico-madrid",
+      "best": ["128223", "34572", "44352", "34601", "125781"],
+      "bestScore": 127
+    },
+    {
+      "id": "headers-only-played-for-sevilla",
+      "most": "headers",
+      "filter": "played-for-sevilla",
+      "best": ["25557", "105521", "35564", "433049", "198008"],
+      "bestScore": 107
+    },
+    {
+      "id": "headers-only-played-for-bayern-munich",
+      "most": "headers",
+      "filter": "played-for-bayern-munich",
+      "best": ["132098", "38253", "34572", "200512", "39743"],
+      "bestScore": 172
+    },
+    {
+      "id": "headers-only-played-for-borussia-dortmund",
+      "most": "headers",
+      "filter": "played-for-borussia-dortmund",
+      "best": ["38253", "50512", "418560", "270541", "105521"],
+      "bestScore": 155
+    },
+    {
+      "id": "headers-only-played-for-bayer-leverkusen",
+      "most": "headers",
+      "filter": "played-for-bayer-leverkusen",
+      "best": ["242086", "6237", "309400", "191891", "50935"],
+      "bestScore": 90
+    },
+    {
+      "id": "headers-only-played-for-juventus",
+      "most": "headers",
+      "filter": "played-for-juventus",
+      "best": ["8198", "128223", "34572", "35564", "516716"],
+      "bestScore": 148
+    },
+    {
+      "id": "headers-only-played-for-inter",
+      "most": "headers",
+      "filter": "played-for-inter",
+      "best": ["96341", "28396", "68863", "406625", "318528"],
+      "bestScore": 127
+    },
+    {
+      "id": "headers-only-played-for-ac-milan",
+      "most": "headers",
+      "filter": "played-for-ac-milan",
+      "best": ["82442", "128223", "34572", "3455", "198008"],
+      "bestScore": 142
+    },
+    {
+      "id": "headers-only-played-for-napoli",
+      "most": "headers",
+      "filter": "played-for-napoli",
+      "best": ["48280", "96341", "73794", "64793", "35564"],
+      "bestScore": 152
+    },
+    {
+      "id": "headers-only-played-for-roma",
+      "most": "headers",
+      "filter": "played-for-roma",
+      "best": ["96341", "28396", "242086", "234523", "167727"],
+      "bestScore": 129
+    },
+    {
+      "id": "headers-only-played-for-lazio",
+      "most": "headers",
+      "filter": "played-for-lazio",
+      "best": ["105521", "266302", "256267", "111196", "522784"],
+      "bestScore": 81
+    },
+    {
+      "id": "headers-only-played-for-paris-saint-germain",
+      "most": "headers",
+      "filter": "played-for-paris-saint-germain",
+      "best": ["48280", "68863", "25557", "3455", "181767"],
+      "bestScore": 122
+    },
+    {
+      "id": "headers-only-played-for-marseille",
+      "most": "headers",
+      "filter": "played-for-marseille",
+      "best": ["58864", "45403", "60540", "40433", "108354"],
+      "bestScore": 89
+    },
+    {
+      "id": "headers-only-played-for-lyon",
+      "most": "headers",
+      "filter": "played-for-lyon",
+      "best": ["190393", "93720", "167329", "58818", "420002"],
+      "bestScore": 66
+    },
+    {
+      "id": "headers-only-played-for-monaco",
+      "most": "headers",
+      "filter": "played-for-monaco",
+      "best": ["39152", "60540", "146854", "184672", "205938"],
+      "bestScore": 85
+    },
+    {
+      "id": "headers-only-played-for-real-madrid-or-barcelona",
+      "most": "headers",
+      "filter": "played-for-real-madrid-or-barcelona",
+      "best": ["38253", "8198", "18922", "128223", "44352"],
+      "bestScore": 197
+    },
+    {
+      "id": "headers-only-played-for-real-madrid-or-atletico-madrid",
+      "most": "headers",
+      "filter": "played-for-real-madrid-or-atletico-madrid",
+      "best": ["8198", "18922", "128223", "34572", "44352"],
+      "bestScore": 167
+    },
+    {
+      "id": "headers-only-played-for-real-madrid-or-inter",
+      "most": "headers",
+      "filter": "played-for-real-madrid-or-inter",
+      "best": ["8198", "96341", "18922", "128223", "28396"],
+      "bestScore": 179
+    },
+    {
+      "id": "headers-only-played-for-ac-milan-or-inter",
+      "most": "headers",
+      "filter": "played-for-ac-milan-or-inter",
+      "best": ["82442", "96341", "128223", "28396", "34572"],
+      "bestScore": 165
+    },
+    {
+      "id": "headers-only-played-for-juventus-or-inter",
+      "most": "headers",
+      "filter": "played-for-juventus-or-inter",
+      "best": ["8198", "96341", "128223", "28396", "34572"],
+      "bestScore": 173
+    },
+    {
+      "id": "headers-only-played-for-roma-or-lazio",
+      "most": "headers",
+      "filter": "played-for-roma-or-lazio",
+      "best": ["96341", "28396", "242086", "105521", "234523"],
+      "bestScore": 131
+    },
+    {
+      "id": "headers-only-played-for-manchester-united-or-manchester-city",
+      "most": "headers",
+      "filter": "played-for-manchester-united-or-manchester-city",
+      "best": ["8198", "48280", "96341", "28396", "418560"],
+      "bestScore": 174
+    },
+    {
+      "id": "headers-only-played-for-liverpool-or-everton",
+      "most": "headers",
+      "filter": "played-for-liverpool-or-everton",
+      "best": ["96341", "50201", "44352", "139208", "131789"],
+      "bestScore": 141
+    },
+    {
+      "id": "headers-only-played-for-arsenal-or-tottenham-hotspur",
+      "most": "headers",
+      "filter": "played-for-arsenal-or-tottenham-hotspur",
+      "best": ["132098", "82442", "35564", "58864", "378710"],
+      "bestScore": 168
+    },
+    {
+      "id": "headers-only-played-for-liverpool-or-manchester-united",
+      "most": "headers",
+      "filter": "played-for-liverpool-or-manchester-united",
+      "best": ["8198", "48280", "96341", "50201", "44352"],
+      "bestScore": 180
+    },
+    {
+      "id": "headers-only-played-for-bayern-munich-or-borussia-dortmund",
+      "most": "headers",
+      "filter": "played-for-bayern-munich-or-borussia-dortmund",
+      "best": ["132098", "38253", "50512", "34572", "418560"],
+      "bestScore": 193
+    },
+    {
+      "id": "headers-only-played-for-paris-saint-germain-or-marseille",
+      "most": "headers",
+      "filter": "played-for-paris-saint-germain-or-marseille",
+      "best": ["48280", "68863", "25557", "58864", "3455"],
+      "bestScore": 127
+    },
+    {
+      "id": "headers-only-played-for-barcelona-or-liverpool",
+      "most": "headers",
+      "filter": "played-for-barcelona-or-liverpool",
+      "best": ["38253", "50201", "44352", "139208", "131789"],
+      "bestScore": 162
+    },
+    {
+      "id": "headers-only-played-for-juventus-or-chelsea",
+      "most": "headers",
+      "filter": "played-for-juventus-or-chelsea",
+      "best": ["8198", "82442", "96341", "128223", "34572"],
+      "bestScore": 190
+    },
+    {
+      "id": "headers-only-played-for-bayern-munich-or-real-madrid",
+      "most": "headers",
+      "filter": "played-for-bayern-munich-or-real-madrid",
+      "best": ["132098", "38253", "8198", "18922", "128223"],
+      "bestScore": 229
+    },
+    {
+      "id": "headers-only-played-premier-league",
+      "most": "headers",
+      "filter": "played-premier-league",
+      "best": ["132098", "8198", "82442", "48280", "96341"],
+      "bestScore": 225
+    },
+    {
+      "id": "headers-only-played-la-liga",
+      "most": "headers",
+      "filter": "played-la-liga",
+      "best": ["38253", "8198", "48280", "18922", "128223"],
+      "bestScore": 207
+    },
+    {
+      "id": "headers-only-played-serie-a",
+      "most": "headers",
+      "filter": "played-serie-a",
+      "best": ["8198", "82442", "48280", "96341", "73794"],
+      "bestScore": 202
+    },
+    {
+      "id": "headers-only-played-bundesliga",
+      "most": "headers",
+      "filter": "played-bundesliga",
+      "best": ["132098", "38253", "50512", "34572", "242086"],
+      "bestScore": 195
+    },
+    {
+      "id": "headers-only-played-ligue-1",
+      "most": "headers",
+      "filter": "played-ligue-1",
+      "best": ["82442", "48280", "50512", "68863", "283994"],
+      "bestScore": 160
+    },
+    {
+      "id": "headers-only-never-premier-league",
+      "most": "headers",
+      "filter": "never-premier-league",
+      "best": ["38253", "73794", "18922", "46413", "50512"],
+      "bestScore": 184
+    },
+    {
+      "id": "headers-only-never-la-liga",
+      "most": "headers",
+      "filter": "never-la-liga",
+      "best": ["132098", "82442", "96341", "73794", "50201"],
+      "bestScore": 203
+    },
+    {
+      "id": "headers-only-never-serie-a",
+      "most": "headers",
+      "filter": "never-serie-a",
+      "best": ["132098", "38253", "50201", "18922", "50512"],
+      "bestScore": 208
+    },
+    {
+      "id": "headers-only-never-bundesliga",
+      "most": "headers",
+      "filter": "never-bundesliga",
+      "best": ["8198", "82442", "48280", "96341", "73794"],
+      "bestScore": 202
+    },
+    {
+      "id": "headers-only-never-ligue-1",
+      "most": "headers",
+      "filter": "never-ligue-1",
+      "best": ["132098", "38253", "8198", "96341", "73794"],
+      "bestScore": 235
+    },
+    {
+      "id": "goals-only-played-with-messi",
+      "most": "goals",
+      "filter": "played-with-messi",
+      "best": ["342229", "44352", "125781", "68290", "68863"],
+      "bestScore": 962
+    },
+    {
+      "id": "goals-only-played-with-ronaldo",
+      "most": "goals",
+      "filter": "played-with-ronaldo",
+      "best": ["18922", "48280", "39153", "206050", "128223"],
+      "bestScore": 782
+    },
+    {
+      "id": "goals-only-played-with-ibrahimovic",
+      "most": "goals",
+      "filter": "played-with-ibrahimovic",
+      "best": ["96341", "48280", "82442", "40433", "27389"],
+      "bestScore": 759
+    },
+    {
+      "id": "goals-only-played-with-neymar",
+      "most": "goals",
+      "filter": "played-with-neymar",
+      "best": ["28003", "342229", "44352", "48280", "68863"],
+      "bestScore": 1132
+    },
+    {
+      "id": "goals-only-played-with-lewandowski",
+      "most": "goals",
+      "filter": "played-with-lewandowski",
+      "best": ["58864", "35207", "58358", "159471", "258923"],
+      "bestScore": 659
+    },
+    {
+      "id": "goals-only-played-with-mbappe",
+      "most": "goals",
+      "filter": "played-with-mbappe",
+      "best": ["28003", "48280", "68290", "68863", "39152"],
+      "bestScore": 912
+    },
+    {
+      "id": "goals-only-played-with-haaland",
+      "most": "goals",
+      "filter": "played-with-haaland",
+      "best": ["35207", "88755", "171424", "187492", "126716"],
+      "bestScore": 456
+    },
+    {
+      "id": "goals-only-played-with-kane",
+      "most": "goals",
+      "filter": "played-with-kane",
+      "best": ["91845", "58358", "39381", "159471", "192565"],
+      "bestScore": 567
+    },
+    {
+      "id": "goals-only-played-under-guardiola",
+      "most": "goals",
+      "filter": "played-under-guardiola",
+      "best": ["38253", "418560", "26399", "134425", "58358"],
+      "bestScore": 942
+    },
+    {
+      "id": "goals-only-played-under-klopp",
+      "most": "goals",
+      "filter": "played-under-klopp",
+      "best": ["38253", "148455", "58864", "105521", "35207"],
+      "bestScore": 1145
+    },
+    {
+      "id": "goals-only-played-under-mourinho",
+      "most": "goals",
+      "filter": "played-under-mourinho",
+      "best": ["132098", "8198", "148455", "96341", "18922"],
+      "bestScore": 1238
+    },
+    {
+      "id": "goals-only-played-under-ancelotti",
+      "most": "goals",
+      "filter": "played-under-ancelotti",
+      "best": ["38253", "8198", "342229", "18922", "3455"],
+      "bestScore": 1269
+    },
+    {
+      "id": "goals-only-played-under-conte",
+      "most": "goals",
+      "filter": "played-under-conte",
+      "best": ["132098", "96341", "91845", "82442", "406625"],
+      "bestScore": 945
+    },
+    {
+      "id": "goals-only-played-under-zidane",
+      "most": "goals",
+      "filter": "played-under-zidane",
+      "best": ["8198", "18922", "128223", "39381", "50202"],
+      "bestScore": 822
+    },
+    {
+      "id": "goals-only-played-under-allegri",
+      "most": "goals",
+      "filter": "played-under-allegri",
+      "best": ["8198", "39153", "206050", "128223", "357498"],
+      "bestScore": 797
+    },
+    {
+      "id": "goals-only-played-under-tuchel",
+      "most": "goals",
+      "filter": "played-under-tuchel",
+      "best": ["132098", "342229", "58864", "96341", "48280"],
+      "bestScore": 1172
+    },
+    {
+      "id": "goals-only-played-under-luis-enrique",
+      "most": "goals",
+      "filter": "played-under-luis-enrique",
+      "best": ["28003", "342229", "44352", "68290", "65278"],
+      "bestScore": 1045
+    },
+    {
+      "id": "goals-only-wore-7",
+      "most": "goals",
+      "filter": "wore-7",
+      "best": ["8198", "342229", "44352", "125781", "48280"],
+      "bestScore": 1151
+    },
+    {
+      "id": "goals-only-wore-9",
+      "most": "goals",
+      "filter": "wore-9",
+      "best": ["38253", "132098", "342229", "44352", "58864"],
+      "bestScore": 1377
+    },
+    {
+      "id": "goals-only-wore-10",
+      "most": "goals",
+      "filter": "wore-10",
+      "best": ["28003", "132098", "342229", "58864", "93720"],
+      "bestScore": 1318
+    },
+    {
+      "id": "games-only-played-with-messi",
+      "most": "games",
+      "filter": "played-with-messi",
+      "best": ["125781", "126665", "65278", "40433", "32467"],
+      "bestScore": 2126
+    },
+    {
+      "id": "games-only-played-with-ronaldo",
+      "most": "games",
+      "filter": "played-with-ronaldo",
+      "best": ["59377", "27992", "128223", "69633", "182913"],
+      "bestScore": 2046
+    },
+    {
+      "id": "games-only-played-with-ibrahimovic",
+      "most": "games",
+      "filter": "played-with-ibrahimovic",
+      "best": ["59377", "96341", "126414", "40433", "55735"],
+      "bestScore": 2073
+    },
+    {
+      "id": "games-only-played-with-neymar",
+      "most": "games",
+      "filter": "played-with-neymar",
+      "best": ["126665", "65278", "40433", "32467", "182913"],
+      "bestScore": 2013
+    },
+    {
+      "id": "games-only-played-with-lewandowski",
+      "most": "games",
+      "filter": "played-with-lewandowski",
+      "best": ["58864", "58358", "55735", "16136", "158863"],
+      "bestScore": 1947
+    },
+    {
+      "id": "games-only-played-with-mbappe",
+      "most": "games",
+      "filter": "played-with-mbappe",
+      "best": ["108390", "27992", "126665", "241641", "182913"],
+      "bestScore": 2070
+    },
+    {
+      "id": "games-only-played-with-haaland",
+      "most": "games",
+      "filter": "played-with-haaland",
+      "best": ["241641", "95424", "88755", "187492", "51471"],
+      "bestScore": 1943
+    },
+    {
+      "id": "games-only-played-with-kane",
+      "most": "games",
+      "filter": "played-with-kane",
+      "best": ["91845", "95424", "58358", "69633", "167799"],
+      "bestScore": 1983
+    },
+    {
+      "id": "games-only-played-under-guardiola",
+      "most": "games",
+      "filter": "played-under-guardiola",
+      "best": ["38253", "241641", "95424", "58358", "134425"],
+      "bestScore": 2048
+    },
+    {
+      "id": "games-only-played-under-klopp",
+      "most": "games",
+      "filter": "played-under-klopp",
+      "best": ["38253", "148455", "58864", "105521", "124502"],
+      "bestScore": 2065
+    },
+    {
+      "id": "games-only-played-under-mourinho",
+      "most": "games",
+      "filter": "played-under-mourinho",
+      "best": ["59377", "96341", "108390", "91845", "27992"],
+      "bestScore": 2186
+    },
+    {
+      "id": "games-only-played-under-ancelotti",
+      "most": "games",
+      "filter": "played-under-ancelotti",
+      "best": ["38253", "108390", "27992", "181136", "128223"],
+      "bestScore": 2131
+    },
+    {
+      "id": "games-only-played-under-conte",
+      "most": "games",
+      "filter": "played-under-conte",
+      "best": ["96341", "108390", "91845", "65278", "132098"],
+      "bestScore": 2138
+    },
+    {
+      "id": "games-only-played-under-zidane",
+      "most": "games",
+      "filter": "played-under-zidane",
+      "best": ["108390", "27992", "128223", "51471", "31909"],
+      "bestScore": 1978
+    },
+    {
+      "id": "games-only-played-under-allegri",
+      "most": "games",
+      "filter": "played-under-allegri",
+      "best": ["27992", "131075", "128223", "182913", "91970"],
+      "bestScore": 1984
+    },
+    {
+      "id": "games-only-played-under-tuchel",
+      "most": "games",
+      "filter": "played-under-tuchel",
+      "best": ["96341", "126665", "132098", "57500", "58864"],
+      "bestScore": 2093
+    },
+    {
+      "id": "games-only-played-under-luis-enrique",
+      "most": "games",
+      "filter": "played-under-luis-enrique",
+      "best": ["65278", "32467", "126664", "65230", "28003"],
+      "bestScore": 1920
+    },
+    {
+      "id": "games-only-wore-7",
+      "most": "games",
+      "filter": "wore-7",
+      "best": ["125781", "84301", "91845", "65278", "181136"],
+      "bestScore": 2199
+    },
+    {
+      "id": "games-only-wore-9",
+      "most": "games",
+      "filter": "wore-9",
+      "best": ["38253", "96341", "72047", "65278", "93720"],
+      "bestScore": 2164
+    },
+    {
+      "id": "games-only-wore-10",
+      "most": "games",
+      "filter": "wore-10",
+      "best": ["59561", "96341", "72047", "27992", "93720"],
+      "bestScore": 2190
+    },
+    {
+      "id": "assists-only-played-with-messi",
+      "most": "assists",
+      "filter": "played-with-messi",
+      "best": ["45320", "44352", "68290", "125781", "40433"],
+      "bestScore": 507
+    },
+    {
+      "id": "assists-only-played-with-ronaldo",
+      "most": "assists",
+      "filter": "played-with-ronaldo",
+      "best": ["45320", "18922", "69633", "240306", "31909"],
+      "bestScore": 482
+    },
+    {
+      "id": "assists-only-played-with-ibrahimovic",
+      "most": "assists",
+      "filter": "played-with-ibrahimovic",
+      "best": ["45320", "55735", "126414", "40433", "96341"],
+      "bestScore": 456
+    },
+    {
+      "id": "assists-only-played-with-neymar",
+      "most": "assists",
+      "filter": "played-with-neymar",
+      "best": ["28003", "45320", "44352", "40433", "342229"],
+      "bestScore": 561
+    },
+    {
+      "id": "assists-only-played-with-lewandowski",
+      "most": "assists",
+      "filter": "played-with-lewandowski",
+      "best": ["58358", "35207", "55735", "161056", "192565"],
+      "bestScore": 525
+    },
+    {
+      "id": "assists-only-played-with-mbappe",
+      "most": "assists",
+      "filter": "played-with-mbappe",
+      "best": ["28003", "45320", "68290", "288230", "27992"],
+      "bestScore": 529
+    },
+    {
+      "id": "assists-only-played-with-haaland",
+      "most": "assists",
+      "filter": "played-with-haaland",
+      "best": ["88755", "35207", "187492", "241641", "401173"],
+      "bestScore": 479
+    },
+    {
+      "id": "assists-only-played-with-kane",
+      "most": "assists",
+      "filter": "played-with-kane",
+      "best": ["58358", "69633", "161056", "91845", "192565"],
+      "bestScore": 523
+    },
+    {
+      "id": "assists-only-played-under-guardiola",
+      "most": "assists",
+      "filter": "played-under-guardiola",
+      "best": ["58358", "88755", "35518", "161056", "134425"],
+      "bestScore": 605
+    },
+    {
+      "id": "assists-only-played-under-klopp",
+      "most": "assists",
+      "filter": "played-under-klopp",
+      "best": ["148455", "35207", "55735", "38253", "131789"],
+      "bestScore": 465
+    },
+    {
+      "id": "assists-only-played-under-mourinho",
+      "most": "assists",
+      "filter": "played-under-mourinho",
+      "best": ["88755", "45320", "148455", "18922", "69633"],
+      "bestScore": 592
+    },
+    {
+      "id": "assists-only-played-under-ancelotti",
+      "most": "assists",
+      "filter": "played-under-ancelotti",
+      "best": ["58358", "45320", "18922", "161056", "31909"],
+      "bestScore": 564
+    },
+    {
+      "id": "assists-only-played-under-conte",
+      "most": "assists",
+      "filter": "played-under-conte",
+      "best": ["88755", "69633", "25488", "91845", "40433"],
+      "bestScore": 515
+    },
+    {
+      "id": "assists-only-played-under-zidane",
+      "most": "assists",
+      "filter": "played-under-zidane",
+      "best": ["18922", "31909", "8198", "50202", "27992"],
+      "bestScore": 400
+    },
+    {
+      "id": "assists-only-played-under-allegri",
+      "most": "assists",
+      "filter": "played-under-allegri",
+      "best": ["45320", "161011", "8198", "206050", "27992"],
+      "bestScore": 427
+    },
+    {
+      "id": "assists-only-played-under-tuchel",
+      "most": "assists",
+      "filter": "played-under-tuchel",
+      "best": ["58358", "45320", "68290", "35207", "55735"],
+      "bestScore": 578
+    },
+    {
+      "id": "assists-only-played-under-luis-enrique",
+      "most": "assists",
+      "filter": "played-under-luis-enrique",
+      "best": ["28003", "44352", "68290", "342229", "288230"],
+      "bestScore": 532
+    },
+    {
+      "id": "assists-only-wore-7",
+      "most": "assists",
+      "filter": "wore-7",
+      "best": ["45320", "44352", "125781", "55735", "91845"],
+      "bestScore": 502
+    },
+    {
+      "id": "assists-only-wore-9",
+      "most": "assists",
+      "filter": "wore-9",
+      "best": ["44352", "18922", "126414", "40433", "342229"],
+      "bestScore": 461
+    },
+    {
+      "id": "assists-only-wore-10",
+      "most": "assists",
+      "filter": "wore-10",
+      "best": ["28003", "37647", "68290", "55735", "187492"],
+      "bestScore": 560
+    },
+    {
+      "id": "titles-only-played-with-messi",
+      "most": "titles",
+      "filter": "played-with-messi",
+      "best": ["181767", "102558", "37666", "126719", "60444"],
+      "bestScore": 44
+    },
+    {
+      "id": "titles-only-played-with-ronaldo",
+      "most": "titles",
+      "filter": "played-with-ronaldo",
+      "best": ["5023", "182913", "7109", "33923", "29260"],
+      "bestScore": 36
+    },
+    {
+      "id": "titles-only-played-with-ibrahimovic",
+      "most": "titles",
+      "filter": "played-with-ibrahimovic",
+      "best": ["181767", "243714", "102558", "182913", "33923"],
+      "bestScore": 44
+    },
+    {
+      "id": "titles-only-played-with-neymar",
+      "most": "titles",
+      "filter": "played-with-neymar",
+      "best": ["181767", "102558", "5023", "126719", "182913"],
+      "bestScore": 43
+    },
+    {
+      "id": "titles-only-played-with-lewandowski",
+      "most": "titles",
+      "filter": "played-with-lewandowski",
+      "best": ["17259", "58358", "59016", "161056", "243714"],
+      "bestScore": 55
+    },
+    {
+      "id": "titles-only-played-with-mbappe",
+      "most": "titles",
+      "filter": "played-with-mbappe",
+      "best": ["59016", "181767", "102558", "5023", "126719"],
+      "bestScore": 47
+    },
+    {
+      "id": "titles-only-played-with-haaland",
+      "most": "titles",
+      "filter": "played-with-haaland",
+      "best": ["241641", "398073", "238223", "182712", "186590"],
+      "bestScore": 31
+    },
+    {
+      "id": "titles-only-played-with-kane",
+      "most": "titles",
+      "filter": "played-with-kane",
+      "best": ["17259", "58358", "161056", "243714", "424204"],
+      "bestScore": 51
+    },
+    {
+      "id": "titles-only-played-under-klopp",
+      "most": "titles",
+      "filter": "played-under-klopp",
+      "best": ["38253", "60444", "53622", "86792", "74842"],
+      "bestScore": 31
+    },
+    {
+      "id": "titles-only-played-under-mourinho",
+      "most": "titles",
+      "filter": "played-under-mourinho",
+      "best": ["91970", "88755", "45320", "77100", "206050"],
+      "bestScore": 28
+    },
+    {
+      "id": "titles-only-played-under-conte",
+      "most": "titles",
+      "filter": "played-under-conte",
+      "best": ["37666", "5023", "7109", "29260", "39983"],
+      "bestScore": 37
+    },
+    {
+      "id": "titles-only-played-under-zidane",
+      "most": "titles",
+      "filter": "played-under-zidane",
+      "best": ["398073", "31909", "296622", "108390", "314678"],
+      "bestScore": 26
+    },
+    {
+      "id": "titles-only-played-under-luis-enrique",
+      "most": "titles",
+      "filter": "played-under-luis-enrique",
+      "best": ["181767", "342229", "28003", "281963", "68290"],
+      "bestScore": 39
+    },
+    {
+      "id": "titles-only-wore-7",
+      "most": "titles",
+      "filter": "wore-7",
+      "best": ["22068", "91970", "342229", "159471", "48280"],
+      "bestScore": 34
+    },
+    {
+      "id": "titles-only-wore-9",
+      "most": "titles",
+      "filter": "wore-9",
+      "best": ["38253", "33923", "342229", "48280", "34572"],
+      "bestScore": 37
+    },
+    {
+      "id": "titles-only-wore-10",
+      "most": "titles",
+      "filter": "wore-10",
+      "best": ["4360", "241641", "342229", "28003", "68290"],
+      "bestScore": 35
+    },
+    {
+      "id": "clGoals-only-played-with-messi",
+      "most": "clGoals",
+      "filter": "played-with-messi",
+      "best": ["342229", "125781", "68290", "288230", "44352"],
+      "bestScore": 210
+    },
+    {
+      "id": "clGoals-only-played-with-ronaldo",
+      "most": "clGoals",
+      "filter": "played-with-ronaldo",
+      "best": ["18922", "48280", "128223", "34572", "45320"],
+      "bestScore": 163
+    },
+    {
+      "id": "clGoals-only-played-with-ibrahimovic",
+      "most": "clGoals",
+      "filter": "played-with-ibrahimovic",
+      "best": ["48280", "82442", "34572", "45320", "96341"],
+      "bestScore": 112
+    },
+    {
+      "id": "clGoals-only-played-with-neymar",
+      "most": "clGoals",
+      "filter": "played-with-neymar",
+      "best": ["28003", "342229", "48280", "44352", "45320"],
+      "bestScore": 223
+    },
+    {
+      "id": "clGoals-only-played-with-lewandowski",
+      "most": "clGoals",
+      "filter": "played-with-lewandowski",
+      "best": ["58358", "288230", "35207", "192565", "58864"],
+      "bestScore": 143
+    },
+    {
+      "id": "clGoals-only-played-with-mbappe",
+      "most": "clGoals",
+      "filter": "played-with-mbappe",
+      "best": ["28003", "68290", "371998", "48280", "288230"],
+      "bestScore": 212
+    },
+    {
+      "id": "clGoals-only-played-with-haaland",
+      "most": "clGoals",
+      "filter": "played-with-haaland",
+      "best": ["576024", "35207", "406635", "171424", "241641"],
+      "bestScore": 106
+    },
+    {
+      "id": "clGoals-only-played-with-kane",
+      "most": "clGoals",
+      "filter": "played-with-kane",
+      "best": ["58358", "192565", "91845", "159471", "243714"],
+      "bestScore": 126
+    },
+    {
+      "id": "clGoals-only-played-under-guardiola",
+      "most": "clGoals",
+      "filter": "played-under-guardiola",
+      "best": ["38253", "418560", "58358", "26399", "134425"],
+      "bestScore": 276
+    },
+    {
+      "id": "clGoals-only-played-under-mourinho",
+      "most": "clGoals",
+      "filter": "played-under-mourinho",
+      "best": ["8198", "18922", "132098", "148455", "128223"],
+      "bestScore": 299
+    },
+    {
+      "id": "clGoals-only-played-under-ancelotti",
+      "most": "clGoals",
+      "filter": "played-under-ancelotti",
+      "best": ["38253", "8198", "342229", "18922", "58358"],
+      "bestScore": 393
+    },
+    {
+      "id": "clGoals-only-played-under-conte",
+      "most": "clGoals",
+      "filter": "played-under-conte",
+      "best": ["132098", "128223", "406625", "82442", "91845"],
+      "bestScore": 151
+    },
+    {
+      "id": "clGoals-only-played-under-zidane",
+      "most": "clGoals",
+      "filter": "played-under-zidane",
+      "best": ["8198", "18922", "371998", "128223", "412363"],
+      "bestScore": 255
+    },
+    {
+      "id": "clGoals-only-played-under-tuchel",
+      "most": "clGoals",
+      "filter": "played-under-tuchel",
+      "best": ["342229", "132098", "58358", "68290", "48280"],
+      "bestScore": 246
+    },
+    {
+      "id": "clGoals-only-played-under-luis-enrique",
+      "most": "clGoals",
+      "filter": "played-under-luis-enrique",
+      "best": ["28003", "342229", "68290", "288230", "44352"],
+      "bestScore": 244
+    },
+    {
+      "id": "clGoals-only-wore-7",
+      "most": "clGoals",
+      "filter": "wore-7",
+      "best": ["8198", "342229", "125781", "371998", "48280"],
+      "bestScore": 280
+    },
+    {
+      "id": "clGoals-only-wore-9",
+      "most": "clGoals",
+      "filter": "wore-9",
+      "best": ["38253", "342229", "18922", "418560", "132098"],
+      "bestScore": 353
+    },
+    {
+      "id": "clGoals-only-wore-10",
+      "most": "clGoals",
+      "filter": "wore-10",
+      "best": ["28003", "342229", "132098", "68290", "26399"],
+      "bestScore": 280
+    },
+    {
+      "id": "clApps-only-played-with-messi",
+      "most": "clApps",
+      "filter": "played-with-messi",
+      "best": ["181767", "125781", "342229", "45320", "65230"],
+      "bestScore": 521
+    },
+    {
+      "id": "clApps-only-played-with-ronaldo",
+      "most": "clApps",
+      "filter": "played-with-ronaldo",
+      "best": ["27992", "31909", "18922", "138927", "45320"],
+      "bestScore": 563
+    },
+    {
+      "id": "clApps-only-played-with-ibrahimovic",
+      "most": "clApps",
+      "filter": "played-with-ibrahimovic",
+      "best": ["181767", "45320", "29241", "102558", "40433"],
+      "bestScore": 449
+    },
+    {
+      "id": "clApps-only-played-with-neymar",
+      "most": "clApps",
+      "filter": "played-with-neymar",
+      "best": ["181767", "342229", "28003", "45320", "65230"],
+      "bestScore": 496
+    },
+    {
+      "id": "clApps-only-played-with-lewandowski",
+      "most": "clApps",
+      "filter": "played-with-lewandowski",
+      "best": ["58358", "17259", "59016", "53622", "161056"],
+      "bestScore": 592
+    },
+    {
+      "id": "clApps-only-played-with-mbappe",
+      "most": "clApps",
+      "filter": "played-with-mbappe",
+      "best": ["27992", "181767", "59016", "241641", "108390"],
+      "bestScore": 571
+    },
+    {
+      "id": "clApps-only-played-with-haaland",
+      "most": "clApps",
+      "filter": "played-with-haaland",
+      "best": ["53622", "241641", "238223", "39728", "187492"],
+      "bestScore": 469
+    },
+    {
+      "id": "clApps-only-played-with-kane",
+      "most": "clApps",
+      "filter": "played-with-kane",
+      "best": ["58358", "17259", "161056", "192565", "153084"],
+      "bestScore": 522
+    },
+    {
+      "id": "clApps-only-played-under-klopp",
+      "most": "clApps",
+      "filter": "played-under-klopp",
+      "best": ["38253", "53622", "148455", "39728", "225693"],
+      "bestScore": 505
+    },
+    {
+      "id": "clApps-only-played-under-mourinho",
+      "most": "clApps",
+      "filter": "played-under-mourinho",
+      "best": ["27992", "18922", "8198", "108390", "148455"],
+      "bestScore": 543
+    },
+    {
+      "id": "clApps-only-played-under-conte",
+      "most": "clApps",
+      "filter": "played-under-conte",
+      "best": ["108390", "128223", "39983", "37666", "88755"],
+      "bestScore": 436
+    },
+    {
+      "id": "clApps-only-played-under-zidane",
+      "most": "clApps",
+      "filter": "played-under-zidane",
+      "best": ["27992", "31909", "18922", "8198", "108390"],
+      "bestScore": 576
+    },
+    {
+      "id": "clApps-only-played-under-allegri",
+      "most": "clApps",
+      "filter": "played-under-allegri",
+      "best": ["27992", "8198", "45320", "128223", "39983"],
+      "bestScore": 506
+    },
+    {
+      "id": "clApps-only-played-under-tuchel",
+      "most": "clApps",
+      "filter": "played-under-tuchel",
+      "best": ["58358", "17259", "181767", "53622", "161056"],
+      "bestScore": 600
+    },
+    {
+      "id": "clApps-only-played-under-luis-enrique",
+      "most": "clApps",
+      "filter": "played-under-luis-enrique",
+      "best": ["181767", "342229", "28003", "65230", "32467"],
+      "bestScore": 488
+    },
+    {
+      "id": "clApps-only-wore-7",
+      "most": "clApps",
+      "filter": "wore-7",
+      "best": ["125781", "8198", "342229", "45320", "128223"],
+      "bestScore": 503
+    },
+    {
+      "id": "clApps-only-wore-9",
+      "most": "clApps",
+      "filter": "wore-9",
+      "best": ["38253", "18922", "342229", "128223", "40433"],
+      "bestScore": 505
+    },
+    {
+      "id": "clApps-only-wore-10",
+      "most": "clApps",
+      "filter": "wore-10",
+      "best": ["27992", "241641", "342229", "28003", "32467"],
+      "bestScore": 516
+    },
+    {
+      "id": "clTitles-only-played-with-messi",
+      "most": "clTitles",
+      "filter": "played-with-messi",
+      "best": ["25557", "79422", "398073", "34495", "7600"],
+      "bestScore": 11
+    },
+    {
+      "id": "clTitles-only-played-with-neymar",
+      "most": "clTitles",
+      "filter": "played-with-neymar",
+      "best": ["25557", "79422", "398073", "134936", "34495"],
+      "bestScore": 12
+    },
+    {
+      "id": "clTitles-only-played-with-lewandowski",
+      "most": "clTitles",
+      "filter": "played-with-lewandowski",
+      "best": ["59016", "88103", "44017", "26485", "281963"],
+      "bestScore": 12
+    },
+    {
+      "id": "clTitles-only-played-with-mbappe",
+      "most": "clTitles",
+      "filter": "played-with-mbappe",
+      "best": ["138927", "27992", "221316", "59016", "296622"],
+      "bestScore": 25
+    },
+    {
+      "id": "clTitles-only-played-with-haaland",
+      "most": "clTitles",
+      "filter": "played-with-haaland",
+      "best": ["51471", "398073", "176553", "241641", "568177"],
+      "bestScore": 9
+    },
+    {
+      "id": "clTitles-only-played-under-guardiola",
+      "most": "clTitles",
+      "filter": "played-under-guardiola",
+      "best": ["31909", "59016", "51471", "145707", "44017"],
+      "bestScore": 18
+    },
+    {
+      "id": "clTitles-only-played-under-allegri",
+      "most": "clTitles",
+      "filter": "played-under-allegri",
+      "best": ["27992", "8198", "128223", "145707", "45320"],
+      "bestScore": 15
+    },
+    {
+      "id": "clTitles-only-played-under-tuchel",
+      "most": "clTitles",
+      "filter": "played-under-tuchel",
+      "best": ["51471", "79422", "86202", "134936", "192279"],
+      "bestScore": 13
+    },
+    {
+      "id": "clTitles-only-played-under-luis-enrique",
+      "most": "clTitles",
+      "filter": "played-under-luis-enrique",
+      "best": ["296622", "79422", "398073", "281963", "34495"],
+      "bestScore": 12
+    },
+    {
+      "id": "clTitles-only-wore-7",
+      "most": "clTitles",
+      "filter": "wore-7",
+      "best": ["8198", "128223", "225020", "371998", "45320"],
+      "bestScore": 11
+    },
+    {
+      "id": "clTitles-only-wore-9",
+      "most": "clTitles",
+      "filter": "wore-9",
+      "best": ["39381", "18922", "128223", "225020", "298976"],
+      "bestScore": 15
+    },
+    {
+      "id": "clTitles-only-wore-10",
+      "most": "clTitles",
+      "filter": "wore-10",
+      "best": ["27992", "51471", "319745", "640428", "88103"],
+      "bestScore": 17
+    },
+    {
+      "id": "fees-only-played-with-messi",
+      "most": "fees",
+      "filter": "played-with-messi",
+      "best": ["68290", "288230", "125781", "342229", "80444"],
+      "bestScore": 1177
+    },
+    {
+      "id": "fees-only-played-with-ronaldo",
+      "most": "fees",
+      "filter": "played-with-ronaldo",
+      "best": ["326031", "128223", "182712", "45320", "602105"],
+      "bestScore": 782
+    },
+    {
+      "id": "fees-only-played-with-ibrahimovic",
+      "most": "fees",
+      "filter": "played-with-ibrahimovic",
+      "best": ["96341", "444523", "45320", "344381", "122153"],
+      "bestScore": 844
+    },
+    {
+      "id": "fees-only-played-with-neymar",
+      "most": "fees",
+      "filter": "played-with-neymar",
+      "best": ["342229", "709726", "45320", "395516", "566931"],
+      "bestScore": 722
+    },
+    {
+      "id": "fees-only-played-with-lewandowski",
+      "most": "fees",
+      "filter": "played-with-lewandowski",
+      "best": ["288230", "462250", "80444", "182712", "88103"],
+      "bestScore": 888
+    },
+    {
+      "id": "fees-only-played-with-mbappe",
+      "most": "fees",
+      "filter": "played-with-mbappe",
+      "best": ["68290", "288230", "581678", "709726", "476701"],
+      "bestScore": 1089
+    },
+    {
+      "id": "fees-only-played-with-haaland",
+      "most": "fees",
+      "filter": "played-with-haaland",
+      "best": ["581678", "182712", "475959", "51471", "203460"],
+      "bestScore": 670
+    },
+    {
+      "id": "fees-only-played-with-kane",
+      "most": "fees",
+      "filter": "played-with-kane",
+      "best": ["326031", "480692", "378710", "355915", "192565"],
+      "bestScore": 644
+    },
+    {
+      "id": "fees-only-played-under-klopp",
+      "most": "fees",
+      "filter": "played-under-klopp",
+      "best": ["546543", "80444", "200512", "480692", "451276"],
+      "bestScore": 715
+    },
+    {
+      "id": "fees-only-played-under-mourinho",
+      "most": "fees",
+      "filter": "played-under-mourinho",
+      "best": ["96341", "128223", "45320", "8198", "122153"],
+      "bestScore": 883
+    },
+    {
+      "id": "fees-only-played-under-conte",
+      "most": "fees",
+      "filter": "played-under-conte",
+      "best": ["96341", "128223", "378710", "398073", "355915"],
+      "bestScore": 836
+    },
+    {
+      "id": "fees-only-played-under-zidane",
+      "most": "fees",
+      "filter": "played-under-zidane",
+      "best": ["128223", "8198", "88103", "51471", "398073"],
+      "bestScore": 664
+    },
+    {
+      "id": "fees-only-played-under-tuchel",
+      "most": "fees",
+      "filter": "played-under-tuchel",
+      "best": ["68290", "96341", "288230", "326031", "342229"],
+      "bestScore": 1349
+    },
+    {
+      "id": "fees-only-wore-7",
+      "most": "fees",
+      "filter": "wore-7",
+      "best": ["288230", "462250", "125781", "401923", "342229"],
+      "bestScore": 1006
+    },
+    {
+      "id": "fees-only-wore-9",
+      "most": "fees",
+      "filter": "wore-9",
+      "best": ["96341", "349066", "517894", "546543", "401923"],
+      "bestScore": 1143
+    },
+    {
+      "id": "fees-only-wore-10",
+      "most": "fees",
+      "filter": "wore-10",
+      "best": ["68290", "96341", "288230", "517894", "342229"],
+      "bestScore": 1343
+    },
+    {
+      "id": "peakValue-only-played-with-messi",
+      "most": "peakValue",
+      "filter": "played-with-messi",
+      "best": ["342229", "68290", "125781", "683840", "80444"],
+      "bestScore": 830
+    },
+    {
+      "id": "peakValue-only-played-with-ronaldo",
+      "most": "peakValue",
+      "filter": "played-with-ronaldo",
+      "best": ["401173", "316264", "206050", "69633", "122153"],
+      "bestScore": 550
+    },
+    {
+      "id": "peakValue-only-played-with-ibrahimovic",
+      "most": "peakValue",
+      "filter": "played-with-ibrahimovic",
+      "best": ["122153", "96341", "357164", "258923", "344381"],
+      "bestScore": 455
+    },
+    {
+      "id": "peakValue-only-played-with-neymar",
+      "most": "peakValue",
+      "filter": "played-with-neymar",
+      "best": ["342229", "28003", "487469", "68863", "709726"],
+      "bestScore": 710
+    },
+    {
+      "id": "peakValue-only-played-with-lewandowski",
+      "most": "peakValue",
+      "filter": "played-with-lewandowski",
+      "best": ["937958", "683840", "80444", "580195", "288230"],
+      "bestScore": 760
+    },
+    {
+      "id": "peakValue-only-played-with-mbappe",
+      "most": "peakValue",
+      "filter": "played-with-mbappe",
+      "best": ["371998", "581678", "28003", "68290", "487469"],
+      "bestScore": 880
+    },
+    {
+      "id": "peakValue-only-played-with-haaland",
+      "most": "peakValue",
+      "filter": "played-with-haaland",
+      "best": ["581678", "88755", "406635", "568177", "401173"],
+      "bestScore": 740
+    },
+    {
+      "id": "peakValue-only-played-with-kane",
+      "most": "peakValue",
+      "filter": "played-with-kane",
+      "best": ["566723", "580195", "69633", "207929", "192565"],
+      "bestScore": 590
+    },
+    {
+      "id": "peakValue-only-played-under-klopp",
+      "most": "peakValue",
+      "filter": "played-under-klopp",
+      "best": ["148455", "80444", "200512", "314353", "534033"],
+      "bestScore": 660
+    },
+    {
+      "id": "peakValue-only-played-under-mourinho",
+      "most": "peakValue",
+      "filter": "played-under-mourinho",
+      "best": ["50202", "132098", "88755", "148455", "8198"],
+      "bestScore": 720
+    },
+    {
+      "id": "peakValue-only-played-under-conte",
+      "most": "peakValue",
+      "filter": "played-under-conte",
+      "best": ["50202", "132098", "88755", "502670", "406625"],
+      "bestScore": 700
+    },
+    {
+      "id": "peakValue-only-played-under-zidane",
+      "most": "peakValue",
+      "filter": "played-under-zidane",
+      "best": ["371998", "50202", "369081", "8198", "316264"],
+      "bestScore": 710
+    },
+    {
+      "id": "peakValue-only-played-under-allegri",
+      "most": "peakValue",
+      "filter": "played-under-allegri",
+      "best": ["8198", "206050", "122153", "357164", "357498"],
+      "bestScore": 505
+    },
+    {
+      "id": "peakValue-only-played-under-tuchel",
+      "most": "peakValue",
+      "filter": "played-under-tuchel",
+      "best": ["342229", "68290", "134425", "132098", "200512"],
+      "bestScore": 840
+    },
+    {
+      "id": "peakValue-only-wore-7",
+      "most": "peakValue",
+      "filter": "wore-7",
+      "best": ["342229", "371998", "134425", "125781", "433177"],
+      "bestScore": 860
+    },
+    {
+      "id": "peakValue-only-wore-9",
+      "most": "peakValue",
+      "filter": "wore-9",
+      "best": ["418560", "342229", "132098", "349066", "401923"],
+      "bestScore": 810
+    },
+    {
+      "id": "peakValue-only-wore-10",
+      "most": "peakValue",
+      "filter": "wore-10",
+      "best": ["342229", "937958", "28003", "68290", "50202"],
+      "bestScore": 910
+    },
+    {
+      "id": "wins-only-played-with-messi",
+      "most": "wins",
+      "filter": "played-with-messi",
+      "best": ["125781", "65230", "181767", "65278", "40433"],
+      "bestScore": 1278
+    },
+    {
+      "id": "wins-only-played-with-ronaldo",
+      "most": "wins",
+      "filter": "played-with-ronaldo",
+      "best": ["27992", "31909", "182913", "128223", "18922"],
+      "bestScore": 1255
+    },
+    {
+      "id": "wins-only-played-with-ibrahimovic",
+      "most": "wins",
+      "filter": "played-with-ibrahimovic",
+      "best": ["181767", "182913", "40433", "59377", "96341"],
+      "bestScore": 1192
+    },
+    {
+      "id": "wins-only-played-with-neymar",
+      "most": "wins",
+      "filter": "played-with-neymar",
+      "best": ["28003", "65230", "181767", "182913", "65278"],
+      "bestScore": 1261
+    },
+    {
+      "id": "wins-only-played-with-lewandowski",
+      "most": "wins",
+      "filter": "played-with-lewandowski",
+      "best": ["58358", "17259", "65230", "59016", "161056"],
+      "bestScore": 1321
+    },
+    {
+      "id": "wins-only-played-with-mbappe",
+      "most": "wins",
+      "filter": "played-with-mbappe",
+      "best": ["27992", "108390", "241641", "28003", "59016"],
+      "bestScore": 1358
+    },
+    {
+      "id": "wins-only-played-with-haaland",
+      "most": "wins",
+      "filter": "played-with-haaland",
+      "best": ["241641", "88755", "95424", "53622", "187492"],
+      "bestScore": 1207
+    },
+    {
+      "id": "wins-only-played-with-kane",
+      "most": "wins",
+      "filter": "played-with-kane",
+      "best": ["58358", "17259", "95424", "161056", "91845"],
+      "bestScore": 1277
+    },
+    {
+      "id": "wins-only-played-under-guardiola",
+      "most": "wins",
+      "filter": "played-under-guardiola",
+      "best": ["38253", "58358", "241641", "17259", "59016"],
+      "bestScore": 1425
+    },
+    {
+      "id": "wins-only-played-under-klopp",
+      "most": "wins",
+      "filter": "played-under-klopp",
+      "best": ["38253", "148455", "53622", "55735", "3333"],
+      "bestScore": 1264
+    },
+    {
+      "id": "wins-only-played-under-mourinho",
+      "most": "wins",
+      "filter": "played-under-mourinho",
+      "best": ["27992", "108390", "148455", "88755", "132098"],
+      "bestScore": 1324
+    },
+    {
+      "id": "wins-only-played-under-ancelotti",
+      "most": "wins",
+      "filter": "played-under-ancelotti",
+      "best": ["38253", "58358", "27992", "108390", "17259"],
+      "bestScore": 1464
+    },
+    {
+      "id": "wins-only-played-under-conte",
+      "most": "wins",
+      "filter": "played-under-conte",
+      "best": ["108390", "88755", "132098", "128223", "65278"],
+      "bestScore": 1265
+    },
+    {
+      "id": "wins-only-played-under-zidane",
+      "most": "wins",
+      "filter": "played-under-zidane",
+      "best": ["27992", "108390", "31909", "128223", "18922"],
+      "bestScore": 1292
+    },
+    {
+      "id": "wins-only-played-under-allegri",
+      "most": "wins",
+      "filter": "played-under-allegri",
+      "best": ["27992", "182913", "128223", "44058", "8198"],
+      "bestScore": 1230
+    },
+    {
+      "id": "wins-only-played-under-tuchel",
+      "most": "wins",
+      "filter": "played-under-tuchel",
+      "best": ["58358", "17259", "181767", "132098", "182913"],
+      "bestScore": 1312
+    },
+    {
+      "id": "wins-only-played-under-luis-enrique",
+      "most": "wins",
+      "filter": "played-under-luis-enrique",
+      "best": ["28003", "65230", "181767", "65278", "32467"],
+      "bestScore": 1249
+    },
+    {
+      "id": "wins-only-wore-7",
+      "most": "wins",
+      "filter": "wore-7",
+      "best": ["125781", "128223", "65278", "181136", "40433"],
+      "bestScore": 1250
+    },
+    {
+      "id": "wins-only-wore-9",
+      "most": "wins",
+      "filter": "wore-9",
+      "best": ["38253", "132098", "128223", "65278", "40433"],
+      "bestScore": 1293
+    },
+    {
+      "id": "wins-only-wore-10",
+      "most": "wins",
+      "filter": "wore-10",
+      "best": ["27992", "241641", "28003", "132098", "40433"],
+      "bestScore": 1306
+    },
+    {
+      "id": "hatTricks-only-played-with-messi",
+      "most": "hatTricks",
+      "filter": "played-with-messi",
+      "best": ["44352", "342229", "68863", "125781", "68290"],
+      "bestScore": 42
+    },
+    {
+      "id": "hatTricks-only-played-with-ronaldo",
+      "most": "hatTricks",
+      "filter": "played-with-ronaldo",
+      "best": ["48280", "39381", "18922", "39153", "206050"],
+      "bestScore": 26
+    },
+    {
+      "id": "hatTricks-only-played-with-ibrahimovic",
+      "most": "hatTricks",
+      "filter": "played-with-ibrahimovic",
+      "best": ["48280", "40433", "167850", "96341", "27389"],
+      "bestScore": 19
+    },
+    {
+      "id": "hatTricks-only-played-with-neymar",
+      "most": "hatTricks",
+      "filter": "played-with-neymar",
+      "best": ["28003", "44352", "342229", "48280", "68863"],
+      "bestScore": 62
+    },
+    {
+      "id": "hatTricks-only-played-with-lewandowski",
+      "most": "hatTricks",
+      "filter": "played-with-lewandowski",
+      "best": ["58864", "398184", "167850", "159471", "532"],
+      "bestScore": 17
+    },
+    {
+      "id": "hatTricks-only-played-with-haaland",
+      "most": "hatTricks",
+      "filter": "played-with-haaland",
+      "best": ["568177", "406635", "35207", "126716", "171424"],
+      "bestScore": 13
+    },
+    {
+      "id": "hatTricks-only-played-with-kane",
+      "most": "hatTricks",
+      "filter": "played-with-kane",
+      "best": ["91845", "39381", "159471", "355861", "45660"],
+      "bestScore": 16
+    },
+    {
+      "id": "hatTricks-only-played-under-guardiola",
+      "most": "hatTricks",
+      "filter": "played-under-guardiola",
+      "best": ["38253", "418560", "26399", "134425", "568177"],
+      "bestScore": 49
+    },
+    {
+      "id": "hatTricks-only-played-under-mourinho",
+      "most": "hatTricks",
+      "filter": "played-under-mourinho",
+      "best": ["8198", "132098", "3455", "91845", "39381"],
+      "bestScore": 61
+    },
+    {
+      "id": "hatTricks-only-played-under-ancelotti",
+      "most": "hatTricks",
+      "filter": "played-under-ancelotti",
+      "best": ["8198", "38253", "342229", "3455", "56416"],
+      "bestScore": 66
+    },
+    {
+      "id": "hatTricks-only-played-under-tuchel",
+      "most": "hatTricks",
+      "filter": "played-under-tuchel",
+      "best": ["132098", "342229", "48280", "68863", "58864"],
+      "bestScore": 50
+    },
+    {
+      "id": "hatTricks-only-played-under-luis-enrique",
+      "most": "hatTricks",
+      "filter": "played-under-luis-enrique",
+      "best": ["28003", "44352", "342229", "68290", "288230"],
+      "bestScore": 55
+    },
+    {
+      "id": "hatTricks-only-wore-7",
+      "most": "hatTricks",
+      "filter": "wore-7",
+      "best": ["8198", "44352", "342229", "48280", "91845"],
+      "bestScore": 64
+    },
+    {
+      "id": "hatTricks-only-wore-9",
+      "most": "hatTricks",
+      "filter": "wore-9",
+      "best": ["132098", "38253", "44352", "418560", "342229"],
+      "bestScore": 74
+    },
+    {
+      "id": "hatTricks-only-wore-10",
+      "most": "hatTricks",
+      "filter": "wore-10",
+      "best": ["28003", "132098", "342229", "26399", "146854"],
+      "bestScore": 72
+    },
+    {
+      "id": "yellows-only-played-with-messi",
+      "most": "yellows",
+      "filter": "played-with-messi",
+      "best": ["65230", "25557", "102558", "126665", "18944"],
+      "bestScore": 454
+    },
+    {
+      "id": "yellows-only-played-with-ronaldo",
+      "most": "yellows",
+      "filter": "played-with-ronaldo",
+      "best": ["25557", "16306", "138927", "15452", "91970"],
+      "bestScore": 457
+    },
+    {
+      "id": "yellows-only-played-with-ibrahimovic",
+      "most": "yellows",
+      "filter": "played-with-ibrahimovic",
+      "best": ["102558", "197747", "183288", "14086", "74683"],
+      "bestScore": 380
+    },
+    {
+      "id": "yellows-only-played-with-neymar",
+      "most": "yellows",
+      "filter": "played-with-neymar",
+      "best": ["65230", "25557", "102558", "126665", "18944"],
+      "bestScore": 454
+    },
+    {
+      "id": "yellows-only-played-with-lewandowski",
+      "most": "yellows",
+      "filter": "played-with-lewandowski",
+      "best": ["158863", "65230", "66100", "16136", "18944"],
+      "bestScore": 453
+    },
+    {
+      "id": "yellows-only-played-with-mbappe",
+      "most": "yellows",
+      "filter": "played-with-mbappe",
+      "best": ["25557", "102558", "138927", "126665", "61812"],
+      "bestScore": 441
+    },
+    {
+      "id": "yellows-only-played-with-haaland",
+      "most": "yellows",
+      "filter": "played-with-haaland",
+      "best": ["119296", "176553", "95424", "241641", "182712"],
+      "bestScore": 318
+    },
+    {
+      "id": "yellows-only-played-under-guardiola",
+      "most": "yellows",
+      "filter": "played-under-guardiola",
+      "best": ["16136", "176553", "37666", "95424", "167799"],
+      "bestScore": 322
+    },
+    {
+      "id": "yellows-only-played-under-klopp",
+      "most": "yellows",
+      "filter": "played-under-klopp",
+      "best": ["119296", "41414", "225693", "105521", "93844"],
+      "bestScore": 348
+    },
+    {
+      "id": "yellows-only-played-under-mourinho",
+      "most": "yellows",
+      "filter": "played-under-mourinho",
+      "best": ["25557", "16306", "15452", "256448", "91970"],
+      "bestScore": 451
+    },
+    {
+      "id": "yellows-only-played-under-ancelotti",
+      "most": "yellows",
+      "filter": "played-under-ancelotti",
+      "best": ["25557", "102558", "16306", "138927", "15452"],
+      "bestScore": 467
+    },
+    {
+      "id": "yellows-only-played-under-conte",
+      "most": "yellows",
+      "filter": "played-under-conte",
+      "best": ["255942", "355915", "54928", "156617", "121985"],
+      "bestScore": 387
+    },
+    {
+      "id": "yellows-only-played-under-zidane",
+      "most": "yellows",
+      "filter": "played-under-zidane",
+      "best": ["25557", "16306", "138927", "27992", "128223"],
+      "bestScore": 420
+    },
+    {
+      "id": "yellows-only-played-under-allegri",
+      "most": "yellows",
+      "filter": "played-under-allegri",
+      "best": ["75942", "91970", "119296", "265088", "27992"],
+      "bestScore": 397
+    },
+    {
+      "id": "yellows-only-played-under-tuchel",
+      "most": "yellows",
+      "filter": "played-under-tuchel",
+      "best": ["102558", "148928", "126665", "82350", "93128"],
+      "bestScore": 410
+    },
+    {
+      "id": "yellows-only-played-under-luis-enrique",
+      "most": "yellows",
+      "filter": "played-under-luis-enrique",
+      "best": ["65230", "119905", "18944", "69751", "175446"],
+      "bestScore": 409
+    },
+    {
+      "id": "yellows-only-wore-7",
+      "most": "yellows",
+      "filter": "wore-7",
+      "best": ["84301", "91970", "59323", "127189", "164771"],
+      "bestScore": 407
+    },
+    {
+      "id": "yellows-only-wore-9",
+      "most": "yellows",
+      "filter": "wore-9",
+      "best": ["72047", "128223", "105521", "45146", "96828"],
+      "bestScore": 352
+    },
+    {
+      "id": "yellows-only-wore-10",
+      "most": "yellows",
+      "filter": "wore-10",
+      "best": ["59561", "177843", "72047", "103565", "119296"],
+      "bestScore": 445
+    },
+    {
+      "id": "bestSeason-only-played-with-messi",
+      "most": "bestSeason",
+      "filter": "played-with-messi",
+      "best": ["44352", "342229", "68863", "40433", "68290"],
+      "bestScore": 150
+    },
+    {
+      "id": "bestSeason-only-played-with-ronaldo",
+      "most": "bestSeason",
+      "filter": "played-with-ronaldo",
+      "best": ["39153", "48280", "18922", "357498", "206050"],
+      "bestScore": 144
+    },
+    {
+      "id": "bestSeason-only-played-with-ibrahimovic",
+      "most": "bestSeason",
+      "filter": "played-with-ibrahimovic",
+      "best": ["48280", "198008", "96341", "40433", "327757"],
+      "bestScore": 134
+    },
+    {
+      "id": "bestSeason-only-played-with-neymar",
+      "most": "bestSeason",
+      "filter": "played-with-neymar",
+      "best": ["28003", "44352", "48280", "342229", "68863"],
+      "bestScore": 183
+    },
+    {
+      "id": "bestSeason-only-played-with-lewandowski",
+      "most": "bestSeason",
+      "filter": "played-with-lewandowski",
+      "best": ["58864", "288230", "167850", "58358", "411295"],
+      "bestScore": 110
+    },
+    {
+      "id": "bestSeason-only-played-with-mbappe",
+      "most": "bestSeason",
+      "filter": "played-with-mbappe",
+      "best": ["28003", "48280", "68863", "39152", "68290"],
+      "bestScore": 162
+    },
+    {
+      "id": "bestSeason-only-played-with-haaland",
+      "most": "bestSeason",
+      "filter": "played-with-haaland",
+      "best": ["568177", "445939", "581678", "406635", "326029"],
+      "bestScore": 100
+    },
+    {
+      "id": "bestSeason-only-played-with-kane",
+      "most": "bestSeason",
+      "filter": "played-with-kane",
+      "best": ["34870", "91845", "39381", "58358", "207929"],
+      "bestScore": 106
+    },
+    {
+      "id": "bestSeason-only-played-under-guardiola",
+      "most": "bestSeason",
+      "filter": "played-under-guardiola",
+      "best": ["38253", "418560", "26399", "568177", "445939"],
+      "bestScore": 147
+    },
+    {
+      "id": "bestSeason-only-played-under-klopp",
+      "most": "bestSeason",
+      "filter": "played-under-klopp",
+      "best": ["38253", "105521", "148455", "58864", "47082"],
+      "bestScore": 162
+    },
+    {
+      "id": "bestSeason-only-played-under-mourinho",
+      "most": "bestSeason",
+      "filter": "played-under-mourinho",
+      "best": ["8198", "3455", "39153", "132098", "148455"],
+      "bestScore": 190
+    },
+    {
+      "id": "bestSeason-only-played-under-ancelotti",
+      "most": "bestSeason",
+      "filter": "played-under-ancelotti",
+      "best": ["8198", "38253", "3455", "342229", "56416"],
+      "bestScore": 188
+    },
+    {
+      "id": "bestSeason-only-played-under-conte",
+      "most": "bestSeason",
+      "filter": "played-under-conte",
+      "best": ["132098", "44779", "22328", "96341", "40433"],
+      "bestScore": 138
+    },
+    {
+      "id": "bestSeason-only-played-under-zidane",
+      "most": "bestSeason",
+      "filter": "played-under-zidane",
+      "best": ["8198", "18922", "39381", "225020", "257462"],
+      "bestScore": 131
+    },
+    {
+      "id": "bestSeason-only-played-under-allegri",
+      "most": "bestSeason",
+      "filter": "played-under-allegri",
+      "best": ["8198", "39153", "357498", "206050", "4276"],
+      "bestScore": 150
+    },
+    {
+      "id": "bestSeason-only-played-under-tuchel",
+      "most": "bestSeason",
+      "filter": "played-under-tuchel",
+      "best": ["132098", "48280", "342229", "58864", "68863"],
+      "bestScore": 164
+    },
+    {
+      "id": "bestSeason-only-played-under-luis-enrique",
+      "most": "bestSeason",
+      "filter": "played-under-luis-enrique",
+      "best": ["28003", "44352", "342229", "68290", "288230"],
+      "bestScore": 164
+    },
+    {
+      "id": "bestSeason-only-wore-7",
+      "most": "bestSeason",
+      "filter": "wore-7",
+      "best": ["8198", "44352", "48280", "342229", "401923"],
+      "bestScore": 182
+    },
+    {
+      "id": "bestSeason-only-wore-9",
+      "most": "bestSeason",
+      "filter": "wore-9",
+      "best": ["38253", "44352", "3455", "105521", "418560"],
+      "bestScore": 191
+    },
+    {
+      "id": "bestSeason-only-wore-10",
+      "most": "bestSeason",
+      "filter": "wore-10",
+      "best": ["28003", "3455", "105521", "132098", "342229"],
+      "bestScore": 189
+    },
+    {
+      "id": "penalties-only-played-with-messi",
+      "most": "penalties",
+      "filter": "played-with-messi",
+      "best": ["342229", "68290", "68863", "372246", "25557"],
+      "bestScore": 116
+    },
+    {
+      "id": "penalties-only-played-with-ronaldo",
+      "most": "penalties",
+      "filter": "played-with-ronaldo",
+      "best": ["206050", "48280", "240306", "18922", "357498"],
+      "bestScore": 135
+    },
+    {
+      "id": "penalties-only-played-with-ibrahimovic",
+      "most": "penalties",
+      "filter": "played-with-ibrahimovic",
+      "best": ["48280", "126414", "96341", "294808", "198008"],
+      "bestScore": 119
+    },
+    {
+      "id": "penalties-only-played-with-neymar",
+      "most": "penalties",
+      "filter": "played-with-neymar",
+      "best": ["28003", "342229", "48280", "68863", "372246"],
+      "bestScore": 137
+    },
+    {
+      "id": "penalties-only-played-with-lewandowski",
+      "most": "penalties",
+      "filter": "played-with-lewandowski",
+      "best": ["58864", "294808", "167850", "35207", "58358"],
+      "bestScore": 90
+    },
+    {
+      "id": "penalties-only-played-with-mbappe",
+      "most": "penalties",
+      "filter": "played-with-mbappe",
+      "best": ["28003", "68290", "48280", "39152", "68863"],
+      "bestScore": 141
+    },
+    {
+      "id": "penalties-only-played-with-haaland",
+      "most": "penalties",
+      "filter": "played-with-haaland",
+      "best": ["568177", "35207", "119296", "171424", "576024"],
+      "bestScore": 67
+    },
+    {
+      "id": "penalties-only-played-with-kane",
+      "most": "penalties",
+      "filter": "played-with-kane",
+      "best": ["58358", "34870", "90466", "245537", "45660"],
+      "bestScore": 56
+    },
+    {
+      "id": "penalties-only-played-under-guardiola",
+      "most": "penalties",
+      "filter": "played-under-guardiola",
+      "best": ["38253", "418560", "26399", "568177", "58358"],
+      "bestScore": 132
+    },
+    {
+      "id": "penalties-only-played-under-klopp",
+      "most": "penalties",
+      "filter": "played-under-klopp",
+      "best": ["105521", "38253", "148455", "58864", "225693"],
+      "bestScore": 177
+    },
+    {
+      "id": "penalties-only-played-under-mourinho",
+      "most": "penalties",
+      "filter": "played-under-mourinho",
+      "best": ["8198", "132098", "148455", "206050", "3455"],
+      "bestScore": 220
+    },
+    {
+      "id": "penalties-only-played-under-ancelotti",
+      "most": "penalties",
+      "filter": "played-under-ancelotti",
+      "best": ["8198", "38253", "342229", "3455", "133964"],
+      "bestScore": 205
+    },
+    {
+      "id": "penalties-only-played-under-conte",
+      "most": "penalties",
+      "filter": "played-under-conte",
+      "best": ["132098", "22328", "96341", "25488", "50202"],
+      "bestScore": 150
+    },
+    {
+      "id": "penalties-only-played-under-allegri",
+      "most": "penalties",
+      "filter": "played-under-allegri",
+      "best": ["8198", "206050", "357498", "45146", "19447"],
+      "bestScore": 151
+    },
+    {
+      "id": "penalties-only-played-under-tuchel",
+      "most": "penalties",
+      "filter": "played-under-tuchel",
+      "best": ["132098", "342229", "68290", "48280", "102017"],
+      "bestScore": 177
+    },
+    {
+      "id": "penalties-only-played-under-luis-enrique",
+      "most": "penalties",
+      "filter": "played-under-luis-enrique",
+      "best": ["28003", "342229", "68290", "372246", "44352"],
+      "bestScore": 133
+    },
+    {
+      "id": "penalties-only-wore-7",
+      "most": "penalties",
+      "filter": "wore-7",
+      "best": ["8198", "342229", "48280", "59323", "177467"],
+      "bestScore": 173
+    },
+    {
+      "id": "penalties-only-wore-9",
+      "most": "penalties",
+      "filter": "wore-9",
+      "best": ["132098", "105521", "38253", "72047", "93720"],
+      "bestScore": 239
+    },
+    {
+      "id": "penalties-only-wore-10",
+      "most": "penalties",
+      "filter": "wore-10",
+      "best": ["132098", "105521", "177843", "72047", "93720"],
+      "bestScore": 240
+    },
+    {
+      "id": "headers-only-played-with-messi",
+      "most": "headers",
+      "filter": "played-with-messi",
+      "best": ["44352", "68863", "25557", "125781", "181767"],
+      "bestScore": 113
+    },
+    {
+      "id": "headers-only-played-with-ronaldo",
+      "most": "headers",
+      "filter": "played-with-ronaldo",
+      "best": ["48280", "18922", "128223", "34572", "25557"],
+      "bestScore": 148
+    },
+    {
+      "id": "headers-only-played-with-ibrahimovic",
+      "most": "headers",
+      "filter": "played-with-ibrahimovic",
+      "best": ["82442", "48280", "96341", "34572", "198008"],
+      "bestScore": 160
+    },
+    {
+      "id": "headers-only-played-with-neymar",
+      "most": "headers",
+      "filter": "played-with-neymar",
+      "best": ["48280", "44352", "68863", "25557", "181767"],
+      "bestScore": 126
+    },
+    {
+      "id": "headers-only-played-with-lewandowski",
+      "most": "headers",
+      "filter": "played-with-lewandowski",
+      "best": ["58864", "39743", "58358", "190393", "42460"],
+      "bestScore": 84
+    },
+    {
+      "id": "headers-only-played-with-mbappe",
+      "most": "headers",
+      "filter": "played-with-mbappe",
+      "best": ["48280", "68863", "25557", "39152", "60540"],
+      "bestScore": 123
+    },
+    {
+      "id": "headers-only-played-with-haaland",
+      "most": "headers",
+      "filter": "played-with-haaland",
+      "best": ["39728", "176553", "177476", "126716", "119296"],
+      "bestScore": 52
+    },
+    {
+      "id": "headers-only-played-with-kane",
+      "most": "headers",
+      "filter": "played-with-kane",
+      "best": ["35564", "378710", "39381", "58358", "42460"],
+      "bestScore": 93
+    },
+    {
+      "id": "headers-only-played-under-guardiola",
+      "most": "headers",
+      "filter": "played-under-guardiola",
+      "best": ["38253", "34572", "418560", "26399", "58358"],
+      "bestScore": 139
+    },
+    {
+      "id": "headers-only-played-under-klopp",
+      "most": "headers",
+      "filter": "played-under-klopp",
+      "best": ["38253", "50201", "139208", "131789", "105521"],
+      "bestScore": 159
+    },
+    {
+      "id": "headers-only-played-under-mourinho",
+      "most": "headers",
+      "filter": "played-under-mourinho",
+      "best": ["132098", "8198", "96341", "18922", "128223"],
+      "bestScore": 208
+    },
+    {
+      "id": "headers-only-played-under-ancelotti",
+      "most": "headers",
+      "filter": "played-under-ancelotti",
+      "best": ["38253", "8198", "18922", "128223", "25557"],
+      "bestScore": 196
+    },
+    {
+      "id": "headers-only-played-under-conte",
+      "most": "headers",
+      "filter": "played-under-conte",
+      "best": ["132098", "82442", "96341", "128223", "406625"],
+      "bestScore": 191
+    },
+    {
+      "id": "headers-only-played-under-zidane",
+      "most": "headers",
+      "filter": "played-under-zidane",
+      "best": ["8198", "18922", "128223", "25557", "16306"],
+      "bestScore": 161
+    },
+    {
+      "id": "headers-only-played-under-tuchel",
+      "most": "headers",
+      "filter": "played-under-tuchel",
+      "best": ["132098", "82442", "48280", "96341", "68863"],
+      "bestScore": 197
+    },
+    {
+      "id": "headers-only-played-under-luis-enrique",
+      "most": "headers",
+      "filter": "played-under-luis-enrique",
+      "best": ["44352", "181767", "154059", "255653", "18944"],
+      "bestScore": 86
+    },
+    {
+      "id": "headers-only-wore-7",
+      "most": "headers",
+      "filter": "wore-7",
+      "best": ["8198", "48280", "128223", "59323", "44352"],
+      "bestScore": 169
+    },
+    {
+      "id": "headers-only-wore-9",
+      "most": "headers",
+      "filter": "wore-9",
+      "best": ["132098", "38253", "82442", "48280", "96341"],
+      "bestScore": 228
+    },
+    {
+      "id": "headers-only-wore-10",
+      "most": "headers",
+      "filter": "wore-10",
+      "best": ["132098", "96341", "28396", "131789", "406625"],
+      "bestScore": 167
     }
   ],
   "friends": [
@@ -7839,6 +10623,30 @@
       "limit": 0,
       "best": ["118847"],
       "bestScore": 117
+    },
+    {
+      "id": "penalties-titles-0",
+      "most": "penalties",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["105521"],
+      "bestScore": 52
+    },
+    {
+      "id": "headers-titles-0",
+      "most": "headers",
+      "limited": "titles",
+      "limit": 0,
+      "best": ["73794"],
+      "bestScore": 34
+    },
+    {
+      "id": "headers-titles-1",
+      "most": "headers",
+      "limited": "titles",
+      "limit": 1,
+      "best": ["82442"],
+      "bestScore": 45
     },
     {
       "id": "fees-titles-0",
@@ -10488,6 +13296,286 @@
       "bestScore": 84
     },
     {
+      "id": "penalties-only-spanish",
+      "most": "penalties",
+      "filter": "spanish",
+      "best": ["72047"],
+      "bestScore": 42
+    },
+    {
+      "id": "penalties-only-french",
+      "most": "penalties",
+      "filter": "french",
+      "best": ["93720"],
+      "bestScore": 40
+    },
+    {
+      "id": "penalties-only-italian",
+      "most": "penalties",
+      "filter": "italian",
+      "best": ["105521"],
+      "bestScore": 52
+    },
+    {
+      "id": "penalties-only-german",
+      "most": "penalties",
+      "filter": "german",
+      "best": ["36182"],
+      "bestScore": 24
+    },
+    {
+      "id": "penalties-only-english",
+      "most": "penalties",
+      "filter": "english",
+      "best": ["132098"],
+      "bestScore": 57
+    },
+    {
+      "id": "penalties-only-brazilian",
+      "most": "penalties",
+      "filter": "brazilian",
+      "best": ["68290"],
+      "bestScore": 31
+    },
+    {
+      "id": "penalties-only-argentine",
+      "most": "penalties",
+      "filter": "argentine",
+      "best": ["28003"],
+      "bestScore": 38
+    },
+    {
+      "id": "penalties-only-dutch",
+      "most": "penalties",
+      "filter": "dutch",
+      "best": ["18021"],
+      "bestScore": 18
+    },
+    {
+      "id": "penalties-only-senegalese",
+      "most": "penalties",
+      "filter": "senegalese",
+      "best": ["157501"],
+      "bestScore": 12
+    },
+    {
+      "id": "penalties-only-belgian",
+      "most": "penalties",
+      "filter": "belgian",
+      "best": ["96341"],
+      "bestScore": 24
+    },
+    {
+      "id": "penalties-only-moroccan",
+      "most": "penalties",
+      "filter": "moroccan",
+      "best": ["96533"],
+      "bestScore": 13
+    },
+    {
+      "id": "penalties-only-ivorian",
+      "most": "penalties",
+      "filter": "ivorian",
+      "best": ["294808"],
+      "bestScore": 23
+    },
+    {
+      "id": "penalties-only-serbian",
+      "most": "penalties",
+      "filter": "serbian",
+      "best": ["74300"],
+      "bestScore": 22
+    },
+    {
+      "id": "penalties-only-swiss",
+      "most": "penalties",
+      "filter": "swiss",
+      "best": ["86784"],
+      "bestScore": 9
+    },
+    {
+      "id": "penalties-only-croatian",
+      "most": "penalties",
+      "filter": "croatian",
+      "best": ["46580"],
+      "bestScore": 37
+    },
+    {
+      "id": "penalties-only-uruguayan",
+      "most": "penalties",
+      "filter": "uruguayan",
+      "best": ["48280"],
+      "bestScore": 29
+    },
+    {
+      "id": "penalties-only-swedish",
+      "most": "penalties",
+      "filter": "swedish",
+      "best": ["3455"],
+      "bestScore": 32
+    },
+    {
+      "id": "penalties-only-cameroonian",
+      "most": "penalties",
+      "filter": "cameroonian",
+      "best": ["59957"],
+      "bestScore": 10
+    },
+    {
+      "id": "penalties-only-algerian",
+      "most": "penalties",
+      "filter": "algerian",
+      "best": ["122797"],
+      "bestScore": 16
+    },
+    {
+      "id": "penalties-only-colombian",
+      "most": "penalties",
+      "filter": "colombian",
+      "best": ["39152"],
+      "bestScore": 23
+    },
+    {
+      "id": "headers-only-spanish",
+      "most": "headers",
+      "filter": "spanish",
+      "best": ["128223"],
+      "bestScore": 31
+    },
+    {
+      "id": "headers-only-french",
+      "most": "headers",
+      "filter": "french",
+      "best": ["82442"],
+      "bestScore": 45
+    },
+    {
+      "id": "headers-only-italian",
+      "most": "headers",
+      "filter": "italian",
+      "best": ["64793"],
+      "bestScore": 26
+    },
+    {
+      "id": "headers-only-german",
+      "most": "headers",
+      "filter": "german",
+      "best": ["6237"],
+      "bestScore": 22
+    },
+    {
+      "id": "headers-only-brazilian",
+      "most": "headers",
+      "filter": "brazilian",
+      "best": ["131789"],
+      "bestScore": 24
+    },
+    {
+      "id": "headers-only-argentine",
+      "most": "headers",
+      "filter": "argentine",
+      "best": ["68863"],
+      "bestScore": 25
+    },
+    {
+      "id": "headers-only-portuguese",
+      "most": "headers",
+      "filter": "portuguese",
+      "best": ["8198"],
+      "bestScore": 53
+    },
+    {
+      "id": "headers-only-dutch",
+      "most": "headers",
+      "filter": "dutch",
+      "best": ["139208"],
+      "bestScore": 25
+    },
+    {
+      "id": "headers-only-senegalese",
+      "most": "headers",
+      "filter": "senegalese",
+      "best": ["200512"],
+      "bestScore": 17
+    },
+    {
+      "id": "headers-only-belgian",
+      "most": "headers",
+      "filter": "belgian",
+      "best": ["96341"],
+      "bestScore": 35
+    },
+    {
+      "id": "headers-only-moroccan",
+      "most": "headers",
+      "filter": "moroccan",
+      "best": ["433049"],
+      "bestScore": 20
+    },
+    {
+      "id": "headers-only-ivorian",
+      "most": "headers",
+      "filter": "ivorian",
+      "best": ["7971"],
+      "bestScore": 17
+    },
+    {
+      "id": "headers-only-serbian",
+      "most": "headers",
+      "filter": "serbian",
+      "best": ["51152"],
+      "bestScore": 17
+    },
+    {
+      "id": "headers-only-swiss",
+      "most": "headers",
+      "filter": "swiss",
+      "best": ["237662"],
+      "bestScore": 11
+    },
+    {
+      "id": "headers-only-croatian",
+      "most": "headers",
+      "filter": "croatian",
+      "best": ["46413"],
+      "bestScore": 31
+    },
+    {
+      "id": "headers-only-uruguayan",
+      "most": "headers",
+      "filter": "uruguayan",
+      "best": ["48280"],
+      "bestScore": 35
+    },
+    {
+      "id": "headers-only-swedish",
+      "most": "headers",
+      "filter": "swedish",
+      "best": ["3455"],
+      "bestScore": 21
+    },
+    {
+      "id": "headers-only-cameroonian",
+      "most": "headers",
+      "filter": "cameroonian",
+      "best": ["82105"],
+      "bestScore": 15
+    },
+    {
+      "id": "headers-only-algerian",
+      "most": "headers",
+      "filter": "algerian",
+      "best": ["122797"],
+      "bestScore": 15
+    },
+    {
+      "id": "headers-only-colombian",
+      "most": "headers",
+      "filter": "colombian",
+      "best": ["73794"],
+      "bestScore": 34
+    },
+    {
       "id": "cleanSheets-only-spanish",
       "most": "cleanSheets",
       "filter": "spanish",
@@ -10733,6 +13821,20 @@
       "bestScore": 97
     },
     {
+      "id": "headers-only-defenders",
+      "most": "headers",
+      "filter": "defenders",
+      "best": ["139208"],
+      "bestScore": 25
+    },
+    {
+      "id": "headers-only-midfielders",
+      "most": "headers",
+      "filter": "midfielders",
+      "best": ["16306"],
+      "bestScore": 21
+    },
+    {
       "id": "goals-only-born-before-1985",
       "most": "goals",
       "filter": "born-before-1985",
@@ -10962,6 +14064,20 @@
       "filter": "6ft3-or-taller",
       "best": ["3455"],
       "bestScore": 38
+    },
+    {
+      "id": "headers-only-under-5ft8",
+      "most": "headers",
+      "filter": "under-5ft8",
+      "best": ["146854"],
+      "bestScore": 18
+    },
+    {
+      "id": "headers-only-6ft3-or-taller",
+      "most": "headers",
+      "filter": "6ft3-or-taller",
+      "best": ["82442"],
+      "bestScore": 45
     },
     {
       "id": "goals-only-played-for-manchester-united",
@@ -13510,6 +16626,720 @@
       "filter": "never-serie-a",
       "best": ["28003"],
       "bestScore": 46
+    },
+    {
+      "id": "penalties-only-played-for-manchester-city",
+      "most": "penalties",
+      "filter": "played-for-manchester-city",
+      "best": ["418560"],
+      "bestScore": 28
+    },
+    {
+      "id": "penalties-only-played-for-liverpool",
+      "most": "penalties",
+      "filter": "played-for-liverpool",
+      "best": ["72047"],
+      "bestScore": 42
+    },
+    {
+      "id": "penalties-only-played-for-arsenal",
+      "most": "penalties",
+      "filter": "played-for-arsenal",
+      "best": ["93720"],
+      "bestScore": 40
+    },
+    {
+      "id": "penalties-only-played-for-chelsea",
+      "most": "penalties",
+      "filter": "played-for-chelsea",
+      "best": ["148455"],
+      "bestScore": 35
+    },
+    {
+      "id": "penalties-only-played-for-tottenham-hotspur",
+      "most": "penalties",
+      "filter": "played-for-tottenham-hotspur",
+      "best": ["132098"],
+      "bestScore": 57
+    },
+    {
+      "id": "penalties-only-played-for-newcastle-united",
+      "most": "penalties",
+      "filter": "played-for-newcastle-united",
+      "best": ["123682"],
+      "bestScore": 16
+    },
+    {
+      "id": "penalties-only-played-for-everton",
+      "most": "penalties",
+      "filter": "played-for-everton",
+      "best": ["96341"],
+      "bestScore": 24
+    },
+    {
+      "id": "penalties-only-played-for-barcelona",
+      "most": "penalties",
+      "filter": "played-for-barcelona",
+      "best": ["38253"],
+      "bestScore": 48
+    },
+    {
+      "id": "penalties-only-played-for-atletico-madrid",
+      "most": "penalties",
+      "filter": "played-for-atletico-madrid",
+      "best": ["39152"],
+      "bestScore": 23
+    },
+    {
+      "id": "penalties-only-played-for-sevilla",
+      "most": "penalties",
+      "filter": "played-for-sevilla",
+      "best": ["105521"],
+      "bestScore": 52
+    },
+    {
+      "id": "penalties-only-played-for-bayern-munich",
+      "most": "penalties",
+      "filter": "played-for-bayern-munich",
+      "best": ["132098"],
+      "bestScore": 57
+    },
+    {
+      "id": "penalties-only-played-for-borussia-dortmund",
+      "most": "penalties",
+      "filter": "played-for-borussia-dortmund",
+      "best": ["105521"],
+      "bestScore": 52
+    },
+    {
+      "id": "penalties-only-played-for-bayer-leverkusen",
+      "most": "penalties",
+      "filter": "played-for-bayer-leverkusen",
+      "best": ["126414"],
+      "bestScore": 26
+    },
+    {
+      "id": "penalties-only-played-for-inter",
+      "most": "penalties",
+      "filter": "played-for-inter",
+      "best": ["126414"],
+      "bestScore": 26
+    },
+    {
+      "id": "penalties-only-played-for-ac-milan",
+      "most": "penalties",
+      "filter": "played-for-ac-milan",
+      "best": ["3455"],
+      "bestScore": 32
+    },
+    {
+      "id": "penalties-only-played-for-napoli",
+      "most": "penalties",
+      "filter": "played-for-napoli",
+      "best": ["48280"],
+      "bestScore": 29
+    },
+    {
+      "id": "penalties-only-played-for-roma",
+      "most": "penalties",
+      "filter": "played-for-roma",
+      "best": ["148455"],
+      "bestScore": 35
+    },
+    {
+      "id": "penalties-only-played-for-lazio",
+      "most": "penalties",
+      "filter": "played-for-lazio",
+      "best": ["105521"],
+      "bestScore": 52
+    },
+    {
+      "id": "penalties-only-played-for-paris-saint-germain",
+      "most": "penalties",
+      "filter": "played-for-paris-saint-germain",
+      "best": ["28003"],
+      "bestScore": 38
+    },
+    {
+      "id": "penalties-only-played-for-marseille",
+      "most": "penalties",
+      "filter": "played-for-marseille",
+      "best": ["58864"],
+      "bestScore": 24
+    },
+    {
+      "id": "penalties-only-played-for-lyon",
+      "most": "penalties",
+      "filter": "played-for-lyon",
+      "best": ["93720"],
+      "bestScore": 40
+    },
+    {
+      "id": "penalties-only-played-for-monaco",
+      "most": "penalties",
+      "filter": "played-for-monaco",
+      "best": ["146854"],
+      "bestScore": 36
+    },
+    {
+      "id": "penalties-only-played-bundesliga",
+      "most": "penalties",
+      "filter": "played-bundesliga",
+      "best": ["132098"],
+      "bestScore": 57
+    },
+    {
+      "id": "penalties-only-played-ligue-1",
+      "most": "penalties",
+      "filter": "played-ligue-1",
+      "best": ["105521"],
+      "bestScore": 52
+    },
+    {
+      "id": "penalties-only-never-premier-league",
+      "most": "penalties",
+      "filter": "never-premier-league",
+      "best": ["105521"],
+      "bestScore": 52
+    },
+    {
+      "id": "penalties-only-never-la-liga",
+      "most": "penalties",
+      "filter": "never-la-liga",
+      "best": ["132098"],
+      "bestScore": 57
+    },
+    {
+      "id": "penalties-only-never-serie-a",
+      "most": "penalties",
+      "filter": "never-serie-a",
+      "best": ["132098"],
+      "bestScore": 57
+    },
+    {
+      "id": "headers-only-played-for-manchester-united",
+      "most": "headers",
+      "filter": "played-for-manchester-united",
+      "best": ["8198"],
+      "bestScore": 53
+    },
+    {
+      "id": "headers-only-played-for-manchester-city",
+      "most": "headers",
+      "filter": "played-for-manchester-city",
+      "best": ["28396"],
+      "bestScore": 28
+    },
+    {
+      "id": "headers-only-played-for-liverpool",
+      "most": "headers",
+      "filter": "played-for-liverpool",
+      "best": ["50201"],
+      "bestScore": 32
+    },
+    {
+      "id": "headers-only-played-for-arsenal",
+      "most": "headers",
+      "filter": "played-for-arsenal",
+      "best": ["82442"],
+      "bestScore": 45
+    },
+    {
+      "id": "headers-only-played-for-chelsea",
+      "most": "headers",
+      "filter": "played-for-chelsea",
+      "best": ["82442"],
+      "bestScore": 45
+    },
+    {
+      "id": "headers-only-played-for-newcastle-united",
+      "most": "headers",
+      "filter": "played-for-newcastle-united",
+      "best": ["108725"],
+      "bestScore": 23
+    },
+    {
+      "id": "headers-only-played-for-everton",
+      "most": "headers",
+      "filter": "played-for-everton",
+      "best": ["96341"],
+      "bestScore": 35
+    },
+    {
+      "id": "headers-only-played-for-real-madrid",
+      "most": "headers",
+      "filter": "played-for-real-madrid",
+      "best": ["8198"],
+      "bestScore": 53
+    },
+    {
+      "id": "headers-only-played-for-barcelona",
+      "most": "headers",
+      "filter": "played-for-barcelona",
+      "best": ["38253"],
+      "bestScore": 56
+    },
+    {
+      "id": "headers-only-played-for-atletico-madrid",
+      "most": "headers",
+      "filter": "played-for-atletico-madrid",
+      "best": ["128223"],
+      "bestScore": 31
+    },
+    {
+      "id": "headers-only-played-for-sevilla",
+      "most": "headers",
+      "filter": "played-for-sevilla",
+      "best": ["25557"],
+      "bestScore": 24
+    },
+    {
+      "id": "headers-only-played-for-borussia-dortmund",
+      "most": "headers",
+      "filter": "played-for-borussia-dortmund",
+      "best": ["38253"],
+      "bestScore": 56
+    },
+    {
+      "id": "headers-only-played-for-bayer-leverkusen",
+      "most": "headers",
+      "filter": "played-for-bayer-leverkusen",
+      "best": ["242086"],
+      "bestScore": 25
+    },
+    {
+      "id": "headers-only-played-for-juventus",
+      "most": "headers",
+      "filter": "played-for-juventus",
+      "best": ["8198"],
+      "bestScore": 53
+    },
+    {
+      "id": "headers-only-played-for-inter",
+      "most": "headers",
+      "filter": "played-for-inter",
+      "best": ["96341"],
+      "bestScore": 35
+    },
+    {
+      "id": "headers-only-played-for-ac-milan",
+      "most": "headers",
+      "filter": "played-for-ac-milan",
+      "best": ["82442"],
+      "bestScore": 45
+    },
+    {
+      "id": "headers-only-played-for-napoli",
+      "most": "headers",
+      "filter": "played-for-napoli",
+      "best": ["48280"],
+      "bestScore": 35
+    },
+    {
+      "id": "headers-only-played-for-roma",
+      "most": "headers",
+      "filter": "played-for-roma",
+      "best": ["96341"],
+      "bestScore": 35
+    },
+    {
+      "id": "headers-only-played-for-lazio",
+      "most": "headers",
+      "filter": "played-for-lazio",
+      "best": ["105521"],
+      "bestScore": 22
+    },
+    {
+      "id": "headers-only-played-for-paris-saint-germain",
+      "most": "headers",
+      "filter": "played-for-paris-saint-germain",
+      "best": ["48280"],
+      "bestScore": 35
+    },
+    {
+      "id": "headers-only-played-for-marseille",
+      "most": "headers",
+      "filter": "played-for-marseille",
+      "best": ["58864"],
+      "bestScore": 22
+    },
+    {
+      "id": "headers-only-played-for-lyon",
+      "most": "headers",
+      "filter": "played-for-lyon",
+      "best": ["190393"],
+      "bestScore": 15
+    },
+    {
+      "id": "headers-only-played-for-monaco",
+      "most": "headers",
+      "filter": "played-for-monaco",
+      "best": ["39152"],
+      "bestScore": 21
+    },
+    {
+      "id": "headers-only-played-la-liga",
+      "most": "headers",
+      "filter": "played-la-liga",
+      "best": ["38253"],
+      "bestScore": 56
+    },
+    {
+      "id": "headers-only-played-serie-a",
+      "most": "headers",
+      "filter": "played-serie-a",
+      "best": ["8198"],
+      "bestScore": 53
+    },
+    {
+      "id": "headers-only-played-ligue-1",
+      "most": "headers",
+      "filter": "played-ligue-1",
+      "best": ["82442"],
+      "bestScore": 45
+    },
+    {
+      "id": "headers-only-never-premier-league",
+      "most": "headers",
+      "filter": "never-premier-league",
+      "best": ["38253"],
+      "bestScore": 56
+    },
+    {
+      "id": "headers-only-never-bundesliga",
+      "most": "headers",
+      "filter": "never-bundesliga",
+      "best": ["8198"],
+      "bestScore": 53
+    },
+    {
+      "id": "goals-only-played-with-ronaldo",
+      "most": "goals",
+      "filter": "played-with-ronaldo",
+      "best": ["18922"],
+      "bestScore": 194
+    },
+    {
+      "id": "goals-only-played-with-haaland",
+      "most": "goals",
+      "filter": "played-with-haaland",
+      "best": ["35207"],
+      "bestScore": 120
+    },
+    {
+      "id": "games-only-played-with-lewandowski",
+      "most": "games",
+      "filter": "played-with-lewandowski",
+      "best": ["58864"],
+      "bestScore": 406
+    },
+    {
+      "id": "games-only-wore-10",
+      "most": "games",
+      "filter": "wore-10",
+      "best": ["59561"],
+      "bestScore": 473
+    },
+    {
+      "id": "assists-only-played-under-zidane",
+      "most": "assists",
+      "filter": "played-under-zidane",
+      "best": ["18922"],
+      "bestScore": 97
+    },
+    {
+      "id": "titles-only-played-with-ronaldo",
+      "most": "titles",
+      "filter": "played-with-ronaldo",
+      "best": ["5023"],
+      "bestScore": 8
+    },
+    {
+      "id": "titles-only-played-under-zidane",
+      "most": "titles",
+      "filter": "played-under-zidane",
+      "best": ["398073"],
+      "bestScore": 6
+    },
+    {
+      "id": "titles-only-wore-7",
+      "most": "titles",
+      "filter": "wore-7",
+      "best": ["22068"],
+      "bestScore": 7
+    },
+    {
+      "id": "titles-only-wore-10",
+      "most": "titles",
+      "filter": "wore-10",
+      "best": ["4360"],
+      "bestScore": 7
+    },
+    {
+      "id": "clGoals-only-played-with-ronaldo",
+      "most": "clGoals",
+      "filter": "played-with-ronaldo",
+      "best": ["18922"],
+      "bestScore": 64
+    },
+    {
+      "id": "clGoals-only-played-with-lewandowski",
+      "most": "clGoals",
+      "filter": "played-with-lewandowski",
+      "best": ["58358"],
+      "bestScore": 49
+    },
+    {
+      "id": "clGoals-only-played-with-haaland",
+      "most": "clGoals",
+      "filter": "played-with-haaland",
+      "best": ["576024"],
+      "bestScore": 25
+    },
+    {
+      "id": "clGoals-only-played-with-kane",
+      "most": "clGoals",
+      "filter": "played-with-kane",
+      "best": ["58358"],
+      "bestScore": 49
+    },
+    {
+      "id": "clTitles-only-played-with-messi",
+      "most": "clTitles",
+      "filter": "played-with-messi",
+      "best": ["25557"],
+      "bestScore": 4
+    },
+    {
+      "id": "clTitles-only-played-with-neymar",
+      "most": "clTitles",
+      "filter": "played-with-neymar",
+      "best": ["25557"],
+      "bestScore": 4
+    },
+    {
+      "id": "clTitles-only-played-with-lewandowski",
+      "most": "clTitles",
+      "filter": "played-with-lewandowski",
+      "best": ["59016"],
+      "bestScore": 4
+    },
+    {
+      "id": "fees-only-played-with-lewandowski",
+      "most": "fees",
+      "filter": "played-with-lewandowski",
+      "best": ["288230"],
+      "bestScore": 233
+    },
+    {
+      "id": "fees-only-played-with-haaland",
+      "most": "fees",
+      "filter": "played-with-haaland",
+      "best": ["581678"],
+      "bestScore": 157
+    },
+    {
+      "id": "fees-only-played-under-klopp",
+      "most": "fees",
+      "filter": "played-under-klopp",
+      "best": ["546543"],
+      "bestScore": 184
+    },
+    {
+      "id": "fees-only-played-under-zidane",
+      "most": "fees",
+      "filter": "played-under-zidane",
+      "best": ["128223"],
+      "bestScore": 168
+    },
+    {
+      "id": "fees-only-wore-7",
+      "most": "fees",
+      "filter": "wore-7",
+      "best": ["288230"],
+      "bestScore": 233
+    },
+    {
+      "id": "peakValue-only-played-with-ibrahimovic",
+      "most": "peakValue",
+      "filter": "played-with-ibrahimovic",
+      "best": ["122153"],
+      "bestScore": 100
+    },
+    {
+      "id": "peakValue-only-played-with-haaland",
+      "most": "peakValue",
+      "filter": "played-with-haaland",
+      "best": ["581678"],
+      "bestScore": 180
+    },
+    {
+      "id": "peakValue-only-played-with-kane",
+      "most": "peakValue",
+      "filter": "played-with-kane",
+      "best": ["566723"],
+      "bestScore": 150
+    },
+    {
+      "id": "peakValue-only-played-under-mourinho",
+      "most": "peakValue",
+      "filter": "played-under-mourinho",
+      "best": ["50202"],
+      "bestScore": 150
+    },
+    {
+      "id": "peakValue-only-played-under-conte",
+      "most": "peakValue",
+      "filter": "played-under-conte",
+      "best": ["50202"],
+      "bestScore": 150
+    },
+    {
+      "id": "wins-only-played-with-messi",
+      "most": "wins",
+      "filter": "played-with-messi",
+      "best": ["125781"],
+      "bestScore": 290
+    },
+    {
+      "id": "wins-only-played-with-ibrahimovic",
+      "most": "wins",
+      "filter": "played-with-ibrahimovic",
+      "best": ["181767"],
+      "bestScore": 248
+    },
+    {
+      "id": "wins-only-wore-7",
+      "most": "wins",
+      "filter": "wore-7",
+      "best": ["125781"],
+      "bestScore": 290
+    },
+    {
+      "id": "hatTricks-only-played-with-haaland",
+      "most": "hatTricks",
+      "filter": "played-with-haaland",
+      "best": ["568177"],
+      "bestScore": 4
+    },
+    {
+      "id": "yellows-only-played-with-messi",
+      "most": "yellows",
+      "filter": "played-with-messi",
+      "best": ["65230"],
+      "bestScore": 100
+    },
+    {
+      "id": "yellows-only-played-with-ibrahimovic",
+      "most": "yellows",
+      "filter": "played-with-ibrahimovic",
+      "best": ["102558"],
+      "bestScore": 94
+    },
+    {
+      "id": "yellows-only-played-with-neymar",
+      "most": "yellows",
+      "filter": "played-with-neymar",
+      "best": ["65230"],
+      "bestScore": 100
+    },
+    {
+      "id": "yellows-only-played-under-tuchel",
+      "most": "yellows",
+      "filter": "played-under-tuchel",
+      "best": ["102558"],
+      "bestScore": 94
+    },
+    {
+      "id": "yellows-only-played-under-luis-enrique",
+      "most": "yellows",
+      "filter": "played-under-luis-enrique",
+      "best": ["65230"],
+      "bestScore": 100
+    },
+    {
+      "id": "yellows-only-wore-10",
+      "most": "yellows",
+      "filter": "wore-10",
+      "best": ["59561"],
+      "bestScore": 106
+    },
+    {
+      "id": "bestSeason-only-played-with-ibrahimovic",
+      "most": "bestSeason",
+      "filter": "played-with-ibrahimovic",
+      "best": ["48280"],
+      "bestScore": 35
+    },
+    {
+      "id": "bestSeason-only-played-with-haaland",
+      "most": "bestSeason",
+      "filter": "played-with-haaland",
+      "best": ["568177"],
+      "bestScore": 22
+    },
+    {
+      "id": "bestSeason-only-played-with-kane",
+      "most": "bestSeason",
+      "filter": "played-with-kane",
+      "best": ["34870"],
+      "bestScore": 24
+    },
+    {
+      "id": "penalties-only-played-with-messi",
+      "most": "penalties",
+      "filter": "played-with-messi",
+      "best": ["342229"],
+      "bestScore": 35
+    },
+    {
+      "id": "penalties-only-played-with-ronaldo",
+      "most": "penalties",
+      "filter": "played-with-ronaldo",
+      "best": ["206050"],
+      "bestScore": 33
+    },
+    {
+      "id": "penalties-only-played-with-haaland",
+      "most": "penalties",
+      "filter": "played-with-haaland",
+      "best": ["568177"],
+      "bestScore": 18
+    },
+    {
+      "id": "penalties-only-played-with-kane",
+      "most": "penalties",
+      "filter": "played-with-kane",
+      "best": ["58358"],
+      "bestScore": 14
+    },
+    {
+      "id": "headers-only-played-with-messi",
+      "most": "headers",
+      "filter": "played-with-messi",
+      "best": ["44352"],
+      "bestScore": 25
+    },
+    {
+      "id": "headers-only-played-with-haaland",
+      "most": "headers",
+      "filter": "played-with-haaland",
+      "best": ["39728"],
+      "bestScore": 14
+    },
+    {
+      "id": "headers-only-played-with-kane",
+      "most": "headers",
+      "filter": "played-with-kane",
+      "best": ["35564"],
+      "bestScore": 22
+    },
+    {
+      "id": "headers-only-played-under-luis-enrique",
+      "most": "headers",
+      "filter": "played-under-luis-enrique",
+      "best": ["44352"],
+      "bestScore": 25
     }
   ]
 }

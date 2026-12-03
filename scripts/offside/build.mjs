@@ -232,8 +232,12 @@ for (const g of rows(file("games"))) {
     away: g.away_club_id,
     homeGoals: Number(g.home_club_goals),
     awayGoals: Number(g.away_club_goals),
+    homeManager: g.home_club_manager_name,
+    awayManager: g.away_club_manager_name,
   });
 }
+/** The managers "Played under" filters ask about, by Transfermarkt's name for them. */
+const MANAGERS = new Set(FILTERS.filter((f) => f.trait === "manager").map((f) => f.is));
 const clubName = (id) => {
   const name = CLUB_NAMES[id];
   if (!name) throw new Error(`No name for club ${id}: add it to CLUB_NAMES`);
@@ -285,6 +289,10 @@ const statsOf = (id) => {
       wins: 0,
       hatTricks: 0,
       yellows: 0,
+      penalties: 0,
+      headers: 0,
+      managers: new Map(), // listed manager → club ids they played under them for
+      numbers: new Set(), // shirt numbers worn in league games (the line-ups start in 2013–14)
     });
   return stats.get(id);
 };
@@ -312,6 +320,11 @@ function addAppearance(a) {
   if (goals >= 3) p.hatTricks++;
   if (tmPlayers.get(a.player_id)?.position === "Goalkeeper" && against === 0 && Number(a.minutes_played) >= 90) p.cleanSheets++;
   p.yellows += Number(a.yellow_cards) || 0;
+  const manager = home ? g.homeManager : g.awayManager;
+  if (MANAGERS.has(manager)) {
+    if (!p.managers.has(manager)) p.managers.set(manager, new Set());
+    p.managers.get(manager).add(a.player_club_id);
+  }
 }
 const appeared = new Set(); // "game player"
 for (const a of rows(file("appearances"))) {
@@ -333,6 +346,12 @@ for (const e of rows(file("game_events"))) {
   const key = `${e.game_id} ${e.player_id}`;
   if (e.type === "Goals") {
     if (!e.description.startsWith(", Own-goal")) eventsOf(key).goals++;
+    // How it went in: the description starts with it (", Penalty, 3. Goal of the Season"). League goals only.
+    const how = e.description.replace(/^, /, "").split(",")[0].trim();
+    if (games.get(e.game_id).league !== CHAMPIONS_LEAGUE) {
+      if (how === "Penalty") statsOf(e.player_id).penalties++;
+      if (how === "Header") statsOf(e.player_id).headers++;
+    }
     if (e.player_assist_id) eventsOf(`${e.game_id} ${e.player_assist_id}`).assists++;
   } else if (e.type === "Cards") {
     if (/Second yellow|Red card/.test(e.description)) eventsOf(key).reds++;
@@ -345,21 +364,25 @@ for (const e of rows(file("game_events"))) {
 let filled = 0;
 for (const l of rows(file("game_lineups"))) {
   const key = `${l.game_id} ${l.player_id}`;
-  if (!games.has(l.game_id) || appeared.has(key)) continue;
-  const e = events.get(key) ?? { goals: 0, assists: 0, yellows: 0, reds: 0, off: false, on: false };
-  if (l.type !== "starting_lineup" && !e.on) continue;
-  appeared.add(key);
-  filled++;
-  if (!tmPlayers.has(l.player_id)) tmPlayers.set(l.player_id, { player_id: l.player_id, name: l.player_name });
-  addAppearance({
-    game_id: l.game_id,
-    player_id: l.player_id,
-    player_club_id: l.club_id,
-    goals: e.goals,
-    assists: e.assists,
-    yellow_cards: e.yellows,
-    minutes_played: l.type === "starting_lineup" && !e.off && !e.reds ? 90 : 0,
-  });
+  if (!games.has(l.game_id)) continue;
+  if (!appeared.has(key)) {
+    const e = events.get(key) ?? { goals: 0, assists: 0, yellows: 0, reds: 0, off: false, on: false };
+    if (l.type !== "starting_lineup" && !e.on) continue;
+    appeared.add(key);
+    filled++;
+    if (!tmPlayers.has(l.player_id)) tmPlayers.set(l.player_id, { player_id: l.player_id, name: l.player_name });
+    addAppearance({
+      game_id: l.game_id,
+      player_id: l.player_id,
+      player_club_id: l.club_id,
+      goals: e.goals,
+      assists: e.assists,
+      yellow_cards: e.yellows,
+      minutes_played: l.type === "starting_lineup" && !e.off && !e.reds ? 90 : 0,
+    });
+  }
+  // The shirt number they played in (a sub who never came on doesn't count).
+  if (games.get(l.game_id).league !== CHAMPIONS_LEAGUE && /^\d+$/.test(l.number)) statsOf(l.player_id).numbers.add(Number(l.number));
 }
 console.log(`Filled in ${filled} games missing from the appearances, from line-ups and match events`);
 // Transfer fees paid for them from the summer of 2012 on, in millions of euros.
@@ -427,11 +450,32 @@ for (const s of stats.values()) {
     tenGoalSeasons: [...goalsBySeason.values()].filter((g) => g >= 10).length,
     bestSeason: Math.max(0, ...goalsBySeason.values()),
     yellows: s.yellows,
+    penalties: s.penalties,
+    headers: s.headers,
+    managers: [...s.managers].map(([m, clubs]) => [m, [...clubs].map(clubName)]),
+    numbers: [...s.numbers].sort((a, b) => a - b),
     fees: Math.round((fees.get(s.id) ?? 0) / 1e6),
     peakValue: Math.round((Number(tm.highest_market_value_in_eur) || 0) / 1e6),
   });
 }
 if (missingNations.size) throw new Error(`Nations to add to nations.json: ${[...missingNations].join(", ")}`);
+for (const p of players) if (p.numbers.length) p.traits.k = p.numbers;
+
+// Teammates of the stars "Played with" filters ask about: a season at the same club, both playing in its league games.
+const byId = new Map(players.map((p) => [p.id, p]));
+for (const p of players) p.teammates = new Map(); // star's id → clubs they shared
+for (const id of FILTERS.filter((f) => f.trait === "teammate").map((f) => f.player)) {
+  const star = byId.get(id);
+  if (!star) throw new Error(`No player ${id} to play with`);
+  const theirs = new Set(star.rows.map((r) => `${r.season} ${r.club}`));
+  for (const p of players) {
+    if (p === star) continue;
+    for (const r of p.rows.filter((r) => theirs.has(`${r.season} ${r.club}`))) {
+      if (!p.teammates.has(id)) p.teammates.set(id, new Set());
+      p.teammates.get(id).add(r.club);
+    }
+  }
+}
 
 // Two players with the same name get their birth year after it ("Danilo (born 1991)"), and the club where they played
 // the most if that's the same too.
@@ -507,11 +551,19 @@ function fits(p, f) {
       return !leagues.has(f.is);
     case "club":
       return f.clubs.some((c) => p.rows.some((r) => r.club === c));
+    case "teammate":
+      return p.teammates.has(f.player);
+    case "manager":
+      return p.managers.some(([m]) => m === f.is);
+    case "number":
+      return !!t.k?.includes(Number(f.is));
   }
   throw new Error(`Unknown filter ${f.id}`);
 }
 const knowsTrait = (t, f) =>
-  ({ nation: t.n != null, position: t.p != null, born: t.b != null, height: t.h != null, age: t.b != null })[f.trait] ?? true;
+  ({ nation: t.n != null, position: t.p != null, born: t.b != null, height: t.h != null, age: t.b != null, number: t.k != null })[
+    f.trait
+  ] ?? true;
 for (const f of FILTERS)
   for (const c of [...(f.clubs ?? []), ...(f.club ? [f.club] : [])]) if (!clubIndex.has(c)) throw new Error(`No club ${c} (${f.id})`);
 
@@ -544,6 +596,8 @@ const DAILY = [
   ["tenGoalSeasons", "clubs", [5, 7]],
   ["yellows", "games", [500, 800, 1100]],
   ["yellows", "titles", [0, 1]],
+  ["penalties", "titles", [0, 1, 2]],
+  ["headers", "titles", [0, 1, 2]],
   ["fees", "titles", [0, 1, 2]],
   ["fees", "goals", [50, 100, 200]],
   ["peakValue", "titles", [0, 1, 2]],
@@ -578,6 +632,8 @@ const FRIENDS = [
   ["tenGoalSeasons", "titles", [0]],
   ["yellows", "games", [100, 200]],
   ["yellows", "titles", [0]],
+  ["penalties", "titles", [0, 1]],
+  ["headers", "titles", [0, 1]],
   ["fees", "titles", [0, 1]],
   ["fees", "goals", [5, 20]],
   ["peakValue", "titles", [0]],
@@ -639,20 +695,35 @@ const SPANS = [...windows((f) => f.from != null && f.to - f.from > 1), ...ofKind
 const CLUB_ONLY = windows((f) => f.club || f.league);
 const CLUBS = ofKind("club");
 const LEAGUE = ofKind("league", "notLeague");
+const PEOPLE = ofKind("teammate", "manager", "number");
 const ROUNDS = [
   // Seasons that count: a club's or a league's, single seasons (goals and assists only: too many players play every
   // game), spans, by age and title-winning seasons.
   ...["goals", "games", "assists"].map((m) => [m, [...CLUB_ONLY, ...SPANS]]),
   ...["goals", "assists"].map((m) => [m, SINGLE_SEASONS]),
   // Who they are, over their whole time in the big five.
-  ...["goals", "games", "assists", "titles", "clGoals", "clApps", "wins", "fees", "peakValue", "bestSeason", "yellows"].map((m) => [
-    m,
-    ofKind("nation"),
-  ]),
+  ...[
+    "goals",
+    "games",
+    "assists",
+    "titles",
+    "clGoals",
+    "clApps",
+    "wins",
+    "fees",
+    "peakValue",
+    "bestSeason",
+    "yellows",
+    "penalties",
+    "headers",
+  ].map((m) => [m, ofKind("nation")]),
   ["cleanSheets", ofKind("nation").slice(0, 12)],
-  ...["goals", "games", "assists", "titles", "clApps", "wins", "fees", "peakValue", "yellows"].map((m) => [m, ofKind("position")]),
+  ...["goals", "games", "assists", "titles", "clApps", "wins", "fees", "peakValue", "yellows", "headers"].map((m) => [
+    m,
+    ofKind("position"),
+  ]),
   ...["goals", "games", "assists", "titles", "clGoals", "fees", "peakValue", "hatTricks"].map((m) => [m, ofKind("born")]),
-  ...["goals", "games", "assists", "titles", "peakValue", "bestSeason"].map((m) => [m, ofKind("height")]),
+  ...["goals", "games", "assists", "titles", "peakValue", "bestSeason", "headers"].map((m) => [m, ofKind("height")]),
   ...[
     "goals",
     "games",
@@ -668,7 +739,27 @@ const ROUNDS = [
     "hatTricks",
     "yellows",
     "bestSeason",
+    "penalties",
+    "headers",
   ].map((m) => [m, [...CLUBS, ...LEAGUE]]),
+  // Who they played with, under, and in: "Played with Messi", "Played under Guardiola", "Wore the number 10".
+  ...[
+    "goals",
+    "games",
+    "assists",
+    "titles",
+    "clGoals",
+    "clApps",
+    "clTitles",
+    "fees",
+    "peakValue",
+    "wins",
+    "hatTricks",
+    "yellows",
+    "bestSeason",
+    "penalties",
+    "headers",
+  ].map((m) => [m, PEOPLE]),
 ];
 const MIN_POOL = 30;
 /**
@@ -723,8 +814,8 @@ for (const [size, out] of [
       out.push({ id: `${most}-only-${id}`, most, filter: id, best: best.map((p) => p.id), bestScore });
     }
   }
-  // "Played for Liverpool or Celtic" is no question of its own when its best answer is Liverpool's alone, or a whole
-  // league's ("Played for Real Madrid or Barcelona" and La Liga).
+  // "Played for Liverpool or Everton" is no question of its own when its best answer is Liverpool's alone, or a whole
+  // league's ("Played for Real Madrid or Barcelona" and La Liga); nor is "Played under Simeone" when it's Atlético's.
   const answer = (q) => `${q.most} ${[...q.best].sort().join()}`;
   const single = new Set(
     out.filter((q) => q.filter && (FILTERS.find((f) => f.id === q.filter).clubs?.length === 1 || LEAGUE.includes(q.filter))).map(answer),
@@ -732,7 +823,10 @@ for (const [size, out] of [
   out.splice(
     0,
     out.length,
-    ...out.filter((q) => !(q.filter && FILTERS.find((f) => f.id === q.filter).clubs?.length > 1 && single.has(answer(q)))),
+    ...out.filter(
+      (q) =>
+        !((q.filter && FILTERS.find((f) => f.id === q.filter).clubs?.length > 1) || PEOPLE.includes(q.filter)) || !single.has(answer(q)),
+    ),
   );
 }
 const nameOf = new Map(players.map((p) => [p.id, p.name]));
@@ -742,7 +836,8 @@ console.log(`${players.length} players; ${questions.daily.length} Daily question
 
 fs.mkdirSync(OUT, { recursive: true });
 // Compact: [id, name, ...STATS, traits]. Traits add y, every season's rows, five numbers each: [season − FIRST_SEASON,
-// club (its place in clubs.json), games, goals, assists].
+// club (its place in clubs.json), games, goals, assists]; m, the listed managers they played under (their clubs then, as
+// places in clubs.json); k, the shirt numbers they wore; and w, the listed stars they played with (the clubs they shared).
 // One player per line (Prettier leaves it alone: see .prettierignore).
 const STATS = [
   "goals",
@@ -762,9 +857,14 @@ const STATS = [
   "yellows",
   "fees",
   "peakValue",
+  "penalties",
+  "headers",
 ]; // Keep in step with STAT_KEYS in src/games/offside/settings.ts.
 for (const p of players) {
   p.traits.y = p.rows.flatMap((r) => [r.season - FIRST_SEASON, clubIndex.get(r.club), r.apps, r.goals, r.assists]);
+  if (p.managers.length) p.traits.m = Object.fromEntries(p.managers.map(([m, clubs]) => [m, clubs.map((c) => clubIndex.get(c))]));
+  if (p.teammates.size)
+    p.traits.w = Object.fromEntries([...p.teammates].map(([id, clubs]) => [id, [...clubs].map((c) => clubIndex.get(c))]));
 }
 fs.writeFileSync(
   path.join(OUT, "players.json"),

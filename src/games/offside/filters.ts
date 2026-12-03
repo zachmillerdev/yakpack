@@ -14,7 +14,9 @@ import { FIRST_SEASON } from "./settings";
  * What a player is (see scripts/offside/build.mjs): n nation (a code from nations.json), p main position (letters: G
  * goalkeeper, D defender, M midfielder, F forward; a winger is MF), b birth year, bd the day they were born (1024 for 24
  * October), h height in cm, y their big-five league seasons, five numbers each: the season − FIRST_SEASON, the club (its
- * place in data/clubs.json), games, goals and assists. A missing n, p, b or h means Transfermarkt doesn't say.
+ * place in data/clubs.json), games, goals and assists; m the listed managers they played under and w the listed stars
+ * they played with (each with the clubs, as places in data/clubs.json), and k the shirt numbers they wore in league games
+ * (the line-ups start in 2013–14). A missing n, p, b, h or k means Transfermarkt doesn't say.
  */
 export interface Traits {
   n?: string;
@@ -23,14 +25,31 @@ export interface Traits {
   bd?: number;
   h?: number;
   y?: number[];
+  m?: Record<string, number[]>;
+  w?: Record<string, number[]>;
+  k?: number[];
 }
 
-export type Trait = "nation" | "position" | "born" | "height" | "league" | "notLeague" | "club" | "window" | "age" | "titleSeasons";
+export type Trait =
+  | "nation"
+  | "position"
+  | "born"
+  | "height"
+  | "league"
+  | "notLeague"
+  | "club"
+  | "window"
+  | "age"
+  | "titleSeasons"
+  | "teammate"
+  | "manager"
+  | "number";
 
 /**
  * A filter: a nation, position or league (`is`), clubs played for (`clubs`: any of them), or a range (`from` up to but not
  * including `to`): years, inches for height, the seasons a window counts (by the year they started, at one `club`, in one
- * `league` or anywhere) or the ages it counts (on 1 August).
+ * `league` or anywhere) or the ages it counts (on 1 August). A teammate filter names its star's `player` id, a manager
+ * filter its manager (`is`, as Transfermarkt names them), both with the `name` a rule shows; a number filter its number.
  */
 export interface Filter {
   id: string;
@@ -41,6 +60,8 @@ export interface Filter {
   club?: string;
   league?: string;
   clubs?: string[];
+  player?: string;
+  name?: string;
 }
 
 export const FILTERS = FILTERS_JSON as Filter[];
@@ -181,6 +202,7 @@ export function knowsTrait(t: Traits, f: Filter): boolean {
   if (f.trait === "born") return t.b != null;
   if (f.trait === "height") return t.h != null;
   if (f.trait === "age") return t.b != null && !!t.y?.length;
+  if (f.trait === "number") return t.k != null;
   return true;
 }
 
@@ -206,8 +228,17 @@ export function fits(t: Traits, f: Filter): boolean {
     case "age":
     case "titleSeasons":
       return windowRows(t, f).some((r) => r.apps > 0);
+    case "teammate":
+    case "manager":
+      return together(t, f).length > 0;
+    case "number":
+      return !!t.k?.includes(Number(f.is));
   }
 }
+
+/** The clubs a player shared with a teammate filter's star, or played for under a manager filter's manager. */
+const together = (t: Traits, f: Filter): string[] =>
+  ((f.trait === "teammate" ? t.w?.[f.player!] : t.m?.[f.is!]) ?? []).map((i) => CLUBS[i]);
 
 /** Which of a "Played for" filter's clubs a player played for. */
 function playedFor(t: Traits, f: Filter): string[] {
@@ -250,6 +281,12 @@ export function filterLabel(f: Filter): string {
       return f.to != null ? `Before turning ${f.to}` : `After turning ${f.from}`;
     case "titleSeasons":
       return "Title-winning seasons only";
+    case "teammate":
+      return `Played with ${f.name}`;
+    case "manager":
+      return `Played under ${f.name}`;
+    case "number":
+      return `Wore the number ${f.is}`;
   }
 }
 
@@ -261,7 +298,10 @@ export function filterIcon(f: Filter): string {
   if (f.trait === "age") return f.to != null ? "🐣" : "🧓";
   if (f.trait === "window" && f.league) return LEAGUES[f.league].flag;
   if (f.trait === "window" && f.club) return "👕";
-  return { born: "🎂", height: "📏", notLeague: "🚫", club: "👕", window: "📅", titleSeasons: "🏆" }[f.trait];
+  if (f.trait === "number") return ({ "7": "7️⃣", "9": "9️⃣", "10": "🔟" } as Record<string, string>)[f.is!] ?? "👕";
+  return { born: "🎂", height: "📏", notLeague: "🚫", club: "👕", window: "📅", titleSeasons: "🏆", teammate: "🤝", manager: "📋" }[
+    f.trait
+  ];
 }
 
 /** The heading over the column showing each pick's trait. */
@@ -278,6 +318,9 @@ export function filterHeading(f: Filter): string {
     window: "Seasons",
     age: "Seasons",
     titleSeasons: "Titles",
+    teammate: "Together at",
+    manager: "Under him at",
+    number: "Numbers",
   }[f.trait];
 }
 
@@ -313,6 +356,17 @@ export function traitText(t: Traits, f: Filter): string {
       if (!rows.length) return "—";
       if (isSingleSeason(f)) return rows.map((r) => clubShort(r.club)).join(" / ");
       return span(rows[0].season, rows.at(-1)!.season);
+    }
+    case "teammate":
+    case "manager": {
+      const clubs = together(t, f);
+      return clubs.length ? clubs.map(clubShort).join(" / ") : "No";
+    }
+    // The number asked for if they wore it, or the ones they did (a few at most).
+    case "number": {
+      if (!t.k) return "?";
+      if (t.k.includes(Number(f.is))) return f.is!;
+      return t.k.length > 3 ? `${t.k.slice(0, 3).join(" / ")}…` : t.k.join(" / ");
     }
   }
 }

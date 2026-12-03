@@ -61,6 +61,19 @@ describe("players", () => {
     expect(named(name)).toMatchObject(stats);
   });
 
+  it("counts penalties and headers from how each goal went in", () => {
+    expect(PLAYERS.every((p) => p.penalties + p.headers <= p.goals)).toBe(true);
+    const top = (stat: "penalties" | "headers") =>
+      [...PLAYERS]
+        .sort((a, b) => b[stat] - a[stat])
+        .slice(0, 5)
+        .map((p) => p.name);
+    expect(top("penalties")).toEqual(expect.arrayContaining(["Cristiano Ronaldo", "Harry Kane", "Ciro Immobile"]));
+    expect(top("headers")).toEqual(expect.arrayContaining(["Harry Kane", "Robert Lewandowski", "Olivier Giroud"]));
+    // Shirt numbers come from the line-ups, which start in 2013–14.
+    expect(named("Lionel Messi").traits.k).toEqual([10, 30]);
+  });
+
   it("works out each league's champions from the results", () => {
     const { clubs, champions } = CLUBS_JSON as { clubs: string[]; champions: Record<string, Record<string, number>> };
     const champion = (league: string, season: number) => clubs[champions[league][season]];
@@ -184,7 +197,21 @@ describe("questions", () => {
 
   it("has filter rounds of every kind, in the Daily and with friends", () => {
     const kinds = (qs: typeof DAILY_QUESTIONS) => new Set(qs.map((q) => filterOf(q)?.trait).filter(Boolean));
-    const all = ["age", "born", "club", "height", "league", "nation", "notLeague", "position", "titleSeasons", "window"];
+    const all = [
+      "age",
+      "born",
+      "club",
+      "height",
+      "league",
+      "manager",
+      "nation",
+      "notLeague",
+      "number",
+      "position",
+      "teammate",
+      "titleSeasons",
+      "window",
+    ];
     expect([...kinds(DAILY_QUESTIONS)].sort()).toEqual(all);
     expect([...kinds(FRIENDS_QUESTIONS)].sort()).toEqual(all);
     expect(FILTERS.every((f) => getFilter(f.id) === f)).toBe(true);
@@ -312,6 +339,9 @@ describe("labels", () => {
         "Played for Real Madrid or Inter",
         "Played for Man Utd or Man City",
         "Played for Monaco",
+        "Played with Messi",
+        "Played under Guardiola",
+        "Wore the number 10",
       ]),
     );
     expect(FILTERS.every((f) => filterIcon(f))).toBe(true);
@@ -320,6 +350,13 @@ describe("labels", () => {
   it("shows what a pick is, in the filter's column", () => {
     const messi = named("Lionel Messi");
     const ronaldo = named("Cristiano Ronaldo");
+    expect(ruleCell(named("Neymar"), { filter: "played-with-messi" })).toBe("Barcelona / PSG");
+    expect(ruleCell(named("Neymar"), { filter: "played-with-mbappe" })).toBe("PSG");
+    expect(ruleCell(messi, { filter: "played-with-messi" })).toBe("No");
+    expect(ruleCell(messi, { filter: "played-under-luis-enrique" })).toBe("Barcelona");
+    expect(ruleCell(messi, { filter: "played-under-guardiola" })).toBe("No");
+    expect(ruleCell(messi, { filter: "wore-10" })).toBe("10");
+    expect(ruleCell(ronaldo, { filter: "wore-10" })).toBe("7");
     expect(ruleCell(messi, { filter: "argentine" })).toBe("🇦🇷");
     expect(ruleCell(messi, { filter: "spanish" })).toBe("🇦🇷");
     expect(ruleCell(messi, { filter: "defenders" })).toBe("Winger");

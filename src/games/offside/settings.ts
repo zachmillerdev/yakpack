@@ -46,6 +46,8 @@ export const STAT_KEYS = [
   "yellows",
   "fees",
   "peakValue",
+  "penalties",
+  "headers",
 ] as const;
 export type Stat = (typeof STAT_KEYS)[number];
 
@@ -88,6 +90,8 @@ export const STATS: Record<Stat, { short: string; shortOne?: string; one: string
     most: "league goals in one season",
   },
   yellows: { short: "yellows", one: "league yellow card", many: "league yellow cards", most: "league yellow cards" },
+  penalties: { short: "pens", shortOne: "pen", one: "league penalty goal", many: "league penalty goals", most: "league penalty goals" },
+  headers: { short: "headers", one: "league headed goal", many: "league headed goals", most: "league headed goals" },
   fees: {
     short: "€m fees",
     shortOne: "€m fees",

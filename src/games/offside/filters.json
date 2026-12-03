@@ -771,5 +771,128 @@
   {
     "id": "title-seasons",
     "trait": "titleSeasons"
+  },
+  {
+    "id": "played-with-messi",
+    "trait": "teammate",
+    "player": "28003",
+    "name": "Messi"
+  },
+  {
+    "id": "played-with-ronaldo",
+    "trait": "teammate",
+    "player": "8198",
+    "name": "Ronaldo"
+  },
+  {
+    "id": "played-with-ibrahimovic",
+    "trait": "teammate",
+    "player": "3455",
+    "name": "Zlatan"
+  },
+  {
+    "id": "played-with-neymar",
+    "trait": "teammate",
+    "player": "68290",
+    "name": "Neymar"
+  },
+  {
+    "id": "played-with-lewandowski",
+    "trait": "teammate",
+    "player": "38253",
+    "name": "Lewandowski"
+  },
+  {
+    "id": "played-with-mbappe",
+    "trait": "teammate",
+    "player": "342229",
+    "name": "Mbappé"
+  },
+  {
+    "id": "played-with-haaland",
+    "trait": "teammate",
+    "player": "418560",
+    "name": "Haaland"
+  },
+  {
+    "id": "played-with-kane",
+    "trait": "teammate",
+    "player": "132098",
+    "name": "Kane"
+  },
+  {
+    "id": "played-under-guardiola",
+    "trait": "manager",
+    "is": "Pep Guardiola",
+    "name": "Guardiola"
+  },
+  {
+    "id": "played-under-klopp",
+    "trait": "manager",
+    "is": "Jürgen Klopp",
+    "name": "Klopp"
+  },
+  {
+    "id": "played-under-mourinho",
+    "trait": "manager",
+    "is": "José Mourinho",
+    "name": "Mourinho"
+  },
+  {
+    "id": "played-under-ancelotti",
+    "trait": "manager",
+    "is": "Carlo Ancelotti",
+    "name": "Ancelotti"
+  },
+  {
+    "id": "played-under-simeone",
+    "trait": "manager",
+    "is": "Diego Simeone",
+    "name": "Simeone"
+  },
+  {
+    "id": "played-under-conte",
+    "trait": "manager",
+    "is": "Antonio Conte",
+    "name": "Conte"
+  },
+  {
+    "id": "played-under-zidane",
+    "trait": "manager",
+    "is": "Zinédine Zidane",
+    "name": "Zidane"
+  },
+  {
+    "id": "played-under-allegri",
+    "trait": "manager",
+    "is": "Massimiliano Allegri",
+    "name": "Allegri"
+  },
+  {
+    "id": "played-under-tuchel",
+    "trait": "manager",
+    "is": "Thomas Tuchel",
+    "name": "Tuchel"
+  },
+  {
+    "id": "played-under-luis-enrique",
+    "trait": "manager",
+    "is": "Luis Enrique",
+    "name": "Luis Enrique"
+  },
+  {
+    "id": "wore-7",
+    "trait": "number",
+    "is": "7"
+  },
+  {
+    "id": "wore-9",
+    "trait": "number",
+    "is": "9"
+  },
+  {
+    "id": "wore-10",
+    "trait": "number",
+    "is": "10"
   }
 ]

@@ -85,6 +85,8 @@ const STAT_KINDS: Record<Stat, string> = {
   clubs: "games",
   seasons: "games",
   yellows: "cards",
+  penalties: "goal types",
+  headers: "goal types",
   fees: "money",
   peakValue: "money",
 };
