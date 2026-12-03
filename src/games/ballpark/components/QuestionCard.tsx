@@ -54,7 +54,7 @@ export default function QuestionCard(props: Props) {
   };
 
   return (
-    <section className={`${ui.panel} ${styles.card}`}>
+    <section className={ui.panel}>
       {/* The field, waiting for your at-bat: the reveal's ball flies across it. */}
       <WaitingField className={styles.strip} />
       <div className={styles.meta}>

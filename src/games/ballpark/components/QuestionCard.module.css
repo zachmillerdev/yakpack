@@ -1,18 +1,18 @@
-/* The field as a strip across the card's top, edge to edge (the panel's padding is 22px). */
-.card {
-  overflow: hidden;
-}
-
+/*
+  The field as a strip across the card's top, edge to edge (the panel's padding is 22px). Its own top corners follow
+  the card's, so the card doesn't need overflow: hidden, which would cut off the pick list's suggestions.
+*/
 .strip.strip {
   width: calc(100% + 44px);
-  max-height: 64px;
+  max-width: none;
+  height: 64px;
   margin: -22px -22px 18px;
-  border-radius: 0;
+  border-radius: 13px 13px 0 0;
 }
 
 @media (min-width: 681px) {
   .strip.strip {
-    max-height: 80px;
+    height: 80px;
   }
 }
 
