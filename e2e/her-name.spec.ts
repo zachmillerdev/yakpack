@@ -81,6 +81,34 @@ test("plays today's Daily roll call to its results", async ({ page }) => {
   await expect(page.getByRole("link", { name: "See results" })).toBeVisible();
 });
 
+test("a page older than one of the day's categories reloads, then saves the rounds it knows, trying twice", async ({ page }) => {
+  // One category swapped for one this page can't know, as if it were added after the page opened.
+  let starts = 0;
+  await page.route(/\/api\/her-name\/daily\/[\d-]+\/start$/, async (route) => {
+    starts++;
+    const res = await route.fetch();
+    const { categories } = (await res.json()) as { categories: string[] };
+    await route.fulfill({ response: res, json: { categories: [categories[0], "from-a-newer-version", categories[2]] } });
+  });
+  // The first save's connection drops: it's tried again without asking.
+  let saves = 0;
+  await page.route(/\/api\/her-name\/daily\/[\d-]+\/finish$/, (route) => (saves++ ? route.continue() : route.abort("connectionreset")));
+  const finished = page.waitForResponse((r) => /\/api\/her-name\/daily\/[\d-]+\/finish$/.test(r.url()));
+  await startDaily(page, "her-name");
+  // It reloaded once for a newer version; the second time, it plays the two it knows.
+  await expect(page.getByText("Round 1 of 2")).toBeVisible();
+  expect(starts).toBe(2);
+  for (let round = 0; round < 2; round++) {
+    if (round > 0) await page.getByRole("button", { name: "Start round 2" }).click();
+    await page.getByRole("button", { name: "Give up" }).click();
+    await expect(page.getByText("Time's up!")).toBeVisible();
+  }
+  expect((await finished).status()).toBe(200);
+  expect(saves).toBe(2);
+  await page.getByRole("button", { name: "See your results" }).click();
+  await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
+});
+
 test("names women in Name them all, and the list is still there after a reload", async ({ page }) => {
   const list = womenLoaded(page);
   await page.goto("/her-name");

@@ -122,8 +122,39 @@ describe("the Daily roll call", () => {
     expect((await post("/api/her-name/daily/2020-01-01/finish", guest.cookie, two)).status).toBe(200);
   });
 
+  it("saves rounds by category, counting a category the page left out as 0", async () => {
+    // A page older than one of the day's categories (left in a tab across a deploy) plays the other two.
+    await env.DB.prepare("INSERT INTO daily (game, day, number, item_ids, created_at) VALUES ('her-name', '2020-02-01', -2, ?, 0)")
+      .bind(JSON.stringify(["singers", "scientists", "tennis"]))
+      .run();
+    const guest = await newGuest();
+    const twice = { category: "tennis", points: 1, named: [] };
+    expect((await post("/api/her-name/daily/2020-02-01/finish", guest.cookie, { rounds: [twice, twice] })).status).toBe(400);
+    // Some rounds with their category and some without: no way to line them up.
+    const mixed = { rounds: [twice, { points: 1, named: [] }, { points: 1, named: [] }] };
+    expect((await post("/api/her-name/daily/2020-02-01/finish", guest.cookie, mixed)).status).toBe(400);
+    const res = await post("/api/her-name/daily/2020-02-01/finish", guest.cookie, {
+      rounds: [
+        { category: "tennis", points: 2, named: [7186] },
+        { category: "singers", points: 3, named: [36153] },
+      ],
+    });
+    expect(res.status).toBe(200);
+    const { gameId, total } = (await res.json()) as { gameId: string; total: number };
+    expect(total).toBe(5);
+    const game = await getJson<HerNameGameResult>(`/api/games/${gameId}`, guest.cookie);
+    expect(game.rounds.map((r) => [r.category, r.points, r.named])).toEqual([
+      ["singers", 3, [36153]],
+      ["scientists", 0, []],
+      ["tennis", 2, [7186]],
+    ]);
+  });
+
   it.each([
     ["no rounds", {}],
+    ["no rounds at all", { rounds: [] }],
+    ["a category not in the day", { rounds: [{ category: "not-a-category", points: 1, named: [] }] }],
+
     ["one round", { rounds: [{ points: 1, named: [] }] }],
     [
       "two rounds",

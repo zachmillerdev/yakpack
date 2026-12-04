@@ -130,7 +130,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
 
   const save = useCallback(
     (p: Progress, w: Women) => {
-      const rounds = p.named.map((ids) => ({ points: pointsOf(womenOf(w, ids)), named: ids }));
+      const rounds = p.named.map((ids, i) => ({ category: p.categories[i], points: pointsOf(womenOf(w, ids)), named: ids }));
       return finishRollCall(day, rounds).then(
         () => {
           // For the home card's name tags.

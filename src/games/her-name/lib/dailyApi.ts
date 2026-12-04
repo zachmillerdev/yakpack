@@ -2,7 +2,9 @@
 // play (worker/her-name.ts), which the browser does itself since there's no room.
 import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
 import type { HerNameGameResult } from "../../../lib/apiTypes";
+import { reloadForNewVersion } from "../../../lib/reload";
 import { ensureSession } from "../../../lib/session";
+import { withTimeout } from "../../../lib/timeout";
 import { getCategory, levelOf } from "../categories";
 import { TIERS } from "../settings";
 import { loadWomen } from "../women";
@@ -48,26 +50,48 @@ export async function fetchGame(id: string): Promise<HerNameGameResult> {
   return (await res.json()) as HerNameGameResult;
 }
 
-/** Start a day's roll call: its categories, or "finished" if you've already played it. */
+/**
+ * Start a day's roll call: its categories, or "finished" if you've already played it. A category this page doesn't
+ * know means the site has been deployed since it opened (left in a tab for days): it reloads for the new version, or,
+ * if it just did, plays the rest (the server counts a missing round as 0).
+ */
 export async function startRollCall(day: string): Promise<string[] | "finished"> {
   await ensureSession();
   const res = await fetch(`/api/her-name/daily/${day}/start`, { method: "POST", credentials: "same-origin" });
   if (res.status === 409) return "finished";
   if (!res.ok) throw new Error(`Couldn't start (${res.status})`);
-  return ((await res.json()) as { categories: string[] }).categories.filter((id) => getCategory(id));
+  const categories = ((await res.json()) as { categories: string[] }).categories;
+  const known = categories.filter((id) => getCategory(id));
+  if (known.length < categories.length && reloadForNewVersion()) return new Promise(() => {});
+  return known;
 }
 
-/** Save a finished roll call. "finished" means it was already saved (say, from another tab). */
-export async function finishRollCall(day: string, rounds: { points: number; named: number[] }[]): Promise<"saved" | "finished"> {
-  const res = await fetch(`/api/her-name/daily/${day}/finish`, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ rounds }),
-  });
-  if (res.status === 409) return "finished";
-  if (!res.ok) throw new Error(`Couldn't save (${res.status})`);
-  return "saved";
+/**
+ * Save a finished roll call, each round with its category. "finished" means it was already saved (from another tab,
+ * or a first try whose answer was lost). A request that fails or gets no answer is tried once more.
+ */
+export async function finishRollCall(
+  day: string,
+  rounds: { category: string; points: number; named: number[] }[],
+): Promise<"saved" | "finished"> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await withTimeout((signal) =>
+        fetch(`/api/her-name/daily/${day}/finish`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ rounds }),
+          signal,
+        }),
+      );
+      if (res.status === 409) return "finished";
+      if (!res.ok) throw new Error(`Couldn't save (${res.status})`);
+      return "saved";
+    } catch (err) {
+      if (attempt >= 2) throw err;
+    }
+  }
 }
 
 /** The day's Woman of the day (worker/her-name-featured.ts), saved by the nightly run. */

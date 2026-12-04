@@ -53,7 +53,7 @@ export async function herNameRoutes(request: Request, env: Env, pathname: string
     return json({ categories: row.itemIds });
   }
   if (await limited(env, user)) return json({ error: "rate_limited" }, 429);
-  const rounds = parseRounds(await request.json().catch(() => null), row.itemIds.length);
+  const rounds = parseRounds(await request.json().catch(() => null), row.itemIds);
   if (!rounds) return json({ error: "bad_request" }, 400);
   const total = rounds.reduce((sum, r) => sum + r.points, 0);
   // Named the day's Woman of the day (in any round): one more in her count.
@@ -98,20 +98,27 @@ async function woman(request: Request, env: Env, day: string): Promise<Response>
 }
 
 /**
- * `{ rounds: [{ points, named: [ids] }, …] }`, one per round of the day (`count`, which is DAILY_ROUNDS for days picked
- * since it last changed), or null if it isn't that.
+ * `{ rounds: [{ category, points, named: [ids] }, …] }`, in the day's order (`categories`, DAILY_ROUNDS of them for days
+ * picked since it last changed), or null if it isn't that. A day's category missing from the rounds counts as 0 points
+ * and no names: a page older than the category leaves it out, and its player's roll call still saves. Rounds without
+ * their category (from a page before they were sent) must be exactly the day's.
  */
-function parseRounds(body: unknown, count: number): { points: number; named: number[] }[] | null {
+function parseRounds(body: unknown, categories: string[]): { points: number; named: number[] }[] | null {
   const rounds = (body as { rounds?: unknown } | null)?.rounds;
-  if (!Array.isArray(rounds) || rounds.length !== count) return null;
-  const out = [];
-  for (const r of rounds as { points?: unknown; named?: unknown }[]) {
-    const { points, named } = r ?? {};
+  if (!Array.isArray(rounds) || !rounds.length || rounds.length > categories.length) return null;
+  const byCategory = new Map<string, { points: number; named: number[] }>();
+  const inOrder = [];
+  for (const r of rounds as { category?: unknown; points?: unknown; named?: unknown }[]) {
+    const { category, points, named } = r ?? {};
     if (!Number.isInteger(points) || (points as number) < 0 || (points as number) > MAX_ROUND_POINTS) return null;
     if (!Array.isArray(named) || named.length > MAX_NAMED_PER_ROUND || !named.every(isWomanId)) return null;
-    out.push({ points: points as number, named: [...new Set(named as number[])] });
+    const round = { points: points as number, named: [...new Set(named as number[])] };
+    if (category === undefined) inOrder.push(round);
+    else if (typeof category !== "string" || !categories.includes(category) || byCategory.has(category)) return null;
+    else byCategory.set(category, round);
   }
-  return out;
+  if (inOrder.length) return inOrder.length === categories.length && !byCategory.size ? inOrder : null;
+  return categories.map((c) => byCategory.get(c) ?? { points: 0, named: [] });
 }
 
 async function list(request: Request, env: Env): Promise<Response> {
