@@ -249,6 +249,8 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
               <div>
                 <span className={styles.kicker}>{category ? promptLead(category) : "Name women who are"}</span>
                 <h2 className={styles.prompt}>{category?.title}</h2>
+                {/* Up here rather than under the name box, where messages ("Not on the list") would replace it. */}
+                {category?.note && <p className={styles.promptNote}>{category.note}</p>}
               </div>
               <div className={styles.clock}>
                 <span className={`${styles.timer} ${left <= 15 ? styles.low : ""}`} aria-label={`${left} seconds left`}>
@@ -271,9 +273,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
               allowed={allowed}
               onName={add}
               label={`Name a woman: ${category?.title}`}
-            >
-              {category?.note}
-            </NamingBox>
+            />
           </div>
           <div className={`${styles.stats} ${styles.barStats}`}>
             <div className={styles.stat}>
