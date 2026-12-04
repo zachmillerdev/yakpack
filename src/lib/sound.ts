@@ -857,7 +857,7 @@ function ding(v: Voice, f: number, t: number, d = 1.3, g = 0.08): void {
 // There are recorded tracks too (TRACKS, in public/music), played as they are.
 
 export type LoopName = "musicBox" | "sunnyHop" | TrackName;
-type TrackName = "barrioBloom";
+export type TrackName = "barrioBloom";
 
 interface Loop {
   bpm: number;
@@ -1093,6 +1093,14 @@ interface Playing {
   timer: ReturnType<typeof setInterval>;
 }
 let music: Playing | null = null;
+
+/**
+ * Start downloading a track's file now, so it's ready by the time its music starts (a page with a "Ready?" screen calls
+ * this when it opens). Loops made in the browser need nothing.
+ */
+export function preloadMusic(name: TrackName): void {
+  fetchTrack(TRACKS[name]);
+}
 
 /**
  * Start a loop (stopping any other), after `delay` seconds. It keeps going until stopMusic. Like the sound effects, it

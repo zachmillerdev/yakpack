@@ -7,7 +7,7 @@ import { LEVEL_NAMES, fetchLeftovers, finishRollCall, startRollCall } from "../l
 import { introSeen, rememberIntro } from "../../../lib/daily/intro";
 import { pickTagNames, saveTagNames } from "../lib/cardNames";
 import NamingBox, { NamedList, TierBadge, lifespan } from "./NamingBox";
-import { startMusic, stopMusic } from "../../../lib/sound";
+import { preloadMusic, startMusic, stopMusic } from "../../../lib/sound";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../HerName.module.css";
@@ -151,7 +151,8 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
     void save(progress, women);
   }, [lastOver, women, progress, save]);
 
-  // Music while a round's clock runs.
+  // Music while a round's clock runs. Its file is fetched now, so it's ready when round 1 starts.
+  useEffect(() => preloadMusic("barrioBloom"), []);
   const playing = phase === "play";
   useEffect(() => {
     if (!playing) return;
