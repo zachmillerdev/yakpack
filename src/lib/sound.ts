@@ -5,6 +5,7 @@
 // Browsers only allow sound after the player has tapped or typed something, so nothing plays before that, and a
 // sound that can't play is dropped rather than played late.
 import { useSyncExternalStore } from "react";
+import barrioBloomFile from "./music/barrio-bloom.m4a";
 
 export type SoundName =
   | "join"
@@ -854,7 +855,7 @@ function ding(v: Voice, f: number, t: number, d = 1.3, g = 0.08): void {
 // Background loops, written in the same voices as the sound effects and in C major, so the effects (which are in C
 // too) land in tune on top. The loops sit mostly below the effects' notes, which start an octave above middle C, so
 // the two don't blur. Notes are scheduled a moment ahead, a 16th at a time, so the beat stays steady when the page is busy.
-// There are recorded tracks too (TRACKS, in public/music), played as they are.
+// There are recorded tracks too (TRACKS, in src/lib/music), played as they are.
 
 export type LoopName = "musicBox" | "sunnyHop" | TrackName;
 export type TrackName = "barrioBloom";
@@ -1014,7 +1015,7 @@ const SUNNY_TUNE: Tune = {
   3: { 0: 62, 3: 67, 6: 71, 8: 74 },
 };
 
-/** A recorded loop, in public/music. */
+/** A recorded loop, in src/lib/music. The build names each file after its contents, so browsers keep it for a year. */
 interface Track {
   src: string;
   /** How long one time round is, in seconds. */
@@ -1024,7 +1025,7 @@ interface Track {
 
 const TRACKS: Record<TrackName, Track> = {
   /** Her name, in the Daily roll call and Name them all: a chill Afro-pop sway (kalimba, marimba, nylon guitar). 64 beats at 118 BPM. */
-  barrioBloom: { src: "/music/barrio-bloom.m4a", seconds: (64 * 60) / 118, volume: 0.65 },
+  barrioBloom: { src: barrioBloomFile, seconds: (64 * 60) / 118, volume: 0.65 },
 };
 
 /** Each track's file (fetched as soon as it's asked for, before the first tap), then the sound decoded from it. */
