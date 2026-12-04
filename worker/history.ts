@@ -1,5 +1,5 @@
 // Finished games: saving them, and reading them back for the history and results pages.
-import { getCategory } from "../src/games/slice/categories";
+import { categoryAsPlayed } from "../src/games/slice/categories";
 import { getCategory as getHerNameCategory } from "../src/games/her-name/categories";
 import { GAME } from "../src/games/her-name/settings";
 import type {
@@ -305,20 +305,23 @@ interface SavedSliceSettings {
   mode?: "turns" | "race" | "daily";
   /** Seconds per category in a race. */
   raceTimer?: number;
-  /** Each category played, with who found each answer (by name), in the same order as the category's answers. */
-  categories: { id: string; foundBy: (string | null)[] }[];
+  /**
+   * Each category played, with who found each answer (by name), in the same order as its answers. `answers` is the
+   * category's answers as played; games saved before December 2026 don't have it, and use categories.ts (as it was).
+   */
+  categories: { id: string; foundBy: (string | null)[]; answers?: { id: string; label: string; valueText: string; points: number }[] }[];
   /** Each player's slice color by name. Games saved before colors were added don't have it. */
   colors?: Record<string, number>;
 }
 
 /**
- * One finished Slice game. The answers come from categories.ts rather than the database, so a category that's
- * since been removed is left out.
+ * One finished Slice game: its saved answers, or for older games, categories.ts as it was when the game finished
+ * (retired.ts). A category missing from both is left out.
  */
 function sliceGame({ game, players: playerRows }: Loaded, viewer: User | null): SliceGameResult {
   const settings = JSON.parse(game.settings) as SavedSliceSettings;
   const categories = settings.categories.flatMap((played) => {
-    const c = getCategory(played.id);
+    const c = categoryAsPlayed(played.id, game.finished_at);
     if (!c) return [];
     return [
       {
@@ -327,7 +330,7 @@ function sliceGame({ game, players: playerRows }: Loaded, viewer: User | null): 
         measure: c.measure,
         people: !!c.people,
         source: c.source,
-        answers: c.answers.map((a, i) => ({
+        answers: (played.answers ?? c.answers).map((a, i) => ({
           id: a.id,
           label: a.label,
           valueText: a.valueText,

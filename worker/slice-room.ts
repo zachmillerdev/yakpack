@@ -139,6 +139,9 @@ function shuffle<T>(items: T[]): T[] {
   return a;
 }
 
+/** A category's answers as played, saved with the game so later changes to the category don't change its results. */
+const savedAnswers = (categoryId: string) =>
+  getCategory(categoryId)?.answers.map(({ id, label, valueText, points }) => ({ id, label, valueText, points })) ?? [];
 export class SliceRoom extends DurableObject<Env> {
   private room: RoomState | null = null;
 
@@ -975,6 +978,7 @@ export class SliceRoom extends DurableObject<Env> {
             categories: room.history.map((c) => ({
               id: c.categoryId,
               foundBy: c.foundBy.map((id) => (id ? (nameOf.get(id) ?? null) : null)),
+              answers: savedAnswers(c.categoryId),
             })),
             colors: Object.fromEntries(room.players.map((p) => [p.name, p.color])),
           },
@@ -1012,7 +1016,11 @@ export class SliceRoom extends DurableObject<Env> {
               mode: "daily",
               day: daily.day,
               number: daily.number,
-              categories: history.map((c) => ({ id: c.categoryId, foundBy: c.foundBy.map((id) => (id ? player.name : null)) })),
+              categories: history.map((c) => ({
+                id: c.categoryId,
+                foundBy: c.foundBy.map((id) => (id ? player.name : null)),
+                answers: savedAnswers(c.categoryId),
+              })),
               colors: { [player.name]: player.color },
             },
             startedAt: room.startedAt ?? finishedAt,

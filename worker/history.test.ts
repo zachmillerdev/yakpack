@@ -165,6 +165,53 @@ describe("Slice games", () => {
     expect(await getJson("/api/me/games?type=slice", ann.cookie)).toHaveLength(1);
   });
 
+  it("shows an older game with its categories as they were, retired ones too", async () => {
+    const ann = await newGuest();
+    const finishedAt = Date.parse("2026-11-20T12:00:00Z");
+    const id = await saveGameSummary(env, {
+      gameType: "slice",
+      settings: {
+        rounds: 5,
+        timer: 30,
+        mode: "daily",
+        categories: [
+          { id: "planets", foundBy: [null, null, null, null, null, "Ann", "Ann", null] },
+          { id: "mexico-cities", foundBy: ["Ann"] },
+        ],
+      },
+      startedAt: finishedAt - 60_000,
+      finishedAt,
+      players: [{ userId: ann.id, name: "Ann", score: 1 }],
+    });
+    const game = await getJson<SliceGameResult>(`/api/games/${id}`);
+    const [planets, mexico] = game.categories;
+    expect(planets.answers.map((a) => a.label)).toHaveLength(8);
+    expect(planets.answers.filter((a) => a.foundBy).map((a) => a.label)).toEqual(["Venus", "Mars"]);
+    expect(planets.answers.reduce((sum, a) => sum + a.points, 0)).toBe(100);
+    expect(mexico).toMatchObject({ title: "Most populous cities in Mexico after Mexico City" });
+    expect(mexico.answers[0]).toMatchObject({ label: "Tijuana", foundBy: "Ann" });
+  });
+
+  it("shows the answers a game saved, whatever the category has now", async () => {
+    const ann = await newGuest();
+    const answers = [
+      { id: "jupiter", label: "Jupiter", valueText: "big", points: 60 },
+      { id: "pluto", label: "Pluto", valueText: "small", points: 40 },
+    ];
+    const id = await saveGameSummary(env, {
+      gameType: "slice",
+      settings: { rounds: 5, timer: 30, categories: [{ id: "planets", foundBy: [null, "Ann"], answers }] },
+      startedAt: 1,
+      finishedAt: Date.now(),
+      players: [{ userId: ann.id, name: "Ann", score: 40 }],
+    });
+    const game = await getJson<SliceGameResult>(`/api/games/${id}`);
+    expect(game.categories[0].answers).toEqual([
+      { ...answers[0], foundBy: null },
+      { ...answers[1], foundBy: "Ann" },
+    ]);
+  });
+
   it("hands out colors for games saved before colors were", async () => {
     const ann = await newGuest();
     const id = await saveGameSummary(env, {

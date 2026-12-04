@@ -1,7 +1,18 @@
 // Checks every Slice category's data, and what players can type or pick (see categories.expectations.ts). Each rule
 // is one test over every category, listing every category that breaks it. Run with `npm test`.
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, MAX_ANSWERS, MIN_ANSWERS, TOPICS, matchTyped, pickCategoryIds, type Category } from "./categories";
+import {
+  CATEGORIES,
+  MAX_ANSWERS,
+  MIN_ANSWERS,
+  TOPICS,
+  categoryAsPlayed,
+  getCategory,
+  matchTyped,
+  pickCategoryIds,
+  type Category,
+} from "./categories";
+import { EARLIER, RETIRED } from "./retired";
 import { LISTS } from "./lists";
 import { ARTIST_SONGS_OUTSIDE_TOP_8, EXPECTATIONS, PICK_EXPECTATIONS } from "./categories.expectations";
 
@@ -228,5 +239,36 @@ describe("artist categories", () => {
       ...ARTIST_SONGS_OUTSIDE_TOP_8[c.id].filter((song) => guess(c, song) !== null).map((song) => `"${song}" counts (not in the top 8)`),
     ]);
     expect(bad).toEqual([]);
+  });
+});
+
+describe("retired categories and earlier answers", () => {
+  it("keeps retired categories out of new games, but still finds them", () => {
+    const live = new Set(CATEGORIES.map((c) => c.id));
+    for (const c of RETIRED) {
+      expect(live.has(c.id), c.id).toBe(false);
+      expect(
+        getCategory(c.id)?.answers.reduce((sum, a) => sum + a.points, 0),
+        c.id,
+      ).toBe(100);
+    }
+    for (let n = 0; n < 50; n++) for (const id of pickCategoryIds(10)) expect(live.has(id)).toBe(true);
+  });
+
+  it("gives a game the answers it was played with", () => {
+    for (const e of EARLIER) {
+      expect(getCategory(e.id), e.id).toBeDefined();
+      const before = categoryAsPlayed(e.id, Date.parse(e.until) - 1)!;
+      expect(
+        before.answers.map((a) => a.id),
+        e.id,
+      ).toEqual(e.answers.map((a) => a.id));
+      expect(
+        before.answers.reduce((sum, a) => sum + a.points, 0),
+        e.id,
+      ).toBe(100);
+      expect(categoryAsPlayed(e.id, Date.parse(e.until) + 1), e.id).toBe(getCategory(e.id));
+    }
+    expect(categoryAsPlayed("planets", Date.parse("2026-11-20T00:00:00Z"))!.answers.at(-1)!.label).toBe("Mercury");
   });
 });

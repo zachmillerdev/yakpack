@@ -6,6 +6,7 @@
 // Shared by the browser and the room server: keep it free of browser-only code.
 import type { ListKind } from "./lists";
 import { matchAnswer } from "./match";
+import { EARLIER, RETIRED } from "./retired";
 
 /** Most categories have 8 answers; survey categories can have fewer when the poll's tail is too thin. */
 export const MIN_ANSWERS = 5;
@@ -46,7 +47,7 @@ export const TOPICS = {
 } as const;
 export type Topic = keyof typeof TOPICS;
 
-interface CategoryData {
+export interface CategoryData {
   id: string;
   title: string;
   /** What kind of question it is (see TOPICS): a game has at most one of each. */
@@ -8524,10 +8525,13 @@ const DATA: CategoryData[] = [
 
 ];
 
-export const CATEGORIES: Category[] = DATA.map((c) => {
+function build(c: CategoryData): Category {
   const points = splitPoints(c.answers.map((a) => (c.order === "least" ? 1 / a.value : a.value)));
   return { ...c, answers: c.answers.map((a, i) => ({ ...a, points: points[i] })) };
-});
+}
+
+/** Every category new games pick from. Retired ones (retired.ts) aren't here, but `getCategory` still finds them. */
+export const CATEGORIES: Category[] = DATA.map(build);
 
 /**
  * Which answer (index) a typed guess means in a free-typing category, or null: match.ts with the category's own
@@ -8537,8 +8541,16 @@ export function matchTyped(category: Category, text: string): number | null {
   return matchAnswer(text, category.answers, !category.noShortcuts && !category.exactSpelling, !category.exactSpelling);
 }
 
-const BY_ID = new Map(CATEGORIES.map((c) => [c.id, c]));
+const BY_ID = new Map([...CATEGORIES, ...RETIRED.map(build)].map((c) => [c.id, c]));
+/** A category by id, retired ones included (an old Daily pie can still have one). */
 export const getCategory = (id: string): Category | undefined => BY_ID.get(id);
+
+/** A category as it was for a game that finished at `finishedAt` (ms): with its answers then (see EARLIER). */
+export function categoryAsPlayed(id: string, finishedAt: number): Category | undefined {
+  const now = getCategory(id);
+  const then = EARLIER.filter((e) => e.id === id && finishedAt < Date.parse(e.until)).sort((a, b) => a.until.localeCompare(b.until))[0];
+  return now && then ? build({ ...now, answers: then.answers }) : now;
+}
 
 /** `count` different categories in random order, no two of the same topic (fewer if there aren't that many). */
 export function pickCategoryIds(count: number, random: () => number = Math.random): string[] {
