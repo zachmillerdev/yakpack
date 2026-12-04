@@ -2,6 +2,7 @@
 // phones are prone to. Shared by every game with rooms (Ballpark, Slice).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bookmarkCookie, type SavedMessage } from "../dbBookmark";
+import { ensureLatestVersion } from "../version";
 import { ensureSession } from "../session";
 import { serverNow, syncClock } from "./clock";
 import { PING, PONG } from "./heartbeat";
@@ -329,8 +330,9 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", check);
 
-    // Get a session cookie first, so the room knows who this is and can save the game to their history.
-    void ensureSession().then(() => {
+    // Get a session cookie first, so the room knows who this is and can save the game to their history; and a page
+    // left open since an older deploy reloads first, so it speaks the room's current language.
+    void Promise.all([ensureSession(), ensureLatestVersion()]).then(() => {
       if (!stopped.current) connect();
     });
     return () => {

@@ -69,3 +69,20 @@ test("picks today's Daily lineup to its results", async ({ page }) => {
   await page.goto("/offside");
   await expect(page.getByRole("link", { name: "See results" })).toBeVisible();
 });
+
+test("a page from an older deploy reloads before the Daily, and a dropped save is tried again", async ({ page }) => {
+  // The live version isn't this page's: it reloads once (the second check, straight after, lets it carry on).
+  let checks = 0;
+  await page.route("**/version.json", (route) => {
+    checks++;
+    return route.fulfill({ json: { id: "a-newer-build" } });
+  });
+  let saves = 0;
+  await page.route(/\/api\/offside\/daily\/[\d-]+\/finish$/, (route) => (saves++ ? route.continue() : route.abort("connectionreset")));
+  await page.goto("/offside");
+  await page.getByRole("link", { name: "Play" }).click();
+  for (let n = 0; n < 5; n++) await pick(page, n);
+  await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
+  expect(checks).toBe(2);
+  expect(saves).toBe(2);
+});

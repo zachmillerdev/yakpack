@@ -2,7 +2,7 @@
 // it out and, when the team is saved, checks the players are real and works out the score itself.
 //   GET  /api/offside/daily/:day/question Just a day's question, for the home card (doesn't start anything)
 //   POST /api/offside/daily/:day/start    Start a day's Daily: its question (counts toward your streak)
-//   POST /api/offside/daily/:day/finish   Your team: { picks: ["Alan Shearer", …] } (Wikipedia titles, in pick order)
+//   POST /api/offside/daily/:day/finish   Your team: { picks: ["434207", …] } (player ids, in pick order)
 import type { Env } from "./env";
 import { currentUser, later } from "./session";
 import { finishPlayStatements, getDay, hasFinished, startPlay, startPlayStatement } from "./daily";

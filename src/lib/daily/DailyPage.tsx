@@ -12,6 +12,7 @@ import ui from "../../games/ballpark/components/ui.module.css";
 import styles from "./DailyPages.module.css";
 import { useFromState, type BackLink } from "./useBackToDaily";
 import { introSeen, rememberIntro } from "./intro";
+import { ensureLatestVersion } from "../version";
 
 /** A game's page frame (SliceShell, BallparkShell). `logo: false` leaves out the game's name under the back link, if it can. */
 export type Shell = ComponentType<{ children: ReactNode; back?: BackLink; header?: boolean; logo?: boolean }>;
@@ -87,6 +88,16 @@ export function DailyPage({ info, Shell, Room, Detail, Badge, Extra }: PageProps
     if (valid) void api.fetchResults(day).then(setResults, () => setFailed(true));
   }, [api, day, valid]);
 
+  // A page left open since an older deploy reloads first, so it plays with the server's version of the game.
+  const [latest, setLatest] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void ensureLatestVersion().then(() => !cancelled && setLatest(true));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const intro = useFirstIntro(info, api, results);
   const finished = useCallback(() => void load(), [load]);
   const exit = useCallback(() => navigate(home), [navigate, home]);
@@ -107,7 +118,7 @@ export function DailyPage({ info, Shell, Room, Detail, Badge, Extra }: PageProps
   }
 
   // The results (and the moment before them) skip the game's name: the results say which game it is.
-  if (!results || intro.checking) {
+  if (!results || intro.checking || !latest) {
     return (
       <Shell back={back} logo={false}>
         <section className={ui.panel}>

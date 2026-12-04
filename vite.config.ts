@@ -8,9 +8,21 @@ import { readFileSync } from "node:fs";
 const herNameWomen: number = JSON.parse(readFileSync(new URL("./src/games/her-name/data/women.json", import.meta.url), "utf8")).women
   .length;
 
+// This build's id, in the page (__BUILD_ID__) and in /version.json, which is never cached: a page left open across a
+// deploy sees a different id there and reloads before a daily or a room (src/lib/version.ts).
+const buildId = Date.now().toString(36);
+
 export default defineConfig({
-  plugins: [react()],
-  define: { __HER_NAME_WOMEN__: JSON.stringify(herNameWomen) },
+  plugins: [
+    react(),
+    {
+      name: "version-file",
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ id: buildId }) });
+      },
+    },
+  ],
+  define: { __HER_NAME_WOMEN__: JSON.stringify(herNameWomen), __BUILD_ID__: JSON.stringify(buildId) },
   build: {
     // TV browsers are old (LG's are Chromium 87, see README "Testing on a TV"): keep the CSS fallbacks they need, like
     // `min-height: 100vh` before `100dvh`, which the build drops for newer browsers alone.

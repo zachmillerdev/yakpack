@@ -3,6 +3,7 @@
 import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
 import type { OffsideGameResult } from "../../../lib/apiTypes";
 import { ensureSession } from "../../../lib/session";
+import { withTimeout } from "../../../lib/timeout";
 import type { Round } from "../data";
 import { pickBand } from "../settings";
 import { statOf } from "../data";
@@ -64,17 +65,29 @@ export async function startDaily(day: string): Promise<{ question: ShownQuestion
   return (await res.json()) as { question: ShownQuestion; number: number };
 }
 
-/** Save a finished team. "finished" means it was already saved (say, from another tab). */
+/**
+ * Save a finished team. "finished" means it was already saved (from another tab, or a first try whose answer was
+ * lost). A request that fails or gets no answer is tried once more.
+ */
 export async function finishDaily(day: string, picks: string[]): Promise<"saved" | "finished"> {
-  const res = await fetch(`/api/offside/daily/${day}/finish`, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ picks }),
-  });
-  if (res.status === 409) return "finished";
-  if (!res.ok) throw new Error(`Couldn't save (${res.status})`);
-  return "saved";
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await withTimeout((signal) =>
+        fetch(`/api/offside/daily/${day}/finish`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ picks }),
+          signal,
+        }),
+      );
+      if (res.status === 409) return "finished";
+      if (!res.ok) throw new Error(`Couldn't save (${res.status})`);
+      return "saved";
+    } catch (err) {
+      if (attempt >= 2) throw err;
+    }
+  }
 }
 
 const progressKey = (day: string) => `offside:daily:${day}`;
