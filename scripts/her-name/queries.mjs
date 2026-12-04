@@ -26,7 +26,10 @@ const marriedInOffice = (position) => `?p p:P26 ?m . ?m ps:P26 ?h . ?h p:P39 ?te
   FILTER((!BOUND(?ms) || !BOUND(?te) || ?ms <= ?te) && (!BOUND(?me) || !BOUND(?ts) || ?me >= ?ts))`;
 
 const ACTRESS = ["Q33999", "Q10800557", "Q10798782", "Q2405480", "Q2259451"];
-const SINGER = ["Q177220", "Q488205", "Q2252262", "Q753110"];
+// Singer, singer-songwriter, rapper, songwriter (the pop stars Wikidata also calls composers); then opera, pop, jazz and
+// playback singer (Maria Callas, Aaliyah).
+const SONGWRITER = ["Q177220", "Q488205", "Q2252262", "Q753110"];
+const SINGER = [...SONGWRITER, "Q2865819", "Q60723829", "Q66314404", "Q1755412"];
 /** Baron(ess), count(ess), lady, marquess, marchioness, nobile, dame, viscount(ess), Graf, jonkheer. */
 const MINOR_TITLES = [
   "Q165503",
@@ -79,21 +82,24 @@ export const QUERIES = {
   dancers: occ("Q5716684", "Q805221"),
   // Composers who aren't also singers: Wikidata calls most singer-songwriters composers too, which made this a list
   // of pop stars.
-  composers: `${occ("Q36834")} FILTER NOT EXISTS { ?p wdt:P106 ?sung . VALUES ?sung { ${SINGER.map((i) => `wd:${i}`).join(" ")} } }`,
+  composers: `${occ("Q36834")} FILTER NOT EXISTS { ?p wdt:P106 ?sung . VALUES ?sung { ${SONGWRITER.map((i) => `wd:${i}`).join(" ")} } }`,
   // Any instrument but "voice", which Wikidata gives to nearly every singer (and so to many actresses).
   instrumentalists: "?p wdt:P1303 ?x . FILTER(?x != wd:Q17172850)",
-  broadcasters: occ("Q947873", "Q1371925", "Q2722764", "Q13590141"),
-  law: occ("Q40348", "Q16533"),
+  // Television presenter, announcer, radio personality, presenter; news presenter, talk show host, game show host,
+  // sports commentator (Megyn Kelly, Erin Andrews, Vanna White).
+  broadcasters: occ("Q947873", "Q1371925", "Q2722764", "Q13590141", "Q270389", "Q18668527", "Q22662561", "Q2986228"),
+  // Lawyer, judge; barrister, criminal defense lawyer, public defender (Margaret Thatcher, Mel Robbins).
+  law: occ("Q40348", "Q16533", "Q808967", "Q512345", "Q6528049"),
   // Businessperson, entrepreneur; or business executive, CEO, business magnate, general manager (Elizabeth Holmes,
   // Marissa Mayer, Mary Barra), but not a politician who once ran a business (Margaret Thatcher).
   business: `{ ${occ("Q43845", "Q131524")} } UNION { ${occ("Q2961975", "Q484876", "Q1979607", "Q1210069")}
     FILTER NOT EXISTS { ?p wdt:P106 ?pol . VALUES ?pol { ${POLITICIAN.map((i) => `wd:${i}`).join(" ")} } } }`,
   // Activist, women's rights activist, human rights defender, suffragist, environmentalist, suffragette, political
   // activist, trade unionist, social activist, peace activist, civil rights advocate, feminist, abolitionist, climate
-  // activist.
+  // activist; LGBTQ rights activist, HIV/AIDS activist, whistleblower (Laverne Cox, Annie Lennox, Frances Haugen).
   activists: occ(
     ..."Q15253558 Q28692502 Q1476215 Q27532437 Q3578589 Q322170 Q11499147 Q15627169 Q8359428 Q16323111".split(" "),
-    ..."Q1021386 Q34074720 Q12526417 Q61048378".split(" "),
+    ..."Q1021386 Q34074720 Q12526417 Q61048378 Q19509201 Q96034777 Q26102".split(" "),
   ),
   // A royal or noble title, but not only a minor one or an honour: a baroness (Margaret Thatcher, Jamie Lee Curtis by
   // marriage), a countess (Ada Lovelace), a lady (Agatha Christie), a dame (Maggie Smith), a viscountess, a marchioness…

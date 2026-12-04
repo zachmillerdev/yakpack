@@ -78,6 +78,7 @@
     [67701, "Anna Kendrick"],
     [191719, "Zooey Deschanel"],
     [232072, "Julia Louis-Dreyfus"],
+    [122614, "Renée Zellweger"],
     [159778, "Michelle Pfeiffer"],
     [240541, "Tatyana Ali"],
     [13217306, "Lily James"],
@@ -92,8 +93,7 @@
     [61732169, "Slayyyter"],
     [483379, "Gwen Stefani"],
     [15306031, "Awkwafina"],
-    [194187, "Sade (singer)"],
-    [131814, "Tina Turner"]
+    [194187, "Sade (singer)"]
   ],
   "pop-singers": [
     [11637, "Judy Garland"],
@@ -124,8 +124,8 @@
     [7708542, "Teyana Taylor"],
     [36290, "Diana Ross"],
     [185165, "Olivia Newton-John"],
-    [23215, "Adele"],
-    [190631, "Bette Midler"]
+    [11617, "Aaliyah"],
+    [23215, "Adele"]
   ],
   "writers": [
     [228755, "Lauren Graham"],
@@ -575,23 +575,23 @@
     [253942, "Cassandra Peterson"],
     [2743544, "Erin Andrews"],
     [235740, "Busy Philipps"],
+    [219373, "Elizabeth Banks"],
     [236475, "Olivia Munn"],
+    [231093, "Mayim Bialik"],
     [255565, "Carol Burnett"],
     [483325, "Ellen DeGeneres"],
+    [293260, "Megyn Kelly"],
     [572761, "Eiza González"],
     [373895, "Betty White"],
     [2597050, "Marla Maples"],
     [228787, "Jada Pinkett Smith"],
+    [60713905, "Ashley Hinson"],
     [234207, "Natasha Lyonne"],
     [49001, "Whoopi Goldberg"],
     [230632, "Fran Drescher"],
+    [230654, "Maria Shriver"],
     [55800, "Oprah Winfrey"],
-    [228692, "Rosario Dawson"],
-    [58735, "Lily Allen"],
-    [229054, "Hilarie Burton"],
-    [236005, "Mel B"],
-    [108523798, "Durefishan Saleem"],
-    [106942, "Candice Bergen"]
+    [228692, "Rosario Dawson"]
   ],
   "law": [
     [10853588, "Kamala Harris"],
@@ -615,15 +615,15 @@
     [7294939, "Rashida Tlaib"],
     [6533414, "Letitia James"],
     [7128915, "Pam Bondi"],
+    [16735271, "Mel Robbins"],
+    [19957769, "Suella Braverman"],
     [434706, "Elizabeth Warren"],
     [5607720, "Gretchen Whitmer"],
+    [695007, "Shabana Mahmood"],
     [15081116, "Delcy Rodríguez"],
     [11107, "Sonia Sotomayor"],
     [3067221, "Fatima Ezzahra El Mansouri"],
-    [6386365, "Kellyanne Conway"],
-    [16205062, "Maura Healey"],
-    [2227969, "Savannah Guthrie"],
-    [193426, "Nancy Reagan"]
+    [6386365, "Kellyanne Conway"]
   ],
   "business": [
     [47899, "Paris Hilton"],
@@ -667,6 +667,7 @@
     [181490, "Teri Hatcher"],
     [32732, "Malala Yousafzai"],
     [232120, "Angela Bassett"],
+    [483325, "Ellen DeGeneres"],
     [125121, "Aretha Franklin"],
     [65693436, "Isra Hirsi"],
     [56434717, "Greta Thunberg"],
@@ -682,12 +683,11 @@
     [231178, "Gloria Steinem"],
     [5771800, "Claudia Sheinbaum"],
     [116508021, "Erika Kirk"],
+    [242155, "Lana Parrilla"],
     [16769592, "Amal Clooney"],
     [19526, "Maya Angelou"],
     [40064, "Blythe Danner"],
-    [232019, "Erin Brockovich"],
-    [131725, "Joan Baez"],
-    [242078, "Navi Pillay"]
+    [232019, "Erin Brockovich"]
   ],
   "royalty": [
     [150782, "Empress Elisabeth of Austria"],
@@ -1249,6 +1249,7 @@
     [5556756, "Ghislaine Maxwell"],
     [61473527, "Esmé Creed-Miles"],
     [231237, "Karen Gillan"],
+    [194187, "Sade (singer)"],
     [7259, "Ada Lovelace"],
     [234131, "Joely Richardson"],
     [240573, "Sophie Turner"],
@@ -1258,8 +1259,7 @@
     [172653, "Maggie Smith"],
     [119702, "Anne, Queen of Great Britain"],
     [236167, "Kelly Reilly"],
-    [23215, "Adele"],
-    [269309, "Talulah Riley"]
+    [23215, "Adele"]
   ],
   "french": [
     [30449, "Avril Lavigne"],
@@ -2635,6 +2635,7 @@
     [67701, "Anna Kendrick"],
     [191719, "Zooey Deschanel"],
     [232072, "Julia Louis-Dreyfus"],
+    [122614, "Renée Zellweger"],
     [159778, "Michelle Pfeiffer"],
     [240541, "Tatyana Ali"],
     [13217306, "Lily James"],
@@ -2651,8 +2652,7 @@
     [273044, "Keke Palmer"],
     [229507, "Jayne Mansfield"],
     [175104, "Jennifer Love Hewitt"],
-    [131324, "Janet Jackson"],
-    [60036, "Heidi Klum"]
+    [131324, "Janet Jackson"]
   ],
   "actress-models": [
     [201994, "Ali Larter"],
@@ -2761,6 +2761,7 @@
     [67701, "Anna Kendrick"],
     [191719, "Zooey Deschanel"],
     [232072, "Julia Louis-Dreyfus"],
+    [122614, "Renée Zellweger"],
     [159778, "Michelle Pfeiffer"],
     [240541, "Tatyana Ali"],
     [207873, "Mary Elizabeth Winstead"],
@@ -2779,8 +2780,7 @@
     [131324, "Janet Jackson"],
     [60036, "Heidi Klum"],
     [230523, "Juliette Lewis"],
-    [434745, "Tinashe"],
-    [130742, "Alanis Morissette"]
+    [434745, "Tinashe"]
   ],
   "american-athletes": [
     [106298476, "Caitlin Clark"],
@@ -2930,17 +2930,17 @@
     [124692773, "Lara Raj"],
     [7708542, "Teyana Taylor"],
     [36290, "Diana Ross"],
+    [11617, "Aaliyah"],
     [190631, "Bette Midler"],
     [237774, "Daveigh Chase"],
+    [124692767, "Daniela Avanzini"],
     [187832, "Mandy Moore"],
     [124692753, "Sophia Laforteza"],
     [44903, "Lindsay Lohan"],
     [49734, "Cass Elliot"],
     [106301562, "Gracie Abrams"],
     [110281146, "Chappell Roan"],
-    [29328, "Brie Larson"],
-    [200194, "Victoria Justice"],
-    [125121, "Aretha Franklin"]
+    [29328, "Brie Larson"]
   ],
   "american-businesswomen": [
     [47899, "Paris Hilton"],

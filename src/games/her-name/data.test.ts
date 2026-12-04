@@ -151,6 +151,16 @@ describe("the categories", () => {
       ["american-pop-singers", "Taylor Swift"],
       ["american-businesswomen", "Martha Stewart"],
       ["died-before-40", "Marilyn Monroe"],
+      // Kinds of singer, presenter, lawyer and activist, not only the general ones.
+      ["singers", "Maria Callas"],
+      ["american-singers", "Aaliyah"],
+      ["broadcasters", "Megyn Kelly"],
+      ["broadcasters", "Erin Andrews"],
+      ["law", "Margaret Thatcher"],
+      ["activists", "Laverne Cox"],
+      ["activists", "Frances Haugen"],
+      ["composers", "Alice Coltrane"],
+      ["british", "Sade"],
       ["american-singers", "Janet Jackson"],
       // Business executives and CEOs, not only "businessperson" and "entrepreneur".
       ["american-businesswomen", "Elizabeth Holmes"],
@@ -206,6 +216,8 @@ describe("the categories", () => {
       ["american-politicians", "Margaret Thatcher"],
       // A politician who was once a business executive.
       ["business", "Margaret Thatcher"],
+      // Singer-songwriters stay out of Composers.
+      ["composers", "Taylor Swift"],
       ["american-businesswomen", "Liz Cheney"],
       ["american-politicians", "Kate McKinnon"],
       ["models-1990-later", "Kate Moss"],

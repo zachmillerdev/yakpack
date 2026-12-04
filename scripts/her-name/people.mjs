@@ -93,6 +93,10 @@ export const CATEGORY_FIXES = {
   },
   // Anne Frank: a "writer" whose diary isn't recorded as a literary work.
   writers: { add: ["Q4583"] },
+  // Alice Coltrane: a jazz composer, left out for also being a singer on Wikidata.
+  composers: { add: ["Q238243"] },
+  // Sade and Tamzin Outhwaite: no citizenship on Wikidata.
+  british: { add: ["Q194187", "Q3143235"] },
   // Catherine the Great: born in Stettin (now Szczecin, Poland), so the Russian Empire rule leaves her out.
   russian: { add: ["Q36450"] },
 };
