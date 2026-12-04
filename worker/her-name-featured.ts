@@ -253,13 +253,20 @@ async function complete(env: Env, page: WikiPage): Promise<FeaturedWoman> {
  * used under fair use), at 500 pixels wide or its own size if smaller.
  */
 export function commonsPhoto(image: PageSummary["originalimage"]): { url: string; file: string } | null {
-  const m = image?.source.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/([0-9a-f])\/([0-9a-f]{2})\/([^/?#]+)/);
+  // The original file ("upload.wikimedia.org/wikipedia/commons/a/a8/Name.jpg"), or since late 2026 often a
+  // thumbnail: "thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Name.jpg/1280px-Name.jpg".
+  const m = image?.source.match(
+    /^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?([0-9a-f])\/([0-9a-f]{2})\/([^/?#]+)/,
+  );
   if (!image || !m) return null;
   const [, a, ab, file] = m;
-  // Thumbnails of SVGs and the like come out as PNGs; only resize the usual photo files.
-  const url =
-    image.width > 500 && /\.(jpe?g|png|webp)$/i.test(file)
-      ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${a}/${ab}/${file}/500px-${file}`
+  // Thumbnails of SVGs and the like come out as PNGs; only resize the usual photo files. Browsers can't show a TIFF
+  // (an old painting's scan, say), so it's always a JPEG thumbnail.
+  const thumb = `https://upload.wikimedia.org/wikipedia/commons/thumb/${a}/${ab}/${file}`;
+  const url = /\.tiff?$/i.test(file)
+    ? `${thumb}/${Math.min(500, image.width)}px-${file}.jpg`
+    : image.width > 500 && /\.(jpe?g|png|webp)$/i.test(file)
+      ? `${thumb}/500px-${file}`
       : `https://upload.wikimedia.org/wikipedia/commons/${a}/${ab}/${file}`;
   return { url, file: decodeURIComponent(file) };
 }
@@ -450,11 +457,15 @@ async function summarize(env: Env, name: string, source: string): Promise<string
       messages: [{ role: "user", content: summaryPrompt(name, source) }],
     });
     if (response.stop_reason !== "end_turn") return null;
-    return response.content
-      .flatMap((b) => (b.type === "text" ? [b.text] : []))
-      .join("")
-      .trim()
-      .replace(/^"|"$/g, "");
+    return (
+      response.content
+        .flatMap((b) => (b.type === "text" ? [b.text] : []))
+        .join("")
+        .trim()
+        .replace(/^"|"$/g, "")
+        // Markdown emphasis ("*Frankenstein*"): the screen shows plain text.
+        .replace(/\*+/g, "")
+    );
   } catch (err) {
     console.error("Woman of the day summary", name, err);
     return null;
