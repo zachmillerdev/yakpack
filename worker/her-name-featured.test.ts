@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commonsPhoto } from "./her-name-featured";
+import { commonsPhoto, crimesPrompt, saysYes } from "./her-name-featured";
 
 describe("Woman of the day's photo", () => {
   it("takes a Commons photo, from its original file or a thumbnail of it", () => {
@@ -29,5 +29,20 @@ describe("Woman of the day's photo", () => {
   it("leaves out photos that aren't on Commons", () => {
     expect(commonsPhoto({ source: "https://upload.wikimedia.org/wikipedia/en/a/a8/Poster.jpg", width: 800 })).toBeNull();
     expect(commonsPhoto(undefined)).toBeNull();
+  });
+});
+
+describe("Woman of the day's crimes check", () => {
+  it("reads Claude's one-word answer", () => {
+    for (const yes of ["Yes", "yes", "**Yes**", "Yes.", " yes\n"]) expect(saysYes(yes), yes).toBe(true);
+    for (const no of ["No", "**No**", "no.", "", "Yesterday", "I'd say yes"]) expect(saysYes(no), no).toBe(false);
+  });
+
+  it("asks about her by name, with her description and article", () => {
+    const prompt = crimesPrompt({ name: "Ann Example", description: "American fraudster", extract: "Ann Example ran a scam." });
+    expect(prompt).toContain("Should Ann Example be left out");
+    expect(prompt).toContain("Wikipedia's description: American fraudster");
+    expect(prompt).toContain("<text>\nAnn Example ran a scam.\n</text>");
+    expect(crimesPrompt({ name: "Ann Example", description: null, extract: "x" })).not.toContain("description:");
   });
 });

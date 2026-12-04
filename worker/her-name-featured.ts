@@ -2,7 +2,8 @@
 // summary, so people learn who she is. The nightly run picks her for each day it picks (today and the week ahead) and
 // saves everything her screen shows (the her_name_featured table), so players never wait on Wikipedia or Claude:
 //   1. Who: the best-known woman from the day's hard category who hasn't been featured yet, from data/featured.json
-//      (Familiar women, +2, made by scripts/her-name/build.mjs; the Worker can't hold the whole list).
+//      (Familiar women, +2, made by scripts/her-name/build.mjs; the Worker can't hold the whole list). Not a woman
+//      known mainly for crimes (Ghislaine Maxwell, a serial killer): Claude (Haiku) is asked about each one first.
 //   2. Her description, opening paragraph and photo from Wikipedia's page summary, and the photo's author and license
 //      from Wikimedia Commons. Only Commons photos (free to reuse); without one the screen shows her initials.
 //   3. Two plain sentences about her, written by Claude (Haiku) from that paragraph alone; if that fails, Wikipedia's
@@ -25,6 +26,8 @@ export const NAMED_HER_SLOT = -2;
 const INTRO_CHARS = 2500;
 /** How many women to look up for a day, for one with a photo. */
 const PHOTO_TRIES = 3;
+/** The most women to look up for a day in all, counting those left out for their crimes. */
+const MAX_LOOKUPS = 10;
 
 /** What Wikipedia and Wikimedia ask automated clients to send. */
 const HEADERS = { "User-Agent": "her-name-daily/1.0", "Api-User-Agent": "her-name-daily/1.0" };
@@ -114,9 +117,14 @@ export async function ensureFeatured(env: Env, through: string): Promise<void> {
     ];
     try {
       // The first of the next few who has a photo (her screen is much better with one), else the first found.
+      // Women known mainly for crimes are skipped and don't count as tries.
       let page: WikiPage | null = null;
-      for (const [id, title] of order.slice(0, PHOTO_TRIES)) {
+      let tries = 0;
+      for (const [id, title] of order.slice(0, MAX_LOOKUPS)) {
+        if (tries === PHOTO_TRIES) break;
         const found = await wikiPage(id, title);
+        if (found && (await knownForCrimes(env, found))) continue;
+        tries++;
         page ??= found;
         if (found?.photo) {
           page = found;
@@ -470,6 +478,47 @@ async function summarize(env: Env, name: string, source: string): Promise<string
     console.error("Woman of the day summary", name, err);
     return null;
   }
+}
+
+/**
+ * Whether she's known mainly for crimes (a murderer, a fraudster, a war criminal), from Claude, so she isn't featured.
+ * If Claude can't be reached, she isn't left out.
+ */
+async function knownForCrimes(env: Env, page: Pick<WikiPage, "name" | "description" | "extract">): Promise<boolean> {
+  if (!env.ANTHROPIC_API_KEY) return false;
+  try {
+    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1 });
+    const response = await client.messages.create({
+      model: SUMMARY_MODEL,
+      max_tokens: 2000,
+      output_config: { effort: "low" },
+      messages: [{ role: "user", content: crimesPrompt(page) }],
+    });
+    const reply = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+    const left = saysYes(reply);
+    if (left) console.log("Woman of the day: left out for crimes", page.name);
+    return left;
+  } catch (err) {
+    console.error("Woman of the day crimes check", page.name, err);
+    return false;
+  }
+}
+
+/** Whether Claude's one-word reply is yes. */
+export const saysYes = (reply: string): boolean => /^\W*yes\b/i.test(reply.trim());
+
+export function crimesPrompt(page: Pick<WikiPage, "name" | "description" | "extract">): string {
+  return `A word game about famous women ends each day by celebrating one woman, so players learn who she is. Should ${page.name} be left out because she is known mainly for crimes or wrongdoing?
+
+${page.description ? `Wikipedia's description: ${page.description}\n\n` : ""}The start of her Wikipedia article:
+
+<text>
+${page.extract}
+</text>
+
+Answer yes if what she's famous for is a crime or wrongdoing: a murderer, an abuser or someone who helped one, a fraudster or con artist, a war criminal, a terrorist, a cult or crime leader. Answer no if she's famous mainly for something else, even if she was once convicted or caused a scandal (an actress jailed for taxes, a TV host jailed for lying to investigators), or if her "crime" is widely seen as brave or unjust to punish (a resistance hero, an activist, a whistleblower).
+
+Reply with one word: yes or no.`;
 }
 
 export function summaryPrompt(name: string, source: string): string {
