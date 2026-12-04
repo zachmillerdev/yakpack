@@ -27,6 +27,12 @@ describe("the women list", () => {
     expect(women.all.slice(0, 1000).map((w) => w.name)).toEqual(expect.arrayContaining(["Taylor Swift", "Marie Curie"]));
   });
 
+  it("has each woman once", () => {
+    // Twice, a guess finds the first copy, which may miss categories the second has (Marilyn Monroe, Died before 40).
+    const ids = women.all.map((w) => w.id);
+    expect(ids.length - new Set(ids).size).toBe(0);
+  });
+
   it("finds famous women the ways people type them", () => {
     const cases = [
       ["Beyonce", "Beyoncé"],
@@ -144,6 +150,8 @@ describe("the categories", () => {
       ["word-first-names", "Grace Kelly"],
       ["american-pop-singers", "Taylor Swift"],
       ["american-businesswomen", "Martha Stewart"],
+      ["died-before-40", "Marilyn Monroe"],
+      ["american-singers", "Janet Jackson"],
       // Business executives and CEOs, not only "businessperson" and "entrepreneur".
       ["american-businesswomen", "Elizabeth Holmes"],
       ["american-businesswomen", "Marissa Mayer"],

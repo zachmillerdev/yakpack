@@ -74,6 +74,8 @@ const rows = await cached("women.json", () =>
     } GROUP BY ?p ?s`),
 );
 const women = [];
+// Wikidata sometimes gives a woman two rows (two sitelink counts while an edit settles): keep one, with every name.
+const byId = new Map();
 for (const r of rows) {
   // Shown as her English Wikipedia article's title (carefully kept, unlike labels, which are sometimes vandalized),
   // without notes like "(musician)"; the Wikidata names all count too.
@@ -83,15 +85,24 @@ for (const r of rows) {
   if (!name || /^Q\d+$/.test(name)) continue; // No usable name: nobody could type her.
   const aliases = new Set([label, r.mulLabel?.value, ...(r.alts?.value ?? "").split("|")].filter(Boolean));
   aliases.delete(name);
-  women.push({
-    id: qid(r.p.value),
+  const id = qid(r.p.value);
+  const twin = byId.get(id);
+  if (twin) {
+    twin.aliases = [...new Set([...twin.aliases, ...aliases])].filter((a) => a !== twin.name);
+    twin.sitelinks = Math.max(twin.sitelinks, Number(r.s.value));
+    continue;
+  }
+  const woman = {
+    id,
     name,
     aliases: [...aliases],
     born: year(r.born?.value),
     died: year(r.died?.value),
     sitelinks: Number(r.s.value),
     title: r.title?.value ?? null,
-  });
+  };
+  byId.set(id, woman);
+  women.push(woman);
 }
 console.log(`  ${women.length} women`);
 

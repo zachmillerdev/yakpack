@@ -32,7 +32,6 @@
     [465826, "Rekha"]
   ],
   "actresses": [
-    [229184, "Lily Collins"],
     [201994, "Ali Larter"],
     [11637, "Judy Garland"],
     [230993, "Jenny McCarthy"],
@@ -61,7 +60,8 @@
     [215976, "Patricia Arquette"],
     [70003, "Sandra Hüller"],
     [187033, "Sally Field"],
-    [372311, "Glenn Close"]
+    [372311, "Glenn Close"],
+    [449402, "Jodie Whittaker"]
   ],
   "singers": [
     [11637, "Judy Garland"],
@@ -448,7 +448,6 @@
     [230308, "Emily Mortimer"]
   ],
   "models": [
-    [229184, "Lily Collins"],
     [201994, "Ali Larter"],
     [230993, "Jenny McCarthy"],
     [165421, "Jacqueline Kennedy Onassis"],
@@ -477,7 +476,8 @@
     [230527, "Natasha Henstridge"],
     [189554, "Katherine Heigl"],
     [124692741, "Manon Bannerman"],
-    [228871, "Carla Gugino"]
+    [228871, "Carla Gugino"],
+    [44077, "Jessica Alba"]
   ],
   "dancers": [
     [439314, "Alicia Vikander"],
@@ -1198,7 +1198,6 @@
     [234080, "Diane Ladd"]
   ],
   "american": [
-    [229184, "Lily Collins"],
     [201994, "Ali Larter"],
     [11637, "Judy Garland"],
     [230993, "Jenny McCarthy"],
@@ -1227,10 +1226,10 @@
     [187033, "Sally Field"],
     [372311, "Glenn Close"],
     [229775, "Bryce Dallas Howard"],
-    [67701, "Anna Kendrick"]
+    [67701, "Anna Kendrick"],
+    [913872, "Bridget Fonda"]
   ],
   "british": [
-    [229184, "Lily Collins"],
     [439314, "Alicia Vikander"],
     [28054, "Judi Dench"],
     [161819, "Julie Andrews"],
@@ -1259,7 +1258,8 @@
     [172653, "Maggie Smith"],
     [119702, "Anne, Queen of Great Britain"],
     [236167, "Kelly Reilly"],
-    [23215, "Adele"]
+    [23215, "Adele"],
+    [269309, "Talulah Riley"]
   ],
   "french": [
     [30449, "Avril Lavigne"],
@@ -1631,7 +1631,6 @@
     [131725, "Joan Baez"]
   ],
   "married-actor": [
-    [229184, "Lily Collins"],
     [201994, "Ali Larter"],
     [11637, "Judy Garland"],
     [230993, "Jenny McCarthy"],
@@ -1660,7 +1659,8 @@
     [159778, "Michelle Pfeiffer"],
     [1535775, "Ruth Kearney"],
     [207873, "Mary Elizabeth Winstead"],
-    [231249, "Kate Mara"]
+    [231249, "Kate Mara"],
+    [264748, "Selma Blair"]
   ],
   "born-1940-1959": [
     [102124, "Sigourney Weaver"],
@@ -1759,7 +1759,6 @@
     [20670730, "Lily-Rose Depp"]
   ],
   "born-1970-1989": [
-    [229184, "Lily Collins"],
     [201994, "Ali Larter"],
     [230993, "Jenny McCarthy"],
     [439314, "Alicia Vikander"],
@@ -1788,7 +1787,8 @@
     [240541, "Tatyana Ali"],
     [13217306, "Lily James"],
     [207873, "Mary Elizabeth Winstead"],
-    [231249, "Kate Mara"]
+    [231249, "Kate Mara"],
+    [168763, "Liv Tyler"]
   ],
   "born-1970s": [
     [201994, "Ali Larter"],
@@ -1823,7 +1823,6 @@
     [42770663, "Keisha Lance Bottoms"]
   ],
   "born-1980s": [
-    [229184, "Lily Collins"],
     [439314, "Alicia Vikander"],
     [30449, "Avril Lavigne"],
     [254947, "Riley Keough"],
@@ -1852,7 +1851,8 @@
     [15306031, "Awkwafina"],
     [152208, "Gisele Bündchen"],
     [231237, "Karen Gillan"],
-    [117066641, "Ms. Rachel"]
+    [117066641, "Ms. Rachel"],
+    [44077, "Jessica Alba"]
   ],
   "alive-over-80": [
     [28054, "Judi Dench"],
@@ -1960,7 +1960,6 @@
     [131631266, "Sienna Spiro"],
     [131814, "Tina Turner"],
     [131324, "Janet Jackson"],
-    [131324, "Janet Jackson"],
     [199801, "Cindy Crawford"],
     [16235655, "Maika Monroe"],
     [185654, "Gal Gadot"],
@@ -1980,7 +1979,8 @@
     [2597050, "Marla Maples"],
     [223281, "Laura Linney"],
     [62975, "Sharon Stone"],
-    [229048, "Melissa McCarthy"]
+    [229048, "Melissa McCarthy"],
+    [22977821, "Sistine Stallone"]
   ],
   "letter-a": [
     [201994, "Ali Larter"],
@@ -2288,7 +2288,6 @@
     [229507, "Jayne Mansfield"],
     [175104, "Jennifer Love Hewitt"],
     [131324, "Janet Jackson"],
-    [131324, "Janet Jackson"],
     [230523, "Juliette Lewis"],
     [232646, "Julianne Hough"],
     [120366, "Jeanne Tripplehorn"],
@@ -2300,7 +2299,8 @@
     [205314, "Janet Leigh"],
     [495549, "Jennifer Tilly"],
     [16567346, "Jodie Comer"],
-    [900719, "Jaime Winstone"]
+    [900719, "Jaime Winstone"],
+    [2660811, "Judy Sheindlin"]
   ],
   "letter-k": [
     [22673974, "Kaia Gerber"],
@@ -2335,7 +2335,6 @@
     [56016, "Katharine Hepburn"]
   ],
   "letter-l": [
-    [229184, "Lily Collins"],
     [228755, "Lauren Graham"],
     [13217306, "Lily James"],
     [168763, "Liv Tyler"],
@@ -2364,7 +2363,8 @@
     [188375, "Lucy Liu"],
     [58735, "Lily Allen"],
     [208214, "Linda Hamilton"],
-    [229560, "Lauren Holly"]
+    [229560, "Lauren Holly"],
+    [179041, "Lisa Kudrow"]
   ],
   "letter-m": [
     [7186, "Marie Curie"],
@@ -2655,7 +2655,6 @@
     [60036, "Heidi Klum"]
   ],
   "actress-models": [
-    [229184, "Lily Collins"],
     [201994, "Ali Larter"],
     [230993, "Jenny McCarthy"],
     [22673974, "Kaia Gerber"],
@@ -2684,7 +2683,8 @@
     [44077, "Jessica Alba"],
     [229507, "Jayne Mansfield"],
     [131324, "Janet Jackson"],
-    [60036, "Heidi Klum"]
+    [60036, "Heidi Klum"],
+    [108883717, "Emma Laird"]
   ],
   "singer-instrumentalists": [
     [193982, "Sinéad O'Connor"],
@@ -2719,7 +2719,6 @@
     [192410, "Jennifer Hudson"]
   ],
   "british-actresses": [
-    [229184, "Lily Collins"],
     [439314, "Alicia Vikander"],
     [28054, "Judi Dench"],
     [161819, "Julie Andrews"],
@@ -2748,7 +2747,8 @@
     [231310, "Helen McCrory"],
     [104524140, "Ruby Stokes"],
     [6159535, "Vanessa Kirby"],
-    [3304414, "Michelle Keegan"]
+    [3304414, "Michelle Keegan"],
+    [27864271, "Tanya Reynolds"]
   ],
   "american-singers": [
     [11637, "Judy Garland"],
@@ -3124,7 +3124,6 @@
     [234131, "Joely Richardson"],
     [229572, "Kyra Sedgwick"],
     [131324, "Janet Jackson"],
-    [131324, "Janet Jackson"],
     [199801, "Cindy Crawford"],
     [189400, "Brooke Shields"],
     [120366, "Jeanne Tripplehorn"],
@@ -3132,7 +3131,8 @@
     [207596, "Daryl Hannah"],
     [272946, "Joan Cusack"],
     [231310, "Helen McCrory"],
-    [222071, "Courtney Love"]
+    [222071, "Courtney Love"],
+    [12927, "Marine Le Pen"]
   ],
   "died-2010s": [
     [125121, "Aretha Franklin"],
@@ -3231,7 +3231,6 @@
     [56876940, "Kirby Howell-Baptiste"]
   ],
   "word-first-names": [
-    [229184, "Lily Collins"],
     [228717, "Rose Byrne"],
     [229166, "Amber Heard"],
     [209094, "Robin Tunney"],
@@ -3260,6 +3259,7 @@
     [229271, "Lily Tomlin"],
     [234447, "Felicity Jones"],
     [266568, "Heather Mills"],
-    [105660, "Holly Hunter"]
+    [105660, "Holly Hunter"],
+    [122194407, "Ruby Franke"]
   ]
 }
