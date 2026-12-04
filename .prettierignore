@@ -15,3 +15,6 @@ src/games/dibs/data/
 
 # Offside's players: built by scripts/offside/build.mjs, one player per line.
 src/games/offside/data/players.json
+
+# Fonts: made by scripts/fonts.mjs from Google Fonts.
+src/styles/fonts.css

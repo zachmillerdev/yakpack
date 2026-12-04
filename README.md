@@ -258,6 +258,8 @@ The grader reads the same puzzle files, including each puzzle's `gradingNotes`, 
 
 Styles use CSS Modules: each component imports its own `Name.module.css`, and class names are scoped to that component automatically. Each page defines its colours and fonts as CSS variables on its outer element (`.page` in `Home.module.css`, `YakPack.module.css` and `ThinkTwice.module.css`), including dark mode; use those variables instead of hard-coded colours.
 
+Fonts are Google Fonts copied into the repo (`src/styles/fonts/`, with `fonts.css`), so pages don't wait on a second site and browsers keep the files for a year. Browsers download only the fonts a page shows. To add or change one, edit `FAMILIES` in `scripts/fonts.mjs` and run `node scripts/fonts.mjs`.
+
 Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
 ### Dailies: Slice's Daily pie, Ballpark's Daily lineup, Her name's Daily roll call, Dibs' Daily and Offside's Daily lineup
@@ -350,7 +352,7 @@ The API key must be saved in the Cloudflare dashboard as a **Secret** named `ANT
 
 To change the grading model or the rate limit, edit `MODEL` or `[ratelimits.simple]` in `wrangler.toml`.
 
-Routing: any address that isn't a built file, like `/think-twice`, is served the app's `index.html` (the `single-page-application` setting in `wrangler.toml`), and the app shows the right page. `/api/*` and the pages listed in `run_worker_first` reach the Worker first (for link previews).
+Routing: any address that isn't a built file, like `/think-twice`, goes to the Worker, which serves the app's `index.html` (`servePage`), and the app shows the right page. A missing file under `/assets/` gets a 404 instead, which browsers don't keep: built files are kept for a year, so a page there in its place would break the site for that browser. `/api/*` and the pages listed in `run_worker_first` reach the Worker first (for link previews).
 
 Domains: `wrangler.toml` lists yakpack.fun and www.yakpack.fun (which the Worker redirects to the bare domain). A domain must be added to the same Cloudflare account (and active) before a deploy that lists it, or the deploy fails. The Worker is called `yakpack` in Cloudflare; `name` in `wrangler.toml` must match it, or a deploy creates a new Worker.
 

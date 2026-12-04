@@ -179,9 +179,19 @@ async function resultsPreview(env: Env, game: Preview & { name: string }, id: st
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** The app's index.html for this page, with its preview put in. Anything that isn't the app's HTML passes through. */
+/**
+ * The app's index.html for this page, with its preview put in. Anything that isn't the app's HTML passes through.
+ *
+ * Also every address that isn't a file (wrangler.toml: not_found_handling). A built file that isn't there (an old page
+ * asking after a deploy, or a new one asking a server still on the old one for a moment) gets a 404 that isn't kept: if
+ * it got the page, browsers would keep that as the file for a year (public/_headers) and the site would stay broken.
+ */
 export async function servePage(request: Request, env: Env): Promise<Response> {
-  const page = await env.ASSETS.fetch(request);
+  if (new URL(request.url).pathname.startsWith("/assets/")) {
+    return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
+  }
+  let page = await env.ASSETS.fetch(request);
+  if (page.status === 404) page = await env.ASSETS.fetch(new Request(new URL("/", request.url), request));
   if (request.method !== "GET" || !page.headers.get("content-type")?.includes("text/html")) return page;
 
   const url = new URL(request.url);

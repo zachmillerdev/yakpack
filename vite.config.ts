@@ -27,6 +27,8 @@ export default defineConfig({
     // TV browsers are old (LG's are Chromium 87, see README "Testing on a TV"): keep the CSS fallbacks they need, like
     // `min-height: 100vh` before `100dvh`, which the build drops for newer browsers alone.
     cssTarget: ["chrome87", "edge111", "firefox114", "safari16.4"],
+    // Small files go inline, except fonts: a page downloads only the fonts it shows, but everything inline in the CSS.
+    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
   },
   server: {
     // `npm run dev` runs the app on 5173 and the Worker (wrangler dev) on 8787; send /api requests (including
