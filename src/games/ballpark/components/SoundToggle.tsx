@@ -1,21 +1,24 @@
-import { play, setMuted, useMuted } from "../../../lib/sound";
+import { setMuted, soundOn, soundState, useSoundState, wokenByTap } from "../../../lib/sound";
 import ui from "./ui.module.css";
 
-/** Turns the game's sound effects on or off on this device (remembered for next time). Used by every room. */
+/**
+ * Turns the game's sound effects on or off on this device (remembered for next time). Used by every room. It shows off
+ * while the browser hasn't let the page play sound yet (after a reload, until a tap), since that's what you hear; one
+ * tap then brings sound back, with a tick (so you hear how loud it is).
+ */
 export default function SoundToggle({ className = "" }: { className?: string }) {
-  const muted = useMuted();
-  const toggle = () => {
-    setMuted(!muted);
-    // A tick to confirm sound is on (and so you hear how loud it is).
-    if (muted) play("tick");
-  };
+  const state = useSoundState();
+  const muted = state !== "on";
+  // The tap itself starts sound (sound.ts listens for every tap) before the click arrives: a tap that brought sound
+  // back mustn't then turn it off.
+  const toggle = () => (soundState() === "on" && !wokenByTap() ? setMuted(true) : soundOn());
   return (
     <button
       className={`${ui.btn} ${ui.iconBtn} ${className}`}
       type="button"
       aria-pressed={!muted}
       aria-label={muted ? "Turn sound on" : "Turn sound off"}
-      title={muted ? "Sound is off" : "Sound is on"}
+      title={state === "waiting" ? "Tap for sound" : muted ? "Sound is off" : "Sound is on"}
       onClick={toggle}
     >
       <svg

@@ -94,18 +94,48 @@ export function setMuted(value: boolean): void {
   } catch {
     // Private windows and the like: the choice just lasts until the page closes.
   }
+  changed();
+}
+
+/** Tell the sound buttons something changed: the setting, or whether sound can play. */
+function changed(): void {
   listeners.forEach((l) => l());
 }
 
-/** Whether sound is muted on this device, for the toggle button. */
-export function useMuted(): boolean {
+/**
+ * What the sound button shows: "on", "off" (muted), or "waiting": not muted, but the browser hasn't let the page play
+ * sound yet (a reload, or back on the page on an iPhone, until the next tap). The button shows that as off, which is
+ * what you hear, and a tap on it brings sound back.
+ */
+export type SoundState = "on" | "off" | "waiting";
+
+export function soundState(): SoundState {
+  if (muted) return "off";
+  return ctx?.state === "running" ? "on" : "waiting";
+}
+
+/** The sound button's state (see SoundState), kept up to date. */
+export function useSoundState(): SoundState {
   return useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    isMuted,
-    () => false,
+    soundState,
+    () => "on",
+  );
+}
+
+/** Switch sound on, from a tap on the sound button: unmuted, and started if it was waiting, with a tick to say so. */
+export function soundOn(): void {
+  setMuted(false);
+  unlock();
+  const c = ctx;
+  if (!c) return;
+  if (c.state === "running") return play("tick");
+  void c.resume().then(
+    () => play("tick"),
+    () => {},
   );
 }
 
@@ -135,6 +165,7 @@ function retire(): void {
   ctx = null;
   master = null;
   void old.close().catch(() => {});
+  changed();
 }
 
 /** Make the audio engine, if this browser has one. */
@@ -148,6 +179,7 @@ function makeEngine(): AudioContext | null {
     if (engine !== ctx) return;
     if (engine.state === "running") wasRunning = true;
     else if (wasRunning) stale = true;
+    changed();
   });
   master = ctx.createGain();
   master.gain.value = MASTER_VOLUME;
@@ -162,11 +194,24 @@ function makeEngine(): AudioContext | null {
   const trim = ctx.createGain();
   trim.gain.value = 0.66;
   master.connect(limiter).connect(trim).connect(ctx.destination);
+  changed();
   return engine;
+}
+
+/** When a tap last found sound waiting (see wokenByTap). */
+let wokeAt = -Infinity;
+
+/**
+ * Whether the tap going on now is the one that started sound: then the sound button, which hears about the tap after
+ * sound.ts does, knows it showed off when it was tapped.
+ */
+export function wokenByTap(): boolean {
+  return performance.now() - wokeAt < 1000;
 }
 
 /** Start (or wake) the audio engine. Only works from a tap or key press, so it's called on every one. */
 function unlock(): void {
+  if (soundState() === "waiting") wokeAt = performance.now();
   try {
     if (stale) {
       stale = false;
@@ -205,8 +250,11 @@ function setSession(type: "playback" | "auto"): void {
 
 if (typeof window !== "undefined") {
   setSession("playback");
-  // The end of a tap is what phones count as "the player did something" (the start of one doesn't count on iPhones).
-  for (const type of ["pointerup", "touchend", "click", "keydown"]) window.addEventListener(type, unlock, { capture: true, passive: true });
+  // The end of a tap is what phones count as "the player did something" (the start of one doesn't count on iPhones). The
+  // start is tried too: a drag (tracing a word in Dibs) doesn't count as a tap when it ends, and after a reload or a
+  // return to the page mid-round, the grid may be all that's touched. Browsers that allow it start sound then.
+  for (const type of ["pointerdown", "touchstart", "pointerup", "touchend", "click", "keydown"])
+    window.addEventListener(type, unlock, { capture: true, passive: true });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       if (ctx) {
