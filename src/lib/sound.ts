@@ -109,13 +109,50 @@ export function useMuted(): boolean {
   );
 }
 
+/**
+ * Whether the engine should be swapped for a new one at the next tap. After the page is hidden (another tab, another
+ * app, the phone locked) or the phone pauses the engine (a call), phones can bring it back with a much bigger buffer,
+ * and every sound then comes out a second or two late until a reload. A new engine starts with the usual small one.
+ */
+let stale = false;
+
+/** Close the engine (and what plays through it), so the next unlock makes a new one. Recordings carry over. */
+function retire(): void {
+  if (!ctx) return;
+  if (music) silenceMusic(music);
+  if (awakeSound) {
+    try {
+      awakeSound.stop();
+    } catch {
+      // Already stopped.
+    }
+    awakeSound = null;
+  }
+  const old = ctx;
+  ctx = null;
+  master = null;
+  void old.close().catch(() => {});
+}
+
 /** Start (or wake) the audio engine. Only works from a tap or key press, so it's called on every one. */
 function unlock(): void {
   try {
+    if (stale) {
+      stale = false;
+      retire();
+    }
     if (!ctx) {
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) return;
-      ctx = new Ctor();
+      const engine = new Ctor();
+      ctx = engine;
+      // Paused by the phone after it had been playing (a call, Siri): due for a new engine at the next tap.
+      let wasRunning = false;
+      engine.addEventListener("statechange", () => {
+        if (engine !== ctx) return;
+        if (engine.state === "running") wasRunning = true;
+        else if (wasRunning) stale = true;
+      });
       master = ctx.createGain();
       master.gain.value = MASTER_VOLUME;
       // A limiter, so a hard hit (or two sounds at once) is loud without distorting.
@@ -155,9 +192,12 @@ if (typeof window !== "undefined") {
   }
   // The end of a tap is what phones count as "the player did something" (the start of one doesn't count on iPhones).
   for (const type of ["pointerup", "touchend", "click", "keydown"]) window.addEventListener(type, unlock, { capture: true, passive: true });
-  // Coming back to the page (a phone call, switching apps) can leave sound paused: wake it if the browser allows.
+  // Coming back to the page (a phone call, switching apps) can leave sound paused: wake it if the browser allows, until
+  // the next tap swaps in a new engine (see stale). A TV, never tapped, keeps the one it has.
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
+    if (document.hidden) {
+      if (ctx) stale = true;
+    } else if (ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
   });
 }
 
