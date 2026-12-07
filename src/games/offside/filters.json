@@ -776,24 +776,28 @@
     "id": "played-with-messi",
     "trait": "teammate",
     "player": "28003",
+    "retired": true,
     "name": "Messi"
   },
   {
     "id": "played-with-ronaldo",
     "trait": "teammate",
     "player": "8198",
+    "retired": true,
     "name": "Ronaldo"
   },
   {
     "id": "played-with-ibrahimovic",
     "trait": "teammate",
     "player": "3455",
+    "retired": true,
     "name": "Zlatan"
   },
   {
     "id": "played-with-neymar",
     "trait": "teammate",
     "player": "68290",
+    "retired": true,
     "name": "Neymar"
   },
   {
@@ -812,6 +816,7 @@
     "id": "played-with-haaland",
     "trait": "teammate",
     "player": "418560",
+    "retired": true,
     "name": "Haaland"
   },
   {

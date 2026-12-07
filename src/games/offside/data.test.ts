@@ -177,6 +177,9 @@ describe("questions", () => {
       expect(Math.max(...q.best.map((id) => value(q, id))), q.id).toBeGreaterThanOrEqual(3);
       expect(q.most, q.id).not.toMatch(/^(reds|clubs)$/);
     }
+    // Teammate rounds only for stars whose clubs since 2012 are all in the data.
+    for (const q of [...DAILY_QUESTIONS, ...FRIENDS_QUESTIONS])
+      expect(q.filter ? getFilter(q.filter)?.retired : undefined, q.id).toBeFalsy();
     // Transfer fees are missing for everyone whose last season was 2022 or earlier (Higuaín, Bale).
     for (const q of [...DAILY_QUESTIONS, ...FRIENDS_QUESTIONS]) expect([q.most, q.limited], q.id).not.toContain("fees");
     for (const q of DAILY_QUESTIONS.filter((q) => q.filter))
@@ -341,7 +344,7 @@ describe("labels", () => {
         "Played for Real Madrid or Inter",
         "Played for Man Utd or Man City",
         "Played for Monaco",
-        "Played with Messi",
+        "Club teammate of Messi",
         "Played under Guardiola",
         "Wore the number 10",
       ]),

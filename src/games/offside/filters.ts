@@ -50,6 +50,8 @@ export type Trait =
  * including `to`): years, inches for height, the seasons a window counts (by the year they started, at one `club`, in one
  * `league` or anywhere) or the ages it counts (on 1 August). A teammate filter names its star's `player` id, a manager
  * filter its manager (`is`, as Transfermarkt names them), both with the `name` a rule shows; a number filter its number.
+ * A `retired` filter gets no new rounds but still shows in past games: teammate filters for stars who played outside the
+ * data (Messi in the US, Ronaldo in Saudi Arabia), where "played with" would miss teammates players know.
  */
 export interface Filter {
   id: string;
@@ -62,6 +64,7 @@ export interface Filter {
   clubs?: string[];
   player?: string;
   name?: string;
+  retired?: boolean;
 }
 
 export const FILTERS = FILTERS_JSON as Filter[];
@@ -282,7 +285,7 @@ export function filterLabel(f: Filter): string {
     case "titleSeasons":
       return "Title-winning seasons only";
     case "teammate":
-      return `Played with ${f.name}`;
+      return `Club teammate of ${f.name}`;
     case "manager":
       return `Played under ${f.name}`;
     case "number":

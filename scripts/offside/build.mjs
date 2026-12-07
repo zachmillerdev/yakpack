@@ -684,7 +684,8 @@ for (const [most, limited, limits] of FRIENDS) {
 // filtered list. Anyone can be picked (a pick that doesn't fit scores nothing), but only players we know enough about. A
 // filter that doesn't change the best answer, leaves too few players to choose from, or too few who have any of the
 // stat, is skipped.
-const ofKind = (...traits) => FILTERS.filter((f) => traits.includes(f.trait)).map((f) => f.id);
+// Retired filters (see filters.ts) get no rounds.
+const ofKind = (...traits) => FILTERS.filter((f) => !f.retired && traits.includes(f.trait)).map((f) => f.id);
 const windows = (test) => FILTERS.filter((f) => f.trait === "window" && test(f)).map((f) => f.id);
 const SINGLE_SEASONS = windows((f) => f.from != null && f.to - f.from === 1);
 const SPANS = [...windows((f) => f.from != null && f.to - f.from > 1), ...ofKind("age", "titleSeasons")];
@@ -722,7 +723,7 @@ const ROUNDS = [
     "penalties",
     "headers",
   ].map((m) => [m, [...CLUBS, ...LEAGUE]]),
-  // Who they played with, under, and in: "Played with Messi", "Played under Guardiola", "Wore the number 10".
+  // Who they played with, under, and in: "Club teammate of Kane", "Played under Guardiola", "Wore the number 10".
   ...[
     "goals",
     "games",

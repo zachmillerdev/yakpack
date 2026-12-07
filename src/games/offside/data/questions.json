@@ -7876,34 +7876,6 @@
       "bestScore": 235
     },
     {
-      "id": "goals-only-played-with-messi",
-      "most": "goals",
-      "filter": "played-with-messi",
-      "best": ["342229", "44352", "125781", "68290", "68863"],
-      "bestScore": 962
-    },
-    {
-      "id": "goals-only-played-with-ronaldo",
-      "most": "goals",
-      "filter": "played-with-ronaldo",
-      "best": ["18922", "48280", "39153", "206050", "128223"],
-      "bestScore": 782
-    },
-    {
-      "id": "goals-only-played-with-ibrahimovic",
-      "most": "goals",
-      "filter": "played-with-ibrahimovic",
-      "best": ["96341", "48280", "82442", "40433", "27389"],
-      "bestScore": 759
-    },
-    {
-      "id": "goals-only-played-with-neymar",
-      "most": "goals",
-      "filter": "played-with-neymar",
-      "best": ["28003", "342229", "44352", "48280", "68863"],
-      "bestScore": 1132
-    },
-    {
       "id": "goals-only-played-with-lewandowski",
       "most": "goals",
       "filter": "played-with-lewandowski",
@@ -7916,13 +7888,6 @@
       "filter": "played-with-mbappe",
       "best": ["28003", "48280", "68290", "68863", "39152"],
       "bestScore": 912
-    },
-    {
-      "id": "goals-only-played-with-haaland",
-      "most": "goals",
-      "filter": "played-with-haaland",
-      "best": ["35207", "88755", "171424", "187492", "126716"],
-      "bestScore": 456
     },
     {
       "id": "goals-only-played-with-kane",
@@ -8016,34 +7981,6 @@
       "bestScore": 1318
     },
     {
-      "id": "games-only-played-with-messi",
-      "most": "games",
-      "filter": "played-with-messi",
-      "best": ["125781", "126665", "65278", "40433", "32467"],
-      "bestScore": 2126
-    },
-    {
-      "id": "games-only-played-with-ronaldo",
-      "most": "games",
-      "filter": "played-with-ronaldo",
-      "best": ["59377", "27992", "128223", "69633", "182913"],
-      "bestScore": 2046
-    },
-    {
-      "id": "games-only-played-with-ibrahimovic",
-      "most": "games",
-      "filter": "played-with-ibrahimovic",
-      "best": ["59377", "96341", "126414", "40433", "55735"],
-      "bestScore": 2073
-    },
-    {
-      "id": "games-only-played-with-neymar",
-      "most": "games",
-      "filter": "played-with-neymar",
-      "best": ["126665", "65278", "40433", "32467", "182913"],
-      "bestScore": 2013
-    },
-    {
       "id": "games-only-played-with-lewandowski",
       "most": "games",
       "filter": "played-with-lewandowski",
@@ -8056,13 +7993,6 @@
       "filter": "played-with-mbappe",
       "best": ["108390", "27992", "126665", "241641", "182913"],
       "bestScore": 2070
-    },
-    {
-      "id": "games-only-played-with-haaland",
-      "most": "games",
-      "filter": "played-with-haaland",
-      "best": ["241641", "95424", "88755", "187492", "51471"],
-      "bestScore": 1943
     },
     {
       "id": "games-only-played-with-kane",
@@ -8156,34 +8086,6 @@
       "bestScore": 2190
     },
     {
-      "id": "assists-only-played-with-messi",
-      "most": "assists",
-      "filter": "played-with-messi",
-      "best": ["45320", "44352", "68290", "125781", "40433"],
-      "bestScore": 507
-    },
-    {
-      "id": "assists-only-played-with-ronaldo",
-      "most": "assists",
-      "filter": "played-with-ronaldo",
-      "best": ["45320", "18922", "69633", "240306", "31909"],
-      "bestScore": 482
-    },
-    {
-      "id": "assists-only-played-with-ibrahimovic",
-      "most": "assists",
-      "filter": "played-with-ibrahimovic",
-      "best": ["45320", "55735", "126414", "40433", "96341"],
-      "bestScore": 456
-    },
-    {
-      "id": "assists-only-played-with-neymar",
-      "most": "assists",
-      "filter": "played-with-neymar",
-      "best": ["28003", "45320", "44352", "40433", "342229"],
-      "bestScore": 561
-    },
-    {
       "id": "assists-only-played-with-lewandowski",
       "most": "assists",
       "filter": "played-with-lewandowski",
@@ -8196,13 +8098,6 @@
       "filter": "played-with-mbappe",
       "best": ["28003", "45320", "68290", "288230", "27992"],
       "bestScore": 529
-    },
-    {
-      "id": "assists-only-played-with-haaland",
-      "most": "assists",
-      "filter": "played-with-haaland",
-      "best": ["88755", "35207", "187492", "241641", "401173"],
-      "bestScore": 479
     },
     {
       "id": "assists-only-played-with-kane",
@@ -8296,34 +8191,6 @@
       "bestScore": 560
     },
     {
-      "id": "titles-only-played-with-messi",
-      "most": "titles",
-      "filter": "played-with-messi",
-      "best": ["181767", "102558", "37666", "126719", "60444"],
-      "bestScore": 44
-    },
-    {
-      "id": "titles-only-played-with-ronaldo",
-      "most": "titles",
-      "filter": "played-with-ronaldo",
-      "best": ["5023", "182913", "7109", "33923", "29260"],
-      "bestScore": 36
-    },
-    {
-      "id": "titles-only-played-with-ibrahimovic",
-      "most": "titles",
-      "filter": "played-with-ibrahimovic",
-      "best": ["181767", "243714", "102558", "182913", "33923"],
-      "bestScore": 44
-    },
-    {
-      "id": "titles-only-played-with-neymar",
-      "most": "titles",
-      "filter": "played-with-neymar",
-      "best": ["181767", "102558", "5023", "126719", "182913"],
-      "bestScore": 43
-    },
-    {
       "id": "titles-only-played-with-lewandowski",
       "most": "titles",
       "filter": "played-with-lewandowski",
@@ -8336,13 +8203,6 @@
       "filter": "played-with-mbappe",
       "best": ["59016", "181767", "102558", "5023", "126719"],
       "bestScore": 47
-    },
-    {
-      "id": "titles-only-played-with-haaland",
-      "most": "titles",
-      "filter": "played-with-haaland",
-      "best": ["241641", "398073", "238223", "182712", "186590"],
-      "bestScore": 31
     },
     {
       "id": "titles-only-played-with-kane",
@@ -8408,34 +8268,6 @@
       "bestScore": 35
     },
     {
-      "id": "clGoals-only-played-with-messi",
-      "most": "clGoals",
-      "filter": "played-with-messi",
-      "best": ["342229", "125781", "68290", "288230", "44352"],
-      "bestScore": 210
-    },
-    {
-      "id": "clGoals-only-played-with-ronaldo",
-      "most": "clGoals",
-      "filter": "played-with-ronaldo",
-      "best": ["18922", "48280", "128223", "34572", "45320"],
-      "bestScore": 163
-    },
-    {
-      "id": "clGoals-only-played-with-ibrahimovic",
-      "most": "clGoals",
-      "filter": "played-with-ibrahimovic",
-      "best": ["48280", "82442", "34572", "45320", "96341"],
-      "bestScore": 112
-    },
-    {
-      "id": "clGoals-only-played-with-neymar",
-      "most": "clGoals",
-      "filter": "played-with-neymar",
-      "best": ["28003", "342229", "48280", "44352", "45320"],
-      "bestScore": 223
-    },
-    {
       "id": "clGoals-only-played-with-lewandowski",
       "most": "clGoals",
       "filter": "played-with-lewandowski",
@@ -8448,13 +8280,6 @@
       "filter": "played-with-mbappe",
       "best": ["28003", "68290", "371998", "48280", "288230"],
       "bestScore": 212
-    },
-    {
-      "id": "clGoals-only-played-with-haaland",
-      "most": "clGoals",
-      "filter": "played-with-haaland",
-      "best": ["576024", "35207", "406635", "171424", "241641"],
-      "bestScore": 106
     },
     {
       "id": "clGoals-only-played-with-kane",
@@ -8534,34 +8359,6 @@
       "bestScore": 280
     },
     {
-      "id": "clApps-only-played-with-messi",
-      "most": "clApps",
-      "filter": "played-with-messi",
-      "best": ["181767", "125781", "342229", "45320", "65230"],
-      "bestScore": 521
-    },
-    {
-      "id": "clApps-only-played-with-ronaldo",
-      "most": "clApps",
-      "filter": "played-with-ronaldo",
-      "best": ["27992", "31909", "18922", "138927", "45320"],
-      "bestScore": 563
-    },
-    {
-      "id": "clApps-only-played-with-ibrahimovic",
-      "most": "clApps",
-      "filter": "played-with-ibrahimovic",
-      "best": ["181767", "45320", "29241", "102558", "40433"],
-      "bestScore": 449
-    },
-    {
-      "id": "clApps-only-played-with-neymar",
-      "most": "clApps",
-      "filter": "played-with-neymar",
-      "best": ["181767", "342229", "28003", "45320", "65230"],
-      "bestScore": 496
-    },
-    {
       "id": "clApps-only-played-with-lewandowski",
       "most": "clApps",
       "filter": "played-with-lewandowski",
@@ -8574,13 +8371,6 @@
       "filter": "played-with-mbappe",
       "best": ["27992", "181767", "59016", "241641", "108390"],
       "bestScore": 571
-    },
-    {
-      "id": "clApps-only-played-with-haaland",
-      "most": "clApps",
-      "filter": "played-with-haaland",
-      "best": ["53622", "241641", "238223", "39728", "187492"],
-      "bestScore": 469
     },
     {
       "id": "clApps-only-played-with-kane",
@@ -8660,20 +8450,6 @@
       "bestScore": 516
     },
     {
-      "id": "clTitles-only-played-with-messi",
-      "most": "clTitles",
-      "filter": "played-with-messi",
-      "best": ["25557", "79422", "398073", "34495", "7600"],
-      "bestScore": 11
-    },
-    {
-      "id": "clTitles-only-played-with-neymar",
-      "most": "clTitles",
-      "filter": "played-with-neymar",
-      "best": ["25557", "79422", "398073", "134936", "34495"],
-      "bestScore": 12
-    },
-    {
       "id": "clTitles-only-played-with-lewandowski",
       "most": "clTitles",
       "filter": "played-with-lewandowski",
@@ -8686,13 +8462,6 @@
       "filter": "played-with-mbappe",
       "best": ["138927", "27992", "221316", "59016", "296622"],
       "bestScore": 25
-    },
-    {
-      "id": "clTitles-only-played-with-haaland",
-      "most": "clTitles",
-      "filter": "played-with-haaland",
-      "best": ["51471", "398073", "176553", "241641", "568177"],
-      "bestScore": 9
     },
     {
       "id": "clTitles-only-played-under-guardiola",
@@ -8744,34 +8513,6 @@
       "bestScore": 17
     },
     {
-      "id": "peakValue-only-played-with-messi",
-      "most": "peakValue",
-      "filter": "played-with-messi",
-      "best": ["342229", "68290", "125781", "683840", "80444"],
-      "bestScore": 830
-    },
-    {
-      "id": "peakValue-only-played-with-ronaldo",
-      "most": "peakValue",
-      "filter": "played-with-ronaldo",
-      "best": ["401173", "316264", "206050", "69633", "122153"],
-      "bestScore": 550
-    },
-    {
-      "id": "peakValue-only-played-with-ibrahimovic",
-      "most": "peakValue",
-      "filter": "played-with-ibrahimovic",
-      "best": ["122153", "96341", "357164", "258923", "344381"],
-      "bestScore": 455
-    },
-    {
-      "id": "peakValue-only-played-with-neymar",
-      "most": "peakValue",
-      "filter": "played-with-neymar",
-      "best": ["342229", "28003", "487469", "68863", "709726"],
-      "bestScore": 710
-    },
-    {
       "id": "peakValue-only-played-with-lewandowski",
       "most": "peakValue",
       "filter": "played-with-lewandowski",
@@ -8784,13 +8525,6 @@
       "filter": "played-with-mbappe",
       "best": ["371998", "581678", "28003", "68290", "487469"],
       "bestScore": 880
-    },
-    {
-      "id": "peakValue-only-played-with-haaland",
-      "most": "peakValue",
-      "filter": "played-with-haaland",
-      "best": ["581678", "88755", "406635", "568177", "401173"],
-      "bestScore": 740
     },
     {
       "id": "peakValue-only-played-with-kane",
@@ -8863,34 +8597,6 @@
       "bestScore": 910
     },
     {
-      "id": "wins-only-played-with-messi",
-      "most": "wins",
-      "filter": "played-with-messi",
-      "best": ["125781", "65230", "181767", "65278", "40433"],
-      "bestScore": 1278
-    },
-    {
-      "id": "wins-only-played-with-ronaldo",
-      "most": "wins",
-      "filter": "played-with-ronaldo",
-      "best": ["27992", "31909", "182913", "128223", "18922"],
-      "bestScore": 1255
-    },
-    {
-      "id": "wins-only-played-with-ibrahimovic",
-      "most": "wins",
-      "filter": "played-with-ibrahimovic",
-      "best": ["181767", "182913", "40433", "59377", "96341"],
-      "bestScore": 1192
-    },
-    {
-      "id": "wins-only-played-with-neymar",
-      "most": "wins",
-      "filter": "played-with-neymar",
-      "best": ["28003", "65230", "181767", "182913", "65278"],
-      "bestScore": 1261
-    },
-    {
       "id": "wins-only-played-with-lewandowski",
       "most": "wins",
       "filter": "played-with-lewandowski",
@@ -8903,13 +8609,6 @@
       "filter": "played-with-mbappe",
       "best": ["27992", "108390", "241641", "28003", "59016"],
       "bestScore": 1358
-    },
-    {
-      "id": "wins-only-played-with-haaland",
-      "most": "wins",
-      "filter": "played-with-haaland",
-      "best": ["241641", "88755", "95424", "53622", "187492"],
-      "bestScore": 1207
     },
     {
       "id": "wins-only-played-with-kane",
@@ -9003,46 +8702,11 @@
       "bestScore": 1306
     },
     {
-      "id": "hatTricks-only-played-with-messi",
-      "most": "hatTricks",
-      "filter": "played-with-messi",
-      "best": ["44352", "342229", "68863", "125781", "68290"],
-      "bestScore": 42
-    },
-    {
-      "id": "hatTricks-only-played-with-ronaldo",
-      "most": "hatTricks",
-      "filter": "played-with-ronaldo",
-      "best": ["48280", "39381", "18922", "39153", "206050"],
-      "bestScore": 26
-    },
-    {
-      "id": "hatTricks-only-played-with-ibrahimovic",
-      "most": "hatTricks",
-      "filter": "played-with-ibrahimovic",
-      "best": ["48280", "40433", "167850", "96341", "27389"],
-      "bestScore": 19
-    },
-    {
-      "id": "hatTricks-only-played-with-neymar",
-      "most": "hatTricks",
-      "filter": "played-with-neymar",
-      "best": ["28003", "44352", "342229", "48280", "68863"],
-      "bestScore": 62
-    },
-    {
       "id": "hatTricks-only-played-with-lewandowski",
       "most": "hatTricks",
       "filter": "played-with-lewandowski",
       "best": ["58864", "398184", "167850", "159471", "532"],
       "bestScore": 17
-    },
-    {
-      "id": "hatTricks-only-played-with-haaland",
-      "most": "hatTricks",
-      "filter": "played-with-haaland",
-      "best": ["568177", "406635", "35207", "126716", "171424"],
-      "bestScore": 13
     },
     {
       "id": "hatTricks-only-played-with-kane",
@@ -9108,34 +8772,6 @@
       "bestScore": 72
     },
     {
-      "id": "yellows-only-played-with-messi",
-      "most": "yellows",
-      "filter": "played-with-messi",
-      "best": ["65230", "25557", "102558", "126665", "18944"],
-      "bestScore": 454
-    },
-    {
-      "id": "yellows-only-played-with-ronaldo",
-      "most": "yellows",
-      "filter": "played-with-ronaldo",
-      "best": ["25557", "16306", "138927", "15452", "91970"],
-      "bestScore": 457
-    },
-    {
-      "id": "yellows-only-played-with-ibrahimovic",
-      "most": "yellows",
-      "filter": "played-with-ibrahimovic",
-      "best": ["102558", "197747", "183288", "14086", "74683"],
-      "bestScore": 380
-    },
-    {
-      "id": "yellows-only-played-with-neymar",
-      "most": "yellows",
-      "filter": "played-with-neymar",
-      "best": ["65230", "25557", "102558", "126665", "18944"],
-      "bestScore": 454
-    },
-    {
       "id": "yellows-only-played-with-lewandowski",
       "most": "yellows",
       "filter": "played-with-lewandowski",
@@ -9148,13 +8784,6 @@
       "filter": "played-with-mbappe",
       "best": ["25557", "102558", "138927", "126665", "61812"],
       "bestScore": 441
-    },
-    {
-      "id": "yellows-only-played-with-haaland",
-      "most": "yellows",
-      "filter": "played-with-haaland",
-      "best": ["119296", "176553", "95424", "241641", "182712"],
-      "bestScore": 318
     },
     {
       "id": "yellows-only-played-under-guardiola",
@@ -9241,34 +8870,6 @@
       "bestScore": 445
     },
     {
-      "id": "bestSeason-only-played-with-messi",
-      "most": "bestSeason",
-      "filter": "played-with-messi",
-      "best": ["44352", "342229", "68863", "40433", "68290"],
-      "bestScore": 150
-    },
-    {
-      "id": "bestSeason-only-played-with-ronaldo",
-      "most": "bestSeason",
-      "filter": "played-with-ronaldo",
-      "best": ["39153", "48280", "18922", "357498", "206050"],
-      "bestScore": 144
-    },
-    {
-      "id": "bestSeason-only-played-with-ibrahimovic",
-      "most": "bestSeason",
-      "filter": "played-with-ibrahimovic",
-      "best": ["48280", "198008", "96341", "40433", "327757"],
-      "bestScore": 134
-    },
-    {
-      "id": "bestSeason-only-played-with-neymar",
-      "most": "bestSeason",
-      "filter": "played-with-neymar",
-      "best": ["28003", "44352", "48280", "342229", "68863"],
-      "bestScore": 183
-    },
-    {
       "id": "bestSeason-only-played-with-lewandowski",
       "most": "bestSeason",
       "filter": "played-with-lewandowski",
@@ -9281,13 +8882,6 @@
       "filter": "played-with-mbappe",
       "best": ["28003", "48280", "68863", "39152", "68290"],
       "bestScore": 162
-    },
-    {
-      "id": "bestSeason-only-played-with-haaland",
-      "most": "bestSeason",
-      "filter": "played-with-haaland",
-      "best": ["568177", "445939", "581678", "406635", "326029"],
-      "bestScore": 100
     },
     {
       "id": "bestSeason-only-played-with-kane",
@@ -9381,34 +8975,6 @@
       "bestScore": 189
     },
     {
-      "id": "penalties-only-played-with-messi",
-      "most": "penalties",
-      "filter": "played-with-messi",
-      "best": ["342229", "68290", "68863", "372246", "25557"],
-      "bestScore": 116
-    },
-    {
-      "id": "penalties-only-played-with-ronaldo",
-      "most": "penalties",
-      "filter": "played-with-ronaldo",
-      "best": ["206050", "48280", "240306", "18922", "357498"],
-      "bestScore": 135
-    },
-    {
-      "id": "penalties-only-played-with-ibrahimovic",
-      "most": "penalties",
-      "filter": "played-with-ibrahimovic",
-      "best": ["48280", "126414", "96341", "294808", "198008"],
-      "bestScore": 119
-    },
-    {
-      "id": "penalties-only-played-with-neymar",
-      "most": "penalties",
-      "filter": "played-with-neymar",
-      "best": ["28003", "342229", "48280", "68863", "372246"],
-      "bestScore": 137
-    },
-    {
       "id": "penalties-only-played-with-lewandowski",
       "most": "penalties",
       "filter": "played-with-lewandowski",
@@ -9421,13 +8987,6 @@
       "filter": "played-with-mbappe",
       "best": ["28003", "68290", "48280", "39152", "68863"],
       "bestScore": 141
-    },
-    {
-      "id": "penalties-only-played-with-haaland",
-      "most": "penalties",
-      "filter": "played-with-haaland",
-      "best": ["568177", "35207", "119296", "171424", "576024"],
-      "bestScore": 67
     },
     {
       "id": "penalties-only-played-with-kane",
@@ -9514,34 +9073,6 @@
       "bestScore": 240
     },
     {
-      "id": "headers-only-played-with-messi",
-      "most": "headers",
-      "filter": "played-with-messi",
-      "best": ["44352", "68863", "25557", "125781", "181767"],
-      "bestScore": 113
-    },
-    {
-      "id": "headers-only-played-with-ronaldo",
-      "most": "headers",
-      "filter": "played-with-ronaldo",
-      "best": ["48280", "18922", "128223", "34572", "25557"],
-      "bestScore": 148
-    },
-    {
-      "id": "headers-only-played-with-ibrahimovic",
-      "most": "headers",
-      "filter": "played-with-ibrahimovic",
-      "best": ["82442", "48280", "96341", "34572", "198008"],
-      "bestScore": 160
-    },
-    {
-      "id": "headers-only-played-with-neymar",
-      "most": "headers",
-      "filter": "played-with-neymar",
-      "best": ["48280", "44352", "68863", "25557", "181767"],
-      "bestScore": 126
-    },
-    {
       "id": "headers-only-played-with-lewandowski",
       "most": "headers",
       "filter": "played-with-lewandowski",
@@ -9554,13 +9085,6 @@
       "filter": "played-with-mbappe",
       "best": ["48280", "68863", "25557", "39152", "60540"],
       "bestScore": 123
-    },
-    {
-      "id": "headers-only-played-with-haaland",
-      "most": "headers",
-      "filter": "played-with-haaland",
-      "best": ["39728", "176553", "177476", "126716", "119296"],
-      "bestScore": 52
     },
     {
       "id": "headers-only-played-with-kane",
@@ -15947,20 +15471,6 @@
       "bestScore": 53
     },
     {
-      "id": "goals-only-played-with-ronaldo",
-      "most": "goals",
-      "filter": "played-with-ronaldo",
-      "best": ["18922"],
-      "bestScore": 194
-    },
-    {
-      "id": "goals-only-played-with-haaland",
-      "most": "goals",
-      "filter": "played-with-haaland",
-      "best": ["35207"],
-      "bestScore": 120
-    },
-    {
       "id": "games-only-played-with-lewandowski",
       "most": "games",
       "filter": "played-with-lewandowski",
@@ -15980,13 +15490,6 @@
       "filter": "played-under-zidane",
       "best": ["18922"],
       "bestScore": 97
-    },
-    {
-      "id": "titles-only-played-with-ronaldo",
-      "most": "titles",
-      "filter": "played-with-ronaldo",
-      "best": ["5023"],
-      "bestScore": 8
     },
     {
       "id": "titles-only-played-under-zidane",
@@ -16010,25 +15513,11 @@
       "bestScore": 7
     },
     {
-      "id": "clGoals-only-played-with-ronaldo",
-      "most": "clGoals",
-      "filter": "played-with-ronaldo",
-      "best": ["18922"],
-      "bestScore": 64
-    },
-    {
       "id": "clGoals-only-played-with-lewandowski",
       "most": "clGoals",
       "filter": "played-with-lewandowski",
       "best": ["58358"],
       "bestScore": 49
-    },
-    {
-      "id": "clGoals-only-played-with-haaland",
-      "most": "clGoals",
-      "filter": "played-with-haaland",
-      "best": ["576024"],
-      "bestScore": 25
     },
     {
       "id": "clGoals-only-played-with-kane",
@@ -16038,39 +15527,11 @@
       "bestScore": 49
     },
     {
-      "id": "clTitles-only-played-with-messi",
-      "most": "clTitles",
-      "filter": "played-with-messi",
-      "best": ["25557"],
-      "bestScore": 4
-    },
-    {
-      "id": "clTitles-only-played-with-neymar",
-      "most": "clTitles",
-      "filter": "played-with-neymar",
-      "best": ["25557"],
-      "bestScore": 4
-    },
-    {
       "id": "clTitles-only-played-with-lewandowski",
       "most": "clTitles",
       "filter": "played-with-lewandowski",
       "best": ["59016"],
       "bestScore": 4
-    },
-    {
-      "id": "peakValue-only-played-with-ibrahimovic",
-      "most": "peakValue",
-      "filter": "played-with-ibrahimovic",
-      "best": ["122153"],
-      "bestScore": 100
-    },
-    {
-      "id": "peakValue-only-played-with-haaland",
-      "most": "peakValue",
-      "filter": "played-with-haaland",
-      "best": ["581678"],
-      "bestScore": 180
     },
     {
       "id": "peakValue-only-played-with-kane",
@@ -16094,53 +15555,11 @@
       "bestScore": 150
     },
     {
-      "id": "wins-only-played-with-messi",
-      "most": "wins",
-      "filter": "played-with-messi",
-      "best": ["125781"],
-      "bestScore": 290
-    },
-    {
-      "id": "wins-only-played-with-ibrahimovic",
-      "most": "wins",
-      "filter": "played-with-ibrahimovic",
-      "best": ["181767"],
-      "bestScore": 248
-    },
-    {
       "id": "wins-only-wore-7",
       "most": "wins",
       "filter": "wore-7",
       "best": ["125781"],
       "bestScore": 290
-    },
-    {
-      "id": "hatTricks-only-played-with-haaland",
-      "most": "hatTricks",
-      "filter": "played-with-haaland",
-      "best": ["568177"],
-      "bestScore": 4
-    },
-    {
-      "id": "yellows-only-played-with-messi",
-      "most": "yellows",
-      "filter": "played-with-messi",
-      "best": ["65230"],
-      "bestScore": 100
-    },
-    {
-      "id": "yellows-only-played-with-ibrahimovic",
-      "most": "yellows",
-      "filter": "played-with-ibrahimovic",
-      "best": ["102558"],
-      "bestScore": 94
-    },
-    {
-      "id": "yellows-only-played-with-neymar",
-      "most": "yellows",
-      "filter": "played-with-neymar",
-      "best": ["65230"],
-      "bestScore": 100
     },
     {
       "id": "yellows-only-played-under-tuchel",
@@ -16164,20 +15583,6 @@
       "bestScore": 106
     },
     {
-      "id": "bestSeason-only-played-with-ibrahimovic",
-      "most": "bestSeason",
-      "filter": "played-with-ibrahimovic",
-      "best": ["48280"],
-      "bestScore": 35
-    },
-    {
-      "id": "bestSeason-only-played-with-haaland",
-      "most": "bestSeason",
-      "filter": "played-with-haaland",
-      "best": ["568177"],
-      "bestScore": 22
-    },
-    {
       "id": "bestSeason-only-played-with-kane",
       "most": "bestSeason",
       "filter": "played-with-kane",
@@ -16185,45 +15590,10 @@
       "bestScore": 24
     },
     {
-      "id": "penalties-only-played-with-messi",
-      "most": "penalties",
-      "filter": "played-with-messi",
-      "best": ["342229"],
-      "bestScore": 35
-    },
-    {
-      "id": "penalties-only-played-with-ronaldo",
-      "most": "penalties",
-      "filter": "played-with-ronaldo",
-      "best": ["206050"],
-      "bestScore": 33
-    },
-    {
-      "id": "penalties-only-played-with-haaland",
-      "most": "penalties",
-      "filter": "played-with-haaland",
-      "best": ["568177"],
-      "bestScore": 18
-    },
-    {
       "id": "penalties-only-played-with-kane",
       "most": "penalties",
       "filter": "played-with-kane",
       "best": ["58358"],
-      "bestScore": 14
-    },
-    {
-      "id": "headers-only-played-with-messi",
-      "most": "headers",
-      "filter": "played-with-messi",
-      "best": ["44352"],
-      "bestScore": 25
-    },
-    {
-      "id": "headers-only-played-with-haaland",
-      "most": "headers",
-      "filter": "played-with-haaland",
-      "best": ["39728"],
       "bestScore": 14
     },
     {
