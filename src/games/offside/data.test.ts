@@ -51,6 +51,8 @@ describe("players", () => {
     ["Karim Benzema", { goals: 194, titles: 3, clubs: 1, clTitles: 5 }],
     ["Luka Modrić", { titles: 4, clTitles: 6 }],
     ["N'Golo Kanté", { titles: 2, clTitles: 1 }],
+    // 2024–25 and 2025–26 (that final isn't in the dataset: added by hand).
+    ["Marquinhos", { clTitles: 2 }],
     ["Jamie Vardy", { titles: 1 }],
     ["Antoine Griezmann", { titles: 0 }],
     ["Kylian Mbappé", { titles: 7 }],

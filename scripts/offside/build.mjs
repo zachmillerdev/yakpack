@@ -268,10 +268,12 @@ for (const [key, t] of tables) {
   const [club] = [...t].sort(([, a], [, b]) => b.points - a.points || b.diff - a.diff || b.goals - a.goals)[0];
   (champions[league] ??= {})[season] = club;
 }
-// The Champions League's winners, by its final (a shoot-out is in the score). The 2025–26 final isn't in the dataset.
+// The Champions League's winners, by its final (a shoot-out is in the score). The 2025–26 final isn't in the dataset:
+// PSG beat Arsenal on penalties (1–1), 30 May 2026 (uefa.com).
 const clWinners = {};
 for (const g of games.values())
   if (g.league === CHAMPIONS_LEAGUE && g.round === "Final") clWinners[g.season] = g.homeGoals > g.awayGoals ? g.home : g.away;
+clWinners[LAST_SEASON] ??= "583";
 
 // Everyone's numbers, from every appearance.
 const tmPlayers = new Map();

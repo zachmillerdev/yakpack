@@ -5153,6 +5153,13 @@
       "bestScore": 12
     },
     {
+      "id": "clTitles-only-played-for-atletico-madrid",
+      "most": "clTitles",
+      "filter": "played-for-atletico-madrid",
+      "best": ["281963", "128223", "108390", "57500", "576024"],
+      "bestScore": 9
+    },
+    {
       "id": "clTitles-only-played-for-sevilla",
       "most": "clTitles",
       "filter": "played-for-sevilla",
@@ -5163,8 +5170,15 @@
       "id": "clTitles-only-played-for-bayern-munich",
       "most": "clTitles",
       "filter": "played-for-bayern-munich",
-      "best": ["31909", "59016", "88103", "44017", "26485"],
-      "bestScore": 16
+      "best": ["31909", "59016", "281963", "88103", "44017"],
+      "bestScore": 17
+    },
+    {
+      "id": "clTitles-only-played-for-borussia-dortmund",
+      "most": "clTitles",
+      "filter": "played-for-borussia-dortmund",
+      "best": ["398073", "288230", "315779", "418560", "53622"],
+      "bestScore": 8
     },
     {
       "id": "clTitles-only-played-for-juventus",
@@ -5178,28 +5192,28 @@
       "most": "clTitles",
       "filter": "played-for-inter",
       "best": ["51471", "398073", "86792", "353366", "42460"],
-      "bestScore": 10
+      "bestScore": 11
     },
     {
       "id": "clTitles-only-played-for-paris-saint-germain",
       "most": "clTitles",
       "filter": "played-for-paris-saint-germain",
-      "best": ["296622", "25557", "79422", "398073", "134936"],
-      "bestScore": 15
+      "best": ["296622", "25557", "398073", "79422", "281963"],
+      "bestScore": 17
     },
     {
       "id": "clTitles-only-played-for-ac-milan-or-inter",
       "most": "clTitles",
       "filter": "played-for-ac-milan-or-inter",
       "best": ["27992", "51471", "398073", "128223", "86792"],
-      "bestScore": 16
+      "bestScore": 17
     },
     {
       "id": "clTitles-only-played-for-juventus-or-inter",
       "most": "clTitles",
       "filter": "played-for-juventus-or-inter",
       "best": ["8198", "51471", "398073", "128223", "145707"],
-      "bestScore": 14
+      "bestScore": 15
     },
     {
       "id": "clTitles-only-played-for-manchester-united-or-manchester-city",
@@ -5233,8 +5247,8 @@
       "id": "clTitles-only-played-for-bayern-munich-or-borussia-dortmund",
       "most": "clTitles",
       "filter": "played-for-bayern-munich-or-borussia-dortmund",
-      "best": ["31909", "59016", "398073", "88103", "44017"],
-      "bestScore": 16
+      "best": ["31909", "59016", "398073", "281963", "88103"],
+      "bestScore": 18
     },
     {
       "id": "clTitles-only-played-for-juventus-or-chelsea",
@@ -5255,21 +5269,21 @@
       "most": "clTitles",
       "filter": "played-serie-a",
       "best": ["27992", "8198", "51471", "398073", "128223"],
-      "bestScore": 18
+      "bestScore": 19
     },
     {
       "id": "clTitles-only-played-bundesliga",
       "most": "clTitles",
       "filter": "played-bundesliga",
       "best": ["138927", "31909", "221316", "59016", "398073"],
-      "bestScore": 23
+      "bestScore": 24
     },
     {
       "id": "clTitles-only-played-ligue-1",
       "most": "clTitles",
       "filter": "played-ligue-1",
-      "best": ["296622", "25557", "79422", "398073", "640428"],
-      "bestScore": 15
+      "best": ["296622", "25557", "398073", "79422", "281963"],
+      "bestScore": 17
     },
     {
       "id": "clTitles-only-never-serie-a",
@@ -8453,8 +8467,8 @@
       "id": "clTitles-only-played-with-lewandowski",
       "most": "clTitles",
       "filter": "played-with-lewandowski",
-      "best": ["59016", "88103", "44017", "26485", "281963"],
-      "bestScore": 12
+      "best": ["59016", "281963", "88103", "44017", "26485"],
+      "bestScore": 13
     },
     {
       "id": "clTitles-only-played-with-mbappe",
@@ -8469,6 +8483,13 @@
       "filter": "played-under-guardiola",
       "best": ["31909", "59016", "51471", "145707", "44017"],
       "bestScore": 18
+    },
+    {
+      "id": "clTitles-only-played-under-conte",
+      "most": "clTitles",
+      "filter": "played-under-conte",
+      "best": ["398073", "128223", "86202", "502670", "108390"],
+      "bestScore": 11
     },
     {
       "id": "clTitles-only-played-under-allegri",
@@ -8488,22 +8509,22 @@
       "id": "clTitles-only-played-under-luis-enrique",
       "most": "clTitles",
       "filter": "played-under-luis-enrique",
-      "best": ["296622", "79422", "398073", "281963", "34495"],
-      "bestScore": 12
+      "best": ["296622", "398073", "79422", "281963", "708265"],
+      "bestScore": 15
     },
     {
       "id": "clTitles-only-wore-7",
       "most": "clTitles",
       "filter": "wore-7",
-      "best": ["8198", "128223", "225020", "371998", "45320"],
-      "bestScore": 11
+      "best": ["8198", "128223", "502670", "225020", "288230"],
+      "bestScore": 12
     },
     {
       "id": "clTitles-only-wore-9",
       "most": "clTitles",
       "filter": "wore-9",
-      "best": ["39381", "18922", "128223", "225020", "298976"],
-      "bestScore": 15
+      "best": ["39381", "18922", "128223", "550550", "225020"],
+      "bestScore": 16
     },
     {
       "id": "clTitles-only-wore-10",
@@ -13931,11 +13952,25 @@
       "bestScore": 5
     },
     {
+      "id": "clTitles-only-played-for-atletico-madrid",
+      "most": "clTitles",
+      "filter": "played-for-atletico-madrid",
+      "best": ["281963"],
+      "bestScore": 3
+    },
+    {
       "id": "clTitles-only-played-for-sevilla",
       "most": "clTitles",
       "filter": "played-for-sevilla",
       "best": ["85288"],
       "bestScore": 4
+    },
+    {
+      "id": "clTitles-only-played-for-borussia-dortmund",
+      "most": "clTitles",
+      "filter": "played-for-borussia-dortmund",
+      "best": ["398073"],
+      "bestScore": 3
     },
     {
       "id": "clTitles-only-played-for-juventus",
