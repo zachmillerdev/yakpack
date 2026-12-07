@@ -1,7 +1,7 @@
 // Offside's Daily, described for the shared daily code (daily.ts): one question a day (most goals with a limit on
 // titles, or Spanish players only, say), for a team of 5. No room: the browser plays it and the server scores the team when it's saved (offside.ts).
 //
-// A day first picks a kind of round (goals, Europe, transfer fees…: see `kindOf`), one not used in the last KIND_REPEAT_WINDOW
+// A day first picks a kind of round (goals, Europe, market value…: see `kindOf`), one not used in the last KIND_REPEAT_WINDOW
 // days, then one of its questions not used in the last REPEAT_WINDOW. So goals, with the most questions, don't take
 // over. And its prompt ("Most league appearances") can't have been asked in the last PROMPT_REPEAT_WINDOW days,
 // though appearances come up in other kinds too ("Real Madrid only", "2015–16 to 2019–20").

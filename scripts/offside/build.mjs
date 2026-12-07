@@ -385,7 +385,9 @@ for (const l of rows(file("game_lineups"))) {
   if (games.get(l.game_id).league !== CHAMPIONS_LEAGUE && /^\d+$/.test(l.number)) statsOf(l.player_id).numbers.add(Number(l.number));
 }
 console.log(`Filled in ${filled} games missing from the appearances, from line-ups and match events`);
-// Transfer fees paid for them from the summer of 2012 on, in millions of euros.
+// Transfer fees paid for them from the summer of 2012 on, in millions of euros. No round asks about them any more: the
+// dataset has no transfers for anyone whose last season was 2022 or earlier (Bale, Higuaín, Özil all show 0). Kept for
+// the Daily that used them.
 const fees = new Map();
 for (const t of rows(file("transfers"))) {
   const d = t.transfer_date;
@@ -575,7 +577,6 @@ const DAILY = [
   ["goals", "games", [500, 800, 1100]],
   ["games", "clubs", [5, 6, 7, 8]],
   ["goals", "clApps", [0, 25, 50, 100, 200]],
-  ["goals", "fees", [0, 25, 50, 100, 200]],
   ["goals", "peakValue", [50, 100, 200]],
   ["assists", "titles", [0, 1, 2]],
   ["assists", "goals", [25, 50, 100]],
@@ -598,8 +599,6 @@ const DAILY = [
   ["yellows", "titles", [0, 1]],
   ["penalties", "titles", [0, 1, 2]],
   ["headers", "titles", [0, 1, 2]],
-  ["fees", "titles", [0, 1, 2]],
-  ["fees", "goals", [50, 100, 200]],
   ["peakValue", "titles", [0, 1, 2]],
   ["peakValue", "games", [300, 500]],
   ["seasons", "titles", [0, 1]],
@@ -616,7 +615,6 @@ const FRIENDS = [
   ["games", "goals", [0, 5]],
   ["titles", "games", [50, 100, 150, 250]],
   ["goals", "clApps", [0, 10, 25]],
-  ["goals", "fees", [0, 10, 25, 50]],
   ["goals", "peakValue", [10, 25, 50]],
   ["assists", "titles", [0, 1]],
   ["assists", "goals", [5, 10, 25]],
@@ -634,8 +632,6 @@ const FRIENDS = [
   ["yellows", "titles", [0]],
   ["penalties", "titles", [0, 1]],
   ["headers", "titles", [0, 1]],
-  ["fees", "titles", [0, 1]],
-  ["fees", "goals", [5, 20]],
   ["peakValue", "titles", [0]],
   ["peakValue", "games", [30, 75]],
   ["seasons", "titles", [0]],
@@ -702,27 +698,12 @@ const ROUNDS = [
   ...["goals", "games", "assists"].map((m) => [m, [...CLUB_ONLY, ...SPANS]]),
   ...["goals", "assists"].map((m) => [m, SINGLE_SEASONS]),
   // Who they are, over their whole time in the big five.
-  ...[
-    "goals",
-    "games",
-    "assists",
-    "titles",
-    "clGoals",
-    "clApps",
-    "wins",
-    "fees",
-    "peakValue",
-    "bestSeason",
-    "yellows",
-    "penalties",
-    "headers",
-  ].map((m) => [m, ofKind("nation")]),
+  ...["goals", "games", "assists", "titles", "clGoals", "clApps", "wins", "peakValue", "bestSeason", "yellows", "penalties", "headers"].map(
+    (m) => [m, ofKind("nation")],
+  ),
   ["cleanSheets", ofKind("nation").slice(0, 12)],
-  ...["goals", "games", "assists", "titles", "clApps", "wins", "fees", "peakValue", "yellows", "headers"].map((m) => [
-    m,
-    ofKind("position"),
-  ]),
-  ...["goals", "games", "assists", "titles", "clGoals", "fees", "peakValue", "hatTricks"].map((m) => [m, ofKind("born")]),
+  ...["goals", "games", "assists", "titles", "clApps", "wins", "peakValue", "yellows", "headers"].map((m) => [m, ofKind("position")]),
+  ...["goals", "games", "assists", "titles", "clGoals", "peakValue", "hatTricks"].map((m) => [m, ofKind("born")]),
   ...["goals", "games", "assists", "titles", "peakValue", "bestSeason", "headers"].map((m) => [m, ofKind("height")]),
   ...[
     "goals",
@@ -732,7 +713,6 @@ const ROUNDS = [
     "clGoals",
     "clApps",
     "clTitles",
-    "fees",
     "peakValue",
     "cleanSheets",
     "wins",
@@ -751,7 +731,6 @@ const ROUNDS = [
     "clGoals",
     "clApps",
     "clTitles",
-    "fees",
     "peakValue",
     "wins",
     "hatTricks",

@@ -428,7 +428,7 @@ export class OffsideRoom extends DurableObject<Env> {
       const kind = f?.trait === "window" ? (f.club ? "club" : isSingleSeason(f) ? "season" : "seasons") : f?.trait;
       return `${q.most}-${kind ?? q.limited}`;
     };
-    // And one kind of round (goals, Europe, transfer fees…) before any kind comes back, so goals don't take over.
+    // And one kind of round (goals, Europe, market value…) before any kind comes back, so goals don't take over.
     const order = [...fresh, ...old];
     const firstOf = (key: (id: string) => string, ids: string[]) => ids.filter((id, i) => ids.findIndex((o) => key(o) === key(id)) === i);
     const byPairing = firstOf(pairing, order);

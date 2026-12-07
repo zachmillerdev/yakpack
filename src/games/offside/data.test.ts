@@ -177,6 +177,8 @@ describe("questions", () => {
       expect(Math.max(...q.best.map((id) => value(q, id))), q.id).toBeGreaterThanOrEqual(3);
       expect(q.most, q.id).not.toMatch(/^(reds|clubs)$/);
     }
+    // Transfer fees are missing for everyone whose last season was 2022 or earlier (Higuaín, Bale).
+    for (const q of [...DAILY_QUESTIONS, ...FRIENDS_QUESTIONS]) expect([q.most, q.limited], q.id).not.toContain("fees");
     for (const q of DAILY_QUESTIONS.filter((q) => q.filter))
       expect(Math.max(...q.best.map((id) => value(q, id))), q.id).toBeLessThanOrEqual(q.bestScore * 0.45);
     expect(getDailyQuestion("goals-only-polish")).toBeUndefined();
