@@ -120,7 +120,7 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
       <div>
         <h2 className={styles.question}>{questionTitle(q)}</h2>
         <p className={styles.hint}>
-          Pick {TEAM_SIZE} players. Each pick is final. {STATS_SINCE}
+          Pick {TEAM_SIZE} players. {STATS_SINCE}
         </p>
       </div>
       <RuleBar q={q} used={used} team />

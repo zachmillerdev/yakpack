@@ -34,7 +34,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           <li>Pick players to rack up the biggest number.</li>
           <li>Each round has a rule. Break it and you're offside.</li>
           <li>
-            <strong>Daily lineup:</strong> pick {TEAM_SIZE} players. Each pick is final.
+            <strong>Daily lineup:</strong> pick {TEAM_SIZE} players.
           </li>
           <li>
             <strong>With friends:</strong> up to {MAX_PLAYERS} of you, one pick each per round.
