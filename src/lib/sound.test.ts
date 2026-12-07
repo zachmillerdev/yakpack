@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
-// The audio engine (sound.ts): made on the first tap, and swapped for a new one at the next tap after the page was
-// hidden or the phone paused it, since phones can bring an old engine back with sounds a second or two late.
+// The audio engine (sound.ts): made on the first tap, closed while the page is hidden (with Safari's "playback" mode
+// off), and swapped for a new one after the phone pauses it: iPhones can bring sound that kept going in the background
+// back with sounds a second or two late.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** A stand-in for the browser's audio engine: just enough for sound.ts, keeping count of what's made and closed. */
@@ -59,8 +60,13 @@ function setHidden(hidden: boolean) {
 /** The listeners each test's copy of sound.ts adds, taken off after it, so the next copy is the only one listening. */
 let added: [EventTarget, string, EventListenerOrEventListenerObject | null, AddEventListenerOptions | boolean | undefined][] = [];
 
+/** Safari's audio session: "playback" plays like a video, even on silent; "auto" is the usual. */
+let session: { type: string };
+
 beforeEach(async () => {
   FakeEngine.made = [];
+  session = { type: "auto" };
+  Object.defineProperty(navigator, "audioSession", { configurable: true, value: session });
   added = [];
   for (const target of [window, document]) {
     const add = target.addEventListener.bind(target);
@@ -84,6 +90,7 @@ afterEach(() => {
 
 describe("the audio engine", () => {
   it("is made on the first tap and kept after that", () => {
+    expect(session.type).toBe("playback");
     expect(FakeEngine.made).toHaveLength(0);
     tap();
     tap();
@@ -92,17 +99,23 @@ describe("the audio engine", () => {
     expect(FakeEngine.made[0].state).toBe("running");
   });
 
-  it("is swapped for a new one at the first tap after the page was hidden", () => {
+  it("is closed while the page is hidden, and a new one is made when it's back", () => {
     tap();
     setHidden(true);
-    setHidden(false);
-    expect(FakeEngine.made).toHaveLength(1); // Not until a tap: only then may a new one start.
-    tap();
-    expect(FakeEngine.made).toHaveLength(2);
     expect(FakeEngine.made[0].closed).toBe(true);
+    expect(session.type).toBe("auto");
+    setHidden(false);
+    expect(session.type).toBe("playback");
+    expect(FakeEngine.made).toHaveLength(2);
     expect(FakeEngine.made[1].state).toBe("running");
     tap();
     expect(FakeEngine.made).toHaveLength(2);
+  });
+
+  it("isn't made by the page being hidden and shown before any tap", () => {
+    setHidden(true);
+    setHidden(false);
+    expect(FakeEngine.made).toHaveLength(0);
   });
 
   it("is swapped after the phone paused it (a call)", () => {

@@ -109,14 +109,17 @@ export function useMuted(): boolean {
   );
 }
 
-/**
- * Whether the engine should be swapped for a new one at the next tap. After the page is hidden (another tab, another
- * app, the phone locked) or the phone pauses the engine (a call), phones can bring it back with a much bigger buffer,
- * and every sound then comes out a second or two late until a reload. A new engine starts with the usual small one.
- */
-let stale = false;
+// Sound in a hidden page. On iPhones, a tab whose sound keeps running in the background (the keep-awake hiss, with the
+// page playing as media) is moved to big battery-saving buffers, and keeps them when it's back: every sound then comes
+// out a second or two late, even after a reload (only a new tab fixes it). So a hidden page lets its sound go
+// completely: the engine is closed and the page stops playing as media, and both come back with the page.
 
-/** Close the engine (and what plays through it), so the next unlock makes a new one. Recordings carry over. */
+/** Whether the engine should be swapped for a new one at the next tap: the phone paused it (a call) after it had played. */
+let stale = false;
+/** Whether the engine was closed because the page was hidden, so a new one is made when it's back. */
+let closedWhileHidden = false;
+
+/** Close the engine (and what plays through it), so a new one can be made. Recordings carry over. */
 function retire(): void {
   if (!ctx) return;
   if (music) silenceMusic(music);
@@ -134,6 +137,34 @@ function retire(): void {
   void old.close().catch(() => {});
 }
 
+/** Make the audio engine, if this browser has one. */
+function makeEngine(): AudioContext | null {
+  const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  const engine = new Ctor();
+  ctx = engine;
+  let wasRunning = false;
+  engine.addEventListener("statechange", () => {
+    if (engine !== ctx) return;
+    if (engine.state === "running") wasRunning = true;
+    else if (wasRunning) stale = true;
+  });
+  master = ctx.createGain();
+  master.gain.value = MASTER_VOLUME;
+  // A limiter, so a hard hit (or two sounds at once) is loud without distorting.
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -10;
+  limiter.knee.value = 6;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.001;
+  limiter.release.value = 0.12;
+  // The browser's limiter also turns everything up; this brings it back to where it was.
+  const trim = ctx.createGain();
+  trim.gain.value = 0.66;
+  master.connect(limiter).connect(trim).connect(ctx.destination);
+  return engine;
+}
+
 /** Start (or wake) the audio engine. Only works from a tap or key press, so it's called on every one. */
 function unlock(): void {
   try {
@@ -141,63 +172,62 @@ function unlock(): void {
       stale = false;
       retire();
     }
-    if (!ctx) {
-      const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctor) return;
-      const engine = new Ctor();
-      ctx = engine;
-      // Paused by the phone after it had been playing (a call, Siri): due for a new engine at the next tap.
-      let wasRunning = false;
-      engine.addEventListener("statechange", () => {
-        if (engine !== ctx) return;
-        if (engine.state === "running") wasRunning = true;
-        else if (wasRunning) stale = true;
-      });
-      master = ctx.createGain();
-      master.gain.value = MASTER_VOLUME;
-      // A limiter, so a hard hit (or two sounds at once) is loud without distorting.
-      const limiter = ctx.createDynamicsCompressor();
-      limiter.threshold.value = -10;
-      limiter.knee.value = 6;
-      limiter.ratio.value = 12;
-      limiter.attack.value = 0.001;
-      limiter.release.value = 0.12;
-      // The browser's limiter also turns everything up; this brings it back to where it was.
-      const trim = ctx.createGain();
-      trim.gain.value = 0.66;
-      master.connect(limiter).connect(trim).connect(ctx.destination);
-    }
+    const c = ctx ?? makeEngine();
+    if (!c) return;
     // iPhones only switch sound on once something has actually been played during a tap, so every tap plays a moment
     // of silence. Every tap, not just the first: after a reload the engine often says it's running but stays silent,
     // and one try doesn't always take (it's what tapping the sound toggle twice used to fix). Made at the engine's own
     // rate, so it isn't converted first.
-    void ctx.resume();
-    const silence = ctx.createBufferSource();
-    silence.buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate / 100), ctx.sampleRate);
-    silence.connect(ctx.destination);
+    void c.resume();
+    const silence = c.createBufferSource();
+    silence.buffer = c.createBuffer(1, Math.ceil(c.sampleRate / 100), c.sampleRate);
+    silence.connect(c.destination);
     silence.start(0);
     syncAwake();
   } catch {
     ctx = null;
   }
 }
-if (typeof window !== "undefined") {
-  // On iPhones, web sounds follow the ringer switch unless the page says it plays media: then they play like a video,
-  // at the media volume, even on silent (the game's own speaker button still mutes them). Newer Safari only.
+
+/**
+ * On iPhones, web sounds follow the ringer switch unless the page says it plays media: then they play like a video, at
+ * the media volume, even on silent (the game's own speaker button still mutes them). Newer Safari only. "auto" is the
+ * usual: what a hidden page goes back to (see above).
+ */
+function setSession(type: "playback" | "auto"): void {
   try {
     const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-    if (session) session.type = "playback";
+    if (session) session.type = type;
   } catch {
     // Not supported: the ringer switch decides, as before.
   }
+}
+
+if (typeof window !== "undefined") {
+  setSession("playback");
   // The end of a tap is what phones count as "the player did something" (the start of one doesn't count on iPhones).
   for (const type of ["pointerup", "touchend", "click", "keydown"]) window.addEventListener(type, unlock, { capture: true, passive: true });
-  // Coming back to the page (a phone call, switching apps) can leave sound paused: wake it if the browser allows, until
-  // the next tap swaps in a new engine (see stale). A TV, never tapped, keeps the one it has.
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      if (ctx) stale = true;
-    } else if (ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
+      if (ctx) {
+        retire();
+        closedWhileHidden = true;
+      }
+      setSession("auto");
+      return;
+    }
+    setSession("playback");
+    try {
+      if (closedWhileHidden) {
+        // Back: a new engine. A browser that allows it (the page was tapped before) starts it now, which a TV, never
+        // tapped again, needs; an iPhone waits for the next tap (see unlock).
+        closedWhileHidden = false;
+        if (makeEngine()) syncAwake();
+      }
+      if (ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
+    } catch {
+      ctx = null;
+    }
   });
 }
 
