@@ -222,7 +222,14 @@ export interface DailyLeftover {
 /** GET /api/<game>/daily/:day/results */
 export type DailyResults =
   | { status: "not_found" }
-  | { status: "not_played" | "in_progress"; day: string; number: number }
+  | {
+      status: "not_played";
+      day: string;
+      number: number;
+      /** Whether you've played any of this game's dailies before (then How it works is skipped). */
+      playedBefore?: boolean;
+    }
+  | { status: "in_progress"; day: string; number: number }
   | {
       status: "finished";
       day: string;

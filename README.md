@@ -353,7 +353,7 @@ The API key must be saved in the Cloudflare dashboard as a **Secret** named `ANT
 
 To change the grading model or the rate limit, edit `MODEL` or `[ratelimits.simple]` in `wrangler.toml`.
 
-Routing: any address that isn't a built file, like `/think-twice`, goes to the Worker, which serves the app's `index.html` (`servePage`), and the app shows the right page. A missing file under `/assets/` gets a 404 instead, which browsers don't keep: built files are kept for a year, so a page there in its place would break the site for that browser. `/api/*` and the pages listed in `run_worker_first` reach the Worker first (for link previews).
+Routing: any address that isn't a built file, like `/think-twice`, goes to the Worker, which serves the app's `index.html` (`servePage`), and the app shows the right page. It also lists the page's own code (from `page-files.json`, made by the build) and the API answers it asks for first, so the browser downloads them alongside the main code instead of a round or two after it (`worker/page-preloads.ts`; a new page or a change to what one asks for first goes there too). A missing file under `/assets/` gets a 404 instead, which browsers don't keep: built files are kept for a year, so a page there in its place would break the site for that browser. `/api/*` and the pages listed in `run_worker_first` reach the Worker first (for link previews).
 
 Domains: `wrangler.toml` lists yakpack.fun and www.yakpack.fun (which the Worker redirects to the bare domain). A domain must be added to the same Cloudflare account (and active) before a deploy that lists it, or the deploy fails. The Worker is called `yakpack` in Cloudflare; `name` in `wrangler.toml` must match it, or a deploy creates a new Worker.
 

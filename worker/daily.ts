@@ -236,6 +236,12 @@ export async function myPlay(env: Env, game: string, day: string, user: User | n
     .first<PlayRow>();
 }
 
+/** Whether you've played any of a game's dailies, any day (for the daily page: then it skips How it works). */
+async function playedBefore(env: Env, game: string, user: User | null): Promise<boolean> {
+  if (!user) return false;
+  return !!(await env.DB.prepare("SELECT 1 FROM daily_plays WHERE user_id = ? AND game = ? LIMIT 1").bind(user.id, game).first());
+}
+
 /** Whether you've finished a day's daily (then it can't be played again). */
 export async function hasFinished(env: Env, game: string, day: string, user: User): Promise<boolean> {
   return !!(await myPlay(env, game, day, user))?.finished_at;
@@ -351,9 +357,9 @@ export async function leftovers(env: Env, g: DailyGame, user: User | null): Prom
 
 /** GET /api/<game>/daily/:day/results */
 export async function results(env: Env, g: DailyGame, day: string, user: User | null): Promise<DailyResults> {
-  const [row, play] = await Promise.all([getDay(env, g, day), myPlay(env, g.game, day, user)]);
+  const [row, play, before] = await Promise.all([getDay(env, g, day), myPlay(env, g.game, day, user), playedBefore(env, g.game, user)]);
   if (!row) return { status: "not_found" };
-  if (!play) return { status: "not_played", day, number: row.number };
+  if (!play) return { status: "not_played", day, number: row.number, playedBefore: before };
   if (play.finished_at == null || play.total == null) return { status: "in_progress", day, number: row.number };
   // Just finished: read the counts fresh, so your own play is in them.
   const slots = await dayCounts(env, g.game, day, Date.now() - play.finished_at < COUNTS_TTL_MS);

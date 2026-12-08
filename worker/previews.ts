@@ -6,6 +6,7 @@
 // The images are in public/og/, 1200×630 (the size every app crops to).
 import type { Env } from "./env";
 import { PAGE_DATA_ID } from "../src/lib/pageDataId";
+import { preloadTags } from "./page-preloads";
 import { DAILY_ROUNDS, ROUND_SECONDS } from "../src/games/her-name/settings";
 import { dailyQuestions } from "../src/games/ballpark/dailySettings";
 import { loadGame } from "./history";
@@ -191,15 +192,23 @@ export async function servePage(request: Request, env: Env, data?: Promise<unkno
   if (new URL(request.url).pathname.startsWith("/assets/")) {
     return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
   }
-  // A page with data is different each time, so it's never answered with "not modified" from the file's own ETag.
-  if (data) request = new Request(request, { headers: withoutConditionals(request.headers) });
+  // Each page's HTML is put together here (its preloads change with each deploy and day, its data each time), so it's
+  // never answered with "not modified" from index.html's own ETag.
+  if (request.method === "GET") request = new Request(request, { headers: withoutConditionals(request.headers) });
   let page = await env.ASSETS.fetch(request);
   if (page.status === 404) page = await env.ASSETS.fetch(new Request(new URL("/", request.url), request));
   if (request.method !== "GET" || !page.headers.get("content-type")?.includes("text/html")) return page;
 
   const url = new URL(request.url);
-  const [preview, pageData] = await Promise.all([previewFor(url, env), data?.catch((err) => console.error("Page data", err))]);
-  if (pageData !== undefined) page = withData(page, pageData);
+  const [preview, pageData, preloads] = await Promise.all([
+    previewFor(url, env),
+    data?.catch((err) => console.error("Page data", err)),
+    preloadTags(request, (url) => env.ASSETS.fetch(url)).catch((err) => {
+      console.error("Page preloads", err);
+      return "";
+    }),
+  ]);
+  page = withExtras(page, preloads, pageData);
   if (!preview) return page;
 
   // Always https: some apps won't show an image from a plain http address.
@@ -256,19 +265,26 @@ function withoutConditionals(headers: Headers): Headers {
   return copy;
 }
 
-/** The page with `data` in it (src/lib/pageData.ts), and never kept: it's this browser's, as of now. */
-function withData(page: Response, data: unknown): Response {
-  // In a <script>, "</script>" would end it early: \u003c reads as "<" in JSON all the same.
-  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+/**
+ * The page with its preloads (page-preloads.ts) and `data` (src/lib/pageData.ts) in it. Browsers check for a new copy
+ * each time (there's no ETag to answer "not modified" to), and never keep one with data: that's this browser's, as of now.
+ */
+function withExtras(page: Response, preloads: string, data: unknown): Response {
+  let head = preloads;
+  if (data !== undefined) {
+    // In a <script>, "</script>" would end it early: \u003c reads as "<" in JSON all the same.
+    const json = JSON.stringify(data).replace(/</g, "\\u003c");
+    head += `<script id="${PAGE_DATA_ID}" type="application/json">${json}</script>`;
+  }
   const response = new HTMLRewriter()
     .on("head", {
       element(el) {
-        el.append(`<script id="${PAGE_DATA_ID}" type="application/json">${json}</script>`, { html: true });
+        el.append(head, { html: true });
       },
     })
     .transform(page);
   const headers = new Headers(response.headers);
-  headers.set("cache-control", "private, no-store");
+  headers.set("cache-control", data === undefined ? "no-cache" : "private, no-store");
   headers.delete("etag");
   headers.delete("last-modified");
   return new Response(response.body, { status: response.status, headers });

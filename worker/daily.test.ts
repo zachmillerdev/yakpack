@@ -252,11 +252,27 @@ describe("leftovers and results", () => {
     expect(anonymous.every((d) => d.play === null)).toBe(true);
   });
 
+  it("says whether you've played the game's daily before, for its How it works", async () => {
+    const me = await newGuest();
+    await ensureDays(env, BALLPARK_DAILY, addDays(today, -1), 2);
+    const before = async () => {
+      const r = await getJson<DailyResults>(`/api/ballpark/daily/${today}/results`, me.cookie);
+      return r.status === "not_played" ? r.playedBefore : r.status;
+    };
+    expect(await before()).toBe(false);
+    // Another game's doesn't count.
+    await ensureDays(env, SLICE_DAILY, today, 1);
+    await startPlay(env, "slice", today, me.id);
+    expect(await before()).toBe(false);
+    await startPlay(env, "ballpark", addDays(today, -1), me.id);
+    expect(await before()).toBe(true);
+  });
+
   it("gives a day's results by how far you've got", async () => {
     const [me, rival] = [await newGuest(), await newGuest()];
     const results = (day: string) => getJson<DailyResults>(`/api/ballpark/daily/${day}/results`, me.cookie);
     expect(await results(addDays(today, 1))).toEqual({ status: "not_found" });
-    expect(await results(today)).toEqual({ status: "not_played", day: today, number: 1 });
+    expect(await results(today)).toEqual({ status: "not_played", day: today, number: 1, playedBefore: false });
     await startPlay(env, "ballpark", today, me.id);
     expect(await results(today)).toEqual({ status: "in_progress", day: today, number: 1 });
 

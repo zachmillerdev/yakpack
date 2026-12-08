@@ -175,20 +175,23 @@ export function DailyPage({ info, Shell, Room, Detail, Badge, Extra }: PageProps
  */
 function useFirstIntro(info: DailyInfo, api: ReturnType<typeof dailyApi>, results: DailyResults | null) {
   const wanted = !!info.intro && results?.status === "not_played" && !introSeen(info.slug);
-  const [played, setPlayed] = useState<boolean | null>(null);
+  // Whether you've played one before: the results say (an older server's don't: then the list of past dailies does).
+  const said = results?.status === "not_played" ? results.playedBefore : undefined;
+  const [listed, setListed] = useState<boolean | null>(null);
+  const played = said ?? listed;
   const [started, setStarted] = useState(false);
 
   useEffect(() => {
-    if (!wanted || played != null) return;
+    if (!wanted || said != null || listed != null) return;
     api.fetchLeftovers().then(
-      (days) => {
-        const any = days.some((d) => d.play);
-        if (any) rememberIntro(info.slug);
-        setPlayed(any);
-      },
-      () => setPlayed(false),
+      (days) => setListed(days.some((d) => d.play)),
+      () => setListed(false),
     );
-  }, [api, info.slug, played, wanted]);
+  }, [api, wanted, said, listed]);
+
+  useEffect(() => {
+    if (wanted && played) rememberIntro(info.slug);
+  }, [info.slug, played, wanted]);
 
   const start = useCallback(() => {
     rememberIntro(info.slug);

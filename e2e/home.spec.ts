@@ -39,3 +39,27 @@ test("a built file that isn't there is a 404 that isn't kept", async ({ request 
   expect(res.status()).toBe(404);
   expect(res.headers()["cache-control"]).toBe("no-store");
 });
+
+test("a page opened directly gets its code and data at once, each asked for once", async ({ page }) => {
+  const day = await page.request.get("/").then(async (r) => (await r.text()).match(/"day":"([\d-]+)"/)![1]);
+  for (const path of [`/slice/daily/${day}`, "/offside", "/ballpark/past-lineups", "/her-name"]) {
+    const asked = new Map<string, number>();
+    const count = (r: { url(): string }) => {
+      const url = new URL(r.url());
+      if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/assets/")) {
+        asked.set(url.pathname + url.search, (asked.get(url.pathname + url.search) ?? 0) + 1);
+      }
+    };
+    page.on("request", count);
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    page.off("request", count);
+
+    // The HTML lists them…
+    const html = await page.request.get(path).then((r) => r.text());
+    expect(html, path).toContain('rel="modulepreload"');
+    // …and nothing's downloaded twice (a preload the page's own request didn't pick up would be).
+    const twice = [...asked].filter(([, n]) => n > 1).map(([url]) => url);
+    expect(twice, path).toEqual([]);
+  }
+});

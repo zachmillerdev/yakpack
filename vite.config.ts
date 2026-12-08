@@ -1,4 +1,5 @@
 import { defineConfig } from "vitest/config";
+import type { Plugin, Rollup } from "vite";
 import react from "@vitejs/plugin-react";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 // @ts-ignore: Node's types aren't installed (the app runs in browsers); this file runs in Node when building.
@@ -12,9 +13,50 @@ const herNameWomen: number = JSON.parse(readFileSync(new URL("./src/games/her-na
 // deploy sees a different id there and reloads before a daily or a room (src/lib/version.ts).
 const buildId = Date.now().toString(36);
 
+/**
+ * /page-files.json: for each page whose code loads only when it's opened (lazyPage), the files it needs beyond what
+ * every page loads, by its source file ("src/games/slice/pages/Daily.tsx"). The Worker lists them in the page's HTML
+ * when it's opened directly (worker/page-preloads.ts), so the browser downloads them alongside the site's main code
+ * instead of after it has run.
+ */
+function pageFiles(): Plugin {
+  let root = "";
+  return {
+    name: "page-files",
+    apply: "build",
+    configResolved(config) {
+      root = config.root;
+    },
+    generateBundle(_options, bundle) {
+      const chunks = Object.values(bundle).filter((c) => c.type === "chunk");
+      /** A chunk and everything it imports, by file name. */
+      const withImports = (name: string, seen = new Set<string>()): Set<string> => {
+        const chunk = bundle[name];
+        if (seen.has(name) || chunk?.type !== "chunk") return seen;
+        seen.add(name);
+        for (const i of chunk.imports) withImports(i, seen);
+        return seen;
+      };
+      const css = (names: Set<string>) =>
+        [...names].flatMap((n) => [...((bundle[n] as Rollup.OutputChunk).viteMetadata?.importedCss ?? [])]);
+      const entry = withImports(chunks.find((c) => c.isEntry)!.fileName);
+      const entryCss = new Set(css(entry));
+      const pages: Record<string, string[]> = {};
+      for (const c of chunks) {
+        if (!c.isDynamicEntry || !c.facadeModuleId?.startsWith(root)) continue;
+        const own = [...withImports(c.fileName)].filter((n) => !entry.has(n));
+        const styles = [...new Set(css(new Set(own)))].filter((n) => !entryCss.has(n));
+        pages[c.facadeModuleId.slice(root.length + 1)] = [...own, ...styles].map((n) => `/${n}`);
+      }
+      this.emitFile({ type: "asset", fileName: "page-files.json", source: JSON.stringify(pages) });
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
+    pageFiles(),
     {
       name: "version-file",
       generateBundle() {
