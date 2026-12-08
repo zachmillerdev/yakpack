@@ -128,8 +128,8 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
       {/* The search stays put under the limit, and the team fills in below it, so the question never scrolls away. */}
       {!full && (
         <div>
+          {/* The same box for every pick (it empties itself), so a phone's keyboard stays open for the next one. */}
           <OptionPicker
-            key={picks.length}
             list={{
               label: `Your ${ordinal(picks.length + 1)} player`,
               placeholder: `Pick your ${ordinal(picks.length + 1)} player…`,
