@@ -894,20 +894,14 @@
   font-weight: 600;
 }
 
-/* The answer list (wide screens) or chips (phones), while playing. */
-.chipsNarrow {
-  display: none;
-}
-
-/* Phones: a smaller title, and a big pie with the answers found so far as chips under it. */
-/* Wide screens: a big pie on the left, the guess box and the answers on the right. */
+/* Wide screens: the guess box and the answers on the left, a big pie on the right. */
 .pieGridPlay {
-  grid-template-columns: minmax(220px, 340px) 1fr;
+  grid-template-columns: 1fr minmax(220px, 320px);
   grid-template-rows: auto 1fr;
   grid-template-areas:
-    "pie turn"
-    "pie list";
-  gap: 18px 32px;
+    "turn pie"
+    "list pie";
+  gap: 18px 40px;
   align-items: start;
   margin-top: 22px;
 }
@@ -918,20 +912,16 @@
 }
 
 .pieSpot > svg {
-  max-width: 340px;
+  max-width: 320px;
 }
 
 .pieGridPlay .turnBox {
   grid-area: turn;
 }
 
-.listWide {
+.playList {
   grid-area: list;
   min-width: 0;
-}
-
-.chipsNarrow {
-  grid-area: chips;
 }
 
 @media (max-width: 680px) {
@@ -941,41 +931,21 @@
 
   /*
     Phones: the guess box and timer first, right under the question, so both stay in view above the keyboard while you
-    type. Then the pie, then the answers as chips.
+    type. Then the answers, with a small pie in their top right corner (Pie.module.css .smallPie), so they all fit
+    above the fold.
   */
   .pieGridPlay {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
     grid-template-areas:
       "turn"
-      "pie"
-      "chips";
+      "list";
     gap: 12px;
     margin-top: 14px;
   }
 
-  /* Room under the pie for the guess's tag on its crust. */
   .pieSpot {
-    margin-bottom: 20px;
-  }
-
-  .pieSpot > svg {
-    max-width: 240px;
-  }
-
-  .listWide {
     display: none;
-  }
-
-  .chipsNarrow {
-    display: block;
-  }
-}
-
-/* The smallest phones: a smaller pie, so the guess box isn't halfway down the screen. */
-@media (max-width: 360px) {
-  .pieSpot > svg {
-    max-width: 180px;
   }
 }
 

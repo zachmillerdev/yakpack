@@ -23,7 +23,7 @@ import BusyButton from "../../ballpark/components/BusyButton";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Hearts, { HeartLossBurst } from "./Hearts";
-import Pie, { AnswerChips, AnswerList, MissChips } from "./Pie";
+import Pie, { AnswerList, PlayAnswers } from "./Pie";
 import VoteButtons from "./VoteButtons";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
@@ -487,7 +487,12 @@ function Turns({
   if (turnSince.mine !== myTurn) setTurnSince({ mine: myTurn, at: Date.now() });
   const lateNotice = !myTurn && notice && notice.at >= turnSince.at ? showNotice : null;
 
-  // The latest guess, popping up for a couple of seconds (on the pie's crust, or with a TV, under the guess box).
+  // The latest guess, highlighted in the answers (or the wrong guesses) until the next one.
+  const newest = {
+    answer: last?.result === "right" ? category.answers.find((a) => a.label === last.label)?.id : undefined,
+    miss: last?.result === "wrong" ? last.label : undefined,
+  };
+  // With a TV, the latest guess pops up under the guess box for a couple of seconds.
   const toast = (
     <>
       {/* A message for you that came after your turn ended (like a guess that arrived too late). */}
@@ -537,8 +542,8 @@ function Turns({
         {category.note && <p className={styles.note}>{category.note}</p>}
 
         {/*
-          On wide screens the pie's on the left, with the guess box and answers beside it. On phones the guess box comes
-          first, right under the question, then the pie (Slice.module.css .pieGridPlay).
+          On wide screens the guess box and answers are on the left, with the pie on the right. On phones the big pie
+          goes, and a small one sits beside the answers, under the guess box (Slice.module.css .pieGridPlay).
         */}
         <div className={`${styles.pieGrid} ${styles.pieGridPlay} ${tv ? styles.pieGridTv : ""}`}>
           {tv ? (
@@ -551,13 +556,6 @@ function Turns({
           ) : (
             <div className={styles.pieSpot}>
               <Pie answers={category.answers} remaining={category.remaining} players={room.players} />
-              {/*
-                Each guess pops up as a tag on the pie's crust for a couple of seconds, then fades, so it takes no room.
-                Keyed by the number of guesses, so every new one starts the animation again.
-              */}
-              <div className={styles.toastSpot} aria-live="polite">
-                {toast}
-              </div>
             </div>
           )}
 
@@ -629,6 +627,8 @@ function Turns({
                 </div>
               )}
             </div>
+            {/* A message for you that came after your turn ended (like a guess that arrived too late). */}
+            {!tv && lateNotice && <p className={`${ui.error} ${styles.bubble}`}>{lateNotice}</p>}
             {/*
               The only timer, right under the guess box: on a phone the keyboard would push one at the top off screen.
             */}
@@ -644,12 +644,14 @@ function Turns({
 
           {!tv && (
             <>
-              <div className={styles.listWide}>
-                <AnswerList answers={category.answers} remaining={category.remaining} players={room.players} />
-                <MissChips misses={misses} />
-              </div>
-              <div className={styles.chipsNarrow}>
-                <AnswerChips answers={category.answers} remaining={category.remaining} players={room.players} misses={misses} />
+              <div className={styles.playList}>
+                <PlayAnswers
+                  answers={category.answers}
+                  remaining={category.remaining}
+                  players={room.players}
+                  misses={misses}
+                  newest={newest}
+                />
               </div>
             </>
           )}

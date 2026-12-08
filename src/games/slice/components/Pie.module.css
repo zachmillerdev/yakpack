@@ -169,7 +169,145 @@
   color: var(--muted);
 }
 
-/* Chips under the big pie on phones (AnswerChips) */
+/* While playing: the answers found so far (PlayAnswers), points first. */
+.playAnswers::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+/* Phones only: a small pie in the top right corner, the answers wrapping around it. */
+.smallPie {
+  display: none;
+}
+
+.found {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.foundRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 6px;
+  line-height: 1.25;
+}
+
+.foundRow:last-child {
+  border-bottom: 0;
+}
+
+.foundRow .swatch {
+  align-self: flex-start;
+  margin-top: 0.2em;
+}
+
+.foundPts {
+  flex: none;
+  min-width: 1.6em;
+  font: 600 1.05rem var(--f-display);
+  color: var(--amber);
+}
+
+/* The latest guess, until the next one: tinted, in place of a pop-up. */
+.newest {
+  border-bottom-color: transparent;
+  background: rgba(208, 70, 34, 0.08);
+  animation: newest 0.5s ease;
+}
+
+@keyframes newest {
+  from {
+    background: rgba(208, 70, 34, 0.22);
+  }
+}
+
+.chipNewest {
+  animation: chipIn 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  box-shadow: 0 0 0 2px rgba(192, 57, 43, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newest {
+    animation: none;
+  }
+}
+
+/* "5 more to find": lined up with the names. */
+.toFindRow {
+  padding: 7px 6px 0 calc(1.68rem + 40px);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.toFindAll {
+  padding-left: 6px;
+}
+
+@media (max-width: 680px) {
+  .smallPie {
+    display: block;
+    float: right;
+    width: 104px;
+    margin: 0 0 8px 14px;
+  }
+
+  .smallPie .pie {
+    filter: drop-shadow(0 4px 7px rgba(80, 45, 15, 0.15));
+  }
+
+  .smallPie .rest {
+    font-size: 48px;
+  }
+
+  /* The wrong guesses go under the pie, across the whole width. */
+  .playAnswers .missRow {
+    clear: both;
+  }
+
+  .foundRow {
+    gap: 8px;
+    padding: 5px 4px;
+    font-size: 0.92rem;
+  }
+
+  .foundRow .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  .foundRow .value,
+  .foundRow .by {
+    display: none;
+  }
+
+  .foundPts {
+    font-size: 0.95rem;
+  }
+
+  .toFindRow {
+    padding: 5px 4px 0 calc(1.52rem + 32px);
+    font-size: 0.82rem;
+  }
+
+  .toFindAll {
+    padding-left: 4px;
+  }
+}
+
+/* The smallest phones: a smaller pie still. */
+@media (max-width: 360px) {
+  .smallPie {
+    width: 88px;
+  }
+}
+
+/* Wrong guesses (MissChips) */
 .chips {
   list-style: none;
   margin: 0;
@@ -205,19 +343,6 @@
 .chipLabel {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.chipPts {
-  flex: none;
-  color: var(--amber);
-}
-
-/* "5 more to find", after the found chips. */
-.toFind {
-  align-self: center;
-  padding-left: 4px;
-  font-size: 0.85rem;
-  color: var(--muted);
 }
 
 .missLabel {
