@@ -259,8 +259,16 @@
   color: var(--muted);
 }
 
+/* Before the first answer: how many there are, in the title font. */
 .toFindAll {
-  padding-left: 6px;
+  padding: 4px 6px 0;
+  font: 600 1.35rem var(--f-display);
+  color: var(--chalk);
+}
+
+.toFindAll b {
+  color: var(--amber);
+  font-weight: 700;
 }
 
 @media (max-width: 680px) {
@@ -321,8 +329,14 @@
     font-size: 0.82rem;
   }
 
+  /* Level with the small pie beside it. */
   .toFindAll {
-    padding-left: 4px;
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 104px;
+    padding: 0 4px;
+    font-size: 1.25rem;
   }
 }
 
@@ -330,6 +344,10 @@
 @media (max-width: 360px) {
   .smallPie {
     width: 88px;
+  }
+
+  .toFindAll {
+    min-height: 88px;
   }
 }
 

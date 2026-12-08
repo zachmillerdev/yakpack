@@ -211,7 +211,13 @@ export function PlayAnswers({
         ))}
         {remaining > 0 && (
           <li className={`${styles.toFindRow} ${answers.length ? "" : styles.toFindAll}`}>
-            {answers.length ? `${remaining} more to find` : `${remaining} answers to find`}
+            {answers.length ? (
+              `${remaining} more to find`
+            ) : (
+              <>
+                <b>{remaining}</b> answers to find
+              </>
+            )}
           </li>
         )}
       </ol>
