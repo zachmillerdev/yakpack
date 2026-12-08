@@ -211,7 +211,8 @@ export default function Play({ grid, startsAt, deadline, toast, themeCount, onWo
  *   spare history entry catches a back swipe (or the back button), which just stays on the round. (Safari's swipe from
  *   the left edge can't be switched off by a page: on phones the round also keeps the grid clear of that edge.)
  * - nothing on the page can be selected or long-pressed: no highlighted text, no copy or look-up menu, no grey flash on
- *   tap, and no right-click menu.
+ *   tap, and no right-click menu;
+ * - two fingers don't zoom the page (pan-x pan-y in most browsers; Safari needs its gesture events cancelled).
  * Leaving on purpose goes through leaveRound, which drops the spare entry first.
  */
 /** Styles set on the page while a round is on (see usePageLocked), and put back after. */
@@ -222,16 +223,28 @@ const LOCKED_STYLES = {
   "-webkit-tap-highlight-color": "transparent",
 };
 
+/** Safari's pinch events: cancelling them stops the page zooming. */
+const SAFARI_GESTURES = ["gesturestart", "gesturechange"] as const;
+
 function usePageLocked() {
   useEffect(() => {
     const html = document.documentElement;
     const body = document.body;
-    const before = [html.style.overflow, body.style.overflow, html.style.overscrollBehavior, body.style.overscrollBehavior];
+    const before = [
+      html.style.overflow,
+      body.style.overflow,
+      html.style.overscrollBehavior,
+      body.style.overscrollBehavior,
+      html.style.touchAction,
+    ];
     window.scrollTo(0, 0);
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
     html.style.overscrollBehavior = "none";
     body.style.overscrollBehavior = "none";
+    html.style.touchAction = "pan-x pan-y";
+    const noZoom = (e: Event) => e.preventDefault();
+    for (const g of SAFARI_GESTURES) document.addEventListener(g, noZoom);
     const beforeSelect = Object.keys(LOCKED_STYLES).map((k) => body.style.getPropertyValue(k));
     for (const [k, v] of Object.entries(LOCKED_STYLES)) body.style.setProperty(k, v);
     window.getSelection()?.removeAllRanges();
@@ -260,8 +273,10 @@ function usePageLocked() {
       for (const g of gestures) window.removeEventListener(g, arm, { capture: true });
       window.removeEventListener("popstate", onPop);
       window.removeEventListener("contextmenu", noMenu);
+      for (const g of SAFARI_GESTURES) document.removeEventListener(g, noZoom);
       Object.keys(LOCKED_STYLES).forEach((k, i) => body.style.setProperty(k, beforeSelect[i]));
-      [html.style.overflow, body.style.overflow, html.style.overscrollBehavior, body.style.overscrollBehavior] = before;
+      [html.style.overflow, body.style.overflow, html.style.overscrollBehavior, body.style.overscrollBehavior, html.style.touchAction] =
+        before;
       // The round's over and we're still on the spare entry: step off it, so Back works as before.
       if (isGuard()) history.back();
     };

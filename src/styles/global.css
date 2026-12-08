@@ -4,9 +4,22 @@
   box-sizing: border-box;
 }
 
-/* No double-tap zoom: quick taps in a game made the page zoom in and out. Pinch zoom still works. */
+/* No double-tap zoom: quick taps in a game made the page zoom in and out. Pinch zoom still works.
+   No grey flash on tap either. */
 html {
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Holding a button a moment too long doesn't select its text or bring up the copy and look-up menu. */
+button,
+label,
+summary,
+[role="button"],
+[role="tab"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 body {
