@@ -111,12 +111,12 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={ui.panel}>
-        <RoomCode code={room.code} slug="offside" gameName="Offside" labelClass={styles.kicker} codeClass={styles.bigCode} />
+        <RoomCode code={room.code} slug="offside" gameName="Offside" labelClass={ui.label} codeClass={styles.bigCode} />
         <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />
       </section>
 
       <section className={ui.panel}>
-        <span className={styles.kicker}>
+        <span className={ui.label}>
           Players ({room.players.length}/{MAX_PLAYERS})
         </span>
         <ul className={styles.roster}>
@@ -185,7 +185,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
               <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
                 Start game
               </button>
-              {room.players.length < 2 && <span className={ui.muted}>Start solo or wait for friends.</span>}
             </>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>

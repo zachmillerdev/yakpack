@@ -235,12 +235,6 @@
   font: 600 1.15rem var(--f-display);
 }
 
-.playersCount {
-  margin-left: 6px;
-  font: 400 0.9rem var(--f-body);
-  color: var(--muted);
-}
-
 /*
   A form or settings label in the normal font and sentence case, rather than the shared small capitals. Doubled so it
   wins over the shared label style whichever stylesheet loads last.

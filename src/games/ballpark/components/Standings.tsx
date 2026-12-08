@@ -28,8 +28,8 @@ export default function Standings({ players, you, outOf, title = "Scoreboard", s
   const sorted = lobby ? players : [...players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   const places = medals ? medalPlaces(sorted.map((p) => p.score)) : [];
   return (
-    <section className={`${ui.panel} ${styles.board}`}>
-      <h3 className={styles.title}>{title}</h3>
+    <section className={lobby ? ui.panel : `${ui.panel} ${styles.board}`}>
+      <h3 className={lobby ? ui.label : styles.title}>{title}</h3>
       <ol className={styles.list}>
         {sorted.map((p, i) => (
           <li key={p.id} className={`${styles.item} ${p.id === you ? styles.you : ""} ${p.connected ? "" : styles.away}`}>

@@ -92,7 +92,6 @@ export function GameSwitch({
                 ×
               </button>
             </div>
-            <p className={ui.muted}>Everyone in the room moves with you.</p>
             <ul className={styles.tiles}>
               {SWITCH_GAMES.map((g) => {
                 const playing = g.id === current;

@@ -47,7 +47,7 @@ test("two players play a room from the lobby to the final score", async ({ brows
   await bob.getByLabel("Join with a code").fill(code);
   await bob.getByRole("button", { name: "Join" }).click();
   await expect(bob.getByText("Waiting for Ann to start the game…")).toBeVisible();
-  await expect(ann.getByText("Players: 2 of 8")).toBeVisible();
+  await expect(ann.getByText("Players (2/8)")).toBeVisible();
 
   await choose(ann.getByRole("group", { name: "Number of questions" }).getByRole("button", { name: "5", exact: true }));
   await choose(ann.getByRole("button", { name: "Unlimited" }));

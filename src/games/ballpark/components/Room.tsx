@@ -175,7 +175,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
       <Standings
         players={room.players}
         you={you}
-        title={`Players: ${room.players.length} of ${MAX_PLAYERS}`}
+        title={`Players (${room.players.length}/${MAX_PLAYERS})`}
         lobby
         onKick={isHost ? (playerId) => send({ type: "kick", playerId }) : undefined}
         onRename={room.daily ? undefined : (name) => send({ type: "rename", name })}
@@ -211,7 +211,6 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
               <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" onClick={() => send({ type: "start" })}>
                 Start game
               </button>
-              {room.players.length < 2 && <span className={ui.muted}>Start solo or wait for friends.</span>}
             </>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>

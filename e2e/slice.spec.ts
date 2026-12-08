@@ -68,7 +68,7 @@ test("two players take turns through a room's game to the final results", async 
   await bob.getByLabel("Your name").fill("Bob");
   await bob.getByLabel("Join with a code").fill(code);
   await bob.getByRole("button", { name: "Join" }).click();
-  await expect(ann.getByRole("heading", { name: "Players 2 of 8" })).toBeVisible();
+  await expect(ann.getByRole("heading", { name: "Players (2/8)" })).toBeVisible();
 
   // One heart each, so a category ends after a few guesses.
   await choose(ann.getByRole("group", { name: "Hearts per category" }).getByRole("button", { name: "1", exact: true }));

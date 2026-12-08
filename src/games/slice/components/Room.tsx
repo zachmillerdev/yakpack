@@ -214,11 +214,8 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       </section>
 
       <section className={ui.panel}>
-        <h3 className={styles.playersTitle}>
-          Players{" "}
-          <span className={styles.playersCount}>
-            {room.players.length} of {MAX_PLAYERS}
-          </span>
+        <h3 className={`${ui.label} ${styles.plainLabel}`}>
+          Players ({room.players.length}/{MAX_PLAYERS})
         </h3>
         <ul className={styles.players}>
           {room.players.map((p) => (
@@ -350,7 +347,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
               <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" {...startTap}>
                 Start game
               </button>
-              {room.players.length < 2 && <span className={ui.muted}>Start alone, or wait for friends.</span>}
             </>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>

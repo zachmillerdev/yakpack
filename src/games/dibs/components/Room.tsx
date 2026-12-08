@@ -236,7 +236,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       </section>
 
       <section className={ui.panel}>
-        <h3 className={styles.panelLabel}>
+        <h3 className={ui.label}>
           Players ({room.players.length}/{MAX_PLAYERS})
         </h3>
         <ul className={styles.players}>
@@ -327,7 +327,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
               <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" onClick={start}>
                 Start game
               </button>
-              {room.players.length < 2 && <span className={ui.muted}>Start solo or wait for friends.</span>}
             </>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>
