@@ -41,7 +41,7 @@ interface Props {
 }
 
 export default function Room({ code, name, onExit, daily, onFinished, movedBy }: Props) {
-  const { room, you, status, error, send, leave, playHere, moved } = useRoom(code, name, daily);
+  const { room, you, status, error, send, sending, leave, playHere, moved } = useRoom(code, name, daily);
   // As the name you have now (you may have changed it in the lobby, or been given one).
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   // "Ann switched to {game}", until the first game starts.
@@ -99,7 +99,7 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
         <MovedNote by={movedBy} game="ballpark" />
       )}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "question" && <QuestionPhase room={room} you={you} send={send} />}
+      {room.phase === "question" && <QuestionPhase room={room} you={you} send={send} sending={sending} />}
       {room.phase === "reveal" && <RevealPhase room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "finished" &&
         (room.daily ? (
@@ -283,7 +283,7 @@ function LockedIn({ players }: { players: RoomView["players"] }) {
   );
 }
 
-function QuestionPhase({ room, you, send }: Omit<PhaseProps, "isHost">) {
+function QuestionPhase({ room, you, send, sending }: Omit<PhaseProps, "isHost"> & { sending: boolean }) {
   const question = room.question!;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
@@ -298,6 +298,7 @@ function QuestionPhase({ room, you, send }: Omit<PhaseProps, "isHost">) {
         round={room.round}
         totalRounds={room.totalRounds}
         lockedGuess={room.yourGuess}
+        busy={sending}
         lockedPick={room.yourPick}
         onGuess={(value) => send({ type: "guess", value })}
         onPick={(pick) => send({ type: "guess", pick })}

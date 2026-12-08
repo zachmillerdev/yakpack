@@ -129,6 +129,44 @@
   cursor: progress;
 }
 
+/*
+  A submit button that waits on the server for a moment (a guess): the spinner takes the label's place only after
+  0.15s, so it never flickers on a good connection, and the button keeps its size.
+*/
+.lateBusy {
+  position: relative;
+}
+
+.lateBusy[aria-busy="true"]:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+.lateBusy[aria-busy="true"] > .lateBusyLabel {
+  animation: lateHide 0.1s 0.15s both;
+}
+
+.lateBusySpin {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: lateShow 0.1s 0.15s both;
+}
+
+@keyframes lateHide {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes lateShow {
+  from {
+    opacity: 0;
+  }
+}
+
 .spinner {
   width: 1em;
   height: 1em;

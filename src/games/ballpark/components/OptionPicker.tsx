@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent, type KeyboardEvent, type TouchEvent } from "react";
 import { PICKERS, findIn, suggestIn, type PickKind, type PickOption } from "../pickers";
+import BusyButton from "./BusyButton";
 import ui from "./ui.module.css";
 import styles from "./QuestionCard.module.css";
 
@@ -31,6 +32,8 @@ interface Props {
   hints?: boolean;
   /** Extra class for the refusal message under the box (Slice floats it over the page). */
   errorClassName?: string;
+  /** Waiting on the server for the last pick: the button can't be pressed, and shows a spinner after a moment. */
+  busy?: boolean;
 }
 
 /** A text box that suggests options (countries, presidents) as you type. Only real options can be locked in. */
@@ -44,6 +47,7 @@ export default function OptionPicker({
   inline = false,
   hints = false,
   errorClassName = "",
+  busy = false,
 }: Props) {
   const picker: PickList = list ?? { ...PICKERS[kind!], alphabetical: kind === "country" };
   const findOption = (t: string) => findIn(picker.options, t);
@@ -167,9 +171,7 @@ export default function OptionPicker({
             </ul>
           )}
         </div>
-        <button className={`${ui.btn} ${ui.primary}`} type="submit">
-          {submitLabel}
-        </button>
+        <BusyButton busy={busy}>{submitLabel}</BusyButton>
       </div>
       {error && (
         <p className={`${ui.error} ${errorClassName}`} role="alert">

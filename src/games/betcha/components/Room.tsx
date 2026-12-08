@@ -19,6 +19,7 @@ import { useBetchaSounds, useGoSound, useMissSound } from "../lib/useSounds";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import { useKeepTopAboveKeyboard } from "../../ballpark/lib/viewport";
+import BusyButton from "../../ballpark/components/BusyButton";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
@@ -50,11 +51,13 @@ interface Ctx {
   you: string;
   isHost: boolean;
   send: Send;
+  /** Waiting on the server for something just sent (a bid, a bet). */
+  sending: boolean;
 }
 
 /** A Betcha room: the lobby, then face-off after face-off (intro, bidding, bets, naming them, the result), then the standings. */
 export default function Room({ code, name, onExit, movedBy }: Props) {
-  const { room, you, status, error, notice, send, leave, playHere, moved } = useRoom(code, name);
+  const { room, you, status, error, notice, send, sending, leave, playHere, moved } = useRoom(code, name);
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
@@ -91,7 +94,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
     onExit();
   };
   const fo = room.faceoff;
-  const ctx = fo ? { room, fo, you, isHost, send } : null;
+  const ctx = fo ? { room, fo, you, isHost, send, sending } : null;
 
   return (
     <div className={styles.play}>
@@ -412,7 +415,13 @@ function Intro({ room, fo, you }: Ctx) {
 
 // ── Bidding ───────────────────────────────────────────────────────────────
 
-function Bidding({ room, fo, you, send }: Ctx) {
+function Bidding({ room, fo, you, send, sending }: Ctx) {
+  // Which button was pressed, so only it shows a spinner while the server answers.
+  const [pressed, setPressed] = useState<"bid" | "prove" | null>(null);
+  const press = (key: "bid" | "prove", msg: Parameters<Send>[0]) => {
+    setPressed(key);
+    send(msg);
+  };
   const yours = fo.turn === you;
   const min = (fo.bid?.n ?? 0) + 1;
   const [n, setN] = useState(min);
@@ -447,15 +456,25 @@ function Bidding({ room, fo, you, send }: Ctx) {
                   +
                 </button>
               </div>
-              <button className={`${ui.btn} ${ui.primary} ${styles.wide}`} type="button" onClick={() => send({ type: "bid", n })}>
+              <BusyButton
+                className={`${ui.btn} ${ui.primary} ${styles.wide}`}
+                type="button"
+                busy={sending && pressed === "bid"}
+                onClick={() => press("bid", { type: "bid", n })}
+              >
                 Betcha I can name {n}
-              </button>
+              </BusyButton>
             </>
           )}
           {fo.bid && fo.bid.by !== you && (
-            <button className={`${ui.btn} ${styles.prove} ${styles.wide}`} type="button" onClick={() => send({ type: "prove" })}>
+            <BusyButton
+              className={`${ui.btn} ${styles.prove} ${styles.wide}`}
+              type="button"
+              busy={sending && pressed === "prove"}
+              onClick={() => press("prove", { type: "prove" })}
+            >
               Prove it, {other?.name}!
-            </button>
+            </BusyButton>
           )}
         </div>
       ) : (
@@ -481,7 +500,13 @@ function ProveBanner({ room, fo }: { room: RoomView; fo: Faceoff }) {
   );
 }
 
-function Betting({ room, fo, you, send }: Ctx) {
+function Betting({ room, fo, you, send, sending }: Ctx) {
+  // Which bet was pressed, so only it shows a spinner while the server answers.
+  const [pressed, setPressed] = useState<boolean | null | undefined>(undefined);
+  const bet = (makes: boolean | null) => {
+    setPressed(makes);
+    send({ type: "bet", makes });
+  };
   const namer = nameOf(room, fo.namer);
   const bid = fo.bid!.n;
   const mine = fo.bets.find((b) => b.playerId === you);
@@ -499,19 +524,24 @@ function Betting({ room, fo, you, send }: Ctx) {
             Will {namer} name {bid}?
           </h3>
           <div className={styles.two}>
-            <button className={`${ui.btn} ${styles.grape}`} type="button" onClick={() => send({ type: "bet", makes: true })}>
+            <BusyButton className={`${ui.btn} ${styles.grape}`} type="button" busy={sending && pressed === true} onClick={() => bet(true)}>
               Betcha {namer} does
-            </button>
-            <button className={`${ui.btn} ${styles.grape}`} type="button" onClick={() => send({ type: "bet", makes: false })}>
+            </BusyButton>
+            <BusyButton
+              className={`${ui.btn} ${styles.grape}`}
+              type="button"
+              busy={sending && pressed === false}
+              onClick={() => bet(false)}
+            >
               Betcha {namer} doesn't
-            </button>
+            </BusyButton>
           </div>
           <p className={styles.small}>
             Right +{BET_POINTS} · wrong −{BET_POINTS}
           </p>
-          <button className={`${ui.btn} ${styles.wide}`} type="button" onClick={() => send({ type: "bet", makes: null })}>
+          <BusyButton className={`${ui.btn} ${styles.wide}`} type="button" busy={sending && pressed === null} onClick={() => bet(null)}>
             No bet
-          </button>
+          </BusyButton>
         </div>
       )}
       {mine && <YourBet room={room} fo={fo} you={you} />}
@@ -547,12 +577,12 @@ function YourBet({ room, fo, you }: { room: RoomView; fo: Faceoff; you: string }
 
 // ── Naming them ───────────────────────────────────────────────────────────
 
-function Naming({ room, fo, you, isHost, send, notice, ending }: Ctx & { notice: Notice; ending: string | null }) {
+function Naming({ room, fo, you, isHost, send, sending, notice, ending }: Ctx & { notice: Notice; ending: string | null }) {
   const now = useNow(true);
   const started = !!ending || (fo.startsAt != null && now >= fo.startsAt);
   useGoSound(started, room.screens === 0);
   if (!started) return <Countdown room={room} fo={fo} left={Math.ceil(((fo.startsAt ?? now) - now) / 1000)} />;
-  return <Race room={room} fo={fo} you={you} send={send} notice={notice} isHost={isHost} ending={ending} />;
+  return <Race room={room} fo={fo} you={you} send={send} sending={sending} notice={notice} isHost={isHost} ending={ending} />;
 }
 
 /** The 3-2-1: whoever's naming them, and how many, with each number pulsing in. */

@@ -848,17 +848,6 @@
   color: var(--chalk);
 }
 
-/* Fades in only after a moment, so it never flickers on a good connection. Stays until confirmed. */
-.toast.sendingToast {
-  animation: sendingIn 0.25s ease 0.7s both;
-}
-
-@keyframes sendingIn {
-  from {
-    opacity: 0;
-  }
-}
-
 .toastRight {
   border-color: var(--good);
 }

@@ -19,6 +19,7 @@ import { useCountdown, useSliceMusic, useSliceSounds, useTicks } from "../lib/us
 import Countdown from "./Countdown";
 import { useTap } from "../../ballpark/lib/useTap";
 import OptionPicker from "../../ballpark/components/OptionPicker";
+import BusyButton from "../../ballpark/components/BusyButton";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Hearts, { HeartLossBurst } from "./Hearts";
@@ -489,8 +490,6 @@ function Turns({
   // The latest guess, popping up for a couple of seconds (on the pie's crust, or with a TV, under the guess box).
   const toast = (
     <>
-      {/* Only shows if the server takes a moment to confirm (a slow or dropped connection). */}
-      {sending && <p className={`${styles.toast} ${styles.sendingToast}`}>Sending…</p>}
       {/* A message for you that came after your turn ended (like a guess that arrived too late). */}
       {lateNotice ? (
         <p key={`notice-${notice!.at}`} className={`${styles.toast} ${styles.toastWrong}`}>
@@ -590,12 +589,14 @@ function Turns({
                       if (wrongIds.has(id)) return `${name} has already been guessed.`;
                       return null;
                     }}
+                    busy={sending && !race}
                     onPick={(pick) => guess({ type: "guess", pick })}
                   />
                 ) : (
                   <FreeGuess
                     key={boxKey}
                     keepFocus={race}
+                    busy={sending && !race}
                     check={(text) => {
                       const key = compactText(text);
                       if (!key) return "Type an answer first.";
@@ -895,11 +896,14 @@ function FreeGuess({
   check,
   onGuess,
   keepFocus = false,
+  busy = false,
 }: {
   check: (text: string) => string | null;
   onGuess: (text: string) => void;
   /** Keep the box (and a phone's keyboard) open after guessing: in a race, you keep going. */
   keepFocus?: boolean;
+  /** Waiting on the server for the last guess: the button can't be pressed, and shows a spinner after a moment. */
+  busy?: boolean;
 }) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -938,9 +942,7 @@ function FreeGuess({
             setError(null);
           }}
         />
-        <button className={`${ui.btn} ${ui.primary}`} type="submit">
-          Guess
-        </button>
+        <BusyButton busy={busy}>Guess</BusyButton>
       </div>
       {error && (
         <p className={`${ui.error} ${styles.bubble}`} role="alert">
