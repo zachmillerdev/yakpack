@@ -245,13 +245,19 @@
   flex: 1;
 }
 /* The Daily card: today's grid as a little card, face down until you've played. */
-.dailyCard {
-  position: relative;
+.dailyText {
+  flex: 1;
+  min-width: 0;
+}
+/* "Daily #22 · Done" and the theme on one line, lined up (they wrap onto two on a narrow phone). */
+.kickerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
 }
 .themeChip {
-  position: absolute;
-  top: 16px;
-  right: 16px;
   border-radius: 999px;
   padding: 4px 10px;
   background: var(--night);

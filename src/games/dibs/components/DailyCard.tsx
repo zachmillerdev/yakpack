@@ -104,7 +104,7 @@ export default function DailyCard() {
   const theme = shownUp ? getTheme(shownUp.theme) : undefined;
 
   return (
-    <section className={`${ui.panel} ${styles.dailyCard}`} aria-busy={!today && !failed}>
+    <section className={ui.panel} aria-busy={!today && !failed}>
       {failed ? (
         <>
           <h2 className={styles.cardTitle}>Daily</h2>
@@ -112,15 +112,17 @@ export default function DailyCard() {
         </>
       ) : (
         <>
-          <span className={`${styles.themeChip} ${!shownUp && !notDone ? styles.invisible : ""}`}>
-            {shownUp ? `${theme?.emoji ?? ""} ${theme?.title ?? shownUp.theme}` : "Theme: ?"}
-          </span>
           <div className={styles.dailyHead}>
             <CardGrid faceUp={shownUp} blank={!shownUp && !notDone} />
-            <div>
-              <span className={styles.kicker}>
-                {!today ? " " : done ? `${dailyName(today.number)} · Done` : `${shortDate(today.day)}${play ? " · In progress" : ""}`}
-              </span>
+            <div className={styles.dailyText}>
+              <div className={styles.kickerRow}>
+                <span className={styles.kicker}>
+                  {!today ? " " : done ? `${dailyName(today.number)} · Done` : `${shortDate(today.day)}${play ? " · In progress" : ""}`}
+                </span>
+                <span className={`${styles.themeChip} ${!shownUp && !notDone ? styles.invisible : ""}`}>
+                  {shownUp ? `${theme?.emoji ?? ""} ${theme?.title ?? shownUp.theme}` : "Theme: ?"}
+                </span>
+              </div>
               {done && play?.total != null ? (
                 <div className={styles.dailyScore}>
                   {play.total} {play.top != null && <TopPill top={play.top} />}
@@ -130,7 +132,9 @@ export default function DailyCard() {
               )}
               <span className={ui.muted}>
                 {done && today
-                  ? `${shownUp ? `${shownUp.words} ${shownUp.words === 1 ? "word" : "words"} · ` : ""}next in ${countdown(today.nextAt - now)}`
+                  ? shownUp
+                    ? `${shownUp.words} ${shownUp.words === 1 ? "word" : "words"}`
+                    : "\u00a0"
                   : play
                     ? "The clock's still running."
                     : `${DAILY_SECONDS / 60} minutes. Ready?`}
@@ -200,11 +204,4 @@ function CardGrid({ faceUp, blank }: { faceUp: FaceUp | null; blank: boolean }) 
       ))}
     </div>
   );
-}
-
-/** "8h 12m", or "12m" under an hour. */
-function countdown(ms: number): string {
-  const minutes = Math.max(1, Math.ceil(ms / 60_000));
-  const h = Math.floor(minutes / 60);
-  return h ? `${h}h ${minutes % 60}m` : `${minutes}m`;
 }
