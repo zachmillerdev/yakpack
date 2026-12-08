@@ -4,6 +4,11 @@
   box-sizing: border-box;
 }
 
+/* No double-tap zoom: quick taps in a game made the page zoom in and out. Pinch zoom still works. */
+html {
+  touch-action: manipulation;
+}
+
 body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
