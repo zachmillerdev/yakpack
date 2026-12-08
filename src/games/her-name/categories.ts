@@ -106,7 +106,7 @@ export const CATEGORIES: Category[] = [
   // Names
   { id: "one-name", title: "Known by one name", group: "names", note: "One word, no surname." },
   { id: "matching-initials", title: "Matching initials", group: "names", note: "First and last names start with the same letter." },
-  { id: "three-names", title: "A three-part name", group: "names", note: "Three words, all used: no initials." },
+  { id: "three-names", title: "A three-part name", group: "names", note: "Hyphens and words like “of” count. No initials." },
   { id: "hyphenated-surnames", title: "A hyphenated last name", group: "names" },
   { id: "word-first-names", title: "First name is also a word", group: "names", note: "Like a flower, a gem, a virtue or a month." },
   ...LETTERS.map((l) => ({

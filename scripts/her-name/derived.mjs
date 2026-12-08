@@ -56,9 +56,6 @@ const WORD_NAMES = new Set(
   Sapphire Emerald Coral Misty Bliss Serenity Unity Dolly Kitty Pepper Jewel Precious Hunter`.split(/\s+/),
 );
 
-/** Particles inside a name that don't make it a three-part one ("Joan of Arc", "Ursula von der Leyen"). */
-const PARTICLES = /^(of|the|de|del|della|der|des|di|da|do|dos|du|van|von|la|le|bint|binti|ibn|al)$/i;
-
 /** The first-name letters with over 1,000 women each, one category apiece ("letter-m"). */
 export const LETTERS = "ABCDEFGHIJKLMNPRSTVY".split("");
 
@@ -101,10 +98,12 @@ export const DERIVED = {
   "born-1950s": (w) => w.born >= 1950 && w.born <= 1959,
   "born-1960s": (w) => w.born >= 1960 && w.born <= 1969,
   "died-2010s": (w) => w.died >= 2010 && w.died <= 2019,
-  // Three full words (Sarah Jessica Parker), not an initial (Summer H. Howell), a particle (Joan of Arc) or a number.
-  "three-names": (w) => {
+  // Three parts (Sarah Jessica Parker), counting each side of a hyphen (Catherine Zeta-Jones) and small words (Joan of
+  // Arc), but not an initial (Summer H. Howell) or a number. Korean given names (Kim Ji-won) don't split at the hyphen.
+  "three-names": (w, inCat) => {
     const ws = words(w.name);
-    return ws.length === 3 && ws.every((x) => /^\p{L}{2,}/u.test(x) && !x.endsWith(".") && !PARTICLES.test(x)) && !/^[IVX]+$/.test(ws[2]);
+    const parts = inCat("korean") ? ws : ws.flatMap((x) => x.split("-"));
+    return parts.length === 3 && parts.every((x) => /^\p{L}{2,}/u.test(x) && !x.endsWith(".")) && !/^[IVX]+$/.test(parts[2]);
   },
   // A hyphen in the surname, but not a Korean given name (Kim Ji-won), a royal's house (Charlotte of
   // Mecklenburg-Strelitz) or an Arabic patronymic (bint al-Harith).
