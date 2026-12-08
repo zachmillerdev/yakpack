@@ -186,7 +186,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
         ← {exitLabel}
       </button>
       <div className={styles.topTools}>
-        <span className={ui.muted}>
+        <span className={`${ui.muted} ${styles.roundInfo}`}>
           <span className={`${styles.levelTag} ${styles[level]}`}>{LEVEL_NAMES[level]}</span> · Round {progress.round + 1} of{" "}
           {progress.categories.length}
         </span>

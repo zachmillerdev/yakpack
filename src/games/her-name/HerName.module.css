@@ -2,6 +2,7 @@
    Like Slice, it reuses Ballpark's components (ui.module.css, the shared daily pages), which read these variable
    names (from Ballpark's night-game theme, even though the colours here are light). */
 .page {
+  --card-gap: 12px; /* between cards: 14px on wider screens */
   --night: #fff2f8; /* page background */
   --field: #ffffff; /* panels */
   --field-2: #fffafd;
@@ -97,7 +98,7 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--card-gap, 12px);
 }
 
 .top {
@@ -157,7 +158,13 @@
 .cards {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 18px;
+  gap: var(--card-gap, 12px);
+}
+
+@media (min-width: 640px) {
+  .page {
+    --card-gap: 14px;
+  }
 }
 
 @media (min-width: 800px) {
@@ -170,7 +177,7 @@
 /* A roll call's rounds, one per row (side by side, the long name lists made ragged columns). */
 .rounds {
   display: grid;
-  gap: 18px;
+  gap: var(--card-gap, 12px);
 }
 
 /* A round's header on the results page: tap to open or close its names. */
@@ -718,10 +725,22 @@ button.chip[aria-pressed="true"] {
   font-size: 0.85rem;
 }
 
+/* The back link's padding (a bigger tap target) is taken back on every side, so it sits level with the right side. */
+.topBar .back {
+  margin: -10px -12px;
+}
+
 .topTools {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/* "Easy · Round 1 of 3", in the back link's small capitals. */
+.roundInfo {
+  font: 500 0.75rem var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 /* The speaker button (music on or off), small. */
@@ -769,7 +788,7 @@ button.chip[aria-pressed="true"] {
 .column {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--card-gap, 12px);
 }
 
 .barBox {
