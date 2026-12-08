@@ -18,6 +18,7 @@ import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import styles from "./Room.module.css";
+import RoomCode from "../../../lib/rooms/RoomCode";
 
 export const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -148,21 +149,9 @@ interface PhaseProps {
 }
 
 function Lobby({ room, you, isHost, send }: PhaseProps) {
-  const [copied, setCopied] = useState(false);
-  const link = `${location.origin}/ballpark?room=${room.code}`;
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   const host = room.players.find((p) => p.isHost);
   const startTap = useTap(() => send({ type: "start" }));
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   return (
     <>
@@ -179,14 +168,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={`${ui.panel} ${styles.lobby}`}>
-        <span className={ui.label}>Room code</span>
-        <p className={`${styles.bigCode} ${ui.digits}`}>{room.code}</p>
-        <p className={ui.muted}>
-          Friends can join with this code on Yak Pack's home page, or with this link: <span className={styles.link}>{link}</span>{" "}
-          <button className={`${ui.btn} ${styles.copy}`} type="button" onClick={copy}>
-            {copied ? "Copied" : "Copy link"}
-          </button>
-        </p>
+        <RoomCode code={room.code} slug="ballpark" gameName="Ballpark" labelClass={ui.label} codeClass={`${styles.bigCode} ${ui.digits}`} />
         {!room.daily && <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />}
       </section>
 

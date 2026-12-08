@@ -28,6 +28,7 @@ import { TvCard } from "../../../lib/rooms/tv/TvCard";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Betcha.module.css";
 import HostCrown from "../../../lib/rooms/HostCrown";
+import RoomCode from "../../../lib/rooms/RoomCode";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -255,21 +256,9 @@ function Ticket({ room, fo, you }: { room: RoomView; fo: Faceoff; you: string })
 // ── Lobby ─────────────────────────────────────────────────────────────────
 
 function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
-  const [copied, setCopied] = useState(false);
-  const link = `${location.origin}/betcha?room=${room.code}`;
   const host = room.players.find((p) => p.isHost);
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   const tooFew = room.players.length < MIN_PLAYERS;
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
-
   return (
     <>
       <GameSwitch
@@ -285,14 +274,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={ui.panel}>
-        <span className={styles.kicker}>Room code</span>
-        <p className={styles.bigCode}>{room.code}</p>
-        <p className={ui.muted}>
-          Friends can join with this code on Yak Pack's home page, or a link.{" "}
-          <button className={`${ui.btn} ${ui.small}`} type="button" onClick={copy}>
-            {copied ? "Copied" : "Copy link"}
-          </button>
-        </p>
+        <RoomCode code={room.code} slug="betcha" gameName="Betcha" labelClass={styles.kicker} codeClass={styles.bigCode} />
         <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />
       </section>
 

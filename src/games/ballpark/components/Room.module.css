@@ -32,19 +32,6 @@
   letter-spacing: 0.2em;
 }
 
-.link {
-  font-family: var(--f-mono);
-  font-size: 0.85rem;
-  overflow-wrap: anywhere;
-  color: var(--chalk);
-}
-
-.copy {
-  padding: 4px 10px;
-  font-size: 0.8rem;
-  margin-left: 4px;
-}
-
 .settings {
   display: flex;
   flex-wrap: wrap;

@@ -35,6 +35,7 @@ import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import HostCrown from "../../../lib/rooms/HostCrown";
+import RoomCode from "../../../lib/rooms/RoomCode";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -189,21 +190,9 @@ export const dot = (p: PublicPlayer | undefined) => (
 // ── Lobby ─────────────────────────────────────────────────────────────────
 
 function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
-  const [copied, setCopied] = useState(false);
-  const link = `${location.origin}/slice?room=${room.code}`;
   const host = room.players.find((p) => p.isHost);
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   const startTap = useTap(() => send({ type: "start" }));
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   return (
     <>
@@ -215,14 +204,13 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={ui.panel}>
-        <span className={`${ui.label} ${styles.plainLabel}`}>Room code</span>
-        <p className={`${styles.bigCode} ${ui.digits}`}>{room.code}</p>
-        <p className={`${ui.muted} ${styles.flush}`}>
-          Friends can join with this code on Yak Pack's home page, or with this link: <span className={styles.link}>{link}</span>{" "}
-          <button className={`${ui.btn} ${styles.small}`} type="button" onClick={copy}>
-            {copied ? "Copied" : "Copy link"}
-          </button>
-        </p>
+        <RoomCode
+          code={room.code}
+          slug="slice"
+          gameName="Slice"
+          labelClass={`${ui.label} ${styles.plainLabel}`}
+          codeClass={`${styles.bigCode} ${ui.digits}`}
+        />
       </section>
 
       <section className={ui.panel}>

@@ -1,0 +1,17 @@
+/* The lobby's room code and Invite button (RoomCode.tsx), side by side. */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* The game's big code keeps its look, without the space it had below for the sentence that's gone. */
+.row > p {
+  margin-top: 0.1em;
+  margin-bottom: 0;
+}
+
+.invite {
+  flex: none;
+}

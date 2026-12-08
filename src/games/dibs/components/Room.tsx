@@ -24,6 +24,7 @@ import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwi
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import styles from "../Dibs.module.css";
 import HostCrown from "../../../lib/rooms/HostCrown";
+import RoomCode from "../../../lib/rooms/RoomCode";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -211,21 +212,9 @@ const dot = (p: PublicPlayer | undefined) => (
 // ── Lobby ─────────────────────────────────────────────────────────────────
 
 function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
-  const [copied, setCopied] = useState(false);
-  const link = `${location.origin}/dibs?room=${room.code}`;
   const host = room.players.find((p) => p.isHost);
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   const start = () => send({ type: "start" });
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   return (
     <>
@@ -242,14 +231,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={ui.panel}>
-        <span className={ui.label}>Room code</span>
-        <p className={styles.bigCode}>{room.code}</p>
-        <p className={`${ui.muted} ${styles.flush}`}>
-          Friends can join with this code on Yak Pack's home page, or with this link: <span className={styles.linkText}>{link}</span>{" "}
-          <button className={`${ui.btn} ${styles.small}`} type="button" onClick={copy}>
-            {copied ? "Copied" : "Copy link"}
-          </button>
-        </p>
+        <RoomCode code={room.code} slug="dibs" gameName="Dibs" labelClass={ui.label} codeClass={styles.bigCode} />
         <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />
       </section>
 

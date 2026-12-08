@@ -393,14 +393,6 @@
   letter-spacing: 0.2em;
   color: var(--amber);
 }
-.flush {
-  margin: 0;
-}
-.linkText {
-  font-size: 0.85rem;
-  overflow-wrap: anywhere;
-  color: var(--chalk);
-}
 .panelLabel {
   margin: 0 0 8px;
   font: 700 0.7rem var(--f-display);

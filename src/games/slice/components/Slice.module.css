@@ -224,13 +224,6 @@
   color: var(--muted);
 }
 
-.link {
-  font-family: var(--f-mono);
-  font-size: 0.85rem;
-  overflow-wrap: anywhere;
-  color: var(--chalk);
-}
-
 .small {
   padding: 4px 10px;
   font-size: 0.8rem;
@@ -264,10 +257,6 @@
   font-size: clamp(3rem, 14vw, 4.5rem);
   line-height: 1;
   letter-spacing: 0.2em;
-}
-
-.flush {
-  margin: 0;
 }
 
 /* Take turns or Race: two cards above the settings. */
