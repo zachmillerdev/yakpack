@@ -188,17 +188,29 @@
 }
 
 .foundRow {
+  position: relative;
   display: flex;
   align-items: baseline;
   gap: 10px;
   padding: 7px 6px;
-  border-bottom: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   line-height: 1.25;
+  --names-start: calc(1.68rem + 40px);
 }
 
-.foundRow:last-child {
-  border-bottom: 0;
+/* A line between rows, starting under the names, and none beside the highlighted row (it'd cut its round corners). */
+.foundRow + .foundRow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--names-start);
+  right: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.foundRow.newest::before,
+.newest + .foundRow::before {
+  display: none;
 }
 
 .foundRow .swatch {
@@ -215,7 +227,6 @@
 
 /* The latest guess, until the next one: tinted, in place of a pop-up. */
 .newest {
-  border-bottom-color: transparent;
   background: rgba(208, 70, 34, 0.08);
   animation: newest 0.5s ease;
 }
@@ -271,8 +282,13 @@
 
   .foundRow {
     gap: 8px;
-    padding: 5px 4px;
+    padding: 6px 4px;
     font-size: 0.92rem;
+    --names-start: calc(1.52rem + 32px);
+  }
+
+  .foundRow + .foundRow::before {
+    right: 4px;
   }
 
   .foundRow .swatch {
