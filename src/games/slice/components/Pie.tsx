@@ -52,7 +52,10 @@ export default function Pie({ answers, remaining, players, revealed, small = fal
 
   // The hidden answers, as one undivided piece of pie.
   const rest = remaining > 0 ? Math.PI * 2 - angle : 0;
-  const [qx, qy] = point(angle + rest / 2, rest > Math.PI * 1.9 ? 0 : R * 0.55);
+  // Its "?" sits at the piece's centre of mass (near the middle for a big piece, near the crust for a thin one), but no
+  // closer to the middle than a third of the way out, so it doesn't touch the found slices.
+  const centre = rest > 0 ? (4 * Math.sin(rest / 2)) / (3 * rest) : 0;
+  const [qx, qy] = point(angle + rest / 2, rest > Math.PI * 1.9 ? 0 : R * Math.min(0.6, Math.max(0.34, centre)));
 
   return (
     <svg className={styles.pie} viewBox="0 0 200 200" role="img" aria-label="Pie chart of the answers">
