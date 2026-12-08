@@ -18,6 +18,7 @@ import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import { pickIsOffside, ruleTitle } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
 import tv from "./Tv.module.css";
+import HostCrown from "../../../lib/rooms/HostCrown";
 
 /** The last seconds of a round tick, while anyone's still to pick. */
 const FINAL_SECONDS = 5;
@@ -109,7 +110,7 @@ function TvLobby({ room }: { room: RoomView }) {
           <li key={p.id} className={p.connected ? "" : tv.away}>
             {dot(p)}
             {p.name}
-            {p.isHost && <span className={tv.tag}>Host</span>}
+            {p.isHost && <HostCrown />}
           </li>
         ))}
       </ul>

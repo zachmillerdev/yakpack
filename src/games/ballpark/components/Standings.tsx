@@ -3,6 +3,7 @@ import Medal, { medalPlaces } from "./Medal";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import ui from "./ui.module.css";
 import styles from "./Standings.module.css";
+import HostCrown from "../../../lib/rooms/HostCrown";
 
 interface Props {
   players: PublicPlayer[];
@@ -44,20 +45,14 @@ export default function Standings({ players, you, outOf, title = "Scoreboard", s
               <YourName
                 name={p.name}
                 nameClass={styles.name}
-                tags={
-                  <>
-                    {p.isHost && <span className={styles.tag}>Host</span>}
-                    <span className={styles.tag}>You</span>
-                  </>
-                }
+                tags={p.isHost && <HostCrown />}
                 others={players.filter((o) => o.id !== you).map((o) => o.name)}
                 onRename={onRename}
               />
             ) : (
               <span className={styles.name}>
                 {p.name}
-                {p.isHost && <span className={styles.tag}>Host</span>}
-                {p.id === you && <span className={styles.tag}>You</span>}
+                {p.isHost && <HostCrown />}
                 {!p.connected && <span className={styles.tag}>Away</span>}
               </span>
             )}

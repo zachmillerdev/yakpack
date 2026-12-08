@@ -9,7 +9,7 @@ import styles from "./YourName.module.css";
 
 interface Props {
   name: string;
-  /** The row's tags (Host, You), after the name. */
+  /** What follows your name: the host's crown, if you're the host. (The row's tint and the pencil say it's you.) */
   tags: ReactNode;
   /** The game's class for a player's name in its list. */
   nameClass?: string;

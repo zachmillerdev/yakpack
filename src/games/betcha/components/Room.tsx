@@ -27,6 +27,7 @@ import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Betcha.module.css";
+import HostCrown from "../../../lib/rooms/HostCrown";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -301,25 +302,20 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         </span>
         <ul className={styles.roster}>
           {room.players.map((p) => (
-            <li key={p.id} className={`${styles.enterRow} ${p.connected ? "" : styles.away}`}>
+            <li key={p.id} className={`${styles.enterRow} ${p.id === you ? styles.you : ""} ${p.connected ? "" : styles.away}`}>
               <span className={styles.rosterName}>
                 <Dot player={p} />
                 {p.id === you ? (
                   <YourName
                     name={p.name}
-                    tags={
-                      <>
-                        {p.isHost && <span className={styles.tag}>Host</span>}
-                        <span className={styles.tag}>You</span>
-                      </>
-                    }
+                    tags={p.isHost && <HostCrown />}
                     others={room.players.filter((o) => o.id !== you).map((o) => o.name)}
                     onRename={(name) => send({ type: "rename", name })}
                   />
                 ) : (
                   <span>
                     {p.name}
-                    {p.isHost && <span className={styles.tag}>Host</span>}
+                    {p.isHost && <HostCrown />}
                     {!p.connected && <span className={styles.tag}>Away</span>}
                   </span>
                 )}

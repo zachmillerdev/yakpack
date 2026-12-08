@@ -34,6 +34,7 @@ import styles from "./Slice.module.css";
 import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
+import HostCrown from "../../../lib/rooms/HostCrown";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -239,19 +240,14 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
                 <YourName
                   name={p.name}
                   nameClass={styles.playerName}
-                  tags={
-                    <>
-                      {p.isHost && <span className={styles.tag}>Host</span>}
-                      <span className={styles.tag}>You</span>
-                    </>
-                  }
+                  tags={p.isHost && <HostCrown />}
                   others={room.players.filter((o) => o.id !== you).map((o) => o.name)}
                   onRename={(name) => send({ type: "rename", name })}
                 />
               ) : (
                 <span className={styles.playerName}>
                   {p.name}
-                  {p.isHost && <span className={styles.tag}>Host</span>}
+                  {p.isHost && <HostCrown />}
                   {!p.connected && <span className={styles.tag}>Away</span>}
                 </span>
               )}

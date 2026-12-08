@@ -15,6 +15,7 @@ import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import ui from "../../ballpark/components/ui.module.css";
 import tv from "./Tv.module.css";
+import HostCrown from "../../../lib/rooms/HostCrown";
 
 interface Props {
   code: string;
@@ -115,7 +116,7 @@ function TvLobby({ room }: { room: RoomView }) {
           <li key={p.id} className={p.connected ? "" : tv.away}>
             {dot(p)}
             {p.name}
-            {p.isHost && <span className={tv.tag}>Host</span>}
+            {p.isHost && <HostCrown />}
           </li>
         ))}
       </ul>

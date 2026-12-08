@@ -19,6 +19,7 @@ import { describe, dot, wrongGuesses } from "./Room";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "./Slice.module.css";
 import tv from "./Tv.module.css";
+import HostCrown from "../../../lib/rooms/HostCrown";
 
 interface Props {
   code: string;
@@ -110,7 +111,7 @@ function TvLobby({ room }: { room: RoomView }) {
           <li key={p.id} className={p.connected ? "" : styles.away}>
             {dot(p)}
             {p.name}
-            {p.isHost && <span className={styles.tag}>Host</span>}
+            {p.isHost && <HostCrown />}
           </li>
         ))}
       </ul>

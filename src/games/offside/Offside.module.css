@@ -704,6 +704,14 @@
   border-bottom: 1px solid #eef3ec;
   font-weight: 600;
 }
+/* Your own row in the lobby: tinted, in place of a "You" tag. */
+.roster li.you {
+  margin: 0 -10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+}
 .roster li:last-child {
   border-bottom: 0;
 }

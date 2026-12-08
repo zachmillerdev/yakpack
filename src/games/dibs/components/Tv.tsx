@@ -22,6 +22,7 @@ import { FINAL_SECONDS, useFinalTicks } from "./Play";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Dibs.module.css";
 import tv from "./Tv.module.css";
+import HostCrown from "../../../lib/rooms/HostCrown";
 
 /** How loud the music is during the reveal, as a share of usual. */
 const REVEAL_MUSIC_LEVEL = 0.7;
@@ -147,7 +148,7 @@ function TvLobby({ room }: { room: RoomView }) {
           <li key={p.id} className={p.connected ? "" : tv.away}>
             {dot(p)}
             {p.name}
-            {p.isHost && <span className={tv.tag}>Host</span>}
+            {p.isHost && <HostCrown />}
           </li>
         ))}
       </ul>

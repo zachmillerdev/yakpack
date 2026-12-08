@@ -1,0 +1,12 @@
+/* The host's crown (HostCrown.tsx), sized to the name it follows. */
+.crown {
+  flex: none;
+  width: 1.05em;
+  height: 0.8em;
+  margin-left: 0.4em;
+  vertical-align: -0.02em;
+  fill: #f5b82e;
+  stroke: #a8760a;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
