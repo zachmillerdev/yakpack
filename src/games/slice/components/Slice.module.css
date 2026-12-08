@@ -586,22 +586,37 @@
   font-size: 1.05rem;
 }
 
+/* A finished category (and the results page): the answers on the left and the pie on the right, as while playing. */
 .pieGrid {
   display: grid;
-  grid-template-columns: minmax(200px, 300px) 1fr;
-  gap: 24px;
+  grid-template-columns: 1fr minmax(200px, 300px);
+  grid-template-areas: "list pie";
+  gap: 24px 40px;
   align-items: center;
   margin-top: 18px;
 }
 
+.pieGrid > svg {
+  grid-area: pie;
+}
+
+.pieGrid > ol {
+  grid-area: list;
+  min-width: 0;
+}
+
+/* Phones: the whole pie first, then the answers under it. */
 @media (max-width: 680px) {
   .pieGrid {
     grid-template-columns: 1fr;
-    gap: 14px;
+    grid-template-areas:
+      "pie"
+      "list";
+    gap: 12px;
   }
 
   .pieGrid > svg {
-    max-width: 240px;
+    max-width: 220px;
   }
 }
 

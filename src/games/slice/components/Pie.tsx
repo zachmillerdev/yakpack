@@ -94,15 +94,67 @@ export default function Pie({ answers, remaining, players, revealed, small = fal
   );
 }
 
-/** The answers as a list, in the same order as the pie, then a blank row for each answer still hidden. */
 /**
- * `tv`: one line per answer, so 8 fit the TV screen: no finder names (the colours say who), and a value too long to
- * fit is cut short.
+ * One answer, points first, so the points, colors and names line up on the left: while playing (PlayAnswers) and once
+ * the category's over (AnswerList). `cut`: the name may be cut short to fit (useMiddleCuts), so screen readers get it
+ * whole. `missed`: nobody found it (grey). `showBy`: the finder's name, when more than one is playing.
+ */
+function AnswerRow({
+  a,
+  byId,
+  showBy,
+  newest = false,
+  missed = false,
+  cut = false,
+}: {
+  a: PublicAnswer;
+  byId: Map<string, PublicPlayer>;
+  showBy: boolean;
+  newest?: boolean;
+  missed?: boolean;
+  cut?: boolean;
+}) {
+  const finder = a.foundBy ? byId.get(a.foundBy) : undefined;
+  const color = finder ? PLAYER_COLORS[finder.color % PLAYER_COLORS.length] : undefined;
+  return (
+    <li className={`${styles.foundRow} ${newest ? styles.newest : ""} ${missed ? styles.rowMissed : ""}`}>
+      <span className={styles.foundPts}>{a.points}</span>
+      <span className={styles.swatch} style={color ? { background: color, borderColor: color } : undefined} aria-hidden="true" />
+      <span className={styles.answer}>
+        {cut ? (
+          <>
+            <span className={styles.label} data-full={a.label} aria-hidden="true">
+              {a.label}
+            </span>
+            <span className={ui.srOnly}>{a.label}</span>
+          </>
+        ) : (
+          <span className={styles.label}>{a.label}</span>
+        )}
+        <span className={styles.value}>{a.valueText}</span>
+      </span>
+      {showBy && <span className={styles.by}>{finder?.name ?? ""}</span>}
+    </li>
+  );
+}
+
+/**
+ * The answers as a list, in the same order as the pie. Once the category's over (`revealed`), the ones nobody found
+ * are grey. `tv`: one line per answer, so 8 fit the TV screen, with a blank row for each answer still hidden: no
+ * finder names (the colours say who), and a value too long to fit is cut short.
  */
 export function AnswerList({ answers, remaining, players, revealed, tv = false }: Props & { tv?: boolean }) {
   const byId = new Map(players.map((p) => [p.id, p]));
+  if (!tv)
+    return (
+      <ol className={styles.found}>
+        {answers.map((a) => (
+          <AnswerRow key={a.id} a={a} byId={byId} showBy={players.length > 1} missed={revealed && !a.foundBy} />
+        ))}
+      </ol>
+    );
   return (
-    <ol className={`${styles.list} ${tv ? styles.oneLine : ""}`}>
+    <ol className={`${styles.list} ${styles.oneLine}`}>
       {answers.map((a) => {
         const finder = a.foundBy ? byId.get(a.foundBy) : undefined;
         const color = finder ? PLAYER_COLORS[finder.color % PLAYER_COLORS.length] : undefined;
@@ -113,7 +165,6 @@ export function AnswerList({ answers, remaining, players, revealed, tv = false }
               <span className={styles.label}>{a.label}</span>
               <span className={styles.value}>{a.valueText}</span>
             </span>
-            {!tv && <span className={styles.by}>{finder ? finder.name : revealed && !a.foundBy ? "Nobody" : ""}</span>}
             <span className={styles.pts}>{a.points}</span>
           </li>
         );
@@ -155,25 +206,9 @@ export function PlayAnswers({
         <Pie answers={answers} remaining={remaining} players={players} small />
       </div>
       <ol className={styles.found}>
-        {answers.map((a) => {
-          const finder = a.foundBy ? byId.get(a.foundBy) : undefined;
-          const color = finder ? PLAYER_COLORS[finder.color % PLAYER_COLORS.length] : undefined;
-          return (
-            <li key={a.id} className={`${styles.foundRow} ${a.id === newest.answer ? styles.newest : ""}`}>
-              <span className={styles.foundPts}>{a.points}</span>
-              <span className={styles.swatch} style={color ? { background: color, borderColor: color } : undefined} aria-hidden="true" />
-              <span className={styles.answer}>
-                {/* The name as shown can be cut short (see useMiddleCuts), so screen readers get it whole. */}
-                <span className={styles.label} data-full={a.label} aria-hidden="true">
-                  {a.label}
-                </span>
-                <span className={ui.srOnly}>{a.label}</span>
-                <span className={styles.value}>{a.valueText}</span>
-              </span>
-              {players.length > 1 && <span className={styles.by}>{finder?.name ?? ""}</span>}
-            </li>
-          );
-        })}
+        {answers.map((a) => (
+          <AnswerRow key={a.id} a={a} byId={byId} showBy={players.length > 1} newest={a.id === newest.answer} cut />
+        ))}
         {remaining > 0 && (
           <li className={`${styles.toFindRow} ${answers.length ? "" : styles.toFindAll}`}>
             {answers.length ? `${remaining} more to find` : `${remaining} answers to find`}

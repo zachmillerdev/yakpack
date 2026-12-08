@@ -169,6 +169,10 @@
   color: var(--muted);
 }
 
+.rowMissed .foundPts {
+  color: #b9a48e;
+}
+
 /* While playing: the answers found so far (PlayAnswers), points first. */
 .playAnswers::after {
   content: "";
@@ -297,9 +301,15 @@
     border-radius: 3px;
   }
 
+  /* While playing, just the names: the values and finders show once the category's over. */
+  .playAnswers .foundRow .value,
+  .playAnswers .foundRow .by {
+    display: none;
+  }
+
   .foundRow .value,
   .foundRow .by {
-    display: none;
+    font-size: 0.78rem;
   }
 
   .foundPts {
