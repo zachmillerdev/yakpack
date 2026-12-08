@@ -5,6 +5,7 @@
 //
 // The images are in public/og/, 1200×630 (the size every app crops to).
 import type { Env } from "./env";
+import { PAGE_DATA_ID } from "../src/lib/pageDataId";
 import { DAILY_ROUNDS, ROUND_SECONDS } from "../src/games/her-name/settings";
 import { dailyQuestions } from "../src/games/ballpark/dailySettings";
 import { loadGame } from "./history";
@@ -186,16 +187,19 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").r
  * asking after a deploy, or a new one asking a server still on the old one for a moment) gets a 404 that isn't kept: if
  * it got the page, browsers would keep that as the file for a year (public/_headers) and the site would stay broken.
  */
-export async function servePage(request: Request, env: Env): Promise<Response> {
+export async function servePage(request: Request, env: Env, data?: Promise<unknown>): Promise<Response> {
   if (new URL(request.url).pathname.startsWith("/assets/")) {
     return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
   }
+  // A page with data is different each time, so it's never answered with "not modified" from the file's own ETag.
+  if (data) request = new Request(request, { headers: withoutConditionals(request.headers) });
   let page = await env.ASSETS.fetch(request);
   if (page.status === 404) page = await env.ASSETS.fetch(new Request(new URL("/", request.url), request));
   if (request.method !== "GET" || !page.headers.get("content-type")?.includes("text/html")) return page;
 
   const url = new URL(request.url);
-  const preview = await previewFor(url, env);
+  const [preview, pageData] = await Promise.all([previewFor(url, env), data?.catch((err) => console.error("Page data", err))]);
+  if (pageData !== undefined) page = withData(page, pageData);
   if (!preview) return page;
 
   // Always https: some apps won't show an image from a plain http address.
@@ -243,4 +247,29 @@ export async function servePage(request: Request, env: Env): Promise<Response> {
       })
       .transform(page)
   );
+}
+
+function withoutConditionals(headers: Headers): Headers {
+  const copy = new Headers(headers);
+  copy.delete("if-none-match");
+  copy.delete("if-modified-since");
+  return copy;
+}
+
+/** The page with `data` in it (src/lib/pageData.ts), and never kept: it's this browser's, as of now. */
+function withData(page: Response, data: unknown): Response {
+  // In a <script>, "</script>" would end it early: \u003c reads as "<" in JSON all the same.
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  const response = new HTMLRewriter()
+    .on("head", {
+      element(el) {
+        el.append(`<script id="${PAGE_DATA_ID}" type="application/json">${json}</script>`, { html: true });
+      },
+    })
+    .transform(page);
+  const headers = new Headers(response.headers);
+  headers.set("cache-control", "private, no-store");
+  headers.delete("etag");
+  headers.delete("last-modified");
+  return new Response(response.body, { status: response.status, headers });
 }

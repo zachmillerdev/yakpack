@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import type { DailyOverview } from "../lib/apiTypes";
 import { fetchDailyOverview } from "../lib/daily/api";
 import { dailyDay } from "../lib/daily/daily";
+import { pageData, usedPageData } from "../lib/pageData";
 import { FROM_HOME } from "../lib/daily/useBackToDaily";
 import { ensureSession } from "../lib/session";
 import { CODE_PATTERN } from "../games/ballpark/protocol";
@@ -24,11 +25,14 @@ const STATUS_LABEL: Record<Status, string> = { not_played: "Play", started: "Con
 
 /** Every game's daily for today: tap one to play it (or see how you did). Back from it comes here. */
 export function TodaysPuzzles() {
-  const [overview, setOverview] = useState<DailyOverview | null>(null);
+  // When the site opens on this page, the server's already put them in it (src/lib/pageData.ts).
+  const [initial] = useState(() => pageData<DailyOverview>());
+  const [overview, setOverview] = useState(initial);
 
   useEffect(() => {
-    fetchDailyOverview().then(setOverview, () => {});
-  }, []);
+    usedPageData();
+    if (initial?.day !== dailyDay()) fetchDailyOverview().then(setOverview, () => {});
+  }, [initial]);
 
   // Until the server answers, every tile is there (today's day is known here), just without its status.
   const day = overview?.day ?? dailyDay();

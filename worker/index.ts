@@ -33,7 +33,7 @@
 import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
 import { CODE_PATTERN } from "../src/games/ballpark/protocol";
 import { findRoom, openRoom } from "./room-codes";
-import type { Me } from "../src/lib/apiTypes";
+import type { DailyOverview, Me } from "../src/lib/apiTypes";
 import type { Bindings, Env } from "./env";
 import { gameResult, myGames } from "./history";
 import { USER_HEADER, currentUser, endSession, getOrCreateUser, later, touchUser, type User } from "./session";
@@ -246,6 +246,14 @@ async function createRoom(request: Request, env: Env, rooms: DurableObjectNamesp
  * Every game with a daily mode, by its address (/api/slice/daily…), with the rooms its dailies are played in. Her name,
  * Dibs and Offside have none: their dailies run in the browser and are saved through her-name.ts, dibs.ts and offside.ts.
  */
+/** Today's daily in every game, in Yak Pack's order, for its home page (GET /api/daily, and in the page itself). */
+async function homeDailies(request: Request, env: Env): Promise<DailyOverview> {
+  const games = (["slice", "ballpark", "dibs", "offside", "her-name"] as const).map(
+    (g) => [g, DAILY_GAMES[g].daily] as [string, DailyGame],
+  );
+  return dailyOverview(env, games, await currentUser(request, env));
+}
+
 const DAILY_GAMES: Record<DailyGameName, { daily: DailyGame; rooms?: (env: Env) => DurableObjectNamespace }> = {
   slice: { daily: SLICE_DAILY, rooms: ROOM_GAMES.slice },
   ballpark: { daily: BALLPARK_DAILY, rooms: ROOM_GAMES.ballpark },
@@ -360,11 +368,7 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (pathname === "/api/daily") {
     try {
-      // In Yak Pack's order.
-      const games = (["slice", "ballpark", "dibs", "offside", "her-name"] as const).map(
-        (g) => [g, DAILY_GAMES[g].daily] as [string, DailyGame],
-      );
-      return json(await dailyOverview(env, games, await currentUser(request, env)));
+      return json(await homeDailies(request, env));
     } catch (err) {
       console.error("Daily error", err);
       return json({ error: "server_error" }, 500);
@@ -463,6 +467,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
   }
   if (pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
-  // A page of the app (see run_worker_first in wrangler.toml): its HTML, with its link preview.
-  return servePage(request, env);
+  // A page of the app (see run_worker_first in wrangler.toml): its HTML, with its link preview. The home page also gets
+  // today's dailies, so they show with the page instead of after another trip to the server.
+  return servePage(request, env, pathname === "/" && request.method === "GET" ? homeDailies(request, env) : undefined);
 }
