@@ -461,11 +461,14 @@ function Turns({
   const justOut = last && last.result !== "right" && livesOf(last.playerId) === 0 ? last.playerId : null;
   const foundIds = new Set(category.answers.map((a) => a.id));
   const list = category.list ? LISTS[category.list] : null;
-  // Send a guess. On a phone, also close the keyboard and go back to the top of the page, where the result shows
-  // (not in a race, where you keep typing).
+  // Whether you guess again straight away: in a race, or playing alone (the Daily too). Then the box keeps the focus
+  // (and a phone's keyboard) after each guess, so you can carry on typing without tapping it again.
+  const keepTyping = race || solo;
+  // Send a guess. Taking turns on a phone, also close the keyboard and go back to the top of the page, as the turn
+  // moves on.
   const guess = (msg: Parameters<Send>[0]) => {
     send(msg);
-    if (race || !window.matchMedia("(max-width: 680px)").matches) return;
+    if (keepTyping || !window.matchMedia("(max-width: 680px)").matches) return;
     (document.activeElement as HTMLElement | null)?.blur();
     setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 60);
   };
@@ -480,8 +483,9 @@ function Turns({
     const finder = finderOf(found);
     return finder ? `${finder} got ${name} first.` : `${name} has already been guessed.`;
   };
-  // The guess box starts again empty each turn. In a race it stays put (with the keyboard open) and empties itself.
-  const boxKey = race ? `${room.round}` : `${room.round}-${room.log.length}`;
+  // The guess box starts again empty each turn. In a race or alone it stays put (with the keyboard open) and empties
+  // itself.
+  const boxKey = keepTyping ? `${room.round}` : `${room.round}-${room.log.length}`;
   // When the turn last came to you or left you, so a notice from your turn isn't shown again once it's over.
   const [turnSince, setTurnSince] = useState({ mine: myTurn, at: 0 });
   if (turnSince.mine !== myTurn) setTurnSince({ mine: myTurn, at: Date.now() });
@@ -593,7 +597,7 @@ function Turns({
                 ) : (
                   <FreeGuess
                     key={boxKey}
-                    keepFocus={race}
+                    keepFocus={keepTyping}
                     busy={sending && !race}
                     check={(text) => {
                       const key = compactText(text);
@@ -902,7 +906,7 @@ function FreeGuess({
 }: {
   check: (text: string) => string | null;
   onGuess: (text: string) => void;
-  /** Keep the box (and a phone's keyboard) open after guessing: in a race, you keep going. */
+  /** Keep the box (and a phone's keyboard) open after guessing: in a race or alone, you keep going. */
   keepFocus?: boolean;
   /** Waiting on the server for the last guess: the button can't be pressed, and shows a spinner after a moment. */
   busy?: boolean;
@@ -917,8 +921,8 @@ function FreeGuess({
       return;
     }
     setError(null);
-    // Close the phone keyboard now, rather than leaving it open while the turn moves on (in a race, empty the box for
-    // the next guess instead).
+    // Close the phone keyboard now, rather than leaving it open while the turn moves on (in a race or alone, empty the
+    // box for the next guess instead).
     if (keepFocus) setText("");
     else (document.activeElement as HTMLElement | null)?.blur();
     onGuess(text.trim());
