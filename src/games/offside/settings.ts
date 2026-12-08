@@ -118,11 +118,14 @@ export function shortCount(n: number, stat: Stat) {
 export const count = (n: number, stat: Stat) => `${n.toLocaleString("en-US")} ${n === 1 ? STATS[stat].one : STATS[stat].many}`;
 
 /**
- * How good one pick was, for its square: against the best possible team's average pick. 🟩 at least 75% of it, 🟨 at
- * least 40%, 🟥 less.
+ * How good one pick was, for its square: against the best possible team's picks (`best`, their numbers). 🟩 if it's as
+ * good as one of them, or at least 75% of their average, 🟨 at least 40%, 🟥 less. So one huge number in the best team
+ * doesn't turn its other picks yellow.
  */
-export function pickBand(value: number, bestAverage: number): "high" | "middle" | "low" {
-  const share = bestAverage ? value / bestAverage : 1;
+export function pickBand(value: number, best: number[]): "high" | "middle" | "low" {
+  if (value > 0 && best.length && value >= Math.min(...best)) return "high";
+  const average = best.reduce((n, v) => n + v, 0) / (best.length || 1);
+  const share = average ? value / average : 1;
   return share >= 0.75 ? "high" : share >= 0.4 ? "middle" : "low";
 }
 

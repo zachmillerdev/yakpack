@@ -265,9 +265,17 @@ describe("scoring", () => {
   });
 
   it("colours a pick by how it compares with the best team's average pick", () => {
-    expect(pickBand(160, 200)).toBe("high");
-    expect(pickBand(100, 200)).toBe("middle");
-    expect(pickBand(40, 200)).toBe("low");
+    const best = [200, 200, 200, 200, 200];
+    expect(pickBand(160, best)).toBe("high");
+    expect(pickBand(100, best)).toBe("middle");
+    expect(pickBand(40, best)).toBe("low");
+  });
+
+  it("colours a pick as good as one in the best team green, however big the others are", () => {
+    // Argentine goals: Messi's total pulls the average far above the 5th best's.
+    const best = [500, 200, 150, 120, 100];
+    expect(pickBand(100, best)).toBe("high");
+    expect(pickBand(99, best)).toBe("middle");
   });
 });
 

@@ -33,9 +33,9 @@ export const OFFSIDE_DAILY_INFO: DailyInfo = {
     const head = `Offside #${r.number}${top != null ? ` · Top ${top}%` : ""}`;
     if (!r.gameId) return [head];
     const g = await fetchGame(r.gameId);
-    const average = g.bestScore / g.best.length;
+    const best = g.best.map((p) => statOf(p, g.question));
     const squares = g.picks
-      .map((p, i) => (g.offsidePicks[i] ? "🚩" : { high: "🟩", middle: "🟨", low: "🟥" }[pickBand(statOf(p, g.question), average)]))
+      .map((p, i) => (g.offsidePicks[i] ? "🚩" : { high: "🟩", middle: "🟨", low: "🟥" }[pickBand(statOf(p, g.question), best)]))
       .join("");
     return [head, squares];
   },

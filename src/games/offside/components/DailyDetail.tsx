@@ -3,7 +3,7 @@ import type { OffsideGameResult } from "../../../lib/apiTypes";
 import type { Finished } from "../../../lib/daily/DailyPage";
 import { getDailyQuestion, ruleCell, ruleHeading, statOf, type Rule } from "../data";
 import { getFilter } from "../filters";
-import { STATS, TEAM_SIZE, count, pickBand, type Stat } from "../settings";
+import { STATS, count, pickBand, type Stat } from "../settings";
 import { fetchGame } from "../lib/api";
 import { QuestionChips } from "./Parts";
 import ui from "../../ballpark/components/ui.module.css";
@@ -26,7 +26,7 @@ export function DailyQuestion({ r }: { r: Finished }) {
 }
 
 /**
- * The results' detail: your team, a square per pick for how good it was (against the best team's average pick), and the
+ * The results' detail: your team, a square per pick for how good it was (against the best team's picks), and the
  * total (offside picks are struck through and count for nothing). Then, underneath, the best possible team.
  */
 export default function DailyDetail({ r }: { r: Finished }) {
@@ -51,7 +51,7 @@ export default function DailyDetail({ r }: { r: Finished }) {
     );
   }
   const { question: q } = game;
-  const average = game.bestScore / TEAM_SIZE;
+  const best = game.best.map((p) => statOf(p, q));
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <section className={ui.panel}>
@@ -67,7 +67,7 @@ export default function DailyDetail({ r }: { r: Finished }) {
             return (
               <li key={p.id} className={styles.teamRow}>
                 <span className={styles.teamName}>
-                  <i className={`${styles.square} ${styles[pickBand(offside ? 0 : statOf(p, q), average)]}`} aria-hidden="true" />
+                  <i className={`${styles.square} ${styles[pickBand(offside ? 0 : statOf(p, q), best)]}`} aria-hidden="true" />
                   {p.name}
                 </span>
                 <span className={`${styles.teamStats} ${offside ? styles.pickVoid : ""}`}>{statOf(p, q).toLocaleString("en-US")}</span>
