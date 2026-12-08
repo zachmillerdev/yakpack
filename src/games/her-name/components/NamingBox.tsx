@@ -79,6 +79,8 @@ export default function NamingBox({ women, named, allowed, onName, disabled, lab
         <input
           ref={input}
           id="her-name-guess"
+          // iPhones offer contacts above the keyboard even with autoComplete off, but not for a field named like a search box.
+          name="search-guess"
           className={styles.guess}
           value={text}
           onChange={(e) => setText(e.target.value)}

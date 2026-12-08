@@ -931,6 +931,8 @@ function FreeGuess({
       <div className={styles.freeRow}>
         <input
           id="guess"
+          // iPhones offer contacts above the keyboard even with autoComplete off, but not for a field named like a search box.
+          name="search-guess"
           className={`${ui.input} ${styles.freeInput}`}
           autoComplete="off"
           autoCorrect="off"

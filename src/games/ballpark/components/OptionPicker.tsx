@@ -129,6 +129,8 @@ export default function OptionPicker({
           )}
           <input
             id="guess"
+            // iPhones offer contacts above the keyboard even with autoComplete off, but not for a field named like a search box.
+            name="search-guess"
             className={`${ui.input} ${styles.country} ${hints ? styles.withHints : ""}`}
             role="combobox"
             aria-expanded={suggestions.length > 0}

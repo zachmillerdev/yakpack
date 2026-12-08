@@ -692,6 +692,8 @@ function Race({ room, fo, you, send, notice, ending }: Ctx & { notice: Notice; e
         <form className={styles.answerRow} onSubmit={submit}>
           <input
             ref={input}
+            // iPhones offer contacts above the keyboard even with autoComplete off, but not for a field named like a search box.
+            name="search-guess"
             className={ui.input}
             disabled={!!ending}
             value={text}
