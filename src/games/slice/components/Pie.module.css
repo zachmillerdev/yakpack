@@ -288,10 +288,6 @@
   }
 
   /* The wrong guesses go under the pie, across the whole width. */
-  .playAnswers .missRow {
-    clear: both;
-  }
-
   .foundRow {
     gap: 8px;
     padding: 6px 4px;

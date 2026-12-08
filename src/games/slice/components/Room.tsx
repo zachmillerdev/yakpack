@@ -23,7 +23,7 @@ import BusyButton from "../../ballpark/components/BusyButton";
 import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Hearts, { HeartLossBurst } from "./Hearts";
-import Pie, { AnswerList, PlayAnswers } from "./Pie";
+import Pie, { AnswerList, MissChips, PlayAnswers } from "./Pie";
 import VoteButtons from "./VoteButtons";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
@@ -649,14 +649,13 @@ function Turns({
           {!tv && (
             <>
               <div className={styles.playList}>
-                <PlayAnswers
-                  answers={category.answers}
-                  remaining={category.remaining}
-                  players={room.players}
-                  misses={misses}
-                  newest={newest}
-                />
+                <PlayAnswers answers={category.answers} remaining={category.remaining} players={room.players} newest={newest.answer} />
               </div>
+              {misses.length > 0 && (
+                <div className={styles.playMisses}>
+                  <MissChips misses={misses} newest={newest.miss} />
+                </div>
+              )}
             </>
           )}
         </div>

@@ -186,19 +186,18 @@ export function AnswerList({ answers, remaining, players, revealed, tv = false }
 
 /**
  * The answers found so far, while a category's being played: points first, so the points, colors and names all line
- * up on the left, then how many are still to find. The newest find is highlighted. On wide screens the big pie sits
+ * up on the left, then how many are still to find. The newest find is highlighted. The wrong guesses go under all
+ * this (Room's MissChips). On wide screens the big pie sits
  * beside all this (Room); on phones a small pie sits in the top right corner and the answers wrap around it.
  */
 export function PlayAnswers({
   answers,
   remaining,
   players,
-  misses,
   newest,
 }: Omit<Props, "revealed"> & {
-  misses: string[];
-  /** The answer (its id) or wrong guess (its label) from the latest guess, to highlight. */
-  newest: { answer?: string; miss?: string };
+  /** The answer (its id) from the latest guess, to highlight. */
+  newest?: string;
 }) {
   const byId = new Map(players.map((p) => [p.id, p]));
   const boxRef = useRef<HTMLDivElement>(null);
@@ -210,7 +209,7 @@ export function PlayAnswers({
       </div>
       <ol className={styles.found}>
         {answers.map((a) => (
-          <AnswerRow key={a.id} a={a} byId={byId} showBy={players.length > 1} newest={a.id === newest.answer} cut />
+          <AnswerRow key={a.id} a={a} byId={byId} showBy={players.length > 1} newest={a.id === newest} cut />
         ))}
         {remaining > 0 && (
           <li className={`${styles.toFindRow} ${answers.length ? "" : styles.toFindAll}`}>
@@ -224,7 +223,6 @@ export function PlayAnswers({
           </li>
         )}
       </ol>
-      <MissChips misses={misses} newest={newest.miss} />
     </div>
   );
 }

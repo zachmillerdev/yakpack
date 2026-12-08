@@ -939,6 +939,17 @@
   min-width: 0;
 }
 
+/* The wrong guesses, along the bottom under the answers and the pie. */
+.playMisses {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  min-width: 0;
+}
+
+.playMisses > ul {
+  margin-top: 0;
+}
+
 @media (max-width: 680px) {
   .playTitle {
     font-size: 1.3rem;
@@ -961,6 +972,11 @@
 
   .pieSpot {
     display: none;
+  }
+
+  /* As close under the answers as before (10px), not a full gap away. */
+  .playMisses {
+    margin-top: -8px;
   }
 }
 
