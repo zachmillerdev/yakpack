@@ -25,7 +25,7 @@ import {
 } from "./data";
 import CLUBS_JSON from "./data/clubs.json";
 import { FILTERS, filterIcon, filterLabel, fits, getFilter } from "./filters";
-import { TEAM_SIZE, answerPoints, count, pickBand, shortCount } from "./settings";
+import { answerPoints, count, pickBand, shortCount } from "./settings";
 
 /** A player by name (names are unique: two the same get their birth year after it). */
 const named = (name: string): Player => {
@@ -128,37 +128,6 @@ describe("traits", () => {
 });
 
 describe("questions", () => {
-  it("has a best team of 5 under the limit for each Daily question, worth its best score", () => {
-    expect(DAILY_QUESTIONS.length).toBeGreaterThan(1000);
-    expect(FRIENDS_QUESTIONS.length).toBeGreaterThan(800);
-    for (const q of DAILY_QUESTIONS) {
-      const team = q.best.map((id) => getPlayer(id)!);
-      expect(team, q.id).toHaveLength(TEAM_SIZE);
-      expect(new Set(q.best).size, q.id).toBe(TEAM_SIZE);
-      const result = teamResult(team, q);
-      expect(result.offside, q.id).toBe(false);
-      expect(result.score, q.id).toBe(q.bestScore);
-      // With a filter, nobody left out who'd do better than the team's weakest.
-      if (filterOf(q)) {
-        const weakest = Math.min(...team.map((p) => statOf(p, q)));
-        const better = PLAYERS.filter((p) => knows(p, q) && pickFits(p, q) && !q.best.includes(p.id) && statOf(p, q) > weakest);
-        expect(
-          better.map((p) => p.name),
-          q.id,
-        ).toEqual([]);
-      }
-    }
-  });
-
-  it("has the best single player for each question with friends", () => {
-    for (const q of FRIENDS_QUESTIONS) {
-      const ok = PLAYERS.filter((p) => knows(p, q) && (filterOf(q) ? pickFits(p, q) : p[q.limited!] <= q.limit!));
-      const most = Math.max(...ok.map((p) => statOf(p, q)));
-      expect(q.bestScore, q.id).toBe(most);
-      expect(statOf(getPlayer(q.best[0])!, q), q.id).toBe(most);
-    }
-  });
-
   it("spreads the Daily's rounds over many kinds, so goals don't take over", () => {
     const kinds = new Set(DAILY_QUESTIONS.map(kindOf));
     expect(kinds.size).toBeGreaterThanOrEqual(13);

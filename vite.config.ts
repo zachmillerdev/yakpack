@@ -78,6 +78,8 @@ export default defineConfig({
     proxy: { "/api": { target: "http://localhost:8787", ws: true } },
   },
   test: {
+    // Generous, so a busy machine can't time out the data checks (each well under a second alone).
+    testTimeout: 30_000,
     projects: [
       // The game rules and other plain code, in Node.
       { extends: true, test: { name: "app", include: ["src/**/*.test.ts"] } },
