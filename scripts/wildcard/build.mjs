@@ -36,6 +36,7 @@ import {
   JUNK_REDIRECT,
   KINDS,
   NICKNAMES,
+  ALSO,
   NO_PLACES,
   NOT_PLACES,
   NOT_PREHISTORIC,
@@ -546,9 +547,26 @@ const BROKEN_BIRD_MAPS = new Set([
   "Pterodroma nigripennis",
   "Pterodroma pycrofti",
 ]);
-for (const [species, names] of Object.entries(birdRanges)) {
+// Seabird maps are coarse at the coast, so a cell can reach a landlocked country (Ethiopia for a booby off Eritrea):
+// those countries are dropped. A map reaching 3 or more is wrapped the wrong way round the world, and skipped.
+const SEABIRD =
+  /^(Diomedea|Thalassarche|Phoebastria|Phoebetria|Pterodroma|Puffinus|Ardenna|Procellaria|Oceanites|Hydrobates|Fregetta|Pelecanoides|Macronectes|Fulmarus|Pachyptila|Halobaena|Bulweria|Calonectris|Pagodroma|Thalassoica|Daption|Pseudobulweria|Oceanodroma|Garrodia|Pelagodroma|Spheniscus|Eudyptes|Pygoscelis|Aptenodytes|Megadyptes|Eudyptula|Fregata|Sula|Morus|Papasula|Phaethon|Stercorarius|Alca|Uria|Fratercula|Cepphus|Synthliboramphus|Aethia|Ptychoramphus|Cerorhinca|Brachyramphus|Alle) /;
+const LANDLOCKED = new Set(
+  "Afghanistan|Andorra|Armenia|Austria|Azerbaijan|Belarus|Bhutan|Bolivia|Botswana|Burkina Faso|Burundi|Central African Republic|Chad|Czech Republic|Ethiopia|Hungary|Kazakhstan|Kosovo|Kyrgyzstan|Laos|Lesotho|Liechtenstein|Luxembourg|Macedonia|Malawi|Mali|Moldova|Mongolia|Nepal|Niger|North Macedonia|Paraguay|Rwanda|San Marino|Serbia|Slovakia|South Sudan|Swaziland|Eswatini|Switzerland|Tajikistan|Turkmenistan|Uganda|Uzbekistan|Vatican|Zambia|Zimbabwe".split(
+    "|",
+  ),
+);
+// Southern Ocean birds have "Norway" for Bouvet Island; they aren't birds of Norway itself.
+const NORTH_ATLANTIC = new Set(["Sweden", "Finland", "Denmark", "United Kingdom", "Iceland", "Faroe Islands", "Russia"]);
+for (const [species, all] of Object.entries(birdRanges)) {
   const id = bySci.get(species.toLowerCase());
   if (!id || BROKEN_BIRD_MAPS.has(species)) continue;
+  let names = all;
+  if (SEABIRD.test(species)) {
+    if (names.filter((n) => LANDLOCKED.has(n)).length >= 3) continue;
+    names = names.filter((n) => !LANDLOCKED.has(n));
+  }
+  if (!names.some((n) => NORTH_ATLANTIC.has(n))) names = names.filter((n) => n !== "Norway");
   for (const n of names) {
     const iso = BIRDLIFE_NAMES[n] ?? isoOf.get(n);
     if (iso) {
@@ -696,6 +714,14 @@ if (FETCH_GBIF) {
   });
   fs.writeFileSync(triedFile, JSON.stringify([...tried]));
 }
+// Human sightings (GBIF has thousands, oddly from Colombia and Germany) say nothing about the groups above them.
+{
+  const human = sightings[idOf("Homo sapiens")] ?? {};
+  for (const id of titled("Primate", "Hominidae", "Homininae", "Hominini", "Homo")) {
+    if (!sightings[id]) continue;
+    for (const [iso, n] of Object.entries(human)) if (sightings[id][iso]) sightings[id][iso] = Math.max(0, sightings[id][iso] - n);
+  }
+}
 const noPlaces = titled(...NO_PLACES);
 const continentsOf = new Map();
 for (const [iso, name] of continentRows) (continentsOf.get(iso) ?? continentsOf.set(iso, new Set()).get(iso)).add(name);
@@ -722,8 +748,15 @@ const wordsFor = new Map(); // id → the words for it ("Pinniped": seal, pinnip
 for (const [w, id] of words) (wordsFor.get(id) ?? wordsFor.set(id, new Set()).get(id)).add(stripNote(w).toLowerCase());
 for (const [typed, title] of Object.entries(FAMOUS))
   if (idOf(title)) (wordsFor.get(idOf(title)) ?? wordsFor.set(idOf(title), new Set()).get(idOf(title))).add(typed);
+// A species takes places only from its own subspecies (Lion from the Asiatic lion): American bison, the "buffalo",
+// isn't an animal of Kenya for its African buffalo. Its word counts as the look-alikes instead (see also, below).
+const SPECIES_OR_BELOW = new Set(["species", "subspecies", "variety", "form"]);
+const lookalikes = new Map(); // word → ids of other species it could mean (robin → American robin)
 for (const [id, ws] of wordsFor) {
   if (noPlaces.has(id) || domestic.has(id) || pre.has(id)) continue;
+  const sci = animals.get(id)?.sci?.toLowerCase();
+  const species = SPECIES_OR_BELOW.has(animals.get(id)?.rank);
+  if (species && !sci) continue;
   const cats = livingGroups.filter((cat) => members.get(cat).has(id));
   if (!cats.length) continue;
   for (const base of ws) {
@@ -732,6 +765,10 @@ for (const [id, ws] of wordsFor) {
     for (const [m, n] of named) {
       if (m === id || n === base || n === sing || pre.has(m) || !pattern.test(n)) continue;
       if (!cats.every((cat) => members.get(cat).has(m))) continue;
+      if (species && !animals.get(m).sci?.toLowerCase().startsWith(`${sci} `)) {
+        (lookalikes.get(base) ?? lookalikes.set(base, new Set()).get(base)).add(m);
+        continue;
+      }
       for (const iso of where.get(m) ?? []) placeAdd(iso, id);
     }
   }
@@ -955,8 +992,29 @@ const animalsOut = path.join(OUT, "animals.json");
 // Latin list, so it matches exactly only.
 // blocked: names that are no animal (baby names like "puppy"), so a typo of one isn't taken for another animal.
 // shown: what a card says for animals whose title is a Latin name people don't use (index → name).
+// also: see ALSO.
+// also: words that mean more than one animal (buffalo), → the indexes to try, in order, when the first doesn't fit.
+// ALSO first, then a species word's look-alikes (most read first).
+const also = {};
+for (const [typed, titles] of Object.entries(ALSO)) {
+  const ids = titles.map(idOf);
+  if (ids.some((id) => !id || !keep.has(id))) throw new Error(`ALSO: no kept animal for ${typed}`);
+  if (owner.get(normalize(typed))?.[2] !== ids[0]) throw new Error(`ALSO: ${typed} isn't ${titles[0]}'s name`);
+  also[normalize(typed)] = ids.slice(1).map((id) => index.get(id));
+}
+for (const [word, ids] of lookalikes) {
+  const n = normalize(word);
+  const first = owner.get(n)?.[2];
+  if (!first) continue;
+  const more = [...ids].filter((id) => keep.has(id) && id !== first).sort((a, b) => viewsOf(b) - viewsOf(a));
+  const list = [...new Set([...(also[n] ?? []), ...more.map((id) => index.get(id))])];
+  if (list.length) also[n] = list;
+}
 const shownOut = Object.fromEntries([...shown].map(([id, name]) => [index.get(id), name]));
-fs.writeFileSync(animalsOut, JSON.stringify({ built, month, animals: rows, notTitled, shown: shownOut, blocked: [...blocked].sort() }));
+fs.writeFileSync(
+  animalsOut,
+  JSON.stringify({ built, month, animals: rows, notTitled, shown: shownOut, also, blocked: [...blocked].sort() }),
+);
 const categoriesOut = path.join(OUT, "categories.json");
 fs.writeFileSync(categoriesOut, JSON.stringify({ built, categories: categoryList }));
 for (const file of [animalsOut, categoriesOut]) {

@@ -93,6 +93,27 @@ const CASES: [string, string, string | null][] = [
   ["invertebrate-of-aq", "butterfly", null],
   ["animal-of-cu", "albatross", null],
   ["endangered-of-us", "black rhino", null],
+  // Seabird maps that reach inland, Bouvet Island filed as Norway, zoo tigers, and people.
+  ["animal-of-zw", "albatross", null],
+  ["animal-of-bo", "albatross", null],
+  ["animal-of-et", "brown booby", null],
+  ["animal-of-no", "penguin", null],
+  ["animal-of-za", "african penguin", "African penguin"],
+  ["mammal-of-de", "tiger", null],
+  ["mammal-of-de", "primate", null],
+  ["mammal-of-co", "human", null],
+  ["mammal-of-in", "lion", "Lion"],
+  // A word for more than one animal counts as the one that fits, but a species doesn't take its look-alikes' places.
+  ["mammal-of-ke", "buffalo", "African buffalo"],
+  ["mammal-of-ke", "buffaloes", "African buffalo"],
+  ["mammal-of-us", "buffalo", "American bison"],
+  ["mammal-of-ke", "american bison", null],
+  ["mammal-of-jp", "black bear", "Asian black bear"],
+  ["mammal-of-jp", "american black bear", null],
+  ["mammal-of-se", "elk", "Moose"],
+  ["animal-of-us", "robin", "American robin"],
+  ["animal-of-gb", "robin", "European robin"],
+  ["mammal-of-br", "raccoon", "Crab-eating raccoon"],
   // Group words and wild ancestors have places too.
   ["mammal-of-cr", "sloth", "Sloth"],
   ["mammal-of-mg", "lemur", "Lemur"],
@@ -129,6 +150,21 @@ describe("guesses", () => {
   it.each(CASES)("%s: %s", (category, guess, want) => {
     const g = animals.judge(guess, category);
     expect(g.result === "counted" ? g.animal.name : null).toBe(want);
+  });
+
+  it("scores a vague word no higher than its own animal", () => {
+    const points = (guess: string, category: string) => {
+      const g = animals.judge(guess, category);
+      return g.result === "counted" ? g.points : 0;
+    };
+    expect(points("robin", "animal-of-au")).toBe(points("robin", "animal-of-gb"));
+    expect(points("pink robin", "animal-of-au")).toBeGreaterThan(points("robin", "animal-of-au"));
+  });
+
+  it("leaves Latin group names out of the top answers", () => {
+    const names = animals.topIn("cat-family", 25).map((a) => a.name);
+    expect(names).toContain("Lion");
+    expect(names).not.toContain("Felidae");
   });
 
   it("scores by how well known the animal is, whatever name was typed", () => {

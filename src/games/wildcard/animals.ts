@@ -23,6 +23,8 @@ export interface AnimalsFile {
   notTitled: number[];
   /** What a card says for an animal whose title is a Latin name people don't use (index → name): Coccinellidae → Ladybug. */
   shown?: Record<string, string>;
+  /** Words for more than one animal (buffalo) → the others' indexes, tried in order where the first doesn't fit. */
+  also?: Record<string, number[]>;
   /** Names that never count, though they're close to an animal's (puppy, kitty). */
   blocked: string[];
 }
@@ -95,6 +97,7 @@ const ENDINGS: [string, string][] = [
   ["shes", "sh"],
   ["xes", "x"],
   ["ses", "s"],
+  ["oes", "o"],
   ["s", ""],
 ];
 /** What a plural could be the plural of: "wolves" → wolf, "foxes" → fox, "eagles" → eagle. */
@@ -136,6 +139,7 @@ const TYPO_LEAD = 10;
 export function parseAnimals(file: AnimalsFile): Animals {
   const rows = file.animals;
   const shown = file.shown ?? {};
+  const also = file.also ?? {};
   const all: Animal[] = rows.map(([id, title, views], index) => ({ index, id, name: shown[index] ?? displayName(title), views }));
   const notTitled = new Set(file.notTitled);
   const blocked = new Set(file.blocked);
@@ -205,25 +209,39 @@ export function parseAnimals(file: AnimalsFile): Animals {
     const i = findIndex(typed);
     if (i === null) return { result: "unknown" };
     if (i === "unsure") return { result: "unsure" };
-    const animal = all[i];
-    const answer = answerFor(animal, categoryId);
+    let animal = all[i];
+    let answer = answerFor(animal, categoryId);
+    // A word for more than one animal (buffalo): the first of the others that fits. It scores as the word's own
+    // animal would at most, so a vague "robin" isn't worth a rare robin's points.
+    let views = answer?.views ?? 0;
+    const key = normalizeName(typed);
+    for (const j of also[key] ?? singulars(key).flatMap((s) => also[s] ?? [])) {
+      if (answer) break;
+      const other = answerFor(all[j], categoryId);
+      if (other) {
+        views = Math.max(other.views, animal.views);
+        [animal, answer] = [all[j], other];
+      }
+    }
     if (!answer) {
       // Too broad: a group so wide the build keeps it out of every category (Mammal, Bird, Animal).
       const tooBroad = !rows[i][5].length && parentOf(i) == null;
       return { result: tooBroad ? "too-broad" : "no-fit", animal };
     }
-    const tier = tierOf(answer.views, getCategory(categoryId)?.tiers);
+    const tier = tierOf(views, getCategory(categoryId)?.tiers);
     return { result: "counted", animal: answer, tier, points: TIERS[tier].points };
   };
 
   let mostRead: Animal[] | null = null;
+  // Latin group names (Felidae, Hominini) count when typed but aren't what anyone would list as top answers.
+  const latinGroup = /(idae|inae|ini|iformes|oidea)$/;
   const topIn = (categoryId: string, count: number): Animal[] => {
     const c = categoryIndex(categoryId);
     const out: Animal[] = [];
     mostRead ??= [...all].sort((x, y) => y.views - x.views);
     for (const a of mostRead) {
       if (out.length >= count) break;
-      if (inCategory(a.index, c)) out.push(a);
+      if (inCategory(a.index, c) && !latinGroup.test(a.name)) out.push(a);
     }
     return out;
   };

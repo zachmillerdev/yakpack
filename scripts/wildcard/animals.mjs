@@ -115,6 +115,8 @@ export const NO_PLACES = [
   "Domestic water buffalo",
   "Silkworm",
   "Domestic silkmoth",
+  "Human",
+  "Homo sapiens",
 ];
 
 // Places GBIF misses: animals in NO_PLACES (pets, farm animals and their wild ancestors), whose sightings can't be
@@ -122,6 +124,10 @@ export const NO_PLACES = [
 // countries with place rounds (PLACES in categories.mjs); wild or feral populations people know, not farms.
 const EXTRA_PLACES_BY_ANIMAL = {
   Dingo: "AU",
+  "Sumatran tiger": "ID",
+  Leopard: "CN KH MY",
+  "Horned puffin": "US CA RU JP",
+  "Thick-billed murre": "US CA GL IS NO RU",
   Wolf: "US CA GL RU MN KZ CN IN NP IT ES PT FR DE PL RO HR GR TR NO SE FI IL SA CH AT DK NL",
   "Wild boar": "FR ES PT IT DE PL RO HR GR TR RU AT CH NL DK SE IN NP LK CN JP KR TW TH VN MY ID KZ MN IL MA US",
   "European rabbit": "ES PT FR GB IE DE NL DK IT AU NZ CL AR",
@@ -146,7 +152,7 @@ for (const [title, isos] of Object.entries(EXTRA_PLACES_BY_ANIMAL))
   for (const iso of isos.split(" ")) (EXTRA_PLACES[iso] ??= []).push(title);
 
 // Sightings that are pets or zoo animals, though they pass the bar (title → ISO codes).
-export const NOT_PLACES = { "African spurred tortoise": ["US"] };
+export const NOT_PLACES = { "African spurred tortoise": ["US"], "Sumatran tiger": ["DE", "US"] };
 
 // What a card shows for an animal whose article title is its Latin name, where people know it by an English one
 // (Coccinellidae → Ladybug). Animals a FAMOUS or NICKNAMES word points to show that word, unless listed here.
@@ -661,6 +667,14 @@ export const FAMOUS = {
 
 // Short names people type that Wikipedia doesn't list as redirects, or that the junk rules below would drop.
 // Typed name → English Wikipedia title.
+// Words that mean more than one animal. The first is what the word is; the others count instead where the first
+// doesn't fit (buffalo in Kenya is the African buffalo). Typed word → titles.
+export const ALSO = {
+  buffalo: ["American bison", "African buffalo", "Wild water buffalo", "Water buffalo"],
+  "black bear": ["American black bear", "Asian black bear"],
+  elk: ["Elk", "Moose"],
+};
+
 export const NICKNAMES = {
   elefant: "Elephant",
   hippo: "Hippopotamus",
