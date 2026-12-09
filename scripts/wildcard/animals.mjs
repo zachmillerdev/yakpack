@@ -205,6 +205,23 @@ const EXTRA_PLACES_BY_ANIMAL = {
   "Great white shark": "ZA US MX AU NZ CL JP",
   "Nine-banded armadillo": "US MX",
 };
+// Pets and farm animals kept in every country: they count in every place round, as Common whatever their views
+// (the game reads `everywhere` in animals.json), and are never a place's top answers.
+export const EVERYWHERE = [
+  "Dog",
+  "Cat",
+  "Horse",
+  "Donkey",
+  "Cattle",
+  "Pig",
+  "Sheep",
+  "Goat",
+  "Chicken",
+  "Domestic turkey",
+  "Guinea pig",
+  "Golden hamster",
+  "Goldfish",
+];
 export const EXTRA_PLACES = {};
 for (const [title, isos] of Object.entries(EXTRA_PLACES_BY_ANIMAL))
   for (const iso of isos.split(" ")) (EXTRA_PLACES[iso] ??= []).push(title);
@@ -868,7 +885,7 @@ export const BLOCKED_NAMES = [
   "women",
   "person",
   "persons",
-  // Coat colours and patterns, not breeds.
+  // Coat colors and patterns, not breeds.
   "tabby",
   "calico",
   "tortie",

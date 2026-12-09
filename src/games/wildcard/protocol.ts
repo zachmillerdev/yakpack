@@ -23,7 +23,7 @@ export interface PublicPlayer {
   score: number;
   /** Answered this round (what stays hidden until the reveal). */
   answered: boolean;
-  /** Their colour (an index into PLAYER_COLORS). */
+  /** Their color (an index into PLAYER_COLORS). */
   color: number;
 }
 
@@ -88,7 +88,7 @@ export type ClientMessage =
   /** From a TV only: it has finished playing the reveal. */
   | { type: "revealDone" };
 
-/** Up to 8 players' colours, bright on the green felt. Index = PublicPlayer.color. */
+/** Up to 8 players' colors, bright on the green felt. Index = PublicPlayer.color. */
 export const PLAYER_COLORS = ["#ffcc3d", "#ff7a9c", "#6cb8ff", "#b48cff", "#7ddc8a", "#ffa24c", "#4fd6c6", "#ff5a5a"];
 
 export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked";

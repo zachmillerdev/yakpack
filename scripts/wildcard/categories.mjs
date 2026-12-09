@@ -295,7 +295,7 @@ export { NAME_RULES } from "../../src/games/wildcard/nameRules.ts";
 // mane, Death's-head). Tested on names as written (the "'s" is lost in a typed name), so the game doesn't check it.
 export const NAMED_AFTER_PERSON = /(?<!\b(?:Lion|Death|Devil|Dead man|Venus|Neptune))'s\b/;
 export const PERSON_NAME = ["person-name", "Named after a person"];
-// The person rule's place among the name categories (after the colours).
+// The person rule's place among the name categories (after the colors).
 export const PERSON_NAME_AT = 8;
 
 // ── Places ────────────────────────────────────────────────────────────
@@ -400,8 +400,8 @@ export const COMBOS = [
   ["insect-of-north-america", "Insect of North America", (c) => inter(c.continent("North America"), c.cat("insect"))],
   ["rodent-of-north-america", "Rodent of North America", (c) => inter(c.continent("North America"), c.cat("rodent"))],
   // Name combos are filled with the names (see build.mjs), as their rules are name rules.
-  ["bird-colour-name", "Bird with a colour in its name", (c) => inter(c.cat("bird"), c.cat("colour-name"))],
-  ["mammal-colour-name", "Mammal with a colour in its name", (c) => inter(c.cat("mammal"), c.cat("colour-name"))],
+  ["bird-colour-name", "Bird with a color in its name", (c) => inter(c.cat("bird"), c.cat("colour-name"))],
+  ["mammal-colour-name", "Mammal with a color in its name", (c) => inter(c.cat("mammal"), c.cat("colour-name"))],
   ["mammal-person-name", "Mammal named after a person", (c) => inter(c.cat("mammal"), c.cat("person-name"))],
   ["dino-saurus", 'Dinosaur ending in "-saurus"', saurus],
   ["dino-not-saurus", 'Dinosaur not ending in "-saurus"', (c) => minus(c.dino, saurus(c))],
@@ -442,7 +442,7 @@ export const OVERLAP_GROUPS = {
   primate: ["primate", "monkey", "ape", "endangered-primate"],
   arachnid: ["arachnid", "spider"],
   dinosaur: ["dinosaur", "dino-saurus", "dino-not-saurus"],
-  colour: ["colour-name", "bird-colour-name", "mammal-colour-name"],
+  color: ["colour-name", "bird-colour-name", "mammal-colour-name"],
   endangered: ["endangered", "critically-endangered", "endangered-mammal", "endangered-bird"],
 };
 

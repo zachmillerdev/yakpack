@@ -207,7 +207,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
             <div className={styles.timeBar} aria-hidden="true">
               <i style={{ width: `${(100 * left) / ROUND_SECONDS}%` }} />
             </div>
-            <form onSubmit={submit}>
+            <form className={styles.answerRow} onSubmit={submit}>
               <input
                 key={shake}
                 ref={input}
@@ -226,6 +226,9 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
                 enterKeyHint="go"
                 autoFocus
               />
+              <button className={`${ui.btn} ${ui.primary}`} type="submit" disabled={!typed.trim()}>
+                Lock in
+              </button>
             </form>
             <p className={styles.miss} role="status">
               {miss}

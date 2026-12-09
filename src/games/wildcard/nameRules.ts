@@ -6,8 +6,8 @@
 
 export type NameTest = (name: string, words: ReadonlySet<string>) => boolean;
 
-const COLOUR =
-  /\b(red|black|white|blue|green(?!land)|golden|gold|grey|gray|yellow|brown|orange(?!utan)|pink|purple|silver|scarlet|crimson|rufous|chestnut)/;
+const COLOR =
+  /\b(red|black|white|blue|green(?!land)|golden|gold|grey|gray|yellow|brown|orange(?!utan)|pink|purple|silver|scarlet|crimson|rufous|chestnut|rainbow)/;
 const PLACE =
   /\b(american|african|asian|european|indian|chinese|japanese|australian|mexican|brazilian|canadian|siberian|arctic|madagascar|malagasy|philippine|javan|sumatran|bornean|egyptian|arabian|persian|siamese|spanish|italian|greek|iberian|caspian|tibetan|andean|amazon|congo|cuban|jamaican|hawaiian|peruvian|chilean|patagonian|argentine|ethiopian|somali|senegal|cape|kenyan|nile|texas|florida|california|mongolian|korean|himalayan|malayan|malay|indonesian|bengal|ceylon|sri lanka|new zealand|tasmanian|guinea|komodo|galapagos)\b/;
 // "Red-tailed", or a compound ending in a body part ("Hammerhead", "Bighorn", "Cottontail"; not "Bear").
@@ -53,7 +53,8 @@ const animalIn: NameTest = (n, words) => {
 
 /** [id, title, test], in the order the build lists them. */
 export const NAME_RULES: [id: string, title: string, test: NameTest][] = [
-  ["colour-name", "Name has a colour", (n) => COLOUR.test(n)],
+  // (The color ids keep their old spelling: saved games and Daily hands name categories by id.)
+  ["colour-name", "Name has a color", (n) => COLOR.test(n)],
   ["red-name", '"Red" in the name', (n) => /\bred/.test(n)],
   ["black-name", '"Black" in the name', (n) => /\bblack/.test(n)],
   ["white-name", '"White" in the name', (n) => /\bwhite/.test(n)],
@@ -84,8 +85,8 @@ export const NAME_RULES: [id: string, title: string, test: NameTest][] = [
 
 /** Combos whose rule is a name rule too. */
 const COMBO_RULES: Record<string, NameTest> = {
-  "bird-colour-name": (n) => COLOUR.test(n),
-  "mammal-colour-name": (n) => COLOUR.test(n),
+  "bird-colour-name": (n) => COLOR.test(n),
+  "mammal-colour-name": (n) => COLOR.test(n),
 };
 
 const byId = new Map<string, NameTest>([

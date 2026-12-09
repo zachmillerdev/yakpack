@@ -184,6 +184,12 @@ const CASES: [string, string, string | null][] = [
   ["insect-eating-mammal", "fin whale", null],
   ["tiny-range-bird", "king penguin", null],
   ["colour-name", "greenland shark", null],
+  ["colour-name", "rainbow trout", "Rainbow trout"],
+  ["mammal-of-ie", "dog", "Dog"],
+  ["animal-of-ie", "cats", "Cat"],
+  ["animal-of-au", "chicken", "Chicken"],
+  ["endangered-of-us", "dog", null],
+  ["fish-of-eg", "dog", null],
   ["golden-name", "goldfish", null],
   ["city-farm-bird", "pigeon", "Pigeon"],
   ["mammal", "elefant", "Elephant"],
@@ -302,6 +308,12 @@ describe("guesses", () => {
     expect(top("dinosaur")).toContain("Tyrannosaurus");
     const cephalopods = top("cephalopod");
     expect(cephalopods.length).toBe(new Set(cephalopods).size);
+  });
+
+  it("counts pets and farm animals in every place, as Common, but never as a top answer", () => {
+    expect(animals.judge("golden hamster", "mammal-of-ie")).toMatchObject({ result: "counted", points: TIERS[0].points });
+    expect(animals.topIn("mammal-of-ie", 25).map((a) => a.name)).not.toContain("Dog");
+    expect(animals.judge("dog", "animal-of-aq").result).toBe("no-fit");
   });
 
   it("scores by how well known the animal is, whatever name was typed", () => {

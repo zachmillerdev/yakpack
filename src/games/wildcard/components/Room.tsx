@@ -111,7 +111,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
           Room <b className={r.code}>{room.code}</b>
         </span>
         <span className={r.footerRight}>
-          <SoundToggle />
+          <SoundToggle className={r.ghost} />
           <button className={`${ui.btn} ${r.ghost} ${r.small}`} type="button" onClick={exit}>
             Leave room
           </button>
@@ -337,7 +337,7 @@ function Round({
           <p className={ui.muted}>{failed ? "Couldn't load the animals. Check your connection." : "Shuffling the deck…"}</p>
         ) : (
           <>
-            <form onSubmit={submit}>
+            <form className={styles.answerRow} onSubmit={submit}>
               <input
                 key={shake}
                 className={`${styles.input} ${miss ? styles.wrong : ""}`}
@@ -355,6 +355,9 @@ function Round({
                 enterKeyHint="go"
                 autoFocus
               />
+              <button className={`${ui.btn} ${ui.primary}`} type="submit" disabled={!typed.trim()}>
+                Lock in
+              </button>
             </form>
             <p className={styles.miss} role="status">
               {miss}
@@ -432,7 +435,9 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
   const tvDone = useTvDone(room);
   // Without a TV, each phone plays the reveal (and its sounds); with one, phones wait for it.
   const reveal = useReveal(room, !tv);
-  const done = tv ? tvDone : reveal.done;
+  // Without a TV, the cards stay up until you go on to the standings.
+  const [toStandings, setToStandings] = useState(false);
+  const done = tv ? tvDone : toStandings;
   const host = room.players.find((p) => p.isHost);
 
   if (!done)
@@ -445,17 +450,19 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
             Watch the TV
           </p>
         ) : (
-          <CardTable room={room} you={you} flipped={reveal.flipped} latest={reveal.latest} />
-        )}
-        {isHost && (
-          <div className={r.revealButtons}>
-            <button className={`${ui.btn} ${r.ghost}`} type="button" onClick={() => send({ type: "revealSpeed", fast: !room.revealFast })}>
-              {room.revealFast ? "Normal speed" : "Faster"}
-            </button>
-            <button className={`${ui.btn} ${r.ghost}`} type="button" onClick={() => send({ type: "skipReveal" })}>
-              Skip
-            </button>
-          </div>
+          <>
+            <CardTable room={room} you={you} flipped={reveal.flipped} latest={reveal.latest} />
+            {reveal.allFlipped && (
+              <button
+                className={`${ui.btn} ${ui.primary} ${styles.onFelt} ${r.wide}`}
+                type="button"
+                onClick={() => setToStandings(true)}
+                autoFocus
+              >
+                See standings
+              </button>
+            )}
+          </>
         )}
       </>
     );
@@ -464,9 +471,14 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
   return (
     <>
       <RoundHead room={room} />
-      <Standings room={room} you={you} title={`Standings after round ${room.index + 1}`} />
+      <Standings room={room} you={you} title={`Standings after round ${room.index + 1}`} answers />
       {isHost ? (
-        <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => send({ type: "next" })} autoFocus>
+        <button
+          className={`${ui.btn} ${ui.primary} ${styles.onFelt} ${r.wide}`}
+          type="button"
+          onClick={() => send({ type: "next" })}
+          autoFocus
+        >
           {last ? "See final points" : "Next round"}
         </button>
       ) : (
@@ -646,7 +658,7 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
       <BestAnswers room={room} you={you} />
       {isHost ? (
         <div className={r.endButtons}>
-          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "playAgain" })}>
+          <button className={`${ui.btn} ${ui.primary} ${styles.onFelt}`} type="button" onClick={() => send({ type: "playAgain" })}>
             Play again
           </button>
           <button className={`${ui.btn} ${r.ghost}`} type="button" onClick={() => send({ type: "lobby" })}>

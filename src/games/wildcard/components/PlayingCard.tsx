@@ -2,7 +2,7 @@ import { TIERS, type TierIndex } from "../settings";
 import styles from "../Wildcard.module.css";
 
 /**
- * One round's card. Played: the whole card in its tier's colour, its points big at the top, the animal, and its tier
+ * One round's card. Played: the whole card in its tier's color, its points big at the top, the animal, and its tier
  * (or the category) at the foot; gold for a wildcard. Not played: `now` (dashed, the round being played), `faceDown` (a red card back, a round to come) or `empty`
  * (no answer).
  */

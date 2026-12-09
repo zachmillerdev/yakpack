@@ -62,17 +62,13 @@
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
 }
 
-/* Gold buttons with felt-green text; plain ones are cream. */
+/* Plain buttons, as in the other games: felt green for the main one, outlined for the rest. */
 .page button[class*="btn"],
 .page a[class*="btn"] {
-  border-radius: 12px;
-  font-family: var(--f-body);
-  font-weight: 700;
   white-space: nowrap;
   text-decoration: none;
   background: var(--field);
   color: var(--chalk);
-  border: 2px solid var(--line);
 }
 .page a[class*="btn"] {
   display: inline-flex;
@@ -81,9 +77,15 @@
 }
 .page button[class*="primary"],
 .page a[class*="primary"] {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: #0b4a36;
+  background: var(--felt);
+  border-color: var(--felt);
+  color: #fff;
+}
+/* On the felt itself, the main button is cream. */
+.page button.onFelt[class*="primary"] {
+  background: var(--field);
+  border-color: var(--field);
+  color: var(--felt);
 }
 .page button[class*="btn"]:disabled {
   opacity: 0.6;
@@ -92,18 +94,20 @@
   color: var(--amber);
 }
 
-/* Text boxes are white on the cream panels (the shared style fills them with the page's colour, the felt here). */
+/* Text boxes are white on the cream panels (the shared style fills them with the page's color, the felt here). */
 .page input[class*="input"] {
   background: #fff;
-  border-width: 2px;
 }
 
+/* A plain ring for the keyboard (a ring of shadow, not an outline: older TV browsers draw outlines square). */
 .page :focus-visible {
   outline: 2px solid transparent;
   box-shadow:
-    0 0 0 2px var(--felt),
-    0 0 0 4px var(--gold),
-    0 0 0 9px rgba(255, 204, 61, 0.25);
+    0 0 0 2px var(--field),
+    0 0 0 4px var(--felt);
+}
+.page input:focus-visible {
+  box-shadow: none;
 }
 
 .wrap {
@@ -358,7 +362,7 @@
   letter-spacing: 0.04em;
   line-height: 1.1;
 }
-/* A played card: the whole card in its tier's colour (Colour block), sized to the card (cqi: a hundredth of its
+/* A played card: the whole card in its tier's color (Color block), sized to the card (cqi: a hundredth of its
    width), so it reads the same in the Daily's strip, a room's table and on a TV. The points sit at the same height on
    every card; the name starts under them and has the rest of the card to wrap into; the tier sits at the foot. */
 .card.t0,
@@ -565,19 +569,34 @@
   background: var(--red);
   transition: width 0.25s linear;
 }
+/* The answer box and its Lock in button. */
+.answerRow {
+  display: flex;
+  gap: 8px;
+}
+.answerRow button {
+  flex: none;
+}
 .input {
+  flex: 1;
+  min-width: 0;
   width: 100%;
   box-sizing: border-box;
-  font: 500 1.25rem var(--f-body);
-  padding: 13px 16px;
-  border-radius: 12px;
-  border: 2.5px solid var(--chalk);
+  font: 500 1.15rem var(--f-body);
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
   background: #fff;
   color: var(--chalk);
   outline: none;
 }
+.input:focus {
+  border-color: var(--felt);
+  box-shadow: 0 0 0 3px var(--amber-soft);
+}
 .input.wrong {
   border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--bad-soft);
   animation: shake 0.3s;
 }
 @keyframes shake {

@@ -38,6 +38,7 @@ import {
   NICKNAMES,
   ALSO,
   NO_PLACES,
+  EVERYWHERE,
   NOT_PLACES,
   NOT_PREHISTORIC,
   SECTION_REDIRECT,
@@ -857,6 +858,9 @@ for (const [iso, titles] of Object.entries(EXTRA_PLACES)) {
   if (ids.size < titles.length) throw new Error(`EXTRA_PLACES: no animal titled ${titles.filter((t) => !idOf(t)).join(", ")}`);
   for (const id of ids) placeAdd(iso, id);
 }
+const keptEverywhere = titled(...EVERYWHERE);
+if (keptEverywhere.size < EVERYWHERE.length)
+  throw new Error(`EVERYWHERE: no animal titled ${EVERYWHERE.filter((t) => !idOf(t)).join(", ")}`);
 for (const [title, isos] of Object.entries(NOT_PLACES)) for (const iso of isos) place.get(iso)?.delete(idOf(title));
 // A group GBIF has no sightings for (Cicada, Baleen whale, Galápagos tortoise) lives wherever its members do.
 {
@@ -964,9 +968,13 @@ const placeName = (iso) =>
     ?.replace(/\s*\(.*\)$/, "")
     .replace(/,.*$/, "") ??
   iso;
+// Pets and farm animals are in every place (but Antarctica), added only now so the groups above them (Canidae,
+// Bovid) don't spread to every place too.
+for (const id of keptEverywhere) for (const iso of PLACES) if (iso !== "AQ") placeAdd(iso, id);
 const placeKinds = (iso, ids) => {
   const clears = ([, , rule]) => {
-    const [known, famous] = fame(rule(ids, c));
+    // Pets and farm animals don't help a place over the bar.
+    const [known, famous] = fame(minus(rule(ids, c), keptEverywhere));
     return known >= PLACE_BAR.known && famous >= PLACE_BAR.famous;
   };
   const picked = [...PLACE_KINDS, ENDANGERED_PLACE].filter(clears).concat(NARROW_PLACE_KINDS.filter(clears).slice(0, 1));
@@ -1173,7 +1181,7 @@ const finalMembers = new Map(
   ]),
 );
 const passes = (cat) => {
-  const [known, famous] = fame(finalMembers.get(cat.id));
+  const [known, famous] = fame(minus(finalMembers.get(cat.id), keptEverywhere));
   return cat.kind !== "place" || (known >= PLACE_BAR.known && famous >= PLACE_BAR.famous);
 };
 const retired = new Set(
@@ -1237,7 +1245,7 @@ const animalsOut = path.join(OUT, "animals.json");
 // Latin list, so it matches exactly only.
 // blocked: names that are no animal (baby names like "puppy"), so a typo of one isn't taken for another animal.
 // shown: what a card says for animals whose title is a Latin name people don't use (index → name).
-// also: see ALSO.
+// everywhere: pets and farm animals (EVERYWHERE), Common in every place round.
 // also: words that mean more than one animal (buffalo), → the indexes to try, in order, when the first doesn't fit.
 // ALSO first, then a species word's look-alikes (most read first).
 const also = {};
@@ -1265,6 +1273,7 @@ fs.writeFileSync(
     notTitled,
     shown: shownOut,
     also,
+    everywhere: [...keptEverywhere].filter((id) => index.has(id)).map((id) => index.get(id)),
     words: [...c.animalWords].sort(),
     blocked: [...blocked].sort(),
   }),

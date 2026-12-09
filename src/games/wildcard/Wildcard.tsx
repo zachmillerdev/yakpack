@@ -126,7 +126,7 @@ function HelpSheet({ onClose }: { onClose: () => void }) {
             <b>Daily hand</b>: the same {DAILY_ROUNDS} categories for everyone, {ROUND_SECONDS} seconds each.
           </li>
         </ol>
-        {/* BirdLife's maps and AVONET are credited as their licences ask. */}
+        {/* BirdLife's maps and AVONET are credited as their licenses ask. */}
         <p className={styles.credits}>
           Animals and fame from Wikipedia and Wikidata. Where animals live: GBIF, and for birds BirdLife International and Handbook of the
           Birds of the World (2019) range maps, via AVONET (Tobias et al. 2022).

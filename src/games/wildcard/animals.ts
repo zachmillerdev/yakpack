@@ -26,6 +26,8 @@ export interface AnimalsFile {
   shown?: Record<string, string>;
   /** Words for more than one animal (buffalo) → the others' indexes, tried in order where the first doesn't fit. */
   also?: Record<string, number[]>;
+  /** Pets and farm animals: in every place round, always Common there, and never a place's top answer. */
+  everywhere?: number[];
   /** One-word names of famous animals, for the name categories (see nameRules). */
   words?: string[];
   /** Names that never count, though they're close to an animal's (puppy, kitty). */
@@ -115,7 +117,7 @@ function singulars(name: string): string[] {
 /** Typos allowed in a name this long: none under 5 letters, 1 under 9, 2 from there. */
 const allowedTypos = (length: number) => (length < 5 ? 0 : length < 9 ? 1 : 2);
 
-/** Edits between a and b (a swap of neighbouring letters is one), or max + 1 once it's more than max. */
+/** Edits between a and b (a swap of neighboring letters is one), or max + 1 once it's more than max. */
 function distance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let before: number[] = [];
@@ -147,6 +149,8 @@ export function parseAnimals(file: AnimalsFile): Animals {
   const notTitled = new Set(file.notTitled);
   const words = new Set(file.words ?? []);
   const blocked = new Set(file.blocked);
+  const everywhere = new Set(file.everywhere ?? []);
+  const isPlace = (categoryId: string) => getCategory(categoryId)?.kind === "place";
 
   // Every name → its animal. Names were made unique by the build; a title counts too, unless it's in notTitled.
   const exact = new Map<string, number>();
@@ -256,7 +260,7 @@ export function parseAnimals(file: AnimalsFile): Animals {
       rows[match.i][4].includes(normalizeName(answer.name))
     )
       answer = { ...answer, name: match.name[0].toUpperCase() + match.name.slice(1) };
-    const tier = tierOf(views, getCategory(categoryId)?.tiers);
+    const tier = isPlace(categoryId) && everywhere.has(answer.index) ? 0 : tierOf(views, getCategory(categoryId)?.tiers);
     return { result: "counted", animal: answer, tier, points: TIERS[tier].points };
   };
 
@@ -279,12 +283,13 @@ export function parseAnimals(file: AnimalsFile): Animals {
     const seen = new Set<string>();
     // In a name category by another of its names (Wolf as "grey wolf"): not what its card says, so not a top answer.
     const test = nameTest(categoryId);
+    const place = isPlace(categoryId);
     const out: Animal[] = [];
     mostRead ??= [...all].sort((x, y) => y.views - x.views);
     for (const a of mostRead) {
       if (out.length >= count) break;
       if (!inCategory(a.index, c) || latinGroup.test(a.name) || seen.has(a.name)) continue;
-      if (notTop.has(a.name)) continue;
+      if (notTop.has(a.name) || (place && everywhere.has(a.index))) continue;
       latinNames ??= new Set(rows.flatMap((r) => r[4]));
       if (!latinOk && latinNames.has(normalizeName(a.name))) continue;
       if (test && !cardFits(a, test)) continue;

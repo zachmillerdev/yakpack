@@ -54,7 +54,7 @@ export function sharedCounts(answers: Answer[]): Map<number, number> {
  * host's Faster (read at every wait) and Skip. Worked out once when the reveal starts, so later room updates (someone
  * reconnecting) don't restart it. `sounds`: play a sound per card (the screen playing the room's sounds).
  */
-export function useReveal(room: RoomView, sounds: boolean): { flipped: Set<string>; latest: string[]; done: boolean } {
+export function useReveal(room: RoomView, sounds: boolean): { flipped: Set<string>; latest: string[]; allFlipped: boolean; done: boolean } {
   const [steps] = useState(() => revealSteps(room.answers));
   const [at, setAt] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -96,6 +96,7 @@ export function useReveal(room: RoomView, sounds: boolean): { flipped: Set<strin
   return {
     flipped: new Set(shown.flatMap((s) => s.playerIds)),
     latest: !done && at > 0 ? steps[at - 1].playerIds : [],
+    allFlipped: done || at >= steps.length,
     done,
   };
 }

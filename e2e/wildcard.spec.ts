@@ -12,7 +12,7 @@ const animals = parseAnimals(file as unknown as AnimalsFile);
 async function guess(page: Page, typed: string) {
   const box = page.getByRole("textbox", { name: /^Name an animal/ });
   await box.fill(typed);
-  await box.press("Enter");
+  await page.getByRole("button", { name: "Lock in" }).click();
 }
 
 /** The best-known animal in a category whose name, typed, counts for it, with its points. */
@@ -74,9 +74,10 @@ test("two players play a room from the lobby to the final points", async ({ brow
     await expect(ann.getByText("Locked in", { exact: true })).toBeVisible();
     await expect(bob.getByText("1 of 2 locked in")).toBeVisible();
     await guess(bob, answerFor(category, 1).name);
-    // The reveal, then the standings; only the host moves on.
-    await ann.getByRole("button", { name: "Skip" }).click();
+    // The reveal, then each player opens the standings, with everyone's answers; only the host moves on.
+    for (const page of [ann, bob]) await page.getByRole("button", { name: "See standings" }).click();
     for (const page of [ann, bob]) await expect(page.getByText(`Standings after round ${round}`)).toBeVisible();
+    await expect(bob.getByRole("list").getByText(mine.name, { exact: true })).toBeVisible();
     await expect(bob.getByText("Waiting for Ann to go on…")).toBeVisible();
     await ann.getByRole("button", { name: round < 5 ? "Next round" : "See final points" }).click();
   }
