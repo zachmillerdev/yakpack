@@ -19,7 +19,7 @@ import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
 import PlayingCard from "./PlayingCard";
-import { CategoryCard, Scale } from "./RoundParts";
+import { CategoryCard } from "./RoundParts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Wildcard.module.css";
 import r from "./Room.module.css";
@@ -350,7 +350,6 @@ function Round({
               <p className={styles.miss} role="status">
                 {miss}
               </p>
-              <Scale />
             </>
           )}
         </div>

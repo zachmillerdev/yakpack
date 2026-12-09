@@ -1,4 +1,3 @@
-import { TIERS } from "../settings";
 import styles from "../Wildcard.module.css";
 
 /** The round's category on a cream card: "Name one", the category, its note, and the time left. */
@@ -33,19 +32,5 @@ export function CategoryCard({
         </div>
       )}
     </div>
-  );
-}
-
-/** What each tier scores, in one line: Common 10 · Uncommon 20 · … */
-export function Scale() {
-  return (
-    <p className={styles.scale}>
-      {TIERS.map((t, i) => (
-        <span key={t.name}>
-          {i ? " · " : ""}
-          {t.name} <b>{t.points}</b>
-        </span>
-      ))}
-    </p>
   );
 }

@@ -6,7 +6,7 @@ import { missText, useNow } from "../lib/guess";
 import { ROUND_SECONDS, type TierIndex } from "../settings";
 import { finishHand, startHand, tierFromPoints, type SavedRound } from "../lib/dailyApi";
 import PlayingCard from "./PlayingCard";
-import { CategoryCard, Scale } from "./RoundParts";
+import { CategoryCard } from "./RoundParts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Wildcard.module.css";
 
@@ -207,7 +207,6 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
               <p className={styles.miss} role="status">
                 {miss}
               </p>
-              <Scale />
             </>
           ) : (
             <>

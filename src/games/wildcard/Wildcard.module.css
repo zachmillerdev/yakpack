@@ -767,20 +767,6 @@
   font-weight: 700;
   font-size: 0.875rem;
 }
-.scale {
-  margin: 0;
-  color: var(--mint);
-  font-size: 0.875rem;
-  text-align: center;
-}
-.scale b {
-  color: var(--chalk);
-}
-@media (min-width: 720px) {
-  .scale {
-    text-align: left;
-  }
-}
 .soFar {
   margin: 0;
   text-align: center;
@@ -851,73 +837,61 @@
   margin-top: 40px;
 }
 
-/* ── Results: your hand's five cards in their tiers' colors, then each category and your animal ── */
-.flat {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  margin: 12px 0 8px;
-}
-.flat i {
-  container-type: inline-size;
-  position: relative;
-  aspect-ratio: 5 / 7;
-  border-radius: 9px;
-  background: var(--tier);
-  color: #fff;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
-}
-.flat i.t0 {
-  --tier: var(--t0);
-}
-.flat i.t1 {
-  --tier: var(--t1);
-}
-.flat i.t2 {
-  --tier: var(--t2);
-}
-.flat i.t3 {
-  --tier: var(--t3);
-}
-.flat i.t4 {
-  background: radial-gradient(circle at 30% 20%, #fff3b8, var(--gold) 55%, #e9a900);
-  color: #4a3300;
-}
-.flat i.blank {
-  background: none;
-  border: 2px dashed rgba(255, 255, 255, 0.35);
-  box-shadow: none;
-  color: var(--mint);
-}
-.flat b {
-  position: absolute;
-  left: 9cqi;
-  top: 7cqi;
-  font: 900 25cqi / 1 var(--f-display);
-  letter-spacing: -0.03em;
-}
+/* ── Results: each round's points on a small card in its tier's color, then the category and your animal ── */
 .rounds {
   list-style: none;
-  margin: 0;
+  margin: 8px 0 0;
   padding: 0;
 }
 .rounds li {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 11px 0;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
 .rounds li:last-child {
   border-bottom: 0;
 }
+.rounds li > i {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 6px;
+  background: var(--tier);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font: 900 14px / 1 var(--f-display);
+  font-style: normal;
+}
+.rounds li > i.t0 {
+  --tier: var(--t0);
+}
+.rounds li > i.t1 {
+  --tier: var(--t1);
+}
+.rounds li > i.t2 {
+  --tier: var(--t2);
+}
+.rounds li > i.t3 {
+  --tier: var(--t3);
+}
+.rounds li > i.t4 {
+  background: radial-gradient(circle at 30% 20%, #fff3b8, var(--gold) 55%, #e9a900);
+  color: #4a3300;
+}
+.rounds li > i.blank {
+  background: none;
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+  color: var(--mint);
+}
 .rounds li > span {
   color: var(--muted);
 }
 .rounds li > b {
-  flex: none;
-  max-width: 60%;
+  max-width: 48vw;
   font-weight: 700;
   text-align: right;
 }
