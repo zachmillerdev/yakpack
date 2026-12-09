@@ -444,12 +444,12 @@ function Turns({
   // Whether you guess again straight away: in a race, or playing alone (the Daily too). Then the box keeps the focus
   // (and a phone's keyboard) after each guess, so you can carry on typing without tapping it again.
   const keepTyping = race || solo;
-  // Send a guess. Taking turns on a phone, also close the keyboard and go back to the top of the page, as the turn
+  // Send a guess. On a phone, also go back to the top of the page, and taking turns, close the keyboard as the turn
   // moves on.
   const guess = (msg: Parameters<Send>[0]) => {
     send(msg);
-    if (keepTyping || !window.matchMedia("(max-width: 680px)").matches) return;
-    (document.activeElement as HTMLElement | null)?.blur();
+    if (!window.matchMedia("(max-width: 680px)").matches) return;
+    if (!keepTyping) (document.activeElement as HTMLElement | null)?.blur();
     setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 60);
   };
   // Show the server's "already been guessed" message for a few seconds.
@@ -688,7 +688,6 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
                 {p.name}
                 {p.id === you && <span className={styles.tag}>You</span>}
                 {!p.connected && <span className={styles.tag}>Away</span>}
-                {lives === 0 && <span className={`${styles.tag} ${styles.outTag}`}>Out</span>}
               </span>
               <span className={styles.status}>{turn ? "Guessing" : ""}</span>
               <Hearts left={lives} total={room.settings.lives} />

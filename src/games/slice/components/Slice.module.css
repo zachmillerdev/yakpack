@@ -723,11 +723,6 @@
   opacity: 0.5;
 }
 
-.outTag {
-  border-color: var(--bad);
-  color: var(--bad);
-}
-
 /* Phones: the highlighted row already shows who's guessing, so drop the word to make room for the hearts. */
 @media (max-width: 480px) {
   .status {
