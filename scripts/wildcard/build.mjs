@@ -25,10 +25,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
+import { allowedTypos, distance, sameStarts, singulars } from "../../src/games/wildcard/typos.ts";
 import { BREEDS, GROUPS, QUERIES, groupQuery } from "./queries.mjs";
 import { RANGE_CATEGORIES, TRAIT_FIXES, TRAIT_KIN } from "./trait-fixes.mjs";
 import {
   BLOCKED_NAMES,
+  TYPO_WORDS,
   DOMESTIC,
   EXTRA_PLACES,
   FAMOUS,
@@ -1307,6 +1309,58 @@ const rows = kept.map((id, i) => {
   if (countsAs.has(id)) row.push(index.get(countsAs.get(id)));
   return row;
 });
+// English words aren't typos of an animal (stallion isn't Stellion, a lizard; house isn't Horse): the game takes a typo
+// as the name it's closest to, so English words that aren't names are blocked, as baby names are. TYPO_WORDS are
+// words that are typos people make (hoarse).
+{
+  const titled = new Set(notTitled);
+  const exact = new Set();
+  rows.forEach((row, i) => {
+    for (const n of row[3]) exact.add(n);
+    if (!titled.has(i)) exact.add(normalize(stripNote(row[1])));
+  });
+  // Names by length and first letter, with the letters in them (a typo's letters differ by at most 2 per typo, a quick
+  // way to skip most names).
+  const lettersOf = (x) => {
+    let m = 0;
+    for (let i = 0; i < x.length; i++) {
+      const c = x.charCodeAt(i) - 97;
+      m |= 1 << (c >= 0 && c < 26 ? c : 26);
+    }
+    return m;
+  };
+  const differing = (m) => {
+    let n = 0;
+    for (; m; m &= m - 1) n++;
+    return n;
+  };
+  const buckets = new Map();
+  for (const n of exact) {
+    if (n.length < 5) continue;
+    const k = `${n.length} ${n[0]}`;
+    (buckets.get(k) ?? buckets.set(k, []).get(k)).push([n, lettersOf(n)]);
+  }
+  const seen = [];
+  for (const w of englishWords) {
+    const max = allowedTypos(w.length);
+    if (!max || exact.has(w) || blocked.has(w) || TYPO_WORDS.has(w) || singulars(w).some((x) => exact.has(x))) continue;
+    const letters = lettersOf(w);
+    let near = null;
+    for (let len = w.length - max; len <= w.length + max && !near; len++)
+      for (const [n, nLetters] of buckets.get(`${len} ${w[0]}`) ?? []) {
+        const limit = Math.min(max, allowedTypos(n.length));
+        if (differing(letters ^ nLetters) <= 2 * limit && sameStarts(w, n) && distance(w, n, limit) <= limit) {
+          near = n;
+          break;
+        }
+      }
+    if (near) {
+      blocked.add(w);
+      seen.push(`${w} ${near}`);
+    }
+  }
+  if (process.env.SHOW_TYPO_WORDS) fs.writeFileSync(process.env.SHOW_TYPO_WORDS, seen.join("\n"));
+}
 fs.mkdirSync(OUT, { recursive: true });
 const built = new Date().toISOString().slice(0, 10);
 const animalsOut = path.join(OUT, "animals.json");

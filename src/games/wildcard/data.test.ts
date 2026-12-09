@@ -383,6 +383,13 @@ describe("guesses", () => {
     const g = animals.judge("dung beetl", "insect");
     expect(g.result === "counted" && g.animal.name).toBe("Dung beetle");
   });
+
+  it("doesn't take an English word for a typo of an animal, unless people type it for one", () => {
+    for (const word of ["house", "shellfish", "maggot", "elegant"]) expect(animals.judge(word, "mammal").result, word).toBe("unknown");
+    expect(animals.judge("stallion", "mammal")).toMatchObject({ result: "counted", animal: { name: "Horse" } });
+    expect(animals.judge("hoarse", "mammal")).toMatchObject({ result: "counted", animal: { name: "Horse" } });
+    expect(animals.judge("holibut", "fish")).toMatchObject({ result: "counted", animal: { name: "Halibut" } });
+  });
 });
 
 describe("the categories", () => {

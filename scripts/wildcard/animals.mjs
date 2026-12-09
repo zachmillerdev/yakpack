@@ -838,6 +838,9 @@ export const NICKNAMES = {
   pig: "Pig",
   hog: "Pig",
   pony: "Horse",
+  stallion: "Horse",
+  mare: "Horse",
+  gelding: "Horse",
   rooster: "Chicken",
   hen: "Chicken",
   cockerel: "Chicken",
@@ -937,3 +940,11 @@ export const NOT_PREHISTORIC = [
   "Puerto Rican parakeet",
   "Macquarie rail",
 ];
+
+// English words that still take typos, as old spellings of an animal (holibut: Halibut) or a typo people make (hoarse:
+// Horse). The build blocks other English words from taking typos (see build.mjs).
+export const TYPO_WORDS = new Set(
+  "hoarse horsey horsy doggo cicala cicalas tuateras markhoor nilgau quezal quezals albicore albicores holibut holibuts chamoix agouty agouties echidnae megapod megapods turacou tamandu tamandus".split(
+    " ",
+  ),
+);
