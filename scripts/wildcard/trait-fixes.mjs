@@ -37,6 +37,7 @@ export const TRAIT_FIXES = {
   },
   "daytime-mammal": {
     add: [
+      "Human",
       "Squirrel",
       "Gorilla",
       "Orangutan",
@@ -453,9 +454,11 @@ export const TRAIT_FIXES = {
       "Manatee",
     ],
   },
-  "nocturnal-bird": { add: ["Owl", "Kiwi (bird)", "Kākāpō", "Nightjar", "Potoo"] },
+  "nocturnal-bird": { add: ["Night heron", "Frogmouth", "Barn owl", "Owl", "Kiwi (bird)", "Kākāpō", "Nightjar", "Potoo"] },
   "seed-eating-bird": {
     add: [
+      "Finch",
+      "Domestic canary",
       "Chicken",
       "Parrot",
       "Macaw",
@@ -474,7 +477,20 @@ export const TRAIT_FIXES = {
     ],
   },
   "fruit-nectar-bird": {
-    add: ["Hummingbird", "Toucan", "Parrot", "Macaw", "Hornbill", "Bird-of-paradise", "Cassowary", "Dodo", "Scarlet macaw", "Grey parrot"],
+    add: [
+      "Sunbird",
+      "Loriini",
+      "Hummingbird",
+      "Toucan",
+      "Parrot",
+      "Macaw",
+      "Hornbill",
+      "Bird-of-paradise",
+      "Cassowary",
+      "Dodo",
+      "Scarlet macaw",
+      "Grey parrot",
+    ],
   },
   "meat-eating-bird": {
     add: [
@@ -482,7 +498,6 @@ export const TRAIT_FIXES = {
       "Penguin",
       "Albatross",
       "Eagle",
-      "Haast's eagle",
       "Roadrunner",
       "Vulture",
       "Great auk",
@@ -553,8 +568,10 @@ export const TRAIT_FIXES = {
     ],
   },
   "plant-eating-bird": { add: ["Swan", "Goose", "Kākāpō", "Moa", "Grouse", "Ostrich", "Common ostrich"] },
-  seabird: { add: ["Albatross", "Penguin", "Puffin", "Great auk", "Frigatebird", "Gull", "Tern", "Gannet", "Booby"] },
-  "diving-bird": { add: ["Penguin", "Great auk", "Puffin", "Cormorant", "Loon", "Kingfisher", "Osprey", "Pelican"] },
+  seabird: { add: ["Shearwater", "Albatross", "Penguin", "Puffin", "Great auk", "Frigatebird", "Gull", "Tern", "Gannet", "Booby"] },
+  "diving-bird": {
+    add: ["Dipper", "Gannet", "Grebe", "Penguin", "Great auk", "Puffin", "Cormorant", "Loon", "Kingfisher", "Osprey", "Pelican"],
+  },
   "ground-bird": {
     add: [
       "Emu",
@@ -605,7 +622,6 @@ export const TRAIT_FIXES = {
       "Flamingo",
       "Ostrich",
       "Eagle",
-      "Haast's eagle",
       "Vulture",
       "Great auk",
       "Swan",
@@ -632,7 +648,6 @@ export const TRAIT_FIXES = {
       "Kiwi (bird)",
       "Peafowl",
       "Moa",
-      "Haast's eagle",
       "Passenger pigeon",
       "Parrot",
       "Blue jay",
@@ -653,6 +668,8 @@ export const TRAIT_FIXES = {
   },
   "grassland-bird": {
     add: [
+      "Bustard",
+      "Meadowlark",
       "Ostrich",
       "Rhea (bird)",
       "Quail",
@@ -672,6 +689,8 @@ export const TRAIT_FIXES = {
   },
   "wetland-bird": {
     add: [
+      "Egret",
+      "Spoonbill",
       "Duck",
       "Heron",
       "Flamingo",
@@ -777,7 +796,6 @@ export const TRAIT_FIXES = {
       "Kiwi (bird)",
       "Peafowl",
       "Moa",
-      "Haast's eagle",
       "Andean condor",
       "Roadrunner",
       "Toucan",
@@ -807,6 +825,9 @@ export const TRAIT_FIXES = {
   },
   "long-tailed-bird": {
     add: [
+      "Quetzal",
+      "Bird-of-paradise",
+      "Lyrebird",
       "Peafowl",
       "Magpie",
       "Roadrunner",
@@ -828,6 +849,8 @@ export const TRAIT_FIXES = {
   },
   "long-billed-bird": {
     add: [
+      "Curlew",
+      "Spoonbill",
       "Shoebill",
       "Kiwi (bird)",
       "Hummingbird",

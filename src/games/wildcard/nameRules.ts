@@ -1,0 +1,97 @@
+// The rules of the name categories ("Black" in the name, Starts with B), shared by the build, which picks each one's
+// animals, and the game, which checks the name the player typed: "panda" isn't a Size word answer, though the giant
+// panda is, and "grey wolf" is a Grey one, though the card says Wolf. Names are normalized (lowercase, letters and
+// digits, one space between words: see normalizeName). Named after a person isn't here: it needs the "'s".
+// `words` is the one-word names of famous animals (100+ views a day), for Animal in the name and Habitat in the name.
+
+export type NameTest = (name: string, words: ReadonlySet<string>) => boolean;
+
+const COLOUR =
+  /\b(red|black|white|blue|green(?!land)|golden|gold|grey|gray|yellow|brown|orange(?!utan)|pink|purple|silver|scarlet|crimson|rufous|chestnut)/;
+const PLACE =
+  /\b(american|african|asian|european|indian|chinese|japanese|australian|mexican|brazilian|canadian|siberian|arctic|madagascar|malagasy|philippine|javan|sumatran|bornean|egyptian|arabian|persian|spanish|italian|greek|iberian|caspian|tibetan|andean|amazon|congo|cuban|jamaican|hawaiian|peruvian|chilean|patagonian|argentine|ethiopian|somali|senegal|cape|kenyan|nile|texas|florida|california|mongolian|korean|himalayan|malayan|malay|indonesian|bengal|ceylon|sri lanka|new zealand|tasmanian|guinea|komodo|galapagos)\b/;
+// "Red-tailed", or a compound ending in a body part ("Hammerhead", "Bighorn", "Cottontail"; not "Bear").
+const BODY_PART =
+  /\b(tailed|headed|billed|throated|eyed|footed|legged|necked|bellied|backed|breasted|winged|nosed|eared|toothed|horned|crowned|capped|faced|chinned|lipped|beaked|finned)\b|\b[a-z]{3,}(horn|head|tail|bill|neck|back|beak|tooth|nose|foot|wing|throat|belly|mouth|eye)\b/;
+// Words that start a word of the name, so compounds count too (Bighorn, Kingfisher, Swordfish, Dragonfly).
+const SIZE = /\b(giant|great|little|lesser|least|pygmy|pigmy|dwarf|big|small|large|tiny)/;
+const DIRECTION = /\b(north|south|east|west)/;
+const ROYAL = /\b(king|queen(?!sland)|emperor|empress|prince|princess|royal|regal|monarch|sultan|pharaoh|duke|duchess)/;
+const MYTH =
+  /\b(dragon|devil|ghost|vampire|demon|unicorn|phoenix|monster|goblin|hobgoblin|wizard|witch(?!etty)|angel|zombie|mermaid|siren|troll|fairy|kraken|basilisk|satan|griffon|griffin|harpy|titan|yeti|sprite|gorgon|medusa|(imp|elf|gnome|ogre)\b)/;
+const TOOL =
+  /\b(sword|hammer|saw|spear|arrow|axe|knife|dagger|shield|needle|scissor|spoon|shovel|fork|comb|drill|chisel|sickle|scythe|sabre|saber|hatchet|whip|club|anvil|trowel|rake|plough|plow|harpoon|trident|mace\b)/;
+// Where it lives, as a whole word ("Sea otter", "Snowy owl") or the start of a compound whose rest is an animal
+// ("Seahorse", "Moorhen"; not "Seal" or "Woodpecker"). Not Arctic: that's a place.
+const HABITATS =
+  "sea ocean river lake pond stream brook mountain hill desert forest wood woodland jungle marsh swamp bog reef cave tree rock stone sand mud snow ice bush field meadow prairie savanna savannah steppe tundra reed shore beach coast island valley cliff glacier grass water moor heath dune canyon garden house barn farm".split(
+    " ",
+  );
+const HABITAT_TAILS = new Set(
+  "bird fish fly horse snake cat dog gull hen lark worm wolf lion slug snail star urchin cow louse mouse rat bug bee ant hopper".split(" "),
+);
+const habitatIn: NameTest = (n, words) =>
+  n
+    .split(" ")
+    .some((w) =>
+      HABITATS.some(
+        (h) =>
+          w === h ||
+          w === `${h}y` ||
+          (w.startsWith(h) && w.length - h.length >= 3 && (HABITAT_TAILS.has(w.slice(h.length)) || words.has(w.slice(h.length)))),
+      ),
+    );
+// Another animal as a word before the last ("Tiger shark") or as half of one word ("Catfish", "Horsefly").
+const animalIn: NameTest = (n, words) => {
+  const parts = n.split(" ");
+  if (parts.slice(0, -1).some((w) => words.has(w))) return true;
+  return parts.some((w) => {
+    for (let i = 3; i <= w.length - 3; i++) if (words.has(w.slice(0, i)) && words.has(w.slice(i))) return true;
+    return false;
+  });
+};
+
+/** [id, title, test], in the order the build lists them. */
+export const NAME_RULES: [id: string, title: string, test: NameTest][] = [
+  ["colour-name", "Name has a colour", (n) => COLOUR.test(n)],
+  ["red-name", '"Red" in the name', (n) => /\bred/.test(n)],
+  ["black-name", '"Black" in the name', (n) => /\bblack/.test(n)],
+  ["white-name", '"White" in the name', (n) => /\bwhite/.test(n)],
+  ["blue-name", '"Blue" in the name', (n) => /\bblue/.test(n)],
+  ["golden-name", '"Golden" in the name', (n) => /\bgolden\b/.test(n)],
+  ["grey-name", '"Grey" in the name', (n) => /\b(grey|gray)/.test(n)],
+  ["brown-name", '"Brown" in the name', (n) => /\bbrown/.test(n)],
+  ["one-word-name", "One-word name", (n) => !n.includes(" ")],
+  ["long-name", "Name of 3 or more words", (n) => n.split(" ").length >= 3],
+  ["body-part-name", "Body part in the name", (n) => BODY_PART.test(n)],
+  ["place-name", "Place in the name", (n) => PLACE.test(n)],
+  ["short-name", "Name of 4 letters or fewer", (n) => /^[a-z]{1,4}$/.test(n)],
+  ["size-name", "Size word in the name", (n) => SIZE.test(n)],
+  ["direction-name", "North, South, East or West in the name", (n) => DIRECTION.test(n)],
+  ["common-name", '"Common" in the name', (n) => /\bcommon\b/.test(n)],
+  ["habitat-name", "Habitat in the name", habitatIn],
+  ["myth-name", "Monster or myth in the name", (n) => MYTH.test(n)],
+  ["tool-name", "Weapon or tool in the name", (n) => TOOL.test(n)],
+  ["royal-name", "Royalty in the name", (n) => ROYAL.test(n)],
+  ["animal-in-name", "Name has another animal in it", animalIn],
+  // Starts with a letter: every letter with enough animals (not Q, U, X or Z).
+  ...[..."abcdefghijklmnoprstvwy"].map((l): [string, string, NameTest] => [
+    `starts-${l}`,
+    `Starts with ${l.toUpperCase()}`,
+    (n) => n.startsWith(l),
+  ]),
+];
+
+/** Combos whose rule is a name rule too. */
+const COMBO_RULES: Record<string, NameTest> = {
+  "bird-colour-name": (n) => COLOUR.test(n),
+  "mammal-colour-name": (n) => COLOUR.test(n),
+};
+
+const byId = new Map<string, NameTest>([
+  ...NAME_RULES.map(([id, , test]): [string, NameTest] => [id, test]),
+  ...Object.entries(COMBO_RULES),
+]);
+
+/** The name test a category holds a typed name to, if it's about names. */
+export const nameTest = (categoryId: string): NameTest | undefined => byId.get(categoryId);

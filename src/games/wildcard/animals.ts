@@ -3,6 +3,7 @@
 // What counts is in .claude/mockups/wildcard/matching-rules.md: any name for the animal (Wikipedia redirects,
 // Wikidata's English names, the Latin name), plurals, and small typos in names people type.
 import { categoryIndex, getCategory } from "./categories";
+import { nameTest, type NameTest } from "./nameRules";
 import { TIERS, tierOf, type TierIndex } from "./settings";
 
 /** The file as built. Names are already normalized (see normalizeName). */
@@ -25,6 +26,8 @@ export interface AnimalsFile {
   shown?: Record<string, string>;
   /** Words for more than one animal (buffalo) → the others' indexes, tried in order where the first doesn't fit. */
   also?: Record<string, number[]>;
+  /** One-word names of famous animals, for the name categories (see nameRules). */
+  words?: string[];
   /** Names that never count, though they're close to an animal's (puppy, kitty). */
   blocked: string[];
 }
@@ -142,6 +145,7 @@ export function parseAnimals(file: AnimalsFile): Animals {
   const also = file.also ?? {};
   const all: Animal[] = rows.map(([id, title, views], index) => ({ index, id, name: shown[index] ?? displayName(title), views }));
   const notTitled = new Set(file.notTitled);
+  const words = new Set(file.words ?? []);
   const blocked = new Set(file.blocked);
 
   // Every name → its animal. Names were made unique by the build; a title counts too, unless it's in notTitled.
@@ -162,21 +166,26 @@ export function parseAnimals(file: AnimalsFile): Animals {
     bucket.push([name, i]);
   }
 
-  const findIndex = (typed: string): number | "unsure" | null => {
+  /** The animal a typed name means, and the name it matched (itself, its singular, or the name it's a typo of). */
+  const findMatch = (typed: string): { i: number; name: string; latin?: boolean } | "unsure" | null => {
     const key = normalizeName(typed);
     if (!key) return null;
-    const hit = exact.get(key) ?? latin.get(key);
-    if (hit !== undefined) return hit;
+    const hit = exact.get(key);
+    // A plural that's a name of its own ("wolves") is still judged by its singular in the name categories.
+    if (hit !== undefined) return { i: hit, name: singulars(key).find((x) => exact.get(x) === hit) ?? key };
+    const latinHit = latin.get(key);
+    if (latinHit !== undefined) return { i: latinHit, name: key, latin: true };
     const plurals = singulars(key);
     for (const s of plurals) {
       const i = exact.get(s);
-      if (i !== undefined) return i;
+      if (i !== undefined) return { i, name: s };
     }
     if (blocked.has(key) || plurals.some((s) => blocked.has(s))) return null;
     const max = allowedTypos(key.length);
     if (!max) return null;
     let best = max + 1;
     let hits = new Set<number>();
+    const nameOf = new Map<number, string>();
     for (let len = key.length - max; len <= key.length + max; len++)
       for (const [name, i] of byLength.get(len) ?? []) {
         const limit = Math.min(max, allowedTypos(name.length));
@@ -185,11 +194,14 @@ export function parseAnimals(file: AnimalsFile): Animals {
         if (d < best) {
           best = d;
           hits = new Set([i]);
+          nameOf.clear();
         } else if (d === best) hits.add(i);
+        if (d === best && !nameOf.has(i)) nameOf.set(i, name);
       }
-    if (hits.size <= 1) return hits.size ? [...hits][0] : null;
+    if (!hits.size) return null;
     const ranked = [...hits].sort((a, b) => all[b].views - all[a].views);
-    return all[ranked[0]].views >= TYPO_LEAD * all[ranked[1]].views ? ranked[0] : "unsure";
+    if (ranked.length > 1 && all[ranked[0]].views < TYPO_LEAD * all[ranked[1]].views) return "unsure";
+    return { i: ranked[0], name: nameOf.get(ranked[0]) ?? key };
   };
 
   const parentOf = (i: number): number | null => rows[i][6] ?? null;
@@ -206,9 +218,10 @@ export function parseAnimals(file: AnimalsFile): Animals {
   };
 
   const judge = (typed: string, categoryId: string): Guess => {
-    const i = findIndex(typed);
-    if (i === null) return { result: "unknown" };
-    if (i === "unsure") return { result: "unsure" };
+    const match = findMatch(typed);
+    if (match === null) return { result: "unknown" };
+    if (match === "unsure") return { result: "unsure" };
+    const i = match.i;
     let animal = all[i];
     let answer = answerFor(animal, categoryId);
     // A word for more than one animal (buffalo): the first of the others that fits. It scores as the word's own
@@ -228,8 +241,22 @@ export function parseAnimals(file: AnimalsFile): Animals {
       const tooBroad = !rows[i][5].length && parentOf(i) == null;
       return { result: tooBroad ? "too-broad" : "no-fit", animal };
     }
+    // A name category holds the name typed to its rule ("panda" isn't a Size word answer, though Giant panda is), and
+    // a Latin name is no name here. When the card's own name doesn't fit ("grey wolf" for Wolf), the card shows the
+    // name typed.
+    const test = nameTest(categoryId);
+    if (test) {
+      if (match.latin || rows[match.i][4].includes(match.name) || !test(match.name, words)) return { result: "no-fit", animal };
+      if (!test(normalizeName(answer.name), words)) answer = { ...answer, name: match.name[0].toUpperCase() + match.name.slice(1) };
+    }
     const tier = tierOf(views, getCategory(categoryId)?.tiers);
     return { result: "counted", animal: answer, tier, points: TIERS[tier].points };
+  };
+
+  // A card that's a Latin name (Homo erectus) isn't a name category's answer, though another of its names may be.
+  const cardFits = (a: Animal, test: NameTest) => {
+    const card = normalizeName(a.name);
+    return test(card, words) && !rows[a.index][4].includes(card);
   };
 
   let mostRead: Animal[] | null = null;
@@ -237,18 +264,20 @@ export function parseAnimals(file: AnimalsFile): Animals {
   const latinGroup = /(idae|inae|ini|iformes|oidea)$/;
   const topIn = (categoryId: string, count: number): Animal[] => {
     const c = categoryIndex(categoryId);
+    // In a name category by another of its names (Wolf as "grey wolf"): not what its card says, so not a top answer.
+    const test = nameTest(categoryId);
     const out: Animal[] = [];
     mostRead ??= [...all].sort((x, y) => y.views - x.views);
     for (const a of mostRead) {
       if (out.length >= count) break;
-      if (inCategory(a.index, c) && !latinGroup.test(a.name)) out.push(a);
+      if (inCategory(a.index, c) && !latinGroup.test(a.name) && (!test || cardFits(a, test))) out.push(a);
     }
     return out;
   };
 
   const find = (typed: string) => {
-    const i = findIndex(typed);
-    return typeof i === "number" ? all[i] : null;
+    const match = findMatch(typed);
+    return match && match !== "unsure" ? all[match.i] : null;
   };
 
   return { built: file.built, all, byId: new Map(all.map((a) => [a.id, a])), find, judge, answerFor, topIn };

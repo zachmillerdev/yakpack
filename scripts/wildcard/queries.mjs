@@ -68,6 +68,7 @@ export const GROUPS = {
   Salmonidae: "Q184238",
   Scombridae: "Q215185",
   Passeri: "Q194240",
+  Passeriformes: "Q25341",
   Psittaciformes: "Q31431",
   Accipitriformes: "Q21736",
   Falconiformes: "Q25370",
@@ -105,6 +106,8 @@ export const QUERIES = {
   // Subspecies, with the species above them (Bengal tiger → Tiger): they score as the species.
   subspecies: `SELECT ?t ?p WHERE { ${ANIMAL} ?t wdt:P105 wd:Q68947 ; wdt:P171 ?p . ${EN()}
     ?pa schema:about ?p ; schema:isPartOf <https://en.wikipedia.org/> . }`,
+  // Each taxon's parent in the tree (Gorilla → Homininae), for groups to take their species' traits.
+  parents: `SELECT ?t ?p WHERE { ${ANIMAL} ?t wdt:P171 ?p . ?a schema:about ?t ; schema:isPartOf <https://en.wikipedia.org/> . }`,
   // Wikidata's "common name" items (Eagle, Crab, Seal): candidates for group words.
   commonNames: `SELECT ?t ?title WHERE { ?t wdt:P31 wd:Q55983715 . ${EN()} }`,
   breeds: `SELECT ?t ?kind ?title WHERE { VALUES ?kind { ${Object.keys(BREEDS)

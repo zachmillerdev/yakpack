@@ -52,7 +52,10 @@ import {
   COMBOS,
   COUNTRY_NAMES,
   GROUP_CATEGORIES,
-  NAME_CATEGORIES,
+  NAME_RULES,
+  NAMED_AFTER_PERSON,
+  PERSON_NAME,
+  PERSON_NAME_AT,
   OVERLAP_GROUPS,
   BREED_TIER_SHARES,
   PLACE_BAR,
@@ -99,6 +102,8 @@ const TOO_BROAD_RANKS = [
 const SMALL_CATEGORY = 100;
 // Group words (Eagle) fit a category when this share of the animals named "… eagle" are in it.
 const GROUP_WORD_SHARE = 0.8;
+// Genera, families and the ranks between: they take traits from the species below them.
+const GROUP_RANKS = new Set(["genus", "subgenus", "subtribe", "tribe", "subfamily", "family", "superfamily"]);
 // Pets and farm animals join a category holding this share of their group.
 const DOMESTIC_SHARE = 0.9;
 
@@ -215,16 +220,43 @@ for (const [name, q] of Object.entries(GROUPS)) {
   for (const [t, title] of rows) add(t, title);
 }
 const latinNames = new Set();
+const ownLatin = new Map(); // id → its Latin names, lowercase
 for (const [t, sci] of await query("latin", QUERIES.latin)) {
   latinNames.add(sci.toLowerCase());
+  (ownLatin.get(t) ?? ownLatin.set(t, new Set()).get(t)).add(sci.toLowerCase());
   if (animals.has(t)) animals.get(t).sci ??= sci;
 }
 console.log(`  ${animals.size} taxa`);
 const taxa = new Set(animals.keys());
+// The tree of life between them (a taxon can have two parents), for what's below a group.
+const childrenOf = new Map();
+const parentsOf = new Map();
+for (const [t, p] of await query("parents", QUERIES.parents)) {
+  (childrenOf.get(p) ?? childrenOf.set(p, []).get(p)).push(t);
+  (parentsOf.get(t) ?? parentsOf.set(t, []).get(t)).push(p);
+}
+/** Everything below these taxa, and the taxa themselves. */
+const below = (ids) => {
+  const out = new Set(ids);
+  const stack = [...out];
+  while (stack.length)
+    for (const k of childrenOf.get(stack.pop()) ?? [])
+      if (!out.has(k)) {
+        out.add(k);
+        stack.push(k);
+      }
+  return out;
+};
 
 const fossils = new Set((await query("fossils", QUERIES.fossils)).map(([t]) => t));
 const statusOf = new Map();
 for (const [t, st] of await query("status", QUERIES.status)) (statusOf.get(st) ?? statusOf.set(st, new Set()).get(st)).add(t);
+// Found again after being listed extinct (Gould's mouse is also Vulnerable): not extinct.
+{
+  const ex = statusOf.get("Q237350") ?? new Set();
+  const alive = [...statusOf].filter(([st]) => st !== "Q237350" && st !== "Q239509").flatMap(([, s]) => [...s]);
+  for (const id of alive) ex.delete(id);
+}
 const gbifId = new Map();
 for (const [t, g] of await query("gbif-ids", QUERIES.gbifIds)) if (!gbifId.has(t)) gbifId.set(t, g);
 const parentOf = new Map((await query("subspecies", QUERIES.subspecies)).map(([t, p]) => [t, p]));
@@ -354,14 +386,78 @@ const prehistoricish = union(
   g("Plesiosauria"),
   minus(g("Homo"), titled(...HUMAN)),
 );
-// Anything with an IUCN status is alive or died out in modern times (fossils never get one), and a few more by hand.
-const pre = minus(prehistoricish, union(...statusOf.values()), titled(...NOT_PREHISTORIC));
+// Anything with an IUCN status is alive or died out in modern times (fossils never get one), and so is a group with
+// one below it (Plover, a living group Wikidata files as a fossil taxon). Not dinosaurs, which have birds below them.
+// And a few more by hand.
+const withStatus = union(...statusOf.values());
+const livingBelow = new Set();
+{
+  const stack = [...withStatus];
+  while (stack.length)
+    for (const p of parentsOf.get(stack.pop()) ?? [])
+      if (!livingBelow.has(p)) {
+        livingBelow.add(p);
+        stack.push(p);
+      }
+}
+const pre = minus(
+  prehistoricish,
+  withStatus,
+  minus(livingBelow, dino, g("Pterosauria"), g("Ichthyosauria"), g("Plesiosauria"), g("Homo")),
+  titled(...NOT_PREHISTORIC),
+);
 const live = (s) => minus(s, pre);
 const members = new Map();
 const categories = []; // { id, title, kind, ...extra }
+// A title is a Latin name when it's this animal's own Latin name (Echidna is a moray eel genus, but the echidnas' is
+// Tachyglossidae), unless it's a genus whose name is also an English word (Alligator, Lynx: in ENABLE, the
+// public-domain word list Dibs uses), and not one only scientists use.
+const englishWords = new Set(
+  fs
+    .readFileSync(await download("enable1.txt", "https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt"), "utf8")
+    .split(/\r?\n/),
+);
+const LATIN_ONLY_GENERA = new Set([
+  "homo",
+  "pan",
+  "bos",
+  "anas",
+  "passer",
+  "gyps",
+  "accipiter",
+  "hyaena",
+  "conus",
+  "scarabaeus",
+  "culex",
+  "aedes",
+  "cimex",
+  "echinococcus",
+  "ascaris",
+  "bombyx",
+  "nereis",
+  "obelia",
+  "lepidotes",
+  "symbion",
+  "zyzzyva",
+  "limulus",
+  "danio",
+  "equus",
+  "sus",
+  "ovis",
+  "capra",
+  "felis",
+  "canis",
+  "vulpes",
+  "ursus",
+  "panthera",
+]);
 const isEnglish = (id) => {
   const a = animals.get(id);
-  return a.kind !== "taxon" || !latinNames.has(stripNote(a.title).toLowerCase());
+  const t = stripNote(a.title).toLowerCase();
+  if (a.kind !== "taxon" || !latinNames.has(t)) return true;
+  if (LATIN_ONLY_GENERA.has(t)) return false;
+  if (!ownLatin.get(id)?.has(t)) return true;
+  return a.rank === "genus" && englishWords.has(t) && !LATIN_ONLY_GENERA.has(t);
 };
 const c = {
   g,
@@ -372,6 +468,7 @@ const c = {
   everything: new Set([...taxa].filter(read)),
   tooWide: TOO_WIDE,
   titled,
+  below: (...titles) => below(titled(...titles)),
   cat: (id) => members.get(id),
   status: (code) => inter(statusOf.get(code) ?? new Set(), taxa),
   name: (id) => stripNote(animals.get(id).title),
@@ -395,13 +492,15 @@ for (const [title, groupName] of Object.entries(DOMESTIC)) {
 }
 const domestic = titled(...Object.keys(DOMESTIC));
 
-// Group words (Eagle, Seal, Crab): a word fits a category when 80%+ of the animals named "… <word>" are in it.
+// Group words (Eagle, Seal, Crab): a word fits a category when 80%+ of the animals named "… <word>" are in it, or
+// 80%+ of their page views.
 const named = [...taxa].filter((id) => viewsOf(id) >= KEEP).map((id) => [id, stripNote(animals.get(id).title).toLowerCase()]);
 const words = new Map(commonNames.filter(([, title]) => !NOT_ANIMALS.includes(title)).map(([t, title]) => [title, t]));
 for (const title of Object.values(FAMOUS)) if (idOf(title)) words.set(title, idOf(title));
 const groupWords = new Map(); // id → member ids
+// A word already in some groups can join more (Salmon is a Fish, and a Salmon or trout too).
 for (const [w, id] of words) {
-  if (domestic.has(id) || [...members.values()].some((s) => s.has(id))) continue;
+  if (domestic.has(id)) continue;
   const base = stripNote(w).toLowerCase();
   const sing = base.endsWith("s") && !base.endsWith("ss") ? base.slice(0, -1) : base;
   const pattern = new RegExp(`(^|[ -])${sing.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?$`);
@@ -410,7 +509,9 @@ for (const [w, id] of words) {
   let joined = false;
   for (const cat of livingGroups) {
     const s = members.get(cat);
-    if (mem.filter((m) => s.has(m)).length >= GROUP_WORD_SHARE * mem.length) {
+    // By count or by page views, so a few odd namesakes (the horse mackerels, which are jacks) don't keep the word out.
+    const share = (weight) => mem.filter((m) => s.has(m)).reduce((t, m) => t + weight(m), 0) / mem.reduce((t, m) => t + weight(m), 0);
+    if (!s.has(id) && (share(() => 1) >= GROUP_WORD_SHARE || share(viewsOf) >= GROUP_WORD_SHARE)) {
       s.add(id);
       joined = true;
     }
@@ -464,8 +565,9 @@ const avonetFile = path.join(ELEDATA, "TraitData/AVONET1_BirdLife.csv");
 if (!fs.existsSync(avonetFile)) throw new Error(`AVONET not found at ${avonetFile}: set ELEDATA (see the top of this file)`);
 c.avonet = match(readTable(avonetFile, ","), "Species1");
 console.log(`  matched: ${c.elton.bird.size} birds, ${c.elton.mammal.size} + ${c.pantheria.size} mammals, AVONET ${c.avonet.size}`);
+// Prehistoric animals are never answers here, though the trait data has some (Haast's eagle in AVONET).
 for (const [id, title, kind, rule] of TRAIT_CATEGORIES) {
-  members.set(id, rule(c));
+  members.set(id, live(rule(c)));
   categories.push({ id, title, kind });
 }
 // The trait data is patchy and sometimes wrong for famous animals (blue whale as insect-eating): fixed by hand.
@@ -473,7 +575,10 @@ for (const [id, { add = [], remove = [] }] of Object.entries(TRAIT_FIXES)) {
   const s = members.get(id);
   if (!s) throw new Error(`TRAIT_FIXES: no category ${id}`);
   for (const t of [...add, ...remove]) if (!idOf(t)) throw new Error(`TRAIT_FIXES: no animal titled ${t}`);
-  for (const t of add) s.add(idOf(t));
+  for (const t of add) {
+    if (pre.has(idOf(t))) throw new Error(`TRAIT_FIXES: ${t} is prehistoric, so never a ${id} answer`);
+    s.add(idOf(t));
+  }
   for (const t of remove) s.delete(idOf(t));
 }
 
@@ -742,6 +847,15 @@ for (const [iso, titles] of Object.entries(EXTRA_PLACES)) {
   for (const id of ids) placeAdd(iso, id);
 }
 for (const [title, isos] of Object.entries(NOT_PLACES)) for (const iso of isos) place.get(iso)?.delete(idOf(title));
+// A genus or family GBIF has no sightings for (Cicada) lives wherever its species do.
+{
+  const placesOf = new Map();
+  for (const [iso, ids] of place) for (const id of ids) (placesOf.get(id) ?? placesOf.set(id, []).get(id)).push(iso);
+  for (const id of taxa) {
+    if (!GROUP_RANKS.has(animals.get(id).rank) || sightings[id] || noPlaces.has(id) || pre.has(id) || !read(id)) continue;
+    for (const m of below([id])) for (const iso of placesOf.get(m) ?? []) placeAdd(iso, id);
+  }
+}
 // Group words also live wherever their members do (Kangaroo is an animal of Australia, Seal of Antarctica). Members are the animals named "… <word>" in all of the word's living groups, so a flying fox (a
 // bat) doesn't make Fox an animal of the Philippines, nor the woodlouse Armadillo (crustacean) the mammal European.
 const where = new Map();
@@ -777,6 +891,13 @@ for (const [id, ws] of wordsFor) {
       for (const iso of where.get(m) ?? []) placeAdd(iso, id);
     }
   }
+}
+// A genus or family with no word kin has the living species below it (Bee-eater: all the bee-eaters). Word kin go
+// first: the species named "… barn owl" are what "barn owl" means, not all of Tyto.
+for (const id of taxa) {
+  if (!GROUP_RANKS.has(animals.get(id).rank) || pre.has(id) || !read(id)) continue;
+  const species = [...below([id])].filter((m) => animals.get(m)?.rank === "species" && !pre.has(m) && !extinctNow.has(m));
+  if (species.length && !kin.has(id)) kin.set(id, new Set(species));
 }
 // A group takes a status or trait when 80%+ of its living species have it, as group words do for groups (all gorillas
 // are critically endangered, shrews weigh under 100 g), unless TRAIT_FIXES takes it out. For traits, only species the
@@ -837,16 +958,51 @@ for (const [kind, a, b] of PLACE_PAIRS) {
 }
 
 // ── 7. Names and combos ────────────────────────────────────────────────
-const nameable = [...animals.values()].filter((a) => a.kind !== "breed" && isEnglish(a.id)).map((a) => a.id);
-c.animalWords = new Set(nameable.map(c.name).filter((n) => !n.includes(" ") && viewsOfTitle(n) >= FAMOUS_VIEWS));
-for (const [id, title, test] of NAME_CATEGORIES) {
-  members.set(id, new Set(nameable.filter((a) => test(c.name(a), c))));
-  categories.push({ id, title, kind: id.startsWith("starts-") ? "letter" : "name" });
-}
-for (const [id, title, rule] of COMBOS) {
-  members.set(id, rule(c));
-  categories.push({ id, title, kind: "combo" });
-}
+// Filled twice: here by the names on cards (so who's kept below sees them), and again once every animal's names are
+// known (step 9), when an animal is also in one by any of its English names, for when that's the name typed.
+const nameRules = [...NAME_RULES.slice(0, PERSON_NAME_AT), PERSON_NAME, ...NAME_RULES.slice(PERSON_NAME_AT)];
+// A card's name: SHOWN's English name for a Latin title, else an English title.
+const cardOf = (id, shownBy) => shownBy.get(id) ?? (isEnglish(id) ? stripNote(animals.get(id).title) : null);
+const shownFirst = new Map(Object.entries(SHOWN).map(([t, n]) => [idOf(t), n]));
+const nonBreeds = [...animals.values()].filter((a) => a.kind !== "breed").map((a) => a.id);
+// One-word names of famous animals, for Animal in the name and Habitat in the name (the game gets them too).
+c.animalWords = new Set(
+  nonBreeds
+    .filter((id) => viewsOf(id) >= FAMOUS_VIEWS)
+    .map((id) => cardOf(id, shownFirst))
+    .filter((n) => n && !/[ -]/.test(n))
+    .map(normalize),
+);
+const fits = (test, name) => (test ? test(normalize(name), c.animalWords) : NAMED_AFTER_PERSON.test(name));
+// Name combos and the name categories they're made of: an animal in a name category only by another name is in its
+// combos the same way.
+const NAME_COMBOS = {
+  "bird-colour-name": ["bird", "colour-name"],
+  "mammal-colour-name": ["mammal", "colour-name"],
+  "mammal-person-name": ["mammal", "person-name"],
+};
+const nameExtras = new Map(); // category → animals in it only by a name other than their card's
+const fillNames = (ids, shownBy, namesFor) => {
+  for (const [id, , test] of nameRules) {
+    const cards = new Set();
+    const extra = new Set();
+    for (const a of ids) {
+      const card = cardOf(a, shownBy);
+      if (card && fits(test, card)) cards.add(a);
+      // Named after a person by another name only when it's the card's name with the "'s" (Steller's sea lion), not
+      // any name with one ("World's largest jellyfish").
+      else if (namesFor?.(a).some((n) => fits(test, n) && (test || normalize(n.replace(/'s\b/g, "")) === normalize(card ?? ""))))
+        extra.add(a);
+    }
+    members.set(id, cards);
+    nameExtras.set(id, extra);
+  }
+  for (const [id, , rule] of COMBOS) members.set(id, rule(c));
+  for (const [id, [group, names]] of Object.entries(NAME_COMBOS)) nameExtras.set(id, inter(c.cat(group), nameExtras.get(names)));
+};
+fillNames(nonBreeds, shownFirst);
+for (const [id, title] of nameRules) categories.push({ id, title, kind: id.startsWith("starts-") ? "letter" : "name" });
+for (const [id, title] of COMBOS) categories.push({ id, title, kind: "combo" });
 
 // ── 8. Who's kept ──────────────────────────────────────────────────────
 // Animals read at least once a day, plus every member of a small category (so it keeps its long tail), pets, farm
@@ -895,10 +1051,12 @@ for (let i = 0; i < needRedirects.length; i += 50) {
 // article it is, else the one whose Latin name it is, else the most read.
 const blocked = new Set(BLOCKED_NAMES);
 const owner = new Map(); // normalized name → [rank, views, id]
+const written = new Map(); // normalized name → as written, with its "'s" if any form has one (for Named after a person)
 const claim = (raw, id, rank) => {
   if (!raw || JUNK_REDIRECT.test(raw) || /[:/]/.test(raw) || /^List of/i.test(raw)) return;
   const n = normalize(stripNote(raw));
   if (n.length < 2 || !/[a-z]/.test(n) || blocked.has(n)) return;
+  if (!written.has(n) || (/'s\b/.test(raw) && !/'s\b/.test(written.get(n)))) written.set(n, stripNote(raw));
   const bid = [rank, viewsOf(id), id];
   const cur = owner.get(n);
   if (!cur || bid[0] > cur[0] || (bid[0] === cur[0] && bid[1] > cur[1])) owner.set(n, bid);
@@ -949,6 +1107,12 @@ for (const [id, name] of shown) claim(name, id, 1.5);
 }
 const namesOf = new Map();
 for (const [n, [, , id]] of owner) (namesOf.get(id) ?? namesOf.set(id, []).get(id)).push(n);
+// The name categories again, now by every English name too (never a Latin one: an English card covers Alligator).
+fillNames(
+  [...keep].filter((id) => animals.get(id).kind !== "breed"),
+  shown,
+  (id) => (namesOf.get(id) ?? []).filter((n) => !latinNames.has(n)).map((n) => written.get(n) ?? n),
+);
 
 // ── 10. Write ──────────────────────────────────────────────────────────
 // Categories: only members that are kept. Counts of all members, known (5+ views a day) and famous (100+).
@@ -1004,6 +1168,11 @@ const categoryList = categories
       famous,
     };
   });
+// Animals in a name category only by another of their names: they count when that name is typed (the game checks).
+categoryList.forEach((cat, i) => {
+  for (const id of nameExtras.get(cat.id) ?? [])
+    if (keep.has(id) && !tooBroad.has(id) && !catsOf.get(id).includes(i)) catsOf.get(id).push(i);
+});
 const qnum = (id) => Number(id.slice(1));
 // An animal's title is always one of its names, so it isn't repeated in the lists; the few whose title is another
 // animal's name (Kite (bird), whose "kite" is someone else's) are listed in notTitled.
@@ -1050,7 +1219,16 @@ for (const [word, ids] of lookalikes) {
 const shownOut = Object.fromEntries([...shown].map(([id, name]) => [index.get(id), name]));
 fs.writeFileSync(
   animalsOut,
-  JSON.stringify({ built, month, animals: rows, notTitled, shown: shownOut, also, blocked: [...blocked].sort() }),
+  JSON.stringify({
+    built,
+    month,
+    animals: rows,
+    notTitled,
+    shown: shownOut,
+    also,
+    words: [...c.animalWords].sort(),
+    blocked: [...blocked].sort(),
+  }),
 );
 const categoriesOut = path.join(OUT, "categories.json");
 fs.writeFileSync(categoriesOut, JSON.stringify({ built, categories: categoryList }));

@@ -16,6 +16,29 @@ const where = (rows, test) => new Set([...rows].filter(([, r]) => test(r)).map((
 // ── Animal groups ─────────────────────────────────────────────────────
 // Big living groups leave out prehistoric animals (Megalodon isn't a Shark answer); the prehistoric categories
 // (marked) have them. Pets, farm animals and group words (Eagle) join the living ones only.
+// Perching birds that aren't songbirds, and the groups they're in.
+const SUBOSCINES = [
+  "Tyranni",
+  "New Zealand wren",
+  "Antbird",
+  "Antpitta",
+  "Asity",
+  "Broadbill",
+  "Cotinga",
+  "Gnateater",
+  "Manakin",
+  "Ovenbird (family)",
+  "Pitta",
+  "Sharpbill",
+  "Tapaculo",
+  "Tityridae",
+  "Tyrant flycatcher",
+  "Woodcreeper",
+  "Antthrush",
+  "Sapayoa",
+  "Calyptomenidae",
+  "Eurylaimidae",
+];
 export const GROUP_CATEGORIES = [
   ["mammal", "Mammal", (c) => c.live(c.g("Mammalia"))],
   ["bird", "Bird", (c) => c.live(c.g("Aves"))],
@@ -58,7 +81,12 @@ export const GROUP_CATEGORIES = [
   ["ray", "Ray or skate", (c) => c.live(c.g("Batomorphi"))],
   ["salmon-trout", "Salmon or trout", (c) => c.live(c.g("Salmonidae"))],
   ["tuna-mackerel", "Tuna or mackerel", (c) => c.live(c.g("Scombridae"))],
-  ["songbird", "Songbird", (c) => c.live(c.g("Passeri"))],
+  // Perching birds but the suboscines: Wikidata files many songbird families straight under the order, not Passeri.
+  [
+    "songbird",
+    "Songbird",
+    (c) => c.live(minus(union(c.g("Passeri"), c.g("Passeriformes")), c.below(...SUBOSCINES), c.titled("Passerine"))),
+  ],
   ["parrot", "Parrot", (c) => c.live(c.g("Psittaciformes"))],
   [
     "bird-of-prey",
@@ -78,7 +106,15 @@ export const GROUP_CATEGORIES = [
   ["ant-bee-wasp", "Ant, bee or wasp", (c) => c.live(c.g("Hymenoptera"))],
   ["spider", "Spider", (c) => c.live(c.g("Araneae"))],
   ["arachnid", "Arachnid", (c) => c.live(c.g("Arachnida"))],
-  ["crustacean", "Crustacean", (c) => c.live(c.g("Crustacea"))],
+  // Wikidata files some crustacean groups (brine and fairy shrimp, copepods) outside Crustacea.
+  [
+    "crustacean",
+    "Crustacean",
+    (c) =>
+      c.live(
+        union(c.g("Crustacea"), c.below("Branchiopoda", "Copepod", "Ostracod", "Barnacle", "Remipedia", "Cephalocarida", "Branchiura")),
+      ),
+  ],
   ["mollusc", "Mollusc", (c) => c.live(c.g("Mollusca"))],
   ["cephalopod", "Octopus, squid or other cephalopod", (c) => c.live(c.g("Cephalopoda"))],
   // Every animal on the list that isn't a vertebrate (so the long tail of Latin-named invertebrates is in).
@@ -244,82 +280,16 @@ export const TRAIT_CATEGORIES = [
 ];
 
 // ── Names ─────────────────────────────────────────────────────────────
-// Tested on the article title without notes like "(bird)", for animals with an English name (not a Latin title).
-export const COLOUR =
-  /\b(Red|Black|White|Blue|Green(?!land)|Golden|Gold|Grey|Gray|Yellow|Brown|Orange(?!utan)|Pink|Purple|Silver|Scarlet|Crimson|Rufous|Chestnut)/;
-const PLACE =
-  /\b(American|African|Asian|European|Indian|Chinese|Japanese|Australian|Mexican|Brazilian|Canadian|Siberian|Arctic|Madagascar|Malagasy|Philippine|Javan|Sumatran|Bornean|Egyptian|Arabian|Persian|Spanish|Italian|Greek|Iberian|Caspian|Tibetan|Andean|Amazon|Congo|Cuban|Jamaican|Hawaiian|Peruvian|Chilean|Patagonian|Argentine|Ethiopian|Somali|Senegal|Cape|Kenyan|Nile|Texas|Florida|California|Mongolian|Korean|Himalayan|Malayan|Malay|Indonesian|Bengal|Ceylon|Sri Lanka|New Zealand|Tasmanian|Guinea)\b/;
-const BODY_PART =
-  /\b(\w*-)?(tailed|headed|billed|throated|eyed|footed|legged|necked|bellied|backed|breasted|winged|nosed|eared|toothed|horned|crowned|capped|faced|chinned|lipped|beaked|finned)\b/i;
-// "<Name>'s", but not the few where the owner is an animal, a body part or a myth (Lion's mane, Death's-head).
+// The rules are in src/games/wildcard/nameRules.ts, which the game checks typed names against too. An animal is in
+// one for its card's name (what counts it as known or famous), or for any English name it has ("Grey wolf" makes
+// Wolf a Grey answer, though only when that's the name typed).
+export { NAME_RULES } from "../../src/games/wildcard/nameRules.ts";
+// Named after a person: "<Name>'s", but not the few where the owner is an animal, a body part or a myth (Lion's
+// mane, Death's-head). Tested on names as written (the "'s" is lost in a typed name), so the game doesn't check it.
 export const NAMED_AFTER_PERSON = /(?<!\b(?:Lion|Death|Devil|Dead man|Venus|Neptune))'s\b/;
-// Words that start a word of the name, in any case, so compounds count too (Bighorn, Kingfisher, Swordfish, Dragonfly,
-// Great hammerhead).
-const SIZE = /\b(Giant|Great|Little|Lesser|Least|Pygmy|Pigmy|Dwarf|Big|Small|Large|Tiny)/i;
-const DIRECTION = /\b(North|South|East|West)/i;
-const ROYAL = /\b(King|Queen(?!sland)|Emperor|Empress|Prince|Princess|Royal|Regal|Monarch|Sultan|Pharaoh|Duke|Duchess)/i;
-const MYTH =
-  /\b(Dragon|Devil|Ghost|Vampire|Demon|Unicorn|Phoenix|Monster|Goblin|Hobgoblin|Wizard|Witch(?!etty)|Angel|Zombie|Mermaid|Siren|Troll|Fairy|Kraken|Basilisk|Satan|Griffon|Griffin|Harpy|Titan|Yeti|Sprite|Gorgon|Medusa|(Imp|Elf|Gnome|Ogre)\b)/i;
-const TOOL =
-  /\b(Sword|Hammer|Saw|Spear|Arrow|Axe|Knife|Dagger|Shield|Needle|Scissor|Spoon|Shovel|Fork|Comb|Drill|Chisel|Sickle|Scythe|Sabre|Saber|Hatchet|Whip|Club|Anvil|Trowel|Rake|Plough|Plow|Harpoon|Trident|Mace\b)/i;
-// Where it lives, as a whole word ("Sea otter", "Snowy owl") or the start of a compound whose rest is an animal
-// ("Seahorse", "Moorhen"; not "Seal" or "Woodpecker"). Not Arctic: that's a place.
-const HABITATS =
-  "sea ocean river lake pond stream brook mountain hill desert forest wood woodland jungle marsh swamp bog reef cave tree rock stone sand mud snow ice bush field meadow prairie savanna savannah steppe tundra reed shore beach coast island valley cliff glacier grass water moor heath dune canyon garden house barn farm".split(
-    " ",
-  );
-const HABITAT_TAILS = new Set(
-  "bird fish fly horse snake cat dog gull hen lark worm wolf lion slug snail star urchin cow louse mouse rat bug bee ant hopper".split(" "),
-);
-const habitatIn = (n, c) =>
-  n.split(/[\s-]+/).some((word) => {
-    const w = word.toLowerCase();
-    return HABITATS.some(
-      (h) =>
-        w === h ||
-        w === `${h}y` ||
-        (w.startsWith(h) &&
-          w.length - h.length >= 3 &&
-          (HABITAT_TAILS.has(w.slice(h.length)) || c.animalWords.has(word.slice(h.length)[0].toUpperCase() + word.slice(h.length + 1)))),
-    );
-  });
-
-// [id, title, test(name, c)]; c.animalWords is the one-word names of famous animals (100+ views a day).
-export const NAME_CATEGORIES = [
-  ["colour-name", "Name has a colour", (n) => COLOUR.test(n)],
-  ["red-name", '"Red" in the name', (n) => /\bRed/.test(n)],
-  ["black-name", '"Black" in the name', (n) => /\bBlack/.test(n)],
-  ["white-name", '"White" in the name', (n) => /\bWhite/.test(n)],
-  ["blue-name", '"Blue" in the name', (n) => /\bBlue/.test(n)],
-  ["golden-name", '"Golden" in the name', (n) => /\bGolden\b/.test(n)],
-  ["grey-name", '"Grey" in the name', (n) => /\b(Grey|Gray)/.test(n)],
-  ["brown-name", '"Brown" in the name', (n) => /\bBrown/.test(n)],
-  ["person-name", "Named after a person", (n) => NAMED_AFTER_PERSON.test(n)],
-  ["one-word-name", "One-word name", (n) => !/[ -]/.test(n)],
-  ["long-name", "Name of 3 or more words", (n) => n.split(/[ -]/).length >= 3],
-  ["body-part-name", "Body part in the name", (n) => BODY_PART.test(n)],
-  ["place-name", "Place in the name", (n) => PLACE.test(n)],
-  ["short-name", "Name of 4 letters or fewer", (n) => /^[A-Za-z]{1,4}$/.test(n)],
-  ["size-name", "Size word in the name", (n) => SIZE.test(n)],
-  ["direction-name", "North, South, East or West in the name", (n) => DIRECTION.test(n)],
-  ["common-name", '"Common" in the name', (n) => /\bCommon\b/.test(n)],
-  ["habitat-name", "Habitat in the name", habitatIn],
-  ["myth-name", "Monster or myth in the name", (n) => MYTH.test(n)],
-  ["tool-name", "Weapon or tool in the name", (n) => TOOL.test(n)],
-  ["royal-name", "Royalty in the name", (n) => ROYAL.test(n)],
-  [
-    "animal-in-name",
-    "Name has another animal in it",
-    (n, c) =>
-      n.includes(" ") &&
-      n
-        .split(" ")
-        .slice(0, -1)
-        .some((w) => c.animalWords.has(w)),
-  ],
-  // Starts with a letter: every letter with enough animals (not Q, U, X or Z).
-  ...[..."ABCDEFGHIJKLMNOPRSTVWY"].map((l) => [`starts-${l.toLowerCase()}`, `Starts with ${l}`, (n) => n.toUpperCase().startsWith(l)]),
-];
+export const PERSON_NAME = ["person-name", "Named after a person"];
+// The person rule's place among the name categories (after the colours).
+export const PERSON_NAME_AT = 8;
 
 // ── Places ────────────────────────────────────────────────────────────
 // For each country, these kinds become categories when they pass the bar (40 known animals, 10 famous).
@@ -328,7 +298,7 @@ export const PLACE_BAR = { known: 40, famous: 10 };
 // many rounds.
 export const PLACE_KINDS = [["animal", "Animal of", (s) => s]];
 // Any country whose endangered animals clear the bar gets a round of them too.
-export const ENDANGERED_PLACE = ["endangered", "Endangered animal of", (s, c) => inter(s, endangered(c))];
+export const ENDANGERED_PLACE = ["endangered", "Endangered animal of", (s, c) => inter(s, c.cat("endangered"))];
 // Two countries in one round, picked to be far apart: [kind, first country, second country].
 export const PLACE_PAIRS = [
   ["mammal", "JP", "AU"],
@@ -406,13 +376,12 @@ export const COUNTRY_NAMES = {
 
 // ── Combos (the Daily's wild slot) ────────────────────────────────────
 // c.place(iso) and c.continent(name) are the animals found there.
-const colourIn = (c, id) => new Set([...c.cat(id)].filter((a) => c.isEnglish(a) && COLOUR.test(c.name(a))));
 const saurus = (c) => new Set([...c.dino].filter((a) => c.name(a).endsWith("saurus")));
 export const COMBOS = [
-  ["endangered-primate", "Endangered primate", (c) => inter(c.cat("primate"), endangered(c))],
-  ["endangered-reptile", "Endangered reptile", (c) => inter(c.cat("reptile"), endangered(c))],
-  ["endangered-shark-ray", "Endangered shark or ray", (c) => inter(union(c.cat("shark"), c.cat("ray")), endangered(c))],
-  ["extinct-mammal", "Mammal that went extinct in modern times", (c) => inter(c.cat("mammal"), c.status(EX))],
+  ["endangered-primate", "Endangered primate", (c) => inter(c.cat("primate"), c.cat("endangered"))],
+  ["endangered-reptile", "Endangered reptile", (c) => inter(c.cat("reptile"), c.cat("endangered"))],
+  ["endangered-shark-ray", "Endangered shark or ray", (c) => inter(union(c.cat("shark"), c.cat("ray")), c.cat("endangered"))],
+  ["extinct-mammal", "Mammal that went extinct in modern times", (c) => inter(c.cat("mammal"), c.cat("extinct"))],
   ["mammal-of-africa", "Mammal of Africa", (c) => inter(c.continent("Africa"), c.cat("mammal"))],
   ["mammal-of-south-america", "Mammal of South America", (c) => inter(c.continent("South America"), c.cat("mammal"))],
   ["mammal-of-north-america", "Mammal of North America", (c) => inter(c.continent("North America"), c.cat("mammal"))],
@@ -423,13 +392,10 @@ export const COMBOS = [
   ["reptile-of-australia", "Reptile of Australia", (c) => inter(c.place("AU"), c.cat("reptile"))],
   ["insect-of-north-america", "Insect of North America", (c) => inter(c.continent("North America"), c.cat("insect"))],
   ["rodent-of-north-america", "Rodent of North America", (c) => inter(c.continent("North America"), c.cat("rodent"))],
-  ["bird-colour-name", "Bird with a colour in its name", (c) => colourIn(c, "bird")],
-  ["mammal-colour-name", "Mammal with a colour in its name", (c) => colourIn(c, "mammal")],
-  [
-    "mammal-person-name",
-    "Mammal named after a person",
-    (c) => new Set([...c.cat("mammal")].filter((a) => c.isEnglish(a) && NAMED_AFTER_PERSON.test(c.name(a)))),
-  ],
+  // Name combos are filled with the names (see build.mjs), as their rules are name rules.
+  ["bird-colour-name", "Bird with a colour in its name", (c) => inter(c.cat("bird"), c.cat("colour-name"))],
+  ["mammal-colour-name", "Mammal with a colour in its name", (c) => inter(c.cat("mammal"), c.cat("colour-name"))],
+  ["mammal-person-name", "Mammal named after a person", (c) => inter(c.cat("mammal"), c.cat("person-name"))],
   ["dino-saurus", 'Dinosaur ending in "-saurus"', saurus],
   ["dino-not-saurus", 'Dinosaur not ending in "-saurus"', (c) => minus(c.dino, saurus(c))],
   [
@@ -446,6 +412,18 @@ export const COMBOS = [
           c.g("Cetacea"),
           c.g("Cephalopoda"),
           c.g("Crustacea"),
+          c.below(
+            "Mosasaur",
+            "Trilobite",
+            "Placoderm",
+            "Arthrodira",
+            "Dunkleosteidae",
+            "Eurypterid",
+            "Radiodonta",
+            "Thalattosuchia",
+            "Nothosaur",
+            "Placodontia",
+          ),
         ),
       ),
   ],

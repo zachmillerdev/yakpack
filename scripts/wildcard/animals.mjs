@@ -150,6 +150,24 @@ const EXTRA_PLACES_BY_ANIMAL = {
   "Wild yak": "CN",
   "Wild water buffalo": "IN NP",
   "Wild Bactrian camel": "CN MN",
+  // Famous animals of a place with few sightings there in GBIF.
+  Narwhal: "GL CA RU NO",
+  Walrus: "GL CA RU US NO",
+  "Arctic fox": "GL CA RU US NO IS SE FI",
+  Reindeer: "GL CA RU US NO SE FI MN CN",
+  Muskox: "GL CA US NO SE RU",
+  "Polar bear": "GL CA RU US NO",
+  "Nile crocodile": "EG ET KE TZ UG ZM ZW BW ZA NA MG",
+  "Egyptian cobra": "EG MA SA",
+  "African wolf": "EG MA ET KE TZ",
+  Jackal: "EG",
+  "Glossy ibis": "EG",
+  "Scarabaeus sacer": "EG",
+  "Japanese raccoon dog": "JP",
+  Tiger: "CN",
+  "Red panda": "CN NP IN MM",
+  "Great white shark": "ZA US MX AU NZ CL JP",
+  "Nine-banded armadillo": "US MX",
 };
 export const EXTRA_PLACES = {};
 for (const [title, isos] of Object.entries(EXTRA_PLACES_BY_ANIMAL))
@@ -315,11 +333,27 @@ export const SHOWN = {
   "Latrodectus tredecimguttatus": "European black widow",
   "Thysania agrippina": "White witch moth",
   "Trichuris trichiura": "Whipworm",
+  Pteropus: "Flying fox",
+  Pteropodidae: "Fruit bat",
+  Colobinae: "Colobine monkey",
+  Semnopithecus: "Langur",
+  Loriini: "Lorikeet",
+  Oriolus: "Oriole",
+  Paracanthurus: "Blue tang",
+  "Acanthurus coeruleus": "Atlantic blue tang",
+  "Pristella maxillaris": "X-ray tetra",
+  Vespula: "Yellowjacket",
+  Aratinga: "Conure",
+  Buteo: "Buzzard",
+  Strombidae: "Conch",
+  Caridea: "Shrimp",
+  Cestoda: "Tapeworm",
 };
 
 // Classes and wider groups that people still name as a kind of animal, so they count (Starfish is a class, but
 // "Starfish" isn't too broad the way "Bird" is).
 export const KINDS = [
+  "Cestoda",
   "Starfish",
   "Sea urchin",
   "Sea cucumber",
@@ -354,6 +388,25 @@ export const KINDS = [
 // The animal people mean by a plain word, where it isn't simply the article of that name (pigeon → Columbidae).
 // Also a source of group words (Eagle, Crab). Typed word → English Wikipedia title.
 export const FAMOUS = {
+  "flying fox": "Pteropus",
+  "sea snake": "Hydrophiinae",
+  "fruit bat": "Pteropodidae",
+  "blue tang": "Paracanthurus",
+  langur: "Semnopithecus",
+  lorikeet: "Loriini",
+  oriole: "Oriolus",
+  conure: "Aratinga",
+  yellowjacket: "Vespula",
+  "yellow jacket": "Vespula",
+  buzzard: "Buteo",
+  huntsman: "Huntsman spider",
+  humpback: "Humpback whale",
+  bass: "Largemouth bass",
+  conch: "Strombidae",
+  "funnel-web spider": "Australian funnel-web spider",
+  "funnel web": "Australian funnel-web spider",
+  "black panther": "Leopard",
+  "daddy long legs": "Tipulidae",
   dog: "Dog",
   cat: "Cat",
   horse: "Horse",
@@ -678,6 +731,17 @@ export const ALSO = {
   buffalo: ["American bison", "African buffalo", "Wild water buffalo", "Water buffalo"],
   "black bear": ["American black bear", "Asian black bear"],
   elk: ["Elk", "Moose"],
+  // Americans mean the opossum.
+  possum: ["Phalangeriformes", "Virginia opossum", "Opossum"],
+  "black panther": ["Leopard", "Jaguar"],
+  "fish eagle": ["Sea eagle", "African fish eagle"],
+  // The sacred scarab of Egypt.
+  scarab: ["Scarabaeidae", "Scarabaeus sacer"],
+  // The plain words, where a few odd namesakes keep them out of their group (horse mackerels are jacks).
+  mackerel: ["Mackerel", "Atlantic mackerel"],
+  shrimp: ["Shrimp", "Caridea"],
+  // A crane fly in Britain, a cellar spider or a harvestman in America.
+  "daddy long legs": ["Tipulidae", "Pholcidae", "Opiliones"],
 };
 
 export const NICKNAMES = {
@@ -693,6 +757,10 @@ export const NICKNAMES = {
   ox: "Cattle",
   pig: "Pig",
   hog: "Pig",
+  pony: "Horse",
+  rooster: "Chicken",
+  hen: "Chicken",
+  cockerel: "Chicken",
   humans: "Human",
   people: "Human",
   "homo sapiens": "Human",
@@ -755,6 +823,7 @@ export const JUNK_REDIRECT =
 // Not prehistoric, though Wikipedia files them with fossils: living groups first described from fossils, and animals
 // that died out in modern times with no IUCN status.
 export const NOT_PREHISTORIC = [
+  "Plover",
   "Limulus",
   "Microbiotheria",
   "Tremarctos",
