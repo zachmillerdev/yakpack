@@ -9,6 +9,7 @@ import { finishHand, startHand, tierFromPoints, type SavedRound } from "../lib/d
 import PlayingCard from "./PlayingCard";
 import SuitIcon from "./SuitIcon";
 import { CategoryCard } from "./RoundParts";
+import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import { useTicks } from "../../ballpark/lib/useSounds";
 import { keepAwake, play, prepare, type SoundName } from "../../../lib/sound";
@@ -142,6 +143,8 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
   const timeUp = !!progress && !counted && now >= progress.endsAt;
   const answers = useMemo(() => (progress ? (timeUp ? [...progress.answers, null] : progress.answers) : []), [progress, timeUp]);
   const answered = counted || timeUp;
+  // Back to the top once the round's card is dealt, and for the next round.
+  useScrollToTopOn(progress ? `${progress.round}:${answered}` : null);
   // A wildcard's points fly off the card into the total: where from, measured once the card is face up (keyed by
   // round, so the last round's doesn't show).
   const jackpot = !!progress && answered && (answers[progress.round]?.points ?? 0) >= MAX_ROUND_POINTS;
@@ -310,9 +313,14 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
                     setTyped(e.target.value);
                     setMiss(null);
                   }}
-                  aria-label={`Name an animal: ${category?.title}`}
+                  // Not "name" in its label: browsers took it for a person's name and offered to fill it in.
+                  aria-label={`An animal: ${category?.title}`}
+                  name="animal"
                   placeholder="Type an animal"
                   autoComplete="off"
+                  data-1p-ignore
+                  data-lpignore="true"
+                  data-form-type="other"
                   autoCorrect="off"
                   autoCapitalize="none"
                   spellCheck={false}
@@ -368,12 +376,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
           )}
           <div className={styles.handRow} aria-label="Your hand so far">
             {progress.categories.map((c, i) => {
-              if (i >= answers.length)
-                return i === progress.round ? (
-                  <PlayingCard key={c} className={styles.handCard} state="now" />
-                ) : (
-                  <PlayingCard key={c} className={styles.handCard} state="faceDown" />
-                );
+              if (i >= answers.length) return <PlayingCard key={c} className={styles.handCard} state="faceDown" />;
               const a = answers[i];
               const cls = `${styles.handCard} ${i === progress.round && answer ? styles.afterFlip : ""}`;
               return a ? (

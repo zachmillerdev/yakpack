@@ -52,7 +52,9 @@ export default function PlayingCard({
               {TIERS[tier].points}
             </>
           ) : state === "empty" ? (
-            "+0"
+            <>
+              <small>+</small>0
+            </>
           ) : (
             ""
           ))}

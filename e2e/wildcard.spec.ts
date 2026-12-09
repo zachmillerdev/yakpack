@@ -10,7 +10,7 @@ const animals = parseAnimals(file as unknown as AnimalsFile);
 
 /** Types a guess and sends it. */
 async function guess(page: Page, typed: string) {
-  const box = page.getByRole("textbox", { name: /^Name an animal/ });
+  const box = page.getByRole("textbox", { name: /^An animal/ });
   await box.fill(typed);
   await page.getByRole("button", { name: "Lock in" }).click();
 }
@@ -152,5 +152,5 @@ test("a reload mid-round carries on where it was", async ({ page }) => {
   await expect(page.getByText("Round 1 of 5")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Round 1 of 5")).toBeVisible();
-  await expect(page.getByRole("textbox", { name: /^Name an animal/ })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: /^An animal/ })).toBeVisible();
 });

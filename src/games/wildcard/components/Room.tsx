@@ -54,7 +54,9 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
-  useScrollToTopOn(room ? `${room.phase}:${room.index}` : null);
+  // A new screen opens at the top, and so does locking in your answer.
+  const lockedIn = !!room?.players.find((p) => p.id === you)?.answered;
+  useScrollToTopOn(room ? `${room.phase}:${room.index}:${lockedIn}` : null);
   // What you've played lately, for the room to pick others; and each round's category, once it's played.
   const connected = status === "open" && !!you;
   useEffect(() => {
@@ -352,9 +354,14 @@ function Round({
                     setTyped(e.target.value);
                     setMiss(null);
                   }}
-                  aria-label={`Name an animal: ${category?.title}`}
+                  // Not "name" in its label: browsers took it for a person's name and offered to fill it in.
+                  aria-label={`An animal: ${category?.title}`}
+                  name="animal"
                   placeholder="Type an animal"
                   autoComplete="off"
+                  data-1p-ignore
+                  data-lpignore="true"
+                  data-form-type="other"
                   autoCorrect="off"
                   autoCapitalize="none"
                   spellCheck={false}

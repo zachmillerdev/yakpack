@@ -450,7 +450,8 @@
 .card.t1,
 .card.t2,
 .card.t3,
-.card.t4 {
+.card.t4,
+.card.empty {
   container-type: inline-size;
   justify-content: flex-start;
   /* (The card's own spacing goes on what's inside it: a card can't be sized by its own width, only its contents can.) */
@@ -486,7 +487,8 @@
 .card.t1 .pts,
 .card.t2 .pts,
 .card.t3 .pts,
-.card.t4 .pts {
+.card.t4 .pts,
+.card.empty .pts {
   flex: none;
   margin: 17cqi 6cqi 0;
   text-align: center;
@@ -497,7 +499,8 @@
 .card.t1 .pts small,
 .card.t2 .pts small,
 .card.t3 .pts small,
-.card.t4 .pts small {
+.card.t4 .pts small,
+.card.empty .pts small {
   font-size: 0.55em;
   vertical-align: 0.55em;
   margin-right: 1px;
@@ -506,7 +509,8 @@
 .card.t1 .ans,
 .card.t2 .ans,
 .card.t3 .ans,
-.card.t4 .ans {
+.card.t4 .ans,
+.card.empty .ans {
   flex: 1;
   min-height: 0;
   margin: 5cqi 6cqi 0;
@@ -518,7 +522,8 @@
 .card.t1 .cat,
 .card.t2 .cat,
 .card.t3 .cat,
-.card.t4 .cat {
+.card.t4 .cat,
+.card.empty .cat {
   flex: none;
   margin: 0 4cqi 8cqi;
   font: 800 max(8.5cqi, 0.45rem) / 1.1 var(--f-body);
@@ -547,7 +552,8 @@
 .card.t1 .cat,
 .card.t2 .cat,
 .card.t3 .cat,
-.card.t4 .cat {
+.card.t4 .cat,
+.card.empty .cat {
   margin: 0 17cqi 9cqi;
 }
 .suit {
@@ -734,21 +740,13 @@
   color: #8a8478;
 }
 .dealt.empty {
-  padding: 16px;
   background: rgba(0, 0, 0, 0.18);
   border-color: rgba(255, 255, 255, 0.35);
   color: var(--chalk);
   box-shadow: none;
 }
-.dealt.empty .pts {
-  font-size: 1.4rem;
-  color: var(--mint);
-}
-.dealt.empty .ans {
-  font: 800 1.5rem / 1.15 var(--f-display);
-}
+.dealt.empty .pts,
 .dealt.empty .cat {
-  font-size: 0.75rem;
   color: var(--mint);
 }
 .card.now {
@@ -1290,7 +1288,7 @@
   }
 }
 /* Your hand so far, under the answer box: a small card for each round played (its suit in both corners; the tier
-   only on desktop, where there's room), a dashed one for this round, face down for the rest. */
+   only on desktop, where there's room), face down for the rest. */
 .handRow {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -1301,18 +1299,9 @@
   border-radius: 8px;
   padding: 4px;
 }
-.card.handCard.now,
-.card.handCard.empty {
-  justify-content: center;
-  font-size: 0.75rem;
-}
-.handCard.now .pts,
-.handCard.now .cat,
+.handCard.empty .ans,
 .handCard.empty .cat {
   display: none;
-}
-.handCard.empty .pts {
-  font-size: 0.85rem;
 }
 .handCard.faceDown {
   border-width: 3px;
