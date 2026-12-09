@@ -578,33 +578,37 @@
 .card.t4::after {
   content: "";
   position: absolute;
-  inset: -20%;
+  inset: 0;
   z-index: 1;
+  /* Inside the card's round corners: the light moves by its background, not by moving the layer, as a moving layer
+     isn't always clipped to round corners (its square corners showed). */
+  border-radius: inherit;
   pointer-events: none;
 }
 .card.t2::after {
-  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.22) 50%, transparent 58%);
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.22) 50%, transparent 58%) 100% 0 / 250% 100% no-repeat;
   animation: sweep 4.5s ease-in-out infinite;
 }
 .card.t3::after {
-  background: conic-gradient(from 0deg, #ff9aa8, #ffd36e, #9bf0c8, #8fc8ff, #d6a2ff, #ff9aa8);
+  background: conic-gradient(from 0deg, #ff9aa8, #ffd36e, #9bf0c8, #8fc8ff, #d6a2ff, #ff9aa8) 0 0 / 160% 160%;
   mix-blend-mode: soft-light;
   opacity: 0.9;
-  animation: foil 7s linear infinite;
+  animation: foil 7s ease-in-out infinite alternate;
 }
 .card.t3::before {
-  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%);
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%) 100% 0 / 250% 100% no-repeat;
   animation: sweep 3.2s ease-in-out infinite;
 }
 .card.t4::after {
   background: linear-gradient(
-    115deg,
-    transparent 25%,
-    rgba(255, 120, 200, 0.45) 38%,
-    rgba(120, 220, 255, 0.45) 50%,
-    rgba(170, 255, 150, 0.45) 62%,
-    transparent 75%
-  );
+      115deg,
+      transparent 25%,
+      rgba(255, 120, 200, 0.45) 38%,
+      rgba(120, 220, 255, 0.45) 50%,
+      rgba(170, 255, 150, 0.45) 62%,
+      transparent 75%
+    )
+    0 0 / 200% 130%;
   mix-blend-mode: overlay;
   animation: holo 3s ease-in-out infinite alternate;
 }
@@ -630,27 +634,25 @@
   top: 78cqi;
   animation-delay: 1.2s;
 }
+/* The band of light, from off the left edge to off the right (its image is 2.5 cards wide). */
 @keyframes sweep {
   0%,
   55% {
-    transform: translateX(-70%);
+    background-position: 100% 0;
   }
   85%,
   100% {
-    transform: translateX(70%);
+    background-position: 0 0;
   }
 }
 @keyframes foil {
   to {
-    transform: rotate(1turn);
+    background-position: 100% 100%;
   }
 }
 @keyframes holo {
-  from {
-    transform: translate(-35%, -10%);
-  }
   to {
-    transform: translate(35%, 10%);
+    background-position: 100% 100%;
   }
 }
 @keyframes twinkle {
