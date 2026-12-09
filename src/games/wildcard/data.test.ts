@@ -294,6 +294,18 @@ const CASES: [string, string, string | null][] = [
   ["fruit-eating-mammal", "marmoset", "Marmoset"],
   ["fruit-eating-mammal", "japanese macaque", "Japanese macaque"],
   ["fruit-eating-mammal", "human", null],
+  // A group added by hand brings its species: every zebra is active by day, every kookaburra eats animals.
+  ["daytime-mammal", "plains zebra", "Plains zebra"],
+  ["daytime-mammal", "masai giraffe", "Masai giraffe"],
+  ["meat-eating-bird", "laughing kookaburra", "Laughing kookaburra"],
+  ["meat-eating-bird", "barn owl", "Barn owl"],
+  ["fruit-nectar-bird", "rainbow lorikeet", "Rainbow lorikeet"],
+  ["nocturnal-mammal", "honey badger", "Honey badger"],
+  ["seabird", "arctic tern", "Arctic tern"],
+  // ...but only its own kind (a flying fox is a bat), and not where the group is mixed (most bats eat insects).
+  ["meat-eating-mammal", "flying fox", null],
+  ["insect-eating-mammal", "egyptian fruit bat", null],
+  ["fruit-eating-mammal", "little brown bat", null],
 ];
 
 describe("guesses", () => {

@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { BREEDS, GROUPS, QUERIES, groupQuery } from "./queries.mjs";
-import { TRAIT_FIXES } from "./trait-fixes.mjs";
+import { RANGE_CATEGORIES, TRAIT_FIXES, TRAIT_KIN } from "./trait-fixes.mjs";
 import {
   BLOCKED_NAMES,
   DOMESTIC,
@@ -939,6 +939,45 @@ for (const id of taxa) {
   if (!GROUP_RANKS.has(animals.get(id).rank) || pre.has(id) || !read(id)) continue;
   const species = [...below([id])].filter((m) => animals.get(m)?.rank === "species" && !pre.has(m) && !extinctNow.has(m));
   if (species.length && !kin.has(id)) kin.set(id, new Set(species));
+}
+// What an animal TRAIT_FIXES adds brings with it, which the data's gaps would otherwise leave out while it counts: a
+// species its subspecies (Giraffe: Reticulated giraffe; not in RANGE_CATEGORIES), and a group listed in TRAIT_KIN its kin (Kookaburra: every
+// "… kookaburra") or else the living species below it, with their subspecies.
+for (const id of RANGE_CATEGORIES) if (!TRAIT_FIXES[id]) throw new Error(`RANGE_CATEGORIES: no fixes for ${id}`);
+for (const [id, kinOf] of Object.entries(TRAIT_KIN)) {
+  if (!TRAIT_FIXES[id]) throw new Error(`TRAIT_KIN: no fixes for ${id}`);
+  for (const t of kinOf) if (!idOf(t)) throw new Error(`TRAIT_KIN: no animal titled ${t}`);
+}
+for (const [id, { add = [], remove = [] }] of Object.entries(TRAIT_FIXES)) {
+  const s = members.get(id);
+  const out = new Set(remove.map(idOf));
+  for (const t of new Set([...add, ...(TRAIT_KIN[id] ?? [])])) {
+    const gid = idOf(t);
+    if (!out.has(gid)) s.add(gid);
+    let top = [gid];
+    if (TRAIT_KIN[id]?.includes(t)) {
+      // Its kin, the species below it, and the mammals or birds named "… <its word>" (Tern, Duck: no kin of their
+      // own, as a subfamily and a farm word; Giraffe: the other giraffe species are beside it, not below).
+      // A name only counts in the group's own animal groups too: a flying fox (a bat) isn't a meat-eating fox.
+      const cats = livingGroups.filter((cat) => members.get(cat).has(gid));
+      const cls = members.get(TRAIT_CATEGORIES.find(([cid]) => cid === id)[2]);
+      const inGroups = (m) => cls.has(m) && cats.every((cat) => members.get(cat).has(m));
+      const word = stripNote(animals.get(gid).title).toLowerCase();
+      const pattern = new RegExp(`(^|[ -])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+      top = [
+        ...(kin.get(gid) ?? []),
+        ...[...below([gid])].filter((m) => m !== gid && animals.get(m)?.rank === "species"),
+        ...named.filter(([m, n]) => m !== gid && n !== word && pattern.test(n) && inGroups(m)).map(([m]) => m),
+      ];
+    } else if (!SPECIES_OR_BELOW.has(animals.get(gid)?.rank) || RANGE_CATEGORIES.includes(id)) continue;
+    let n = 0;
+    for (const m of below(top))
+      if (m !== gid && animals.has(m) && !pre.has(m) && !extinctNow.has(m) && !out.has(m) && !s.has(m)) {
+        s.add(m);
+        n++;
+      }
+    if (n && process.env.SHOW_BROUGHT) console.log(`  ${id}: ${t} +${n}`);
+  }
 }
 // A group takes a status or trait when 80%+ of its living species have it, as group words do for groups (all gorillas
 // are critically endangered, shrews weigh under 100 g), unless TRAIT_FIXES takes it out. For traits, only species the
