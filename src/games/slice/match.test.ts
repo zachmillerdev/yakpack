@@ -162,6 +162,13 @@ describe("shortcuts (a lone last word)", () => {
     expect(match("michael", people)).toBeNull();
   });
   it("a generic word alone doesn't", () => expect(match("lake", people)).toBeNull());
+  it("a generic word at the end can be left off, unless it tells things apart", () => {
+    const seas = names("South China Sea", "East China Sea", "Ohio State", "Jurassic Park", "Jerry West");
+    expect(match("south china", seas)).toBe("South China Sea");
+    expect(match("ohio", seas)).toBeNull();
+    expect(match("jurassic", seas)).toBeNull();
+    expect(match("jerry", seas)).toBeNull();
+  });
   it("initials and Jr. can be left out", () => {
     expect(match("samuel jackson", people)).toBe("Samuel L. Jackson");
     expect(match("robert downey", names("Robert Downey Jr.", "Tom Cruise"))).toBe("Robert Downey Jr.");

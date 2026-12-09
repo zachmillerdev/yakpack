@@ -112,6 +112,12 @@ const GENERIC = new Set([
   "game",
 ]);
 
+/**
+ * Generic words that still tell things apart at the end of a name, so they aren't left off: Ohio State isn't Ohio
+ * University, Jerry West isn't Jerry, and Jurassic Park isn't every Jurassic film.
+ */
+const NAMING = new Set(["state", "states", "united", "new", "great", "south", "north", "west", "east", "park"]);
+
 export interface Matchable {
   label: string;
   /** Other accepted names. */
@@ -149,7 +155,8 @@ interface Form {
 
 /**
  * The shortened names that can stand for an answer: its last word, or its last few words ("Jabbar", "Abdul-Jabbar"
- * for Kareem Abdul-Jabbar; "Superior" for Lake Superior). Only ones that belong to a single answer, aren't too short,
+ * for Kareem Abdul-Jabbar; "Superior" for Lake Superior), or its name without a generic word at the end ("South China"
+ * for South China Sea). Only ones that belong to a single answer, aren't too short,
  * and aren't a generic word on their own.
  */
 function shortcutForms(answers: Matchable[], full: Form[], wordsOf: (s: string) => string[]): Form[] {
@@ -158,6 +165,15 @@ function shortcutForms(answers: Matchable[], full: Form[], wordsOf: (s: string) 
   answers.forEach((a, index) => {
     for (const name of new Set([normalizeText(a.label), loose(a.label)])) {
       const words = wordsOf(name);
+      // Without generic words at the end, which the category already says ("South China" for South China Sea).
+      let end = words.length;
+      while (end > 1 && GENERIC.has(words[end - 1]) && !NAMING.has(words[end - 1])) end--;
+      const head = words.slice(0, end);
+      if (end < words.length && head.join("").length >= 4 && !head.every((w) => GENERIC.has(w))) {
+        const text = head.join("");
+        if (!byText.has(text)) byText.set(text, new Set());
+        byText.get(text)!.add(index);
+      }
       for (let k = 1; k < words.length; k++) {
         const tail = words.slice(k);
         const text = tail.join("");

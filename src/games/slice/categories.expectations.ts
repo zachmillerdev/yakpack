@@ -461,7 +461,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   // ── Pop culture (November 2026) ──
   "spielberg-box-office": {
     ok: { "jurassic park": "Jurassic Park", et: "E.T. the Extra-Terrestrial", "e.t.": "E.T. the Extra-Terrestrial", "crystal skull": "Indiana Jones and the Kingdom of the Crystal Skull", "lost world": "The Lost World: Jurassic Park", "ready player one": "Ready Player One", "war of the worlds": "War of the Worlds", jaws: "Jaws", "saving private ryan": "Saving Private Ryan", "saving privat ryan": "Saving Private Ryan" },
-    no: ["Indiana Jones", "Last Crusade", "Raiders of the Lost Ark", "Schindler's List", "Jaws 2", "Jurassic World", "Hook", "Lincoln", "Indiana Jones 4", "Indy 4", "Jurassic Park 2"],
+    no: ["Indiana Jones", "Last Crusade", "Raiders of the Lost Ark", "Schindler's List", "Jaws 2", "Jurassic World", "Hook", "Lincoln", "Indiana Jones 4", "Indy 4", "Jurassic Park 2", "Jurassic"],
   },
   "tom-cruise-box-office": {
     ok: { "top gun maverick": "Top Gun: Maverick", maverick: "Top Gun: Maverick", fallout: "Mission: Impossible – Fallout", "rogue nation": "Mission: Impossible – Rogue Nation", "ghost protocol": "Mission: Impossible – Ghost Protocol", "war of the worlds": "War of the Worlds", "final reckoning": "Mission: Impossible – The Final Reckoning", "dead reckoning": "Mission: Impossible – Dead Reckoning Part One", "mission impossible 2": "Mission: Impossible 2", "mission impossible ii": "Mission: Impossible 2" },
@@ -689,8 +689,8 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Texas", "Penn State", "Michigan", "University of Michigan", "Columbia", "Notre Dame", "Duke", "Northwestern", "University of California", "Caltech"],
   },
   "largest-seas": {
-    ok: { "philippine sea": "Philippine Sea", philippine: "Philippine Sea", "coral sea": "Coral Sea", "arabian sea": "Arabian Sea", sargasso: "Sargasso Sea", "south china sea": "South China Sea", "weddell sea": "Weddell Sea", "wedel sea": "Weddell Sea", caribbean: "Caribbean Sea", "the caribbean": "Caribbean Sea", mediterranean: "Mediterranean Sea", "mediteranean sea": "Mediterranean Sea" },
-    no: ["Bering Sea", "Tasman Sea", "Red Sea", "Black Sea", "East China Sea", "Gulf of Mexico", "Pacific Ocean", "Caspian Sea", "Sea"],
+    ok: { "philippine sea": "Philippine Sea", philippine: "Philippine Sea", "coral sea": "Coral Sea", "arabian sea": "Arabian Sea", sargasso: "Sargasso Sea", "south china sea": "South China Sea", "south china": "South China Sea", "weddell sea": "Weddell Sea", "wedel sea": "Weddell Sea", caribbean: "Caribbean Sea", "the caribbean": "Caribbean Sea", mediterranean: "Mediterranean Sea", "mediteranean sea": "Mediterranean Sea" },
+    no: ["Bering Sea", "Tasman Sea", "Red Sea", "Black Sea", "East China Sea", "Gulf of Mexico", "Pacific Ocean", "Caspian Sea", "Sea", "East China", "China"],
   },
   "largest-religions": {
     ok: { christianity: "Christianity", christians: "Christianity", islam: "Islam", muslims: "Islam", "no religion": "No religion", atheism: "No religion", atheists: "No religion", unaffiliated: "No religion", hinduism: "Hinduism", hindu: "Hinduism", buddhism: "Buddhism", budhism: "Buddhism", judaism: "Judaism", jewish: "Judaism" },
