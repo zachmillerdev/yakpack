@@ -15,6 +15,7 @@ import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import PlayingCard from "./PlayingCard";
+import TimerBar from "../../ballpark/components/TimerBar";
 import { BestAnswers, CardTable, Standings, winnerLine } from "./Room";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Wildcard.module.css";
@@ -140,12 +141,15 @@ function TvRound({ room }: { room: RoomView }) {
           <h2 className={tv.title}>{category?.title ?? "A new category"}</h2>
           {note && <p className={tv.note}>{note}</p>}
         </div>
-        {left != null && (
-          <span className={`${tv.clock} ${left <= FINAL_SECONDS ? tv.low : ""}`} role="timer" aria-label="Seconds left">
-            {left}
-          </span>
-        )}
       </div>
+      {room.deadline && left != null && room.settings.seconds ? (
+        <div className={tv.clock}>
+          <TimerBar deadline={room.deadline} totalSeconds={room.settings.seconds} />
+          <span className={`${ui.digits} ${tv.secs} ${left <= FINAL_SECONDS ? tv.low : ""}`} role="timer" aria-label="Time left">
+            {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+          </span>
+        </div>
+      ) : null}
       <div className={tv.table} style={{ ["--seats" as string]: players.length }}>
         {players.map((p) => (
           <div key={p.id} className={tv.seat}>

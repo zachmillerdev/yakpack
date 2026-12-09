@@ -101,17 +101,9 @@
   gap: 22px;
 }
 
-/* The category in the middle, the clock at the right. */
+/* The category in the middle, and under it the clock, as in Ballpark and Offside. */
 .roundHead {
-  position: relative;
-  padding: 0 110px;
   text-align: center;
-}
-
-.roundHead .clock {
-  position: absolute;
-  top: 0;
-  right: 0;
 }
 
 .title {
@@ -128,14 +120,24 @@
 }
 
 .clock {
-  flex: none;
-  min-width: 2ch;
-  font: 900 5rem / 1 var(--f-display);
-  color: var(--gold);
-  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 640px;
+  align-self: center;
 }
 
-.clock.low {
+.clock > :first-child {
+  flex: 1;
+  margin: 0;
+}
+
+.secs {
+  font: 800 1.8rem var(--f-display);
+  color: var(--gold);
+}
+
+.secs.low {
   color: #ff8a9a;
 }
 
