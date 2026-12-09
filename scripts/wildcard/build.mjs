@@ -681,10 +681,36 @@ const LANDLOCKED = new Set(
 );
 // Southern Ocean birds have "Norway" for Bouvet Island; they aren't birds of Norway itself.
 const NORTH_ATLANTIC = new Set(["Sweden", "Finland", "Denmark", "United Kingdom", "Iceland", "Faroe Islands", "Russia"]);
+// Birds of the islands on the 180° line: some maps wrap the wrong way round the world too, as a band through Bolivia,
+// Namibia and Madagascar (the Silktail, Fiji's). For those, only the islands count, and other countries where people
+// have seen it (5+ GBIF sightings).
+const DATELINE = new Set([
+  "Fiji",
+  "Tonga",
+  "Samoa",
+  "American Samoa",
+  "Wallis and Futuna",
+  "Tuvalu",
+  "Niue",
+  "Tokelau",
+  "Kiribati",
+  "Marshall Islands",
+]);
+const wrapped = (names) =>
+  names.some((n) => DATELINE.has(n)) &&
+  names.includes("Bolivia") &&
+  names.some((n) => ["Zambia", "Zimbabwe", "Malawi", "Namibia"].includes(n));
+const gbifFile = path.join(CACHE, "gbif.json");
+const sightings = fs.existsSync(gbifFile) ? JSON.parse(fs.readFileSync(gbifFile, "utf8")) : {};
 for (const [species, all] of Object.entries(birdRanges)) {
   const id = bySci.get(species.toLowerCase());
   if (!id || BROKEN_BIRD_MAPS.has(species)) continue;
   let names = all;
+  if (wrapped(names)) {
+    const seen = sightings[id] ?? {};
+    names = names.filter((n) => DATELINE.has(n) || (seen[BIRDLIFE_NAMES[n] ?? isoOf.get(n)] ?? 0) >= 5);
+    if (process.env.SHOW_WRAPPED) console.log(`  wrapped: ${species} ${all.length} -> ${names.join(", ")}`);
+  }
   if (SEABIRD.test(species)) {
     if (names.filter((n) => LANDLOCKED.has(n)).length >= 3) continue;
     names = names.filter((n) => !LANDLOCKED.has(n));
@@ -701,8 +727,6 @@ for (const [species, all] of Object.entries(birdRanges)) {
 
 // Everything else: GBIF sightings (people's observations, not museum specimens) by country. A country counts if it's
 // the animal's main one, has 500+ sightings, or 50+ that are 2%+ of all (which drops zoo animals).
-const gbifFile = path.join(CACHE, "gbif.json");
-const sightings = fs.existsSync(gbifFile) ? JSON.parse(fs.readFileSync(gbifFile, "utf8")) : {};
 const gbifUrl = (key) =>
   `https://api.gbif.org/v1/occurrence/search?taxonKey=${key}&basisOfRecord=HUMAN_OBSERVATION&basisOfRecord=MACHINE_OBSERVATION&occurrenceStatus=PRESENT&limit=0&facet=country&facetLimit=300`;
 async function gbif(url) {

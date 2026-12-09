@@ -306,6 +306,12 @@ const CASES: [string, string, string | null][] = [
   ["meat-eating-mammal", "flying fox", null],
   ["insect-eating-mammal", "egyptian fruit bat", null],
   ["fruit-eating-mammal", "little brown bat", null],
+  // Range maps that wrap round the world from Fiji's 180° line don't put its birds in Africa or South America.
+  ["animal-of-fj", "silktail", "Silktail"],
+  ["animal-of-au", "silvereye", "Silvereye"],
+  ["animal-of-bo", "silvereye", null],
+  ["bird-of-africa", "lorikeet", null],
+  ["bird-of-africa", "silvereye", null],
 ];
 
 describe("guesses", () => {
