@@ -34,10 +34,13 @@ import {
   FAMOUS,
   HUMAN,
   JUNK_REDIRECT,
+  KINDS,
   NICKNAMES,
   NO_PLACES,
+  NOT_PLACES,
   NOT_PREHISTORIC,
   SECTION_REDIRECT,
+  SHOWN,
   TOO_WIDE,
   WORDMAP,
 } from "./animals.mjs";
@@ -472,6 +475,10 @@ for (const [id, { add = [], remove = [] }] of Object.entries(TRAIT_FIXES)) {
 }
 
 // ── 6. Places ──────────────────────────────────────────────────────────
+// Categories already in the game stay, retired, once they fall below the bar: saved games and Daily lineups use them.
+const previous = fs.existsSync(path.join(OUT, "categories.json"))
+  ? new Map(JSON.parse(fs.readFileSync(path.join(OUT, "categories.json"), "utf8")).categories.map((cat) => [cat.id, cat]))
+  : new Map();
 console.log("Places…");
 // GBIF's countries (ISO code and name), and BirdLife's country names mapped onto them.
 const countries = await cached("gbif-countries.json", async () =>
@@ -529,9 +536,19 @@ const birdRanges = await cached("birdlife-countries.json", async () => {
 const place = new Map(); // ISO code → animal ids
 const placeAdd = (iso, id) => (place.get(iso) ?? place.set(iso, new Set()).get(iso)).add(id);
 const birdsMapped = new Set();
+// Pacific seabirds whose maps wrap the wrong way round the world (Laysan albatross in Finland, Short-tailed in Cuba).
+const BROKEN_BIRD_MAPS = new Set([
+  "Phoebastria albatrus",
+  "Phoebastria immutabilis",
+  "Phoebastria nigripes",
+  "Puffinus nativitatis",
+  "Pterodroma leucoptera",
+  "Pterodroma nigripennis",
+  "Pterodroma pycrofti",
+]);
 for (const [species, names] of Object.entries(birdRanges)) {
   const id = bySci.get(species.toLowerCase());
-  if (!id) continue;
+  if (!id || BROKEN_BIRD_MAPS.has(species)) continue;
   for (const n of names) {
     const iso = BIRDLIFE_NAMES[n] ?? isoOf.get(n);
     if (iso) {
@@ -637,19 +654,31 @@ if (FETCH_GBIF) {
   const total = (x) => Object.values(x ?? {}).reduce((a, b) => a + b, 0);
   for (const [id, counts] of Object.entries(found)) if (total(counts) >= total(sightings[id])) sightings[id] = counts;
 }
+// A lookup whose taxon key GBIF didn't take comes back with every animal's sightings (a billion in the US). Those
+// say nothing about the animal: they're dropped, and looked up again by Latin name below.
+const ALL_ANIMALS = 5e8;
+const everywhere = (counts) => Object.values(counts ?? {}).reduce((a, b) => a + b, 0) >= ALL_ANIMALS;
+const bogus = new Set(Object.keys(sightings).filter((id) => everywhere(sightings[id])));
+for (const id of bogus) delete sightings[id];
+if (bogus.size) console.log(`  GBIF: ${bogus.size} lookups were every animal's sightings; dropped`);
 if (FETCH_GBIF) {
   // Animals not in the lists (genera, subspecies, out-of-date ids), one at a time if read 5+ times a day.
   const todo = [...gbifId].filter(([id]) => !(id in sightings) && viewsOf(id) >= 5 && !g("Aves").has(id) && !pre.has(id));
   console.log(`  GBIF: ${todo.length} animals to fetch (${Object.keys(sightings).length} cached)`);
   await pool(todo, async ([id, key]) => {
-    sightings[id] = facet(await gbif(gbifUrl(key)));
+    const counts = facet(await gbif(gbifUrl(key)));
+    if (everywhere(counts)) bogus.add(id);
+    else sightings[id] = counts;
   });
   // Famous animals with almost no sightings probably have a stale GBIF id in Wikidata: look them up by Latin name.
   const triedFile = path.join(CACHE, "gbif-rematched.json");
   const tried = new Set(fs.existsSync(triedFile) ? JSON.parse(fs.readFileSync(triedFile, "utf8")) : []);
-  const stale = Object.keys(sightings).filter(
-    (id) => !tried.has(id) && viewsOf(id) >= 50 && animals.get(id)?.sci && Object.values(sightings[id]).reduce((a, b) => a + b, 0) < 50,
-  );
+  const stale = [
+    ...Object.keys(sightings).filter(
+      (id) => !tried.has(id) && viewsOf(id) >= 50 && animals.get(id)?.sci && Object.values(sightings[id]).reduce((a, b) => a + b, 0) < 50,
+    ),
+    ...[...bogus].filter((id) => !(id in sightings) && animals.get(id)?.sci && !pre.has(id)),
+  ];
   console.log(`  GBIF: rematching ${stale.length} by Latin name`);
   await pool(stale, async (id) => {
     tried.add(id);
@@ -662,24 +691,51 @@ if (FETCH_GBIF) {
     const data = await gbif(gbifUrl(key)).catch(() => null);
     if (!data) return tried.delete(id);
     const counts = facet(data);
-    const total = (x) => Object.values(x).reduce((a, b) => a + b, 0);
-    if (total(counts) > total(sightings[id])) sightings[id] = counts;
+    const total = (x) => Object.values(x ?? {}).reduce((a, b) => a + b, 0);
+    if (!everywhere(counts) && total(counts) > total(sightings[id])) sightings[id] = counts;
   });
   fs.writeFileSync(triedFile, JSON.stringify([...tried]));
 }
 const noPlaces = titled(...NO_PLACES);
+const continentsOf = new Map();
+for (const [iso, name] of continentRows) (continentsOf.get(iso) ?? continentsOf.set(iso, new Set()).get(iso)).add(name);
+const sameContinent = (a, b) => [...(continentsOf.get(a) ?? [])].some((x) => continentsOf.get(b)?.has(x));
 for (const [id, counts] of Object.entries(sightings)) {
-  if (!animals.has(id) || noPlaces.has(id) || (members.get("bird").has(id) && birdsMapped.has(id))) continue;
+  if (!animals.has(id) || noPlaces.has(id) || pre.has(id) || (members.get("bird").has(id) && birdsMapped.has(id))) continue;
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   if (!total) continue;
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
-  for (const [iso, n] of Object.entries(counts)) if (iso === top || n >= 500 || (n >= 50 && n / total >= 0.02)) placeAdd(iso, id);
+  for (const [iso, n] of Object.entries(counts))
+    if (iso === top || n >= 500 || (n >= 50 && n / total >= 0.02 && sameContinent(iso, top))) placeAdd(iso, id);
 }
-for (const [iso, titles] of Object.entries(EXTRA_PLACES)) for (const id of titled(...titles)) placeAdd(iso, id);
-// Group words live wherever their members do (Kangaroo is an animal of Australia).
+for (const [iso, titles] of Object.entries(EXTRA_PLACES)) {
+  const ids = titled(...titles);
+  if (ids.size < titles.length) throw new Error(`EXTRA_PLACES: no animal titled ${titles.filter((t) => !idOf(t)).join(", ")}`);
+  for (const id of ids) placeAdd(iso, id);
+}
+for (const [title, isos] of Object.entries(NOT_PLACES)) for (const iso of isos) place.get(iso)?.delete(idOf(title));
+// Group words also live wherever their members do (Kangaroo is an animal of Australia, Seal of Antarctica). Members are the animals named "… <word>" in all of the word's living groups, so a flying fox (a
+// bat) doesn't make Fox an animal of the Philippines, nor the woodlouse Armadillo (crustacean) the mammal European.
 const where = new Map();
 for (const [iso, ids] of place) for (const id of ids) (where.get(id) ?? where.set(id, new Set()).get(id)).add(iso);
-for (const [id, mem] of groupWords) for (const m of mem) for (const iso of where.get(m) ?? []) placeAdd(iso, id);
+const wordsFor = new Map(); // id → the words for it ("Pinniped": seal, pinniped)
+for (const [w, id] of words) (wordsFor.get(id) ?? wordsFor.set(id, new Set()).get(id)).add(stripNote(w).toLowerCase());
+for (const [typed, title] of Object.entries(FAMOUS))
+  if (idOf(title)) (wordsFor.get(idOf(title)) ?? wordsFor.set(idOf(title), new Set()).get(idOf(title))).add(typed);
+for (const [id, ws] of wordsFor) {
+  if (noPlaces.has(id) || domestic.has(id) || pre.has(id)) continue;
+  const cats = livingGroups.filter((cat) => members.get(cat).has(id));
+  if (!cats.length) continue;
+  for (const base of ws) {
+    const sing = base.endsWith("s") && !base.endsWith("ss") ? base.slice(0, -1) : base;
+    const pattern = new RegExp(`(^|[ -])${sing.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?$`);
+    for (const [m, n] of named) {
+      if (m === id || n === base || n === sing || pre.has(m) || !pattern.test(n)) continue;
+      if (!cats.every((cat) => members.get(cat).has(m))) continue;
+      for (const iso of where.get(m) ?? []) placeAdd(iso, id);
+    }
+  }
+}
 const continent = new Map();
 for (const [iso, name] of continentRows) {
   const k = name.replace("Insular Oceania", "Oceania");
@@ -700,7 +756,11 @@ const placeKinds = (iso, ids) => {
     const [known, famous] = fame(rule(ids, c));
     return known >= PLACE_BAR.known && famous >= PLACE_BAR.famous;
   };
-  return [...PLACE_KINDS, ENDANGERED_PLACE].filter(clears).concat(NARROW_PLACE_KINDS.filter(clears).slice(0, 1));
+  const picked = [...PLACE_KINDS, ENDANGERED_PLACE].filter(clears).concat(NARROW_PLACE_KINDS.filter(clears).slice(0, 1));
+  const old = [...PLACE_KINDS, ENDANGERED_PLACE, ...NARROW_PLACE_KINDS].filter(
+    (k) => !picked.includes(k) && previous.has(`${k[0]}-of-${iso.toLowerCase()}`),
+  );
+  return [...picked, ...old];
 };
 for (const iso of [...PLACES].sort((a, b) => placeName(a).localeCompare(placeName(b)))) {
   const ids = place.get(iso) ?? new Set();
@@ -795,6 +855,25 @@ for (const [typed, title] of [...Object.entries(FAMOUS), ...Object.entries(NICKN
   const id = idOf(title);
   if (id && keep.has(id)) owner.set(normalize(typed), [3, viewsOf(id), id]);
 }
+// What a card shows: the title, or an English name for a Latin title (see SHOWN). A Latin group's FAMOUS word works
+// too (pigeon → Columbidae shows "Pigeon"); a genus or species keeps its own name (Tyrannosaurus, not "T rex").
+const GENUS_OR_BELOW = new Set(["genus", "subgenus", "species", "subspecies", "variety", "form"]);
+const latinTitle = (id) => {
+  const a = animals.get(id);
+  return a.kind === "taxon" && !!a.sci && stripNote(a.title).toLowerCase() === a.sci.toLowerCase();
+};
+const aboveGenus = (id) => !GENUS_OR_BELOW.has(animals.get(id).rank);
+const shown = new Map();
+for (const [title, name] of Object.entries(SHOWN)) {
+  const id = idOf(title);
+  if (id && keep.has(id)) shown.set(id, name);
+  else console.log(`  SHOWN: no kept animal titled ${title}`);
+}
+for (const [typed, title] of [...Object.entries(FAMOUS), ...Object.entries(NICKNAMES)]) {
+  const id = idOf(title);
+  if (id && keep.has(id) && !shown.has(id) && latinTitle(id) && aboveGenus(id)) shown.set(id, typed[0].toUpperCase() + typed.slice(1));
+}
+for (const [id, name] of shown) claim(name, id, 1.5);
 const namesOf = new Map();
 for (const [n, [, , id]] of owner) (namesOf.get(id) ?? namesOf.set(id, []).get(id)).push(n);
 
@@ -805,27 +884,52 @@ const index = new Map(kept.map((id, i) => [id, i]));
 const catsOf = new Map(kept.map((id) => [id, []]));
 // Never answers: classes and anything wider (Bird, Mammal, Vertebrate). They stay matchable, so the game can say
 // why they don't count.
-const tooBroad = new Set([...keep].filter((id) => TOO_BROAD_RANKS.includes(animals.get(id).rank)));
+// Except the ones people name as a kind (Starfish, Centipede: see KINDS).
+const kinds = titled(...KINDS);
+const tooBroad = new Set([...keep].filter((id) => TOO_BROAD_RANKS.includes(animals.get(id).rank) && !kinds.has(id)));
+// A Latin group with no English name (Felidae, Carnivora) isn't an answer for a place: it's not a kind of animal
+// people would name there. It still counts in its own group (Felidae is a Member of the cat family).
+const latinGroup = (id) => latinTitle(id) && aboveGenus(id) && !shown.has(id);
+const placeCategory = (cat) => cat.kind === "place" || cat.id.includes("-of-");
 // A place that falls below the bar once the members are final (too-broad groups out) is dropped.
-const finalMembers = new Map(categories.map((cat) => [cat.id, [...members.get(cat.id)].filter((id) => keep.has(id) && !tooBroad.has(id))]));
+const finalMembers = new Map(
+  categories.map((cat) => [
+    cat.id,
+    [...members.get(cat.id)].filter((id) => keep.has(id) && !tooBroad.has(id) && !(placeCategory(cat) && latinGroup(id))),
+  ]),
+);
 const passes = (cat) => {
   const [known, famous] = fame(finalMembers.get(cat.id));
   return cat.kind !== "place" || (known >= PLACE_BAR.known && famous >= PLACE_BAR.famous);
 };
-const categoryList = categories.filter(passes).map((cat, i) => {
-  const s = finalMembers.get(cat.id);
-  for (const id of s) catsOf.get(id).push(i);
-  const [known, famous] = fame(s);
-  const group = Object.keys(OVERLAP_GROUPS).find((g) => OVERLAP_GROUPS[g].includes(cat.id));
-  // Breed tiers: the views a day an answer needs for Common, Uncommon, Rare and Ultra rare (see BREED_TIER_SHARES).
-  let tiers;
-  if (cat.kind === "breed") {
-    const views = s.map(viewsOf).sort((a, b) => b - a);
-    let share = 0;
-    tiers = BREED_TIER_SHARES.map((x) => views[Math.min(views.length - 1, Math.floor(views.length * (share += x)) - 1)]);
-  }
-  return { ...cat, ...(group && { group }), ...(tiers && { tiers }), count: s.length, known, famous };
-});
+const retired = new Set(
+  categories.filter((cat) => (!passes(cat) || previous.get(cat.id)?.retired) && previous.has(cat.id)).map((cat) => cat.id),
+);
+for (const [id] of previous) if (!members.has(id)) throw new Error(`Category ${id} is gone: saved games use it`);
+const categoryList = categories
+  .filter((cat) => passes(cat) || retired.has(cat.id))
+  .map((cat, i) => {
+    const s = finalMembers.get(cat.id);
+    for (const id of s) catsOf.get(id).push(i);
+    const [known, famous] = fame(s);
+    const group = Object.keys(OVERLAP_GROUPS).find((g) => OVERLAP_GROUPS[g].includes(cat.id));
+    // Breed tiers: the views a day an answer needs for Common, Uncommon, Rare and Ultra rare (see BREED_TIER_SHARES).
+    let tiers;
+    if (cat.kind === "breed") {
+      const views = s.map(viewsOf).sort((a, b) => b - a);
+      let share = 0;
+      tiers = BREED_TIER_SHARES.map((x) => views[Math.min(views.length - 1, Math.floor(views.length * (share += x)) - 1)]);
+    }
+    return {
+      ...cat,
+      ...(group && { group }),
+      ...(tiers && { tiers }),
+      ...(retired.has(cat.id) && { retired: true }),
+      count: s.length,
+      known,
+      famous,
+    };
+  });
 const qnum = (id) => Number(id.slice(1));
 // An animal's title is always one of its names, so it isn't repeated in the lists; the few whose title is another
 // animal's name (Kite (bird), whose "kite" is someone else's) are listed in notTitled.
@@ -850,7 +954,9 @@ const animalsOut = path.join(OUT, "animals.json");
 // name (normalized, without its "(bird)" note) counts too, unless the animal is in notTitled; a Latin title is in the
 // Latin list, so it matches exactly only.
 // blocked: names that are no animal (baby names like "puppy"), so a typo of one isn't taken for another animal.
-fs.writeFileSync(animalsOut, JSON.stringify({ built, month, animals: rows, notTitled, blocked: [...blocked].sort() }));
+// shown: what a card says for animals whose title is a Latin name people don't use (index → name).
+const shownOut = Object.fromEntries([...shown].map(([id, name]) => [index.get(id), name]));
+fs.writeFileSync(animalsOut, JSON.stringify({ built, month, animals: rows, notTitled, shown: shownOut, blocked: [...blocked].sort() }));
 const categoriesOut = path.join(OUT, "categories.json");
 fs.writeFileSync(categoriesOut, JSON.stringify({ built, categories: categoryList }));
 for (const file of [animalsOut, categoriesOut]) {

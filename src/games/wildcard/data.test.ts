@@ -83,6 +83,46 @@ const CASES: [string, string, string | null][] = [
   ["fish", "Octopus", null],
   ["prehistoric", "t rex", "Tyrannosaurus"],
   ["shark", "megalodon", null],
+  // Places come from real sightings: nothing everywhere (a bad GBIF lookup once put Vampire bat in Mongolia), and
+  // group words from their own kind only (flying foxes are bats, so they don't make Fox an animal of the Philippines).
+  ["mammal-of-ke", "vampire bat", null],
+  ["mammal-of-br", "vampire bat", "Vampire bat"],
+  ["animal-of-aq", "coelophysis", null],
+  ["mammal-of-at", "armadillo", null],
+  ["mammal-of-ph", "fox", null],
+  ["invertebrate-of-aq", "butterfly", null],
+  ["animal-of-cu", "albatross", null],
+  ["endangered-of-us", "black rhino", null],
+  // Group words and wild ancestors have places too.
+  ["mammal-of-cr", "sloth", "Sloth"],
+  ["mammal-of-mg", "lemur", "Lemur"],
+  ["mammal-of-ke", "zebra", "Zebra"],
+  ["mammal-of-gb", "hedgehog", "Hedgehog"],
+  ["mammal-of-ca", "wolf", "Wolf"],
+  ["mammal-of-pe", "llama", "Llama"],
+  ["animal-of-au", "snake", "Snake"],
+  ["animal-of-aq", "seal", "Pinniped"],
+  // A Latin group isn't an answer for a place, only in its own group.
+  ["mammal-of-ke", "felidae", null],
+  ["cat-family", "felidae", "Felidae"],
+  ["reptile", "snake", "Snake"],
+  ["no-backbone", "snake", null],
+  ["no-backbone", "starfish", "Starfish"],
+  ["no-backbone", "centipede", "Centipede"],
+  ["fish", "lungfish", "Lungfish"],
+  ["fish", "starfish", null],
+  ["insect-eating-mammal", "aardvark", "Aardvark"],
+  ["insect-eating-mammal", "fin whale", null],
+  ["tiny-range-bird", "king penguin", null],
+  ["colour-name", "greenland shark", null],
+  ["golden-name", "goldfish", null],
+  ["city-farm-bird", "pigeon", "Pigeon"],
+  ["mammal", "elefant", "Elephant"],
+  // Cards show English names for Latin titles.
+  ["beetle", "ladybug", "Ladybug"],
+  ["spider", "black widow", "Black widow"],
+  ["snake", "cottonmouth", "Cottonmouth"],
+  ["frog", "red eyed tree frog", "Red-eyed tree frog"],
 ];
 
 describe("guesses", () => {
@@ -104,15 +144,16 @@ describe("guesses", () => {
 });
 
 describe("the categories", () => {
-  it("are all in the list, each with animals people know", () => {
-    for (const c of CATEGORIES) {
+  it("are all in the list, each with animals people know (retired ones fell below that, but saved games use them)", () => {
+    for (const c of CATEGORIES.filter((c) => !c.retired)) {
       expect(animals.topIn(c.id, 10).length, c.id).toBe(10);
       expect(c.known, c.id).toBeGreaterThanOrEqual(30);
     }
   });
 
   it("fill every place in the Daily hand, with 21+ each so none repeats within 3 weeks", () => {
-    for (let s = 0; s < SLOTS.length; s++) expect(CATEGORIES.filter((c) => slotOf(c) === s).length, SLOTS[s]).toBeGreaterThan(21);
+    const live = CATEGORIES.filter((c) => !c.retired);
+    for (let s = 0; s < SLOTS.length; s++) expect(live.filter((c) => slotOf(c) === s).length, SLOTS[s]).toBeGreaterThan(21);
   });
 
   it("give breeds their own tiers", () => {

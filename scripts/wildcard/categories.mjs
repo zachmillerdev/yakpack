@@ -19,8 +19,10 @@ const where = (rows, test) => new Set([...rows].filter(([, r]) => test(r)).map((
 export const GROUP_CATEGORIES = [
   ["mammal", "Mammal", (c) => c.live(c.g("Mammalia"))],
   ["bird", "Bird", (c) => c.live(c.g("Aves"))],
-  ["reptile", "Reptile", (c) => c.live(minus(c.g("Reptilia"), c.g("Aves")))],
-  ["fish", "Fish", (c) => c.live(union(c.g("Actinopterygii"), c.g("Chondrichthyes")))],
+  // Snakes too: Wikidata files the Snake article outside Reptilia.
+  ["reptile", "Reptile", (c) => c.live(minus(union(c.g("Reptilia"), c.snake), c.g("Aves")))],
+  // Lungfish and coelacanths are lobe-finned fish, a group with us in it, so they're added by name.
+  ["fish", "Fish", (c) => c.live(union(c.g("Actinopterygii"), c.g("Chondrichthyes"), c.titled("Lungfish", "Coelacanth")))],
   ["insect", "Insect", (c) => c.live(c.g("Insecta"))],
   ["amphibian", "Amphibian", (c) => c.live(c.g("Amphibia"))],
   ["rodent", "Rodent", (c) => c.live(c.g("Rodentia"))],
@@ -80,7 +82,15 @@ export const GROUP_CATEGORIES = [
   ["mollusc", "Mollusc", (c) => c.live(c.g("Mollusca"))],
   ["cephalopod", "Octopus, squid or other cephalopod", (c) => c.live(c.g("Cephalopoda"))],
   // Every animal on the list that isn't a vertebrate (so the long tail of Latin-named invertebrates is in).
-  ["no-backbone", "Animal with no backbone", (c) => c.live(minus(c.everything, c.g("Vertebrata"), c.titled(...c.tooWide)))],
+  // Not the vertebrate categories either, for the few Wikidata files outside Vertebrata (Snake).
+  [
+    "no-backbone",
+    "Animal with no backbone",
+    (c) =>
+      c.live(
+        minus(c.everything, c.g("Vertebrata"), ...["mammal", "bird", "reptile", "fish", "amphibian"].map(c.cat), c.titled(...c.tooWide)),
+      ),
+  ],
   ["dinosaur", "Dinosaur", (c) => c.dino, { prehistoric: true }],
   ["prehistoric", "Prehistoric animal", (c) => c.pre, { prehistoric: true }],
   ["prehistoric-mammal", "Prehistoric mammal", (c) => inter(c.pre, c.g("Mammalia")), { prehistoric: true }],
@@ -143,7 +153,18 @@ export const TRAIT_CATEGORIES = [
     "mammal",
     elton(mam, (r) => sum(r, ["Diet-Vend", "Diet-Vect", "Diet-Vfish", "Diet-Vunk", "Diet-Scav"]) >= 70),
   ],
-  ["insect-eating-mammal", "Insect-eating mammal", "mammal", elton(mam, (r) => (num(r["Diet-Inv"]) ?? 0) >= 70)],
+  // EltonTraits' invertebrates include krill and squid, so whales and seals are out.
+  [
+    "insect-eating-mammal",
+    "Insect-eating mammal",
+    "mammal",
+    (c) =>
+      minus(
+        where(mam(c), (r) => (num(r["Diet-Inv"]) ?? 0) >= 70),
+        c.g("Cetacea"),
+        c.g("Pinnipedia"),
+      ),
+  ],
   ["fruit-eating-mammal", "Fruit-eating mammal", "mammal", elton(mam, (r) => (num(r["Diet-Fruit"]) ?? 0) >= 50)],
   ["tree-mammal", "Tree-dwelling mammal", "mammal", elton(mam, (r) => r["ForStrat-Value"] === "Ar")],
   ["marine-mammal", "Marine mammal", "mammal", elton(mam, (r) => r["ForStrat-Value"] === "M")],
@@ -213,14 +234,19 @@ export const TRAIT_CATEGORIES = [
     "tiny-range-bird",
     "Bird found in a tiny range",
     "bird",
-    elton(avo, (r) => (num(r["Range.Size"]) ?? 0) > 0 && num(r["Range.Size"]) < 50_000),
+    // Penguins' ranges are only their nesting islands, though they roam whole oceans.
+    (c) =>
+      minus(
+        where(avo(c), (r) => (num(r["Range.Size"]) ?? 0) > 0 && num(r["Range.Size"]) < 50_000),
+        c.g("Sphenisciformes"),
+      ),
   ],
 ];
 
 // ── Names ─────────────────────────────────────────────────────────────
 // Tested on the article title without notes like "(bird)", for animals with an English name (not a Latin title).
 export const COLOUR =
-  /\b(Red|Black|White|Blue|Green|Golden|Gold|Grey|Gray|Yellow|Brown|Orange|Pink|Purple|Silver|Scarlet|Crimson|Rufous|Chestnut)/;
+  /\b(Red|Black|White|Blue|Green(?!land)|Golden|Gold|Grey|Gray|Yellow|Brown|Orange(?!utan)|Pink|Purple|Silver|Scarlet|Crimson|Rufous|Chestnut)/;
 const PLACE =
   /\b(American|African|Asian|European|Indian|Chinese|Japanese|Australian|Mexican|Brazilian|Canadian|Siberian|Arctic|Madagascar|Malagasy|Philippine|Javan|Sumatran|Bornean|Egyptian|Arabian|Persian|Spanish|Italian|Greek|Iberian|Caspian|Tibetan|Andean|Amazon|Congo|Cuban|Jamaican|Hawaiian|Peruvian|Chilean|Patagonian|Argentine|Ethiopian|Somali|Senegal|Cape|Kenyan|Nile|Texas|Florida|California|Mongolian|Korean|Himalayan|Malayan|Malay|Indonesian|Bengal|Ceylon|Sri Lanka|New Zealand|Tasmanian|Guinea)\b/;
 const BODY_PART =
@@ -264,7 +290,7 @@ export const NAME_CATEGORIES = [
   ["black-name", '"Black" in the name', (n) => /\bBlack/.test(n)],
   ["white-name", '"White" in the name', (n) => /\bWhite/.test(n)],
   ["blue-name", '"Blue" in the name', (n) => /\bBlue/.test(n)],
-  ["golden-name", '"Golden" in the name', (n) => /\b(Golden|Gold)/.test(n)],
+  ["golden-name", '"Golden" in the name', (n) => /\bGolden\b/.test(n)],
   ["grey-name", '"Grey" in the name', (n) => /\b(Grey|Gray)/.test(n)],
   ["brown-name", '"Brown" in the name', (n) => /\bBrown/.test(n)],
   ["person-name", "Named after a person", (n) => NAMED_AFTER_PERSON.test(n)],

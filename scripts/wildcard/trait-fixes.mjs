@@ -236,6 +236,7 @@ export const TRAIT_FIXES = {
   },
   "long-lived-mammal": {
     add: [
+      "Human",
       "Sperm whale",
       "Horse",
       "Elephant",
@@ -717,6 +718,7 @@ export const TRAIT_FIXES = {
   },
   "city-farm-bird": {
     add: [
+      "Columbidae",
       "Chicken",
       "Magpie",
       "Crow",
@@ -879,5 +881,5 @@ export const TRAIT_FIXES = {
       "Mallard",
     ],
   },
-  "tiny-range-bird": { add: ["Dodo", "Spix's macaw"], remove: ["Gentoo penguin"] },
+  "tiny-range-bird": { add: ["Dodo", "Spix's macaw", "Galapagos penguin"] },
 };

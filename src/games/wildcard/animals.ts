@@ -21,6 +21,8 @@ export interface AnimalsFile {
   ][];
   /** Animals whose title doesn't count as a name (it's another animal's too, or not a name people type). */
   notTitled: number[];
+  /** What a card says for an animal whose title is a Latin name people don't use (index → name): Coccinellidae → Ladybug. */
+  shown?: Record<string, string>;
   /** Names that never count, though they're close to an animal's (puppy, kitty). */
   blocked: string[];
 }
@@ -29,7 +31,7 @@ export interface Animal {
   index: number;
   /** Its Wikidata number (140 for Q140, the lion). */
   id: number;
-  /** Its English Wikipedia title, as shown: "Lion", "Crane" (from "Crane (bird)"). */
+  /** As shown: its English Wikipedia title ("Lion", "Crane" from "Crane (bird)"), or its English name for a Latin title. */
   name: string;
   views: number;
 }
@@ -133,7 +135,8 @@ const TYPO_LEAD = 10;
 
 export function parseAnimals(file: AnimalsFile): Animals {
   const rows = file.animals;
-  const all: Animal[] = rows.map(([id, title, views], index) => ({ index, id, name: displayName(title), views }));
+  const shown = file.shown ?? {};
+  const all: Animal[] = rows.map(([id, title, views], index) => ({ index, id, name: shown[index] ?? displayName(title), views }));
   const notTitled = new Set(file.notTitled);
   const blocked = new Set(file.blocked);
 

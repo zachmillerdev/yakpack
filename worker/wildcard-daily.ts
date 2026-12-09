@@ -9,12 +9,12 @@ import type { DailyGame } from "../src/lib/daily/daily";
 
 const LETTER = "letter";
 const isLetter = (id: string) => getCategory(id)?.kind === "letter";
-const LETTERS = CATEGORIES.filter((c) => c.kind === "letter").map((c) => c.id);
+const LETTERS = CATEGORIES.filter((c) => c.kind === "letter" && !c.retired).map((c) => c.id);
 
 export const WILDCARD_DAILY: DailyGame = {
   game: GAME,
   perDay: DAILY_ROUNDS,
-  itemIds: () => [...CATEGORIES.filter((c) => c.kind !== "letter").map((c) => c.id), LETTER],
+  itemIds: () => [...CATEGORIES.filter((c) => c.kind !== "letter" && !c.retired).map((c) => c.id), LETTER],
   title: (id) => getCategory(id)?.title ?? "A retired category",
   group: (id) => (id === LETTER ? undefined : getCategory(id)?.group),
   // A letter not used lately, or else the one used longest ago.
