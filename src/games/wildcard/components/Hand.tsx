@@ -61,6 +61,29 @@ function playReveal(points: number) {
 
 const pointsSoFar = (answers: (SavedRound | null)[]) => answers.reduce((sum, a) => sum + (a?.points ?? 0), 0);
 
+/** When the total starts counting up to a card's points (seconds), once the card's face up and the line has shown. */
+const COUNT_AT = 1.15;
+/** How long the count takes (seconds). */
+const COUNT_FOR = 0.5;
+
+/** A number that counts up from `from` to `to`, easing out, after a delay. Straight to `to` with reduced motion. */
+function CountUp({ from, to }: { from: number; to: number }) {
+  const [n, setN] = useState(from);
+  useEffect(() => {
+    let raf = 0;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const start = performance.now() + (still ? 0 : COUNT_AT * 1000);
+    const step = (now: number) => {
+      const k = still ? 1 : Math.min(1, Math.max(0, (now - start) / (COUNT_FOR * 1000)));
+      setN(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [from, to]);
+  return <>{n}</>;
+}
+
 /**
  * One day's Daily hand, played in the browser (the "room" for the shared daily page): 5 rounds of 30 seconds, each a
  * category. Name one animal that fits; the first that counts is your card for the round, scored by how little known
@@ -304,9 +327,11 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
                 {!last ? "Next round" : saving === null ? "Saving…" : saving === "failed" ? "Try again" : "See your results"}
               </button>
               <p className={`${styles.soFar} ${answer ? styles.afterFlip : ""}`}>
-                <span ref={totalBox} className={styles.total}>
-                  {!jackpot || !answer ? (
+                <span ref={totalBox} className={`${styles.total} ${answer && !jackpot ? styles.totalTick : ""}`}>
+                  {!answer ? (
                     pointsSoFar(answers)
+                  ) : !jackpot ? (
+                    <CountUp from={pointsSoFar(answers) - answer.points} to={pointsSoFar(answers)} />
                   ) : fly?.round !== progress.round ? (
                     pointsSoFar(answers) - answer.points
                   ) : (

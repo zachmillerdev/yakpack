@@ -1189,6 +1189,16 @@
     text-shadow: 0 0 18px rgba(255, 204, 61, 0.9);
   }
 }
+/* The other tiers: the total counts up (CountUp in Hand.tsx), then gives a small bump. */
+.totalTick {
+  animation: totalTick 0.35s 1.65s ease-out;
+}
+@keyframes totalTick {
+  from {
+    scale: 1.25;
+    color: var(--amber);
+  }
+}
 .flyPoints {
   position: absolute;
   left: 50%;
@@ -1255,6 +1265,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .totalTick {
+    animation: none;
+  }
   .totalBefore,
   .flyPoints,
   .landRing {
