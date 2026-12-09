@@ -906,6 +906,8 @@
 /* The deck the card's drawn from: two backs peeking out under it. The card lifts off the top before it flips. */
 .flipBox {
   position: relative;
+  /* Room for the deck's backs (14px) and their shadow below the card. */
+  margin-bottom: 22px;
 }
 .deck {
   position: absolute;
