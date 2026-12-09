@@ -33,59 +33,66 @@ describe("templates", () => {
   });
 });
 
-describe.each(TEMPLATES.map((t) => [t.prefix, t] as const))("%s questions", (prefix, t) => {
-  const rand = seeded(prefix.length * 7919);
-  const setups = [...new Set(Array.from({ length: 300 }, () => t.random(rand)))];
-
-  it("build a valid question for every random setup", () => {
-    for (const setup of setups) {
-      const id = `${prefix}${setup}`;
-      const q = t.build(setup, id);
-      expect(q, id).toBeDefined();
-      expect(q!.id).toBe(id);
-      expect(q!.prompt, id).toMatch(/[?.]$/);
-      expect(Number.isFinite(q!.answer), id).toBe(true);
-      expect(q!.answer, id).toBeGreaterThan(0);
-      if (q!.unit === "percent") expect(q!.answer, id).toBeLessThan(100);
-      if (q!.unit === "year") expect(q!.answer, id).toBeLessThanOrEqual(thisYear);
-      expect(q!.answerText.trim(), id).not.toBe("");
-      expect(q!.explanation.trim(), id).not.toBe("");
-      expect(q!.source.url, id).toMatch(/^https:\/\//);
-      expect(scoreGuess(q!.answer, q!.answer, q!.unit), id).toBe(100);
-    }
+describe("generated questions", () => {
+  // A few hundred random setups of each template, the same every run.
+  const all = TEMPLATES.map((t) => {
+    const rand = seeded(t.prefix.length * 7919);
+    return { prefix: t.prefix, t, setups: [...new Set(Array.from({ length: 300 }, () => t.random(rand)))] };
   });
+  const each = (check: (c: (typeof all)[number]) => void) => all.forEach(check);
+  it("build a valid question for every random setup", () =>
+    each(({ prefix, t, setups }) => {
+      for (const setup of setups) {
+        const id = `${prefix}${setup}`;
+        const q = t.build(setup, id);
+        expect(q, id).toBeDefined();
+        expect(q!.id).toBe(id);
+        expect(q!.prompt, id).toMatch(/[?.]$/);
+        expect(Number.isFinite(q!.answer), id).toBe(true);
+        expect(q!.answer, id).toBeGreaterThan(0);
+        if (q!.unit === "percent") expect(q!.answer, id).toBeLessThan(100);
+        if (q!.unit === "year") expect(q!.answer, id).toBeLessThanOrEqual(thisYear);
+        expect(q!.answerText.trim(), id).not.toBe("");
+        expect(q!.explanation.trim(), id).not.toBe("");
+        expect(q!.source.url, id).toMatch(/^https:\/\//);
+        expect(scoreGuess(q!.answer, q!.answer, q!.unit), id).toBe(100);
+      }
+    }));
 
-  it("are found again by their id, as the room server does", () => {
-    for (const setup of setups.slice(0, 20)) {
-      const id = `${prefix}${setup}`;
-      expect(resolveQuestion(id)).toEqual(t.build(setup, id));
-    }
-  });
+  it("are found again by their id, as the room server does", () =>
+    each(({ prefix, t, setups }) => {
+      for (const setup of setups.slice(0, 20)) {
+        const id = `${prefix}${setup}`;
+        expect(resolveQuestion(id)).toEqual(t.build(setup, id));
+      }
+    }));
 
-  it("reject setups that don't make sense", () => {
-    for (const bad of ["", "abc", "-1", "0", "1.5", "999999999", "1_2_3_4_5"]) {
-      const q = t.build(bad, `${prefix}${bad}`);
-      // Some setups are valid for some templates (like "1" for a list position); the rest must be refused.
-      if (q) expect(Number.isFinite(q.answer)).toBe(true);
-    }
-    expect(t.build("abc", `${prefix}abc`)).toBeUndefined();
-    expect(t.build("", prefix)).toBeUndefined();
-  });
+  it("reject setups that don't make sense", () =>
+    each(({ prefix, t }) => {
+      for (const bad of ["", "abc", "-1", "0", "1.5", "999999999", "1_2_3_4_5"]) {
+        const q = t.build(bad, `${prefix}${bad}`);
+        // Some setups are valid for some templates (like "1" for a list position); the rest must be refused.
+        if (q) expect(Number.isFinite(q.answer)).toBe(true);
+      }
+      expect(t.build("abc", `${prefix}abc`)).toBeUndefined();
+      expect(t.build("", prefix)).toBeUndefined();
+    }));
 
-  it("always have a pick that scores well, when answered by picking", () => {
-    for (const setup of setups) {
-      const q = t.build(setup, `${prefix}${setup}`)!;
-      if (!q.pick) continue;
-      const picker = PICKERS[q.pick];
-      const best = Math.max(
-        ...picker.options.map((o) => {
-          const v = picker.value(o.id, q.answer);
-          return v == null ? 0 : scoreGuess(v, q.answer, q.unit);
-        }),
-      );
-      expect(best, q.id).toBeGreaterThanOrEqual(90);
-    }
-  });
+  it("always have a pick that scores well, when answered by picking", () =>
+    each(({ prefix, t, setups }) => {
+      for (const setup of setups) {
+        const q = t.build(setup, `${prefix}${setup}`)!;
+        if (!q.pick) continue;
+        const picker = PICKERS[q.pick];
+        const best = Math.max(
+          ...picker.options.map((o) => {
+            const v = picker.value(o.id, q.answer);
+            return v == null ? 0 : scoreGuess(v, q.answer, q.unit);
+          }),
+        );
+        expect(best, q.id).toBeGreaterThanOrEqual(90);
+      }
+    }));
 });
 
 describe("pickQuestionIds", () => {

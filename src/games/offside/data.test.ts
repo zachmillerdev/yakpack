@@ -45,22 +45,25 @@ describe("players", () => {
 
   // Real numbers from 2012–13 on, in the big five leagues (titles: 5+ league games for the champions) and the Champions
   // League (titles: played in it for the winners that season).
-  it.each([
-    ["Lionel Messi", { goals: 327, titles: 7, clubs: 2, clTitles: 1, bestSeason: 46 }],
-    ["Cristiano Ronaldo", { titles: 3, clubs: 3, clTitles: 4, bestSeason: 48 }],
-    ["Karim Benzema", { goals: 194, titles: 3, clubs: 1, clTitles: 5 }],
-    ["Luka Modrić", { titles: 4, clTitles: 6 }],
-    ["N'Golo Kanté", { titles: 2, clTitles: 1 }],
-    // 2024–25 and 2025–26 (that final isn't in the dataset: added by hand).
-    ["Marquinhos", { clTitles: 2 }],
-    ["Jamie Vardy", { titles: 1 }],
-    ["Antoine Griezmann", { titles: 0 }],
-    ["Kylian Mbappé", { titles: 7 }],
-    ["Erling Haaland", { bestSeason: 36 }],
-    // Seasons missing from Transfermarkt's appearances, filled in from the line-ups and match events: Müller's 2014–15.
-    ["Thomas Müller", { titles: 12, clubs: 1 }],
-  ])("%s has the right numbers", (name, stats) => {
-    expect(named(name)).toMatchObject(stats);
+  it("has the right numbers for well-known players", () => {
+    for (const row of [
+      ["Lionel Messi", { goals: 327, titles: 7, clubs: 2, clTitles: 1, bestSeason: 46 }],
+      ["Cristiano Ronaldo", { titles: 3, clubs: 3, clTitles: 4, bestSeason: 48 }],
+      ["Karim Benzema", { goals: 194, titles: 3, clubs: 1, clTitles: 5 }],
+      ["Luka Modrić", { titles: 4, clTitles: 6 }],
+      ["N'Golo Kanté", { titles: 2, clTitles: 1 }],
+      // 2024–25 and 2025–26 (that final isn't in the dataset: added by hand).
+      ["Marquinhos", { clTitles: 2 }],
+      ["Jamie Vardy", { titles: 1 }],
+      ["Antoine Griezmann", { titles: 0 }],
+      ["Kylian Mbappé", { titles: 7 }],
+      ["Erling Haaland", { bestSeason: 36 }],
+      // Seasons missing from Transfermarkt's appearances, filled in from the line-ups and match events: Müller's 2014–15.
+      ["Thomas Müller", { titles: 12, clubs: 1 }],
+    ] as [string, object][]) {
+      const [name, stats] = row;
+      expect(named(name), JSON.stringify(row)).toMatchObject(stats);
+    }
   });
 
   it("counts penalties and headers from how each goal went in", () => {
@@ -101,15 +104,18 @@ describe("unknown traits", () => {
 });
 
 describe("traits", () => {
-  it.each([
-    ["Lionel Messi", { n: "AR", b: 1987, bd: 624, h: 170 }],
-    ["Peter Crouch", { n: "ENG", p: "F", h: 201 }],
-    // A winger is a midfielder and a forward.
-    ["Aaron Lennon", { p: "MF", h: 165 }],
-    ["David de Gea", { n: "ES", p: "G" }],
-    ["Kylian Mbappé", { n: "FR", p: "F", b: 1998 }],
-  ])("%s is right", (name, traits) => {
-    expect(named(name).traits).toMatchObject(traits);
+  it("knows well-known players' traits", () => {
+    for (const row of [
+      ["Lionel Messi", { n: "AR", b: 1987, bd: 624, h: 170 }],
+      ["Peter Crouch", { n: "ENG", p: "F", h: 201 }],
+      // A winger is a midfielder and a forward.
+      ["Aaron Lennon", { p: "MF", h: 165 }],
+      ["David de Gea", { n: "ES", p: "G" }],
+      ["Kylian Mbappé", { n: "FR", p: "F", b: 1998 }],
+    ] as [string, object][]) {
+      const [name, traits] = row;
+      expect(named(name).traits, JSON.stringify(row)).toMatchObject(traits);
+    }
   });
 
   it("knows most players' nations, positions, birth years and heights", () => {

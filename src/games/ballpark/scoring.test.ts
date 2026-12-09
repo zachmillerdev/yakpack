@@ -101,35 +101,41 @@ describe("signedDistance", () => {
 });
 
 describe("parseGuess", () => {
-  it.each([
-    ["12", 12],
-    ["1.5", 1.5],
-    [".5", 0.5],
-    ["1,500", 1500],
-    ["2,500,000", 2_500_000],
-    ["1.5k", 1500],
-    ["100K", 100_000],
-    ["3m", 3_000_000],
-    ["3 million", 3_000_000],
-    ["2.9 billion", 2_900_000_000],
-    ["2bn", 2_000_000_000],
-    ["1 trillion", 1e12],
-    ["$150,000", 150_000],
-    ["$142m", 142_000_000],
-    ["7%", 7],
-    ["2.1x", 2.1],
-    ["2.1×", 2.1],
-    ["12 km", 12],
-    ["5 years", 5],
-    ["30 minutes", 30],
-    ["60 mph", 60],
-    ["  42  ", 42],
-  ])('reads "%s" as %d', (text, value) => {
-    expect(parseGuess(text)).toBe(value);
+  it("reads typed numbers, with commas, scales and units", () => {
+    for (const row of [
+      ["12", 12],
+      ["1.5", 1.5],
+      [".5", 0.5],
+      ["1,500", 1500],
+      ["2,500,000", 2_500_000],
+      ["1.5k", 1500],
+      ["100K", 100_000],
+      ["3m", 3_000_000],
+      ["3 million", 3_000_000],
+      ["2.9 billion", 2_900_000_000],
+      ["2bn", 2_000_000_000],
+      ["1 trillion", 1e12],
+      ["$150,000", 150_000],
+      ["$142m", 142_000_000],
+      ["7%", 7],
+      ["2.1x", 2.1],
+      ["2.1×", 2.1],
+      ["12 km", 12],
+      ["5 years", 5],
+      ["30 minutes", 30],
+      ["60 mph", 60],
+      ["  42  ", 42],
+    ] as const) {
+      const [text, value] = row;
+      expect(parseGuess(text), JSON.stringify(row)).toBe(value);
+    }
   });
 
-  it.each(["", "abc", "eleven", "-5", "1.5.5", "5 apples", "abc-1.5e3", "1e5", "k"])('rejects "%s"', (text) => {
-    expect(parseGuess(text)).toBeNull();
+  it("rejects what isn't a number", () => {
+    for (const row of ["", "abc", "eleven", "-5", "1.5.5", "5 apples", "abc-1.5e3", "1e5", "k"]) {
+      const text = row;
+      expect(parseGuess(text), JSON.stringify(row)).toBeNull();
+    }
   });
 });
 
@@ -162,37 +168,43 @@ describe("scale buttons", () => {
 });
 
 describe("formatValue", () => {
-  it.each([
-    [7, "percent", undefined, "7%"],
-    [33.33, "percent", undefined, "33.3%"],
-    [1_070_000, "dollars", undefined, "$1.07 million"],
-    [2_900_000_000, "dollars", undefined, "$2.9 billion"],
-    [38_000_000_000_000, "dollars", undefined, "$38 trillion"],
-    [450, "dollars", undefined, "$450"],
-    [2.1, "times", undefined, "2.1×"],
-    [440_000, "km", undefined, "440,000 km"],
-    [1969, "year", undefined, "1969"],
-    [13_737, "count", "summits", "13,737 summits"],
-    [42, "count", undefined, "42"],
-  ] as const)("shows %d %s as %s", (value, unit, label, text) => {
-    expect(formatValue(value, unit, label)).toBe(text);
+  it("shows values in their units", () => {
+    for (const row of [
+      [7, "percent", undefined, "7%"],
+      [33.33, "percent", undefined, "33.3%"],
+      [1_070_000, "dollars", undefined, "$1.07 million"],
+      [2_900_000_000, "dollars", undefined, "$2.9 billion"],
+      [38_000_000_000_000, "dollars", undefined, "$38 trillion"],
+      [450, "dollars", undefined, "$450"],
+      [2.1, "times", undefined, "2.1×"],
+      [440_000, "km", undefined, "440,000 km"],
+      [1969, "year", undefined, "1969"],
+      [13_737, "count", "summits", "13,737 summits"],
+      [42, "count", undefined, "42"],
+    ] as const) {
+      const [value, unit, label, text] = row;
+      expect(formatValue(value, unit, label), JSON.stringify(row)).toBe(text);
+    }
   });
 
-  it.each([
-    [1, "1st"],
-    [2, "2nd"],
-    [3, "3rd"],
-    [4, "4th"],
-    [11, "11th"],
-    [12, "12th"],
-    [13, "13th"],
-    [21, "21st"],
-    [22, "22nd"],
-    [47, "47th"],
-    [101, "101st"],
-    [111, "111th"],
-  ])("writes place %d as %s", (n, text) => {
-    expect(formatValue(n, "ordinal")).toBe(text);
+  it("writes places as 1st, 2nd, 3rd…", () => {
+    for (const row of [
+      [1, "1st"],
+      [2, "2nd"],
+      [3, "3rd"],
+      [4, "4th"],
+      [11, "11th"],
+      [12, "12th"],
+      [13, "13th"],
+      [21, "21st"],
+      [22, "22nd"],
+      [47, "47th"],
+      [101, "101st"],
+      [111, "111th"],
+    ] as const) {
+      const [n, text] = row;
+      expect(formatValue(n, "ordinal"), JSON.stringify(row)).toBe(text);
+    }
   });
 });
 

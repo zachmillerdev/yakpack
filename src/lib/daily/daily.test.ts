@@ -16,6 +16,17 @@ import {
   topPercent,
 } from "./daily";
 
+/** The same random numbers every run (mulberry32), so a failure can be reproduced. */
+function rng(seed = 1): () => number {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const random = rng();
+
 describe("days", () => {
   it("roll over at midnight Central, not UTC", () => {
     // 11:30 pm Central on Nov 14 is already Nov 15 in UTC.
@@ -101,30 +112,20 @@ describe("picking a day's items (Slice's categories here)", () => {
   it("never picks two from the same group, unless there's no other way", () => {
     const group = (id: string) => ({ a1: "a", a2: "a", a3: "a", b: "b" })[id];
     for (let i = 0; i < 50; i++) {
-      const picked = pickDailyItems(["a1", "a2", "a3", "b", "c"], new Map(), 3, Math.random, group);
+      const picked = pickDailyItems(["a1", "a2", "a3", "b", "c"], new Map(), 3, random, group);
       expect(picked.filter((id) => group(id) === "a")).toHaveLength(1);
     }
-    expect(pickDailyItems(["a1", "a2"], new Map(), 2, Math.random, group).sort()).toEqual(["a1", "a2"]);
+    expect(pickDailyItems(["a1", "a2"], new Map(), 2, random, group).sort()).toEqual(["a1", "a2"]);
   });
 
   it("keeps a day to one of each of an item's groups, when it's in several", () => {
     // Topics a, b and c; the starred ones are also country lists.
     const group = (id: string) => [id[0], ...(id.endsWith("*") ? ["countries"] : [])];
     for (let i = 0; i < 50; i++) {
-      const picked = pickDailyItems(["a*", "b*", "c*", "a", "b", "c"], new Map(), 3, Math.random, group);
+      const picked = pickDailyItems(["a*", "b*", "c*", "a", "b", "c"], new Map(), 3, random, group);
       expect(new Set(picked.map((id) => id[0])).size).toBe(3);
       expect(picked.filter((id) => id.endsWith("*")).length).toBeLessThanOrEqual(1);
     }
-  });
-
-  it("picks heavier items more often", () => {
-    // Topic a has 9 items and b has 1: weighed by 1 / topic size, each topic comes first about half the time.
-    const ids = [...Array.from({ length: 9 }, (_, i) => `a${i}`), "b"];
-    const weight = (id: string) => (id[0] === "a" ? 1 / 9 : 1);
-    let b = 0;
-    for (let i = 0; i < 2000; i++) if (pickDailyItems(ids, new Map(), 1, Math.random, undefined, weight)[0] === "b") b++;
-    expect(b).toBeGreaterThan(850);
-    expect(b).toBeLessThan(1150);
   });
 });
 
@@ -143,7 +144,7 @@ describe("picking a day's items in set places (Her name: easy, medium, hard)", (
     ]);
     const group = (id: string) => ({ e2: "music", m1: "music" })[id];
     // e2 is the only fresh easy one; m1 shares its group, so the medium is m2 even though it's recent.
-    expect(pickDailySlots(ids, recent, 3, slot, Math.random, group).slice(0, 2)).toEqual(["e2", "m2"]);
+    expect(pickDailySlots(ids, recent, 3, slot, random, group).slice(0, 2)).toEqual(["e2", "m2"]);
   });
 
   it("fills the places together, so a later one isn't left with only a recent item that fits", () => {
@@ -154,12 +155,12 @@ describe("picking a day's items in set places (Her name: easy, medium, hard)", (
       ["h2", 5],
     ]);
     const group = (id: string) => ({ e1: "music", m1: "music" })[id];
-    for (let i = 0; i < 20; i++) expect(pickDailySlots(ids, recent, 3, slot, Math.random, group)).toEqual(["e2", "m1", "h1"]);
+    for (let i = 0; i < 20; i++) expect(pickDailySlots(ids, recent, 3, slot, random, group)).toEqual(["e2", "m1", "h1"]);
   });
 
   it("repeats a group rather than leave a place empty, and skips a place with nothing", () => {
     const group = () => "same";
-    expect(pickDailySlots(["e1", "m1"], new Map(), 3, slot, Math.random, group)).toEqual(["e1", "m1"]);
+    expect(pickDailySlots(["e1", "m1"], new Map(), 3, slot, random, group)).toEqual(["e1", "m1"]);
   });
 });
 

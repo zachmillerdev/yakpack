@@ -325,9 +325,12 @@ const CASES: [string, string, string | null][] = [
 ];
 
 describe("guesses", () => {
-  it.each(CASES)("%s: %s", (category, guess, want) => {
-    const g = animals.judge(guess, category);
-    expect(g.result === "counted" ? g.animal.name : null).toBe(want);
+  it("counts the ways people type an animal, and not what doesn't fit", () => {
+    for (const row of CASES) {
+      const [category, guess, want] = row;
+      const g = animals.judge(guess, category);
+      expect(g.result === "counted" ? g.animal.name : null, JSON.stringify(row)).toBe(want);
+    }
   });
 
   it("scores a vague word no higher than its own animal", () => {

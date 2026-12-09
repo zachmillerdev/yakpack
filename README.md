@@ -188,13 +188,12 @@ The images are in `public/og/` (1200×630). To add a game, add it to `GAMES` in 
 
 ## Tests
 
-Two kinds. The end-to-end tests (`e2e/`, below) play every game in a real browser, and are where screens, rooms and how the parts work together are tested. The unit tests (Vitest, `npm test`) are kept to what e2e can't check well: the rules, every category's and question's data, and the Worker's security and saving. Each test file sits next to the file it tests. There are three sets (`test.projects` in `vite.config.ts`), run one with `npx vitest run --project app`:
+Two kinds. The end-to-end tests (`e2e/`, below) play every game in a real browser, and are where screens, rooms and how the parts work together are tested. The unit tests (Vitest, `npm test`) are only plain code: the rules, every category's and question's data, and picking Daily days. Anything that needs a browser, a room or the API working together belongs in e2e. Unit tests don't depend on timing or chance: random picks use a seeded generator, so a run always gives the same result. Each test file sits next to the file it tests. There are two sets (`test.projects` in `vite.config.ts`), run one with `npx vitest run --project app`:
 
 - `app`: the game rules and data (`src/**/*.test.ts`), in Node.
-- `ui`: the room connection (`src/**/*.test.tsx`), in a stand-in browser (happy-dom).
 - `worker`: the Worker (`worker/**/*.test.ts`), inside Cloudflare's Workers runtime (`@cloudflare/vitest-plugin`).
 
-A data check is one test per rule, run over every category or question, and it fails with a list of everything that breaks the rule ("pixar-box-office: \"Toy Stry\" → null (should be Toy Story)").
+A data check is one test per rule, run over every category or question, and it fails with a list of everything that breaks the rule ("pixar-box-office: \"Toy Stry\" → null (should be Toy Story)"). Lists of examples are one test too, and a failure names the example.
 
 GitHub Actions (`.github/workflows/test.yml`) runs the type check, lint, format check, unit tests and end-to-end tests on every push. A failing check doesn't stop Cloudflare from deploying.
 
@@ -203,19 +202,20 @@ The rules and data, in `src/`:
 - Slice (`games/slice/`): `match.test.ts`, how typed guesses are matched (capitals and punctuation, a missing "the", typos by length, numbers, last names, names marked as a different thing); `categories.test.ts`, every category's data and what counts in it, from `categories.expectations.ts`: per category, guesses that must count (including what's right in context: "Sports" is Wii Sports among Wii games) and guesses that must not ("Zelda" when two Zelda games are on the list). For pick-list categories (`PICK_EXPECTATIONS`), list options that must not count: the real answers just below the top 8 and common wrong guesses (at least 3), plus tied answers that must. **Every new category needs an entry here**, or the tests fail. When a guess that's right in context isn't accepted, add it to the answer's `aliases`; when the matching accepts a different thing with a similar name ("Disneyland Paris" for Disneyland), add it to the answer's `not`. Then add both to `categories.expectations.ts`.
 - Ballpark (`games/ballpark/`): `scoring.test.ts`, scoring and reading typed guesses ("1.5k", "$142m"); `questions.test.ts`, every fixed question's data (a sensible answer for its unit, the unit in the prompt, a source, typing the answer scores full marks); `generated.test.ts`, every generated kind builds valid questions; `pickers.test.ts`, the pick lists and their search; `daily.test.ts`, which questions a Daily can have.
 - Her name (`games/her-name/`): `women.test.ts`, name matching on a small made-up list; `data.test.ts`, the real list (famous names that must match, names that mustn't, categories that must include or leave out someone, and be big enough). Run it after every rebuild.
-- Dibs (`games/dibs/`): `solver.test.ts`, finding words in a grid; `settings.test.ts`, points; `data.test.ts`, the real grids (every hidden word can be traced, no blocked word can, enough theme words).
+- Dibs (`games/dibs/`): `solver.test.ts`, finding words in a grid; `settings.test.ts`, points; `data.test.ts`, the word list and theme words (the build checks every grid's rules itself).
 - Offside (`games/offside/data.test.ts`): well-known players against their real numbers, scoring, and every question's best answer.
 - Betcha (`games/betcha/categories.test.ts`): checking answers and the schedule of face-offs.
 - Think Twice (`games/think-twice/puzzles.test.ts`): the home page's puzzle count.
 - `lib/daily/daily.test.ts`: days in Chicago time, picking a day's items (no repeats, no group twice), Top % and the curve.
-- `lib/rooms/clock.test.ts` and `useRoomSocket.test.tsx`: the server's clock, and the room connection (reconnecting with backoff, the heartbeat, taps made while offline, another tab, errors and leaving), with a stand-in WebSocket (`src/test/socket.ts`).
+- Wildcard (`games/wildcard/data.test.ts`): the real animal list (the ways people type an animal, what mustn't count, tiers and suits).
+- Slice's `middleCut.test.ts`: shortening long names.
+- `lib/rooms/clock.test.ts`: the server's clock.
 
-The Worker, in `worker/`. These get the Worker's bindings from `wrangler.toml`: a local D1 database with every migration applied (`test/setup.ts`), real Durable Objects, and the rate limits. Each test file starts with an empty database. `test/helpers.ts` makes guests (with session cookies). The Claude API key is a stand-in (`test-key`), so no test can call the real API; grading tests fake Claude's replies.
+The Worker, in `worker/`, with a local D1 database with every migration applied (`test/setup.ts`). The Claude API key is a stand-in (`test-key`), so no test can call the real API.
 
-- `session.test.ts` and `auth.test.ts`: guest sessions (only a hash stored, expiry, merged guests, the rate limit) and signing in with Google (a guest becomes the account, tampered sign-ins change nothing, safe return pages, signing out).
-- `api.test.ts`: votes, creating rooms (and the rate limit), grading, the nightly run, unknown addresses.
-- `daily.test.ts` and `her-name.test.ts`: picking days (numbering, no repeats within 21 days), plays counted once, streaks, Top %, and Her name's saved roll calls and Name them all list (bad saves refused).
-- `history.test.ts` and `db.test.ts`: saving games (shared places for ties, no user ids in results, all or nothing) and reading them back.
+- `auth.test.ts`: signing in with Google (a guest becomes the account, keeping its games; tampered sign-ins change nothing; safe return pages; signing out). E2e can't reach Google's page, so this stays here. `test/helpers.ts` makes guests for it.
+- `daily.test.ts`: picking days (numbering, no repeats within 21 days, Ballpark's kinds, the Daily pie's families).
+- `her-name-featured.test.ts`: the Woman of the day's photo and Claude's check.
 
 ### End-to-end tests
 

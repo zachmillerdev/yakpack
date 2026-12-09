@@ -37,8 +37,7 @@ describe("every category", () => {
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 
-  // Around a second here: every name tried against every note. More time, for slower CI machines.
-  it("has a note of one sentence at most, naming no answer", { timeout: 20_000 }, () => {
+  it("has a note of one sentence at most, naming no answer", () => {
     // The note shows while the category is played, so it mustn't give anything away.
     const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const bad = problems(
@@ -50,7 +49,10 @@ describe("every category", () => {
           const option = c.list ? LISTS[c.list].options.find((o) => o.id === a.id) : undefined;
           return [a.label, ...(a.aliases ?? []), ...(option ? [option.name] : [])];
         });
-        const named = names.filter((n) => n.length >= 3 && new RegExp(`(^|[^\\p{L}])${esc(n)}($|[^\\p{L}])`, "iu").test(note));
+        const lower = note.toLowerCase();
+        const named = names.filter(
+          (n) => n.length >= 3 && lower.includes(n.toLowerCase()) && new RegExp(`(^|[^\\p{L}])${esc(n)}($|[^\\p{L}])`, "iu").test(note),
+        );
         return [...(sentences > 1 ? [`${sentences} sentences`] : []), ...named.map((n) => `names ${n}`)];
       },
     );

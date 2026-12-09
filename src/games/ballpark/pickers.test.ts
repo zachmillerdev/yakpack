@@ -6,38 +6,43 @@ import { LATEST_PRESIDENT, PRESIDENTS } from "./presidents";
 
 const kinds = Object.keys(PICKERS) as PickKind[];
 
-describe.each(kinds)("the %s list", (kind) => {
-  const { options } = PICKERS[kind];
+describe("the pick lists", () => {
+  const each = (check: (kind: PickKind, options: (typeof PICKERS)[PickKind]["options"]) => void) => {
+    for (const kind of kinds) check(kind, PICKERS[kind].options);
+  };
+  it("has unique ids and names", () =>
+    each((_, options) => {
+      const ids = options.map((o) => o.id);
+      expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+      const names = options.map((o) => o.name.toLowerCase());
+      expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+    }));
 
-  it("has unique ids and names", () => {
-    const ids = options.map((o) => o.id);
-    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
-    const names = options.map((o) => o.name.toLowerCase());
-    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
-  });
+  it("finds every option by its name and each of its other names", () =>
+    each((kind, options) => {
+      for (const o of options) {
+        expect(findOption(kind, o.name)?.id, o.name).toBe(o.id);
+        for (const alias of o.aliases) expect(findOption(kind, alias)?.id, alias).toBe(o.id);
+      }
+    }));
 
-  it("finds every option by its name and each of its other names", () => {
-    for (const o of options) {
-      expect(findOption(kind, o.name)?.id, o.name).toBe(o.id);
-      for (const alias of o.aliases) expect(findOption(kind, alias)?.id, alias).toBe(o.id);
-    }
-  });
+  it("has a number for every option", () =>
+    each((kind, options) => {
+      for (const o of options) {
+        const v = PICKERS[kind].value(o.id, 1);
+        expect(Number.isFinite(v), o.name).toBe(true);
+        expect(v!).toBeGreaterThan(0);
+      }
+    }));
 
-  it("has a number for every option", () => {
-    for (const o of options) {
-      const v = PICKERS[kind].value(o.id, 1);
-      expect(Number.isFinite(v), o.name).toBe(true);
-      expect(v!).toBeGreaterThan(0);
-    }
-  });
-
-  it("suggests each option when its name is typed", () => {
-    for (const o of options)
-      expect(
-        suggestOptions(kind, o.name, 50).map((s) => s.id),
-        o.name,
-      ).toContain(o.id);
-  });
+  it("suggests each option when its name is typed", () =>
+    each((kind, options) => {
+      for (const o of options)
+        expect(
+          suggestOptions(kind, o.name, 50).map((s) => s.id),
+          o.name,
+        ).toContain(o.id);
+    }));
 });
 
 describe("findOption", () => {

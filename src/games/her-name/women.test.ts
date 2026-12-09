@@ -10,31 +10,37 @@ const women = parseWomen(FAKE_WOMEN);
 const find = (s: string) => women.find(s)?.name ?? null;
 
 describe("finding a woman", () => {
-  it.each([
-    ["Marie Curie", "Marie Curie"],
-    ["  marie   CURIE! ", "Marie Curie"],
-    ["Maria Sklodowska-Curie", "Marie Curie"],
-    ["Beyonce", "Beyoncé"],
-    ["Queen Bey", "Beyoncé"],
-    ["Cleopatra", "Cleopatra"],
-    ["Ruth Ginsburg", "Ruth Bader Ginsburg"],
-    ["Frida Khalo", "Frida Kahlo"],
-    ["Rosalind Frankin", "Rosalind Franklin"],
-    ["Ada Lovlace", "Ada Lovelace"],
-  ])("counts %j as %s", (typed, name) => {
-    expect(find(typed)).toBe(name);
+  it("counts names typed with typos, accents and other names", () => {
+    for (const row of [
+      ["Marie Curie", "Marie Curie"],
+      ["  marie   CURIE! ", "Marie Curie"],
+      ["Maria Sklodowska-Curie", "Marie Curie"],
+      ["Beyonce", "Beyoncé"],
+      ["Queen Bey", "Beyoncé"],
+      ["Cleopatra", "Cleopatra"],
+      ["Ruth Ginsburg", "Ruth Bader Ginsburg"],
+      ["Frida Khalo", "Frida Kahlo"],
+      ["Rosalind Frankin", "Rosalind Franklin"],
+      ["Ada Lovlace", "Ada Lovelace"],
+    ]) {
+      const [typed, name] = row;
+      expect(find(typed), JSON.stringify(row)).toBe(name);
+    }
   });
 
-  it.each([
-    ["a lone surname, even if listed as another name", "Curie"],
-    ["a lone first name", "Marie"],
-    ["a typo in a one-word name", "Cleopatre"],
-    ["too many typos", "Fredda Kaloh"],
-    ["the wrong first letter", "Grida Kahlo"],
-    ["someone not on the list", "Taylor Swift"],
-    ["nothing", "  "],
-  ])("doesn't count %s", (_, typed) => {
-    expect(find(typed)).toBeNull();
+  it("doesn't count vague names, too many typos or people not on the list", () => {
+    for (const row of [
+      ["a lone surname, even if listed as another name", "Curie"],
+      ["a lone first name", "Marie"],
+      ["a typo in a one-word name", "Cleopatre"],
+      ["too many typos", "Fredda Kaloh"],
+      ["the wrong first letter", "Grida Kahlo"],
+      ["someone not on the list", "Taylor Swift"],
+      ["nothing", "  "],
+    ]) {
+      const [_, typed] = row;
+      expect(find(typed), JSON.stringify(row)).toBeNull();
+    }
   });
 
   it("counts a one-word other name only when it belongs to one woman", () => {
@@ -120,19 +126,22 @@ describe("categories and tiers", () => {
 });
 
 describe("a round's prompt", () => {
-  it.each([
-    ["scientists", "Name women who are"],
-    ["american", "Name women who are"],
-    ["died-before-40", "Name women who"],
-    ["born-in-africa", "Name women who"],
-    ["leaders-spouses", "Name women who"],
-    ["lived-to-90", "Name women who"],
-    ["letter-m", "Name women whose"],
-    ["matching-initials", "Name women with"],
-    ["one-name", "Name women who are"],
-    ["three-names", "Name women with"],
-    ["word-first-names", "Name women whose"],
-  ])("%s reads %j", (id, lead) => {
-    expect(promptLead(getCategory(id)!)).toBe(lead);
+  it("starts each round's prompt to fit its category", () => {
+    for (const row of [
+      ["scientists", "Name women who are"],
+      ["american", "Name women who are"],
+      ["died-before-40", "Name women who"],
+      ["born-in-africa", "Name women who"],
+      ["leaders-spouses", "Name women who"],
+      ["lived-to-90", "Name women who"],
+      ["letter-m", "Name women whose"],
+      ["matching-initials", "Name women with"],
+      ["one-name", "Name women who are"],
+      ["three-names", "Name women with"],
+      ["word-first-names", "Name women whose"],
+    ]) {
+      const [id, lead] = row;
+      expect(promptLead(getCategory(id)!), JSON.stringify(row)).toBe(lead);
+    }
   });
 });
