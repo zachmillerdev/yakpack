@@ -13,10 +13,10 @@ export const ROUND_SECONDS = 30;
  * scores its tier's points. `square` is its square in the share text.
  */
 export const TIERS = [
-  { name: "Common", points: 10, minViews: 2000, square: "⬜" },
-  { name: "Uncommon", points: 20, minViews: 400, square: "🟦" },
-  { name: "Rare", points: 35, minViews: 80, square: "🟪" },
-  { name: "Ultra rare", points: 60, minViews: 15, square: "🟥" },
+  { name: "Famous", points: 10, minViews: 5000, square: "⬜" },
+  { name: "Common", points: 20, minViews: 1000, square: "🟦" },
+  { name: "Rare", points: 35, minViews: 200, square: "🟪" },
+  { name: "Exotic", points: 60, minViews: 40, square: "🟥" },
   { name: "Wildcard", points: 100, minViews: 0, square: "🃏" },
 ] as const;
 
@@ -26,8 +26,8 @@ export const NO_ANSWER_SQUARE = "⬛";
 export type TierIndex = 0 | 1 | 2 | 3 | 4;
 
 /**
- * An animal's tier from its views. Breed lists have their own cutoffs (`cutoffs`, the least views for Common,
- * Uncommon, Rare and Ultra rare), since dog, horse and cat breeds are read very differently.
+ * An animal's tier from its views. Breed lists have their own cutoffs (`cutoffs`, the least views for Famous,
+ * Common, Rare and Exotic), since dog, horse and cat breeds are read very differently.
  */
 export function tierOf(views: number, cutoffs?: readonly number[]): TierIndex {
   const mins = cutoffs ?? TIERS.slice(0, 4).map((t) => t.minViews);

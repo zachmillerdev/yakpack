@@ -458,5 +458,5 @@ export const PLACES = new Set(
 );
 
 // Breeds have their own tiers, by rank within each list (dog, horse and cat breeds are read very differently): the
-// share of each list in Common, Uncommon, Rare and Ultra rare, the rest Wildcard.
-export const BREED_TIER_SHARES = [0.05, 0.15, 0.3, 0.3];
+// share of each list in Famous, Common, Rare and Exotic, the rest Wildcard.
+export const BREED_TIER_SHARES = [0.01, 0.07, 0.17, 0.3];

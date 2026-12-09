@@ -353,7 +353,7 @@ describe("guesses", () => {
     expect(cephalopods.length).toBe(new Set(cephalopods).size);
   });
 
-  it("counts pets and farm animals in every place, as Common, but never as a top answer", () => {
+  it("counts pets and farm animals in every place, as Famous, but never as a top answer", () => {
     expect(animals.judge("golden hamster", "mammal-of-ie")).toMatchObject({ result: "counted", points: TIERS[0].points });
     expect(animals.topIn("mammal-of-ie", 25).map((a) => a.name)).not.toContain("Dog");
     expect(animals.judge("dog", "animal-of-aq").result).toBe("no-fit");
@@ -361,7 +361,7 @@ describe("guesses", () => {
 
   it("scores by how well known the animal is, whatever name was typed", () => {
     const lion = animals.judge("panthera leo", "mammal");
-    expect(lion).toMatchObject({ result: "counted", points: TIERS[0].points });
+    expect(lion).toMatchObject({ result: "counted", points: TIERS[1].points });
   });
 
   it("scores two animals with the same name as one", () => {

@@ -24,7 +24,7 @@
   --cream: #fbf6e9; /* the cards */
   --ink: #1d1d27; /* text on a card */
   --card-back: repeating-linear-gradient(45deg, #b8293f 0 6px, #a52338 6px 12px);
-  /* The five tiers' card colors: Common, Uncommon, Rare, Ultra rare (the wildcard's gold is drawn on its own). */
+  /* The five tiers' card colors: Famous, Common, Rare, Exotic (the wildcard's gold is drawn on its own). */
   --t0: #8d8f9e;
   --t1: #2f74d0;
   --t2: #8a3ed6;

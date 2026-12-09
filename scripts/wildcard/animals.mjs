@@ -208,7 +208,7 @@ const EXTRA_PLACES_BY_ANIMAL = {
   "Great white shark": "ZA US MX AU NZ CL JP",
   "Nine-banded armadillo": "US MX",
 };
-// Pets and farm animals kept in every country: they count in every place round, as Common whatever their views
+// Pets and farm animals kept in every country: they count in every place round, as Famous whatever their views
 // (the game reads `everywhere` in animals.json), and are never a place's top answers.
 export const EVERYWHERE = [
   "Dog",

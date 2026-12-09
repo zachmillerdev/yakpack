@@ -1268,7 +1268,7 @@ const categoryList = categories
     for (const id of s) catsOf.get(id).push(i);
     const [known, famous] = fame(s);
     const group = Object.keys(OVERLAP_GROUPS).find((g) => OVERLAP_GROUPS[g].includes(cat.id));
-    // Breed tiers: the views a day an answer needs for Common, Uncommon, Rare and Ultra rare (see BREED_TIER_SHARES).
+    // Breed tiers: the views a day an answer needs for Famous, Common, Rare and Exotic (see BREED_TIER_SHARES).
     let tiers;
     if (cat.kind === "breed") {
       const views = s.map(viewsOf).sort((a, b) => b - a);
