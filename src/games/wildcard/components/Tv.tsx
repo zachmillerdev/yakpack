@@ -146,7 +146,7 @@ function TvRound({ room }: { room: RoomView }) {
           </span>
         )}
       </div>
-      <div className={tv.table} style={{ ["--seats" as string]: Math.max(4, players.length) }}>
+      <div className={tv.table} style={{ ["--seats" as string]: players.length }}>
         {players.map((p) => (
           <div key={p.id} className={tv.seat}>
             {p.answered ? (
@@ -183,14 +183,14 @@ function TvReveal({ room, onDone }: { room: RoomView; onDone: () => void }) {
     return (
       <div className={tv.round}>
         <h2 className={tv.title}>{category?.title}</h2>
-        <div style={{ ["--seats" as string]: Math.max(4, room.players.length) }} className={tv.bigTable}>
+        <div style={{ ["--seats" as string]: room.players.length }} className={tv.bigTable}>
           <CardTable room={room} you="" flipped={reveal.flipped} latest={reveal.latest} big />
         </div>
       </div>
     );
   return (
     <div className={tv.standings}>
-      <Standings room={room} you="" title={`Standings after round ${room.index + 1} · ${category?.title ?? ""}`} answers />
+      <Standings room={room} you="" title={`Standings · ${category?.title ?? ""}`} answers />
     </div>
   );
 }

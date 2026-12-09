@@ -76,8 +76,11 @@ test("two players play a room from the lobby to the final points", async ({ brow
     await guess(bob, answerFor(category, 1).name);
     // The reveal, then each player opens the standings, with everyone's answers; only the host moves on.
     for (const page of [ann, bob]) await page.getByRole("button", { name: "See standings" }).click();
-    for (const page of [ann, bob]) await expect(page.getByText(`Standings after round ${round}`)).toBeVisible();
-    await expect(bob.getByRole("list").getByText(mine.name, { exact: true })).toBeVisible();
+    for (const page of [ann, bob]) await expect(page.getByText("Standings", { exact: true })).toBeVisible();
+    // (Answers show in the standings on wider screens only: a phone has no room.)
+    const shown = bob.getByRole("list").getByText(mine.name, { exact: true });
+    if (bob.viewportSize()!.width > 520) await expect(shown).toBeVisible();
+    else await expect(shown).toBeHidden();
     await expect(bob.getByText("Waiting for Ann to go on…")).toBeVisible();
     await ann.getByRole("button", { name: round < 5 ? "Next round" : "See the winner" }).click();
   }

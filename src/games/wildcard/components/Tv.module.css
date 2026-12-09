@@ -101,11 +101,17 @@
   gap: 22px;
 }
 
+/* The category in the middle, the clock at the right. */
 .roundHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 24px;
+  position: relative;
+  padding: 0 110px;
+  text-align: center;
+}
+
+.roundHead .clock {
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 
 .title {
@@ -172,6 +178,14 @@
   font-size: 2.4rem;
 }
 
+/* A TV's old browser (Chromium 87) has no aspect-ratio: the cards' height, for their 120px width. */
+@supports not (aspect-ratio: 1 / 1) {
+  .check,
+  .thinking {
+    height: 168px;
+  }
+}
+
 .thinking {
   justify-content: center;
   background: transparent;
@@ -189,6 +203,21 @@
 }
 
 /* The standings, and the end */
+/* Plenty of room between the columns: a TV has it. */
+.standings ol,
+.standings ol li {
+  column-gap: 28px;
+}
+@supports (grid-template-columns: subgrid) {
+  .standings ol li {
+    column-gap: normal;
+  }
+}
+
+.round > .title {
+  text-align: center;
+}
+
 .standings {
   flex: 1;
   min-height: 0;

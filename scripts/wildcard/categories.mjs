@@ -158,13 +158,17 @@ const EN = "Q96377276";
 const CR = "Q219127";
 const VU = "Q278113";
 const EX = "Q237350";
-const endangered = (c) => union(c.status(EN), c.status(CR));
+// Endangered means any IUCN "threatened" status (Vulnerable and up): no one knows the difference between them.
+const endangered = (c) => union(c.status(VU), c.status(EN), c.status(CR));
 const elton = (rows, test) => (c) => where(rows(c), test);
 const bird = (c) => c.elton.bird;
 const mam = (c) => c.elton.mammal;
 const pan = (c) => c.pantheria;
 const avo = (c) => c.avonet;
 const sum = (r, keys) => keys.reduce((t, k) => t + (num(r[k]) ?? 0), 0);
+
+// Categories kept only for saved games and Daily lineups, never picked again: Endangered took them in.
+export const RETIRED = ["critically-endangered", "vulnerable"];
 
 export const TRAIT_CATEGORIES = [
   ["endangered", "Endangered animal", "status", endangered],

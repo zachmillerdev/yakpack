@@ -198,6 +198,10 @@ const CASES: [string, string, string | null][] = [
   ["critically-endangered", "orangutan", "Orangutan"],
   ["endangered", "elephant", "Elephant"],
   ["vulnerable", "bear", null],
+  // Endangered is any threatened status: Vulnerable ones count, Near threatened ones don't.
+  ["endangered", "giant panda", "Giant panda"],
+  ["endangered", "cheetah", "Cheetah"],
+  ["endangered-of-za", "white rhino", null],
   ["mammal-under-100g", "shrew", "Shrew"],
   ["insect-eating-mammal", "shrew", "Shrew"],
   ["insect-eating-mammal", "mole", "Mole"],

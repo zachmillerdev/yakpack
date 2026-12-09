@@ -64,6 +64,7 @@ import {
   PLACE_KINDS,
   NARROW_PLACE_KINDS,
   PLACES,
+  RETIRED,
   PLACE_PAIRS,
   ENDANGERED_PLACE,
   TRAIT_CATEGORIES,
@@ -1185,7 +1186,9 @@ const passes = (cat) => {
   return cat.kind !== "place" || (known >= PLACE_BAR.known && famous >= PLACE_BAR.famous);
 };
 const retired = new Set(
-  categories.filter((cat) => (!passes(cat) || previous.get(cat.id)?.retired) && previous.has(cat.id)).map((cat) => cat.id),
+  categories
+    .filter((cat) => (!passes(cat) || RETIRED.includes(cat.id) || previous.get(cat.id)?.retired) && previous.has(cat.id))
+    .map((cat) => cat.id),
 );
 for (const [id] of previous) if (!members.has(id)) throw new Error(`Category ${id} is gone: saved games use it`);
 const categoryList = categories

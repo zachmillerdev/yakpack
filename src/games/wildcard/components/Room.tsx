@@ -456,7 +456,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
   return (
     <>
       <RoundHead room={room} />
-      <Standings room={room} you={you} title={`Standings after round ${room.index + 1}`} answers />
+      <Standings room={room} you={you} title="Standings" answers />
       {isHost ? (
         <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => send({ type: "next" })} autoFocus>
           {last ? "See the winner" : "Next round"}
