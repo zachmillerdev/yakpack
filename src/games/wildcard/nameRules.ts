@@ -42,7 +42,7 @@ const PLACE = new RegExp(`\\b(${PLACE_WORDS})\\b`);
 const BODY_PART =
   /\b(tailed|headed|billed|throated|eyed|footed|legged|necked|bellied|backed|breasted|winged|nosed|eared|toothed|horned|crowned|capped|faced|chinned|lipped|beaked|finned)\b|\b(?!hawthorn\b|plymouth\b)[a-z]{3,}(horn|head|tail|bill|neck|back|beak|tooth|nose|foot|(?<!o)wing|throat|belly|mouth|eye)\b/;
 // Words that start a word of the name, so compounds count too (Bighorn, Kingfisher, Swordfish, Dragonfly).
-const SIZE = /\b(giant|great|little|lesser|least|pygmy|pigmy|dwarf|big|small|large|tiny)/;
+const SIZE = /\b(giant|great|little|lesser|least|pygmy|pigmy|dwarf|big|small|large|tiny|colossal|medium|midget|miniature|mini\b)/;
 const DIRECTION = /\b(north|south|east|west)/;
 const ROYAL = /\b(king|queen(?!sland)|emperor|empress|prince|princess|royal|regal|monarch|sultan|pharaoh|duke|duchess)/;
 const MYTH =
