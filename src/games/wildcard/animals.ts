@@ -248,7 +248,14 @@ export function parseAnimals(file: AnimalsFile): Animals {
     if (test) {
       if (match.latin || rows[match.i][4].includes(match.name) || !test(match.name, words)) return { result: "no-fit", animal };
       if (!test(normalizeName(answer.name), words)) answer = { ...answer, name: match.name[0].toUpperCase() + match.name.slice(1) };
-    }
+    } else if (
+      // A Latin card typed by an English name (stonefish for Synanceia) shows the name typed.
+      answer.index === match.i &&
+      !match.latin &&
+      !rows[match.i][4].includes(match.name) &&
+      rows[match.i][4].includes(normalizeName(answer.name))
+    )
+      answer = { ...answer, name: match.name[0].toUpperCase() + match.name.slice(1) };
     const tier = tierOf(views, getCategory(categoryId)?.tiers);
     return { result: "counted", animal: answer, tier, points: TIERS[tier].points };
   };

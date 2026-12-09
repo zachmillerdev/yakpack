@@ -243,6 +243,33 @@ const CASES: [string, string, string | null][] = [
   ["fish", "unicornfish", "Unicornfish"],
   ["beetle", "longhorn", "Longhorn beetle"],
   ["place-name", "siamese fighting fish", "Siamese fighting fish"],
+  // A Latin card shows the English name typed.
+  ["fish", "stonefish", "Stonefish"],
+  ["songbird", "weaver", "Weaver"],
+  ["crustacean", "true crab", "True crab"],
+  // Birds the 2019 range maps miss, by new names or as groups.
+  ["animal-of-de", "eurasian goshawk", "Eurasian goshawk"],
+  ["animal-of-us", "double crested cormorant", "Double-crested cormorant"],
+  ["animal-of-gb", "plover", "Plover"],
+  ["animal-of-us", "tern", "Tern"],
+  ["animal-of-ec", "darwins finch", "Darwin's finches"],
+  ["bird-of-africa", "weaver", "Weaver"],
+  ["animal-of-ca", "duck", "Duck"],
+  ["animal-of-gb", "goose", "Goose"],
+  // Breeds by the plain word, and dogs Wikidata files outside "dog breed".
+  ["dog-breed", "havanese", "Havanese dog"],
+  ["dog-breed", "dalmatian", "Dalmatian dog"],
+  ["bird", "dalmatian", "Dalmatian pelican"],
+  ["cat-breed", "abyssinian", "Abyssinian cat"],
+  ["horse-breed", "friesian", "Friesian horse"],
+  ["dog-breed", "springer spaniel", "English Springer Spaniel"],
+  ["horse-breed", "miniature horse", "American Miniature Horse"],
+  ["dog-breed", "pomeranian", "Pomeranian dog"],
+  ["dog-breed", "labradoodle", "Labradoodle"],
+  ["dog-breed", "cockapoo", "Cockapoo"],
+  // Seabirds roam whole oceans, though their maps show only nesting islands.
+  ["tiny-range-bird", "wilsons storm petrel", null],
+  ["tiny-range-bird", "great frigatebird", null],
 ];
 
 describe("guesses", () => {
@@ -294,6 +321,8 @@ describe("guesses", () => {
     expect(animals.judge("mammal", "mammal").result).toBe("too-broad");
     expect(animals.judge("ostrich", "bird-of-prey").result).toBe("no-fit");
     expect(animals.judge("zzzz", "mammal").result).toBe("unknown");
+    expect(animals.judge("tabby", "cat-breed").result).toBe("unknown");
+    expect(animals.judge("pinto", "horse-breed").result).toBe("unknown");
   });
 });
 

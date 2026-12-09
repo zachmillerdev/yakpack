@@ -187,6 +187,15 @@ const EXTRA_PLACES_BY_ANIMAL = {
   "Loggerhead sea turtle": "TR",
   "American mink": "IS",
   "Colossal squid": "AQ",
+  "Darwin's finches": "EC",
+  // Wikidata items too new for GBIF ids and named since the 2019 BirdLife maps.
+  "Eurasian goshawk": "GB IE FR ES PT IT DE NL NO SE FI DK CH AT PL GR HR RO TR RU MA KZ MN CN JP KR",
+  "American goshawk": "US CA MX",
+  "Double-crested cormorant": "US CA MX CU BZ",
+  // Wild ducks and geese live almost everywhere (they're in NO_PLACES for their farm kin).
+  Duck: "US CA MX CU CR PA BZ CO EC PE BR VE BO AR CL GL IS GB IE FR ES PT IT DE NL NO SE FI DK CH AT PL GR HR RO TR RU ZA KE TZ UG RW BW NA ZM ZW MG EG MA ET CD CM GA IN CN JP KR TW TH VN MY ID PH LK NP MN IL SA BD MM KH KZ AU NZ PG FJ",
+  Goose:
+    "US CA MX CU CR PA BZ CO EC PE BR VE BO AR CL GL IS GB IE FR ES PT IT DE NL NO SE FI DK CH AT PL GR HR RO TR RU ZA KE TZ UG RW BW NA ZM ZW MG EG MA ET CD CM GA IN CN JP KR TW TH VN MY ID PH LK NP MN IL SA BD MM KH KZ AU NZ PG",
   "Goliath birdeater": "BR VE",
   "Tsetse fly": "KE TZ UG ZM ZW BW CD CM GA ET",
   "Amur leopard": "RU CN",
@@ -211,6 +220,7 @@ export const STATUS_FIXES = { "Amur leopard": "Q219127" };
 // (Coccinellidae → Ladybug). Animals a FAMOUS or NICKNAMES word points to show that word, unless listed here.
 // Title → shown name. The shown name also counts as a typed name.
 export const SHOWN = {
+  Ploceidae: "Weaver",
   "Lampyris noctiluca": "Glow-worm",
   "Naso (fish)": "Unicornfish",
   "Vipera aspis": "Asp viper",
@@ -781,9 +791,18 @@ export const ALSO = {
   "daddy long legs": ["Tipulidae", "Pholcidae", "Opiliones"],
   // The fish, the asp viper, or Cleopatra's snake.
   asp: ["Asp (fish)", "Vipera aspis", "Egyptian cobra"],
+  // The dog, else the pelican.
+  dalmatian: ["Dalmatian dog", "Dalmatian pelican"],
 };
 
 export const NICKNAMES = {
+  // Breeds by the plain word, where their titles add "dog", "cat" or "horse".
+  havanese: "Havanese dog",
+  dalmatian: "Dalmatian dog",
+  abyssinian: "Abyssinian cat",
+  friesian: "Friesian horse",
+  "springer spaniel": "English Springer Spaniel",
+  "miniature horse": "American Miniature Horse",
   howler: "Howler monkey",
   longhorn: "Longhorn beetle",
   elefant: "Elephant",
@@ -849,6 +868,19 @@ export const BLOCKED_NAMES = [
   "women",
   "person",
   "persons",
+  // Coat colours and patterns, not breeds.
+  "tabby",
+  "calico",
+  "tortie",
+  "tuxedo",
+  "pinto",
+  "palomino",
+  "piebald",
+  "skewbald",
+  "brindle",
+  "merle",
+  "dapple",
+  "roan",
 ];
 
 // Redirects about something other than the animal itself (its meat, attacks, place in culture, body parts…).

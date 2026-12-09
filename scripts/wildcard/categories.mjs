@@ -145,9 +145,9 @@ export const GROUP_CATEGORIES = [
 ];
 
 // ── Breeds (scored by their own fame) ─────────────────────────────────
-// Breed kind (queries.mjs BREEDS) → category.
+// Breed kinds (queries.mjs BREEDS) → category. Dogs include varieties (Pomeranian) and crossbreeds (Labradoodle).
 export const BREED_CATEGORIES = [
-  ["dog-breed", "Dog breed", "Q39367"],
+  ["dog-breed", "Dog breed", "Q39367 Q15852455 Q38547 Q7228510"],
   ["horse-breed", "Horse breed", "Q1160573"],
   ["cat-breed", "Cat breed", "Q43577"],
 ];
@@ -275,11 +275,13 @@ export const TRAIT_CATEGORIES = [
     "tiny-range-bird",
     "Bird found in a tiny range",
     "bird",
-    // Penguins' ranges are only their nesting islands, though they roam whole oceans.
+    // Seabirds' ranges (penguins, storm petrels, frigatebirds) are only their nesting islands, though they roam
+    // whole oceans.
     (c) =>
       minus(
         where(avo(c), (r) => (num(r["Range.Size"]) ?? 0) > 0 && num(r["Range.Size"]) < 50_000),
         c.g("Sphenisciformes"),
+        c.cat("seabird"),
       ),
   ],
 ];

@@ -9,6 +9,10 @@ const POPULAR = "?t wikibase:sitelinks ?s . FILTER(?s >= 5)"; // Covered by at l
 // domestic forms; build.mjs falls back to the second title if the first has no article.
 export const BREEDS = {
   Q39367: ["Dog"],
+  // Dogs Wikidata files outside "dog breed": varieties (Pomeranian) and crossbreeds (Labradoodle, Maltipoo).
+  Q15852455: ["Dog"],
+  Q38547: ["Dog"],
+  Q7228510: ["Dog"],
   Q1160573: ["Horse"],
   Q43577: ["Cat"],
   Q12045585: ["Cattle"],

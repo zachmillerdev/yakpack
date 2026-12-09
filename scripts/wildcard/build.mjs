@@ -545,7 +545,10 @@ for (const [t, kind, title] of breedRows) {
   if (species) breedOf.set(t, species);
 }
 for (const [id, title, kind] of BREED_CATEGORIES) {
-  members.set(id, new Set([...animals.values()].filter((a) => a.kind === "breed" && a.breedKind === kind).map((a) => a.id)));
+  members.set(
+    id,
+    new Set([...animals.values()].filter((a) => a.kind === "breed" && kind.split(" ").includes(a.breedKind)).map((a) => a.id)),
+  );
   categories.push({ id, title, kind: "breed" });
 }
 
@@ -794,7 +797,9 @@ for (const id of bogus) delete sightings[id];
 if (bogus.size) console.log(`  GBIF: ${bogus.size} lookups were every animal's sightings; dropped`);
 if (FETCH_GBIF) {
   // Animals not in the lists (genera, subspecies, out-of-date ids), one at a time if read 5+ times a day.
-  const todo = [...gbifId].filter(([id]) => !(id in sightings) && viewsOf(id) >= 5 && !g("Aves").has(id) && !pre.has(id));
+  const todo = [...gbifId].filter(
+    ([id]) => !(id in sightings) && viewsOf(id) >= 5 && !(g("Aves").has(id) && birdsMapped.has(id)) && !pre.has(id),
+  );
   console.log(`  GBIF: ${todo.length} animals to fetch (${Object.keys(sightings).length} cached)`);
   await pool(todo, async ([id, key]) => {
     const counts = facet(await gbif(gbifUrl(key)));
@@ -876,6 +881,16 @@ for (const [typed, title] of Object.entries(FAMOUS))
 // A species takes places only from its own subspecies (Lion from the Asiatic lion): American bison, the "buffalo",
 // isn't an animal of Kenya for its African buffalo. Its word counts as the look-alikes instead (see also, below).
 const SPECIES_OR_BELOW = new Set(["species", "subspecies", "variety", "form"]);
+const GENUS_OR_BELOW = new Set(["genus", "subgenus", "species", "subspecies", "variety", "form"]);
+// A group with an English title and no common-name item (Plover, Tern: subfamilies whose species Wikidata files under
+// genera, not under them) is its own word, for places only: its traits still come from the species below it.
+const ownWord = new Set();
+for (const id of taxa) {
+  const a = animals.get(id);
+  if (wordsFor.has(id) || !a.rank || GENUS_OR_BELOW.has(a.rank) || TOO_BROAD_RANKS.includes(a.rank) || !isEnglish(id)) continue;
+  wordsFor.set(id, new Set([stripNote(a.title).toLowerCase()]));
+  ownWord.add(id);
+}
 const lookalikes = new Map(); // word → ids of other species it could mean (robin → American robin)
 const extinctNow = statusOf.get("Q237350") ?? new Set();
 const kin = new Map(); // group id → the species named by its word (Gorilla → Western gorilla, Eastern gorilla)
@@ -886,6 +901,8 @@ for (const [id, ws] of wordsFor) {
   if (species && !sci) continue;
   const cats = livingGroups.filter((cat) => members.get(cat).has(id));
   if (!cats.length) continue;
+  // A title word takes a country two of its species share, not one stray (a vagrant auk in Austria).
+  const tally = new Map();
   for (const base of ws) {
     const sing = base.endsWith("s") && !base.endsWith("ss") ? base.slice(0, -1) : base;
     const pattern = new RegExp(`(^|[ -])${sing.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?$`);
@@ -896,10 +913,15 @@ for (const [id, ws] of wordsFor) {
         (lookalikes.get(base) ?? lookalikes.set(base, new Set()).get(base)).add(m);
         continue;
       }
-      if (!species && animals.get(m).rank === "species" && !extinctNow.has(m)) (kin.get(id) ?? kin.set(id, new Set()).get(id)).add(m);
-      for (const iso of where.get(m) ?? []) placeAdd(iso, id);
+      if (!species && !ownWord.has(id) && animals.get(m).rank === "species" && !extinctNow.has(m))
+        (kin.get(id) ?? kin.set(id, new Set()).get(id)).add(m);
+      for (const iso of where.get(m) ?? []) {
+        if (ownWord.has(id)) tally.set(iso, (tally.get(iso) ?? 0) + 1);
+        else placeAdd(iso, id);
+      }
     }
   }
+  for (const [iso, n] of tally) if (n >= 2) placeAdd(iso, id);
 }
 // A genus or family with no word kin has the living species below it (Bee-eater: all the bee-eaters). Word kin go
 // first: the species named "… barn owl" are what "barn owl" means, not all of Tyto.
@@ -1089,7 +1111,6 @@ for (const [typed, title] of [...Object.entries(FAMOUS), ...Object.entries(NICKN
 }
 // What a card shows: the title, or an English name for a Latin title (see SHOWN). A Latin group's FAMOUS word works
 // too (pigeon → Columbidae shows "Pigeon"); a genus or species keeps its own name (Tyrannosaurus, not "T rex").
-const GENUS_OR_BELOW = new Set(["genus", "subgenus", "species", "subspecies", "variety", "form"]);
 const latinTitle = (id) => {
   const a = animals.get(id);
   return a.kind === "taxon" && !!a.sci && stripNote(a.title).toLowerCase() === a.sci.toLowerCase();
