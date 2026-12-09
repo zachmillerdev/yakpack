@@ -188,10 +188,14 @@ export default function Reveal({
               +{step.points}
               {step.finders.length > 1 && " each"} · {namesOf(step.finders)}
             </small>
-            {step.rare && <span className={styles.revealTheme}>Only {nameOf(step.finders[0])} ×2</span>}
-            {step.theme && (
-              <span className={styles.revealTheme}>
-                <span aria-hidden="true">{theme?.emoji}</span> Theme word ×2
+            {(step.rare || step.theme) && (
+              <span className={styles.revealTags}>
+                {step.rare && <span className={styles.revealTheme}>Only {nameOf(step.finders[0])} ×2</span>}
+                {step.theme && (
+                  <span className={styles.revealTheme}>
+                    <span aria-hidden="true">{theme?.emoji}</span> Theme word ×2
+                  </span>
+                )}
               </span>
             )}
           </span>

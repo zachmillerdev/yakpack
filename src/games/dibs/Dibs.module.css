@@ -1214,10 +1214,13 @@
   gap: 10px;
   text-align: center;
 }
+/* Every word in the same spot: pinned to the top, in fixed rows (the word, one line of points and names, a row for its
+   tags), so a tag or a long list of names never moves the word or the grid. */
 .revealNow {
   min-height: 5.4rem;
+  width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   font: 800 1.6rem / 1.2 var(--f-display);
   letter-spacing: 0.06em;
@@ -1227,9 +1230,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  max-width: 100%;
 }
 .revealNow small {
   display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font: 700 0.9rem var(--f-display);
   letter-spacing: 0;
   text-transform: none;
@@ -1261,8 +1269,15 @@
 .revealStage .mini {
   margin: 0;
 }
+/* The row of tags under a word, side by side. */
+.revealTags {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
 /* A theme word: a gold tag under it, and its tiles ringed in gold. */
 .revealTheme {
+  white-space: nowrap;
   margin-top: 6px;
   padding: 2px 10px;
   border: 1.5px solid var(--gold-deep);
