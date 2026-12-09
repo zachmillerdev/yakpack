@@ -37,9 +37,10 @@ tasmanian new zealand komodo fijian samoan sri lanka
   .replace("new|zealand", "new zealand")
   .replace("sri|lanka", "sri lanka");
 const PLACE = new RegExp(`\\b(${PLACE_WORDS})\\b`);
-// "Red-tailed", or a compound ending in a body part ("Hammerhead", "Bighorn", "Cottontail"; not "Bear").
+// "Red-tailed", or a compound ending in a body part ("Hammerhead", "Bighorn", "Cottontail"; not "Bear", nor words that
+// only end in the letters: "Burrowing", "Glowing", "Hawthorn", "Plymouth").
 const BODY_PART =
-  /\b(tailed|headed|billed|throated|eyed|footed|legged|necked|bellied|backed|breasted|winged|nosed|eared|toothed|horned|crowned|capped|faced|chinned|lipped|beaked|finned)\b|\b[a-z]{3,}(horn|head|tail|bill|neck|back|beak|tooth|nose|foot|wing|throat|belly|mouth|eye)\b/;
+  /\b(tailed|headed|billed|throated|eyed|footed|legged|necked|bellied|backed|breasted|winged|nosed|eared|toothed|horned|crowned|capped|faced|chinned|lipped|beaked|finned)\b|\b(?!hawthorn\b|plymouth\b)[a-z]{3,}(horn|head|tail|bill|neck|back|beak|tooth|nose|foot|(?<!o)wing|throat|belly|mouth|eye)\b/;
 // Words that start a word of the name, so compounds count too (Bighorn, Kingfisher, Swordfish, Dragonfly).
 const SIZE = /\b(giant|great|little|lesser|least|pygmy|pigmy|dwarf|big|small|large|tiny)/;
 const DIRECTION = /\b(north|south|east|west)/;
