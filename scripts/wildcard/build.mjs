@@ -53,6 +53,7 @@ import {
 } from "./animals.mjs";
 import {
   BREED_CATEGORIES,
+  NOT_BREEDS,
   COMBOS,
   COUNTRY_NAMES,
   GROUP_CATEGORIES,
@@ -551,7 +552,11 @@ for (const [t, kind, title] of breedRows) {
 for (const [id, title, kind] of BREED_CATEGORIES) {
   members.set(
     id,
-    new Set([...animals.values()].filter((a) => a.kind === "breed" && kind.split(" ").includes(a.breedKind)).map((a) => a.id)),
+    new Set(
+      [...animals.values()]
+        .filter((a) => a.kind === "breed" && kind.split(" ").includes(a.breedKind) && !NOT_BREEDS.has(a.title))
+        .map((a) => a.id),
+    ),
   );
   categories.push({ id, title, kind: "breed" });
 }
@@ -1273,7 +1278,7 @@ const categoryList = categories
     if (cat.kind === "breed") {
       const views = s.map(viewsOf).sort((a, b) => b - a);
       let share = 0;
-      tiers = BREED_TIER_SHARES.map((x) => views[Math.min(views.length - 1, Math.floor(views.length * (share += x)) - 1)]);
+      tiers = BREED_TIER_SHARES.map((x) => views[Math.min(views.length - 1, Math.max(0, Math.floor(views.length * (share += x)) - 1))]);
     }
     return {
       ...cat,

@@ -154,7 +154,9 @@ export const TRAIT_FIXES = {
     remove: ["Human"],
   },
   "tree-mammal": { add: ["Squirrel", "Orangutan", "Sloth", "Red panda", "Monkey", "Gibbon", "Lemur"] },
-  "marine-mammal": { add: ["Sperm whale", "Polar bear", "Manatee", "Pinniped", "Dolphin", "Whale", "Cetacean", "Sea lion"] },
+  "marine-mammal": {
+    add: ["Sperm whale", "Polar bear", "Manatee", "Pinniped", "Dolphin", "Whale", "Cetacean", "Sea lion", "Sirenia", "Steller's sea cow"],
+  },
   "mammal-over-100kg": {
     add: [
       "Sperm whale",

@@ -416,6 +416,23 @@ describe("the categories", () => {
   });
 
   it("give breeds their own tiers", () => {
-    expect(getCategory("dog-breed")?.tiers).toHaveLength(4);
+    for (const id of ["dog-breed", "horse-breed", "cat-breed"]) {
+      const tiers = getCategory(id)?.tiers ?? [];
+      expect(tiers, id).toHaveLength(4);
+      expect(
+        tiers.every((v, i) => Number.isFinite(v) && (i === 0 || v <= tiers[i - 1])),
+        id,
+      ).toBe(true);
+    }
+  });
+
+  it("keep mixed and no-breed dogs and cats out of breeds", () => {
+    expect(animals.judge("mutt", "dog-breed").result).toBe("no-fit");
+    expect(animals.judge("mutt", "mammal").result).toBe("counted");
+    expect(animals.judge("moggy", "cat-breed").result).toBe("no-fit");
+  });
+
+  it("count sea cows as marine mammals", () => {
+    expect(animals.judge("sea cow", "marine-mammal").result).toBe("counted");
   });
 });

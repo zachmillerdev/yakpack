@@ -151,6 +151,17 @@ export const BREED_CATEGORIES = [
   ["horse-breed", "Horse breed", "Q1160573"],
   ["cat-breed", "Cat breed", "Q43577"],
 ];
+// Filed as breeds in Wikidata but not breeds: mixed or no breed, and a mutation. They still count as dogs and cats.
+export const NOT_BREEDS = new Set([
+  "Mongrel",
+  "African village dog",
+  "Poodle crossbreed",
+  "Moggy",
+  "Domestic short-haired cat",
+  "Domestic long-haired cat",
+  "Rex mutation",
+  "Squitten",
+]);
 
 // ── Conservation and traits ───────────────────────────────────────────
 // IUCN statuses in Wikidata.
