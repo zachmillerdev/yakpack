@@ -913,6 +913,8 @@ for (const [id, , kind] of TRAIT_CATEGORIES) {
   const out = new Set(TRAIT_FIXES[id]?.remove?.map(idOf));
   for (const [g, all] of kin) {
     const ms = [...all].filter(hasData[kind] ?? (() => true));
+    // A status needs half the species rated: the few moths IUCN has rated are mostly threatened, but moths aren't.
+    if (kind === "status" && ms.length < 0.5 * all.size) continue;
     if (ms.length >= 2 && !s.has(g) && !out.has(g) && ms.filter((m) => s.has(m)).length >= GROUP_WORD_SHARE * ms.length) s.add(g);
   }
 }
@@ -991,7 +993,11 @@ const fillNames = (ids, shownBy, namesFor) => {
       if (card && fits(test, card)) cards.add(a);
       // Named after a person by another name only when it's the card's name with the "'s" (Steller's sea lion), not
       // any name with one ("World's largest jellyfish").
-      else if (namesFor?.(a).some((n) => fits(test, n) && (test || normalize(n.replace(/'s\b/g, "")) === normalize(card ?? ""))))
+      else if (
+        namesFor?.(a).some(
+          (n) => fits(test, n) && (test || (/'s \w/.test(n) && normalize(n.replace(/'s\b/g, "")) === normalize(card ?? ""))),
+        )
+      )
         extra.add(a);
     }
     members.set(id, cards);
@@ -1183,7 +1189,10 @@ const rows = kept.map((id, i) => {
   const names = (namesOf.get(id) ?? []).sort();
   if (!names.includes(own)) notTitled.push(i);
   // Latin names only match exactly (no typos), so they're kept apart from the names people type.
-  const latin = names.filter((n) => latinNames.has(n) && !(a.kind === "taxon" && n === own && isEnglish(id)));
+  // An English word that's only some other animal's Latin name (Armadillo, a woodlouse genus) is English here, for
+  // animals people look up (not Extra extra, a fossil whose "extra" isn't how anyone means it).
+  const english = (n) => (n === own && isEnglish(id)) || (viewsOf(id) >= 50 && englishWords.has(n) && !ownLatin.get(id)?.has(n));
+  const latin = names.filter((n) => latinNames.has(n) && !english(n));
   const typed = names.filter((n) => !latin.includes(n));
   const row = [qnum(id), a.title, viewsOf(id), typed.filter((n) => n !== own), latin, catsOf.get(id)];
   if (countsAs.has(id)) row.push(index.get(countsAs.get(id)));

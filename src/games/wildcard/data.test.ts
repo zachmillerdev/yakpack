@@ -209,6 +209,19 @@ const CASES: [string, string, string | null][] = [
   ["spider", "black widow", "Black widow"],
   ["snake", "cottonmouth", "Cottonmouth"],
   ["frog", "red eyed tree frog", "Red-eyed tree frog"],
+  // Famous animals of places with few sightings there.
+  ["animal-of-th", "tiger", "Tiger"],
+  ["animal-of-et", "lion", "Lion"],
+  ["animal-of-np", "snow leopard", "Snow leopard"],
+  ["animal-of-ve", "capybara", "Capybara"],
+  ["animal-of-ph", "whale shark", "Whale shark"],
+  ["animal-of-mn", "przewalskis horse", "Przewalski's horse"],
+  // English names that are also some other animal's Latin name.
+  ["starts-a", "armadillo", "Armadillo"],
+  ["starts-t", "tilapia", "Tilapia"],
+  // A status takes only groups with most of their species rated.
+  ["endangered", "moth", null],
+  ["person-name", "monkey", null],
 ];
 
 describe("guesses", () => {
@@ -230,6 +243,17 @@ describe("guesses", () => {
     const names = animals.topIn("cat-family", 25).map((a) => a.name);
     expect(names).toContain("Lion");
     expect(names).not.toContain("Felidae");
+  });
+
+  it("leaves Latin names, repeats and group words out of the top answers", () => {
+    const top = (id: string) => animals.topIn(id, 25).map((a) => a.name);
+    expect(top("cat-family")).not.toContain("Panthera");
+    expect(top("ape")).toContain("Human");
+    expect(top("ape")).not.toContain("Homo sapiens");
+    expect(top("bird")).not.toContain("Passerine");
+    expect(top("dinosaur")).toContain("Tyrannosaurus");
+    const cephalopods = top("cephalopod");
+    expect(cephalopods.length).toBe(new Set(cephalopods).size);
   });
 
   it("scores by how well known the animal is, whatever name was typed", () => {

@@ -262,15 +262,27 @@ export function parseAnimals(file: AnimalsFile): Animals {
   let mostRead: Animal[] | null = null;
   // Latin group names (Felidae, Hominini) count when typed but aren't what anyone would list as top answers.
   const latinGroup = /(idae|inae|ini|iformes|oidea)$/;
+  // Cards that are another card under its Latin name (Homo sapiens is Human), and group words no one would list.
+  let latinNames: Set<string> | undefined;
+  const notTop = new Set(["Passerine"]);
   const topIn = (categoryId: string, count: number): Animal[] => {
     const c = categoryIndex(categoryId);
+    // Latin cards (Panthera, Coregonus albula) aren't what anyone would list, except fossils, which go by them.
+    const latinOk = getCategory(categoryId)?.kind === "prehistoric" || /^dino-|^prehistoric-/.test(categoryId);
+    const seen = new Set<string>();
     // In a name category by another of its names (Wolf as "grey wolf"): not what its card says, so not a top answer.
     const test = nameTest(categoryId);
     const out: Animal[] = [];
     mostRead ??= [...all].sort((x, y) => y.views - x.views);
     for (const a of mostRead) {
       if (out.length >= count) break;
-      if (inCategory(a.index, c) && !latinGroup.test(a.name) && (!test || cardFits(a, test))) out.push(a);
+      if (!inCategory(a.index, c) || latinGroup.test(a.name) || seen.has(a.name)) continue;
+      if (notTop.has(a.name)) continue;
+      latinNames ??= new Set(rows.flatMap((r) => r[4]));
+      if (!latinOk && latinNames.has(normalizeName(a.name))) continue;
+      if (test && !cardFits(a, test)) continue;
+      seen.add(a.name);
+      out.push(a);
     }
     return out;
   };
