@@ -122,14 +122,11 @@
 
 .wrap {
   width: 100%;
-  max-width: 640px;
+  max-width: 860px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--card-gap);
-}
-.wide {
-  max-width: 860px;
 }
 
 /* The first-time How it works card before a Daily hand fills the column, so it lines up with the title. */
@@ -139,9 +136,6 @@
 }
 
 /* ── Home: one column on phones; on desktop the Daily hand across the top, then Play with friends beside your games ── */
-.homeWrap {
-  max-width: 980px;
-}
 .home {
   display: grid;
   gap: var(--card-gap);

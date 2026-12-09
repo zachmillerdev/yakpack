@@ -268,12 +268,15 @@
 
 .resultsHead {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
   gap: 10px;
 }
 
+/* The total and its unit stay on one line; Top % goes under them when there's no room beside. */
 .score {
+  white-space: nowrap;
   font: 700 clamp(44px, 9vw, 58px) / 1 var(--f-display);
   color: var(--amber);
 }

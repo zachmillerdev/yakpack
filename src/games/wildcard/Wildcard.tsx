@@ -63,7 +63,7 @@ export default function Wildcard() {
       </WildcardShell>
     );
   return (
-    <WildcardShell banner wide onHelp={() => setHelp(true)}>
+    <WildcardShell banner onHelp={() => setHelp(true)}>
       {/* Two columns on desktop: the Daily hand and your games on the left, play with friends on the right. */}
       <div className={styles.home}>
         <div className={styles.homeDaily}>
@@ -143,7 +143,6 @@ function HelpSheet({ onClose }: { onClose: () => void }) {
 export function WildcardShell({
   children,
   banner = false,
-  wide = false,
   back,
   header = true,
   logo = true,
@@ -151,8 +150,6 @@ export function WildcardShell({
 }: {
   children: ReactNode;
   banner?: boolean;
-  /** Room for two columns on desktop (the home screen). */
-  wide?: boolean;
   back?: BackLink;
   header?: boolean;
   /** false: just the back link (the Daily hand's How it works). The title's left out under "← Wildcard" too. */
@@ -162,7 +159,7 @@ export function WildcardShell({
   useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>
-      <div className={`${styles.wrap} ${wide ? styles.homeWrap : ""}`}>
+      <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${styles.headWrap} ${banner ? "" : styles.compact}`}>
             <Link className={styles.back} to={back?.to ?? "/"} state={back?.state}>
