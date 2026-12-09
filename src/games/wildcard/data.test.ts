@@ -370,7 +370,7 @@ describe("guesses", () => {
 
   it("scores by how well known the animal is, whatever name was typed", () => {
     const lion = animals.judge("panthera leo", "mammal");
-    expect(lion).toMatchObject({ result: "counted", points: TIERS[1].points });
+    expect(lion).toMatchObject({ result: "counted", points: TIERS[0].points });
   });
 
   it("scores two animals with the same name as one", () => {

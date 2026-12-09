@@ -13,7 +13,7 @@ export const ROUND_SECONDS = 30;
  * scores its tier's points. `square` is its square in the share text.
  */
 export const TIERS = [
-  { name: "Famous", points: 10, minViews: 5000, square: "⬜" },
+  { name: "Famous", points: 10, minViews: 2000, square: "⬜" },
   { name: "Common", points: 20, minViews: 1000, square: "🟦" },
   { name: "Rare", points: 35, minViews: 200, square: "🟪" },
   { name: "Exotic", points: 60, minViews: 40, square: "🟥" },
