@@ -288,6 +288,12 @@ const CASES: [string, string, string | null][] = [
   // A word for an animal no taxon is named, and not a typo of one that is ("sun beetle").
   ["insect-of-north-america", "dung beetle", "Dung beetle"],
   ["insect", "dung beetle", "Dung beetle"],
+  // Every monkey and ape eats fruit, though the diet data puts many under half fruit. Not people.
+  ["fruit-eating-mammal", "capuchin", "Capuchin monkey"],
+  ["fruit-eating-mammal", "mandrill", "Mandrill"],
+  ["fruit-eating-mammal", "marmoset", "Marmoset"],
+  ["fruit-eating-mammal", "japanese macaque", "Japanese macaque"],
+  ["fruit-eating-mammal", "human", null],
 ];
 
 describe("guesses", () => {

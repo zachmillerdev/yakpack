@@ -148,6 +148,10 @@ export const TRAIT_FIXES = {
   },
   "fruit-eating-mammal": {
     add: ["Orangutan", "Gorilla", "Gibbon", "Monkey", "Bat", "Lemur", "Macaque", "Binturong", "Coati", "Maned wolf", "Ape"],
+    // Every monkey and ape: fruit is what they're known for, though the diet data puts many (capuchins, baboons,
+    // marmosets) under half fruit.
+    groups: ["Cercopithecidae", "Platyrrhini", "Hominoidea"],
+    remove: ["Human"],
   },
   "tree-mammal": { add: ["Squirrel", "Orangutan", "Sloth", "Red panda", "Monkey", "Gibbon", "Lemur"] },
   "marine-mammal": { add: ["Sperm whale", "Polar bear", "Manatee", "Pinniped", "Dolphin", "Whale", "Cetacean", "Sea lion"] },

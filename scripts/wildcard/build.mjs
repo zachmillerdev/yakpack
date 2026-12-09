@@ -582,9 +582,14 @@ for (const [id, title, kind, rule] of TRAIT_CATEGORIES) {
   categories.push({ id, title, kind });
 }
 // The trait data is patchy and sometimes wrong for famous animals (blue whale as insect-eating): fixed by hand.
-for (const [id, { add = [], remove = [] }] of Object.entries(TRAIT_FIXES)) {
+for (const [id, { add = [], groups = [], remove = [] }] of Object.entries(TRAIT_FIXES)) {
   const s = members.get(id);
   if (!s) throw new Error(`TRAIT_FIXES: no category ${id}`);
+  // `groups`: every living member of a taxon (queries.mjs GROUPS), for a whole group the data gets wrong.
+  for (const name of groups) {
+    if (!g(name)) throw new Error(`TRAIT_FIXES: no group ${name}`);
+    for (const m of live(g(name))) s.add(m);
+  }
   for (const t of [...add, ...remove]) if (!idOf(t)) throw new Error(`TRAIT_FIXES: no animal titled ${t}`);
   for (const t of add) {
     if (pre.has(idOf(t))) throw new Error(`TRAIT_FIXES: ${t} is prehistoric, so never a ${id} answer`);
