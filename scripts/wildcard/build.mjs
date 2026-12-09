@@ -43,6 +43,8 @@ import {
   SECTION_REDIRECT,
   SHOWN,
   TOO_WIDE,
+  NO_ANSWER,
+  NOT_ANIMALS,
   WORDMAP,
 } from "./animals.mjs";
 import {
@@ -395,7 +397,7 @@ const domestic = titled(...Object.keys(DOMESTIC));
 
 // Group words (Eagle, Seal, Crab): a word fits a category when 80%+ of the animals named "… <word>" are in it.
 const named = [...taxa].filter((id) => viewsOf(id) >= KEEP).map((id) => [id, stripNote(animals.get(id).title).toLowerCase()]);
-const words = new Map(commonNames.map(([t, title]) => [title, t]));
+const words = new Map(commonNames.filter(([, title]) => !NOT_ANIMALS.includes(title)).map(([t, title]) => [title, t]));
 for (const title of Object.values(FAMOUS)) if (idOf(title)) words.set(title, idOf(title));
 const groupWords = new Map(); // id → member ids
 for (const [w, id] of words) {
@@ -752,6 +754,8 @@ for (const [typed, title] of Object.entries(FAMOUS))
 // isn't an animal of Kenya for its African buffalo. Its word counts as the look-alikes instead (see also, below).
 const SPECIES_OR_BELOW = new Set(["species", "subspecies", "variety", "form"]);
 const lookalikes = new Map(); // word → ids of other species it could mean (robin → American robin)
+const extinctNow = statusOf.get("Q237350") ?? new Set();
+const kin = new Map(); // group id → the species named by its word (Gorilla → Western gorilla, Eastern gorilla)
 for (const [id, ws] of wordsFor) {
   if (noPlaces.has(id) || domestic.has(id) || pre.has(id)) continue;
   const sci = animals.get(id)?.sci?.toLowerCase();
@@ -769,8 +773,26 @@ for (const [id, ws] of wordsFor) {
         (lookalikes.get(base) ?? lookalikes.set(base, new Set()).get(base)).add(m);
         continue;
       }
+      if (!species && animals.get(m).rank === "species" && !extinctNow.has(m)) (kin.get(id) ?? kin.set(id, new Set()).get(id)).add(m);
       for (const iso of where.get(m) ?? []) placeAdd(iso, id);
     }
+  }
+}
+// A group takes a status or trait when 80%+ of its living species have it, as group words do for groups (all gorillas
+// are critically endangered, shrews weigh under 100 g), unless TRAIT_FIXES takes it out. For traits, only species the
+// status or trait data covers are counted (Desert elephant, a population with no status of its own, isn't).
+const hasStatus = union(...statusOf.values());
+const hasData = {
+  mammal: (m) => c.elton.mammal.has(m) || c.pantheria.has(m),
+  bird: (m) => c.elton.bird.has(m) || c.avonet.has(m),
+  status: (m) => hasStatus.has(m),
+};
+for (const [id, , kind] of TRAIT_CATEGORIES) {
+  const s = members.get(id);
+  const out = new Set(TRAIT_FIXES[id]?.remove?.map(idOf));
+  for (const [g, all] of kin) {
+    const ms = [...all].filter(hasData[kind] ?? (() => true));
+    if (ms.length >= 2 && !s.has(g) && !out.has(g) && ms.filter((m) => s.has(m)).length >= GROUP_WORD_SHARE * ms.length) s.add(g);
   }
 }
 const continent = new Map();
@@ -911,6 +933,20 @@ for (const [typed, title] of [...Object.entries(FAMOUS), ...Object.entries(NICKN
   if (id && keep.has(id) && !shown.has(id) && latinTitle(id) && aboveGenus(id)) shown.set(id, typed[0].toUpperCase() + typed.slice(1));
 }
 for (const [id, name] of shown) claim(name, id, 1.5);
+// Two animals that show the same name (Python the family and the genus) score as the more read one, where it fits.
+{
+  const byShown = new Map();
+  for (const id of keep) {
+    if (animals.get(id).kind !== "taxon" || countsAs.has(id)) continue;
+    const name = (shown.get(id) ?? stripNote(animals.get(id).title)).toLowerCase();
+    (byShown.get(name) ?? byShown.set(name, []).get(name)).push(id);
+  }
+  for (const ids of byShown.values()) {
+    if (ids.length < 2) continue;
+    const [top, ...rest] = ids.sort((a, b) => viewsOf(b) - viewsOf(a));
+    for (const id of rest) if (livingGroups.some((cat) => members.get(cat).has(id) && members.get(cat).has(top))) countsAs.set(id, top);
+  }
+}
 const namesOf = new Map();
 for (const [n, [, , id]] of owner) (namesOf.get(id) ?? namesOf.set(id, []).get(id)).push(n);
 
@@ -924,6 +960,7 @@ const catsOf = new Map(kept.map((id) => [id, []]));
 // Except the ones people name as a kind (Starfish, Centipede: see KINDS).
 const kinds = titled(...KINDS);
 const tooBroad = new Set([...keep].filter((id) => TOO_BROAD_RANKS.includes(animals.get(id).rank) && !kinds.has(id)));
+for (const id of titled(...NO_ANSWER)) tooBroad.add(id);
 // A Latin group with no English name (Felidae, Carnivora) isn't an answer for a place: it's not a kind of animal
 // people would name there. It still counts in its own group (Felidae is a Member of the cat family).
 const latinGroup = (id) => latinTitle(id) && aboveGenus(id) && !shown.has(id);

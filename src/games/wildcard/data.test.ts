@@ -139,6 +139,23 @@ const CASES: [string, string, string | null][] = [
   ["golden-name", "goldfish", null],
   ["city-farm-bird", "pigeon", "Pigeon"],
   ["mammal", "elefant", "Elephant"],
+  // Groups take the status or trait most of their species have.
+  ["critically-endangered", "gorilla", "Gorilla"],
+  ["critically-endangered", "orangutan", "Orangutan"],
+  ["endangered", "elephant", "Elephant"],
+  ["vulnerable", "bear", null],
+  ["mammal-under-100g", "shrew", "Shrew"],
+  ["insect-eating-mammal", "shrew", "Shrew"],
+  ["insect-eating-mammal", "mole", "Mole"],
+  ["seabird", "seagull", "Gull"],
+  // Worms count; words for every invertebrate don't.
+  ["no-backbone", "worm", "Earthworm"],
+  ["no-backbone", "invertebrate", null],
+  ["person-name", "lions mane jellyfish", null],
+  ["person-name", "darwins finch", "Darwin's finches"],
+  // The bird, not the toy kite or the plant bluebonnet.
+  ["bird-of-prey", "kite", "Kite"],
+  ["parrot", "bluebonnet", "Bluebonnet"],
   // Cards show English names for Latin titles.
   ["beetle", "ladybug", "Ladybug"],
   ["spider", "black widow", "Black widow"],
@@ -170,6 +187,14 @@ describe("guesses", () => {
   it("scores by how well known the animal is, whatever name was typed", () => {
     const lion = animals.judge("panthera leo", "mammal");
     expect(lion).toMatchObject({ result: "counted", points: TIERS[0].points });
+  });
+
+  it("scores two animals with the same name as one", () => {
+    const python = animals.judge("python", "snake");
+    const pythonidae = animals.judge("pythonidae", "snake");
+    expect(python.result === "counted" && pythonidae.result === "counted" && python.animal.id).toBe(
+      pythonidae.result === "counted" && pythonidae.animal.id,
+    );
   });
 
   it("says when a name is too broad, or doesn't fit", () => {

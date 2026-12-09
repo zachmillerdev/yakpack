@@ -251,7 +251,8 @@ const PLACE =
   /\b(American|African|Asian|European|Indian|Chinese|Japanese|Australian|Mexican|Brazilian|Canadian|Siberian|Arctic|Madagascar|Malagasy|Philippine|Javan|Sumatran|Bornean|Egyptian|Arabian|Persian|Spanish|Italian|Greek|Iberian|Caspian|Tibetan|Andean|Amazon|Congo|Cuban|Jamaican|Hawaiian|Peruvian|Chilean|Patagonian|Argentine|Ethiopian|Somali|Senegal|Cape|Kenyan|Nile|Texas|Florida|California|Mongolian|Korean|Himalayan|Malayan|Malay|Indonesian|Bengal|Ceylon|Sri Lanka|New Zealand|Tasmanian|Guinea)\b/;
 const BODY_PART =
   /\b(\w*-)?(tailed|headed|billed|throated|eyed|footed|legged|necked|bellied|backed|breasted|winged|nosed|eared|toothed|horned|crowned|capped|faced|chinned|lipped|beaked|finned)\b/i;
-export const NAMED_AFTER_PERSON = /\w's\b/;
+// "<Name>'s", but not the few where the owner is an animal, a body part or a myth (Lion's mane, Death's-head).
+export const NAMED_AFTER_PERSON = /(?<!\b(?:Lion|Death|Devil|Dead man|Venus|Neptune))'s\b/;
 // Words that start a word of the name, in any case, so compounds count too (Bighorn, Kingfisher, Swordfish, Dragonfly,
 // Great hammerhead).
 const SIZE = /\b(Giant|Great|Little|Lesser|Least|Pygmy|Pigmy|Dwarf|Big|Small|Large|Tiny)/i;

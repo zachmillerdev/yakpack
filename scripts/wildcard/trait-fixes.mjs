@@ -142,7 +142,7 @@ export const TRAIT_FIXES = {
     ],
   },
   "insect-eating-mammal": {
-    add: ["Pangolin", "Echidna", "Bat", "Hedgehog", "Armadillo", "Skunk"],
+    add: ["Pangolin", "Echidna", "Bat", "Hedgehog", "Armadillo", "Skunk", "Shrew"],
     remove: ["Blue whale", "Humpback whale", "Walrus", "Leopard seal"],
   },
   "fruit-eating-mammal": {
@@ -553,7 +553,7 @@ export const TRAIT_FIXES = {
     ],
   },
   "plant-eating-bird": { add: ["Swan", "Goose", "Kākāpō", "Moa", "Grouse", "Ostrich", "Common ostrich"] },
-  seabird: { add: ["Albatross", "Penguin", "Puffin", "Great auk", "Frigatebird"] },
+  seabird: { add: ["Albatross", "Penguin", "Puffin", "Great auk", "Frigatebird", "Gull", "Tern", "Gannet", "Booby"] },
   "diving-bird": { add: ["Penguin", "Great auk", "Puffin", "Cormorant", "Loon", "Kingfisher", "Osprey", "Pelican"] },
   "ground-bird": {
     add: [

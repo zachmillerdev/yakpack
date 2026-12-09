@@ -49,6 +49,10 @@ export const HUMAN = ["Human", "Homo sapiens", "Homo sapiens sapiens"];
 
 // Articles about all animals (or a branch too wide to be an answer): never in "Animal with no backbone".
 export const TOO_WIDE = ["Animal", "Chordate", "Bilateria", "Eumetazoa", "Deuterostome"];
+// Too wide to be an answer anywhere, though no taxon rank says so: just "Too broad".
+export const NO_ANSWER = ["Invertebrate", "Vermes"];
+// Common-name items whose English article is about something else (Bluebonnet the plant): never animals.
+export const NOT_ANIMALS = ["Bluebonnet (plant)"];
 
 // Group words the "80% of the animals named '… word'" rule gets wrong (flying foxes are bats), with the group they
 // really are.
@@ -503,7 +507,8 @@ export const FAMOUS = {
   vulture: "Vulture",
   condor: "Andean condor",
   osprey: "Osprey",
-  kite: "Kite",
+  kite: "Kite (bird)",
+  worm: "Earthworm",
   penguin: "Penguin",
   "emperor penguin": "Emperor penguin",
   ostrich: "Ostrich",
