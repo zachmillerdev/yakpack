@@ -243,13 +243,13 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
 
 // ── A round ───────────────────────────────────────────────────────────────
 
-/** "Round 2 of 5 · Name one" and the category, on the felt. */
+/** "Round 2 of 5" and the category, on the felt. */
 function RoundHead({ room }: { room: RoomView }) {
   const category = room.category ? getCategory(room.category) : undefined;
   return (
     <div className={r.head}>
       <span className={r.kicker}>
-        Round {room.index + 1} of {room.count} · Name one
+        Round {room.index + 1} of {room.count}
       </span>
       <h2 className={r.title}>{category?.title ?? "A new category"}</h2>
     </div>
@@ -312,7 +312,7 @@ function Round({
       <div className={`${styles.stage} ${styles.stageStrip}`}>
         <CategoryCard
           strip
-          kicker={`Round ${room.index + 1} of ${room.count} · Name one`}
+          kicker={`Round ${room.index + 1} of ${room.count}`}
           title={category?.title}
           note={lockedIn ? null : note}
           left={left}

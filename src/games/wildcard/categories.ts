@@ -33,14 +33,8 @@ export const getCategory = (id: string): Category | undefined => byId.get(id)?.c
 export const categoryIndex = (id: string): number => byId.get(id)?.index ?? -1;
 
 /** Shown under the title while it's played: what counts, when the title doesn't say. Never names an answer. */
-const NOTES: Partial<Record<CategoryKind, string>> = {
-  name: "Its usual English name.",
-  letter: "Its usual English name.",
-};
+const NOTES: Partial<Record<CategoryKind, string>> = {};
 const NOTE_BY_ID: Record<string, string> = {
-  "mammal-colour-name": "Its usual English name.",
-  "bird-colour-name": "Its usual English name.",
-  "mammal-person-name": "Its usual English name.",
   "size-name": "A word for size in its usual English name.",
   "habitat-name": "A kind of place it might live in its usual English name.",
   "dino-saurus": "Its usual name.",

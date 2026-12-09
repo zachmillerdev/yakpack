@@ -1,12 +1,12 @@
 import styles from "../Wildcard.module.css";
 
-/** The round's category on a cream card: "Name one", the category, its note, and the time left. */
+/** The round's category on a cream card: the round number (in a room), the category, its note, and the time left. */
 export function CategoryCard({
   title,
   note,
   left,
   seconds,
-  kicker = "Name one",
+  kicker,
   strip = false,
 }: {
   title?: string;
@@ -20,7 +20,7 @@ export function CategoryCard({
 }) {
   return (
     <div className={`${styles.catCard} ${strip ? styles.catStrip : ""}`}>
-      <span className={styles.catKicker}>{kicker}</span>
+      {kicker && <span className={styles.catKicker}>{kicker}</span>}
       <h2 className={styles.prompt}>{title ?? "A new category"}</h2>
       {note && <p className={styles.note}>{note}</p>}
       {left != null && seconds > 0 && (

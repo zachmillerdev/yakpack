@@ -68,14 +68,22 @@ const habitatIn: NameTest = (n, words) =>
           (w.startsWith(h) && w.length - h.length >= 3 && (HABITAT_TAILS.has(w.slice(h.length)) || words.has(w.slice(h.length)))),
       ),
     );
-// Another animal as a word before the last ("Tiger shark") or as half of one word ("Catfish", "Horsefly").
+// A scientific name's ending after the animal it's named for, which is that animal's own group, not another animal
+// (Alligatoridae, Tapirus, Dinosauromorpha).
+const TAXON_ENDING = /^(?:idae|inae|oidea|iformes|iaformes|omorpha|romorpha|morpha|us|ia|ida|ops)$/;
+// Another animal of 3+ letters anywhere in the name, even inside a word ("Pigeon", "Giant panda", "Rattlesnake"), but
+// not at the very end, which is what the animal is (Grey wolf, Starfish).
 const animalIn: NameTest = (n, words) => {
-  const parts = n.split(" ");
-  if (parts.slice(0, -1).some((w) => words.has(w))) return true;
-  return parts.some((w) => {
-    for (let i = 3; i <= w.length - 3; i++) if (words.has(w.slice(0, i)) && words.has(w.slice(i))) return true;
-    return false;
-  });
+  for (let i = 0; i < n.length; i++) {
+    if (n[i] === " ") continue;
+    const end = n.indexOf(" ", i) < 0 ? n.length : n.indexOf(" ", i);
+    for (let j = i + 3; j <= end; j++) {
+      if (j === n.length || !words.has(n.slice(i, j))) continue;
+      if (i === 0 || n[i - 1] === " ") if (TAXON_ENDING.test(n.slice(j, end))) continue;
+      return true;
+    }
+  }
+  return false;
 };
 
 /** [id, title, test], in the order the build lists them. */

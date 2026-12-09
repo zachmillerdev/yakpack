@@ -138,7 +138,6 @@ function TvRound({ room }: { room: RoomView }) {
     <div className={tv.round}>
       <div className={tv.roundHead}>
         <div>
-          <span className={tv.kicker}>Name one</span>
           <h2 className={tv.title}>{category?.title ?? "A new category"}</h2>
           {note && <p className={tv.note}>{note}</p>}
         </div>
