@@ -93,6 +93,10 @@
 .page a {
   color: var(--amber);
 }
+/* Links on the felt itself (outside a panel), like Past hands →, are light. */
+.page a:not(section a, [class*="panel"] a, [class*="btn"]) {
+  color: var(--mint);
+}
 
 /* Text boxes are white on the cream panels (the shared style fills them with the page's color, the felt here). */
 .page input[class*="input"] {
@@ -664,54 +668,68 @@
   margin-top: 40px;
 }
 
-/* ── Results: your hand, fanned ───────────────────────────────────────── */
-.hand {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px 8px;
-  padding: 10px 0 4px;
-}
-.hand .card {
-  width: calc((100% - 32px) / 5);
-  max-width: 104px;
-}
-.hand .card:nth-child(1) {
-  transform: rotate(-6deg) translateY(6px);
-}
-.hand .card:nth-child(2) {
-  transform: rotate(-3deg);
-}
-.hand .card:nth-child(4) {
-  transform: rotate(3deg);
-}
-.hand .card:nth-child(5) {
-  transform: rotate(6deg) translateY(6px);
-}
+/* ── Results: your hand, each card laid on its side in its tier's color ── */
 .rounds {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .rounds li {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tier);
+  color: #fff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+}
+.rounds li > span:first-child {
+  flex: 1;
+  min-width: 0;
 }
 .rounds b {
   display: block;
+  font-size: 1.05rem;
   font-weight: 700;
 }
 .rounds small {
-  color: var(--muted);
-  font-size: 0.85rem;
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
 }
-.roundPts {
-  font: 800 1.1rem var(--f-display);
+.rounds .roundPts {
   flex: none;
+  font: 900 1.4rem var(--f-display);
+}
+.rounds li.r0 {
+  --tier: #7d7d8c;
+}
+.rounds li.r1 {
+  --tier: var(--t1);
+}
+.rounds li.r2 {
+  --tier: var(--t2);
+}
+.rounds li.r3 {
+  --tier: var(--t3);
+}
+.rounds li.r4 {
+  color: #4a3300;
+  background: radial-gradient(circle at 30% 20%, #fff3b8, var(--gold) 55%, #e9a900);
+  box-shadow: 0 3px 0 var(--gold-deep);
+}
+.rounds li.none {
+  background: none;
+  border: 2px dashed #cfc6b2;
+  color: #8a826f;
+  box-shadow: none;
 }
 .misses {
   margin: 2px 0 0;

@@ -124,6 +124,7 @@ test("plays today's Daily hand to its results", async ({ page }) => {
   // Desktop and phone play the same day, so whoever finishes second gets a Top %.
   await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
   await expect(page.getByText(`${total}`, { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Your hand")).toBeVisible();
   await page.goto("/wildcard");
   await expect(page.getByRole("link", { name: "See results" })).toBeVisible();
 });

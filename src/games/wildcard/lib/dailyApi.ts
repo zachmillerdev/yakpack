@@ -21,7 +21,8 @@ export const WILDCARD_DAILY_INFO: DailyInfo = {
   slug: "wildcard",
   gameName: "Wildcard",
   name: handName,
-  max: DAILY_ROUNDS * TIERS[4].points,
+  // "70 points", not "70 / 500": a perfect hand is all wildcards, which nobody gets, so the curve fits the scores.
+  max: null,
   itemMax: TIERS[4].points,
   noun: "hand",
   itemWord: "round",
