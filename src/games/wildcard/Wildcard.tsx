@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
 import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
@@ -13,6 +13,7 @@ import type { BackLink } from "../../lib/daily/useBackToDaily";
 import { DAILY_ROUNDS, ROUND_SECONDS, TIERS } from "./settings";
 import DailyCard from "./components/DailyCard";
 import ui from "../ballpark/components/ui.module.css";
+import sheet from "../../lib/daily/DailyPages.module.css";
 import styles from "./Wildcard.module.css";
 
 type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
@@ -62,45 +63,79 @@ export default function Wildcard() {
       </WildcardShell>
     );
   return (
-    <WildcardShell banner onHelp={() => setHelp((h) => !h)}>
-      {help && <Help />}
-      <DailyCard />
-      <FriendsCard key={screen.message ?? "home"} message={screen.message} onEnterRoom={enterRoom} />
-      <RecentGames gameType="wildcard" />
+    <WildcardShell banner wide onHelp={() => setHelp(true)}>
+      {/* Two columns on desktop: the Daily hand and your games on the left, play with friends on the right. */}
+      <div className={styles.home}>
+        <div className={styles.homeDaily}>
+          <DailyCard />
+        </div>
+        <div className={styles.homeFriends}>
+          <FriendsCard key={screen.message ?? "home"} message={screen.message} onEnterRoom={enterRoom} />
+        </div>
+        <div className={styles.homeRecent}>
+          <RecentGames gameType="wildcard" />
+        </div>
+      </div>
+      {help && <HelpSheet onClose={() => setHelp(false)} />}
     </WildcardShell>
   );
 }
 
-/** How to play (the ? button). */
-function Help() {
+/** How to play (the ? button): a sheet that slides up on phones, a dialog with ✕ on wider screens. */
+function HelpSheet({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <section className={`${ui.panel} ${styles.help}`}>
-      <span className={styles.kicker}>How to play</span>
-      <ol>
-        <li>
-          Name <b>one animal</b> that fits the category. Your first one that fits is locked in.
-        </li>
-        <li>
-          Points go by how well known it is:{" "}
-          {TIERS.map((t, i) => (
-            <span key={t.name}>
-              {i ? ", " : ""}
-              {i === 4 ? <b>{`${t.name} ${t.points}`}</b> : `${t.name} ${t.points}`}
-            </span>
-          ))}
-          .
-        </li>
-        <li>A guess that's not an animal or doesn't fit costs nothing. Keep trying until time runs out.</li>
-        <li>
-          <b>Daily hand</b>: the same {DAILY_ROUNDS} categories for everyone, {ROUND_SECONDS} seconds each.
-        </li>
-      </ol>
-      {/* BirdLife's maps and AVONET are credited as their licences ask. */}
-      <p className={styles.credits}>
-        Animals and fame from Wikipedia and Wikidata. Where animals live: GBIF, and for birds BirdLife International and Handbook of the
-        Birds of the World (2019) range maps, via AVONET (Tobias et al. 2022).
-      </p>
-    </section>
+    <div className={sheet.sheetBack} onClick={onClose}>
+      <div
+        className={`${sheet.sheet} ${styles.help}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="help-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={sheet.grab} aria-hidden="true" />
+        <div className={sheet.sheetHead}>
+          <h2 id="help-title" className={sheet.sheetTitle}>
+            How to play
+          </h2>
+          <button className={sheet.close} type="button" aria-label="Close" onClick={onClose}>
+            ✕
+          </button>
+        </div>
+        <ol>
+          <li>
+            Name <b>one animal</b> that fits the category. Your first one that fits is locked in.
+          </li>
+          <li>
+            Points go by how well known it is:{" "}
+            {TIERS.map((t, i) => (
+              <span key={t.name}>
+                {i ? ", " : ""}
+                {i === 4 ? <b>{`${t.name} ${t.points}`}</b> : `${t.name} ${t.points}`}
+              </span>
+            ))}
+            .
+          </li>
+          <li>A guess that's not an animal or doesn't fit costs nothing. Keep trying until time runs out.</li>
+          <li>
+            <b>Daily hand</b>: the same {DAILY_ROUNDS} categories for everyone, {ROUND_SECONDS} seconds each.
+          </li>
+        </ol>
+        {/* BirdLife's maps and AVONET are credited as their licences ask. */}
+        <p className={styles.credits}>
+          Animals and fame from Wikipedia and Wikidata. Where animals live: GBIF, and for birds BirdLife International and Handbook of the
+          Birds of the World (2019) range maps, via AVONET (Tobias et al. 2022).
+        </p>
+        <button className={`${ui.btn} ${ui.primary} ${styles.full}`} type="button" onClick={onClose} autoFocus>
+          Got it
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -108,12 +143,15 @@ function Help() {
 export function WildcardShell({
   children,
   banner = false,
+  wide = false,
   back,
   header = true,
   onHelp,
 }: {
   children: ReactNode;
   banner?: boolean;
+  /** Room for two columns on desktop (the home screen). */
+  wide?: boolean;
   back?: BackLink;
   header?: boolean;
   onHelp?: () => void;
@@ -121,7 +159,7 @@ export function WildcardShell({
   useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>
-      <div className={styles.wrap}>
+      <div className={`${styles.wrap} ${wide ? styles.homeWrap : ""}`}>
         {header && (
           <header className={`${styles.top} ${styles.headWrap} ${banner ? "" : styles.compact}`}>
             <Link className={styles.back} to={back?.to ?? "/"} state={back?.state}>

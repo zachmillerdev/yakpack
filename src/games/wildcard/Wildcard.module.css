@@ -73,7 +73,6 @@
   background: var(--field);
   color: var(--chalk);
   border: 2px solid var(--line);
-  box-shadow: 0 3px 0 var(--line);
 }
 .page a[class*="btn"] {
   display: inline-flex;
@@ -85,7 +84,6 @@
   background: var(--gold);
   border-color: var(--gold);
   color: #0b4a36;
-  box-shadow: 0 3px 0 var(--gold-deep);
 }
 .page button[class*="btn"]:disabled {
   opacity: 0.6;
@@ -118,6 +116,48 @@
 }
 .wide {
   max-width: 860px;
+}
+
+/* The first-time How it works card before a Daily hand fills the column, so it lines up with the title. */
+.page [class*="intro"] {
+  max-width: none;
+  margin-top: 0;
+}
+
+/* ── Home: one column on phones; two on desktop, the Daily hand and your games beside Play with friends ── */
+.homeWrap {
+  max-width: 980px;
+}
+.home {
+  display: grid;
+  gap: var(--card-gap);
+  align-items: start;
+}
+.homeDaily,
+.homeFriends,
+.homeRecent {
+  display: grid;
+  min-width: 0;
+}
+.homeRecent:empty {
+  display: none;
+}
+@media (min-width: 860px) {
+  .home {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "daily friends"
+      "recent friends";
+  }
+  .homeDaily {
+    grid-area: daily;
+  }
+  .homeFriends {
+    grid-area: friends;
+  }
+  .homeRecent {
+    grid-area: recent;
+  }
 }
 
 /* ── Header ───────────────────────────────────────────────────────────── */
@@ -271,14 +311,11 @@
   position: relative;
 }
 .help ol {
-  margin: 8px 0 0;
-  padding-left: 1.2em;
-  display: grid;
-  gap: 8px;
+  margin: 10px 0 0;
 }
 
 .credits {
-  margin: 12px 0 0;
+  margin: 0 0 16px;
   font-size: 0.78rem;
   line-height: 1.4;
   opacity: 0.65;
