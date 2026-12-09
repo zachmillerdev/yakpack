@@ -321,24 +321,88 @@
   letter-spacing: 0.04em;
   line-height: 1.1;
 }
-.t0 .pts {
-  color: var(--t0);
+/* A played card: the whole card in its tier's colour (Colour block), sized to the card (cqi: a hundredth of its
+   width), so it reads the same in the Daily's strip, a room's table and on a TV. The points sit at the same height on
+   every card; the name starts under them and has the rest of the card to wrap into; the tier sits at the foot. */
+.card.t0,
+.card.t1,
+.card.t2,
+.card.t3,
+.card.t4 {
+  container-type: inline-size;
+  justify-content: flex-start;
+  /* (The card's own spacing goes on what's inside it: a card can't be sized by its own width, only its contents can.) */
+  padding: 0;
+  border: 0;
+  background: var(--tier);
+  color: #fff;
+  box-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.25),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.22);
 }
-.t1 .pts {
-  color: var(--t1);
+.card.t0 {
+  --tier: #7d7d8c;
 }
-.t2 .pts {
-  color: var(--t2);
+.card.t1 {
+  --tier: var(--t1);
 }
-.t3 .pts {
-  color: var(--t3);
+.card.t2 {
+  --tier: var(--t2);
+}
+.card.t3 {
+  --tier: var(--t3);
 }
 .card.t4 {
-  background: linear-gradient(160deg, #fff4c4, var(--gold));
-  border-color: var(--gold-deep);
+  color: #4a3300;
+  background: radial-gradient(circle at 30% 20%, #fff3b8, var(--gold) 55%, #e9a900);
+  box-shadow:
+    0 4px 0 var(--gold-deep),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.5),
+    0 0 24px rgba(255, 204, 61, 0.55);
 }
-.t4 .pts {
-  color: var(--t4);
+.card.t0 .pts,
+.card.t1 .pts,
+.card.t2 .pts,
+.card.t3 .pts,
+.card.t4 .pts {
+  flex: none;
+  margin: 17cqi 6cqi 0;
+  text-align: center;
+  font: 900 28cqi / 1 var(--f-display);
+  letter-spacing: -0.02em;
+}
+.card.t0 .pts small,
+.card.t1 .pts small,
+.card.t2 .pts small,
+.card.t3 .pts small,
+.card.t4 .pts small {
+  font-size: 0.55em;
+  vertical-align: 0.55em;
+  margin-right: 1px;
+}
+.card.t0 .ans,
+.card.t1 .ans,
+.card.t2 .ans,
+.card.t3 .ans,
+.card.t4 .ans {
+  flex: 1;
+  min-height: 0;
+  margin: 5cqi 6cqi 0;
+  font: 800 max(12.5cqi, 0.6rem) / 1.12 var(--f-display);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.card.t0 .cat,
+.card.t1 .cat,
+.card.t2 .cat,
+.card.t3 .cat,
+.card.t4 .cat {
+  flex: none;
+  margin: 0 4cqi 8cqi;
+  font: 800 max(8.5cqi, 0.45rem) / 1.1 var(--f-body);
+  letter-spacing: 0.08em;
+  color: inherit;
+  opacity: 0.85;
 }
 .card.empty {
   background: #ebe5d8;
@@ -375,13 +439,13 @@
   transform: rotate(-2deg);
   animation: deal 0.35s ease-out;
 }
-.dealt .pts {
+.dealt.empty .pts {
   font-size: 1.4rem;
 }
-.dealt .ans {
+.dealt.empty .ans {
   font: 800 1.15rem / 1.15 var(--f-display);
 }
-.dealt .cat {
+.dealt.empty .cat {
   font-size: 0.7rem;
 }
 @keyframes deal {
