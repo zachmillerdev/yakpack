@@ -1,32 +1,35 @@
-/* Wildcard's look: a card table. Green felt, cream cards, gold for the wildcard, red card backs for rounds to come.
-   Like Her name, it reuses Ballpark's components (ui.module.css, the shared daily pages), which read these variable
-   names (from Ballpark's night-game theme). */
+/* Wildcard's look: a card table. Dark green felt with everything laid on it; the cards are the only cream things,
+   gold for the main button and the wildcard. Like Her name, it reuses Ballpark's components (ui.module.css, the
+   shared daily pages), which read these variable names (from Ballpark's night-game theme). */
 .page {
   --card-gap: 14px;
-  --felt: #0f6b4f;
-  --felt-2: #0b5a42;
-  --mint: #d7f2e6;
-  --night: #0f6b4f; /* page background */
-  --field: #fffdf7; /* panels */
-  --field-2: #fffdf7;
-  --line: #ece4d2;
-  --chalk: #1d1d27; /* text */
-  --muted: #6b6b7a;
-  --amber: #0f6b4f; /* links, highlights and numbers in panels */
-  --amber-soft: rgba(15, 107, 79, 0.1);
-  --on-amber: #ffffff;
-  --gold: #ffcc3d;
+  --felt: #164a37;
+  --felt-2: #113b2c;
+  --mint: #a9c4b6; /* quiet text on the felt */
+  --night: #164a37; /* page background */
+  --field: #133d2e; /* panels: a darker patch of felt */
+  --field-2: #154333;
+  --line: rgba(255, 255, 255, 0.14);
+  --chalk: #f3f7f2; /* text */
+  --muted: #a9c4b6;
+  --amber: #f5c344; /* the main button, links and highlights */
+  --amber-soft: rgba(245, 195, 68, 0.16);
+  --on-amber: #2a2100;
+  --gold: #ffcc3d; /* the wildcard */
   --gold-deep: #b88a00;
   --red: #e0334d;
-  --good: #0f6b4f;
-  --good-soft: rgba(15, 107, 79, 0.12);
-  --bad: #e0334d;
-  --bad-soft: rgba(224, 51, 77, 0.1);
-  /* The five tiers' numbers: Common, Uncommon, Rare, Ultra rare, Wildcard. */
-  --t0: #6b6b7a;
-  --t1: #2a73d6;
+  --good: #5fd6a0;
+  --good-soft: rgba(95, 214, 160, 0.14);
+  --bad: #ff7083;
+  --bad-soft: rgba(255, 112, 131, 0.14);
+  --cream: #fbf6e9; /* the cards */
+  --ink: #1d1d27; /* text on a card */
+  --card-back: repeating-linear-gradient(45deg, #b8293f 0 6px, #a52338 6px 12px);
+  /* The five tiers' card colors: Common, Uncommon, Rare, Ultra rare (the wildcard's gold is drawn on its own). */
+  --t0: #8d8f9e;
+  --t1: #2f74d0;
   --t2: #8a3ed6;
-  --t3: #e0334d;
+  --t3: #d93a52;
   --t4: #7a5600;
 
   --f-display: "Rubik", "Trebuchet MS", system-ui, sans-serif;
@@ -37,13 +40,13 @@
 
   min-height: 100vh;
   min-height: 100dvh;
-  color-scheme: light;
+  color-scheme: dark;
   color: var(--chalk);
   font-family: var(--f-body);
   font-weight: 500;
   font-size: 16px;
   line-height: 1.45;
-  background: radial-gradient(1000px 500px at 50% 0, #138060 0, var(--felt) 45%, var(--felt-2) 100%);
+  background: radial-gradient(1000px 520px at 50% 0, #1d5a43 0, var(--felt) 50%, var(--felt-2) 100%);
   background-attachment: fixed;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -51,24 +54,29 @@
   padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
 }
 
-:global(html):has(.page) {
-  background: var(--felt-2);
+/* The felt carries on past the page's ends (iOS's bounce, short pages). */
+:global(html):has(.page),
+:global(body):has(.page) {
+  background: #113b2c; /* --felt-2 (the variables live on .page) */
 }
 
 .page section,
 .page [class*="panel"]:not([class*="panelTitle"]) {
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+  box-shadow: none;
 }
 
-/* Plain buttons, as in the other games: felt green for the main one, outlined for the rest. */
+/* One gold main button; the rest outlined on the felt. */
 .page button[class*="btn"],
 .page a[class*="btn"] {
   white-space: nowrap;
   text-decoration: none;
-  background: var(--field);
+  border-radius: 12px;
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
   color: var(--chalk);
+  font-weight: 700;
 }
 .page a[class*="btn"] {
   display: inline-flex;
@@ -77,38 +85,36 @@
 }
 .page button[class*="primary"],
 .page a[class*="primary"] {
-  background: var(--felt);
-  border-color: var(--felt);
-  color: #fff;
-}
-/* On the felt itself (outside a panel), the main button is cream. */
-.page button[class*="primary"]:not(section button, [class*="panel"] button) {
-  background: var(--field);
-  border-color: var(--field);
-  color: var(--felt);
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
 }
 .page button[class*="btn"]:disabled {
   opacity: 0.6;
 }
 .page a {
-  color: var(--amber);
-}
-/* Links on the felt itself (outside a panel), like Past hands →, are light. */
-.page a:not(section a, [class*="panel"] a, [class*="btn"]) {
   color: var(--mint);
 }
+.page a:hover {
+  color: #fff;
+}
 
-/* Text boxes are white on the cream panels (the shared style fills them with the page's color, the felt here). */
+/* Text boxes are a shade darker than the panel they're on. */
 .page input[class*="input"] {
-  background: #fff;
+  background: rgba(0, 0, 0, 0.22);
+  border-color: var(--line);
+  color: var(--chalk);
+}
+.page input::placeholder {
+  color: rgba(169, 196, 182, 0.75);
 }
 
 /* A plain ring for the keyboard (a ring of shadow, not an outline: older TV browsers draw outlines square). */
 .page :focus-visible {
   outline: 2px solid transparent;
   box-shadow:
-    0 0 0 2px var(--field),
-    0 0 0 4px var(--felt);
+    0 0 0 2px var(--felt-2),
+    0 0 0 4px var(--amber);
 }
 .page input:focus-visible {
   box-shadow: none;
@@ -132,7 +138,7 @@
   margin-top: 0;
 }
 
-/* ── Home: one column on phones; two on desktop, the Daily hand and your games beside Play with friends ── */
+/* ── Home: one column on phones; on desktop the Daily hand across the top, then Play with friends beside your games ── */
 .homeWrap {
   max-width: 980px;
 }
@@ -154,8 +160,8 @@
   .home {
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
-      "daily friends"
-      "recent friends";
+      "daily daily"
+      "friends recent";
   }
   .homeDaily {
     grid-area: daily;
@@ -186,12 +192,9 @@
 }
 .title {
   margin: 4px 0 0;
-  font: 800 clamp(2.4rem, 9vw, 2.9rem) / 1.05 var(--f-display);
+  font: 900 clamp(2.4rem, 9vw, 2.9rem) / 1.05 var(--f-display);
+  letter-spacing: -0.01em;
   color: #fff;
-}
-.title b {
-  color: var(--gold);
-  font-weight: 800;
 }
 .tagline {
   margin: 2px 0 0;
@@ -201,35 +204,86 @@
   font-size: 1.6rem;
 }
 
-/* ── Home: the Daily hand card ────────────────────────────────────────── */
+/* A quiet line above a heading, in sentence case. */
 .kicker {
   display: block;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--muted);
 }
+
+/* ── Home: the Daily hand ─────────────────────────────────────────────────
+   Phones: the hand beside its name (and score), the buttons under both. Desktop: two columns lined up with the
+   cards below, the hand in the left one, the rest in the right. */
 .daily {
   display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 6px 18px;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "hand head"
+    "act act";
+  gap: 18px 18px;
   align-items: center;
 }
-.daily h2 {
-  margin: 2px 0 0;
-  font: 800 1.7rem / 1.05 var(--f-display);
+.dailyHand {
+  grid-area: hand;
+  --w: 46px;
 }
-.dailyBody {
-  grid-column: 1 / -1;
+.dailyHead {
+  grid-area: head;
+  min-width: 0;
+}
+.dailyHead h2 {
+  margin: 0;
+  font: 800 1.35rem / 1.1 var(--f-display);
+  white-space: nowrap;
+}
+.dailyAct {
+  grid-area: act;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
-.score {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font: 800 2.5rem / 1 var(--f-display);
+.dailyScore {
+  margin-top: 6px;
+  font: 900 1.9rem / 1 var(--f-display);
+}
+.dailyScore span {
+  margin-left: 5px;
+  font: 600 0.95rem var(--f-body);
+  color: var(--muted);
+}
+.dailyHead > [class*="pill"] {
+  display: inline-block;
+  margin-top: 8px;
+}
+@media (min-width: 860px) {
+  .daily {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "hand head"
+      "hand act";
+    column-gap: var(--card-gap);
+    row-gap: 0;
+    padding: 0;
+  }
+  .dailyHand {
+    --w: 104px;
+    justify-self: center;
+    padding: 28px 22px;
+  }
+  .dailyHead {
+    align-self: end;
+    padding: 28px 22px 0;
+  }
+  .dailyHead h2 {
+    font-size: 2rem;
+  }
+  .dailyScore {
+    font-size: 2.2rem;
+  }
+  .dailyAct {
+    align-self: start;
+    padding: 18px 22px 28px;
+  }
 }
 .row2 {
   display: grid;
@@ -244,62 +298,83 @@
   font-size: 0.875rem;
   color: var(--muted);
 }
+.cardFoot.solo {
+  justify-content: center;
+}
 .textLink {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.875rem;
   text-decoration: none;
 }
 
-/* Three cards fanned, a gold paw on top: the Daily hand's art (and the game's icon). */
-.fan {
+/* Five cards held in a fan, like a hand of cards: face down before you play, your cards once you have. Its box is
+   the fan's real outline, worked out for cards --w wide (5:7) turning about a point 3.3 card heights below their
+   tops, so it lines up like any other block. */
+.held {
   position: relative;
-  height: 92px;
+  width: calc(var(--w) * 3.206);
+  height: calc(var(--w) * 1.643);
 }
-.fan i {
+.held i {
   position: absolute;
-  left: 22px;
-  top: 6px;
-  width: 54px;
-  height: 76px;
-  border-radius: 8px;
-  border: 3px solid var(--field);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
-  background: repeating-linear-gradient(45deg, #b8283c 0 5px, #c93246 5px 10px);
+  left: calc(var(--w) * 1.103);
+  top: calc(var(--w) * 0.0265);
+  width: var(--w);
+  height: calc(var(--w) * 1.4);
+  box-sizing: border-box;
+  border-radius: calc(var(--w) * 0.16);
+  transform-origin: 50% 330%;
+  box-shadow: -2px 3px 6px rgba(0, 0, 0, 0.35);
+  border: calc(var(--w) * 0.05) solid var(--cream);
+  background: var(--card-back);
+  font-style: normal;
+  container-type: inline-size;
 }
-.fan i:nth-child(1) {
-  transform: rotate(-16deg) translateX(-16px);
+.held i:nth-child(1) {
+  transform: rotate(-14deg);
 }
-.fan i:nth-child(2) {
-  transform: rotate(-2deg);
+.held i:nth-child(2) {
+  transform: rotate(-7deg);
 }
-.fan i:nth-child(3) {
-  background: linear-gradient(160deg, #fff4c4, var(--gold));
-  border-color: var(--gold-deep);
-  transform: rotate(13deg) translateX(18px);
-  display: grid;
-  place-items: center;
+.held i:nth-child(4) {
+  transform: rotate(7deg);
 }
-.fan svg {
-  width: 26px;
-  fill: #7a5600;
+.held i:nth-child(5) {
+  transform: rotate(14deg);
 }
-
-/* Today's five cards, small, on the played card. */
-.minis {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+/* Face up: the card in its tier's color, its points in the corner (the next card covers the rest). */
+.held i.up {
+  border-width: 2px;
+  border-color: rgba(255, 255, 255, 0.85);
+  background: var(--tier);
+  color: #fff;
 }
-.mini {
-  padding: 8px 0;
-  border-radius: 8px;
-  text-align: center;
-  font: 800 0.85rem / 1 var(--f-display);
-  background: #f1ece0;
+.held i.up.t0 {
+  --tier: var(--t0);
 }
-.mini.t4 {
-  background: linear-gradient(160deg, #fff4c4, var(--gold));
-  box-shadow: inset 0 0 0 2px var(--gold-deep);
+.held i.up.t1 {
+  --tier: var(--t1);
+}
+.held i.up.t2 {
+  --tier: var(--t2);
+}
+.held i.up.t3 {
+  --tier: var(--t3);
+}
+.held i.up.t4 {
+  background: radial-gradient(circle at 30% 20%, #fff3b8, var(--gold) 55%, #e9a900);
+  color: #4a3300;
+}
+.held i.up.blank {
+  background: #3a5a4c;
+  color: rgba(255, 255, 255, 0.7);
+}
+.held i.up b {
+  position: absolute;
+  left: 8cqi;
+  top: 6cqi;
+  font: 900 23cqi / 1 var(--f-display);
+  letter-spacing: -0.04em;
 }
 
 .helpBtn {
@@ -344,7 +419,8 @@
   flex-direction: column;
   justify-content: space-between;
   text-align: center;
-  background: var(--field);
+  background: var(--cream);
+  color: var(--ink);
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
   border: 2px solid transparent;
   min-width: 0;
@@ -386,7 +462,7 @@
     inset 0 0 0 3px rgba(255, 255, 255, 0.22);
 }
 .card.t0 {
-  --tier: #7d7d8c;
+  --tier: var(--t0);
 }
 .card.t1 {
   --tier: var(--t1);
@@ -457,6 +533,24 @@
 .card.empty .pts {
   color: #8a8478;
 }
+.dealt.empty {
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: var(--chalk);
+  box-shadow: none;
+}
+.dealt.empty .pts {
+  font-size: 1.4rem;
+  color: var(--mint);
+}
+.dealt.empty .ans {
+  font: 800 1.5rem / 1.15 var(--f-display);
+}
+.dealt.empty .cat {
+  font-size: 0.75rem;
+  color: var(--mint);
+}
 .card.now {
   background: transparent;
   border: 2px dashed #fff;
@@ -468,44 +562,16 @@
   color: var(--mint);
 }
 .card.faceDown {
-  background: repeating-linear-gradient(45deg, #b8283c 0 6px, #c93246 6px 12px);
-  border: 4px solid var(--field);
+  background: var(--card-back);
+  border: 4px solid var(--cream);
 }
 .card.faceDown .pts {
   color: #fff;
   opacity: 0.8;
 }
 
-/* The answer just dealt, big, in the round's panel. */
-.dealt {
-  width: 150px;
-  margin: 6px auto 14px;
-  padding: 10px;
-  transform: rotate(-2deg);
-  animation: deal 0.35s ease-out;
-}
-.dealt.empty .pts {
-  font-size: 1.4rem;
-}
-.dealt.empty .ans {
-  font: 800 1.15rem / 1.15 var(--f-display);
-}
-.dealt.empty .cat {
-  font-size: 0.7rem;
-}
-@keyframes deal {
-  from {
-    transform: translateY(30px) rotate(-12deg) scale(0.8);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dealt {
-    animation: none;
-  }
-}
-
-/* ── A round ──────────────────────────────────────────────────────────── */
+/* ── A round: the category on a cream card; beside it on desktop (under it on phones) the answer box, the
+   points scale and your hand so far ── */
 .bar {
   display: flex;
   justify-content: space-between;
@@ -513,7 +579,7 @@
   gap: 10px;
   color: var(--mint);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .bar button {
   background: none;
@@ -524,54 +590,135 @@
   cursor: pointer;
 }
 .logo {
-  font: 800 1.4rem / 1 var(--f-display);
+  font: 900 1.3rem / 1 var(--f-display);
   color: #fff;
 }
-.logo b {
-  color: var(--gold);
-  font-weight: 800;
+.stage {
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+  margin: 8px 0 12px;
 }
-.roundHead {
+.side {
+  width: 100%;
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 720px) {
+  .stage {
+    grid-template-columns: 250px 1fr;
+    gap: 40px;
+    align-items: center;
+    justify-items: stretch;
+    max-width: 780px;
+    margin: 48px auto 0;
+  }
+}
+.catCard,
+.dealt {
+  box-sizing: border-box;
+  width: 210px;
+  aspect-ratio: 5 / 7;
+  border-radius: 16px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.22);
+}
+.catCard {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
+  padding: 18px 16px;
+  background: var(--cream);
+  color: var(--ink);
+}
+@media (min-width: 720px) {
+  .catCard,
+  .dealt {
+    width: 250px;
+  }
+}
+.catKicker {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #77788a;
 }
 .prompt {
-  margin: 2px 0 0;
-  font: 800 clamp(1.8rem, 7vw, 2.25rem) / 1.05 var(--f-display);
+  margin: 8px 0 0;
+  font: 800 1.6rem / 1.08 var(--f-display);
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .note {
-  margin: 6px 0 0;
-  font-size: 0.875rem;
-  color: var(--muted);
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: #6b6c7e;
 }
-.clock {
-  text-align: center;
-  flex: none;
-}
-.secs {
-  display: block;
-  font: 800 2.5rem / 1 var(--f-display);
-  color: var(--red);
+.tick {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #77788a;
   font-variant-numeric: tabular-nums;
 }
-.unit {
-  font-size: 0.7rem;
-  color: var(--muted);
-}
-.timeBar {
-  height: 6px;
-  background: #eee6d6;
-  border-radius: 9px;
-  margin: 14px 0;
+.tick i {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: #e7e0cd;
   overflow: hidden;
 }
-.timeBar i {
+.tick b {
   display: block;
   height: 100%;
-  background: var(--red);
+  background: var(--felt);
   transition: width 0.25s linear;
+}
+/* A round: the category as a strip across the top, the answer under it (and in a room, the table below). */
+.catCard.catStrip {
+  width: 100%;
+  aspect-ratio: auto;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.22);
+}
+.catStrip .prompt {
+  margin-top: 2px;
+}
+.catStrip .tick {
+  margin-top: 14px;
+}
+@media (min-width: 720px) {
+  .stage.stageStrip {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    width: 100%;
+    max-width: 560px;
+    margin-top: 8px;
+  }
+  .catCard.catStrip {
+    width: 100%;
+  }
+  .stageStrip .progress {
+    justify-content: center;
+  }
+}
+
+/* The answer just dealt, in the category card's place. */
+.dealt {
+  justify-self: center;
+  animation: deal 0.35s ease-out;
+}
+@keyframes deal {
+  from {
+    transform: translateY(30px) rotate(-8deg) scale(0.85);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dealt {
+    animation: none;
+  }
 }
 /* The answer box and its Lock in button. */
 .answerRow {
@@ -580,27 +727,30 @@
 }
 .answerRow button {
   flex: none;
+  font-size: 1.05rem;
+  padding: 0 20px;
 }
-.input {
+.page input.input {
   flex: 1;
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
-  font: 500 1.15rem var(--f-body);
-  padding: 11px 14px;
-  border-radius: 8px;
-  border: 1.5px solid var(--line);
-  background: #fff;
-  color: var(--chalk);
+  font: 600 1.15rem var(--f-body);
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--cream);
+  background: var(--cream);
+  color: var(--ink);
   outline: none;
 }
-.input:focus {
-  border-color: var(--felt);
-  box-shadow: 0 0 0 3px var(--amber-soft);
+.page input.input::placeholder {
+  color: #9a9aa8;
 }
-.input.wrong {
+.page input.input:focus {
+  border-color: var(--amber);
+}
+.page input.input.wrong {
   border-color: var(--red);
-  box-shadow: 0 0 0 3px var(--bad-soft);
   animation: shake 0.3s;
 }
 @keyframes shake {
@@ -618,46 +768,85 @@
 }
 .miss {
   min-height: 1.4em;
-  margin: 8px 2px 10px;
-  color: var(--red);
+  margin: -6px 2px -4px;
+  color: #ff97a5;
   font-weight: 700;
   font-size: 0.875rem;
 }
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.scale {
+  margin: 0;
+  color: var(--mint);
+  font-size: 0.875rem;
+  text-align: center;
 }
-.chip {
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #f1ece0;
+.scale b {
+  color: var(--chalk);
 }
-.chip.t0 b {
-  color: var(--t0);
-}
-.chip.t1 b {
-  color: var(--t1);
-}
-.chip.t2 b {
-  color: var(--t2);
-}
-.chip.t3 b {
-  color: var(--t3);
-}
-.chip.t4 {
-  background: var(--gold);
-}
-.chip.t4 b {
-  color: var(--t4);
+@media (min-width: 720px) {
+  .scale {
+    text-align: left;
+  }
 }
 .soFar {
   margin: 0;
   text-align: center;
   color: var(--mint);
-  font-weight: 700;
+  font-weight: 600;
+}
+/* Your hand so far (desktop): played cards in their tier's color, a dashed slot for this round, backs for the rest. */
+.progress {
+  display: none;
+}
+@media (min-width: 720px) {
+  .progress {
+    display: flex;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .progress i {
+    container-type: inline-size;
+    position: relative;
+    box-sizing: border-box;
+    width: 52px;
+    aspect-ratio: 5 / 7;
+    border-radius: 8px;
+    border: 3px solid var(--cream);
+    background: var(--card-back);
+    color: #fff;
+  }
+  .progress i.slot {
+    border: 2px dashed rgba(255, 255, 255, 0.4);
+    background: none;
+  }
+  .progress i.up {
+    border: 0;
+    background: var(--tier);
+  }
+  .progress i.t0 {
+    --tier: var(--t0);
+  }
+  .progress i.t1 {
+    --tier: var(--t1);
+  }
+  .progress i.t2 {
+    --tier: var(--t2);
+  }
+  .progress i.t3 {
+    --tier: var(--t3);
+  }
+  .progress i.t4 {
+    background: radial-gradient(circle at 30% 20%, #fff3b8, var(--gold) 55%, #e9a900);
+    color: #4a3300;
+  }
+  .progress i.blank {
+    background: #3a5a4c;
+  }
+  .progress b {
+    position: absolute;
+    left: 9cqi;
+    top: 7cqi;
+    font: 900 26cqi / 1 var(--f-display);
+  }
 }
 .center {
   text-align: center;
@@ -668,73 +857,79 @@
   margin-top: 40px;
 }
 
-/* ── Results: your hand, each card laid on its side in its tier's color ── */
+/* ── Results: your hand's five cards in their tiers' colors, then each category and your animal ── */
+.flat {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.flat i {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 5 / 7;
+  border-radius: 9px;
+  background: var(--tier);
+  color: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+.flat i.t0 {
+  --tier: var(--t0);
+}
+.flat i.t1 {
+  --tier: var(--t1);
+}
+.flat i.t2 {
+  --tier: var(--t2);
+}
+.flat i.t3 {
+  --tier: var(--t3);
+}
+.flat i.t4 {
+  background: radial-gradient(circle at 30% 20%, #fff3b8, var(--gold) 55%, #e9a900);
+  color: #4a3300;
+}
+.flat i.blank {
+  background: none;
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+  color: var(--mint);
+}
+.flat b {
+  position: absolute;
+  left: 9cqi;
+  top: 7cqi;
+  font: 900 25cqi / 1 var(--f-display);
+  letter-spacing: -0.03em;
+}
 .rounds {
   list-style: none;
-  margin: 10px 0 0;
+  margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 .rounds li {
   display: flex;
-  align-items: center;
+  justify-content: space-between;
+  align-items: baseline;
   gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--tier);
-  color: #fff;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
 }
-.rounds li > span:first-child {
-  flex: 1;
-  min-width: 0;
+.rounds li:last-child {
+  border-bottom: 0;
 }
-.rounds b {
-  display: block;
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-.rounds small {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-.rounds .roundPts {
-  flex: none;
-  font: 900 1.4rem var(--f-display);
-}
-.rounds li.r0 {
-  --tier: #7d7d8c;
-}
-.rounds li.r1 {
-  --tier: var(--t1);
-}
-.rounds li.r2 {
-  --tier: var(--t2);
-}
-.rounds li.r3 {
-  --tier: var(--t3);
-}
-.rounds li.r4 {
-  color: #4a3300;
-  background: radial-gradient(circle at 30% 20%, #fff3b8, var(--gold) 55%, #e9a900);
-  box-shadow: 0 3px 0 var(--gold-deep);
-}
-.rounds li.none {
-  background: none;
-  border: 2px dashed #cfc6b2;
-  color: #8a826f;
-  box-shadow: none;
-}
-.misses {
-  margin: 2px 0 0;
-  font-size: 0.8rem;
+.rounds li > span {
   color: var(--muted);
+}
+.rounds li > b {
+  flex: none;
+  max-width: 60%;
+  font-weight: 700;
+  text-align: right;
+}
+.rounds .none {
+  color: var(--muted);
+  font-weight: 500;
 }
 
 @media (min-width: 720px) {

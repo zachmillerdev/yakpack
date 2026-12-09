@@ -49,9 +49,7 @@ export default function WildcardTv({ code, onExit, onMoved }: Props) {
       {status === "reconnecting" && <Reconnecting onLeave={() => onExit()} />}
       <TvStage>
         <header className={tv.head}>
-          <span className={tv.brand}>
-            Wild<b>card</b>
-          </span>
+          <span className={tv.brand}>Wildcard</span>
           <span className={tv.headRight}>
             {playing && (
               <span>

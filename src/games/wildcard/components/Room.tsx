@@ -19,6 +19,7 @@ import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
 import PlayingCard from "./PlayingCard";
+import { CategoryCard, Scale } from "./RoundParts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Wildcard.module.css";
 import r from "./Room.module.css";
@@ -300,78 +301,60 @@ function Round({
 
   return (
     <>
-      <section className={ui.panel}>
-        <div className={styles.roundHead}>
-          <div>
-            <span className={styles.kicker}>
-              Round {room.index + 1} of {room.count} · Name one
-            </span>
-            <h2 className={styles.prompt}>{category?.title ?? "A new category"}</h2>
-            {note && !lockedIn && <p className={styles.note}>{note}</p>}
-          </div>
-          {left != null && (
-            <div className={styles.clock}>
-              <span className={styles.secs} aria-label={`${left} seconds left`}>
-                {left}
-              </span>
-              <span className={styles.unit}>sec</span>
+      <div className={`${styles.stage} ${styles.stageStrip}`}>
+        <CategoryCard
+          strip
+          kicker={`Round ${room.index + 1} of ${room.count} · Name one`}
+          title={category?.title}
+          note={lockedIn ? null : note}
+          left={left}
+          seconds={room.settings.seconds}
+        />
+        <div className={styles.side}>
+          {lockedIn ? (
+            <div className={r.locked}>
+              <span className={r.lockedKicker}>Locked in</span>
+              <b className={r.lockedName}>{lockedIn}</b>
+              <span className={r.lockedNote}>Hidden until the round ends</span>
             </div>
+          ) : timeUp ? (
+            <div className={r.locked}>
+              <b className={r.lockedName}>Time's up</b>
+            </div>
+          ) : !animals ? (
+            <p className={ui.muted}>{failed ? "Couldn't load the animals. Check your connection." : "Shuffling the deck…"}</p>
+          ) : (
+            <>
+              <form className={styles.answerRow} onSubmit={submit}>
+                <input
+                  key={shake}
+                  className={`${styles.input} ${miss ? styles.wrong : ""}`}
+                  value={typed}
+                  onChange={(e) => {
+                    setTyped(e.target.value);
+                    setMiss(null);
+                  }}
+                  aria-label={`Name an animal: ${category?.title}`}
+                  placeholder="Type an animal"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="go"
+                  autoFocus
+                />
+                <button className={`${ui.btn} ${ui.primary}`} type="submit" disabled={!typed.trim()}>
+                  Lock in
+                </button>
+              </form>
+              <p className={styles.miss} role="status">
+                {miss}
+              </p>
+              <Scale />
+            </>
           )}
         </div>
-        {left != null && room.settings.seconds > 0 && (
-          <div className={styles.timeBar} aria-hidden="true">
-            <i style={{ width: `${(100 * left) / room.settings.seconds}%` }} />
-          </div>
-        )}
-        {lockedIn ? (
-          <div className={r.locked}>
-            <span className={styles.kicker}>Locked in</span>
-            <b className={r.lockedName}>{lockedIn}</b>
-            <span className={r.lockedNote}>Hidden until the round ends</span>
-          </div>
-        ) : timeUp ? (
-          <div className={r.locked}>
-            <b className={r.lockedName}>Time's up</b>
-          </div>
-        ) : !animals ? (
-          <p className={ui.muted}>{failed ? "Couldn't load the animals. Check your connection." : "Shuffling the deck…"}</p>
-        ) : (
-          <>
-            <form className={styles.answerRow} onSubmit={submit}>
-              <input
-                key={shake}
-                className={`${styles.input} ${miss ? styles.wrong : ""}`}
-                value={typed}
-                onChange={(e) => {
-                  setTyped(e.target.value);
-                  setMiss(null);
-                }}
-                aria-label={`Name an animal: ${category?.title}`}
-                placeholder="Type an animal"
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                enterKeyHint="go"
-                autoFocus
-              />
-              <button className={`${ui.btn} ${ui.primary}`} type="submit" disabled={!typed.trim()}>
-                Lock in
-              </button>
-            </form>
-            <p className={styles.miss} role="status">
-              {miss}
-            </p>
-            <div className={styles.legend}>
-              {TIERS.map((t, i) => (
-                <span key={t.name} className={`${styles.chip} ${styles[`t${i}`]}`}>
-                  {t.name} <b>{t.points}</b>
-                </span>
-              ))}
-            </div>
-          </>
-        )}
-      </section>
+      </div>
       {room.screens > 0 ? (
         <p className={r.watchTv}>
           <TvIcon />

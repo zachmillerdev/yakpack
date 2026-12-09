@@ -169,11 +169,7 @@ export function WildcardShell({
               ← {back?.label ?? "Yak Pack"}
             </Link>
             {/* Not under a "← Wildcard" back link: once is enough. */}
-            {logo && back?.label !== "Wildcard" && (
-              <h1 className={styles.title}>
-                Wild<b>card</b>
-              </h1>
-            )}
+            {logo && back?.label !== "Wildcard" && <h1 className={styles.title}>Wildcard</h1>}
             {banner && <p className={styles.tagline}>Name animals. The rarer, the better.</p>}
             {onHelp && (
               <button className={styles.helpBtn} type="button" onClick={onHelp} aria-label="How to play">

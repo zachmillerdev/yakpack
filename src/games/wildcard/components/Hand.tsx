@@ -3,9 +3,10 @@ import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import { getCategory, noteOf } from "../categories";
 import { loadAnimals, type Animals } from "../animals";
 import { missText, useNow } from "../lib/guess";
-import { ROUND_SECONDS, TIERS, type TierIndex } from "../settings";
+import { ROUND_SECONDS, type TierIndex } from "../settings";
 import { finishHand, startHand, tierFromPoints, type SavedRound } from "../lib/dailyApi";
 import PlayingCard from "./PlayingCard";
+import { CategoryCard, Scale } from "./RoundParts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Wildcard.module.css";
 
@@ -163,109 +164,87 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
           ← {exitLabel}
         </button>
         {/* (Not under a "← Wildcard" back link: once is enough.) */}
-        {exitLabel !== "Wildcard" && (
-          <span className={styles.logo}>
-            Wild<b>card</b>
-          </span>
-        )}
+        {exitLabel !== "Wildcard" && <span className={styles.logo}>Wildcard</span>}
         <span>
           Round {progress.round + 1} of {progress.categories.length}
         </span>
       </div>
 
-      <div className={styles.strip} aria-label="Your hand so far">
-        {progress.categories.map((c, i) =>
-          i < answers.length ? (
-            answers[i] ? (
-              <PlayingCard key={c} tier={tierOfAnswer(answers[i])} name={answers[i]!.name} foot="" />
-            ) : (
-              <PlayingCard key={c} state="empty" />
-            )
-          ) : i === progress.round ? (
-            <PlayingCard key={c} state="now" corner={String(i + 1)} />
-          ) : (
-            <PlayingCard key={c} state="faceDown" corner={String(i + 1)} />
-          ),
-        )}
-      </div>
-
-      <section className={ui.panel}>
-        <div className={styles.roundHead}>
-          <div>
-            <span className={styles.kicker}>Name one</span>
-            <h2 className={styles.prompt}>{category?.title}</h2>
-            {note && <p className={styles.note}>{note}</p>}
-          </div>
-          {!answered && (
-            <div className={styles.clock}>
-              <span className={styles.secs} aria-label={`${left} seconds left`}>
-                {left}
-              </span>
-              <span className={styles.unit}>sec</span>
-            </div>
-          )}
-        </div>
+      <div className={`${styles.stage} ${styles.stageStrip}`}>
         {!answered ? (
-          <>
-            <div className={styles.timeBar} aria-hidden="true">
-              <i style={{ width: `${(100 * left) / ROUND_SECONDS}%` }} />
-            </div>
-            <form className={styles.answerRow} onSubmit={submit}>
-              <input
-                key={shake}
-                ref={input}
-                className={`${styles.input} ${miss ? styles.wrong : ""}`}
-                value={typed}
-                onChange={(e) => {
-                  setTyped(e.target.value);
-                  setMiss(null);
-                }}
-                aria-label={`Name an animal: ${category?.title}`}
-                placeholder="Type an animal"
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                enterKeyHint="go"
-                autoFocus
-              />
-              <button className={`${ui.btn} ${ui.primary}`} type="submit" disabled={!typed.trim()}>
-                Lock in
-              </button>
-            </form>
-            <p className={styles.miss} role="status">
-              {miss}
-            </p>
-            <div className={styles.legend}>
-              {TIERS.map((t, i) => (
-                <span key={t.name} className={`${styles.chip} ${styles[`t${i}`]}`}>
-                  {t.name} <b>{t.points}</b>
-                </span>
-              ))}
-            </div>
-          </>
+          <CategoryCard strip title={category?.title} note={note} left={left} seconds={ROUND_SECONDS} />
+        ) : answer ? (
+          <PlayingCard className={styles.dealt} tier={tierOfAnswer(answer)} name={answer.name} />
         ) : (
-          <>
-            {answer ? (
-              <PlayingCard className={styles.dealt} tier={tierOfAnswer(answer)} name={answer.name} />
-            ) : (
-              <PlayingCard className={styles.dealt} state="empty" name="Time's up" foot={category?.title} />
-            )}
-            {last && saving === "failed" && <p className={ui.error}>Couldn't save your hand. Check your connection.</p>}
-            <button
-              className={`${ui.btn} ${ui.primary}`}
-              style={{ width: "100%" }}
-              type="button"
-              disabled={last && saving === null}
-              onClick={next}
-              autoFocus
-            >
-              {!last ? "Next round" : saving === null ? "Saving…" : saving === "failed" ? "Try again" : "See your results"}
-            </button>
-          </>
+          <PlayingCard className={styles.dealt} state="empty" name="Time's up" foot={category?.title} />
         )}
-      </section>
-      <p className={styles.soFar}>{pointsSoFar(answers)} points so far</p>
+        <div className={styles.side}>
+          {!answered ? (
+            <>
+              <form className={styles.answerRow} onSubmit={submit}>
+                <input
+                  key={shake}
+                  ref={input}
+                  className={`${styles.input} ${miss ? styles.wrong : ""}`}
+                  value={typed}
+                  onChange={(e) => {
+                    setTyped(e.target.value);
+                    setMiss(null);
+                  }}
+                  aria-label={`Name an animal: ${category?.title}`}
+                  placeholder="Type an animal"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="go"
+                  autoFocus
+                />
+                <button className={`${ui.btn} ${ui.primary}`} type="submit" disabled={!typed.trim()}>
+                  Lock in
+                </button>
+              </form>
+              <p className={styles.miss} role="status">
+                {miss}
+              </p>
+              <Scale />
+            </>
+          ) : (
+            <>
+              {last && saving === "failed" && <p className={ui.error}>Couldn't save your hand. Check your connection.</p>}
+              <button
+                className={`${ui.btn} ${ui.primary} ${styles.full}`}
+                type="button"
+                disabled={last && saving === null}
+                onClick={next}
+                autoFocus
+              >
+                {!last ? "Next round" : saving === null ? "Saving…" : saving === "failed" ? "Try again" : "See your results"}
+              </button>
+              <p className={styles.soFar}>{pointsSoFar(answers)} points so far</p>
+            </>
+          )}
+          <div className={styles.progress} aria-label="Your hand so far">
+            {progress.categories.map((c, i) => {
+              const a = answers[i];
+              const t = i < answers.length ? tierOfAnswer(a) : null;
+              const cls =
+                i < answers.length
+                  ? t != null
+                    ? `${styles.up} ${styles[`t${t}`]}`
+                    : `${styles.up} ${styles.blank}`
+                  : i === progress.round
+                    ? styles.slot
+                    : "";
+              return (
+                <i key={c} className={cls}>
+                  {i < answers.length && <b>{a ? a.points : 0}</b>}
+                </i>
+              );
+            })}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

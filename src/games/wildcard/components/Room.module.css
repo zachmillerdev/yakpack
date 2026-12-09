@@ -45,7 +45,7 @@
   padding-left: 10px;
   padding-right: 10px;
   border-radius: 10px;
-  background: #fff3c4;
+  background: var(--amber-soft);
 }
 
 .rosterName {
@@ -168,8 +168,13 @@ button.ghost.ghost[class] {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  margin-top: 14px;
   text-align: center;
+}
+
+.lockedKicker {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .lockedName {
@@ -285,7 +290,7 @@ button.ghost.ghost[class] {
   padding: 10px 12px;
   border-radius: 12px;
   border: 2px solid transparent;
-  background: #f5f1e6;
+  background: rgba(0, 0, 0, 0.18);
   font-weight: 700;
 }
 
@@ -306,13 +311,13 @@ button.ghost.ghost[class] {
 }
 
 .standings li.top {
-  border-color: var(--gold);
-  background: #fff6d2;
+  border-color: var(--amber);
+  background: var(--amber-soft);
 }
 
 /* Your own row. */
 .standings li.mine {
-  border-color: var(--felt);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .place {
@@ -415,11 +420,6 @@ button.ghost.ghost[class] {
 
 .bestOne > :first-child {
   width: 100%;
-}
-
-/* A cream card on the cream panel: an edge so it shows. */
-.bestOne > :first-child:not([class*="t4"]) {
-  border-color: var(--line);
 }
 
 .bestOne .seatName {
