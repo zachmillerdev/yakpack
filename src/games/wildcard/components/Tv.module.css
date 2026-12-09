@@ -216,6 +216,18 @@
   }
 }
 
+/* One line a row, the tier beside the animal (a TV is wide), so eight players fit. */
+.standings ol {
+  gap: 6px;
+}
+.standings ol li {
+  padding-block: 6px;
+}
+.standings ol li [class*="_answer_"] {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+}
 .round > .title {
   text-align: center;
 }

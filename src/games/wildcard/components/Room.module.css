@@ -359,17 +359,17 @@ button.ghost.ghost[class] {
   font-weight: 700;
 }
 
-/* With answers: the rows share their columns, names only as wide as the longest, so the animal gets the rest. */
+/* With answers: the rows share their columns, spread across the width: names, animals (a bit wider), then the numbers. */
 .withAnswers {
   display: grid;
-  grid-template-columns: 1.4em fit-content(30%) minmax(0, 1fr) 2.4em 3.2em 3em;
-  column-gap: 16px;
+  grid-template-columns: 1.4em minmax(0, 1fr) minmax(0, 1.3fr) 3em 3.6em 3.4em;
+  column-gap: 24px;
 }
 .withAnswers li {
   grid-column: 1 / -1;
-  /* (Without subgrid, as on a TV's old browser, each row splits its own width.) */
-  grid-template-columns: 1.4em minmax(0, 0.6fr) minmax(0, 1.4fr) 2.4em 3.2em 3em;
-  column-gap: 16px;
+  /* (Without subgrid, as on a TV's old browser, each row splits its own width the same way.) */
+  grid-template-columns: 1.4em minmax(0, 1fr) minmax(0, 1.3fr) 3em 3.6em 3.4em;
+  column-gap: 24px;
 }
 @supports (grid-template-columns: subgrid) {
   .withAnswers li {
