@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { PLAYER_COLORS, type JoinError, type PublicPlayer, type RoomView, type Settings } from "../protocol";
 import { ANSWER_SECONDS, MAX_PLAYERS, ROUND_COUNTS, TIERS, tierOfPoints } from "../settings";
@@ -7,7 +7,7 @@ import { loadAnimals, type Animals } from "../animals";
 import { useRoom } from "../lib/useRoom";
 import { missText, useNow } from "../lib/guess";
 import { loadSeen, rememberSeen } from "../lib/seen";
-import { places, revealMs, sharedCounts, useReveal } from "../lib/reveal";
+import { FAST, places, revealMs, sharedCounts, useReveal } from "../lib/reveal";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../ballpark/components/Reconnecting";
@@ -526,18 +526,15 @@ export function CardTable({
         const times = a?.animal != null ? (shared.get(a.animal) ?? 1) : 1;
         const gained = a?.points ?? 0;
         const score = shown ? p.score : p.score - gained;
+        // The card just flipped: its points fly down into the score under it.
+        const flying = shown && gained > 0 && tier != null && latest.includes(p.id);
         return (
           <Seat
             key={p.id}
             player={p}
             you={you}
             named={big || room.players.length > 1}
-            score={
-              <>
-                {score}
-                {shown && gained > 0 && latest.includes(p.id) && <b className={r.gain}> +{gained}</b>}
-              </>
-            }
+            score={flying ? <FlyScore from={p.score - gained} to={p.score} tier={tier} fast={room.revealFast} /> : score}
           >
             <div className={`${r.flip} ${shown ? r.flipped : ""} ${shown && tier === 4 ? r.glow : ""}`}>
               {!shown ? (
@@ -555,7 +552,71 @@ export function CardTable({
   );
 }
 
+/** Whether the device asks for less motion: the points then land at once. */
+const stillMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * A score whose card just flipped: a chip with the card's points (its tier's color; big and gold for a wildcard) drops
+ * from the card into the score, which then turns to the new total with a bump.
+ */
+function FlyScore({ from, to, tier, fast }: { from: number; to: number; tier: number; fast: boolean }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [y, setY] = useState<number | null>(null);
+  const [landed, setLanded] = useState(stillMotion);
+  const wild = tier === 4;
+  // From the card's points (near its top) to here, in the seat's own pixels (the seat is the offset parent of both,
+  // and the TV's zoom doesn't change these).
+  useLayoutEffect(() => {
+    const score = box.current;
+    const card = score?.closest(`.${r.seat}`)?.firstElementChild as HTMLElement | null | undefined;
+    setY(score && card ? card.offsetTop + card.offsetHeight * 0.22 - (score.offsetTop + score.offsetHeight / 2) : 0);
+  }, []);
+  return (
+    <span ref={box} className={`${r.flyScore} ${landed ? (wild ? r.landedWild : r.landed) : ""}`}>
+      {landed ? to : from}
+      {!landed && y != null && (
+        <span
+          className={`${r.chip} ${wild ? r.chipWild : ""}`}
+          style={{ "--y": `${y}px`, "--speed": fast ? FAST : 1, "--chip": `var(--t${tier})` } as CSSProperties}
+          onAnimationEnd={() => setLanded(true)}
+          aria-hidden="true"
+        >
+          +{to - from}
+        </span>
+      )}
+      {landed && wild && <span className={r.ring} aria-hidden="true" />}
+    </span>
+  );
+}
+
+/** A number counting up from `from` to `to`, starting after `delay` milliseconds. */
+function Count({ from, to, delay }: { from: number; to: number; delay: number }) {
+  const [n, setN] = useState(from);
+  useEffect(() => {
+    let raf = 0;
+    const t = setTimeout(() => {
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / COUNT_MS);
+        setN(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, delay);
+    return () => {
+      clearTimeout(t);
+      cancelAnimationFrame(raf);
+    };
+  }, [from, to, delay]);
+  return <>{n}</>;
+}
+
 // ── Standings ─────────────────────────────────────────────────────────────
+
+/** The standings race: rows start in the order before the round, the points count in, then they slide into place. */
+const RACE_AT = 400;
+const COUNT_MS = 600;
+const RACE_STAGGER = 150;
 
 /**
  * Everyone ranked, with how their place moved this round and the points it gave them. `answers`: each player's answer
@@ -577,19 +638,52 @@ export function Standings({
   const moves = places(room);
   const answerOf = new Map(room.answers.map((a) => [a.playerId, a]));
   const ranked = [...room.players].sort((a, b) => b.score - a.score);
+  const gainOf = (id: string) => answerOf.get(id)?.points ?? 0;
+  const before = [...room.players].sort((a, b) => b.score - gainOf(b.id) - (a.score - gainOf(a.id)));
+  // The race (not on the final points): 0 the order before the round, 1 the points counting in, 2 the new order.
+  // Worked out once, when the standings first show.
+  const [race] = useState(() => !final && !stillMotion());
+  const [seats] = useState(room.players.length);
+  const [phase, setPhase] = useState(race ? 0 : 2);
+  useEffect(() => {
+    if (!race) return;
+    const t1 = setTimeout(() => setPhase(1), RACE_AT);
+    const t2 = setTimeout(() => setPhase(2), RACE_AT + COUNT_MS + RACE_STAGGER * seats + 150);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [race, seats]);
+  // Where each place's row sits, so a row can be drawn at its place before the round.
+  const rows = useRef<(HTMLLIElement | null)[]>([]);
+  const [slots, setSlots] = useState<number[] | null>(null);
+  useLayoutEffect(() => {
+    if (race) setSlots(rows.current.map((el) => el?.offsetTop ?? 0));
+  }, [race]);
   return (
     <section className={`${ui.panel} ${r.standingsPanel}`}>
       <span className={styles.kicker}>{title}</span>
       <ol className={`${r.standings} ${answers ? r.withAnswers : ""}`}>
-        {ranked.map((p) => {
+        {ranked.map((p, i) => {
           const m = moves.get(p.id)!;
+          const k = before.indexOf(p);
+          const racing = phase < 2;
+          const shift = racing && slots ? slots[k] - slots[i] : 0;
+          const from = p.score - m.gained;
           // (After the first round there was no order before it to move from.)
           const moved = room.index ? m.before - m.after : 0;
           const a = answerOf.get(p.id);
           const tier = a ? tierOfPoints(a.points) : null;
           return (
-            <li key={p.id} className={`${m.after === 1 && p.score > 0 ? r.top : ""} ${p.id === you ? r.mine : ""}`}>
-              <span className={r.place}>{m.after}</span>
+            <li
+              key={p.id}
+              ref={(el) => {
+                rows.current[i] = el;
+              }}
+              className={`${(racing ? m.before === 1 && from > 0 : m.after === 1 && p.score > 0) ? r.top : ""} ${p.id === you ? r.mine : ""} ${!final && phase === 2 && slots ? r.raced : ""} ${m.after < m.before ? r.climb : ""}`}
+              style={shift ? { transform: `translateY(${shift}px)` } : undefined}
+            >
+              <span className={r.place}>{racing ? m.before : m.after}</span>
               <span className={r.who}>
                 <Dot player={p} />
                 <span className={r.whoName}>{p.id === you ? "You" : p.name}</span>
@@ -608,13 +702,15 @@ export function Standings({
               )}
               {!final && (
                 <>
-                  <span className={`${r.move} ${moved > 0 ? r.up : moved < 0 ? r.down : ""}`}>
+                  <span className={`${r.move} ${moved > 0 ? r.up : moved < 0 ? r.down : ""} ${racing ? r.hidden : r.shown}`}>
                     {moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : "–"}
                   </span>
-                  <span className={r.gained}>+{m.gained}</span>
+                  <span className={`${r.gained} ${phase === 0 ? r.hidden : ""}`}>+{m.gained}</span>
                 </>
               )}
-              <span className={r.total}>{p.score}</span>
+              <span className={r.total}>
+                {phase === 0 ? from : phase === 1 ? <Count from={from} to={p.score} delay={RACE_STAGGER * k} /> : p.score}
+              </span>
             </li>
           );
         })}
