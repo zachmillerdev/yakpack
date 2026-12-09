@@ -53,7 +53,9 @@ const WORD_NAMES = new Set(
   April May June Dawn Sky Star Bonnie Sunny Honey Candy Ginger Rosemary Heather Poppy Willow Ebony Melody Harmony
   Destiny Charity Patience Prudence Mercy Felicity Liberty Angel Brandy Cherry Penny Diamond Raven Robin Wren Jasmine
   Fern Clementine Blossom Opal Sage Storm River Rain Ocean August Winter Primrose Magnolia Marigold Lavender Saffron
-  Sapphire Emerald Coral Misty Bliss Serenity Unity Dolly Kitty Pepper Jewel Precious Hunter`.split(/\s+/),
+  Sapphire Emerald Coral Misty Bliss Serenity Unity Dolly Kitty Pepper Jewel Precious Hunter January February
+  March September October November December Honor Blue Lark Glory Velvet Cookie Bunny Spring Sunshine Clover Aspen Haven
+  Verity Sable Brook`.split(/\s+/),
 );
 
 /** The first-name letters with over 1,000 women each, one category apiece ("letter-m"). */

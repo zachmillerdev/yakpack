@@ -97,6 +97,11 @@ export const CATEGORY_FIXES = {
   composers: { add: ["Q238243"] },
   // Sade and Tamzin Outhwaite: no citizenship on Wikidata.
   british: { add: ["Q194187", "Q3143235"] },
+  // Actresses known for singing in films, with no "singer" on Wikidata: Anne Hathaway, Emma Stone, Emily Blunt, Reese
+  // Witherspoon and Rebel Wilson.
+  singers: { add: ["Q36301", "Q147077", "Q193517", "Q44063", "Q442897"] },
+  // Lady Gaga: A Star Is Born and American Horror Story, but no "actress" on Wikidata.
+  actresses: { add: ["Q19848"] },
   // Catherine the Great: born in Stettin (now Szczecin, Poland), so the Russian Empire rule leaves her out.
   russian: { add: ["Q36450"] },
 };
