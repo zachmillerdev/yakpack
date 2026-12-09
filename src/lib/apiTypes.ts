@@ -1,6 +1,7 @@
 // The shapes of the site's API responses, shared by the Worker (which sends them) and the pages (which read them).
 import type { Player as OffsidePlayerData, Round as OffsideRound } from "../games/offside/data";
 import type { ShownPick as OffsidePick } from "../games/offside/protocol";
+import type { Suit as WildcardSuit } from "../games/wildcard/settings";
 
 /** GET /api/me */
 export interface Me {
@@ -100,7 +101,14 @@ export interface WildcardGameResult {
   total: number;
   finishedAt: number;
   isYou: boolean;
-  rounds: { category: string; title: string; animal: number | null; name: string | null; points: number }[];
+  rounds: {
+    category: string;
+    title: string;
+    animal: number | null;
+    name: string | null;
+    points: number;
+    suit?: WildcardSuit;
+  }[];
 }
 
 /**

@@ -1,7 +1,9 @@
 /* Wildcard's look: a card table. Dark green felt with everything laid on it; the cards are the only cream things,
    gold for the main button and the wildcard. Like Her name, it reuses Ballpark's components (ui.module.css, the
-   shared daily pages), which read these variable names (from Ballpark's night-game theme). */
-.page {
+   shared daily pages), which read these variable names (from Ballpark's night-game theme). The variables also go on
+   .homeTile, Yak Pack's home tile, which draws two cards. */
+.page,
+.homeTile {
   --card-gap: 14px;
   --felt: #164a37;
   --felt-2: #113b2c;
@@ -36,7 +38,8 @@
   --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --label-font: 700 0.7rem var(--f-body);
   --label-spacing: 0.12em;
-
+}
+.page {
   min-height: 100vh;
   min-height: 100dvh;
   color-scheme: dark;
@@ -335,30 +338,14 @@
 .held i:nth-child(5) {
   transform: rotate(14deg);
 }
-/* Face up: the card in its tier's color, its points in the corner (the next card covers the rest). */
+/* Face up: the real card (PlayingCard), its points and suit in the corner, where the next card doesn't cover them;
+   the name shows on the last one. A round with no answer: a blank card with 0. */
 .held i.up {
-  border-width: 2px;
-  border-color: rgba(255, 255, 255, 0.85);
-  background: var(--tier);
-  color: #fff;
-}
-.held i.up.t0 {
-  --tier: var(--t0);
-}
-.held i.up.t1 {
-  --tier: var(--t1);
-}
-.held i.up.t2 {
-  --tier: var(--t2);
-}
-.held i.up.t3 {
-  --tier: var(--t3);
-}
-.held i.up.t4 {
-  background: radial-gradient(circle at 30% 20%, #fff3b8, var(--gold) 55%, #e9a900);
-  color: #4a3300;
+  border: 0;
+  background: none;
 }
 .held i.up.blank {
+  border: 2px solid rgba(255, 255, 255, 0.5);
   background: #3a5a4c;
   color: rgba(255, 255, 255, 0.7);
 }
@@ -368,6 +355,27 @@
   top: 6cqi;
   font: 900 23cqi / 1 var(--f-display);
   letter-spacing: -0.04em;
+}
+.held .card.heldCard {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+.held .card.heldCard .pts {
+  margin: 24cqi 0 0 7cqi;
+  text-align: left;
+  font-size: 23cqi;
+}
+.held .card.heldCard .ans {
+  margin: 4cqi 7cqi 0;
+  text-align: left;
+  font-size: 11cqi;
+}
+.held .card.heldCard .cat,
+.held i:not(:last-child) .card.heldCard .ans {
+  display: none;
 }
 
 .helpBtn {
@@ -1346,7 +1354,7 @@
 }
 .rounds li {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   padding: 10px 0;
@@ -1354,6 +1362,20 @@
 }
 .rounds li:last-child {
   border-bottom: 0;
+}
+/* A played round: the real card, small (its points, finish and suit). */
+.card.roundCard {
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+}
+.card.roundCard .pts {
+  text-align: center;
+  font-size: 0.85rem;
+}
+.card.roundCard .ans,
+.card.roundCard .cat {
+  display: none;
 }
 .rounds li > i {
   display: grid;

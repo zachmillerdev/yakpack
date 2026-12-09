@@ -6,7 +6,7 @@ import { reloadForNewVersion } from "../../../lib/reload";
 import { ensureSession } from "../../../lib/session";
 import { withTimeout } from "../../../lib/timeout";
 import { getCategory } from "../categories";
-import { DAILY_ROUNDS, NO_ANSWER_SQUARE, ROUND_SECONDS, TIERS } from "../settings";
+import { DAILY_ROUNDS, NO_ANSWER_SQUARE, ROUND_SECONDS, TIERS, type Suit } from "../settings";
 
 /** "Daily hand #12" */
 export const handName = (number: number) => `Daily hand #${number}`;
@@ -74,6 +74,8 @@ export interface SavedRound {
   animal: number | null;
   name: string | null;
   points: number;
+  /** Its card's suit, kept so results can draw the card without the animal list. */
+  suit?: Suit;
 }
 
 /**

@@ -6,6 +6,8 @@ import Yak from "./Yak";
 import AccountButton from "./AccountButton";
 import { PlayWithFriends, TodaysPuzzles } from "./HomeSections";
 import Pie from "../games/slice/components/Pie";
+import PlayingCard from "../games/wildcard/components/PlayingCard";
+import wildcard from "../games/wildcard/Wildcard.module.css";
 import { PLAYER_COLORS, type PublicAnswer, type PublicPlayer } from "../games/slice/protocol";
 import { useArrowKeys } from "../lib/useArrowKeys";
 import styles from "./YakPack.module.css";
@@ -296,30 +298,11 @@ function GamePreview({ slug }: { slug: string }) {
     );
   }
   if (slug === "wildcard") {
-    // Two cards dealt on the felt: a Common answer and a Wildcard.
+    // Two cards dealt on the felt, the game's real ones: a Common answer and a Wildcard.
     return (
-      <div className={styles.felt} aria-hidden="true">
-        <span className={styles.feltCard}>
-          <b>10</b>
-          <span>
-            Bald eagle
-            <small>Common</small>
-          </span>
-        </span>
-        <span className={`${styles.feltCard} ${styles.feltGold}`}>
-          <b>100</b>
-          <svg viewBox="0 0 24 24">
-            <ellipse cx="12" cy="16.5" rx="5.2" ry="4.3" />
-            <ellipse cx="5.2" cy="10.2" rx="2.2" ry="2.8" />
-            <ellipse cx="9.4" cy="5.8" rx="2.2" ry="2.9" />
-            <ellipse cx="14.6" cy="5.8" rx="2.2" ry="2.9" />
-            <ellipse cx="18.8" cy="10.2" rx="2.2" ry="2.8" />
-          </svg>
-          <span>
-            Chestnut owlet
-            <small>Wildcard</small>
-          </span>
-        </span>
+      <div className={`${styles.felt} ${wildcard.homeTile}`} aria-hidden="true">
+        <PlayingCard className={styles.feltCard} tier={1} name="Bald eagle" suit="feather" />
+        <PlayingCard className={`${styles.feltCard} ${styles.feltGold}`} tier={4} name="Chestnut owlet" suit="feather" />
       </div>
     );
   }

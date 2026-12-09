@@ -223,7 +223,13 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
       setShake((n) => n + 1);
       return;
     }
-    const saved: SavedRound = { category: categoryId, animal: g.animal.id, name: g.animal.name, points: g.points };
+    const saved: SavedRound = {
+      category: categoryId,
+      animal: g.animal.id,
+      name: g.animal.name,
+      points: g.points,
+      suit: g.animal.suit,
+    };
     playReveal(g.points);
     setProgress({ ...progress, answers: [...progress.answers, saved] });
   };

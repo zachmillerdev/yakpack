@@ -8,7 +8,7 @@ import { currentUser, later } from "./session";
 import { finishPlayStatements, getDay, hasFinished, startPlay, startPlayStatement } from "./daily";
 import { saveGameSummary } from "./history";
 import { WILDCARD_DAILY } from "./wildcard-daily";
-import { GAME, TIERS } from "../src/games/wildcard/settings";
+import { GAME, isSuit, TIERS, type Suit } from "../src/games/wildcard/settings";
 import { DAY_PATTERN } from "../src/lib/daily/daily";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -23,6 +23,8 @@ export interface WildcardRound {
   /** Its name, as shown, so results pages needn't load the whole list. */
   name: string | null;
   points: number;
+  /** Its card's suit (its group), so results pages can draw the card. Missing on hands saved before suits. */
+  suit?: Suit;
 }
 
 /** A Wildcard address, or null if it isn't one. */
@@ -81,7 +83,7 @@ export function parseRounds(body: unknown, categories: string[]): WildcardRound[
   if (!Array.isArray(rounds) || rounds.length > categories.length) return null;
   const byCategory = new Map<string, WildcardRound>();
   for (const r of rounds as Partial<WildcardRound>[]) {
-    const { category, animal, name, points } = r ?? {};
+    const { category, animal, name, points, suit } = r ?? {};
     if (typeof category !== "string" || !categories.includes(category) || byCategory.has(category)) return null;
     if (!Number.isInteger(points) || !POINTS.has(points as number)) return null;
     if (animal !== null && !isAnimalId(animal)) return null;
@@ -91,6 +93,7 @@ export function parseRounds(body: unknown, categories: string[]): WildcardRound[
       animal: animal as number | null,
       name: (name as string | null) ?? null,
       points: points as number,
+      ...(animal !== null && isSuit(suit) ? { suit } : {}),
     });
   }
   return categories.map((category) => byCategory.get(category) ?? { category, animal: null, name: null, points: 0 });
