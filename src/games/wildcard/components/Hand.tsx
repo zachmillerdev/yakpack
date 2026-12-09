@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import { getCategory, noteOf } from "../categories";
 import { loadAnimals, type Animals } from "../animals";
@@ -50,6 +50,8 @@ const HAND_SOUNDS: SoundName[] = ["word", "hiddenWord", "notWord", "tick", "tick
 const FINAL_SECONDS = 5;
 /** When the dealt card's face shows (seconds): in step with .flipInner's animation. */
 const FACE_AT = 0.85;
+/** When a wildcard's +100 pops off the card to fly into the total (seconds). */
+const FLY_AT = 0.95;
 
 /** A card's notes as it turns face up: higher, longer runs for rarer animals; a fanfare for a wildcard. */
 function playReveal(points: number) {
@@ -116,6 +118,26 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
   const timeUp = !!progress && !counted && now >= progress.endsAt;
   const answers = useMemo(() => (progress ? (timeUp ? [...progress.answers, null] : progress.answers) : []), [progress, timeUp]);
   const answered = counted || timeUp;
+  // A wildcard's points fly off the card into the total: where from, measured once the card is face up (keyed by
+  // round, so the last round's doesn't show).
+  const jackpot = !!progress && answered && (answers[progress.round]?.points ?? 0) >= MAX_ROUND_POINTS;
+  const cardBox = useRef<HTMLDivElement>(null);
+  const totalBox = useRef<HTMLSpanElement>(null);
+  const [fly, setFly] = useState<{ round: number; x: number; y: number } | null>(null);
+  const round = progress?.round ?? -1;
+  useEffect(() => {
+    if (!jackpot) return;
+    const t = setTimeout(() => {
+      const c = cardBox.current?.getBoundingClientRect();
+      const n = totalBox.current?.getBoundingClientRect();
+      setFly({
+        round,
+        x: c && n ? c.left + c.width / 2 - (n.left + n.width / 2) : 0,
+        y: c && n ? c.top + c.height * 0.22 - (n.top + n.height / 2) : 0,
+      });
+    }, FLY_AT * 1000);
+    return () => clearTimeout(t);
+  }, [jackpot, round]);
   const secondsLeft = progress ? Math.min(ROUND_SECONDS, Math.max(0, Math.ceil((progress.endsAt - now) / 1000))) : null;
   useTicks(secondsLeft, !answered && secondsLeft != null && secondsLeft <= FINAL_SECONDS);
   // Out of time while you watched (not on coming back to a round that ran out).
@@ -210,7 +232,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
         {!answered ? (
           <CategoryCard strip title={category?.title} note={note} left={left} seconds={ROUND_SECONDS} />
         ) : answer ? (
-          <div key={progress.round} className={styles.flipBox}>
+          <div key={progress.round} ref={cardBox} className={styles.flipBox}>
             {answer.points >= MAX_ROUND_POINTS && (
               <>
                 <div className={styles.burst} aria-hidden="true" />
@@ -281,7 +303,29 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
               >
                 {!last ? "Next round" : saving === null ? "Saving…" : saving === "failed" ? "Try again" : "See your results"}
               </button>
-              <p className={`${styles.soFar} ${answer ? styles.afterFlip : ""}`}>{pointsSoFar(answers)} points so far</p>
+              <p className={`${styles.soFar} ${answer ? styles.afterFlip : ""}`}>
+                <span ref={totalBox} className={styles.total}>
+                  {!jackpot || !answer ? (
+                    pointsSoFar(answers)
+                  ) : fly?.round !== progress.round ? (
+                    pointsSoFar(answers) - answer.points
+                  ) : (
+                    <>
+                      <span className={styles.totalBefore}>{pointsSoFar(answers) - answer.points}</span>
+                      <span className={styles.totalAfter}>{pointsSoFar(answers)}</span>
+                      <span
+                        className={styles.flyPoints}
+                        style={{ "--x": `${fly.x}px`, "--y": `${fly.y}px` } as CSSProperties}
+                        aria-hidden="true"
+                      >
+                        +{answer.points}
+                      </span>
+                      <span className={styles.landRing} aria-hidden="true" />
+                    </>
+                  )}
+                </span>{" "}
+                points so far
+              </p>
             </>
           )}
           <div className={styles.handRow} aria-label="Your hand so far">

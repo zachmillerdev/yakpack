@@ -1147,6 +1147,123 @@
   color: var(--mint);
   font-weight: 600;
 }
+/* A wildcard's points: the +100 pops off the card, flies down into the total, and the total jumps to its new score
+   with a gold ring as it lands (FLY_AT in Hand.tsx starts it). */
+.total {
+  position: relative;
+  display: inline-grid;
+  font-weight: 800;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums;
+}
+.totalBefore,
+.totalAfter {
+  grid-area: 1 / 1;
+  text-align: right;
+}
+.totalBefore {
+  animation: hideAt 0.9s step-end both;
+}
+.totalAfter {
+  color: var(--gold);
+  animation:
+    showAt 0.9s step-end both,
+    totalBump 0.5s 0.9s ease-out;
+}
+@keyframes hideAt {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes showAt {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+@keyframes totalBump {
+  from {
+    scale: 1.5;
+    text-shadow: 0 0 18px rgba(255, 204, 61, 0.9);
+  }
+}
+.flyPoints {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: 84px;
+  height: 40px;
+  margin: -20px 0 0 -42px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: #4a3300;
+  font: 900 1.4rem / 1 var(--f-display);
+  box-shadow:
+    0 0 0 3px #fff6cc,
+    0 0 26px rgba(255, 204, 61, 0.9);
+  pointer-events: none;
+  animation: flyPoints 1s cubic-bezier(0.5, 0, 0.6, 1) both;
+}
+@keyframes flyPoints {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) scale(1.15);
+  }
+  40% {
+    transform: translate(var(--x), var(--y)) scale(1);
+  }
+  88% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+}
+.landRing {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  animation: landRing 0.6s 0.9s ease-out;
+}
+@keyframes landRing {
+  from {
+    opacity: 1;
+    scale: 0.4;
+  }
+  to {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .totalBefore,
+  .flyPoints,
+  .landRing {
+    display: none;
+  }
+  .totalAfter {
+    animation: none;
+  }
+}
 /* Your hand so far, under the answer box: a small card for each round played (its suit in both corners; the tier
    only on desktop, where there's room), a dashed one for this round, face down for the rest. */
 .handRow {
