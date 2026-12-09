@@ -367,7 +367,7 @@ function Round({
           <TvIcon />
           Watch the TV for the reveal
         </p>
-      ) : (
+      ) : room.players.length === 1 ? null : (
         <>
           <span className={`${r.kicker} ${r.count}`}>
             {inCount} of {players.length} locked in
@@ -392,14 +392,29 @@ function Round({
 }
 
 /** A player's place at the table: their card, then their name (and score) under it. */
-function Seat({ player, you, score, children }: { player: PublicPlayer; you: string; score?: ReactNode; children: ReactNode }) {
+function Seat({
+  player,
+  you,
+  score,
+  named = true,
+  children,
+}: {
+  player: PublicPlayer;
+  you: string;
+  score?: ReactNode;
+  /** Off when you're playing alone: it can only be you. */
+  named?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className={r.seat}>
       {children}
-      <span className={r.seatName}>
-        <Dot player={player} />
-        <span>{player.id === you ? "You" : player.name}</span>
-      </span>
+      {named && (
+        <span className={r.seatName}>
+          <Dot player={player} />
+          <span>{player.id === you ? "You" : player.name}</span>
+        </span>
+      )}
       {score != null && <span className={r.seatScore}>{score}</span>}
     </div>
   );
@@ -429,6 +444,9 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
   const [toStandings, setToStandings] = useState(false);
   const done = tv ? tvDone : toStandings;
   const host = room.players.find((p) => p.isHost);
+  const last = room.index + 1 >= room.count;
+  // Playing alone, there's nobody to stand against: straight on to the next round.
+  const solo = room.players.length === 1;
 
   if (!done)
     return (
@@ -442,17 +460,21 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
         ) : (
           <>
             <CardTable room={room} you={you} flipped={reveal.flipped} latest={reveal.latest} />
-            {reveal.allFlipped && (
-              <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => setToStandings(true)} autoFocus>
-                See standings
-              </button>
-            )}
+            {reveal.allFlipped &&
+              (solo && isHost ? (
+                <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => send({ type: "next" })} autoFocus>
+                  {last ? "See the winner" : "Next round"}
+                </button>
+              ) : (
+                <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => setToStandings(true)} autoFocus>
+                  See standings
+                </button>
+              ))}
           </>
         )}
       </>
     );
 
-  const last = room.index + 1 >= room.count;
   return (
     <>
       <RoundHead room={room} />
@@ -499,6 +521,7 @@ export function CardTable({
             key={p.id}
             player={p}
             you={you}
+            named={big || room.players.length > 1}
             score={
               <>
                 {score}

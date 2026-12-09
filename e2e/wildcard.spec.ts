@@ -93,6 +93,21 @@ test("two players play a room from the lobby to the final points", async ({ brow
   await expect(ann.getByText("Bob").first()).toBeVisible();
 });
 
+test("a room of one skips the standings", async ({ browser }) => {
+  const ann = await newPlayer(browser);
+  const categories = watchCategories(ann);
+  await ann.goto("/wildcard");
+  await ann.getByLabel("Your name").fill("Ann");
+  await ann.getByRole("button", { name: "Create a room" }).click();
+  await ann.getByRole("button", { name: "Start game" }).click();
+  await expect(ann.getByText("Round 1 of 5 · Name one").first()).toBeVisible();
+  // Nobody else to wait for: no table of who's locked in.
+  await expect(ann.getByText("0 of 1 locked in")).toHaveCount(0);
+  await guess(ann, answerFor(categories[0]).name);
+  await ann.getByRole("button", { name: "Next round" }).click();
+  await expect(ann.getByText("Round 2 of 5 · Name one").first()).toBeVisible();
+});
+
 test("plays today's Daily hand to its results", async ({ page }) => {
   const started = page.waitForResponse((r) => /\/api\/wildcard\/daily\/[\d-]+\/start$/.test(r.url()));
   await startDaily(page, "wildcard");

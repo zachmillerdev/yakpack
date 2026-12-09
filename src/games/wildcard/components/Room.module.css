@@ -86,6 +86,11 @@
   color: #fff;
 }
 
+/* The reveal's category, centred over the cards. */
+.play .head {
+  text-align: center;
+}
+
 .kicker {
   display: block;
   font: 700 0.75rem var(--f-body);
@@ -182,6 +187,13 @@ button.ghost.ghost[class] {
     max-width: none;
   }
 
+  /* The room bar under a round lines up with it. */
+  .play:not(:has(.withAnswers)) + .footer {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
   .play .count {
     text-align: center;
   }
@@ -231,6 +243,19 @@ button.ghost.ghost[class] {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px 10px;
+}
+
+/* On a phone, a row that isn't full is centred, under the centred title. */
+@media (max-width: 719px) {
+  .table:not(.tvTable) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .table:not(.tvTable) > .seat {
+    width: calc((100% - 30px) / 4);
+  }
 }
 
 .seat {
