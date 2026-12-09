@@ -146,6 +146,7 @@ export function WildcardShell({
   wide = false,
   back,
   header = true,
+  logo = true,
   onHelp,
 }: {
   children: ReactNode;
@@ -154,6 +155,8 @@ export function WildcardShell({
   wide?: boolean;
   back?: BackLink;
   header?: boolean;
+  /** false: just the back link (the Daily hand's How it works). The title's left out under "← Wildcard" too. */
+  logo?: boolean;
   onHelp?: () => void;
 }) {
   useFixScrollAfterKeyboard();
@@ -165,9 +168,12 @@ export function WildcardShell({
             <Link className={styles.back} to={back?.to ?? "/"} state={back?.state}>
               ← {back?.label ?? "Yak Pack"}
             </Link>
-            <h1 className={styles.title}>
-              Wild<b>card</b>
-            </h1>
+            {/* Not under a "← Wildcard" back link: once is enough. */}
+            {logo && back?.label !== "Wildcard" && (
+              <h1 className={styles.title}>
+                Wild<b>card</b>
+              </h1>
+            )}
             {banner && <p className={styles.tagline}>Name animals. The rarer, the better.</p>}
             {onHelp && (
               <button className={styles.helpBtn} type="button" onClick={onHelp} aria-label="How to play">

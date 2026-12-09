@@ -81,8 +81,8 @@
   border-color: var(--felt);
   color: #fff;
 }
-/* On the felt itself, the main button is cream. */
-.page button.onFelt[class*="primary"] {
+/* On the felt itself (outside a panel), the main button is cream. */
+.page button[class*="primary"]:not(section button, [class*="panel"] button) {
   background: var(--field);
   border-color: var(--field);
   color: var(--felt);

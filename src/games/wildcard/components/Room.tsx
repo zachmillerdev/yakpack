@@ -453,12 +453,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
           <>
             <CardTable room={room} you={you} flipped={reveal.flipped} latest={reveal.latest} />
             {reveal.allFlipped && (
-              <button
-                className={`${ui.btn} ${ui.primary} ${styles.onFelt} ${r.wide}`}
-                type="button"
-                onClick={() => setToStandings(true)}
-                autoFocus
-              >
+              <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => setToStandings(true)} autoFocus>
                 See standings
               </button>
             )}
@@ -473,12 +468,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
       <RoundHead room={room} />
       <Standings room={room} you={you} title={`Standings after round ${room.index + 1}`} answers />
       {isHost ? (
-        <button
-          className={`${ui.btn} ${ui.primary} ${styles.onFelt} ${r.wide}`}
-          type="button"
-          onClick={() => send({ type: "next" })}
-          autoFocus
-        >
+        <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => send({ type: "next" })} autoFocus>
           {last ? "See final points" : "Next round"}
         </button>
       ) : (
@@ -658,7 +648,7 @@ function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost
       <BestAnswers room={room} you={you} />
       {isHost ? (
         <div className={r.endButtons}>
-          <button className={`${ui.btn} ${ui.primary} ${styles.onFelt}`} type="button" onClick={() => send({ type: "playAgain" })}>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "playAgain" })}>
             Play again
           </button>
           <button className={`${ui.btn} ${r.ghost}`} type="button" onClick={() => send({ type: "lobby" })}>

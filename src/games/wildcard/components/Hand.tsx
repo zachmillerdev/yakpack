@@ -162,9 +162,12 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
         <button type="button" onClick={onExit}>
           ← {exitLabel}
         </button>
-        <span className={styles.logo}>
-          Wild<b>card</b>
-        </span>
+        {/* (Not under a "← Wildcard" back link: once is enough.) */}
+        {exitLabel !== "Wildcard" && (
+          <span className={styles.logo}>
+            Wild<b>card</b>
+          </span>
+        )}
         <span>
           Round {progress.round + 1} of {progress.categories.length}
         </span>
