@@ -58,6 +58,11 @@ export function useFit(): number {
  * The lobby's two ways in, side by side: scan the room's invite link (`/game?room=CODE`, which goes straight into the
  * lobby), or go to the game's page and type the code.
  */
+/** In the TV's header once a game's started: a small QR code of the invite link, so people can join late. */
+export function TvJoinQr({ game, code }: { game: string; code: string }) {
+  return <QrCode className={tv.miniQr} text={`${location.origin}/${game}?room=${code}`} label={`QR code to join room ${code}`} />;
+}
+
 export function TvJoin({ game, code }: { game: string; code: string }) {
   return (
     <>

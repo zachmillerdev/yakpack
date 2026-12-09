@@ -12,7 +12,7 @@ import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
-import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
+import { TvConnecting, TvJoin, TvJoinQr, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Hearts, { HeartLossBurst } from "./Hearts";
 import Pie, { AnswerList, MissChips } from "./Pie";
 import { describe, dot, wrongGuesses } from "./Room";
@@ -78,7 +78,8 @@ export default function SliceTv({ code, onExit, onMoved }: Props) {
             <span />
           )}
           <span className={tv.headRight}>
-            {/* The lobby shows the code big already. */}
+            {/* The lobby shows the code (and the QR code) big already. */}
+            {room.phase !== "lobby" && <TvJoinQr game="slice" code={room.code} />}
             {room.phase !== "lobby" && (
               <span>
                 Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>

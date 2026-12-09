@@ -8,7 +8,7 @@ import { AT_BATS, atBat } from "../atBat";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useBallparkSounds, useTicks } from "../lib/useSounds";
 import { play, prepare, type SoundName } from "../../../lib/sound";
-import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
+import { TvConnecting, TvJoin, TvJoinQr, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import { describeGuess } from "./RevealPanel";
 import TimerBar from "./TimerBar";
 import Medal, { medalPlaces } from "./Medal";
@@ -63,7 +63,8 @@ export default function BallparkTv({ code, onExit, onMoved }: Props) {
                 Question <span className={ui.digits}>{room.round + 1}</span> of {room.totalRounds}
               </span>
             )}
-            {/* The lobby shows the code big already. */}
+            {/* The lobby shows the code (and the QR code) big already. */}
+            {room.phase !== "lobby" && <TvJoinQr game="ballpark" code={room.code} />}
             {room.phase !== "lobby" && (
               <span>
                 Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>

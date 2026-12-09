@@ -11,7 +11,7 @@ import { findPath } from "../solver";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { serverNow } from "../../../lib/rooms/clock";
 import { play, prepare, setMusicLevel, startMusic, stopMusic, type SoundName } from "../../../lib/sound";
-import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
+import { TvConnecting, TvJoin, TvJoinQr, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import Grid from "./Grid";
@@ -113,7 +113,8 @@ export default function DibsTv({ code, onExit, onMoved }: Props) {
             Dib<span>s</span>
           </span>
           <span className={tv.headRight}>
-            {/* The lobby shows the code big already. */}
+            {/* The lobby shows the code (and the QR code) big already. */}
+            {room.phase !== "lobby" && <TvJoinQr game="dibs" code={room.code} />}
             {room.phase !== "lobby" && (
               <span>
                 Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>

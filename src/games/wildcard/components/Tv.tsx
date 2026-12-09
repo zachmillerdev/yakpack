@@ -10,7 +10,7 @@ import { useNow } from "../lib/guess";
 import { useReveal } from "../lib/reveal";
 import { useTicks } from "../../ballpark/lib/useSounds";
 import { play, prepare, type SoundName } from "../../../lib/sound";
-import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
+import { TvConnecting, TvJoin, TvJoinQr, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import HostCrown from "../../../lib/rooms/HostCrown";
@@ -64,6 +64,7 @@ export default function WildcardTv({ code, onExit, onMoved }: Props) {
                 Round <span className={ui.digits}>{room.index + 1}</span> of {room.count}
               </span>
             )}
+            {room.phase !== "lobby" && <TvJoinQr game="wildcard" code={room.code} />}
             {room.phase !== "lobby" && (
               <span>
                 Room <b className={tv.code}>{room.code}</b>

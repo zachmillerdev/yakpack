@@ -11,7 +11,7 @@ import { CALL_MS, CHECK_MS, checkOrder, varMs } from "../lib/var";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useTicks } from "../../ballpark/lib/useSounds";
 import { onsideStep, play, prepare } from "../../../lib/sound";
-import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
+import { TvConnecting, TvJoin, TvJoinQr, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import Medal, { medalPlaces } from "../../ballpark/components/Medal";
@@ -56,7 +56,8 @@ export default function OffsideTv({ code, onExit, onMoved }: Props) {
                 Round <span className={ui.digits}>{room.index + 1}</span> of {room.count}
               </span>
             )}
-            {/* The lobby shows the code big already. */}
+            {/* The lobby shows the code (and the QR code) big already. */}
+            {room.phase !== "lobby" && <TvJoinQr game="offside" code={room.code} />}
             {room.phase !== "lobby" && (
               <span>
                 Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>

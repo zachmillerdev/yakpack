@@ -10,7 +10,7 @@ import { useBetchaSounds, useGoSound } from "../lib/useSounds";
 import { endingText, judgeLine, namedLine, statsLine } from "../lib/text";
 import { useTicks } from "../../ballpark/lib/useSounds";
 import { serverNow } from "../../../lib/rooms/clock";
-import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
+import { TvConnecting, TvJoin, TvJoinQr, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import ui from "../../ballpark/components/ui.module.css";
@@ -56,6 +56,8 @@ export default function BetchaTv({ code, onExit, onMoved }: Props) {
                 Face-off <span className={ui.digits}>{fo.index + 1}</span> of {fo.count}
               </span>
             )}
+            {/* Nobody new can join mid-game, only once it's over. */}
+            {room.phase === "over" && <TvJoinQr game="betcha" code={room.code} />}
             {room.phase !== "lobby" && (
               <span>
                 Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
