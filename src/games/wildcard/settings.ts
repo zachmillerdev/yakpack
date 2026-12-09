@@ -51,3 +51,24 @@ export const tierOfPoints = (points: number): TierIndex | null => {
   const i = TIERS.findIndex((t) => t.points === points);
   return i < 0 ? null : (i as TierIndex);
 };
+
+/**
+ * A card's suit, in its corners: the animal's group. An animal takes the first suit whose groups (category ids) it's
+ * in; anything in none is a star. Sent with a room's answers, so the TV (which never loads the animal list) can draw it.
+ */
+export const SUITS = [
+  { suit: "paw", groups: ["mammal", "prehistoric-mammal", "dog-breed", "cat-breed", "horse-breed"] },
+  { suit: "feather", groups: ["bird"] },
+  { suit: "fish", groups: ["fish", "shark", "ray"] },
+  { suit: "frog", groups: ["amphibian"] },
+  { suit: "scale", groups: ["reptile", "dinosaur", "prehistoric-reptile"] },
+  { suit: "bug", groups: ["insect"] },
+  { suit: "spider", groups: ["arachnid", "spider"] },
+  { suit: "crab", groups: ["crustacean"] },
+  { suit: "shell", groups: ["mollusc"] },
+  { suit: "star", groups: [] },
+] as const;
+
+export type Suit = (typeof SUITS)[number]["suit"];
+
+export const isSuit = (s: unknown): s is Suit => SUITS.some((x) => x.suit === s);

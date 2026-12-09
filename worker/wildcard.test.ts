@@ -142,14 +142,16 @@ describe("a room with friends", () => {
       { animal: 1, name: "", points: 10 },
     ])
       a.send({ type: "answer", ...bad });
-    a.send({ type: "answer", animal: 7, name: "Okapi", points: 60 });
+    a.send({ type: "answer", animal: 7, name: "Okapi", points: 60, suit: "paw" });
     a.send({ type: "answer", animal: 8, name: "Lion", points: 10 });
     const waiting = (await state(b, (r) => r.players.some((p) => p.answered))).room;
     expect(waiting.answers).toEqual([]);
     expect(waiting.players.map((p) => p.answered)).toEqual([true, false]);
 
-    b.send({ type: "answer", animal: 7, name: "Okapi", points: 60 });
+    // A suit that isn't one is dropped; the answer still counts.
+    b.send({ type: "answer", animal: 7, name: "Okapi", points: 60, suit: "joker" as "paw" });
     const reveal = (await state(a, (r) => r.phase === "reveal")).room;
+    expect(reveal.answers.map((x) => x.suit)).toEqual(["paw", undefined]);
     expect(reveal.answers.map((x) => [x.name, x.points])).toEqual([
       ["Okapi", 60],
       ["Okapi", 60],

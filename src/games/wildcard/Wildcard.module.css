@@ -518,6 +518,160 @@
   color: inherit;
   opacity: 0.85;
 }
+
+/* The animal's group as a suit: top left, and upside down bottom right, as on a playing card. The tier at the foot
+   keeps clear of it. */
+.card.t0,
+.card.t1,
+.card.t2,
+.card.t3,
+.card.t4 {
+  position: relative;
+  overflow: hidden;
+}
+.card .pts,
+.card .ans,
+.card .cat {
+  position: relative;
+  z-index: 2;
+}
+.card.t0 .cat,
+.card.t1 .cat,
+.card.t2 .cat,
+.card.t3 .cat,
+.card.t4 .cat {
+  margin: 0 17cqi 9cqi;
+}
+.suit {
+  position: absolute;
+  z-index: 2;
+  width: 15cqi;
+  height: 15cqi;
+  opacity: 0.9;
+}
+.suitTop {
+  left: 6cqi;
+  top: 6cqi;
+}
+.suitBottom {
+  right: 6cqi;
+  bottom: 6cqi;
+  transform: rotate(180deg);
+}
+
+/* Each tier's finish, shinier as it gets rarer: Famous plain; Common a pinstripe; Rare a soft band of light that
+   sweeps across now and then; Exotic a rainbow foil and a brighter sweep; Wildcard a gold holo and sparkles. */
+.card.t1 {
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 2px, transparent 2px 9px), var(--tier);
+}
+.card.t2::after,
+.card.t3::before,
+.card.t3::after,
+.card.t4::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  pointer-events: none;
+}
+.card.t2::after {
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.22) 50%, transparent 58%);
+  animation: sweep 4.5s ease-in-out infinite;
+}
+.card.t3::after {
+  background: conic-gradient(from 0deg, #ff9aa8, #ffd36e, #9bf0c8, #8fc8ff, #d6a2ff, #ff9aa8);
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+  animation: foil 7s linear infinite;
+}
+.card.t3::before {
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%);
+  animation: sweep 3.2s ease-in-out infinite;
+}
+.card.t4::after {
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 120, 200, 0.45) 38%,
+    rgba(120, 220, 255, 0.45) 50%,
+    rgba(170, 255, 150, 0.45) 62%,
+    transparent 75%
+  );
+  mix-blend-mode: overlay;
+  animation: holo 3s ease-in-out infinite alternate;
+}
+.spark {
+  position: absolute;
+  z-index: 3;
+  width: 9cqi;
+  height: 9cqi;
+  color: #fff;
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+.spark1 {
+  right: 10cqi;
+  top: 30cqi;
+}
+.spark2 {
+  left: 12cqi;
+  top: 62cqi;
+  animation-delay: 0.6s;
+}
+.spark3 {
+  right: 18cqi;
+  top: 78cqi;
+  animation-delay: 1.2s;
+}
+@keyframes sweep {
+  0%,
+  55% {
+    transform: translateX(-70%);
+  }
+  85%,
+  100% {
+    transform: translateX(70%);
+  }
+}
+@keyframes foil {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes holo {
+  from {
+    transform: translate(-35%, -10%);
+  }
+  to {
+    transform: translate(35%, 10%);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0) rotate(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.t2::after,
+  .card.t3::before,
+  .card.t3::after,
+  .card.t4::after,
+  .spark {
+    animation: none;
+  }
+  .card.t2::after,
+  .card.t3::before {
+    display: none;
+  }
+  .spark {
+    transform: scale(0.8) rotate(45deg);
+  }
+}
 /* A TV's old browser (Chromium 87) can't size text by the card: sizes for the TV's 120px cards. */
 @supports not (container-type: inline-size) {
   .card.t0 .pts,
@@ -541,8 +695,24 @@
   .card.t2 .cat,
   .card.t3 .cat,
   .card.t4 .cat {
-    margin: 0 5px 10px;
+    margin: 0 20px 11px;
     font: 800 0.64rem / 1.1 var(--f-body);
+  }
+  .suit {
+    width: 18px;
+    height: 18px;
+  }
+  .suitTop {
+    left: 7px;
+    top: 7px;
+  }
+  .suitBottom {
+    right: 7px;
+    bottom: 7px;
+  }
+  .spark {
+    width: 11px;
+    height: 11px;
   }
 }
 .card.empty {
@@ -722,9 +892,6 @@
   .catCard.catStrip {
     width: 100%;
   }
-  .stageStrip .progress {
-    justify-content: center;
-  }
 }
 
 /* The answer just dealt, in the category card's place: it lands face down, waits a beat, then spins over (FLIP_AT and
@@ -735,6 +902,102 @@
   aspect-ratio: 5 / 7;
   perspective: 1000px;
   animation: deal 0.35s ease-out;
+}
+/* The deck the card's drawn from: two backs peeking out under it. The card lifts off the top before it flips. */
+.flipBox {
+  position: relative;
+}
+.deck {
+  position: absolute;
+  inset: 0;
+}
+.deck > :nth-child(1) {
+  transform: translateY(14px);
+}
+.deck > :nth-child(2) {
+  transform: translateY(7px);
+}
+.lift {
+  position: relative;
+  height: 100%;
+  animation: lift 0.75s ease-out;
+}
+@keyframes lift {
+  0%,
+  30% {
+    transform: none;
+  }
+  70% {
+    transform: translateY(-22px) rotate(-3deg) scale(1.03);
+  }
+}
+/* A wildcard: gold rays turning slowly behind it, and paw prints popping up around it, once it's face up. */
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 400px;
+  height: 400px;
+  margin: -200px 0 0 -200px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 214, 90, 0.5) 0 8deg, transparent 8deg 22deg);
+  mask: radial-gradient(circle, #000 18%, transparent 62%);
+  animation:
+    burstIn 0.5s 0.9s ease-out both,
+    burstTurn 30s 0.9s linear infinite;
+}
+@keyframes burstIn {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes burstTurn {
+  to {
+    rotate: 1turn;
+  }
+}
+.pawPrint {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  color: #ffd86a;
+  animation: pawIn 0.35s ease-out both;
+}
+.pawPrint1 {
+  left: -46px;
+  top: 52%;
+  animation-delay: 1s;
+}
+.pawPrint2 {
+  left: -26px;
+  top: 70%;
+  rotate: -20deg;
+  animation-delay: 1.12s;
+}
+.pawPrint3 {
+  right: -44px;
+  top: 48%;
+  animation-delay: 1.24s;
+}
+.pawPrint4 {
+  right: -24px;
+  top: 66%;
+  rotate: 20deg;
+  animation-delay: 1.36s;
+}
+@keyframes pawIn {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  70% {
+    scale: 1.15;
+  }
+}
+/* The rays reach past the phone's sides: cut off there, not scrolled to. */
+.stage {
+  overflow-x: clip;
 }
 .flipInner {
   position: relative;
@@ -798,7 +1061,10 @@
   .flipBox,
   .flipInner,
   .flipFront.jackpot,
-  .afterFlip {
+  .afterFlip,
+  .lift,
+  .burst,
+  .pawPrint {
     animation: none;
   }
   .flipInner {
@@ -881,59 +1147,54 @@
   color: var(--mint);
   font-weight: 600;
 }
-/* Your hand so far (desktop): played cards in their tier's color, a dashed slot for this round, backs for the rest. */
-.progress {
+/* Your hand so far, under the answer box: a small card for each round played (its suit in both corners; the tier
+   only on desktop, where there's room), a dashed one for this round, face down for the rest. */
+.handRow {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.card.handCard {
+  border-radius: 8px;
+  padding: 4px;
+}
+.card.handCard.now,
+.card.handCard.empty {
+  justify-content: center;
+  font-size: 0.75rem;
+}
+.handCard.now .pts,
+.handCard.now .cat,
+.handCard.empty .cat {
   display: none;
 }
+.handCard.empty .pts {
+  font-size: 0.85rem;
+}
+.handCard.faceDown {
+  border-width: 3px;
+}
+@media (max-width: 719px) {
+  .handRow .card.t0 .cat,
+  .handRow .card.t1 .cat,
+  .handRow .card.t2 .cat,
+  .handRow .card.t3 .cat,
+  .handRow .card.t4 .cat {
+    display: none;
+  }
+  .handRow .card.t0 .ans,
+  .handRow .card.t1 .ans,
+  .handRow .card.t2 .ans,
+  .handRow .card.t3 .ans,
+  .handRow .card.t4 .ans {
+    margin-bottom: 18cqi;
+  }
+}
 @media (min-width: 720px) {
-  .progress {
-    display: flex;
-    gap: 8px;
-    margin-top: 22px;
-  }
-  .progress i {
-    container-type: inline-size;
-    position: relative;
-    box-sizing: border-box;
-    width: 52px;
-    aspect-ratio: 5 / 7;
-    border-radius: 8px;
-    border: 3px solid var(--cream);
-    background: var(--card-back);
-    color: #fff;
-  }
-  .progress i.slot {
-    border: 2px dashed rgba(255, 255, 255, 0.4);
-    background: none;
-  }
-  .progress i.up {
-    border: 0;
-    background: var(--tier);
-  }
-  .progress i.t0 {
-    --tier: var(--t0);
-  }
-  .progress i.t1 {
-    --tier: var(--t1);
-  }
-  .progress i.t2 {
-    --tier: var(--t2);
-  }
-  .progress i.t3 {
-    --tier: var(--t3);
-  }
-  .progress i.t4 {
-    background: radial-gradient(circle at 30% 20%, #fff3b8, var(--gold) 55%, #e9a900);
-    color: #4a3300;
-  }
-  .progress i.blank {
-    background: #3a5a4c;
-  }
-  .progress b {
-    position: absolute;
-    left: 9cqi;
-    top: 7cqi;
-    font: 900 26cqi / 1 var(--f-display);
+  .handRow {
+    gap: 14px;
+    margin-top: 20px;
   }
 }
 .center {

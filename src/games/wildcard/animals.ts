@@ -4,7 +4,7 @@
 // Wikidata's English names, the Latin name), plurals, and small typos in names people type.
 import { categoryIndex, getCategory } from "./categories";
 import { nameTest, type NameTest } from "./nameRules";
-import { TIERS, tierOf, type TierIndex } from "./settings";
+import { SUITS, TIERS, tierOf, type Suit, type TierIndex } from "./settings";
 import { allowedTypos, distance, sameStarts, singulars } from "./typos";
 
 /** The file as built. Names are already normalized (see normalizeName). */
@@ -42,6 +42,17 @@ export interface Animal {
   /** As shown: its English Wikipedia title ("Lion", "Crane" from "Crane (bird)"), or its English name for a Latin title. */
   name: string;
   views: number;
+  /** Its card's suit: its group (paw, feather…). */
+  suit: Suit;
+}
+
+/** Each suit's groups as category indexes, in SUITS' order. */
+let suitIndexes: { suit: Suit; groups: number[] }[] | null = null;
+
+/** An animal's suit, from its categories (indexes): the first suit with a group it's in. */
+export function suitOf(categories: readonly number[]): Suit {
+  suitIndexes ??= SUITS.map((s) => ({ suit: s.suit, groups: s.groups.map(categoryIndex) }));
+  return suitIndexes.find((s) => s.groups.some((g) => categories.includes(g)))?.suit ?? "star";
 }
 
 export type Guess =
@@ -93,7 +104,13 @@ export function parseAnimals(file: AnimalsFile): Animals {
   const rows = file.animals;
   const shown = file.shown ?? {};
   const also = file.also ?? {};
-  const all: Animal[] = rows.map(([id, title, views], index) => ({ index, id, name: shown[index] ?? displayName(title), views }));
+  const all: Animal[] = rows.map(([id, title, views, , , categories], index) => ({
+    index,
+    id,
+    name: shown[index] ?? displayName(title),
+    views,
+    suit: suitOf(categories),
+  }));
   const notTitled = new Set(file.notTitled);
   const words = new Set(file.words ?? []);
   const blocked = new Set(file.blocked);

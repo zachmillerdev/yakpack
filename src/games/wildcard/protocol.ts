@@ -4,7 +4,7 @@
 import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
 export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
-import type { ANSWER_SECONDS, ROUND_COUNTS } from "./settings";
+import type { ANSWER_SECONDS, ROUND_COUNTS, Suit } from "./settings";
 
 export interface Settings {
   rounds: (typeof ROUND_COUNTS)[number];
@@ -33,6 +33,8 @@ export interface Answer {
   animal: number | null;
   name: string | null;
   points: number;
+  /** Its card's suit (missing from answers made before suits). */
+  suit?: Suit;
 }
 
 /** One of the game's best answers, for the final screen. */
@@ -71,7 +73,7 @@ export type ClientMessage =
   | { type: "settings"; settings: Partial<Settings> } // only what changed
   | { type: "start" }
   /** Your answer to this round, judged by your browser. The first that counts is locked in. */
-  | { type: "answer"; animal: number; name: string; points: number }
+  | { type: "answer"; animal: number; name: string; points: number; suit?: Suit }
   /** The host moves on after a reveal: the next round, or the final standings after the last one. */
   | { type: "next" }
   | { type: "playAgain" }

@@ -6,6 +6,7 @@ import { missText, useNow } from "../lib/guess";
 import { MAX_ROUND_POINTS, ROUND_SECONDS, type TierIndex } from "../settings";
 import { finishHand, startHand, tierFromPoints, type SavedRound } from "../lib/dailyApi";
 import PlayingCard from "./PlayingCard";
+import SuitIcon from "./SuitIcon";
 import { CategoryCard } from "./RoundParts";
 import SoundToggle from "../../ballpark/components/SoundToggle";
 import { useTicks } from "../../ballpark/lib/useSounds";
@@ -189,6 +190,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
   };
 
   const tierOfAnswer = (a: SavedRound | null | undefined) => (a ? (tierFromPoints(a.points) as TierIndex) : null);
+  const suitOfAnswer = (a: SavedRound | null | undefined) => (a?.animal != null ? animals.byId.get(a.animal)?.suit : null);
 
   return (
     <div className={styles.wrap}>
@@ -209,13 +211,29 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
           <CategoryCard strip title={category?.title} note={note} left={left} seconds={ROUND_SECONDS} />
         ) : answer ? (
           <div key={progress.round} className={styles.flipBox}>
-            <div className={styles.flipInner}>
+            {answer.points >= MAX_ROUND_POINTS && (
+              <>
+                <div className={styles.burst} aria-hidden="true" />
+                {[1, 2, 3, 4].map((n) => (
+                  <SuitIcon key={n} suit="paw" className={`${styles.pawPrint} ${styles[`pawPrint${n}`]}`} />
+                ))}
+              </>
+            )}
+            {/* The deck it's drawn from, under it. */}
+            <div className={styles.deck} aria-hidden="true">
               <PlayingCard className={styles.dealtFace} state="faceDown" />
-              <PlayingCard
-                className={`${styles.dealtFace} ${styles.flipFront} ${answer.points >= MAX_ROUND_POINTS ? styles.jackpot : ""}`}
-                tier={tierOfAnswer(answer)}
-                name={answer.name}
-              />
+              <PlayingCard className={styles.dealtFace} state="faceDown" />
+            </div>
+            <div className={styles.lift}>
+              <div className={styles.flipInner}>
+                <PlayingCard className={styles.dealtFace} state="faceDown" />
+                <PlayingCard
+                  className={`${styles.dealtFace} ${styles.flipFront} ${answer.points >= MAX_ROUND_POINTS ? styles.jackpot : ""}`}
+                  tier={tierOfAnswer(answer)}
+                  name={answer.name}
+                  suit={suitOfAnswer(answer)}
+                />
+              </div>
             </div>
           </div>
         ) : (
@@ -266,20 +284,20 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
               <p className={`${styles.soFar} ${answer ? styles.afterFlip : ""}`}>{pointsSoFar(answers)} points so far</p>
             </>
           )}
-          <div className={styles.progress} aria-label="Your hand so far">
+          <div className={styles.handRow} aria-label="Your hand so far">
             {progress.categories.map((c, i) => {
+              if (i >= answers.length)
+                return i === progress.round ? (
+                  <PlayingCard key={c} className={styles.handCard} state="now" />
+                ) : (
+                  <PlayingCard key={c} className={styles.handCard} state="faceDown" />
+                );
               const a = answers[i];
-              const t = i < answers.length ? tierOfAnswer(a) : null;
-              const cls =
-                i < answers.length
-                  ? `${styles.up} ${t != null ? styles[`t${t}`] : styles.blank} ${i === progress.round && answer ? styles.afterFlip : ""}`
-                  : i === progress.round
-                    ? styles.slot
-                    : "";
-              return (
-                <i key={c} className={cls}>
-                  {i < answers.length && <b>{a ? a.points : 0}</b>}
-                </i>
+              const cls = `${styles.handCard} ${i === progress.round && answer ? styles.afterFlip : ""}`;
+              return a ? (
+                <PlayingCard key={c} className={cls} tier={tierOfAnswer(a)} name={a.name} suit={suitOfAnswer(a)} />
+              ) : (
+                <PlayingCard key={c} className={cls} state="empty" name="–" foot="" />
               );
             })}
           </div>

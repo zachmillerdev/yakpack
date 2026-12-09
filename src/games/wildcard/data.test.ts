@@ -436,3 +436,24 @@ describe("the categories", () => {
     expect(animals.judge("sea cow", "marine-mammal").result).toBe("counted");
   });
 });
+
+describe("suits", () => {
+  it("gives each animal its group's suit, and a star to the rest", () => {
+    const suits: [string, string][] = [
+      ["lion", "paw"],
+      ["golden retriever", "paw"],
+      ["bald eagle", "feather"],
+      ["great white shark", "fish"],
+      ["axolotl", "frog"],
+      ["tyrannosaurus", "scale"],
+      ["king cobra", "scale"],
+      ["praying mantis", "bug"],
+      ["tarantula", "spider"],
+      ["scorpion", "spider"],
+      ["barnacle", "crab"],
+      ["octopus", "shell"],
+      ["jellyfish", "star"],
+    ];
+    expect(suits.map(([typed]) => [typed, animals.find(typed)?.suit])).toEqual(suits);
+  });
+});

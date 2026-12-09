@@ -21,7 +21,7 @@ import {
   type ServerMessage,
   type Settings,
 } from "../src/games/wildcard/protocol";
-import { ANSWER_POINTS, ANSWER_SECONDS, GAME, MAX_PLAYERS, ROUND_COUNTS } from "../src/games/wildcard/settings";
+import { ANSWER_POINTS, ANSWER_SECONDS, GAME, isSuit, MAX_PLAYERS, ROUND_COUNTS } from "../src/games/wildcard/settings";
 import { CATEGORIES, roomCategories } from "../src/games/wildcard/categories";
 import type { Env } from "./env";
 import { defaultName, isDefaultName } from "../src/lib/rooms/names";
@@ -268,11 +268,11 @@ export class WildcardRoom extends DurableObject<Env> {
       case "answer": {
         // The first answer that counts is locked in: it can't be changed.
         if (room.phase !== "round" || room.answers[player.id] || (room.deadline && Date.now() > room.deadline)) return;
-        const { animal, name, points } = msg;
+        const { animal, name, points, suit } = msg;
         if (!Number.isInteger(animal) || animal <= 0 || animal >= 1e10) return;
         if (typeof name !== "string" || !name.trim() || name.length > NAME_MAX) return;
         if (!Number.isInteger(points) || points <= 0 || !ANSWER_POINTS.includes(points)) return;
-        room.answers[player.id] = { animal, name: name.trim(), points };
+        room.answers[player.id] = { animal, name: name.trim(), points, ...(isSuit(suit) ? { suit } : {}) };
         this.revealIfAllIn();
         break;
       }

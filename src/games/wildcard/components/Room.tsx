@@ -300,7 +300,7 @@ function Round({
     }
     setMine(g.animal.name);
     play("lockIn");
-    send({ type: "answer", animal: g.animal.id, name: g.animal.name, points: g.points });
+    send({ type: "answer", animal: g.animal.id, name: g.animal.name, points: g.points, suit: g.animal.suit });
   };
 
   const players = room.players.filter((p) => p.connected || p.answered);
@@ -533,7 +533,7 @@ export function CardTable({
               {!shown ? (
                 <PlayingCard state="faceDown" foot="" />
               ) : a && tier != null && a.name ? (
-                <PlayingCard tier={tier} name={a.name} foot={`${TIERS[tier].name}${times > 1 ? ` · ×${times}` : ""}`} />
+                <PlayingCard tier={tier} name={a.name} suit={a.suit} foot={`${TIERS[tier].name}${times > 1 ? ` · ×${times}` : ""}`} />
               ) : (
                 <PlayingCard state="empty" name="No answer" foot="" corner="" />
               )}
@@ -635,7 +635,7 @@ export function BestAnswers({ room, you }: { room: RoomView; you: string }) {
           const p = room.players.find((x) => x.id === a.playerId);
           return (
             <div key={i} className={r.bestOne}>
-              <PlayingCard tier={tier} name={a.name} />
+              <PlayingCard tier={tier} name={a.name} suit={a.suit} />
               <span className={r.seatName}>
                 <Dot player={p} />
                 <span>{a.playerId === you ? "You" : (p?.name ?? "Someone")}</span>
