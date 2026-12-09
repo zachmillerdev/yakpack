@@ -222,6 +222,27 @@ const CASES: [string, string, string | null][] = [
   // A status takes only groups with most of their species rated.
   ["endangered", "moth", null],
   ["person-name", "monkey", null],
+  // Groups and famous animals GBIF has few or no sightings for.
+  ["animal-of-ec", "galapagos tortoise", "Galápagos tortoise"],
+  ["animal-of-au", "baleen whale", "Baleen whale"],
+  ["animal-of-gb", "woodlouse", "Woodlouse"],
+  ["animal-of-aq", "colossal squid", "Colossal squid"],
+  ["animal-of-br", "goliath birdeater", "Goliath birdeater"],
+  ["animal-of-ke", "tsetse fly", "Tsetse fly"],
+  ["animal-of-us", "silverfish", "Silverfish"],
+  ["animal-of-fr", "amniote", null],
+  ["critically-endangered", "amur leopard", "Amur leopard"],
+  ["fish", "hagfish", "Hagfish"],
+  ["fish", "lamprey", "Lamprey"],
+  ["pigeon-dove", "dodo", "Dodo"],
+  ["fruit-nectar-bird", "honeyeater", "Honeyeater"],
+  ["beetle", "glow worm", "Glow-worm"],
+  ["snake", "asp", "Asp viper"],
+  ["fish", "asp", "Asp"],
+  ["monkey", "howler", "Howler monkey"],
+  ["fish", "unicornfish", "Unicornfish"],
+  ["beetle", "longhorn", "Longhorn beetle"],
+  ["place-name", "siamese fighting fish", "Siamese fighting fish"],
 ];
 
 describe("guesses", () => {

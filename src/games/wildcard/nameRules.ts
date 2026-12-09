@@ -9,7 +9,7 @@ export type NameTest = (name: string, words: ReadonlySet<string>) => boolean;
 const COLOUR =
   /\b(red|black|white|blue|green(?!land)|golden|gold|grey|gray|yellow|brown|orange(?!utan)|pink|purple|silver|scarlet|crimson|rufous|chestnut)/;
 const PLACE =
-  /\b(american|african|asian|european|indian|chinese|japanese|australian|mexican|brazilian|canadian|siberian|arctic|madagascar|malagasy|philippine|javan|sumatran|bornean|egyptian|arabian|persian|spanish|italian|greek|iberian|caspian|tibetan|andean|amazon|congo|cuban|jamaican|hawaiian|peruvian|chilean|patagonian|argentine|ethiopian|somali|senegal|cape|kenyan|nile|texas|florida|california|mongolian|korean|himalayan|malayan|malay|indonesian|bengal|ceylon|sri lanka|new zealand|tasmanian|guinea|komodo|galapagos)\b/;
+  /\b(american|african|asian|european|indian|chinese|japanese|australian|mexican|brazilian|canadian|siberian|arctic|madagascar|malagasy|philippine|javan|sumatran|bornean|egyptian|arabian|persian|siamese|spanish|italian|greek|iberian|caspian|tibetan|andean|amazon|congo|cuban|jamaican|hawaiian|peruvian|chilean|patagonian|argentine|ethiopian|somali|senegal|cape|kenyan|nile|texas|florida|california|mongolian|korean|himalayan|malayan|malay|indonesian|bengal|ceylon|sri lanka|new zealand|tasmanian|guinea|komodo|galapagos)\b/;
 // "Red-tailed", or a compound ending in a body part ("Hammerhead", "Bighorn", "Cottontail"; not "Bear").
 const BODY_PART =
   /\b(tailed|headed|billed|throated|eyed|footed|legged|necked|bellied|backed|breasted|winged|nosed|eared|toothed|horned|crowned|capped|faced|chinned|lipped|beaked|finned)\b|\b[a-z]{3,}(horn|head|tail|bill|neck|back|beak|tooth|nose|foot|wing|throat|belly|mouth|eye)\b/;

@@ -45,6 +45,7 @@ import {
   TOO_WIDE,
   NO_ANSWER,
   NOT_ANIMALS,
+  STATUS_FIXES,
   WORDMAP,
 } from "./animals.mjs";
 import {
@@ -288,6 +289,11 @@ const items = await cached("title-items.json", async () => {
 });
 for (const [title, id] of Object.entries(items)) if (!byTitle.has(title)) byTitle.set(title, id);
 const idOf = (title) => byTitle.get(title);
+// Famous animals Wikidata has no IUCN status for (title → status item).
+for (const [title, st] of Object.entries(STATUS_FIXES)) {
+  if (!idOf(title)) throw new Error(`STATUS_FIXES: no animal titled ${title}`);
+  (statusOf.get(st) ?? statusOf.set(st, new Set()).get(st)).add(idOf(title));
+}
 
 // ── 2. Page views ──────────────────────────────────────────────────────
 // From Wikimedia's monthly page view file for last month (human readers only), streamed and filtered on the way in.
@@ -847,12 +853,15 @@ for (const [iso, titles] of Object.entries(EXTRA_PLACES)) {
   for (const id of ids) placeAdd(iso, id);
 }
 for (const [title, isos] of Object.entries(NOT_PLACES)) for (const iso of isos) place.get(iso)?.delete(idOf(title));
-// A genus or family GBIF has no sightings for (Cicada) lives wherever its species do.
+// A group GBIF has no sightings for (Cicada, Baleen whale, Galápagos tortoise) lives wherever its members do.
 {
+  const seen = (id) => Object.values(sightings[id] ?? {}).some((n) => n > 0);
+  // Only groups that are answers somewhere: not clades too wide to name (Amniote, Diapsid).
+  const answer = union(...members.values());
   const placesOf = new Map();
   for (const [iso, ids] of place) for (const id of ids) (placesOf.get(id) ?? placesOf.set(id, []).get(id)).push(iso);
   for (const id of taxa) {
-    if (!GROUP_RANKS.has(animals.get(id).rank) || sightings[id] || noPlaces.has(id) || pre.has(id) || !read(id)) continue;
+    if (!answer.has(id) || seen(id) || noPlaces.has(id) || pre.has(id) || !read(id)) continue;
     for (const m of below([id])) for (const iso of placesOf.get(m) ?? []) placeAdd(iso, id);
   }
 }

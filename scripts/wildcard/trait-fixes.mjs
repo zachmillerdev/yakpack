@@ -479,6 +479,7 @@ export const TRAIT_FIXES = {
   "fruit-nectar-bird": {
     add: [
       "Sunbird",
+      "Honeyeater",
       "Loriini",
       "Hummingbird",
       "Toucan",

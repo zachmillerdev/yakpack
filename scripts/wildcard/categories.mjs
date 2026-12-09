@@ -45,7 +45,11 @@ export const GROUP_CATEGORIES = [
   // Snakes too: Wikidata files the Snake article outside Reptilia.
   ["reptile", "Reptile", (c) => c.live(minus(union(c.g("Reptilia"), c.snake), c.g("Aves")))],
   // Lungfish and coelacanths are lobe-finned fish, a group with us in it, so they're added by name.
-  ["fish", "Fish", (c) => c.live(union(c.g("Actinopterygii"), c.g("Chondrichthyes"), c.titled("Lungfish", "Coelacanth")))],
+  [
+    "fish",
+    "Fish",
+    (c) => c.live(union(c.g("Actinopterygii"), c.g("Chondrichthyes"), c.titled("Lungfish", "Coelacanth"), c.below("Hagfish", "Lamprey"))),
+  ],
   ["insect", "Insect", (c) => c.live(c.g("Insecta"))],
   ["amphibian", "Amphibian", (c) => c.live(c.g("Amphibia"))],
   ["rodent", "Rodent", (c) => c.live(c.g("Rodentia"))],
@@ -96,7 +100,8 @@ export const GROUP_CATEGORIES = [
   ["owl", "Owl", (c) => c.live(c.g("Strigiformes"))],
   ["duck-goose-swan", "Duck, goose or swan", (c) => c.live(c.g("Anatidae"))],
   ["game-bird", "Game bird", (c) => c.live(c.g("Galliformes"))],
-  ["pigeon-dove", "Pigeon or dove", (c) => c.live(c.g("Columbidae"))],
+  // Wikidata doesn't file the dodo and solitaire under the pigeons, though they are pigeons.
+  ["pigeon-dove", "Pigeon or dove", (c) => c.live(union(c.g("Columbidae"), c.titled("Dodo", "Rodrigues solitaire")))],
   ["crow-family", "Member of the crow family", (c) => c.live(c.g("Corvidae"))],
   ["shorebird-gull", "Shorebird or gull", (c) => c.live(c.g("Charadriiformes"))],
   ["heron-egret", "Heron or egret", (c) => c.live(c.g("Ardeidae"))],

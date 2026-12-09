@@ -186,6 +186,12 @@ const EXTRA_PLACES_BY_ANIMAL = {
   Chamois: "RO",
   "Loggerhead sea turtle": "TR",
   "American mink": "IS",
+  "Colossal squid": "AQ",
+  "Goliath birdeater": "BR VE",
+  "Tsetse fly": "KE TZ UG ZM ZW BW CD CM GA ET",
+  "Amur leopard": "RU CN",
+  // Lives in houses all over the world; GBIF has it under a name the build doesn't match.
+  Silverfish: "US CA MX BR AR CL GB IE FR ES PT IT DE NL NO SE FI DK CH AT PL GR RO TR RU ZA EG IN CN JP KR TW AU NZ",
   "Red panda": "CN NP IN MM",
   "Great white shark": "ZA US MX AU NZ CL JP",
   "Nine-banded armadillo": "US MX",
@@ -195,12 +201,19 @@ for (const [title, isos] of Object.entries(EXTRA_PLACES_BY_ANIMAL))
   for (const iso of isos.split(" ")) (EXTRA_PLACES[iso] ??= []).push(title);
 
 // Sightings that are pets or zoo animals, though they pass the bar (title → ISO codes).
-export const NOT_PLACES = { "African spurred tortoise": ["US"], "Sumatran tiger": ["DE", "US"] };
+// GBIF files Central African lions under the Barbary lion, which people know as the lost lion of North Africa.
+export const NOT_PLACES = { "African spurred tortoise": ["US"], "Sumatran tiger": ["DE", "US"], "Barbary lion": ["UG"] };
+
+// Famous animals Wikidata has no IUCN status for (subspecies, mostly): title → status item.
+export const STATUS_FIXES = { "Amur leopard": "Q219127" };
 
 // What a card shows for an animal whose article title is its Latin name, where people know it by an English one
 // (Coccinellidae → Ladybug). Animals a FAMOUS or NICKNAMES word points to show that word, unless listed here.
 // Title → shown name. The shown name also counts as a typed name.
 export const SHOWN = {
+  "Lampyris noctiluca": "Glow-worm",
+  "Naso (fish)": "Unicornfish",
+  "Vipera aspis": "Asp viper",
   Columbidae: "Pigeon",
   Coccinellidae: "Ladybug",
   Latrodectus: "Black widow",
@@ -410,6 +423,9 @@ export const KINDS = [
 // Also a source of group words (Eagle, Crab). Typed word → English Wikipedia title.
 export const FAMOUS = {
   "flying fox": "Pteropus",
+  "glow worm": "Lampyris noctiluca",
+  glowworm: "Lampyris noctiluca",
+  unicornfish: "Naso (fish)",
   "sea snake": "Hydrophiinae",
   "fruit bat": "Pteropodidae",
   "blue tang": "Paracanthurus",
@@ -763,9 +779,13 @@ export const ALSO = {
   shrimp: ["Shrimp", "Caridea"],
   // A crane fly in Britain, a cellar spider or a harvestman in America.
   "daddy long legs": ["Tipulidae", "Pholcidae", "Opiliones"],
+  // The fish, the asp viper, or Cleopatra's snake.
+  asp: ["Asp (fish)", "Vipera aspis", "Egyptian cobra"],
 };
 
 export const NICKNAMES = {
+  howler: "Howler monkey",
+  longhorn: "Longhorn beetle",
   elefant: "Elephant",
   hippo: "Hippopotamus",
   rhino: "Rhinoceros",
