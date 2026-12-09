@@ -27,7 +27,7 @@ export const WILDCARD_DAILY_INFO: DailyInfo = {
   noun: "hand",
   itemWord: "round",
   past: { label: "Past hands", path: "/wildcard/past-hands" },
-  evenCards: true,
+  evenCards: false,
   // "Wildcard #12 · 235 points · Top 8%", then a square per round by tier. Never names categories or animals.
   shareText: async (r, top) => [
     `Wildcard #${r.number} · ${r.total} points${top != null ? ` · Top ${top}%` : ""}`,

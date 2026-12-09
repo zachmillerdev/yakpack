@@ -238,6 +238,11 @@ const CASES: [string, string, string | null][] = [
   ["animal-of-us", "silverfish", "Silverfish"],
   ["animal-of-fr", "amniote", null],
   ["critically-endangered", "amur leopard", "Amur leopard"],
+  // A name with a place in it counts, even when the card's own name is another ("Siberian tiger").
+  ["place-name", "amur tiger", "Amur tiger"],
+  ["place-name", "atlantic puffin", "Atlantic puffin"],
+  ["place-name", "kodiak bear", "Kodiak bear"],
+  ["place-name", "tiger", null],
   ["fish", "hagfish", "Hagfish"],
   ["fish", "lamprey", "Lamprey"],
   ["pigeon-dove", "dodo", "Dodo"],
@@ -276,6 +281,9 @@ const CASES: [string, string, string | null][] = [
   // Seabirds roam whole oceans, though their maps show only nesting islands.
   ["tiny-range-bird", "wilsons storm petrel", null],
   ["tiny-range-bird", "great frigatebird", null],
+  // A word for an animal no taxon is named, and not a typo of one that is ("sun beetle").
+  ["insect-of-north-america", "dung beetle", "Dung beetle"],
+  ["insect", "dung beetle", "Dung beetle"],
 ];
 
 describe("guesses", () => {
@@ -335,6 +343,17 @@ describe("guesses", () => {
     expect(animals.judge("zzzz", "mammal").result).toBe("unknown");
     expect(animals.judge("tabby", "cat-breed").result).toBe("unknown");
     expect(animals.judge("pinto", "horse-breed").result).toBe("unknown");
+  });
+
+  it("says what doesn't fit by its English name, not a Latin card's", () => {
+    const g = animals.judge("Giant centipede", "mammal");
+    expect(g.result === "no-fit" && g.animal.name).toBe("Giant centipede");
+  });
+
+  it("only takes a typo that starts each word right", () => {
+    expect(animals.judge("gorila", "primate")).toMatchObject({ result: "counted" });
+    const g = animals.judge("dung beetl", "insect");
+    expect(g.result === "counted" && g.animal.name).toBe("Dung beetle");
   });
 });
 

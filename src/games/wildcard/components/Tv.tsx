@@ -9,7 +9,7 @@ import { useRoomScreen } from "../lib/useRoom";
 import { useNow } from "../lib/guess";
 import { useReveal } from "../lib/reveal";
 import { useTicks } from "../../ballpark/lib/useSounds";
-import { play } from "../../../lib/sound";
+import { play, prepare, type SoundName } from "../../../lib/sound";
 import { TvConnecting, TvJoin, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../ballpark/components/Reconnecting";
 import SoundToggle from "../../ballpark/components/SoundToggle";
@@ -31,8 +31,15 @@ interface Props {
   onMoved: (moved: MovedMessage) => void;
 }
 
+/**
+ * The sounds a TV plays, recorded as soon as it opens (as the other games' TVs do): a TV's browser is slow, and
+ * building a sound note by note in the middle of the reveal's quick run of cards cuts it short.
+ */
+const TV_SOUNDS: SoundName[] = ["join", "start", "next", "lockIn", "tick", "tickLast", "word", "hiddenWord", "notWord", "winner"];
+
 export default function WildcardTv({ code, onExit, onMoved }: Props) {
   const { room, status, error, moved, send } = useRoomScreen(code);
+  useEffect(() => prepare(TV_SOUNDS), []);
   useRoomSounds(room);
   useEffect(() => {
     if (moved) onMoved(moved);

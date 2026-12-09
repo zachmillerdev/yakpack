@@ -117,6 +117,17 @@ function singulars(name: string): string[] {
 /** Typos allowed in a name this long: none under 5 letters, 1 under 9, 2 from there. */
 const allowedTypos = (length: number) => (length < 5 ? 0 : length < 9 ? 1 : 2);
 
+/**
+ * Whether a typo could be this name: people get the start of a word right, so each word starts with the same letter
+ * ("dung beetle" isn't a typo of "sun beetle"). Run-together names ("sea horse", "seahorse") just need the first.
+ */
+function sameStarts(typed: string, name: string): boolean {
+  if (typed[0] !== name[0]) return false;
+  const a = typed.split(" ");
+  const b = name.split(" ");
+  return a.length !== b.length || a.every((w, k) => w[0] === b[k][0]);
+}
+
 /** Edits between a and b (a swap of neighboring letters is one), or max + 1 once it's more than max. */
 function distance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -192,6 +203,7 @@ export function parseAnimals(file: AnimalsFile): Animals {
     const nameOf = new Map<number, string>();
     for (let len = key.length - max; len <= key.length + max; len++)
       for (const [name, i] of byLength.get(len) ?? []) {
+        if (!sameStarts(key, name)) continue;
         const limit = Math.min(max, allowedTypos(name.length));
         const d = distance(key, name, limit);
         if (d > limit) continue;
@@ -221,6 +233,16 @@ export function parseAnimals(file: AnimalsFile): Animals {
     return inCategory(animal.index, c) ? animal : null;
   };
 
+  /**
+   * A Latin card (Cormocephalus rubriceps) by the English name typed for it, for saying it doesn't fit: as typed (so
+   * "New Zealand" keeps its capitals), or the name it's a typo of.
+   */
+  const inEnglish = (animal: Animal, match: { i: number; name: string; latin?: boolean }, typed: string): Animal => {
+    if (animal.index !== match.i || match.latin || !rows[match.i][4].includes(normalizeName(animal.name))) return animal;
+    const name = normalizeName(typed) === match.name ? typed.trim().replace(/\s+/g, " ") : match.name;
+    return { ...animal, name: name[0].toUpperCase() + name.slice(1) };
+  };
+
   const judge = (typed: string, categoryId: string): Guess => {
     const match = findMatch(typed);
     if (match === null) return { result: "unknown" };
@@ -243,14 +265,15 @@ export function parseAnimals(file: AnimalsFile): Animals {
     if (!answer) {
       // Too broad: a group so wide the build keeps it out of every category (Mammal, Bird, Animal).
       const tooBroad = !rows[i][5].length && parentOf(i) == null;
-      return { result: tooBroad ? "too-broad" : "no-fit", animal };
+      return { result: tooBroad ? "too-broad" : "no-fit", animal: inEnglish(animal, match, typed) };
     }
     // A name category holds the name typed to its rule ("panda" isn't a Size word answer, though Giant panda is), and
     // a Latin name is no name here. When the card's own name doesn't fit ("grey wolf" for Wolf), the card shows the
     // name typed.
     const test = nameTest(categoryId);
     if (test) {
-      if (match.latin || rows[match.i][4].includes(match.name) || !test(match.name, words)) return { result: "no-fit", animal };
+      if (match.latin || rows[match.i][4].includes(match.name) || !test(match.name, words))
+        return { result: "no-fit", animal: inEnglish(animal, match, typed) };
       if (!test(normalizeName(answer.name), words)) answer = { ...answer, name: match.name[0].toUpperCase() + match.name.slice(1) };
     } else if (
       // A Latin card typed by an English name (stonefish for Synanceia) shows the name typed.

@@ -55,8 +55,8 @@ export const NO_ANSWER = ["Invertebrate", "Vermes"];
 export const NOT_ANIMALS = ["Bluebonnet (plant)"];
 
 // Group words the "80% of the animals named '… word'" rule gets wrong (flying foxes are bats), with the group they
-// really are.
-export const WORDMAP = { Fox: "Canidae", Jackal: "Canidae" };
+// really are, and words too few English titles end in to find their group (Dung beetle: a beetle).
+export const WORDMAP = { Fox: "Canidae", Jackal: "Canidae", "Dung beetle": "Coleoptera" };
 
 // GBIF files pets and farm animals under their wild ancestors (dogs as wolves, cattle as aurochs), so these have no
 // trustworthy places; nor do the pets and farm animals themselves (they're everywhere).
@@ -128,6 +128,9 @@ export const NO_PLACES = [
 // countries with place rounds (PLACES in categories.mjs); wild or feral populations people know, not farms.
 const EXTRA_PLACES_BY_ANIMAL = {
   Dingo: "AU",
+  // A word for beetles found on every continent but Antarctica (none native to Greenland).
+  "Dung beetle":
+    "US CA MX CU CR PA BZ CO EC PE BR VE BO AR CL IS GB IE FR ES PT IT DE NL NO SE FI DK CH AT PL GR HR RO TR RU ZA KE TZ UG RW BW NA ZM ZW MG EG MA ET CD CM GA IN CN JP KR TW TH VN MY ID PH LK NP MN IL SA BD MM KH KZ AU NZ PG FJ",
   "Sumatran tiger": "ID",
   Leopard: "CN KH MY",
   "Horned puffin": "US CA RU JP",

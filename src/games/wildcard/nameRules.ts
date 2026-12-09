@@ -8,8 +8,35 @@ export type NameTest = (name: string, words: ReadonlySet<string>) => boolean;
 
 const COLOR =
   /\b(red|black|white|blue|green(?!land)|golden|gold|grey|gray|yellow|brown|orange(?!utan)|pink|purple|silver|scarlet|crimson|rufous|chestnut|rainbow)/;
-const PLACE =
-  /\b(american|african|asian|european|indian|chinese|japanese|australian|mexican|brazilian|canadian|siberian|arctic|madagascar|malagasy|philippine|javan|sumatran|bornean|egyptian|arabian|persian|siamese|spanish|italian|greek|iberian|caspian|tibetan|andean|amazon|congo|cuban|jamaican|hawaiian|peruvian|chilean|patagonian|argentine|ethiopian|somali|senegal|cape|kenyan|nile|texas|florida|california|mongolian|korean|himalayan|malayan|malay|indonesian|bengal|ceylon|sri lanka|new zealand|tasmanian|guinea|komodo|galapagos)\b/;
+// Countries, regions, islands, seas, rivers and deserts, and the adjectives people say for them.
+const PLACE_WORDS = `
+africa african america american asia asian europe european eurasian australia australian australasian arctic antarctic
+atlantic pacific caribbean mediterranean baltic caspian
+china chinese india indian japan japanese egypt egyptian brazil brazilian peru peruvian chile chilean cuba cuban
+mexico mexican canada canadian alaska alaskan siberia siberian madagascar malagasy mauritius seychelles socotra zanzibar
+philippine javan java sumatran sumatra bornean borneo bali celebes sulawesi timor papuan formosan taiwanese okinawa ryukyu
+hokkaido korean mongolian tibetan himalayan kashmir nepal nepalese bhutanese assam assamese bengal ceylon malabar nilgiri
+andaman nicobar malayan malay indonesian burmese thai vietnamese cambodian indochinese siamese persian arabian afghan
+pakistani iranian iraqi syrian israeli turkish caucasian cyprus crete sicilian sardinian corsican balearic azores madeira
+spanish italian greek iberian portuguese french german dutch belgian swiss irish scottish welsh english british
+norwegian swedish finnish danish icelandic greenland russian polish hungarian dalmatian pomeranian yorkshire shetland
+jersey guernsey angora maltese manx pekingese
+egyptian nubian abyssinian ethiopian somali kenyan sudanese moroccan algerian tunisian libyan barbary sahara saharan
+kalahari namib namibian namaqua karoo damara natal transvaal cape congo senegal gambian guinea cameroon gabon angolan
+mozambique malawi zimbabwe botswana tanzanian ugandan rwandan zambian nigerian ghanaian nile
+amur ussuri baikal gobi bactrian
+amazon amazonian orinoco andean patagonian argentine bolivian colombian venezuelan ecuadorian guianan panamanian
+honduran galapagos hispaniolan jamaican bahama bahamas bermuda
+texas florida california louisiana kentucky indiana virginia carolina arizona nevada utah oregon montana idaho colorado
+mississippi missouri ozark appalachian mojave sonoran gila kodiak labrador newfoundland chihuahua yucatan hawaiian
+tasmanian new zealand komodo fijian samoan sri lanka
+`
+  .trim()
+  .split(/\s+/)
+  .join("|")
+  .replace("new|zealand", "new zealand")
+  .replace("sri|lanka", "sri lanka");
+const PLACE = new RegExp(`\\b(${PLACE_WORDS})\\b`);
 // "Red-tailed", or a compound ending in a body part ("Hammerhead", "Bighorn", "Cottontail"; not "Bear").
 const BODY_PART =
   /\b(tailed|headed|billed|throated|eyed|footed|legged|necked|bellied|backed|breasted|winged|nosed|eared|toothed|horned|crowned|capped|faced|chinned|lipped|beaked|finned)\b|\b[a-z]{3,}(horn|head|tail|bill|neck|back|beak|tooth|nose|foot|wing|throat|belly|mouth|eye)\b/;

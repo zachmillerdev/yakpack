@@ -3,10 +3,13 @@ import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import { getCategory, noteOf } from "../categories";
 import { loadAnimals, type Animals } from "../animals";
 import { missText, useNow } from "../lib/guess";
-import { ROUND_SECONDS, type TierIndex } from "../settings";
+import { MAX_ROUND_POINTS, ROUND_SECONDS, type TierIndex } from "../settings";
 import { finishHand, startHand, tierFromPoints, type SavedRound } from "../lib/dailyApi";
 import PlayingCard from "./PlayingCard";
 import { CategoryCard } from "./RoundParts";
+import SoundToggle from "../../ballpark/components/SoundToggle";
+import { useTicks } from "../../ballpark/lib/useSounds";
+import { keepAwake, play, prepare, type SoundName } from "../../../lib/sound";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Wildcard.module.css";
 
@@ -39,6 +42,20 @@ function saveProgress(day: string, p: Progress | null) {
   }
 }
 
+/** The sounds a Daily hand can make. */
+const HAND_SOUNDS: SoundName[] = ["word", "hiddenWord", "notWord", "tick", "tickLast", "timesUp"];
+
+/** The last seconds of a round tick. */
+const FINAL_SECONDS = 5;
+/** When the dealt card's face shows (seconds): in step with .flipInner's animation. */
+const FACE_AT = 0.85;
+
+/** A card's notes as it turns face up: higher, longer runs for rarer animals; a fanfare for a wildcard. */
+function playReveal(points: number) {
+  if (points >= MAX_ROUND_POINTS) play("hiddenWord", { delay: FACE_AT });
+  else play("word", { delay: FACE_AT, step: [10, 20, 35, 60].indexOf(points) + 2 });
+}
+
 const pointsSoFar = (answers: (SavedRound | null)[]) => answers.reduce((sum, a) => sum + (a?.points ?? 0), 0);
 
 /**
@@ -56,6 +73,12 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
   const [miss, setMiss] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  // Every sound of the hand recorded up front, and the speaker kept awake between them (a phone otherwise switches it
+  // off in the gaps, and the card's notes come out late), as in Dibs' rounds.
+  useEffect(() => {
+    prepare(HAND_SOUNDS);
+    return keepAwake();
+  }, []);
   const setProgress = useCallback(
     (p: Progress | null) => {
       saveProgress(day, p);
@@ -92,6 +115,14 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
   const timeUp = !!progress && !counted && now >= progress.endsAt;
   const answers = useMemo(() => (progress ? (timeUp ? [...progress.answers, null] : progress.answers) : []), [progress, timeUp]);
   const answered = counted || timeUp;
+  const secondsLeft = progress ? Math.min(ROUND_SECONDS, Math.max(0, Math.ceil((progress.endsAt - now) / 1000))) : null;
+  useTicks(secondsLeft, !answered && secondsLeft != null && secondsLeft <= FINAL_SECONDS);
+  // Out of time while you watched (not on coming back to a round that ran out).
+  const wasTimeUp = useRef(timeUp);
+  useEffect(() => {
+    if (timeUp && !wasTimeUp.current) play("timesUp");
+    wasTimeUp.current = timeUp;
+  }, [timeUp]);
 
   const over = !!progress && answers.length >= progress.categories.length;
   const save = useCallback(
@@ -127,18 +158,20 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
   const note = category && noteOf(category);
   const answer = answered ? answers[progress.round] : undefined;
   const last = progress.round === progress.categories.length - 1;
-  const left = Math.min(ROUND_SECONDS, Math.max(0, Math.ceil((progress.endsAt - now) / 1000)));
+  const left = secondsLeft ?? ROUND_SECONDS;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (answered || !typed.trim()) return;
     const g = animals.judge(typed, categoryId);
     if (g.result !== "counted") {
+      play("notWord", { volume: 0.6 });
       setMiss(missText(g));
       setShake((n) => n + 1);
       return;
     }
     const saved: SavedRound = { category: categoryId, animal: g.animal.id, name: g.animal.name, points: g.points };
+    playReveal(g.points);
     setProgress({ ...progress, answers: [...progress.answers, saved] });
   };
   const next = () => {
@@ -165,8 +198,9 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
         </button>
         {/* (Not under a "← Wildcard" back link: once is enough.) */}
         {exitLabel !== "Wildcard" && <span className={styles.logo}>Wildcard</span>}
-        <span>
+        <span className={styles.barRight}>
           Round {progress.round + 1} of {progress.categories.length}
+          <SoundToggle className={styles.sound} />
         </span>
       </div>
 
@@ -174,7 +208,16 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
         {!answered ? (
           <CategoryCard strip title={category?.title} note={note} left={left} seconds={ROUND_SECONDS} />
         ) : answer ? (
-          <PlayingCard className={styles.dealt} tier={tierOfAnswer(answer)} name={answer.name} />
+          <div key={progress.round} className={styles.flipBox}>
+            <div className={styles.flipInner}>
+              <PlayingCard className={styles.dealtFace} state="faceDown" />
+              <PlayingCard
+                className={`${styles.dealtFace} ${styles.flipFront} ${answer.points >= MAX_ROUND_POINTS ? styles.jackpot : ""}`}
+                tier={tierOfAnswer(answer)}
+                name={answer.name}
+              />
+            </div>
+          </div>
         ) : (
           <PlayingCard className={styles.dealt} state="empty" name="Time's up" foot={category?.title} />
         )}
@@ -212,7 +255,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
             <>
               {last && saving === "failed" && <p className={ui.error}>Couldn't save your hand. Check your connection.</p>}
               <button
-                className={`${ui.btn} ${ui.primary} ${styles.full}`}
+                className={`${ui.btn} ${ui.primary} ${styles.full} ${styles.nextBtn}`}
                 type="button"
                 disabled={last && saving === null}
                 onClick={next}
@@ -220,7 +263,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
               >
                 {!last ? "Next round" : saving === null ? "Saving…" : saving === "failed" ? "Try again" : "See your results"}
               </button>
-              <p className={styles.soFar}>{pointsSoFar(answers)} points so far</p>
+              <p className={`${styles.soFar} ${answer ? styles.afterFlip : ""}`}>{pointsSoFar(answers)} points so far</p>
             </>
           )}
           <div className={styles.progress} aria-label="Your hand so far">
@@ -229,9 +272,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
               const t = i < answers.length ? tierOfAnswer(a) : null;
               const cls =
                 i < answers.length
-                  ? t != null
-                    ? `${styles.up} ${styles[`t${t}`]}`
-                    : `${styles.up} ${styles.blank}`
+                  ? `${styles.up} ${t != null ? styles[`t${t}`] : styles.blank} ${i === progress.round && answer ? styles.afterFlip : ""}`
                   : i === progress.round
                     ? styles.slot
                     : "";

@@ -104,8 +104,16 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
         <MovedNote by={movedBy} game="wildcard" />
       )}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "round" && <Round key={room.index} room={room} you={you} send={send} animals={animals} failed={failed} />}
-      {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} />}
+      {/* A round and its reveal: one column down the middle on desktop, like the Daily hand. */}
+      {(room.phase === "round" || room.phase === "reveal") && (
+        <div className={r.play}>
+          {room.phase === "round" ? (
+            <Round key={room.index} room={room} you={you} send={send} animals={animals} failed={failed} />
+          ) : (
+            <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} />
+          )}
+        </div>
+      )}
       {room.phase === "over" && <Over room={room} you={you} isHost={isHost} send={send} />}
       <div className={r.footer}>
         <span>
@@ -361,7 +369,7 @@ function Round({
         </p>
       ) : (
         <>
-          <span className={r.kicker}>
+          <span className={`${r.kicker} ${r.count}`}>
             {inCount} of {players.length} locked in
           </span>
           <div className={r.table}>
@@ -451,7 +459,7 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
       <Standings room={room} you={you} title={`Standings after round ${room.index + 1}`} answers />
       {isHost ? (
         <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => send({ type: "next" })} autoFocus>
-          {last ? "See final points" : "Next round"}
+          {last ? "See the winner" : "Next round"}
         </button>
       ) : (
         <p className={r.waiting}>Waiting for {host?.name ?? "the host"} to go on…</p>
