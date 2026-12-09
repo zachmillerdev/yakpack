@@ -28,6 +28,10 @@ const OffsideDaily = lazyPage(() => import("./games/offside/pages/Daily"));
 const OffsidePastLineups = lazyPage(() => import("./games/offside/pages/PastLineups"));
 const OffsideHistory = lazyPage(() => import("./games/offside/pages/History"));
 const OffsideResults = lazyPage(() => import("./games/offside/pages/Results"));
+const WildcardDaily = lazyPage(() => import("./games/wildcard/pages/Daily"));
+const WildcardPastHands = lazyPage(() => import("./games/wildcard/pages/PastHands"));
+const WildcardHistory = lazyPage(() => import("./games/wildcard/pages/History"));
+const WildcardResults = lazyPage(() => import("./games/wildcard/pages/Results"));
 const Tv = lazyPage(() => import("./pages/Tv"));
 
 export default function App() {
@@ -64,6 +68,10 @@ export default function App() {
           <Route path="/offside/past-dailies" element={<Navigate replace to="/offside/past-lineups" />} />
           <Route path="/offside/history" element={<OffsideHistory />} />
           <Route path="/offside/results/:id" element={<OffsideResults />} />
+          <Route path="/wildcard/daily/:day" element={<WildcardDaily />} />
+          <Route path="/wildcard/past-hands" element={<WildcardPastHands />} />
+          <Route path="/wildcard/history" element={<WildcardHistory />} />
+          <Route path="/wildcard/results/:id" element={<WildcardResults />} />
           {/* The games' old addresses, from when they lived at zachmiller.dev/games/…. */}
           <Route path="/games/*" element={<OldAddress />} />
           <Route path="/games" element={<OldAddress />} />

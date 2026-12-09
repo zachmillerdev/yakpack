@@ -90,6 +90,19 @@ export interface HerNameGameResult {
   rounds: { category: string; title: string; points: number; named: number[] }[];
 }
 
+/** One Wildcard Daily hand: each round's category, the animal that counted (or null) and its points. */
+export interface WildcardGameResult {
+  id: string;
+  gameType: "wildcard";
+  mode?: "daily";
+  day: string;
+  number: number;
+  total: number;
+  finishedAt: number;
+  isYou: boolean;
+  rounds: { category: string; title: string; animal: number | null; name: string | null; points: number }[];
+}
+
 /**
  * One Dibs game, Daily or with friends: the grid, every word found (with who found it, by name), and the best words
  * nobody found. Players are numbered rather than identified.
@@ -170,8 +183,29 @@ export interface OffsideFriendsResult {
   }[];
 }
 
+/** One Wildcard game with friends: the standings, and each round's answers (by name), best first. */
+export interface WildcardFriendsResult {
+  id: string;
+  gameType: "wildcard";
+  mode: "friends";
+  finishedAt: number;
+  players: { name: string; score: number; place: number; isYou: boolean }[];
+  rounds: {
+    category: string;
+    title: string;
+    answers: { name: string; animal: number | null; animalName: string | null; points: number }[];
+  }[];
+}
+
 export type GameResult =
-  BallparkGameResult | SliceGameResult | HerNameGameResult | DibsGameResult | OffsideGameResult | OffsideFriendsResult;
+  | BallparkGameResult
+  | SliceGameResult
+  | HerNameGameResult
+  | DibsGameResult
+  | OffsideGameResult
+  | OffsideFriendsResult
+  | WildcardGameResult
+  | WildcardFriendsResult;
 
 // ── Daily modes (Slice's Daily pie so far; see src/lib/daily) ──────────
 

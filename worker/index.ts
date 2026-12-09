@@ -21,6 +21,8 @@
 //   GET  /api/offside/rooms/:code/ws      Offside: joins a room (WebSocket), handled by the OffsideRoom Durable Object
 //   POST /api/betcha/rooms                Betcha: creates a room
 //   GET  /api/betcha/rooms/:code/ws       Betcha: joins a room (WebSocket), handled by the BetchaRoom Durable Object
+//   POST /api/wildcard/rooms              Wildcard: creates a room (with friends)
+//   GET  /api/wildcard/rooms/:code/ws     Wildcard: joins a room (WebSocket), handled by the WildcardRoom Durable Object
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
 //   GET  /api/auth/google                 Sign in with Google (auth.ts); /api/auth/google/callback is Google's way back
 //   POST /api/auth/signout                Sign out: this browser is a fresh guest from then on
@@ -56,6 +58,8 @@ import { SLICE_DAILY } from "./slice-daily";
 import { BALLPARK_DAILY } from "./ballpark-daily";
 import { HER_NAME_DAILY } from "./her-name-daily";
 import { herNameRoutes } from "./her-name";
+import { WILDCARD_DAILY } from "./wildcard-daily";
+import { wildcardRoutes } from "./wildcard";
 import { ensureFeatured } from "./her-name-featured";
 import { DIBS_DAILY } from "./dibs-daily";
 import { dibsRoutes } from "./dibs";
@@ -68,6 +72,7 @@ export { SliceRoom } from "./slice-room";
 export { DibsRoom } from "./dibs-room";
 export { OffsideRoom } from "./offside-room";
 export { BetchaRoom } from "./betcha-room";
+export { WildcardRoom } from "./wildcard-room";
 
 /** Games with multiplayer rooms, by the name in their address (/api/<game>/rooms). */
 const ROOM_GAMES = {
@@ -76,6 +81,7 @@ const ROOM_GAMES = {
   dibs: (env: Env) => env.DIBS_ROOMS,
   offside: (env: Env) => env.OFFSIDE_ROOMS,
   betcha: (env: Env) => env.BETCHA_ROOMS,
+  wildcard: (env: Env) => env.WILDCARD_ROOMS,
 } as const;
 type RoomGame = keyof typeof ROOM_GAMES;
 
@@ -244,11 +250,12 @@ async function createRoom(request: Request, env: Env, rooms: DurableObjectNamesp
 
 /**
  * Every game with a daily mode, by its address (/api/slice/daily…), with the rooms its dailies are played in. Her name,
- * Dibs and Offside have none: their dailies run in the browser and are saved through her-name.ts, dibs.ts and offside.ts.
+ * Dibs, Offside and Wildcard have none: their dailies run in the browser and are saved through her-name.ts, dibs.ts,
+ * offside.ts and wildcard.ts.
  */
 /** Today's daily in every game, in Yak Pack's order, for its home page (GET /api/daily, and in the page itself). */
 async function homeDailies(request: Request, env: Env): Promise<DailyOverview> {
-  const games = (["slice", "ballpark", "dibs", "offside", "her-name"] as const).map(
+  const games = (["slice", "ballpark", "dibs", "wildcard", "her-name", "offside"] as const).map(
     (g) => [g, DAILY_GAMES[g].daily] as [string, DailyGame],
   );
   return dailyOverview(env, games, await currentUser(request, env));
@@ -260,8 +267,9 @@ const DAILY_GAMES: Record<DailyGameName, { daily: DailyGame; rooms?: (env: Env) 
   "her-name": { daily: HER_NAME_DAILY },
   dibs: { daily: DIBS_DAILY },
   offside: { daily: OFFSIDE_DAILY },
+  wildcard: { daily: WILDCARD_DAILY },
 };
-type DailyGameName = "slice" | "ballpark" | "her-name" | "dibs" | "offside";
+type DailyGameName = "slice" | "ballpark" | "her-name" | "dibs" | "offside" | "wildcard";
 
 /** Answer a WebSocket request with an error the browser can read (it can't read a refused handshake), then close. */
 function refuseSocket(error: "no_room" | "finished"): Response {
@@ -356,6 +364,16 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
   }
 
+  if (pathname.startsWith("/api/wildcard/daily/")) {
+    try {
+      const response = await wildcardRoutes(request, env, pathname);
+      if (response) return response;
+    } catch (err) {
+      console.error("Wildcard error", err);
+      return json({ error: "server_error" }, 500);
+    }
+  }
+
   if (pathname.startsWith("/api/offside/daily/")) {
     try {
       const response = await offsideRoutes(request, env, pathname);
@@ -382,7 +400,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return game ? json({ game, code }) : json({ error: "no_room" }, 404);
   }
 
-  const daily = pathname.match(/^\/api\/(ballpark|slice|her-name|dibs|offside)\/daily(\/.*)?$/);
+  const daily = pathname.match(/^\/api\/(ballpark|slice|her-name|dibs|offside|wildcard)\/daily(\/.*)?$/);
   if (daily) {
     try {
       const response = await dailyRoutes(request, env, daily[1] as DailyGameName, daily[2] ?? "");
@@ -394,10 +412,10 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
   }
 
-  const create = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha)\/rooms$/);
+  const create = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha|wildcard)\/rooms$/);
   if (create) return createRoom(request, env, ROOM_GAMES[create[1] as RoomGame](env));
 
-  const join = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha)\/rooms\/([A-Za-z]+)\/ws$/);
+  const join = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha|wildcard)\/rooms\/([A-Za-z]+)\/ws$/);
   if (join) {
     const code = join[2].toUpperCase();
     if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);

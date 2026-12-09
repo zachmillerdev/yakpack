@@ -853,14 +853,69 @@
   color: var(--muted);
 }
 
+/* One row of tiles that scrolls sideways (with the arrows) once there are more than fit, so a new game never needs a
+   new layout. Faded at whichever side has more. */
 .todayGrid {
   flex: 1;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
   gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.todayGrid::-webkit-scrollbar {
+  display: none;
+}
+
+.todayGrid li {
+  flex: none;
+  width: 118px;
+  scroll-snap-align: start;
+}
+
+.todayGrid.moreRight {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 60px), transparent);
+}
+
+.todayGrid.moreLeft {
+  mask-image: linear-gradient(90deg, transparent, #000 60px);
+}
+
+.todayGrid.moreLeft.moreRight {
+  mask-image: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent);
+}
+
+.todayHeadEnd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.arrows {
+  display: flex;
+  gap: 6px;
+}
+
+.arrows button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 181, 74, 0.4);
+  background: none;
+  color: var(--butter);
+  font: 600 0.9rem var(--f-display);
+  cursor: pointer;
+}
+
+.arrows button:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .todayTile {
@@ -1097,6 +1152,11 @@
 
 /* A phone: the daily tiles become a row of icons, the cards stack, and no "Open it here" (a phone isn't the TV). */
 @media (max-width: 680px) {
+  /* Phones swipe the icons instead. */
+  .arrows {
+    display: none;
+  }
+
   /* Today's puzzles: how many are done, then one row of icons (in the games' order) that scrolls sideways. The last
      icon in view is cut off and fades out, to show there are more. */
   .todayProgress {
@@ -1223,6 +1283,68 @@
   .tvHere {
     display: none;
   }
+}
+
+/* Wildcard's card: two playing cards dealt on green felt, a Common answer and a gold Wildcard. */
+.felt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 132px;
+  overflow: hidden;
+  background: radial-gradient(420px 160px at 50% 0, #138060, #0f6b4f 55%, #0b5a42);
+  border-bottom: 1px solid var(--line);
+}
+
+.feltCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 66px;
+  height: 92px;
+  box-sizing: border-box;
+  padding: 6px 7px;
+  border: 2px solid #d9d2c2;
+  border-radius: 9px;
+  background: #fffdf7;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+  color: #173b36;
+  font: 700 11px / 1.15 var(--f-display);
+  transform: rotate(-9deg) translateY(4px);
+}
+
+.feltCard b {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.feltCard small {
+  display: block;
+  margin-top: 2px;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.feltCard svg {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  fill: #7a5600;
+}
+
+.feltGold {
+  border-color: #b88a00;
+  background: linear-gradient(160deg, #fff4c4, #ffcc3d);
+  color: #5c4100;
+  transform: rotate(7deg) translateY(-3px);
 }
 
 /* Betcha's card: a bidding war on its cream paper, a bid ticket outbid by a bigger one and "Prove it!". */

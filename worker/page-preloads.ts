@@ -17,7 +17,9 @@ interface Page {
   api?: (parts: string[]) => string[];
 }
 
-const GAMES = "(slice|ballpark|dibs|offside|her-name)";
+const GAMES = "(slice|ballpark|dibs|offside|her-name|wildcard)";
+/** The games with a Daily page. */
+const DAILY_GAMES = "(slice|ballpark|dibs|offside|her-name|wildcard)";
 
 export const PAGES: Page[] = [
   // (Today's dailies are in the home page itself: servePage's data.)
@@ -43,21 +45,26 @@ export const PAGES: Page[] = [
     code: () => "src/games/her-name/HerName.tsx",
     api: () => ["/api/her-name/daily", "/api/her-name/list"],
   },
+  {
+    path: /^\/wildcard$/,
+    code: () => "src/games/wildcard/Wildcard.tsx",
+    api: () => ["/api/wildcard/daily", "/api/me/games?type=wildcard"],
+  },
   { path: /^\/betcha$/, code: () => "src/games/betcha/Betcha.tsx" },
   { path: /^\/think-twice$/, code: () => "src/games/think-twice/ThinkTwice.tsx" },
   { path: /^\/tv$/, code: () => "src/pages/Tv.tsx" },
   {
-    path: new RegExp(`^/${GAMES}/daily/(\\d{4}-\\d{2}-\\d{2})$`),
+    path: new RegExp(`^/${DAILY_GAMES}/daily/(\\d{4}-\\d{2}-\\d{2})$`),
     code: (game) => `src/games/${game}/pages/Daily.tsx`,
     api: ([, game, day]) => [`/api/${game}/daily/${day}/results`],
   },
   {
-    path: /^\/(slice)\/old-pies$|^\/(ballpark|offside)\/past-lineups$|^\/(dibs)\/past-dailies$|^\/(her-name)\/past-roll-calls$/,
+    path: /^\/(slice)\/old-pies$|^\/(ballpark|offside)\/past-lineups$|^\/(dibs)\/past-dailies$|^\/(her-name)\/past-roll-calls$|^\/(wildcard)\/past-hands$/,
     code: (game) => `src/games/${game}/pages/${PAST[game]}.tsx`,
     api: ([, ...games]) => [`/api/${games.find(Boolean)}/daily/leftovers`],
   },
   {
-    path: /^\/(slice|ballpark|offside)\/history$/,
+    path: /^\/(slice|ballpark|offside|wildcard)\/history$/,
     code: (game) => `src/games/${game}/pages/History.tsx`,
     api: ([, game]) => [`/api/me/games?type=${game}`],
   },
@@ -76,6 +83,7 @@ const PAST: Record<string, string> = {
   dibs: "PastDailies",
   offside: "PastLineups",
   "her-name": "PastRollCalls",
+  wildcard: "PastHands",
 };
 
 /** The page's code file and API addresses, for a page's address (nothing for an address that isn't a page). */

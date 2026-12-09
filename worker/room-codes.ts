@@ -11,6 +11,7 @@ export function switchRooms(env: Env, game: SwitchGame): DurableObjectNamespace 
     ballpark: env.BALLPARK_ROOMS,
     dibs: env.DIBS_ROOMS,
     offside: env.OFFSIDE_ROOMS,
+    wildcard: env.WILDCARD_ROOMS,
     betcha: env.BETCHA_ROOMS,
   }[game];
 }

@@ -15,6 +15,7 @@ export interface Env {
   SLICE_ROOMS: DurableObjectNamespace;
   DIBS_ROOMS: DurableObjectNamespace;
   OFFSIDE_ROOMS: DurableObjectNamespace;
+  WILDCARD_ROOMS: DurableObjectNamespace;
   BETCHA_ROOMS: DurableObjectNamespace;
   /** The built React app (dist/), for serving its pages with their link previews (see previews.ts). */
   ASSETS: Fetcher;

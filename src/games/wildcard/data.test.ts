@@ -1,0 +1,121 @@
+// Checks on the real animal list (data/animals.json and categories.json, built by scripts/wildcard/build.mjs): guesses
+// count the ways people type them (names, nicknames, plurals, Latin names, small typos), and the ones that mustn't
+// don't. Rerun after every rebuild. The rules are in .claude/mockups/wildcard/matching-rules.md.
+import { describe, expect, it } from "vitest";
+import file from "./data/animals.json";
+import { parseAnimals, type AnimalsFile } from "./animals";
+import { CATEGORIES, SLOTS, getCategory, slotOf } from "./categories";
+import { TIERS } from "./settings";
+
+const animals = parseAnimals(file as unknown as AnimalsFile);
+
+/** [category, guess, the animal it counts as, or null if it mustn't count] */
+const CASES: [string, string, string | null][] = [
+  ["bird-of-prey", "bald eagle", "Bald eagle"],
+  ["bird-of-prey", "Bald-Eagles", "Bald eagle"],
+  ["bird-of-prey", "haliaeetus leucocephalus", "Bald eagle"],
+  ["bird-of-prey", "eagle", "Eagle"],
+  ["bird-of-prey", "peregrin falcon", "Peregrine falcon"],
+  ["bird-of-prey", "secretry bird", "Secretarybird"],
+  ["bird-of-prey", "owl", "Owl"],
+  ["bird-of-prey", "bird", null],
+  ["bird-of-prey", "raptor", null],
+  ["bird-of-prey", "ostrich", null],
+  ["bird-of-prey", "griffin", null],
+  ["bird-of-prey", "egal", null],
+  ["animal-of-au", "roo", "Kangaroo"],
+  ["animal-of-au", "kangaroos", "Kangaroo"],
+  ["animal-of-au", "platypus", "Platypus"],
+  ["animal-of-au", "dingo", "Dingo"],
+  ["animal-of-au", "thylacine", "Thylacine"],
+  ["animal-of-au", "tasmanian tiger", "Thylacine"],
+  ["animal-of-au", "koala bear", "Koala"],
+  ["animal-of-au", "kiwi", null],
+  ["animal-of-au", "drop bear", null],
+  // Name rules go by the animal's usual English name, whatever was typed ("panda" is the Giant panda).
+  ["short-name", "emu", "Emu"],
+  ["short-name", "wolves", "Wolf"],
+  ["short-name", "hippo", null],
+  ["size-name", "bighorn sheep", "Bighorn sheep"],
+  ["size-name", "asian giant hornet", "Asian giant hornet"],
+  ["size-name", "panda", "Giant panda"],
+  ["size-name", "red panda", null],
+  ["direction-name", "northern cardinal", "Northern cardinal"],
+  ["direction-name", "cardinal", "Northern cardinal"],
+  ["direction-name", "blue jay", null],
+  ["common-name", "common raven", "Common raven"],
+  ["common-name", "raven", null],
+  ["habitat-name", "sea otter", "Sea otter"],
+  ["habitat-name", "seahorse", "Seahorse"],
+  ["habitat-name", "snowy owl", "Snowy owl"],
+  ["habitat-name", "seal", null],
+  ["habitat-name", "woodpecker", null],
+  ["myth-name", "komodo dragon", "Komodo dragon"],
+  ["myth-name", "tasmanian devil", "Tasmanian devil"],
+  ["myth-name", "impala", null],
+  ["tool-name", "swordfish", "Swordfish"],
+  ["tool-name", "great hammerhead", "Great hammerhead"],
+  ["tool-name", "pickerel", null],
+  ["royal-name", "kingfisher", "Kingfisher"],
+  ["royal-name", "emperor penguin", "Emperor penguin"],
+  ["royal-name", "queensland lungfish", null],
+  ["mammal", "hippo", "Hippopotamus"],
+  ["mammal", "hipo", null],
+  ["mammal", "elk", "Elk"],
+  ["mammal", "moose", "Moose"],
+  ["mammal", "bengal tiger", "Tiger"],
+  ["mammal", "golden retriever", "Dog"],
+  ["mammal", "human", "Human"],
+  ["mammal", "person", null],
+  ["mammal", "mammal", null],
+  ["mammal", "unicorn", null],
+  ["mammal", "coyote meat", null],
+  ["mammal", "puppy", null],
+  ["mammal", "bunny", "Rabbit"],
+  ["mammal", "rat", "Rat"],
+  ["mammal", "hore", null],
+  ["mammal", "lion", "Lion"],
+  ["mammal", "wolves", "Wolf"],
+  ["bird", "bat", null],
+  ["bird", "crane", "Crane"],
+  ["bird", "geese", "Goose"],
+  ["dog-breed", "golden retriever", "Golden Retriever"],
+  ["fish", "Octopus", null],
+  ["prehistoric", "t rex", "Tyrannosaurus"],
+  ["shark", "megalodon", null],
+];
+
+describe("guesses", () => {
+  it.each(CASES)("%s: %s", (category, guess, want) => {
+    const g = animals.judge(guess, category);
+    expect(g.result === "counted" ? g.animal.name : null).toBe(want);
+  });
+
+  it("scores by how well known the animal is, whatever name was typed", () => {
+    const lion = animals.judge("panthera leo", "mammal");
+    expect(lion).toMatchObject({ result: "counted", points: TIERS[0].points });
+  });
+
+  it("says when a name is too broad, or doesn't fit", () => {
+    expect(animals.judge("mammal", "mammal").result).toBe("too-broad");
+    expect(animals.judge("ostrich", "bird-of-prey").result).toBe("no-fit");
+    expect(animals.judge("zzzz", "mammal").result).toBe("unknown");
+  });
+});
+
+describe("the categories", () => {
+  it("are all in the list, each with animals people know", () => {
+    for (const c of CATEGORIES) {
+      expect(animals.topIn(c.id, 10).length, c.id).toBe(10);
+      expect(c.known, c.id).toBeGreaterThanOrEqual(30);
+    }
+  });
+
+  it("fill every place in the Daily hand, with 21+ each so none repeats within 3 weeks", () => {
+    for (let s = 0; s < SLOTS.length; s++) expect(CATEGORIES.filter((c) => slotOf(c) === s).length, SLOTS[s]).toBeGreaterThan(21);
+  });
+
+  it("give breeds their own tiers", () => {
+    expect(getCategory("dog-breed")?.tiers).toHaveLength(4);
+  });
+});

@@ -12,7 +12,7 @@ import styles from "./GameRow.module.css";
  */
 export default function GameRow({ game, compact }: { game: MyGame; compact?: boolean }) {
   const settings = game.settings as {
-    rounds?: number;
+    rounds?: number | unknown[];
     mode?: string;
     day?: number | string;
     number?: number;
@@ -21,10 +21,18 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
   };
   const slice = game.gameType === "slice";
   const daily = settings.mode === "daily";
+  // Wildcard keeps each round in `rounds`; the others, how many there were.
+  const rounds = Array.isArray(settings.rounds) ? settings.rounds.length : settings.rounds;
   const count = slice
-    ? (settings.categories?.length ?? settings.rounds)
-    : (settings.rounds ?? (Array.isArray(settings.questions) ? settings.questions.length : undefined));
-  const countLabel = slice ? (count === 1 ? "category" : "categories") : game.gameType === "offside" ? "rounds" : "questions";
+    ? (settings.categories?.length ?? rounds)
+    : (rounds ?? (Array.isArray(settings.questions) ? settings.questions.length : undefined));
+  const countLabel = slice
+    ? count === 1
+      ? "category"
+      : "categories"
+    : game.gameType === "offside" || game.gameType === "wildcard"
+      ? "rounds"
+      : "questions";
   const multi = !daily && game.playerCount > 1 && game.place != null;
   return (
     <Link
@@ -52,7 +60,13 @@ export default function GameRow({ game, compact }: { game: MyGame; compact?: boo
         <span className={styles.line}>
           {!slice && (daily || multi) && (
             <span className={`${styles.kind} ${daily ? styles.kindDaily : ""}`}>
-              {daily ? (game.gameType === "ballpark" || game.gameType === "offside" ? "Lineup" : "Daily") : "Friends"}
+              {daily
+                ? game.gameType === "ballpark" || game.gameType === "offside"
+                  ? "Lineup"
+                  : game.gameType === "wildcard"
+                    ? "Hand"
+                    : "Daily"
+                : "Friends"}
             </span>
           )}
           <span>

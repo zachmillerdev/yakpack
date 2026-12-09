@@ -8,6 +8,7 @@ import type { Env } from "./env";
 import { PAGE_DATA_ID } from "../src/lib/pageDataId";
 import { preloadTags } from "./page-preloads";
 import { DAILY_ROUNDS, ROUND_SECONDS } from "../src/games/her-name/settings";
+import { DAILY_ROUNDS as WILDCARD_ROUNDS, ROUND_SECONDS as WILDCARD_SECONDS } from "../src/games/wildcard/settings";
 import { dailyQuestions } from "../src/games/ballpark/dailySettings";
 import { loadGame } from "./history";
 
@@ -50,6 +51,12 @@ const GAMES: Record<string, Preview & { name: string }> = {
     description: "Rack up the biggest number without going offside. A football game from Europe's top leagues, daily or with friends.",
     image: "/og/offside.png",
   },
+  wildcard: {
+    name: "Wildcard",
+    title: "Wildcard",
+    description: "Name the rarest animal you can. A new hand of 5 categories every day.",
+    image: "/og/games.png?v=2",
+  },
   betcha: {
     name: "Betcha",
     title: "Betcha",
@@ -72,14 +79,14 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   if (path === "/") {
     return {
       title: "Yak Pack",
-      description: "A herd of games for curious minds: Slice, Ballpark, Dibs, Offside, Her name and more.",
+      description: "A herd of games for curious minds: Slice, Ballpark, Dibs, Wildcard, Her name and more.",
       image: "/og/games.png?v=2",
     };
   }
 
   // The daily pages: /slice/daily/2026-11-15, /slice/old-pies, and Ballpark's /ballpark/daily/… and
   // /ballpark/past-lineups.
-  const daily = path.match(/^\/(slice|ballpark|her-name|dibs|offside)\/daily\/(\d{4}-\d{2}-\d{2})$/);
+  const daily = path.match(/^\/(slice|ballpark|her-name|dibs|offside|wildcard)\/daily\/(\d{4}-\d{2}-\d{2})$/);
   if (daily) {
     const date = new Date(`${daily[2]}T12:00:00Z`);
     const day = Number.isNaN(date.getTime())
@@ -96,6 +103,12 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
         ...GAMES.offside,
         title: "Offside daily lineup",
         description: `The daily lineup${day}: pick 5 players, the same for everyone.`,
+      };
+    if (daily[1] === "wildcard")
+      return {
+        ...GAMES.wildcard,
+        title: "Wildcard daily hand",
+        description: `The daily hand${day}: ${WILDCARD_ROUNDS} categories, ${WILDCARD_SECONDS} seconds each, the same for everyone.`,
       };
     if (daily[1] === "dibs")
       return { ...GAMES.dibs, title: "Dibs daily", description: `The daily grid${day}: 2 minutes, the same for everyone.` };
@@ -118,6 +131,9 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   }
   if (path === "/offside/past-lineups" || path === "/offside/past-dailies") {
     return { ...GAMES.offside, title: "Offside past lineups", description: "Every daily lineup so far. Play any you missed." };
+  }
+  if (path === "/wildcard/past-hands") {
+    return { ...GAMES.wildcard, title: "Wildcard past hands", description: "Every daily hand so far. Play any you missed." };
   }
   if (path === "/dibs/past-dailies") {
     return { ...GAMES.dibs, title: "Dibs past dailies", description: "Every daily grid so far. Play any you missed." };

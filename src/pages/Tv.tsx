@@ -1,6 +1,6 @@
 // The /tv page: show a room with friends on a TV (or any big screen) that everyone can see, while phones are the
 // controllers. Open it on the TV and make a new room there (every game on one screen: pick one with the remote's
-// arrows, or the mouse, and press it): then everyone joins from their phones, and the first to join is the host. Slice, Ballpark, Dibs, Betcha and Offside.
+// arrows, or the mouse, and press it): then everyone joins from their phones, and the first to join is the host. Slice, Ballpark, Dibs, Betcha, Wildcard and Offside.
 import { useCallback, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -11,19 +11,21 @@ import SliceTv from "../games/slice/components/Tv";
 import DibsTv from "../games/dibs/components/Tv";
 import BallparkTv from "../games/ballpark/components/Tv";
 import OffsideTv from "../games/offside/components/Tv";
+import WildcardTv from "../games/wildcard/components/Tv";
 import BetchaTv from "../games/betcha/components/Tv";
 import ui from "../games/ballpark/components/ui.module.css";
 import sliceStyles from "../games/slice/Slice.module.css";
 import dibsStyles from "../games/dibs/Dibs.module.css";
 import ballparkStyles from "../games/ballpark/Ballpark.module.css";
 import offsideStyles from "../games/offside/Offside.module.css";
+import wildcardStyles from "../games/wildcard/Wildcard.module.css";
 import betchaStyles from "../games/betcha/Betcha.module.css";
 import yak from "./YakPack.module.css";
 import { Mountains, PrayerFlags } from "./YakPack";
 import Yak from "./Yak";
 import s from "./Tv.module.css";
 
-type Game = "slice" | "ballpark" | "dibs" | "betcha" | "offside";
+type Game = "slice" | "ballpark" | "dibs" | "betcha" | "wildcard" | "offside";
 /** The games with a TV screen, in Yak Pack's order, each shown as its own title is (Ballpark's PARK in amber, say). */
 const GAMES: { id: Game; name: string; title: ReactNode; tagline: string; deco: ReactNode }[] = [
   {
@@ -73,6 +75,17 @@ const GAMES: { id: Game; name: string; title: ReactNode; tagline: string; deco: 
     deco: <span className={`${s.deco} ${s.betTicket}`}>9</span>,
   },
   {
+    id: "wildcard",
+    name: "Wildcard",
+    title: (
+      <>
+        Wild<span>card</span>
+      </>
+    ),
+    tagline: "Name the rarest animal you can.",
+    deco: <span className={`${s.deco} ${s.wildCard}`}>+100</span>,
+  },
+  {
     id: "offside",
     name: "Offside",
     title: "Offside",
@@ -87,7 +100,7 @@ const NARROW = 700;
  * the name: shorter than a room's screen, so the cards come out bigger. */
 const GAMES_HEIGHT = 420;
 /** Up to this many games sit in one row on a TV; more take two rows of smaller cards. */
-const ONE_ROW = 5;
+const ONE_ROW = 6;
 
 type View = { kind: "form"; error?: string } | { kind: "show"; code: string; game: Game };
 type Showing = Extract<View, { kind: "show" }>;
@@ -195,6 +208,10 @@ export default function Tv() {
     ) : view.game === "betcha" ? (
       <div className={betchaStyles.page}>
         <BetchaTv key={view.code} code={view.code} onExit={exit} onMoved={moveTo} />
+      </div>
+    ) : view.game === "wildcard" ? (
+      <div className={wildcardStyles.page}>
+        <WildcardTv key={view.code} code={view.code} onExit={exit} onMoved={moveTo} />
       </div>
     ) : view.game === "offside" ? (
       <div className={offsideStyles.page}>

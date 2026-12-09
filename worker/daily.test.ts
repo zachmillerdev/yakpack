@@ -209,8 +209,9 @@ describe("today in every game (Yak Pack's home page)", () => {
       ["slice", "finished"],
       ["ballpark", "started"],
       ["dibs", "not_played"],
-      ["offside", "not_played"],
+      ["wildcard", "not_played"],
       ["her-name", "not_played"],
+      ["offside", "not_played"],
     ]);
     expect(body.games.every((g) => g.number === 1)).toBe(true);
     expect(body.streak).toBe(1);
@@ -229,7 +230,7 @@ describe("today in every game (Yak Pack's home page)", () => {
 
   it("works before you've played anything", async () => {
     const body = await overview();
-    expect(body.games.map((g) => g.status)).toEqual(Array(5).fill("not_played"));
+    expect(body.games.map((g) => g.status)).toEqual(Array(6).fill("not_played"));
     expect(body.streak).toBe(0);
   });
 });

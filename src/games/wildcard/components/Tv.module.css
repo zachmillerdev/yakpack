@@ -1,0 +1,242 @@
+/* Wildcard on a TV (Tv.tsx), inside the shared TV screen (src/lib/rooms/tv): the felt, cream cards. Laid out at
+   960 × 540. The card table and standings come from Room.module.css. */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 1rem var(--f-body);
+  color: var(--mint);
+}
+
+.brand {
+  font: 900 2.3rem / 1 var(--f-display);
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.brand b {
+  color: var(--gold);
+}
+
+.headRight {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.code {
+  letter-spacing: 0.12em;
+  color: #fff;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.away {
+  opacity: 0.55;
+}
+
+.foot {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--mint);
+  text-align: center;
+}
+
+.kicker {
+  display: block;
+  font: 700 0.9rem var(--f-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+
+/* The lobby */
+.center {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  color: #fff;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--chalk);
+  font: 700 1.25rem var(--f-body);
+}
+
+/* A round */
+.round {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+
+.roundHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.title {
+  margin: 2px 0 0;
+  font: 900 3.2rem / 1.05 var(--f-display);
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.note {
+  margin: 6px 0 0;
+  font-size: 1.1rem;
+  color: var(--mint);
+}
+
+.clock {
+  flex: none;
+  min-width: 2ch;
+  font: 900 5rem / 1 var(--f-display);
+  color: var(--gold);
+  text-align: right;
+}
+
+.clock.low {
+  color: #ff8a9a;
+}
+
+.table {
+  display: grid;
+  grid-template-columns: repeat(var(--seats, 4), minmax(0, 120px));
+  justify-content: center;
+  gap: 16px;
+}
+
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.seat > :first-child {
+  width: 100%;
+}
+
+.seatName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  color: #fff;
+  font-weight: 700;
+}
+
+.seatName > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.check span:nth-child(2) {
+  color: #fff;
+  font-size: 2.4rem;
+}
+
+.thinking {
+  justify-content: center;
+  background: transparent;
+  border: 2px dashed rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+  color: var(--mint);
+  font-weight: 700;
+}
+
+/* The reveal's cards: bigger, in one row. */
+.bigTable > div {
+  grid-template-columns: repeat(var(--seats, 4), minmax(0, 120px));
+  justify-content: center;
+  gap: 16px;
+}
+
+.bigTable :global([class*="ans"]) {
+  font-size: 1rem;
+}
+
+.bigTable :global([class*="pts"]) {
+  font-size: 1.4rem;
+}
+
+.bigTable :global([class*="cat"]) {
+  font-size: 0.7rem;
+}
+
+/* The standings, and the end */
+.standings {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+.final {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.winner {
+  text-align: center;
+}
+
+.finalRow {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+/* Numbers in the header: white on the felt (ui's digits are in the panels' green). */
+.head [class*="digits"] {
+  color: #fff;
+}
+
+/* The lobby's "or", between the two ways in: on the felt, not a panel. */
+.center [class*="_or_"] {
+  color: var(--mint);
+}

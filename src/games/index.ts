@@ -50,11 +50,11 @@ export const GAMES: Game[] = [
     Component: lazyPage(() => import("./betcha/Betcha")),
   },
   {
-    slug: "offside",
-    title: "Offside",
-    tagline: "Pick players from Europe's top leagues since 2012–13 that rack up the biggest number, without going offside.",
+    slug: "wildcard",
+    title: "Wildcard",
+    tagline: "Name the rarest animal you can.",
     modes: ["daily", "friends"],
-    Component: lazyPage(() => import("./offside/Offside")),
+    Component: lazyPage(() => import("./wildcard/Wildcard")),
   },
   {
     slug: "her-name",
@@ -62,6 +62,13 @@ export const GAMES: Game[] = [
     tagline: "How many women can you name?",
     modes: ["daily", "solo"],
     Component: lazyPage(() => import("./her-name/HerName")),
+  },
+  {
+    slug: "offside",
+    title: "Offside",
+    tagline: "Pick players from Europe's top leagues since 2012–13 that rack up the biggest number, without going offside.",
+    modes: ["daily", "friends"],
+    Component: lazyPage(() => import("./offside/Offside")),
   },
   {
     slug: "think-twice",

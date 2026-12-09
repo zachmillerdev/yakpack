@@ -2,16 +2,20 @@
 import { categoryAsPlayed } from "../src/games/slice/categories";
 import { getCategory as getHerNameCategory } from "../src/games/her-name/categories";
 import { GAME } from "../src/games/her-name/settings";
+import { GAME as WILDCARD } from "../src/games/wildcard/settings";
+import { getCategory as getWildcardCategory } from "../src/games/wildcard/categories";
 import type {
   BallparkGameResult,
   DibsGameResult,
   GameResult,
   HerNameGameResult,
+  WildcardGameResult,
   MyGame,
   OffsideFriendsResult,
   OffsideGameResult,
   OffsidePlayer,
   SliceGameResult,
+  WildcardFriendsResult,
 } from "../src/lib/apiTypes";
 import { FRIENDS_QUESTIONS, getDailyQuestion, getPlayer, pickPoints, roundOf, statOf, teamResult } from "../src/games/offside/data";
 import { GAME as OFFSIDE, STAT_KEYS } from "../src/games/offside/settings";
@@ -241,6 +245,7 @@ export async function gameResult(env: Env, id: string, viewer: User | null): Pro
   if (game.game_type === GAME) return herNameGame(loaded, viewer);
   if (game.game_type === "dibs") return dibsGame(loaded, viewer);
   if (game.game_type === OFFSIDE) return offsideGame(loaded, viewer);
+  if (game.game_type === WILDCARD) return wildcardGame(loaded, viewer);
   return null;
 }
 
@@ -394,6 +399,54 @@ function herNameGame({ game, players }: Loaded, viewer: User | null): HerNameGam
     finishedAt: game.finished_at,
     isYou: viewer?.id === player.user_id,
     rounds: settings.rounds.map((r) => ({ ...r, title: getHerNameCategory(r.category)?.title ?? "A retired category" })),
+  };
+}
+
+/** One Wildcard Daily hand (anyone with the link can see it). */
+function wildcardGame(loaded: Loaded, viewer: User | null): WildcardGameResult | WildcardFriendsResult | null {
+  const { game, players } = loaded;
+  if ((JSON.parse(game.settings) as { mode?: string }).mode === "friends") return wildcardFriendsGame(loaded, viewer);
+  const player = players[0];
+  if (!player) return null;
+  const settings = JSON.parse(game.settings) as {
+    day: string;
+    number: number;
+    rounds: { category: string; animal: number | null; name: string | null; points: number }[];
+  };
+  return {
+    id: game.id,
+    gameType: WILDCARD,
+    day: settings.day,
+    number: settings.number,
+    total: player.score,
+    finishedAt: game.finished_at,
+    isYou: viewer?.id === player.user_id,
+    rounds: settings.rounds.map((r) => ({ ...r, title: getWildcardCategory(r.category)?.title ?? "A retired category" })),
+  };
+}
+
+/** One Wildcard game with friends: the standings, and each round's answers (saved by name), best first. */
+function wildcardFriendsGame({ game, players }: Loaded, viewer: User | null): WildcardFriendsResult {
+  const settings = JSON.parse(game.settings) as {
+    mode: "friends";
+    rounds: { category: string; answers: Record<string, { animal: number; name: string; points: number }> }[];
+  };
+  return {
+    id: game.id,
+    gameType: WILDCARD,
+    mode: "friends",
+    finishedAt: game.finished_at,
+    players: players.map((p) => ({ name: p.display_name, score: p.score, place: p.place, isYou: p.user_id === viewer?.id })),
+    rounds: settings.rounds.map((r) => ({
+      category: r.category,
+      title: getWildcardCategory(r.category)?.title ?? "A retired category",
+      answers: players
+        .map(({ display_name: name }) => {
+          const a = r.answers[name];
+          return { name, animal: a?.animal ?? null, animalName: a?.name ?? null, points: a?.points ?? 0 };
+        })
+        .sort((a, b) => b.points - a.points),
+    })),
   };
 }
 

@@ -1,5 +1,5 @@
 // The top of Yak Pack's home page: Today's puzzles (every game's daily) and Play with friends (rooms, and the TV).
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import type { DailyOverview } from "../lib/apiTypes";
 import { fetchDailyOverview } from "../lib/daily/api";
@@ -15,8 +15,9 @@ export const DAILY_GAMES = [
   { slug: "slice", name: "Slice" },
   { slug: "ballpark", name: "Ballpark" },
   { slug: "dibs", name: "Dibs" },
-  { slug: "offside", name: "Offside" },
+  { slug: "wildcard", name: "Wildcard" },
   { slug: "her-name", name: "Her name" },
+  { slug: "offside", name: "Offside" },
 ] as const;
 
 type Status = DailyOverview["games"][number]["status"];
@@ -38,17 +39,51 @@ export function TodaysPuzzles() {
   const day = overview?.day ?? dailyDay();
   const status = (slug: string) => overview?.games.find((g) => g.game === slug)?.status;
   const streak = overview?.streak ?? 0;
+  // The row scrolls sideways once the tiles don't all fit: the arrows show then, each side's only while there's more.
+  const grid = useRef<HTMLUListElement>(null);
+  const [more, setMore] = useState({ left: false, right: false });
+  const measure = useCallback(() => {
+    const el = grid.current;
+    if (!el) return;
+    const left = el.scrollLeft > 2;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
+  }, []);
+  useEffect(() => {
+    measure();
+    const el = grid.current;
+    if (!el) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [measure]);
+  const scrollBy = (direction: number) => {
+    const el = grid.current;
+    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.8 });
+  };
   const done = overview?.games.filter((g) => g.status === "finished").length ?? 0;
 
   return (
     <section className={styles.today} aria-labelledby="today-title">
       <div className={styles.todayHead}>
         <h2 id="today-title">Today's puzzles</h2>
-        {streak > 0 && (
-          <span className={styles.streak} title="Days in a row you've played a daily">
-            🔥 {streak} {streak === 1 ? "day" : "days"}
-          </span>
-        )}
+        <div className={styles.todayHeadEnd}>
+          {streak > 0 && (
+            <span className={styles.streak} title="Days in a row you've played a daily">
+              🔥 {streak} {streak === 1 ? "day" : "days"}
+            </span>
+          )}
+          {(more.left || more.right) && (
+            <div className={styles.arrows}>
+              <button type="button" aria-label="Earlier puzzles" disabled={!more.left} onClick={() => scrollBy(-1)}>
+                ‹
+              </button>
+              <button type="button" aria-label="More puzzles" disabled={!more.right} onClick={() => scrollBy(1)}>
+                ›
+              </button>
+            </div>
+          )}
+        </div>
       </div>
       <p className={styles.todaySub}>New every day, same for everyone.</p>
       {/* Phones only: how many are done, over a row of icons you swipe through. */}
@@ -58,7 +93,11 @@ export function TodaysPuzzles() {
         </span>
         {`${done} of ${DAILY_GAMES.length} done`}
       </div>
-      <ul className={styles.todayGrid}>
+      <ul
+        ref={grid}
+        onScroll={measure}
+        className={`${styles.todayGrid} ${more.left ? styles.moreLeft : ""} ${more.right ? styles.moreRight : ""}`}
+      >
         {DAILY_GAMES.map(({ slug, name }) => {
           const s = status(slug);
           return (

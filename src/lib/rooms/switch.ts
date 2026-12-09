@@ -10,6 +10,7 @@ export const SWITCH_GAMES = [
   { id: "ballpark", name: "Ballpark", tv: true },
   { id: "dibs", name: "Dibs", tv: true },
   { id: "betcha", name: "Betcha", tv: true },
+  { id: "wildcard", name: "Wildcard", tv: true },
   { id: "offside", name: "Offside", tv: true },
 ] as const;
 

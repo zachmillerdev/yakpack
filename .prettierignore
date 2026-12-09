@@ -16,5 +16,8 @@ src/games/dibs/data/
 # Offside's players: built by scripts/offside/build.mjs, one player per line.
 src/games/offside/data/players.json
 
+# Wildcard's animals and categories: built by scripts/wildcard/build.mjs as compact JSON.
+src/games/wildcard/data/
+
 # Fonts: made by scripts/fonts.mjs from Google Fonts.
 src/styles/fonts.css

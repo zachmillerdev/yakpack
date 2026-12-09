@@ -1,0 +1,859 @@
+// Builds Wildcard's data (src/games/wildcard/data/animals.json and categories.json) from Wikidata, English
+// Wikipedia, GBIF and published trait tables:
+//   node scripts/wildcard/build.mjs                  everything, fetching whatever isn't cached yet
+//   node scripts/wildcard/build.mjs --no-fetch-gbif  GBIF sightings from the cache only (for a quick rebuild)
+// Run it now and then (a few times a year) for fresh page views, then run the tests.
+// Downloads are cached in scripts/wildcard/.cache (git-ignored), so a rerun only fetches what's missing; delete a file
+// there to fetch it again. From an empty cache it takes a few hours, most of it GBIF (each country's species, about
+// 7,000 requests, then one per animal missing from those lists); from a full cache, a few minutes plus page views.
+//
+// Needs, besides the network:
+//   ELEDATA   the folder of the AVONET bird trait data and BirdLife range maps (Tobias et al. 2022, "ELEData"),
+//             downloaded by hand from figshare: https://doi.org/10.6084/m9.figshare.16586228 (default ~/Desktop/ELEData).
+//             Uses TraitData/AVONET1_BirdLife.csv and SpatialData/{AllSpeciesBirdLifeMaps2019,CountryBehrmannMeterGrid_WGS84_land}.csv.
+//   PV_FILE   optional: a local copy of last month's page view file (pageviews-YYYYMM-user.bz2), instead of streaming it.
+//   VIEWS_MONTH=2026-11  optional: use that month's (cached) views.
+//
+// Who's in: every animal taxon (Wikidata, below Animalia) with an English Wikipedia article covered by 5+ languages,
+// plus everything with an English article below the groups categories are made from (queries.mjs GROUPS), pets and
+// farm animals (animals.mjs), group words like Eagle or Crab (Wikidata "common name" items the rules below fit), and
+// dog, horse, cat and farm breeds. Animals under 1 view a day are left out unless a small category needs them.
+// Fame: the article's views on a typical day last month (the median day, from Wikimedia's monthly file).
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { BREEDS, GROUPS, QUERIES, groupQuery } from "./queries.mjs";
+import { TRAIT_FIXES } from "./trait-fixes.mjs";
+import {
+  BLOCKED_NAMES,
+  DOMESTIC,
+  EXTRA_PLACES,
+  FAMOUS,
+  HUMAN,
+  JUNK_REDIRECT,
+  NICKNAMES,
+  NO_PLACES,
+  NOT_PREHISTORIC,
+  SECTION_REDIRECT,
+  TOO_WIDE,
+  WORDMAP,
+} from "./animals.mjs";
+import {
+  BREED_CATEGORIES,
+  COMBOS,
+  COUNTRY_NAMES,
+  GROUP_CATEGORIES,
+  NAME_CATEGORIES,
+  OVERLAP_GROUPS,
+  BREED_TIER_SHARES,
+  PLACE_BAR,
+  PLACE_KINDS,
+  NARROW_PLACE_KINDS,
+  PLACES,
+  PLACE_PAIRS,
+  ENDANGERED_PLACE,
+  TRAIT_CATEGORIES,
+  inter,
+  minus,
+  union,
+} from "./categories.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const CACHE = path.join(HERE, ".cache");
+const OUT = path.join(HERE, "../../src/games/wildcard/data");
+const ELEDATA = process.env.ELEDATA ?? path.join(os.homedir(), "Desktop/ELEData");
+const FETCH_GBIF = !process.argv.includes("--no-fetch-gbif");
+const SPARQL = "https://qlever.dev/api/wikidata";
+const AGENT = "yakpack-data-build/1.0 (https://yakpack.fun)";
+const PREFIXES = `PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX schema: <http://schema.org/> `;
+// Fame lines (views a day): "known" and "famous" in the category counts; below KEEP an animal is left out.
+const KNOWN = 5;
+const FAMOUS_VIEWS = 100;
+const KEEP = 1;
+// Taxon ranks too broad to name as an answer.
+const TOO_BROAD_RANKS = [
+  "kingdom",
+  "subkingdom",
+  "infrakingdom",
+  "superphylum",
+  "phylum",
+  "subphylum",
+  "infraphylum",
+  "superclass",
+  "class",
+  "subclass",
+  "infraclass",
+];
+// A category with fewer members than this at KEEP views keeps all its members, however obscure.
+const SMALL_CATEGORY = 100;
+// Group words (Eagle) fit a category when this share of the animals named "… eagle" are in it.
+const GROUP_WORD_SHARE = 0.8;
+// Pets and farm animals join a category holding this share of their group.
+const DOMESTIC_SHARE = 0.9;
+
+fs.mkdirSync(CACHE, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const started = Date.now();
+
+async function cached(name, fetcher) {
+  const file = path.join(CACHE, name);
+  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8"));
+  const value = await fetcher();
+  fs.writeFileSync(file, JSON.stringify(value));
+  return value;
+}
+
+// A Wikidata query's result as a table, cached as the raw TSV. Items come back as "Q123", text without its quotes.
+async function query(name, sparql) {
+  const file = path.join(CACHE, `${name}.tsv`);
+  if (!fs.existsSync(file)) {
+    console.log(`  querying ${name}…`);
+    for (let attempt = 1; ; attempt++) {
+      const res = await fetch(SPARQL, {
+        method: "POST",
+        headers: { Accept: "text/tab-separated-values", "User-Agent": AGENT, "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ query: PREFIXES + sparql }),
+      });
+      if (res.ok) {
+        fs.writeFileSync(file, await res.text());
+        break;
+      }
+      const text = await res.text();
+      if (attempt === 4) throw new Error(`Query ${name} failed (${res.status}): ${text.slice(0, 300)}`);
+      // QLever allows 10 minutes of query time an hour, and says how long to wait when it's used up.
+      const wait = Number(text.match(/retry in (\d+)s/)?.[1] ?? 0);
+      if (wait) console.log(`  QLever busy; waiting ${wait}s`);
+      await sleep(wait ? (wait + 5) * 1000 : 5000 * attempt);
+    }
+  }
+  const cell = (c) => {
+    if (c.startsWith("<")) return c.match(/\/(Q\d+)>$/)?.[1] ?? c.slice(1, -1);
+    if (c.startsWith('"')) return c.slice(1, c.lastIndexOf('"')).replace(/\\(.)/g, (_, x) => ({ t: "\t", n: "\n" })[x] ?? x);
+    return c;
+  };
+  return fs
+    .readFileSync(file, "utf8")
+    .split("\n")
+    .slice(1)
+    .filter(Boolean)
+    .map((line) => line.split("\t").map(cell));
+}
+
+async function download(name, url) {
+  const file = path.join(CACHE, name);
+  if (!fs.existsSync(file)) {
+    console.log(`  downloading ${name}…`);
+    const res = await fetch(url, { headers: { "User-Agent": AGENT } });
+    if (!res.ok) throw new Error(`Download failed (${res.status}): ${url}`);
+    fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+  }
+  return file;
+}
+
+// A tab-separated table with a header row, as objects. The trait tables are Latin-1.
+function readTable(file, sep = "\t", encoding = "latin1") {
+  const [head, ...lines] = fs.readFileSync(file, encoding).split(/\r?\n/).filter(Boolean);
+  const keys = head.split(sep).map((k) => k.replace(/^"|"$/g, ""));
+  return lines.map((l) => Object.fromEntries(l.split(sep).map((v, i) => [keys[i], v.replace(/^"|"$/g, "")])));
+}
+
+async function wikipedia(params) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(
+      `https://en.wikipedia.org/w/api.php?${new URLSearchParams({ format: "json", formatversion: "2", ...params })}`,
+      {
+        headers: { "User-Agent": AGENT },
+      },
+    );
+    if (res.ok) return res.json();
+    if (attempt === 6) throw new Error(`Wikipedia failed (${res.status})`);
+    await sleep(1000 * (Number(res.headers.get("retry-after")) || 5 * attempt));
+  }
+}
+
+const stripNote = (title) => title.replace(/\s*\(.*\)$/, "");
+// Like Slice's normalizeText (src/games/slice/match.ts), plus a leading "a"/"an": how typed names are compared.
+const normalize = (s) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/['’.]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/^(the|a|an) /, "");
+
+// ── 1. The animals ─────────────────────────────────────────────────────
+console.log("Animals (Wikidata)…");
+/** id → { id, title, sci, rank, kind: "taxon" | "domestic" | "group" | "breed" } */
+const animals = new Map();
+const add = (id, title, kind = "taxon") => {
+  if (!animals.has(id)) animals.set(id, { id, title, sci: null, rank: null, kind });
+  return animals.get(id);
+};
+for (const [t, , title, sci, rank] of await query("taxa", QUERIES.taxa)) {
+  const a = add(t, title);
+  a.sci ??= sci || null;
+  a.rank ??= rank || null;
+}
+const group = {};
+for (const [name, q] of Object.entries(GROUPS)) {
+  const rows = await query(`group-${name}`, groupQuery(q));
+  group[name] = new Set(rows.map(([t]) => t));
+  for (const [t, title] of rows) add(t, title);
+}
+const latinNames = new Set();
+for (const [t, sci] of await query("latin", QUERIES.latin)) {
+  latinNames.add(sci.toLowerCase());
+  if (animals.has(t)) animals.get(t).sci ??= sci;
+}
+console.log(`  ${animals.size} taxa`);
+const taxa = new Set(animals.keys());
+
+const fossils = new Set((await query("fossils", QUERIES.fossils)).map(([t]) => t));
+const statusOf = new Map();
+for (const [t, st] of await query("status", QUERIES.status)) (statusOf.get(st) ?? statusOf.set(st, new Set()).get(st)).add(t);
+const gbifId = new Map();
+for (const [t, g] of await query("gbif-ids", QUERIES.gbifIds)) if (!gbifId.has(t)) gbifId.set(t, g);
+const parentOf = new Map((await query("subspecies", QUERIES.subspecies)).map(([t, p]) => [t, p]));
+const commonNames = await query("common-names", QUERIES.commonNames);
+const breedRows = await query("breeds", QUERIES.breeds);
+const continentRows = await query("continents", QUERIES.continents);
+
+// Titles we need items for that aren't taxa (pets filed outside the tree, FAMOUS words): ask Wikipedia.
+const byTitle = new Map();
+for (const a of animals.values()) byTitle.set(a.title, a.id);
+for (const [t, title] of commonNames) if (!byTitle.has(title)) byTitle.set(title, t);
+const lookups = [...new Set([...Object.keys(DOMESTIC), ...Object.values(FAMOUS), ...Object.values(NICKNAMES)])].filter(
+  (t) => !byTitle.has(t),
+);
+const items = await cached("title-items.json", async () => {
+  const out = {};
+  for (let i = 0; i < lookups.length; i += 50) {
+    const data = await wikipedia({
+      action: "query",
+      prop: "pageprops",
+      ppprop: "wikibase_item|disambiguation",
+      titles: lookups.slice(i, i + 50).join("|"),
+    });
+    for (const p of data.query?.pages ?? []) {
+      if (p.pageprops?.wikibase_item && !("disambiguation" in p.pageprops)) out[p.title] = p.pageprops.wikibase_item;
+    }
+  }
+  return out;
+});
+for (const [title, id] of Object.entries(items)) if (!byTitle.has(title)) byTitle.set(title, id);
+const idOf = (title) => byTitle.get(title);
+
+// ── 2. Page views ──────────────────────────────────────────────────────
+// From Wikimedia's monthly page view file for last month (human readers only), streamed and filtered on the way in.
+const lastMonth = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 1));
+const month = process.env.VIEWS_MONTH ?? `${lastMonth.getUTCFullYear()}-${String(lastMonth.getUTCMonth() + 1).padStart(2, "0")}`;
+const wantedTitles = new Set([...animals.values()].map((a) => a.title));
+for (const [, title] of commonNames) wantedTitles.add(title);
+for (const [, , title] of breedRows) wantedTitles.add(title);
+for (const title of byTitle.keys()) wantedTitles.add(title);
+console.log(`Page views (English Wikipedia, ${month})…`);
+const views = await cached(`views-median-${month}.json`, async () => {
+  const wanted = new Set([...wantedTitles].map((t) => t.replace(/ /g, "_")));
+  const url = `https://dumps.wikimedia.org/other/pageview_complete/monthly/${month.slice(0, 4)}/${month}/pageviews-${month.replace("-", "")}-user.bz2`;
+  const source = process.env.PV_FILE ? `bzip2 -dc '${process.env.PV_FILE}'` : `curl -sfL -A '${AGENT}' '${url}' | bzip2 -dc`;
+  console.log(`  reading ${process.env.PV_FILE ?? url} (takes a while)`);
+  const child = spawn("bash", ["-o", "pipefail", "-c", `${source} | LC_ALL=C grep '^en\\.wikipedia '`]);
+  const days = {};
+  for await (const line of createInterface({ input: child.stdout })) {
+    // "en.wikipedia Red_fox 20408 desktop 123456 A1B2…": wiki, title, page id, how it was read, the month's total,
+    // and each day's views (a letter for the day, A = the 1st, then the count).
+    const parts = line.split(" ");
+    if (!wanted.has(parts[1])) continue;
+    const perDay = (days[parts[1]] ??= Array.from({ length: 31 }, () => 0));
+    for (const [, day, n] of (parts[5] ?? "").matchAll(/([A-Z[\\\]^_])(\d+)/g)) perDay[day.charCodeAt(0) - 65] += Number(n);
+  }
+  const [y, m] = month.split("-").map(Number);
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const out = {};
+  for (const [title, perDay] of Object.entries(days))
+    out[title] = perDay.slice(0, daysInMonth).sort((a, b) => a - b)[Math.floor(daysInMonth / 2)];
+  const code = await new Promise((resolve) => (child.exitCode != null ? resolve(child.exitCode) : child.on("close", resolve)));
+  if (code !== 0) throw new Error(`Couldn't read the page views file (exit ${code})`);
+  console.log(`  ${Object.keys(out).length} of ${wanted.size} articles read`);
+  return out;
+});
+const viewsOfTitle = (title) => views[title.replace(/ /g, "_")] ?? 0;
+const viewsOf = (id) => (animals.has(id) ? viewsOfTitle(animals.get(id).title) : 0);
+const read = (id) => animals.has(id) && animals.get(id).title.replace(/ /g, "_") in views;
+
+// ── 3. Animal groups ───────────────────────────────────────────────────
+console.log("Categories…");
+const titled = (...titles) => new Set(titles.map(idOf).filter(Boolean));
+const g = (name) => group[name];
+const dino = minus(g("Dinosauria"), g("Aves"), titled("Bird"));
+// Wikidata marks few fossil animals as such (Titanoboa, Scutosaurus and Megaladapis aren't), but their Wikipedia
+// articles are filed under "Fossil taxa described in 1894" or "Prehistoric … genera". Animals that died out in modern
+// times (Dodo, Thylacine) aren't prehistoric. Each article's matching categories, fetched 50 at a time and saved.
+const wikiCatsFile = path.join(CACHE, "fossil-categories.json");
+const wikiCats = fs.existsSync(wikiCatsFile) ? JSON.parse(fs.readFileSync(wikiCatsFile, "utf8")) : {};
+const FOSSIL_CATEGORY = /^(Fossil taxa described in|Prehistoric )|extinctions since 1500|^Extinct .* since/;
+const needCats = [...taxa]
+  .filter(read)
+  .map((id) => animals.get(id).title)
+  .filter((t) => !(t in wikiCats));
+if (needCats.length) console.log(`  Wikipedia categories for ${needCats.length} articles…`);
+const batches = Array.from({ length: Math.ceil(needCats.length / 50) }, (_, i) => needCats.slice(i * 50, i * 50 + 50));
+let batchesDone = 0;
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    for (let batch; (batch = batches.shift());) {
+      let params = { action: "query", prop: "categories", cllimit: "max", clshow: "!hidden", titles: batch.join("|") };
+      const found = Object.fromEntries(batch.map((t) => [t, []]));
+      for (;;) {
+        const data = await wikipedia(params);
+        const original = new Map((data.query?.normalized ?? []).map((n) => [n.to, n.from]));
+        for (const p of data.query?.pages ?? []) {
+          const key = original.get(p.title) ?? p.title;
+          for (const cat of p.categories ?? []) if (FOSSIL_CATEGORY.test(cat.title.slice(9))) found[key]?.push(cat.title.slice(9));
+        }
+        if (!data.continue) break;
+        params = { ...params, ...data.continue };
+      }
+      Object.assign(wikiCats, found);
+      if (++batchesDone % 100 === 0 || !batches.length) {
+        fs.writeFileSync(wikiCatsFile, JSON.stringify(wikiCats));
+        console.log(`  ${Object.keys(wikiCats).length} articles' categories saved`);
+      }
+    }
+  }),
+);
+fs.writeFileSync(wikiCatsFile, JSON.stringify(wikiCats));
+const modern = (cats) => cats.some((c) => /since 1500|^Extinct .* since/.test(c));
+const fossilArticles = new Set(
+  [...taxa].filter((id) => {
+    const cats = wikiCats[animals.get(id).title] ?? [];
+    return cats.some((c) => /^(Fossil taxa described in|Prehistoric )/.test(c)) && !modern(cats) && !statusOf.get("Q237350")?.has(id);
+  }),
+);
+console.log(`  ${fossilArticles.size} prehistoric animals by their Wikipedia categories`);
+const prehistoricish = union(
+  fossils,
+  fossilArticles,
+  dino,
+  g("Pterosauria"),
+  g("Ichthyosauria"),
+  g("Plesiosauria"),
+  minus(g("Homo"), titled(...HUMAN)),
+);
+// Anything with an IUCN status is alive or died out in modern times (fossils never get one), and a few more by hand.
+const pre = minus(prehistoricish, union(...statusOf.values()), titled(...NOT_PREHISTORIC));
+const live = (s) => minus(s, pre);
+const members = new Map();
+const categories = []; // { id, title, kind, ...extra }
+const isEnglish = (id) => {
+  const a = animals.get(id);
+  return a.kind !== "taxon" || !latinNames.has(stripNote(a.title).toLowerCase());
+};
+const c = {
+  g,
+  live,
+  pre,
+  dino,
+  snake: union(g("Ophidia"), g("Serpentes")),
+  everything: new Set([...taxa].filter(read)),
+  tooWide: TOO_WIDE,
+  titled,
+  cat: (id) => members.get(id),
+  status: (code) => inter(statusOf.get(code) ?? new Set(), taxa),
+  name: (id) => stripNote(animals.get(id).title),
+  isEnglish,
+};
+const prehistoric = new Set();
+for (const [id, title, rule, opts] of GROUP_CATEGORIES) {
+  members.set(id, rule(c));
+  categories.push({ id, title, kind: opts?.prehistoric ? "prehistoric" : "group" });
+  if (opts?.prehistoric) prehistoric.add(id);
+}
+const livingGroups = GROUP_CATEGORIES.map(([id]) => id).filter((id) => !prehistoric.has(id));
+
+// Pets and farm animals join every living category holding nearly all of their group.
+for (const [title, groupName] of Object.entries(DOMESTIC)) {
+  const id = idOf(title);
+  if (!id) continue;
+  if (!animals.has(id)) add(id, title, "domestic");
+  const gs = live(g(groupName));
+  for (const cat of livingGroups) if (inter(gs, members.get(cat)).size >= DOMESTIC_SHARE * gs.size) members.get(cat).add(id);
+}
+const domestic = titled(...Object.keys(DOMESTIC));
+
+// Group words (Eagle, Seal, Crab): a word fits a category when 80%+ of the animals named "… <word>" are in it.
+const named = [...taxa].filter((id) => viewsOf(id) >= KEEP).map((id) => [id, stripNote(animals.get(id).title).toLowerCase()]);
+const words = new Map(commonNames.map(([t, title]) => [title, t]));
+for (const title of Object.values(FAMOUS)) if (idOf(title)) words.set(title, idOf(title));
+const groupWords = new Map(); // id → member ids
+for (const [w, id] of words) {
+  if (domestic.has(id) || [...members.values()].some((s) => s.has(id))) continue;
+  const base = stripNote(w).toLowerCase();
+  const sing = base.endsWith("s") && !base.endsWith("ss") ? base.slice(0, -1) : base;
+  const pattern = new RegExp(`(^|[ -])${sing.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?$`);
+  const mem = named.filter(([m, n]) => m !== id && pattern.test(n)).map(([m]) => m);
+  if (mem.length < 3) continue;
+  let joined = false;
+  for (const cat of livingGroups) {
+    const s = members.get(cat);
+    if (mem.filter((m) => s.has(m)).length >= GROUP_WORD_SHARE * mem.length) {
+      s.add(id);
+      joined = true;
+    }
+  }
+  if (joined) {
+    if (!animals.has(id)) add(id, w, "group");
+    groupWords.set(id, mem);
+  }
+}
+for (const [w, groupName] of Object.entries(WORDMAP)) {
+  const id = idOf(w);
+  if (!id) continue;
+  if (!animals.has(id)) add(id, w, "group");
+  const gs = live(g(groupName));
+  for (const cat of livingGroups) if (inter(gs, members.get(cat)).size >= DOMESTIC_SHARE * gs.size) members.get(cat).add(id);
+}
+console.log(`  ${groupWords.size} group words`);
+
+// ── 4. Breeds ──────────────────────────────────────────────────────────
+const breedOf = new Map(); // breed id → the animal it counts as
+for (const [t, kind, title] of breedRows) {
+  if (animals.has(t)) continue; // A breed that's also a taxon (rare) stays a taxon.
+  const species = BREEDS[kind].map(idOf).find(Boolean);
+  add(t, title, "breed").breedKind = kind;
+  if (species) breedOf.set(t, species);
+}
+for (const [id, title, kind] of BREED_CATEGORIES) {
+  members.set(id, new Set([...animals.values()].filter((a) => a.kind === "breed" && a.breedKind === kind).map((a) => a.id)));
+  categories.push({ id, title, kind: "breed" });
+}
+
+// ── 5. Conservation and traits ─────────────────────────────────────────
+console.log("Traits…");
+// Latin name → the most read animal with it.
+const bySci = new Map();
+for (const id of taxa) {
+  const sci = animals.get(id).sci?.toLowerCase();
+  if (sci && (!bySci.has(sci) || viewsOf(id) > viewsOf(bySci.get(sci)))) bySci.set(sci, id);
+}
+const match = (rows, key) => new Map(rows.map((r) => [bySci.get(r[key]?.toLowerCase()), r]).filter(([id]) => id));
+// EltonTraits 1.0 (Wilman et al. 2014, CC0) and PanTHERIA (Jones et al. 2009).
+c.elton = {
+  bird: match(readTable(await download("elton-birds.txt", "https://ndownloader.figshare.com/files/5631081")), "Scientific"),
+  mammal: match(readTable(await download("elton-mammals.txt", "https://ndownloader.figshare.com/files/5631084")), "Scientific"),
+};
+c.pantheria = match(
+  readTable(await download("pantheria.txt", "https://esapubs.org/archive/ecol/E090/184/PanTHERIA_1-0_WR05_Aug2008.txt")),
+  "MSW05_Binomial",
+);
+const avonetFile = path.join(ELEDATA, "TraitData/AVONET1_BirdLife.csv");
+if (!fs.existsSync(avonetFile)) throw new Error(`AVONET not found at ${avonetFile}: set ELEDATA (see the top of this file)`);
+c.avonet = match(readTable(avonetFile, ","), "Species1");
+console.log(`  matched: ${c.elton.bird.size} birds, ${c.elton.mammal.size} + ${c.pantheria.size} mammals, AVONET ${c.avonet.size}`);
+for (const [id, title, kind, rule] of TRAIT_CATEGORIES) {
+  members.set(id, rule(c));
+  categories.push({ id, title, kind });
+}
+// The trait data is patchy and sometimes wrong for famous animals (blue whale as insect-eating): fixed by hand.
+for (const [id, { add = [], remove = [] }] of Object.entries(TRAIT_FIXES)) {
+  const s = members.get(id);
+  if (!s) throw new Error(`TRAIT_FIXES: no category ${id}`);
+  for (const t of [...add, ...remove]) if (!idOf(t)) throw new Error(`TRAIT_FIXES: no animal titled ${t}`);
+  for (const t of add) s.add(idOf(t));
+  for (const t of remove) s.delete(idOf(t));
+}
+
+// ── 6. Places ──────────────────────────────────────────────────────────
+console.log("Places…");
+// GBIF's countries (ISO code and name), and BirdLife's country names mapped onto them.
+const countries = await cached("gbif-countries.json", async () =>
+  (await (await fetch("https://api.gbif.org/v1/enumeration/country", { headers: { "User-Agent": AGENT } })).json()).map((x) => ({
+    iso2: x.iso2,
+    title: x.title,
+  })),
+);
+const countryName = new Map(countries.map((x) => [x.iso2, x.title]));
+const isoOf = new Map(countries.map((x) => [x.title, x.iso2]));
+const BIRDLIFE_NAMES = {
+  "Czech Republic": "CZ",
+  Russia: "RU",
+  "United Kingdom": "GB",
+  Iran: "IR",
+  "United Republic of Tanzania": "TZ",
+  Swaziland: "SZ",
+  Turkey: "TR",
+  Vietnam: "VN",
+  "Democratic Republic of the Congo": "CD",
+  "Guinea Bissau": "GW",
+  Laos: "LA",
+  "Republic of Congo": "CG",
+  "Ivory Coast": "CI",
+  Bolivia: "BO",
+  Venezuela: "VE",
+  "Republic of Serbia": "RS",
+  Macedonia: "MK",
+  Syria: "SY",
+  Moldova: "MD",
+  "North Korea": "KP",
+  "South Korea": "KR",
+  "Cape Verde": "CV",
+  Brunei: "BN",
+  "The Bahamas": "BS",
+  "Federated States of Micronesia": "FM",
+  "Falkland Islands": "FK",
+  Taiwan: "TW",
+};
+// Birds: their BirdLife range maps, as countries (the maps are grid cells; a table says which countries each cell is in).
+const birdRanges = await cached("birdlife-countries.json", async () => {
+  const lines = (file) => createInterface({ input: fs.createReadStream(path.join(ELEDATA, "SpatialData", file)) });
+  const cellCountries = new Map();
+  for await (const line of lines("CountryBehrmannMeterGrid_WGS84_land.csv")) {
+    const [, country, cell] = line.split(",").map((v) => v.replace(/^"|"$/g, ""));
+    if (cell !== "WorldID") (cellCountries.get(cell) ?? cellCountries.set(cell, new Set()).get(cell)).add(country);
+  }
+  const out = {};
+  for await (const line of lines("AllSpeciesBirdLifeMaps2019.csv")) {
+    const [, , species, cell] = line.split(",").map((v) => v.replace(/^"|"$/g, ""));
+    for (const country of cellCountries.get(cell) ?? []) (out[species] ??= new Set()).add(country);
+  }
+  return Object.fromEntries(Object.entries(out).map(([s, cs]) => [s, [...cs].sort()]));
+});
+const place = new Map(); // ISO code → animal ids
+const placeAdd = (iso, id) => (place.get(iso) ?? place.set(iso, new Set()).get(iso)).add(id);
+const birdsMapped = new Set();
+for (const [species, names] of Object.entries(birdRanges)) {
+  const id = bySci.get(species.toLowerCase());
+  if (!id) continue;
+  for (const n of names) {
+    const iso = BIRDLIFE_NAMES[n] ?? isoOf.get(n);
+    if (iso) {
+      placeAdd(iso, id);
+      birdsMapped.add(id);
+    }
+  }
+}
+
+// Everything else: GBIF sightings (people's observations, not museum specimens) by country. A country counts if it's
+// the animal's main one, has 500+ sightings, or 50+ that are 2%+ of all (which drops zoo animals).
+const gbifFile = path.join(CACHE, "gbif.json");
+const sightings = fs.existsSync(gbifFile) ? JSON.parse(fs.readFileSync(gbifFile, "utf8")) : {};
+const gbifUrl = (key) =>
+  `https://api.gbif.org/v1/occurrence/search?taxonKey=${key}&basisOfRecord=HUMAN_OBSERVATION&basisOfRecord=MACHINE_OBSERVATION&occurrenceStatus=PRESENT&limit=0&facet=country&facetLimit=300`;
+async function gbif(url) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const res = await fetch(url, { headers: { "User-Agent": AGENT } }).catch(() => null);
+    if (res?.ok) return res.json();
+    const wait = Number(res?.headers.get("retry-after")) || Math.min(120, 5 * 2 ** attempt);
+    if (res?.status === 429) console.log(`  GBIF throttled; waiting ${wait}s`);
+    await sleep(wait * 1000);
+  }
+  throw new Error(`GBIF failed: ${url}`);
+}
+const facet = (data) => Object.fromEntries((data.facets?.[0]?.counts ?? []).map((x) => [x.name, x.count]));
+const saveSightings = () => {
+  fs.writeFileSync(`${gbifFile}.tmp`, JSON.stringify(sightings));
+  fs.renameSync(`${gbifFile}.tmp`, gbifFile);
+};
+async function pool(list, work) {
+  let next = 0;
+  let done = 0;
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      while (next < list.length) {
+        await work(list[next++]);
+        if (++done % 100 === 0) {
+          saveSightings();
+          console.log(`  ${done} of ${list.length}`);
+        }
+        await sleep(200);
+      }
+    }),
+  );
+  saveSightings();
+}
+// Each country's list of every species seen there, which covers far more animals in far fewer requests than asking
+// per animal. A list stops at 11,000 species, so a group with more is split into the groups one rank down. Birds are
+// skipped once split off, since their places come from BirdLife.
+const byCountryFile = path.join(CACHE, "gbif-by-country.json");
+const byCountry = fs.existsSync(byCountryFile) ? JSON.parse(fs.readFileSync(byCountryFile, "utf8")) : {};
+const OCCURRENCES =
+  "https://api.gbif.org/v1/occurrence/search?basisOfRecord=HUMAN_OBSERVATION&basisOfRecord=MACHINE_OBSERVATION&occurrenceStatus=PRESENT&limit=0&facetMincount=1";
+const RANK_BELOW = {
+  kingdom: ["phylum", "phylumKey"],
+  phylum: ["class", "classKey"],
+  class: ["order", "orderKey"],
+  order: ["family", "familyKey"],
+  family: ["genus", "genusKey"],
+};
+const GBIF_ANIMALIA = 1;
+const GBIF_AVES = "212";
+async function speciesIn(iso, key, rank, out) {
+  const list = [];
+  for (let offset = 0; offset <= 10000; offset += 1000) {
+    const url = `${OCCURRENCES}&country=${iso}&taxonKey=${key}&facet=speciesKey&facetLimit=1000&facetOffset=${offset}`;
+    const counts = (await gbif(url)).facets?.[0]?.counts ?? [];
+    list.push(...counts);
+    if (counts.length < 1000) break;
+  }
+  for (const x of list) out[x.name] = x.count;
+  if (list.length < 11000 || !RANK_BELOW[rank]) return;
+  const [below, field] = RANK_BELOW[rank];
+  const groups = facet(await gbif(`${OCCURRENCES}&country=${iso}&taxonKey=${key}&facet=${field}&facetLimit=1000`));
+  for (const child of Object.keys(groups)) if (child !== GBIF_AVES) await speciesIn(iso, child, below, out);
+}
+if (FETCH_GBIF) {
+  const todo = countries.map((x) => x.iso2).filter((iso) => !(iso in byCountry));
+  console.log(`  GBIF: ${todo.length} countries to fetch (${Object.keys(byCountry).length} cached)`);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: 3 }, async () => {
+      while (next < todo.length) {
+        const iso = todo[next++];
+        const out = {};
+        await speciesIn(iso, GBIF_ANIMALIA, "kingdom", out);
+        byCountry[iso] = out;
+        fs.writeFileSync(`${byCountryFile}.tmp`, JSON.stringify(byCountry));
+        fs.renameSync(`${byCountryFile}.tmp`, byCountryFile);
+        console.log(`  ${iso}: ${Object.keys(out).length} species (${Object.keys(byCountry).length} of ${countries.length})`);
+      }
+    }),
+  );
+}
+// Animals whose GBIF id is a species take their countries from those lists (or their own lookup, if that found more).
+{
+  const idsOf = new Map();
+  for (const [id, key] of gbifId) (idsOf.get(key) ?? idsOf.set(key, []).get(key)).push(id);
+  const found = {};
+  for (const [iso, counts] of Object.entries(byCountry))
+    for (const [key, n] of Object.entries(counts)) for (const id of idsOf.get(key) ?? []) (found[id] ??= {})[iso] = n;
+  const total = (x) => Object.values(x ?? {}).reduce((a, b) => a + b, 0);
+  for (const [id, counts] of Object.entries(found)) if (total(counts) >= total(sightings[id])) sightings[id] = counts;
+}
+if (FETCH_GBIF) {
+  // Animals not in the lists (genera, subspecies, out-of-date ids), one at a time if read 5+ times a day.
+  const todo = [...gbifId].filter(([id]) => !(id in sightings) && viewsOf(id) >= 5 && !g("Aves").has(id) && !pre.has(id));
+  console.log(`  GBIF: ${todo.length} animals to fetch (${Object.keys(sightings).length} cached)`);
+  await pool(todo, async ([id, key]) => {
+    sightings[id] = facet(await gbif(gbifUrl(key)));
+  });
+  // Famous animals with almost no sightings probably have a stale GBIF id in Wikidata: look them up by Latin name.
+  const triedFile = path.join(CACHE, "gbif-rematched.json");
+  const tried = new Set(fs.existsSync(triedFile) ? JSON.parse(fs.readFileSync(triedFile, "utf8")) : []);
+  const stale = Object.keys(sightings).filter(
+    (id) => !tried.has(id) && viewsOf(id) >= 50 && animals.get(id)?.sci && Object.values(sightings[id]).reduce((a, b) => a + b, 0) < 50,
+  );
+  console.log(`  GBIF: rematching ${stale.length} by Latin name`);
+  await pool(stale, async (id) => {
+    tried.add(id);
+    const m = await gbif(
+      `https://api.gbif.org/v1/species/match?${new URLSearchParams({ name: animals.get(id).sci, kingdom: "Animalia" })}`,
+    );
+    const key = m.acceptedUsageKey ?? m.usageKey;
+    if (!key) return;
+    // GBIF sometimes fails on one animal for good; skip it (it's tried again next build).
+    const data = await gbif(gbifUrl(key)).catch(() => null);
+    if (!data) return tried.delete(id);
+    const counts = facet(data);
+    const total = (x) => Object.values(x).reduce((a, b) => a + b, 0);
+    if (total(counts) > total(sightings[id])) sightings[id] = counts;
+  });
+  fs.writeFileSync(triedFile, JSON.stringify([...tried]));
+}
+const noPlaces = titled(...NO_PLACES);
+for (const [id, counts] of Object.entries(sightings)) {
+  if (!animals.has(id) || noPlaces.has(id) || (members.get("bird").has(id) && birdsMapped.has(id))) continue;
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  if (!total) continue;
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+  for (const [iso, n] of Object.entries(counts)) if (iso === top || n >= 500 || (n >= 50 && n / total >= 0.02)) placeAdd(iso, id);
+}
+for (const [iso, titles] of Object.entries(EXTRA_PLACES)) for (const id of titled(...titles)) placeAdd(iso, id);
+// Group words live wherever their members do (Kangaroo is an animal of Australia).
+const where = new Map();
+for (const [iso, ids] of place) for (const id of ids) (where.get(id) ?? where.set(id, new Set()).get(id)).add(iso);
+for (const [id, mem] of groupWords) for (const m of mem) for (const iso of where.get(m) ?? []) placeAdd(iso, id);
+const continent = new Map();
+for (const [iso, name] of continentRows) {
+  const k = name.replace("Insular Oceania", "Oceania");
+  continent.set(k, union(continent.get(k) ?? new Set(), place.get(iso) ?? new Set()));
+}
+c.place = (iso) => place.get(iso) ?? new Set();
+c.continent = (name) => continent.get(name) ?? new Set();
+const fame = (s) => [[...s].filter((id) => viewsOf(id) >= KNOWN).length, [...s].filter((id) => viewsOf(id) >= FAMOUS_VIEWS).length];
+const placeName = (iso) =>
+  COUNTRY_NAMES[iso] ??
+  countryName
+    .get(iso)
+    ?.replace(/\s*\(.*\)$/, "")
+    .replace(/,.*$/, "") ??
+  iso;
+const placeKinds = (iso, ids) => {
+  const clears = ([, , rule]) => {
+    const [known, famous] = fame(rule(ids, c));
+    return known >= PLACE_BAR.known && famous >= PLACE_BAR.famous;
+  };
+  return [...PLACE_KINDS, ENDANGERED_PLACE].filter(clears).concat(NARROW_PLACE_KINDS.filter(clears).slice(0, 1));
+};
+for (const iso of [...PLACES].sort((a, b) => placeName(a).localeCompare(placeName(b)))) {
+  const ids = place.get(iso) ?? new Set();
+  for (const [kind, prefix, rule] of placeKinds(iso, ids)) {
+    const id = `${kind}-of-${iso.toLowerCase()}`;
+    members.set(id, rule(ids, c));
+    categories.push({ id, title: `${prefix} ${placeName(iso)}`, kind: "place", country: iso });
+  }
+}
+for (const [kind, a, b] of PLACE_PAIRS) {
+  const [, prefix, rule] = [...PLACE_KINDS, ...NARROW_PLACE_KINDS].find(([k]) => k === kind);
+  const id = `${kind}-of-${a.toLowerCase()}-${b.toLowerCase()}`;
+  members.set(id, rule(union(place.get(a) ?? new Set(), place.get(b) ?? new Set()), c));
+  categories.push({ id, title: `${prefix} ${placeName(a)} or ${placeName(b)}`, kind: "place", countries: [a, b] });
+}
+
+// ── 7. Names and combos ────────────────────────────────────────────────
+const nameable = [...animals.values()].filter((a) => a.kind !== "breed" && isEnglish(a.id)).map((a) => a.id);
+c.animalWords = new Set(nameable.map(c.name).filter((n) => !n.includes(" ") && viewsOfTitle(n) >= FAMOUS_VIEWS));
+for (const [id, title, test] of NAME_CATEGORIES) {
+  members.set(id, new Set(nameable.filter((a) => test(c.name(a), c))));
+  categories.push({ id, title, kind: id.startsWith("starts-") ? "letter" : "name" });
+}
+for (const [id, title, rule] of COMBOS) {
+  members.set(id, rule(c));
+  categories.push({ id, title, kind: "combo" });
+}
+
+// ── 8. Who's kept ──────────────────────────────────────────────────────
+// Animals read at least once a day, plus every member of a small category (so it keeps its long tail), pets, farm
+// animals and group words, and whatever a kept subspecies or breed counts as.
+const keep = new Set(
+  [...animals.values()].filter((a) => viewsOf(a.id) >= KEEP || a.kind === "domestic" || a.kind === "group").map((a) => a.id),
+);
+for (const s of members.values()) if ([...s].filter((id) => viewsOf(id) >= KEEP).length < SMALL_CATEGORY) for (const id of s) keep.add(id);
+// A subspecies (Bengal tiger) and a breed score as the animal they count as. A subspecies read more than its species
+// (Dingo, Mountain gorilla) is the animal people mean, so it stands on its own.
+const countsAs = new Map();
+for (const [id, p] of parentOf) if (keep.has(id) && animals.has(p) && !domestic.has(id) && viewsOf(p) >= viewsOf(id)) countsAs.set(id, p);
+for (const [id, p] of breedOf) if (keep.has(id)) countsAs.set(id, p);
+for (const p of countsAs.values()) keep.add(p);
+
+// ── 9. Names people can type ───────────────────────────────────────────
+console.log("Names…");
+const altLabels = new Map();
+for (const [t, l] of await query("alt-labels", QUERIES.altLabels)) (altLabels.get(t) ?? altLabels.set(t, []).get(t)).push(l);
+// Wikipedia redirects to each kept article ("Panthera leo" → Lion), fetched 50 articles at a time and saved as we go.
+const redirectsFile = path.join(CACHE, "redirects.json");
+const redirects = fs.existsSync(redirectsFile) ? JSON.parse(fs.readFileSync(redirectsFile, "utf8")) : {};
+const needRedirects = [...keep].map((id) => animals.get(id).title).filter((t) => !(t in redirects));
+if (needRedirects.length) console.log(`  redirects for ${needRedirects.length} articles…`);
+for (let i = 0; i < needRedirects.length; i += 50) {
+  const batch = needRedirects.slice(i, i + 50);
+  let params = { action: "query", prop: "redirects", rdprop: "title", rdlimit: "max", titles: batch.join("|") };
+  for (const t of batch) redirects[t] ??= [];
+  for (;;) {
+    const data = await wikipedia(params);
+    const original = new Map((data.query?.normalized ?? []).map((n) => [n.to, n.from]));
+    for (const p of data.query?.pages ?? []) {
+      const key = original.get(p.title) ?? p.title;
+      redirects[key] = [...(redirects[key] ?? []), ...(p.redirects ?? []).map((r) => r.title)];
+    }
+    if (!data.continue) break;
+    params = { ...params, ...data.continue };
+  }
+  if ((i / 50) % 20 === 19 || i + 50 >= needRedirects.length) {
+    fs.writeFileSync(redirectsFile, JSON.stringify(redirects));
+    console.log(`  ${Math.min(i + 50, needRedirects.length)} of ${needRedirects.length}`);
+  }
+}
+
+// One name, one animal: a name goes to the animal people mean by it (FAMOUS, NICKNAMES), else the animal whose
+// article it is, else the one whose Latin name it is, else the most read.
+const blocked = new Set(BLOCKED_NAMES);
+const owner = new Map(); // normalized name → [rank, views, id]
+const claim = (raw, id, rank) => {
+  if (!raw || JUNK_REDIRECT.test(raw) || /[:/]/.test(raw) || /^List of/i.test(raw)) return;
+  const n = normalize(stripNote(raw));
+  if (n.length < 2 || !/[a-z]/.test(n) || blocked.has(n)) return;
+  const bid = [rank, viewsOf(id), id];
+  const cur = owner.get(n);
+  if (!cur || bid[0] > cur[0] || (bid[0] === cur[0] && bid[1] > cur[1])) owner.set(n, bid);
+};
+for (const id of keep) {
+  const a = animals.get(id);
+  claim(a.title, id, 2);
+  if (a.sci) claim(a.sci, id, 1);
+  for (const l of altLabels.get(id) ?? []) claim(l, id, 0);
+  for (const r of redirects[a.title] ?? []) if (!SECTION_REDIRECT.test(normalize(stripNote(r)))) claim(r, id, 0);
+}
+for (const [typed, title] of [...Object.entries(FAMOUS), ...Object.entries(NICKNAMES)]) {
+  const id = idOf(title);
+  if (id && keep.has(id)) owner.set(normalize(typed), [3, viewsOf(id), id]);
+}
+const namesOf = new Map();
+for (const [n, [, , id]] of owner) (namesOf.get(id) ?? namesOf.set(id, []).get(id)).push(n);
+
+// ── 10. Write ──────────────────────────────────────────────────────────
+// Categories: only members that are kept. Counts of all members, known (5+ views a day) and famous (100+).
+const kept = [...keep].sort((a, b) => viewsOf(b) - viewsOf(a) || animals.get(a).title.localeCompare(animals.get(b).title));
+const index = new Map(kept.map((id, i) => [id, i]));
+const catsOf = new Map(kept.map((id) => [id, []]));
+// Never answers: classes and anything wider (Bird, Mammal, Vertebrate). They stay matchable, so the game can say
+// why they don't count.
+const tooBroad = new Set([...keep].filter((id) => TOO_BROAD_RANKS.includes(animals.get(id).rank)));
+// A place that falls below the bar once the members are final (too-broad groups out) is dropped.
+const finalMembers = new Map(categories.map((cat) => [cat.id, [...members.get(cat.id)].filter((id) => keep.has(id) && !tooBroad.has(id))]));
+const passes = (cat) => {
+  const [known, famous] = fame(finalMembers.get(cat.id));
+  return cat.kind !== "place" || (known >= PLACE_BAR.known && famous >= PLACE_BAR.famous);
+};
+const categoryList = categories.filter(passes).map((cat, i) => {
+  const s = finalMembers.get(cat.id);
+  for (const id of s) catsOf.get(id).push(i);
+  const [known, famous] = fame(s);
+  const group = Object.keys(OVERLAP_GROUPS).find((g) => OVERLAP_GROUPS[g].includes(cat.id));
+  // Breed tiers: the views a day an answer needs for Common, Uncommon, Rare and Ultra rare (see BREED_TIER_SHARES).
+  let tiers;
+  if (cat.kind === "breed") {
+    const views = s.map(viewsOf).sort((a, b) => b - a);
+    let share = 0;
+    tiers = BREED_TIER_SHARES.map((x) => views[Math.min(views.length - 1, Math.floor(views.length * (share += x)) - 1)]);
+  }
+  return { ...cat, ...(group && { group }), ...(tiers && { tiers }), count: s.length, known, famous };
+});
+const qnum = (id) => Number(id.slice(1));
+// An animal's title is always one of its names, so it isn't repeated in the lists; the few whose title is another
+// animal's name (Kite (bird), whose "kite" is someone else's) are listed in notTitled.
+const notTitled = [];
+const rows = kept.map((id, i) => {
+  const a = animals.get(id);
+  const own = normalize(stripNote(a.title));
+  const names = (namesOf.get(id) ?? []).sort();
+  if (!names.includes(own)) notTitled.push(i);
+  // Latin names only match exactly (no typos), so they're kept apart from the names people type.
+  const latin = names.filter((n) => latinNames.has(n) && !(a.kind === "taxon" && n === own && isEnglish(id)));
+  const typed = names.filter((n) => !latin.includes(n));
+  const row = [qnum(id), a.title, viewsOf(id), typed.filter((n) => n !== own), latin, catsOf.get(id)];
+  if (countsAs.has(id)) row.push(index.get(countsAs.get(id)));
+  return row;
+});
+fs.mkdirSync(OUT, { recursive: true });
+const built = new Date().toISOString().slice(0, 10);
+const animalsOut = path.join(OUT, "animals.json");
+// animals: [Wikidata number, title, views a day, other names, Latin names, category indexes, index of the animal it
+// counts as (subspecies and breeds)], most read first. Names are normalized (see normalize above); the title's own
+// name (normalized, without its "(bird)" note) counts too, unless the animal is in notTitled; a Latin title is in the
+// Latin list, so it matches exactly only.
+// blocked: names that are no animal (baby names like "puppy"), so a typo of one isn't taken for another animal.
+fs.writeFileSync(animalsOut, JSON.stringify({ built, month, animals: rows, notTitled, blocked: [...blocked].sort() }));
+const categoriesOut = path.join(OUT, "categories.json");
+fs.writeFileSync(categoriesOut, JSON.stringify({ built, categories: categoryList }));
+for (const file of [animalsOut, categoriesOut]) {
+  console.log(`Wrote ${path.relative(process.cwd(), file)} (${(fs.statSync(file).size / 1e6).toFixed(1)} MB)`);
+}
+console.log(`${kept.length} animals, ${categoryList.length} categories, in ${Math.round((Date.now() - started) / 1000)}s`);

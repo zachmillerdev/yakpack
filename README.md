@@ -125,6 +125,17 @@ Type as many women as you can. The women are everyone Wikidata records as a woma
 
 **Adding a category:** add it to `categories.ts` and its Wikidata query to `scripts/her-name/queries.mjs` (or, for one worked out from the list itself, like a birth decade, a first-name letter or a mix of two categories, its rule to `derived.mjs`), rebuild, and check its count is sensible (over 1,000 where possible). The first-name letters are one item in the Daily, a different letter each time it comes up.
 
+## Wildcard
+
+Name one animal that fits each category; the less known it is, the more it scores. Tiers go by the animal's median daily English Wikipedia views (`TIERS` in `src/games/wildcard/settings.ts`): Common 440+ (10), Uncommon 80+ (20), Rare 15+ (35), Ultra rare 2+ (60), Wildcard under 2 (100). Breed categories have their own cutoffs (`tiers` in `categories.json`). A wrong guess costs nothing: keep trying until time's up.
+
+- **Matching** (`animals.ts`), in the browser like Her name: the list (`data/animals.json`, about 94,000 animals) is fetched when a round starts. A name is looked up as written, then by its Latin name, then as a plural, then with typos (none under 5 letters, 1 under 9, else 2; a typo tie goes to the most-read only if it has 10× the next one's views, otherwise "Not sure which animal"). A subspecies counts as its species when the species fits ("Bengal tiger" is Tiger). Classes and wider ("Bird") never count.
+- **Daily hand:** 5 rounds, 30 seconds each, one per slot in order: an animal group, a place, a trait or conservation status, a name rule (letters are one item, a new letter each time), and a wild slot (prehistoric, breeds, mixes). Picked by `worker/wildcard-daily.ts`: no category within 21 days, never two of one `group` in a day. The browser plays it and keeps progress in `localStorage`; `POST /api/wildcard/daily/:day/finish` saves each round's category, animal and points (`worker/wildcard.ts`). The share text is "Wildcard #12 · 235 points · Top 8%" and a square per round: ⬜ 🟦 🟪 🟥 🃏, ⬛ for no answer.
+- **With friends:** a room of up to 8 (`worker/wildcard-room.ts`, a Durable Object like the other games' rooms). The host picks 5, 10 or 15 rounds and 30, 45 or 60 seconds (or no limit). Categories follow the Daily's five slots in turn, the ones this room has asked least recently first (`roomCategories`). Each phone judges its own guesses (the animal list is only in the browser) and sends the first that counts; answers stay hidden, only who's in shows, until everyone's in or time's up. The reveal flips the cards, no answers first, then lowest points up, the same animal together ("×2"); then the standings. On a TV (`/tv`), the TV plays the reveal and phones wait for it. Finished games with two or more players are saved; `/wildcard/results/:id` shows every round's answers.
+- **Categories** (`data/categories.json`, 351): groups, places (77 countries people can picture, `PLACES` in `scripts/wildcard/categories.mjs`, each with "Animal of…", at most one narrower kind, two-country pairs and "Endangered animal of…"), traits, conservation status, name rules, letters, prehistoric, breeds and mixes.
+
+**Rebuilding the data:** `node scripts/wildcard/build.mjs` (see its header: a few hours from an empty cache, mostly GBIF; minutes from a full one). It needs the AVONET and BirdLife download (`ELEDATA`). Then run the tests (`data.test.ts`). Credit BirdLife and AVONET on the help sheet, and keep the site free of ads and payments while it uses BirdLife's maps.
+
 ## Dibs
 
 Find words by tracing neighbouring letters (diagonals too) in a grid: drag across them, tap them one at a time (tap the last one again to send), or type on a keyboard and press Enter. Words need 3+ letters. Points: 1 for 3 letters, 2 for 4, 3 for 5 and so on (`pointsFor` in `settings.ts`).
@@ -263,7 +274,7 @@ Fonts are Google Fonts copied into the repo (`src/styles/fonts/`, with `fonts.cs
 
 Think Twice's puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their styles are in `src/games/think-twice/components/RichText.module.css`.
 
-### Dailies: Slice's Daily pie, Ballpark's Daily lineup, Her name's Daily roll call, Dibs' Daily and Offside's Daily lineup
+### Dailies: Slice's Daily pie, Ballpark's Daily lineup, Her name's Daily roll call, Dibs' Daily, Offside's Daily lineup and Wildcard's Daily hand
 
 Everyone gets the same puzzle each day, one try each:
 

@@ -1,0 +1,470 @@
+/* A Wildcard room (Room.tsx) on a phone, inside Wildcard's page (Wildcard.module.css's .page tokens): the lobby as
+   the other games have it, then the card table on the felt, the standings and the final points. Tv.tsx reuses the
+   table and standings, bigger. */
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* ── Lobby ───────────────────────────────────────────────────────────── */
+.bigCode {
+  margin: 4px 0 8px;
+  font: 900 3.2rem / 1 var(--f-display);
+  letter-spacing: 0.12em;
+  color: var(--chalk);
+}
+
+.roster {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.roster li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.roster li > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Your own row: gold-tinted, in place of a "You" tag. */
+.roster li.you {
+  margin: 0 -10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: 10px;
+  background: #fff3c4;
+}
+
+.rosterName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.away {
+  opacity: 0.55;
+}
+
+.tag {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  font: 600 0.72rem var(--f-body);
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  margin-bottom: 12px;
+}
+
+.startRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+
+/* ── On the felt: the heading, the bottom bar ────────────────────────── */
+.head {
+  color: #fff;
+}
+
+.kicker {
+  display: block;
+  font: 700 0.75rem var(--f-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+
+.title {
+  margin: 2px 0 0;
+  font: 900 clamp(2rem, 9vw, 2.6rem) / 1.05 var(--f-display);
+  color: #fff;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--mint);
+  font-weight: 600;
+}
+
+.footerRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code {
+  letter-spacing: 0.12em;
+  color: #fff;
+}
+
+/* A button on the felt: see-through, with a light edge. */
+button.ghost.ghost[class] {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  box-shadow: none;
+  color: #fff;
+}
+
+.wide {
+  width: 100%;
+}
+
+.small {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+.waiting {
+  margin: 0;
+  text-align: center;
+  color: var(--mint);
+  font-weight: 600;
+}
+
+.watchTv {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+  color: #fff;
+  font-weight: 700;
+}
+
+.watchTv svg {
+  width: 56px;
+  height: 56px;
+}
+
+/* ── A round ─────────────────────────────────────────────────────────── */
+.locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 14px;
+  text-align: center;
+}
+
+.lockedName {
+  font: 900 1.9rem / 1.1 var(--f-display);
+}
+
+.lockedNote {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Everyone's cards: four to a row on a phone. */
+.table {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.seat > :first-child {
+  width: 100%;
+}
+
+.seatName {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.seatName > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seatScore {
+  color: var(--mint);
+  font-weight: 700;
+}
+
+.gain {
+  color: var(--gold);
+}
+
+.check > span:nth-child(2) {
+  color: #fff;
+  font-size: 1.8rem;
+}
+
+.thinking {
+  justify-content: center;
+  background: transparent;
+  border: 2px dashed rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+  color: var(--mint);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* A card flipping over. */
+.flip {
+  perspective: 600px;
+}
+
+.flipped > * {
+  animation: flip 0.45s ease-out;
+}
+
+.glow > * {
+  box-shadow:
+    0 0 0 4px rgba(255, 204, 61, 0.45),
+    0 0 26px rgba(255, 204, 61, 0.6);
+}
+
+@keyframes flip {
+  from {
+    transform: rotateY(90deg) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flipped > * {
+    animation: none;
+  }
+}
+
+.revealButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ── Standings ───────────────────────────────────────────────────────── */
+.standings {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.standings li {
+  display: grid;
+  grid-template-columns: 1.4em minmax(0, 1fr) 2.4em 3.2em 3em;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: #f5f1e6;
+  font-weight: 700;
+}
+
+.withAnswers li {
+  grid-template-columns: 1.4em minmax(0, 0.9fr) minmax(0, 1.4fr) 2.4em 3.2em 3em;
+}
+
+.standings li.top {
+  border-color: var(--gold);
+  background: #fff6d2;
+}
+
+/* Your own row. */
+.standings li.mine {
+  border-color: var(--felt);
+}
+
+.place {
+  font-weight: 800;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.whoName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.answer {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.answer b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.answer small {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.none {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.move {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.up {
+  color: var(--good);
+}
+
+.down {
+  color: var(--bad);
+}
+
+.gained {
+  text-align: right;
+  color: var(--good);
+}
+
+.total {
+  text-align: right;
+  font: 900 1.2rem var(--f-display);
+}
+
+/* Final points: no movement columns. */
+.standingsPanel ol:not(.withAnswers) li:not(:has(.move)) {
+  grid-template-columns: 1.4em minmax(0, 1fr) 4em;
+}
+
+/* ── The end ─────────────────────────────────────────────────────────── */
+.winner {
+  text-align: center;
+}
+
+.winner h2 {
+  margin: 4px 0 0;
+  font: 900 2.4rem / 1.1 var(--f-display);
+}
+
+.best {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.bestOne {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.bestOne > :first-child {
+  width: 100%;
+}
+
+/* A cream card on the cream panel: an edge so it shows. */
+.bestOne > :first-child:not([class*="t4"]) {
+  border-color: var(--line);
+}
+
+.bestOne .seatName {
+  color: var(--chalk);
+}
+
+.bestCat {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.endButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.results {
+  align-self: center;
+  color: var(--mint) !important;
+  font-weight: 700;
+}
+
+/* ── On a TV (Tv.tsx): one row of up to 8 cards ──────────────────────── */
+.tvTable {
+  grid-template-columns: repeat(var(--seats, 8), minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tvTable .seatName {
+  font-size: 1rem;
+}
+
+/* ── The results page (pages/Results.tsx) ────────────────────────────── */
+.standings li.resultRow {
+  grid-template-columns: 1.6em minmax(0, 1fr) 4em;
+}
+
+.standings li.resultRow:has(.answer) {
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.5fr) 3.2em;
+}
+
+/* The answer wraps, its tier under it: names can be long ("Chestnut-crowned bush warbler"). */
+.resultRow .answer {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  white-space: normal;
+}
+
+.resultTitle {
+  margin: 2px 0 0;
+  font: 800 1.5rem / 1.15 var(--f-display);
+}

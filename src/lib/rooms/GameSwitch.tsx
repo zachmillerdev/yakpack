@@ -25,6 +25,11 @@ const LOGOS: Record<SwitchGame, ReactNode> = {
       Bet<span>cha</span>
     </>
   ),
+  wildcard: (
+    <>
+      Wild<span>card</span>
+    </>
+  ),
   offside: "Offside",
 };
 

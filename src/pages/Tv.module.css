@@ -90,7 +90,7 @@
   flex: 1;
   max-width: 230px;
   height: 330px;
-  padding: 22px 16px;
+  padding: 22px 10px;
   border: 0;
   border-radius: 22px;
   font: inherit;
@@ -144,14 +144,16 @@
   justify-content: center;
   height: 3rem;
   margin: 0;
-  font-size: 2.5rem;
+  font-size: 2.2rem;
   line-height: 1;
 }
 
 /* The wide titles, a size smaller so they fit the card. */
 .ballpark .cardTitle,
-.betcha .cardTitle {
-  font-size: 1.85rem;
+.betcha .cardTitle,
+.wildcard .cardTitle,
+.offside .cardTitle {
+  font-size: 1.6rem;
 }
 
 .twoRows .cardTitle {
@@ -242,6 +244,20 @@
 }
 .betcha .cardTitle span {
   color: #e5403b;
+}
+
+.wildcard {
+  background: radial-gradient(400px 200px at 50% 0, #138060 0, #0f6b4f 60%, #0b5a42 100%);
+  color: #d7f2e6;
+}
+.wildcard .cardTitle {
+  font-family: "Rubik", system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.wildcard .cardTitle span {
+  color: #ffcc3d;
 }
 
 /* A little touch of each game in the card's corner. */
@@ -337,6 +353,18 @@
     sans-serif;
   color: #e5403b;
   transform: rotate(-6deg);
+}
+
+.wildCard {
+  padding: 10px 6px;
+  border: 1.5px solid #b88a00;
+  border-radius: 5px;
+  background: linear-gradient(160deg, #fff4c4, #ffcc3d);
+  font:
+    800 0.75rem "Rubik",
+    sans-serif;
+  color: #7a5600;
+  transform: rotate(-8deg);
 }
 
 .refCard {

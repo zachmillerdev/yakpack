@@ -1,0 +1,136 @@
+// Wildcard, played in a real browser against the real Worker: today's Daily hand to its results, and a room with
+// friends. Categories are random, so the tests read the animal list and answer from it.
+import { expect, test, type Page } from "@playwright/test";
+import file from "../src/games/wildcard/data/animals.json" with { type: "json" };
+import { parseAnimals, type AnimalsFile } from "../src/games/wildcard/animals";
+import { choose, newPlayer, startDaily } from "./helpers";
+
+/** The animal list, as the browser loads it (imported here: it's too big for the browser's response cache). */
+const animals = parseAnimals(file as unknown as AnimalsFile);
+
+/** Types a guess and sends it. */
+async function guess(page: Page, typed: string) {
+  const box = page.getByRole("textbox", { name: /^Name an animal/ });
+  await box.fill(typed);
+  await box.press("Enter");
+}
+
+/** The best-known animal in a category whose name, typed, counts for it, with its points. */
+function answerFor(category: string, skip = 0): { name: string; points: number } {
+  const fits = animals.topIn(category, 50).filter((a) => {
+    const g = animals.judge(a.name, category);
+    return g.result === "counted" && g.animal.id === a.id;
+  });
+  const found = fits[skip] ?? fits[0];
+  if (!found) throw new Error(`No answer for ${category}`);
+  const g = animals.judge(found.name, category);
+  return { name: found.name, points: g.result === "counted" ? g.points : 0 };
+}
+
+/** Each round's category, as the room tells this page (the page shows only its title). */
+function watchCategories(page: Page): string[] {
+  const seen: string[] = [];
+  page.on("websocket", (ws) =>
+    ws.on("framereceived", ({ payload }) => {
+      try {
+        const m = JSON.parse(String(payload)) as { type: string; room?: { category: string | null; index: number } };
+        if (m.type === "state" && m.room?.category) seen[m.room.index] = m.room.category;
+      } catch {
+        // (a pong)
+      }
+    }),
+  );
+  return seen;
+}
+
+test("two players play a room from the lobby to the final points", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const ann = await newPlayer(browser);
+  const bob = await newPlayer(browser);
+  const categories = watchCategories(ann);
+
+  await ann.goto("/wildcard");
+  await ann.getByLabel("Your name").fill("Ann");
+  await ann.getByRole("button", { name: "Create a room" }).click();
+  await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
+  const code = new URL(ann.url()).searchParams.get("room")!;
+
+  await bob.goto("/wildcard");
+  await bob.getByLabel("Your name").fill("Bob");
+  await bob.getByLabel("Join with a code").fill(code);
+  await bob.getByRole("button", { name: "Join" }).click();
+  await expect(bob.getByText("Waiting for Ann to start the game…")).toBeVisible();
+  await expect(ann.getByText("Players (2/8)")).toBeVisible();
+
+  await choose(ann.getByRole("button", { name: "Unlimited" }));
+  await ann.getByRole("button", { name: "Start game" }).click();
+
+  for (let round = 1; round <= 5; round++) {
+    for (const page of [ann, bob]) await expect(page.getByText(`Round ${round} of 5 · Name one`).first()).toBeVisible();
+    const category = categories[round - 1];
+    const mine = answerFor(category);
+    await guess(ann, mine.name);
+    // Locked in, and hidden: Bob sees only that Ann has answered.
+    await expect(ann.getByText("Locked in", { exact: true })).toBeVisible();
+    await expect(bob.getByText("1 of 2 locked in")).toBeVisible();
+    await guess(bob, answerFor(category, 1).name);
+    // The reveal, then the standings; only the host moves on.
+    await ann.getByRole("button", { name: "Skip" }).click();
+    for (const page of [ann, bob]) await expect(page.getByText(`Standings after round ${round}`)).toBeVisible();
+    await expect(bob.getByText("Waiting for Ann to go on…")).toBeVisible();
+    await ann.getByRole("button", { name: round < 5 ? "Next round" : "See final points" }).click();
+  }
+
+  for (const page of [ann, bob]) await expect(page.getByText("Final points")).toBeVisible();
+  await expect(ann.getByText("Best answers")).toBeVisible();
+  await expect(ann.getByRole("button", { name: "Play again" })).toBeVisible();
+  await ann.getByRole("link", { name: "Every round and answer →" }).click();
+  await expect(ann).toHaveURL(/\/wildcard\/results\//);
+  await expect(ann.getByText("Bob").first()).toBeVisible();
+});
+
+test("plays today's Daily hand to its results", async ({ page }) => {
+  const started = page.waitForResponse((r) => /\/api\/wildcard\/daily\/[\d-]+\/start$/.test(r.url()));
+  await startDaily(page, "wildcard");
+  const { categories } = (await (await started).json()) as { categories: string[] };
+  expect(categories).toHaveLength(5);
+
+  let total = 0;
+  for (let round = 0; round < 5; round++) {
+    if (round > 0) await page.getByRole("button", { name: "Next round" }).click();
+    await expect(page.getByText(`Round ${round + 1} of 5`)).toBeVisible();
+    const category = categories[round];
+
+    // A guess that doesn't count costs nothing: the round's still on.
+    await guess(page, "Qwzx qwzx");
+    await expect(page.getByRole("status")).toContainText("Not an animal we know.");
+
+    // The best-known animal in the category whose name, typed, counts for it.
+    const answer = animals.topIn(category, 50).find((a) => {
+      const g = animals.judge(a.name, category);
+      return g.result === "counted" && g.animal.id === a.id;
+    })!;
+    expect(answer, category).toBeTruthy();
+    const judged = animals.judge(answer.name, category);
+    if (judged.result !== "counted") throw new Error(category);
+    total += judged.points;
+    await guess(page, answer.name);
+    await expect(page.getByText(`+${judged.points}`).first()).toBeVisible();
+    await expect(page.getByText(`${total} points so far`)).toBeVisible();
+  }
+
+  await page.getByRole("button", { name: "See your results" }).click();
+  // Desktop and phone play the same day, so whoever finishes second gets a Top %.
+  await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
+  await expect(page.getByText(`${total}`, { exact: true }).first()).toBeVisible();
+  await page.goto("/wildcard");
+  await expect(page.getByRole("link", { name: "See results" })).toBeVisible();
+});
+
+test("a reload mid-round carries on where it was", async ({ page }) => {
+  await startDaily(page, "wildcard");
+  await expect(page.getByText("Round 1 of 5")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Round 1 of 5")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: /^Name an animal/ })).toBeVisible();
+});

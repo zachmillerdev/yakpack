@@ -9,14 +9,16 @@ const TODAY = "2026-12-08";
 /** An address for every page whose code loads when it's opened. */
 const ADDRESSES = [
   "/tv",
-  ...["slice", "ballpark", "dibs", "betcha", "offside", "her-name", "think-twice"].map((g) => `/${g}`),
-  ...["slice", "ballpark", "dibs", "offside", "her-name"].flatMap((g) => [`/${g}/daily/${TODAY}`, `/${g}/results/abc123`]),
+  ...["slice", "ballpark", "dibs", "betcha", "wildcard", "offside", "her-name", "think-twice"].map((g) => `/${g}`),
+  ...["slice", "ballpark", "dibs", "offside", "her-name", "wildcard"].flatMap((g) => [`/${g}/daily/${TODAY}`, `/${g}/results/abc123`]),
   "/slice/old-pies",
   "/ballpark/past-lineups",
   "/dibs/past-dailies",
   "/offside/past-lineups",
   "/her-name/past-roll-calls",
-  ...["slice", "ballpark", "offside"].map((g) => `/${g}/history`),
+  `/wildcard/daily/${TODAY}`,
+  "/wildcard/past-hands",
+  ...["slice", "ballpark", "offside", "wildcard"].map((g) => `/${g}/history`),
   "/her-name/all",
 ];
 
