@@ -160,7 +160,7 @@ const CASES: [string, string, string | null][] = [
   ["mammal-of-us", "possum", "Virginia opossum"],
   // Group words join their own group, and genera and families take their species' traits.
   ["salmon-trout", "salmon", "Salmon"],
-  ["tuna-mackerel", "mackerel", "Atlantic mackerel"],
+  ["tuna-mackerel", "mackerel", "Mackerel"],
   ["crustacean", "shrimp", "Shrimp"],
   ["mollusc", "slug", "Slug"],
   ["bat", "flying fox", "Flying fox"],
@@ -430,6 +430,23 @@ describe("the categories", () => {
         id,
       ).toBe(true);
     }
+  });
+
+  it("have 3+ Famous answers and 8+ Famous or Common (breeds aside)", () => {
+    for (const c of CATEGORIES.filter((c) => !c.retired && c.kind !== "breed")) {
+      const tiers = animals.topIn(c.id, 8).map((a) => {
+        const g = animals.judge(a.name, c.id);
+        return g.result === "counted" ? g.tier : 4;
+      });
+      expect(tiers.filter((t) => t === 0).length, c.id).toBeGreaterThanOrEqual(3);
+      expect(tiers.filter((t) => t <= 1).length, c.id).toBe(8);
+    }
+  });
+
+  it("count Mackerel as a tuna or mackerel, and an easy one", () => {
+    const g = animals.judge("mackerel", "tuna-mackerel");
+    expect(g.result === "counted" && g.animal.name).toBe("Mackerel");
+    expect(g.result === "counted" && g.tier).toBe(0);
   });
 
   it("keep mixed and no-breed dogs and cats out of breeds", () => {

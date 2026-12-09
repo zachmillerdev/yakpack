@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { allowedTypos, distance, sameStarts, singulars } from "../../src/games/wildcard/typos.ts";
+import { TIERS } from "../../src/games/wildcard/settings.ts";
 import { BREEDS, GROUPS, QUERIES, groupQuery } from "./queries.mjs";
 import { RANGE_CATEGORIES, TRAIT_FIXES, TRAIT_KIN } from "./trait-fixes.mjs";
 import {
@@ -63,6 +64,8 @@ import {
   PERSON_NAME_AT,
   OVERLAP_GROUPS,
   BREED_TIER_SHARES,
+  MIN_FAMOUS,
+  MIN_EASY,
   PLACE_BAR,
   PLACE_KINDS,
   NARROW_PLACE_KINDS,
@@ -1266,6 +1269,8 @@ const retired = new Set(
     .map((cat) => cat.id),
 );
 for (const [id] of previous) if (!members.has(id)) throw new Error(`Category ${id} is gone: saved games use it`);
+// Never a top answer (notTop in src/games/wildcard/animals.ts).
+const notTop = titled("Passerine");
 const categoryList = categories
   .filter((cat) => passes(cat) || retired.has(cat.id))
   .map((cat, i) => {
@@ -1279,6 +1284,23 @@ const categoryList = categories
       const views = s.map(viewsOf).sort((a, b) => b - a);
       let share = 0;
       tiers = BREED_TIER_SHARES.map((x) => views[Math.min(views.length - 1, Math.max(0, Math.floor(views.length * (share += x)) - 1))]);
+    } else {
+      // Too few easy answers: the most-read move up (see MIN_FAMOUS). Not pets in places (they're always Famous), nor
+      // Latin names (Hominidae, Homo sapiens), which no one would list, though fossils go by a genus. As the
+      // game's top answers (topIn in src/games/wildcard/animals.ts).
+      const fossils = cat.kind === "prehistoric" || /^dino-|^prehistoric-/.test(cat.id);
+      const views = [...minus(s, placeCategory(cat) ? keptEverywhere : new Set())]
+        .filter((id) => !latinGroup(id) && !notTop.has(id) && (fossils || shown.has(id) || !latinTitle(id)))
+        .map(viewsOf)
+        .sort((a, b) => b - a);
+      const at = (n) => views[Math.min(n, views.length) - 1] ?? 0;
+      const [famous, common, rare, exotic] = TIERS.slice(0, 4).map((t) => t.minViews);
+      const f = Math.min(famous, at(MIN_FAMOUS));
+      const cm = Math.min(common, f, at(MIN_EASY));
+      // Rare and Exotic keep a band each below the new Common line.
+      const r = Math.min(rare, Math.floor(cm / 2));
+      const e = Math.min(exotic, Math.floor(r / 2));
+      if (f < famous || cm < common) tiers = [f, cm, r, e];
     }
     return {
       ...cat,
