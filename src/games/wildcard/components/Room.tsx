@@ -324,7 +324,7 @@ function Round({
       <div className={`${styles.stage} ${styles.stageStrip}`}>
         <CategoryCard
           strip
-          kicker={`Round ${room.index + 1} of ${room.count}`}
+          kicker={`Round ${room.index + 1} of ${room.count} · Name an animal`}
           title={category?.title}
           note={lockedIn ? null : note}
           left={left}

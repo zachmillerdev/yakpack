@@ -269,7 +269,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
 
       <div className={`${styles.stage} ${styles.stageStrip}`}>
         {!answered ? (
-          <CategoryCard strip title={category?.title} note={note} left={left} seconds={ROUND_SECONDS} />
+          <CategoryCard strip kicker="Name an animal" title={category?.title} note={note} left={left} seconds={ROUND_SECONDS} />
         ) : answer ? (
           <div key={progress.round} ref={cardBox} className={styles.flipBox}>
             {answer.points >= MAX_ROUND_POINTS && (
