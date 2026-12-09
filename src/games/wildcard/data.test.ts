@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import file from "./data/animals.json";
 import { parseAnimals, type AnimalsFile } from "./animals";
-import { CATEGORIES, SLOTS, getCategory, slotOf } from "./categories";
+import { CATEGORIES, SLOTS, familyOf, getCategory, roomCategories, slotOf } from "./categories";
 import { TIERS } from "./settings";
 
 const animals = parseAnimals(file as unknown as AnimalsFile);
@@ -461,5 +461,37 @@ describe("suits", () => {
       ["jellyfish", "star"],
     ];
     expect(suits.map(([typed]) => [typed, animals.find(typed)?.suit])).toEqual(suits);
+  });
+});
+
+describe("a room's categories", () => {
+  const familyOfId = (id: string) => familyOf(getCategory(id)!);
+  const played = (asked: string[], game: string[]) => [...asked.filter((id) => !game.includes(id)), ...game];
+
+  it("never has two of a family or an overlap group in a game", () => {
+    for (let i = 0; i < 200; i++) {
+      const game = roomCategories(15, []);
+      const families = game.map(familyOfId).filter(Boolean);
+      expect(new Set(families).size, game.join()).toBe(families.length);
+      const groups = game.flatMap((id) => [getCategory(id)!.group ?? []].flat());
+      expect(new Set(groups).size, game.join()).toBe(groups.length);
+    }
+  });
+
+  it("picks what the players haven't seen lately, from this room or elsewhere", () => {
+    let asked: string[] = [];
+    const seen = new Set<string>();
+    for (let i = 0; i < 6; i++) {
+      const game = roomCategories(5, asked);
+      for (const id of game) expect(seen.has(id), id).toBe(false);
+      game.forEach((id) => seen.add(id));
+      asked = played(asked, game);
+    }
+  });
+
+  it("rarely makes the name round a colour word", () => {
+    let colours = 0;
+    for (let i = 0; i < 2000; i++) if (familyOfId(roomCategories(5, [])[3]) === "colour") colours++;
+    expect(colours / 2000).toBeLessThan(0.1);
   });
 });

@@ -22,7 +22,7 @@ import {
   type Settings,
 } from "../src/games/wildcard/protocol";
 import { ANSWER_POINTS, ANSWER_SECONDS, GAME, isSuit, MAX_PLAYERS, ROUND_COUNTS } from "../src/games/wildcard/settings";
-import { CATEGORIES, roomCategories } from "../src/games/wildcard/categories";
+import { CATEGORIES, getCategory, roomCategories } from "../src/games/wildcard/categories";
 import type { Env } from "./env";
 import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
@@ -45,6 +45,8 @@ interface Player {
   userId?: string;
   left?: boolean;
   color: number;
+  /** The categories their browser says they've played lately, oldest first (SEEN_MAX at most). */
+  seen?: string[];
 }
 
 /** An answer as kept: the animal and its points (whose it is is the key it's kept under). */
@@ -83,6 +85,8 @@ const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
 const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 /** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
 const HOST_GRACE_MS = 60 * 1000;
+/** How many of a player's recently played categories the room keeps. */
+const SEEN_MAX = 120;
 /** Names as long as an animal's can get (a few have long English names). */
 const NAME_MAX = 120;
 
@@ -259,6 +263,13 @@ export class WildcardRoom extends DurableObject<Env> {
         if (rounds && seconds !== undefined) room.settings = { rounds, seconds };
         break;
       }
+      case "seen": {
+        if (!Array.isArray(msg.ids)) return;
+        player.seen = msg.ids.filter((id): id is string => typeof id === "string" && !!getCategory(id)).slice(-SEEN_MAX);
+        // (Nothing anyone sees changes.)
+        await this.save();
+        return;
+      }
       case "start":
       case "playAgain": {
         if (!isHost || room.phase === "round" || room.phase === "reveal") return;
@@ -416,7 +427,7 @@ export class WildcardRoom extends DurableObject<Env> {
 
   private startGame(): void {
     const room = this.room!;
-    room.categories = roomCategories(room.settings.rounds, room.asked);
+    room.categories = roomCategories(room.settings.rounds, this.recentlyAsked());
     // Remembered for later games here, as many as there are categories (older ones drop off).
     room.asked = [...room.asked.filter((id) => !room.categories.includes(id)), ...room.categories].slice(-CATEGORIES.length);
     room.history = [];
@@ -425,6 +436,18 @@ export class WildcardRoom extends DurableObject<Env> {
     for (const p of room.players) p.score = 0;
     room.startedAt = Date.now();
     this.ask(0);
+  }
+
+  /**
+   * The categories asked in this room and the ones its players have played elsewhere lately, oldest first: each as
+   * recent as it is in whichever list has it nearest the end.
+   */
+  private recentlyAsked(): string[] {
+    const room = this.room!;
+    const ago = new Map<string, number>();
+    for (const list of [room.asked, ...this.active().map((p) => p.seen ?? [])])
+      list.forEach((id, i) => ago.set(id, Math.min(list.length - 1 - i, ago.get(id) ?? Infinity)));
+    return [...ago].sort((a, b) => b[1] - a[1]).map(([id]) => id);
   }
 
   private ask(index: number): void {

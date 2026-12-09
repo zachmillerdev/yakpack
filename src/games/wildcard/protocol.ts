@@ -72,6 +72,8 @@ export interface RoomView {
 export type ClientMessage =
   | { type: "settings"; settings: Partial<Settings> } // only what changed
   | { type: "start" }
+  /** The categories this browser has played lately, oldest first, so a new game here picks others (see seen.ts). */
+  | { type: "seen"; ids: string[] }
   /** Your answer to this round, judged by your browser. The first that counts is locked in. */
   | { type: "answer"; animal: number; name: string; points: number; suit?: Suit }
   /** The host moves on after a reveal: the next round, or the final standings after the last one. */

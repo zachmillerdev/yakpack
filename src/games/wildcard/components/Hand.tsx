@@ -3,6 +3,7 @@ import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import { getCategory, noteOf } from "../categories";
 import { loadAnimals, type Animals } from "../animals";
 import { missText, useNow } from "../lib/guess";
+import { rememberSeen } from "../lib/seen";
 import { MAX_ROUND_POINTS, ROUND_SECONDS, type TierIndex } from "../settings";
 import { finishHand, startHand, tierFromPoints, type SavedRound } from "../lib/dailyApi";
 import PlayingCard from "./PlayingCard";
@@ -169,6 +170,12 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
     if (timeUp && !wasTimeUp.current) play("timesUp");
     wasTimeUp.current = timeUp;
   }, [timeUp]);
+
+  // Each round's category, once it's played, so a room's game picks others (see seen.ts).
+  const playing = progress?.categories[progress.round];
+  useEffect(() => {
+    if (playing) rememberSeen(playing);
+  }, [playing]);
 
   const over = !!progress && answers.length >= progress.categories.length;
   const save = useCallback(

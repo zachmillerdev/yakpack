@@ -58,41 +58,73 @@ export function slotOf(c: Category): number {
   return 4;
 }
 
+// The colour words ("Red in the name"), which feel alike: a game has one at most, as if they were one category.
+const COLOUR_NAMES = new Set([
+  "colour-name",
+  "red-name",
+  "black-name",
+  "white-name",
+  "blue-name",
+  "golden-name",
+  "grey-name",
+  "brown-name",
+]);
+
+/**
+ * Categories that feel alike, which a room's game takes as one item, then one of them: the first letters ("Starts with
+ * B"), the colour words, and four kinds of place ("Animal of Kenya", a narrower kind like "Mammal of Kenya",
+ * "Endangered animal of Kenya" and two-country pairs). Undefined for a category that's an item of its own.
+ */
+export function familyOf(c: Category): string | undefined {
+  if (c.kind === "letter") return "letter";
+  if (COLOUR_NAMES.has(c.id)) return "colour";
+  if (c.kind !== "place") return undefined;
+  if (c.countries) return "place-pair";
+  if (c.id.startsWith("animal-of-")) return "place-animal";
+  if (c.id.startsWith("endangered-of-")) return "place-endangered";
+  return "place-kind";
+}
+
 /**
  * A room's categories for a game of `count` rounds: the Daily's five slots in order, again and again (so a place round
- * is one in five, however long the game). Each is a category not asked in this room lately (`asked`, oldest first)
- * where one is left, never two from one overlap group in a game, and the first letters ("Starts with B") are one item
- * in their slot, a different letter each time. `random` is for tests.
+ * is one in five, however long the game). In each slot, an item (a category, or a family of alike ones: familyOf) not
+ * used in a game the players have seen lately (`asked`, oldest first) where one is left, else the one used longest
+ * ago; of a family, its category seen longest ago. Never two from one overlap group or family in a game. `random` is
+ * for tests.
  */
 export function roomCategories(count: number, asked: readonly string[], random: () => number = Math.random): string[] {
   const live = CATEGORIES.filter((c) => !c.retired);
-  const letters = live.filter((c) => c.kind === "letter").map((c) => c.id);
-  const age = (id: string) => {
-    const i = asked.lastIndexOf(id);
-    return i < 0 ? -1 : i;
-  };
+  const age = (id: string) => asked.lastIndexOf(id);
+  const families = new Map<string, string[]>();
+  for (const c of live) {
+    const f = familyOf(c);
+    if (f) families.set(f, [...(families.get(f) ?? []), c.id]);
+  }
+  const membersOf = (item: string) => families.get(item) ?? [item];
+  // A family was last used when any of its categories was.
+  const ageOf = (item: string) => Math.max(...membersOf(item).map(age));
+  const pick = <T>(xs: T[]) => xs[Math.floor(random() * xs.length)];
   const picked: string[] = [];
+  const pickedItems = new Set<string>();
   const groups = new Set<string>();
   const groupsOf = (id: string): string[] => [getCategory(id)?.group ?? []].flat();
+  const free = (id: string) => !picked.includes(id) && !groupsOf(id).some((g) => groups.has(g));
   for (let round = 0; round < count; round++) {
     const slot = round % SLOTS.length;
-    // The slot's items: its categories, with every letter as one ("letter").
-    const items = live.filter((c) => slotOf(c) === slot && c.kind !== "letter").map((c) => c.id);
-    if (slot === 3) items.push("letter");
-    const ageOf = (id: string) => (id === "letter" ? Math.max(...letters.map(age)) : age(id));
-    const usable = items.filter((id) => !picked.includes(id) && !(id === "letter" && picked.some((p) => letters.includes(p))));
-    const free = usable.filter((id) => id === "letter" || !groupsOf(id).some((g) => groups.has(g)));
-    const pool = free.length ? free : usable;
-    // Never asked here first, then the one asked longest ago.
+    const items = [...new Set(live.filter((c) => slotOf(c) === slot).map((c) => familyOf(c) ?? c.id))];
+    const unused = items.filter((item) => !pickedItems.has(item));
+    const usable = unused.length ? unused : items;
+    const open = usable.filter((item) => membersOf(item).some(free));
+    const pool = open.length ? open : usable;
+    // Never seen first, then the one seen longest ago.
     const oldest = Math.min(...pool.map(ageOf));
-    const choices = pool.filter((id) => ageOf(id) === oldest);
-    let id = choices[Math.floor(random() * choices.length)];
-    if (id === "letter") {
-      const first = Math.min(...letters.map(age));
-      const fresh = letters.filter((l) => age(l) === first);
-      id = fresh[Math.floor(random() * fresh.length)];
-    }
+    const item = pick(pool.filter((i) => ageOf(i) === oldest));
+    const members = membersOf(item).filter(free);
+    const candidates = members.length ? members : membersOf(item).filter((id) => !picked.includes(id));
+    const first = Math.min(...candidates.map(age));
+    const id = pick(candidates.filter((c) => age(c) === first));
     picked.push(id);
+    pickedItems.add(item);
     for (const g of groupsOf(id)) groups.add(g);
   }
   return picked;

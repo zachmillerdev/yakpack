@@ -3,7 +3,7 @@
 // from the same overlap group. The first letters ("Starts with B") are one item, "letter", that becomes a letter for
 // the day, the one used longest ago. Like Her name, there's no room: the browser runs the rounds and judges the
 // answers (the animal list is too big for the Worker), then saves the result (wildcard.ts).
-import { CATEGORIES, getCategory, slotOf } from "../src/games/wildcard/categories";
+import { CATEGORIES, familyOf, getCategory, slotOf } from "../src/games/wildcard/categories";
 import { DAILY_ROUNDS, GAME } from "../src/games/wildcard/settings";
 import type { DailyGame } from "../src/lib/daily/daily";
 
@@ -29,4 +29,10 @@ export const WILDCARD_DAILY: DailyGame = {
   slot: (id) => (id === LETTER ? 3 : slotOf(getCategory(id)!)),
   // Letters come round about every few weeks, so remember them long enough to go through all of them.
   concreteRepeatWindow: 500,
+  // The colour words ("Red in the name") feel alike: one a week at most.
+  family: (id) => {
+    const c = id === LETTER ? undefined : getCategory(id);
+    return c && familyOf(c) === "colour" ? "colour" : undefined;
+  },
+  familyWindow: 6,
 };

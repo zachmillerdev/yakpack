@@ -6,6 +6,7 @@ import { getCategory, noteOf } from "../categories";
 import { loadAnimals, type Animals } from "../animals";
 import { useRoom } from "../lib/useRoom";
 import { missText, useNow } from "../lib/guess";
+import { loadSeen, rememberSeen } from "../lib/seen";
 import { places, revealMs, sharedCounts, useReveal } from "../lib/reveal";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
@@ -54,6 +55,15 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
   useScrollToTopOn(room ? `${room.phase}:${room.index}` : null);
+  // What you've played lately, for the room to pick others; and each round's category, once it's played.
+  const connected = status === "open" && !!you;
+  useEffect(() => {
+    if (connected) send({ type: "seen", ids: loadSeen() });
+  }, [connected, send]);
+  const playing = room?.phase === "round" ? room.category : null;
+  useEffect(() => {
+    if (playing) rememberSeen(playing);
+  }, [playing]);
   // The animal list, fetched while the lobby's open, so the first round can judge answers straight away.
   const [animals, setAnimals] = useState<Animals | null>(null);
   const [failed, setFailed] = useState(false);
