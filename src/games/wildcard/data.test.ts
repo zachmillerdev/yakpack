@@ -449,6 +449,33 @@ describe("the categories", () => {
     expect(g.result === "counted" && g.tier).toBe(0);
   });
 
+  it("list every answer by tier, A to Z, each scoring its tier when typed", () => {
+    for (const id of ["mammal", "animal-of-fj", "tuna-mackerel", "blue-name", "starts-y", "dinosaur"]) {
+      const tiers = animals.answersIn(id);
+      expect(tiers, id).toHaveLength(5);
+      const names = tiers.flat().map((a) => a.name);
+      expect(new Set(names).size, id).toBe(names.length);
+      for (const [t, list] of tiers.entries()) {
+        const inTier = list.map((a) => a.name);
+        expect(inTier, id).toEqual(list.map((a) => a.name).sort((x, y) => x.localeCompare(y)));
+        for (const a of list.slice(0, 30)) {
+          const g = animals.judge(a.name, id);
+          if (g.result === "counted" && g.animal.id === a.id) expect(g.tier, `${id}: ${a.name}`).toBe(t);
+        }
+      }
+    }
+    const famous = (id: string) => animals.answersIn(id)[0].map((a) => a.name);
+    expect(famous("mammal")).toContain("Lion");
+    expect(famous("animal-of-fj")).toContain("Dog");
+    expect(famous("tuna-mackerel")).toContain("Mackerel");
+    expect(
+      animals
+        .answersIn("mammal")
+        .flat()
+        .map((a) => a.name),
+    ).not.toContain("Hominidae");
+  });
+
   it("keep mixed and no-breed dogs and cats out of breeds", () => {
     expect(animals.judge("mutt", "dog-breed").result).toBe("no-fit");
     expect(animals.judge("mutt", "mammal").result).toBe("counted");

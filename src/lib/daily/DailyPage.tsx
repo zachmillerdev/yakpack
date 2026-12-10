@@ -26,7 +26,7 @@ interface PageProps {
   Room: ComponentType<DailyRoomProps>;
   /**
    * In place of the item-by-item list on the results page (Dibs' one grid: your words and what you missed). It links to
-   * the answers itself, so the score card then has only Share.
+   * the answers itself, so the score card then has only Share, unless the game has its own answers page (answersPath).
    */
   Detail?: ComponentType<{ r: Finished }>;
   /** Under the day's name on the results' score card (Dibs: the grid's theme). */
@@ -279,7 +279,11 @@ function DailyResultsView({
             <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={share}>
               {shared ?? "Share"}
             </button>
-            {Detail ? null : r.gameId ? (
+            {info.answersPath ? (
+              <Link className={`${ui.btn} ${styles.linkBtn}`} to={info.answersPath(r.day)} state={fromState}>
+                {info.answersLabel ?? "See answers"}
+              </Link>
+            ) : Detail ? null : r.gameId ? (
               <Link
                 className={`${ui.btn} ${styles.linkBtn}`}
                 to={`/${info.slug}/results/${r.gameId}`}

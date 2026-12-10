@@ -143,6 +143,17 @@ test("plays today's Daily hand to its results", async ({ page }) => {
   await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
   await expect(page.getByText(`${total}`, { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Your hand")).toBeVisible();
+
+  // Every answer to each category, yours marked, with a search.
+  await page.getByRole("link", { name: "See answers" }).click();
+  await expect(page.getByRole("heading", { name: "Answers" })).toBeVisible();
+  await expect(page.getByRole("tab")).toHaveCount(5);
+  await expect(page.getByText("← you")).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search answers" }).fill("qwzx");
+  await expect(page.getByText("No answers match")).toBeVisible();
+  await page.getByRole("link", { name: "Results" }).click();
+  await expect(page.getByText("Your hand")).toBeVisible();
+
   await page.goto("/wildcard");
   await expect(page.getByRole("link", { name: "See results" })).toBeVisible();
 });

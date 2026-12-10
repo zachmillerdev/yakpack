@@ -79,6 +79,8 @@ export interface Animals {
   answerFor: (animal: Animal, categoryId: string) => Animal | null;
   /** The best-known animals in a category, most read first. */
   topIn: (categoryId: string, count: number) => Animal[];
+  /** Every answer people would list in a category (as topIn, all of them), by tier, A to Z in each. */
+  answersIn: (categoryId: string) => Animal[][];
 }
 
 /** " The Bald-Eagle!" → "bald eagle". As the build does it (normalize in scripts/wildcard/animals.mjs). */
@@ -253,7 +255,8 @@ export function parseAnimals(file: AnimalsFile): Animals {
   // Cards that are another card under its Latin name (Homo sapiens is Human), and group words no one would list.
   let latinNames: Set<string> | undefined;
   const notTop = new Set(["Passerine"]);
-  const topIn = (categoryId: string, count: number): Animal[] => {
+  /** A category's answers people would list, most read first: `count` of them, or all. Pets in a place only if `pets`. */
+  const listIn = (categoryId: string, count: number, pets: boolean): Animal[] => {
     const c = categoryIndex(categoryId);
     // Latin cards (Panthera, Coregonus albula) aren't what anyone would list, except fossils, which go by them.
     const latinOk = getCategory(categoryId)?.kind === "prehistoric" || /^dino-|^prehistoric-/.test(categoryId);
@@ -266,7 +269,7 @@ export function parseAnimals(file: AnimalsFile): Animals {
     for (const a of mostRead) {
       if (out.length >= count) break;
       if (!inCategory(a.index, c) || latinGroup.test(a.name) || seen.has(a.name)) continue;
-      if (notTop.has(a.name) || (place && everywhere.has(a.index))) continue;
+      if (notTop.has(a.name) || (place && !pets && everywhere.has(a.index))) continue;
       latinNames ??= new Set(rows.flatMap((r) => r[4]));
       if (!latinOk && latinNames.has(normalizeName(a.name))) continue;
       if (test && !cardFits(a, test)) continue;
@@ -276,12 +279,23 @@ export function parseAnimals(file: AnimalsFile): Animals {
     return out;
   };
 
+  const topIn = (categoryId: string, count: number) => listIn(categoryId, count, false);
+
+  const answersIn = (categoryId: string): Animal[][] => {
+    const place = isPlace(categoryId);
+    const cutoffs = getCategory(categoryId)?.tiers;
+    const tiers: Animal[][] = TIERS.map(() => []);
+    for (const a of listIn(categoryId, Infinity, true)) tiers[place && everywhere.has(a.index) ? 0 : tierOf(a.views, cutoffs)].push(a);
+    for (const t of tiers) t.sort((x, y) => x.name.localeCompare(y.name));
+    return tiers;
+  };
+
   const find = (typed: string) => {
     const match = findMatch(typed);
     return match && match !== "unsure" ? all[match.i] : null;
   };
 
-  return { built: file.built, all, byId: new Map(all.map((a) => [a.id, a])), find, judge, answerFor, topIn };
+  return { built: file.built, all, byId: new Map(all.map((a) => [a.id, a])), find, judge, answerFor, topIn, answersIn };
 }
 
 let loading: Promise<Animals> | null = null;

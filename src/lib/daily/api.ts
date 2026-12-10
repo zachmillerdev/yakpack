@@ -40,6 +40,8 @@ export interface DailyInfo {
   itemsOnDesktopOnly?: boolean;
   /** The results page's button to the full game ("See answers"). */
   answersLabel?: string;
+  /** Where the results page's See answers goes, in place of the full game (Wildcard: every category's answers). */
+  answersPath?: (day: string) => string;
   /** The share's line for the items, in place of a square each ("HR · 2B · K" for Ballpark): from your score in each. */
   shareItems?: (scores: number[]) => string;
   /** The whole share text above the link, in place of the usual (name, score and Top %, a square per item). */
