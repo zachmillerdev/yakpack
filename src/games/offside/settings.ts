@@ -72,7 +72,13 @@ export const STATS: Record<Stat, { short: string; shortOne?: string; one: string
   },
   clGoals: { short: "CL goals", one: "Champions League goal", many: "Champions League goals", most: "Champions League goals" },
   clTitles: { short: "CL titles", one: "Champions League title", many: "Champions League titles", most: "Champions League titles" },
-  cleanSheets: { short: "clean sheets", one: "league clean sheet", many: "league clean sheets", most: "league clean sheets" },
+  cleanSheets: {
+    short: "clean sheets",
+    one: "league clean sheet",
+    many: "league clean sheets",
+    // Only keepers get them, so the question says so (kept together when it wraps).
+    most: "league clean sheets (keepers\u00a0only)",
+  },
   wins: { short: "wins", one: "league win", many: "league wins", most: "league wins" },
   hatTricks: { short: "hat-tricks", one: "league hat-trick", many: "league hat-tricks", most: "league hat-tricks" },
   tenGoalSeasons: {

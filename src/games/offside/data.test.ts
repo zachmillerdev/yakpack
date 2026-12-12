@@ -376,5 +376,6 @@ describe("labels", () => {
     expect(questionTitle({ most: "goals" })).toBe("Most league goals");
     expect(STATS_SINCE).toBe("Stats since 2012–13.");
     expect(questionTitle({ most: "clGoals" })).toBe("Most Champions League goals");
+    expect(questionTitle({ most: "cleanSheets" })).toBe("Most league clean sheets (keepers\u00a0only)");
   });
 });
