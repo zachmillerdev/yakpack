@@ -77,6 +77,9 @@
   border: 1.5px solid var(--line);
   border-radius: 12px;
   cursor: text;
+  /* Smaller type for a long guess ("$250,000 billion") so it fits a narrow phone. */
+  container-type: inline-size;
+  --size: min(2.4rem, 100cqi / var(--fit));
 }
 
 .box:focus-within {
@@ -99,7 +102,7 @@
   /* A fixed height (Safari sizes a text box by its font), so the smaller hint below keeps the box the same height and
      Lock it in doesn't jump down when you start typing. */
   height: 2.76rem;
-  font: 600 2.4rem/2.76rem var(--f-body);
+  font: 600 var(--size) / 2.76rem var(--f-body);
   font-variant-numeric: tabular-nums;
   text-align: center;
   caret-color: var(--amber);
@@ -128,7 +131,7 @@
   }
 }
 
-/* Thousand / million / billion buttons, and the spelled-out guess. */
+/* Thousand / million / billion buttons. */
 .scaleRow {
   display: flex;
   flex-wrap: wrap;
@@ -142,13 +145,9 @@
   padding: 7px 12px;
 }
 
-/* With a mouse and keyboard, typing "2m" or "2 million" is easy, so skip the buttons (the preview stays). */
+/* With a mouse and keyboard, typing "2m" or "2 million" is easy, so skip the buttons. */
 @media (hover: hover) and (pointer: fine) {
-  .scales {
-    display: none;
-  }
-
-  .scaleRow:not(:has(.preview)) {
+  .scaleRow {
     display: none;
   }
 }
@@ -159,14 +158,8 @@
   padding-bottom: 12px;
 }
 
-.preview {
-  font: 500 0.95rem var(--f-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
 .adorn {
-  font: 500 1.5rem var(--f-body);
+  font: 500 calc(var(--size) * 0.625) var(--f-body);
   color: var(--muted);
 }
 

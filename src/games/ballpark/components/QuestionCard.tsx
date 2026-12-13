@@ -1,6 +1,6 @@
-import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import type { PublicQuestion } from "../protocol";
-import { formatValue, guessWithScale, SCALES, unitAdornment, type Scale } from "../scoring";
+import { formatValue, guessWithScale, hasTypedScale, SCALES, unitAdornment, withCommas, type Scale } from "../scoring";
 import { optionName } from "../pickers";
 import OptionPicker from "./OptionPicker";
 import BusyButton from "./BusyButton";
@@ -39,9 +39,17 @@ export default function QuestionCard(props: Props) {
   const { prefix, suffix } = unitAdornment(question);
   const scales = !!question.scales;
   const value = guessWithScale(text, scales ? scale : null);
-  // Spell out big guesses so a missing or extra zero is easy to spot.
-  const preview =
-    text.trim() && value != null && (value >= 10_000 || (scales && scale)) ? formatValue(value, question.unit, question.countLabel) : null;
+  // The pressed scale button reads as part of the guess, in the box: "$500 thousand".
+  const scaleWord = scales && scale && text.trim() && !hasTypedScale(text) ? scale : null;
+  // Years and places ("2008", "3rd") don't get commas.
+  const commas = question.unit !== "year" && question.unit !== "ordinal";
+  // Where the cursor goes after commas are added or moved.
+  const caret = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (caret.current == null) return;
+    input.current?.setSelectionRange(caret.current, caret.current);
+    caret.current = null;
+  }, [text]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -86,6 +94,8 @@ export default function QuestionCard(props: Props) {
           {/* One wide box with the number centred in it and the unit beside the number; a tap anywhere in it types. */}
           <div
             className={styles.box}
+            // About how wide the guess and its units are, in the guess's font size, so a long one can shrink to fit.
+            style={{ "--fit": text.length * 0.62 + [prefix, scaleWord, suffix].join(" ").length * 0.36 + 0.5 } as CSSProperties}
             onMouseDown={(e) => {
               if (e.target === input.current) return;
               e.preventDefault();
@@ -105,38 +115,37 @@ export default function QuestionCard(props: Props) {
               placeholder="Your guess"
               value={text}
               onChange={(e) => {
-                setText(e.target.value);
+                const typed = e.target.value;
+                if (commas) {
+                  const next = withCommas(typed, e.target.selectionStart ?? typed.length);
+                  caret.current = next.caret;
+                  setText(next.text);
+                } else setText(typed);
                 setError(null);
               }}
             />
+            {scaleWord && <span className={styles.adorn}>{scaleWord}</span>}
             {suffix && <span className={styles.adorn}>{suffix}</span>}
           </div>
-          {(scales || preview) && (
+          {scales && (
             <div className={styles.scaleRow}>
-              {scales && (
-                <div className={`${ui.seg} ${styles.scales}`} role="group" aria-label="Multiply by">
-                  {SCALES.map(([name]) => (
-                    <button
-                      key={name}
-                      type="button"
-                      aria-pressed={scale === name}
-                      // Keep focus (and the phone keyboard) on the guess box.
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        setScale(scale === name ? null : name);
-                        setError(null);
-                      }}
-                    >
-                      {name}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {preview && (
-                <span className={styles.preview} aria-live="polite">
-                  = {preview}
-                </span>
-              )}
+              <div className={`${ui.seg} ${styles.scales}`} role="group" aria-label="Multiply by">
+                {SCALES.map(([name]) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={scale === name}
+                    // Keep focus (and the phone keyboard) on the guess box.
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setScale(scale === name ? null : name);
+                      setError(null);
+                    }}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           <BusyButton className={`${ui.btn} ${ui.primary} ${styles.lock}`} busy={busy}>

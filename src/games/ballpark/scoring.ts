@@ -121,6 +121,22 @@ export function guessWithScale(text: string, scale: Scale | null): number | null
   return value * SCALES.find(([name]) => name === scale)![1];
 }
 
+/**
+ * Commas in a typed number as it's typed ("500000" to "500,000"), so a missing or extra zero is easy to spot.
+ * Anything that isn't a plain number ("3m", "2 billion") is left alone. `caret` is where the cursor is, and the
+ * result says where it goes, so it stays by the same digit.
+ */
+export function withCommas(text: string, caret: number): { text: string; caret: number } {
+  const m = text.match(/^([\d,]*)(\.\d*)?$/);
+  if (!m) return { text, caret };
+  const grouped = m[1].replace(/,/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (m[2] ?? "");
+  // Count what's before the cursor without the commas, then find the same spot in the new text.
+  let keep = text.slice(0, caret).replace(/,/g, "").length;
+  let at = 0;
+  while (keep > 0 && at < grouped.length) if (grouped[at++] !== ",") keep--;
+  return { text: grouped, caret: at };
+}
+
 /** What goes before and after the guess box, and the input hint. */
 export function unitAdornment(q: Pick<Question, "unit" | "countLabel">): { prefix?: string; suffix?: string } {
   switch (q.unit) {

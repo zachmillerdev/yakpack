@@ -1,6 +1,16 @@
 // Ballpark's scoring and number parsing (scoring.ts). Run with `npm test`.
 import { describe, expect, it } from "vitest";
-import { formatValue, guessWithScale, hasScales, hasTypedScale, parseGuess, scoreGuess, signedDistance, unitAdornment } from "./scoring";
+import {
+  formatValue,
+  guessWithScale,
+  hasScales,
+  hasTypedScale,
+  parseGuess,
+  scoreGuess,
+  signedDistance,
+  unitAdornment,
+  withCommas,
+} from "./scoring";
 
 describe("scoreGuess", () => {
   it("gives 100 for the exact answer, in every unit", () => {
@@ -164,6 +174,33 @@ describe("scale buttons", () => {
     expect(hasScales({ unit: "count", answer: 10_000 })).toBe(true);
     expect(hasScales({ unit: "dollars", answer: 2.9e9 })).toBe(true);
     expect(hasScales({ unit: "km", answer: 384_400 })).toBe(false);
+  });
+});
+
+describe("withCommas", () => {
+  it("groups a typed number in threes", () => {
+    expect(withCommas("500000", 6)).toEqual({ text: "500,000", caret: 7 });
+    expect(withCommas("1234.56", 7)).toEqual({ text: "1,234.56", caret: 8 });
+    expect(withCommas("999", 3)).toEqual({ text: "999", caret: 3 });
+    expect(withCommas("", 0)).toEqual({ text: "", caret: 0 });
+  });
+
+  it("fixes commas after a delete", () => {
+    expect(withCommas("1,00", 4)).toEqual({ text: "100", caret: 3 });
+    expect(withCommas("1000", 1)).toEqual({ text: "1,000", caret: 1 });
+  });
+
+  it("keeps the cursor by the same digit when typing in the middle", () => {
+    // "1,000" with a 5 typed after the 1.
+    expect(withCommas("15,000", 2)).toEqual({ text: "15,000", caret: 2 });
+    // "10,000" with a 5 typed after the comma.
+    expect(withCommas("10,5000", 4)).toEqual({ text: "105,000", caret: 3 });
+  });
+
+  it("leaves words and units alone", () => {
+    expect(withCommas("3m", 2)).toEqual({ text: "3m", caret: 2 });
+    expect(withCommas("2 billion", 9)).toEqual({ text: "2 billion", caret: 9 });
+    expect(withCommas("$5000", 5)).toEqual({ text: "$5000", caret: 5 });
   });
 });
 
