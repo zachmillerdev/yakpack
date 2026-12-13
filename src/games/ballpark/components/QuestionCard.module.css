@@ -236,6 +236,13 @@
   cursor: pointer;
 }
 
+/* Fingers: options tall enough to tap without a miss (44px). */
+@media (pointer: coarse) {
+  .suggestions li {
+    padding-block: 10px;
+  }
+}
+
 .activeOption {
   background: var(--amber-soft);
   color: var(--amber);

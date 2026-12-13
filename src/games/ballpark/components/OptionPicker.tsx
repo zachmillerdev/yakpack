@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type KeyboardEvent, type TouchEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type TouchEvent } from "react";
 import { PICKERS, findIn, suggestIn, type PickKind, type PickOption } from "../pickers";
 import BusyButton from "./BusyButton";
 import ui from "./ui.module.css";
@@ -57,6 +57,7 @@ export default function OptionPicker({
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const listId = useId();
+  const listRef = useRef<HTMLUListElement>(null);
   const suggestions = open ? suggestOptions(text) : [];
 
   const choose = (name: string) => {
@@ -85,16 +86,28 @@ export default function OptionPicker({
   };
 
   // On a phone, a tap only becomes a mousedown if the finger stays perfectly still: one that moves a little is taken as
-  // a scroll, and nothing happens. So a touch picks whichever option the finger lifts on (the list can't be scrolled:
-  // touch-action: none, in QuestionCard.module.css). preventDefault stops the mousedown and click that follow, which
-  // would otherwise take the focus from the box (closing the keyboard) or land on what's under the closed list.
-  const onTouchEnd = (e: TouchEvent<HTMLUListElement>) => {
+  // a scroll, and nothing happens. So a touch picks the option the finger lifts on (the list can't be scrolled:
+  // touch-action: none, in QuestionCard.module.css), going by height alone, so one on the list's padding picks the
+  // nearest option rather than nothing. It's handled around both the box and the list: phones move a touch near the
+  // box onto it (a finger is wide), so a tap on the top of the first option would otherwise reach the box instead.
+  // preventDefault stops the mousedown and click that follow, which would otherwise take the focus from the box
+  // (closing the list and the keyboard) or land on what's under the closed list.
+  const onTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
     const touch = e.changedTouches[0];
-    const under = touch && document.elementFromPoint(touch.clientX, touch.clientY)?.closest("[role=option]");
-    const at = under && e.currentTarget.contains(under) ? Number((under as HTMLElement).dataset.index) : -1;
-    if (!suggestions[at]) return;
+    const list = listRef.current;
+    if (!touch || !list) return;
+    const box = list.getBoundingClientRect();
+    const { clientX: x, clientY: y } = touch;
+    if (x < box.left || x > box.right || y < box.top || y > box.bottom) return;
     e.preventDefault();
-    choose(suggestions[at].name);
+    const distance = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+    };
+    const options = [...list.querySelectorAll<HTMLElement>("[role=option]")];
+    const nearest = options.reduce<HTMLElement | null>((best, el) => (!best || distance(el) < distance(best) ? el : best), null);
+    const picked = nearest && suggestions[Number(nearest.dataset.index)];
+    if (picked) choose(picked.name);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -120,7 +133,7 @@ export default function OptionPicker({
         {picker.label}
       </label>
       <div className={`${styles.guessRow} ${inline ? styles.inlineRow : ""}`}>
-        <div className={styles.combo}>
+        <div className={styles.combo} onTouchEnd={onTouchEnd}>
           {hints && (
             <svg className={styles.searchIcon} viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="6.5" />
@@ -151,7 +164,14 @@ export default function OptionPicker({
             onBlur={() => setOpen(false)}
           />
           {suggestions.length > 0 && (
-            <ul id={listId} className={styles.suggestions} role="listbox" onTouchEnd={onTouchEnd}>
+            <ul
+              id={listId}
+              className={styles.suggestions}
+              role="listbox"
+              ref={listRef}
+              // A click on the list's padding keeps the box focused and the list open, like one on an option.
+              onMouseDown={(e) => e.preventDefault()}
+            >
               {suggestions.map((c, i) => (
                 <li
                   key={c.id}
