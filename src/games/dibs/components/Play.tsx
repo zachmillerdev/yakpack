@@ -16,7 +16,8 @@ interface Props {
   /** How many theme words you've found: shown on the theme badge, which hops when it goes up. */
   themeCount: number;
   onWord: (word: string) => Verdict;
-  /** Background music while the clock runs: the Daily only (with friends, everyone's phones would play it at once). */
+  /** Background music while the clock runs: the Daily, or a room you're alone in with no TV (with friends, everyone's
+   * phones would play it at once; a TV plays its own). */
   music?: boolean;
   /** A TV is showing the room: it plays the countdown, last seconds and "Time's up!", so this phone only plays your words'. */
   quiet?: boolean;

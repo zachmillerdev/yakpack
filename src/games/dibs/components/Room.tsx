@@ -404,6 +404,7 @@ function Round({
       themeCount={themeCount}
       onWord={onWord}
       quiet={room.screens > 0}
+      music={room.players.length === 1 && !room.screens}
     />
   );
 }

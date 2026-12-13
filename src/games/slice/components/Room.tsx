@@ -70,8 +70,10 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
   useSliceSounds(room, you);
   // (With a TV showing the room, it plays the countdown's sounds.)
   const count = useCountdown(room?.startsAt ?? null, !!room && !room.screens);
-  // A daily pie has music while it's played (not a room with friends, where every phone would play it at once).
-  useSliceMusic(room, count, !!room?.daily && (room.phase === "turns" || room.phase === "reveal"));
+  // A daily pie, or a room you're alone in with no TV, has music while it's played (not a room with friends, where
+  // every phone would play it at once; a TV plays its own).
+  const alone = !!room && (!!room.daily || (room.players.length === 1 && !room.screens));
+  useSliceMusic(room, count, alone && (room.phase === "turns" || room.phase === "reveal"));
   useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
   // Back in a room, so the home screen no longer needs to offer the one you left.
   const inRoom = !!room;
