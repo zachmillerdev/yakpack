@@ -281,7 +281,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   "fortune-500": { ok: { amazon: "Amazon", walmart: "Walmart", unitedhealth: "UnitedHealth", "united healthcare": "UnitedHealth", apple: "Apple", mckesson: "McKesson", google: "Alphabet", alphabet: "Alphabet", cvs: "CVS", "cvs health": "CVS", berkshire: "Berkshire Hathaway", "berkshire hathaway": "Berkshire Hathaway", amzn: "Amazon", wmt: "Walmart", unh: "UnitedHealth", aapl: "Apple", mck: "McKesson", googl: "Alphabet", "brk.b": "Berkshire Hathaway", "BRK.A": "Berkshire Hathaway", "$CVS": "CVS" }, no: ["MSFT", "XOM", "COST", "TSLA", "Microsoft", "Exxon", "Costco", "Meta", "United Airlines", "Tesla"] },
   "peak-market-value": { ok: { nvidia: "Nvidia", apple: "Apple", google: "Alphabet", microsoft: "Microsoft", amazon: "Amazon", aramco: "Saudi Aramco", "saudi aramco": "Saudi Aramco", spacex: "SpaceX", "space x": "SpaceX", spcx: "SpaceX", "$SPCX": "SpaceX", tsmc: "TSMC", "taiwan semiconductor": "TSMC", tsm: "TSMC", "$TSM": "TSMC", "2330": "TSMC", nvda: "Nvidia", aapl: "Apple", googl: "Alphabet", goog: "Alphabet", msft: "Microsoft", amzn: "Amazon", "2222": "Saudi Aramco" }, no: ["TSLA", "META", "BRK.B", "AVGO", "Tesla", "Meta", "Facebook", "Berkshire Hathaway", "Samsung", "OpenAI"] },
   "largest-us-banks": { ok: { "jpmorgan chase": "JPMorgan Chase", chase: "JPMorgan Chase", "jp morgan": "JPMorgan Chase", "bank of america": "Bank of America", bofa: "Bank of America", citi: "Citigroup", citibank: "Citigroup", "wells fargo": "Wells Fargo", wells: "Wells Fargo", goldman: "Goldman Sachs", "goldman sachs": "Goldman Sachs", "morgan stanley": "Morgan Stanley", "us bank": "U.S. Bancorp", "capital one": "Capital One", jpm: "JPMorgan Chase", bac: "Bank of America", c: "Citigroup", wfc: "Wells Fargo", gs: "Goldman Sachs", ms: "Morgan Stanley", usb: "U.S. Bancorp", cof: "Capital One" }, no: ["PNC", "SCHW", "AXP", "TD", "Bank", "TD Bank", "PNC", "HSBC", "American Express", "Charles Schwab"] },
-  "largest-companies-revenue": { ok: { amazon: "Amazon", walmart: "Walmart", "state grid": "State Grid", aramco: "Saudi Aramco", "china national petroleum": "China National Petroleum", cnpc: "China National Petroleum", sinopec: "Sinopec", apple: "Apple", google: "Alphabet", alphabet: "Alphabet", amzn: "Amazon", wmt: "Walmart", "2222": "Saudi Aramco", aapl: "Apple", goog: "Alphabet" }, no: ["MSFT", "XOM", "TM", "SHEL", "Microsoft", "Exxon", "Shell", "Toyota", "China", "Saudi Arabia"] },
+  "largest-companies-revenue": { ok: { amazon: "Amazon", walmart: "Walmart", "state grid": "State Grid", unitedhealth: "UnitedHealth Group", "united healthcare": "UnitedHealth Group", unh: "UnitedHealth Group", aramco: "Saudi Aramco", apple: "Apple", mckesson: "McKesson", google: "Alphabet", alphabet: "Alphabet", amzn: "Amazon", wmt: "Walmart", "2222": "Saudi Aramco", aapl: "Apple", goog: "Alphabet" }, no: ["MSFT", "XOM", "CVS", "Microsoft", "Exxon", "CVS Health", "China National Petroleum", "Sinopec", "Toyota", "China", "Saudi Arabia"] },
   "chain-locations": { ok: { subway: "Subway", starbucks: "Starbucks", mcdonalds: "McDonald's", "mcdonald's": "McDonald's", "hunt brothers": "Hunt Brothers Pizza", dunkin: "Dunkin'", "dunkin donuts": "Dunkin'", "taco bell": "Taco Bell", dominos: "Domino's", "domino's pizza": "Domino's", "burger king": "Burger King", bk: "Burger King", sbux: "Starbucks", mcd: "McDonald's", dpz: "Domino's" }, no: ["WEN", "CMG", "YUM", "Wendy's", "Pizza Hut", "KFC", "Chick-fil-A", "Pizza", "Burger"] },
   "car-brands-2025": { ok: { toyota: "Toyota", ford: "Ford", chevy: "Chevrolet", chevrolet: "Chevrolet", honda: "Honda", hyundai: "Hyundai", hundai: "Hyundai", nissan: "Nissan", kia: "Kia", gmc: "GMC", tm: "Toyota", f: "Ford", hmc: "Honda" }, no: ["GM", "TSLA", "STLA", "Tesla", "Subaru", "Jeep", "GM", "BMW", "Volkswagen"] },
   "most-valuable-brands": { ok: { google: "Google", apple: "Apple", microsoft: "Microsoft", amazon: "Amazon", nvidia: "Nvidia", facebook: "Facebook", instagram: "Instagram", tencent: "Tencent" }, no: ["Meta", "Coca-Cola", "Nike", "Tesla", "Samsung", "McDonald's"] },
@@ -313,7 +313,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
   },
   "ballon-dor": {
     ok: { messi: "Lionel Messi", "lionel mesi": "Lionel Messi", ronaldo: "Cristiano Ronaldo", cr7: "Cristiano Ronaldo", "christiano ronaldo": "Cristiano Ronaldo", cruyff: "Johan Cruyff", "johann cruyff": "Johan Cruyff", platini: "Michel Platini", "van basten": "Marco van Basten", "marco van basten": "Marco van Basten", beckenbauer: "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", "di stefano": "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", r9: "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", "ronaldo nazario": "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário", "kevin keegan": "Di Stéfano / Beckenbauer / Keegan / Rummenigge / Ronaldo Nazário" },
-    no: ["Pelé", "Maradona", "Zidane", "Ronaldinho", "Modric", "Dembélé", "Kaka"],
+    no: ["Pelé", "Maradona", "Zidane", "Ronaldinho", "Modric", "Dembélé", "Kaka", "Harry Kane"],
   },
   "nfl-receiving-yards": {
     ok: { "jerry rice": "Jerry Rice", rice: "Jerry Rice", "larry fitzgerald": "Larry Fitzgerald", "larry fitzgerlad": "Larry Fitzgerald", "terrell owens": "Terrell Owens", "T.O.": "Terrell Owens", "randy moss": "Randy Moss", "isaac bruce": "Isaac Bruce", "tony gonzalez": "Tony Gonzalez", "tony gonzales": "Tony Gonzalez", "tim brown": "Tim Brown", "steve smith": "Steve Smith Sr." },
@@ -418,8 +418,8 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Bald eagle", "Eagle", "Blue jay", "Wren", "Brown thrasher", "California quail", "Pelican", "Loon", "Nene"],
   },
   "common-passwords": {
-    ok: { "123456": "123456", admin: "admin", ADMIN: "admin", "12345678": "12345678", "123456789": "123456789", "12345": "12345", password: "password", Password: "password", aa123456: "Aa123456", "1234567890": "1234567890" },
-    no: ["1234567", "1234", "qwerty", "111111", "password1", "Pass@123", "admin123", "abc123", "iloveyou", "passw0rd"],
+    ok: { "123456": "123456", admin: "admin", ADMIN: "admin", "12345678": "12345678", "123456789": "123456789", "12345": "12345", password: "password", Password: "password", aa123456: "Aa123456", "1234": "1234" },
+    no: ["1234567", "1234567890", "qwerty", "111111", "password1", "Pass@123", "admin123", "abc123", "iloveyou", "passw0rd"],
   },
   "miss-universe": {
     ok: { usa: "United States", "united states": "United States", america: "United States", venezuela: "Venezuela", venezuala: "Venezuela", "puerto rico": "Puerto Rico", mexico: "Mexico", philippines: "Philippines", phillipines: "Philippines", india: "India / South Africa / Sweden", "south africa": "India / South Africa / Sweden", sweden: "India / South Africa / Sweden" },
@@ -1435,12 +1435,12 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["Carl Yastrzemski","Paul Molitor","Eddie Collins","Willie Mays"],
   },
   "valuable-nba-teams": {
-    ok: {"Golden State Warriors":"Golden State Warriors","Los Angeles Lakers":"Los Angeles Lakers","New York Knicks":"New York Knicks"},
-    no: ["Dallas Mavericks","Philadelphia 76ers","Toronto Raptors","Brooklyn Nets","Phoenix Suns"],
+    ok: {"Golden State Warriors":"Golden State Warriors","Los Angeles Lakers":"Los Angeles Lakers","New York Knicks":"New York Knicks","Brooklyn Nets":"Brooklyn Nets"},
+    no: ["Dallas Mavericks","Philadelphia 76ers","Toronto Raptors","Miami Heat","Phoenix Suns"],
   },
   "valuable-mlb-teams": {
     ok: {"New York Yankees":"New York Yankees","Los Angeles Dodgers":"Los Angeles Dodgers","Boston Red Sox":"Boston Red Sox"},
-    no: ["Los Angeles Angels","Houston Astros","Texas Rangers","St. Louis Cardinals","Seattle Mariners"],
+    no: ["Los Angeles Angels","Houston Astros","San Diego Padres","Texas Rangers","St. Louis Cardinals","Seattle Mariners"],
   },
   "florida-cities": {
     ok: { Jacksonville: "Jacksonville", Miami: "Miami", Tampa: "Tampa", Orlando: "Orlando", "Port St. Lucie": "Port St. Lucie", "St. Petersburg": "St. Petersburg", "Cape Coral": "Cape Coral", Hialeah: "Hialeah" },
@@ -1618,8 +1618,8 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["Russia", "United Kingdom", "Germany", "Mongolia", "South Korea"],
   },
   "f1-titles-by-country": {
-    ok: { "United Kingdom": "United Kingdom", Germany: "Germany", Austria: "Australia / Austria / Finland / France / Netherlands", Netherlands: "Australia / Austria / Finland / France / Netherlands", Finland: "Australia / Austria / Finland / France / Netherlands" },
-    no: ["Italy", "United States", "Spain", "Canada", "New Zealand"],
+    ok: { "United Kingdom": "United Kingdom", Germany: "Germany", Austria: "Australia / Austria / Finland / France / Italy / Netherlands", Netherlands: "Australia / Austria / Finland / France / Italy / Netherlands", Italy: "Australia / Austria / Finland / France / Italy / Netherlands" },
+    no: ["United States", "Spain", "Canada", "New Zealand", "Belgium"],
   },
   "fastest-home-internet": {
     ok: { Singapore: "Singapore", "United Arab Emirates": "United Arab Emirates", Iceland: "Iceland" },
