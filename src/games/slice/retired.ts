@@ -961,4 +961,24 @@ export const EARLIER: { id: string; until: string; answers: CategoryData["answer
       },
     ],
   },
+  {
+    id: "survey-ice-cream",
+    until: "2026-12-13T12:24:47Z",
+    answers: [
+      { id: "chocolate", label: "Chocolate", value: 17, valueText: "17%" },
+      { id: "vanilla", label: "Vanilla", value: 15, valueText: "15%", aliases: ["French vanilla"] },
+      { id: "strawberry", label: "Strawberry", value: 8, valueText: "8%" },
+      { id: "mint-chocolate-chip", label: "Mint chocolate chip", value: 8, valueText: "8%", aliases: ["Mint chip", "Mint"] },
+      { id: "butter-pecan", label: "Butter pecan", value: 8, valueText: "8%" },
+      { id: "cookie-dough", label: "Cookie dough", value: 6, valueText: "6%", aliases: ["Chocolate chip cookie dough"] },
+      {
+        id: "cookies-and-cream",
+        label: "Cookies & cream",
+        value: 6,
+        valueText: "6%",
+        aliases: ["Cookies and cream", "Cookies n cream", "Cookies n creme", "Cookies and creme", "Oreo"],
+      },
+      { id: "rocky-road", label: "Rocky road / Coffee", value: 4, valueText: "4%", aliases: ["Rocky road", "Coffee"] },
+    ],
+  },
 ];
