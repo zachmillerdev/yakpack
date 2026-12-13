@@ -329,9 +329,22 @@ export default {
     // Reads can come from a database copy near the player, never older than what this browser has seen (db.ts).
     const session = openSession(env.DB, request);
     const response = await route(request, { ...env, DB: session, later: ctx && ((work) => ctx.waitUntil(work)) });
-    return withBookmark(response, session, request);
+    return localCookies(withBookmark(response, session, request), env);
   },
 };
+
+/**
+ * Locally (`.dev.vars` sets SITE_ORIGIN to a plain http address), cookies go without Secure: Safari, unlike Chrome,
+ * drops a Secure cookie on http://localhost, so in the iPhone simulator nobody could sign in. The live site is https.
+ */
+function localCookies(response: Response, env: Bindings): Response {
+  const cookies = response.headers.getSetCookie();
+  if (!env.SITE_ORIGIN?.startsWith("http:") || !cookies.length || response.status === 101) return response;
+  const copy = new Response(response.body, response);
+  copy.headers.delete("set-cookie");
+  for (const cookie of cookies) copy.headers.append("set-cookie", cookie.replace(/;\s*Secure/i, ""));
+  return copy;
+}
 
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
