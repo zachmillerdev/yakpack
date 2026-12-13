@@ -1019,8 +1019,8 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["Netherlands","Italy","Finland","South Korea","France"],
   },
   "oil-producers": {
-    ok: {"United States":"United States","Saudi Arabia":"Saudi Arabia","Russia":"Russia"},
-    no: ["Iran","Kuwait","Kazakhstan","Mexico","Norway","Venezuela"],
+    ok: {"United States":"United States","Saudi Arabia":"Saudi Arabia","Russia":"Russia","Iran":"Iran"},
+    no: ["United Arab Emirates","Kuwait","Kazakhstan","Mexico","Norway","Venezuela"],
   },
   "coffee-producers": {
     ok: {"Brazil":"Brazil","Vietnam":"Vietnam","Colombia":"Colombia"},
@@ -1119,8 +1119,8 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["Madonna","Drake","Billy Joel","Garth Brooks"],
   },
   "us-home-languages": {
-    ok: {"Mandarin Chinese":"Chinese","Tagalog":"Tagalog","Vietnamese":"Vietnamese","Cantonese":"Chinese"},
-    no: ["German","Japanese","Italian","Polish"],
+    ok: {"Mandarin Chinese":"Chinese","Tagalog":"Tagalog","Vietnamese":"Vietnamese","Cantonese":"Chinese","Hindi":"Hindi"},
+    no: ["Russian","German","Japanese","Italian","Polish"],
   },
   "highest-rent-cities": {
     ok: {"New York":"New York","San Francisco":"San Francisco","Boston":"Boston"},
@@ -1147,8 +1147,8 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["France","Norway","Sweden","Canada","Israel"],
   },
   "richest-states": {
-    ok: {"Massachusetts":"Massachusetts","New Jersey":"New Jersey","Maryland":"Maryland"},
-    no: ["Connecticut","Colorado","Virginia","Alaska","Minnesota"],
+    ok: {"Massachusetts":"Massachusetts","New Jersey":"New Jersey","Maryland":"Maryland","Connecticut":"Connecticut"},
+    no: ["Utah","Colorado","Virginia","Alaska","Minnesota"],
   },
   "home-prices": {
     ok: {"Hawaii":"Hawaii","California":"California","Massachusetts":"Massachusetts"},
@@ -1175,8 +1175,8 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["The Weeknd","Bruno Mars","Madonna","Justin Timberlake"],
   },
   "most-cattle": {
-    ok: {"Brazil":"Brazil","India":"India","United States":"United States"},
-    no: ["Mexico","Australia","Colombia","Russia"],
+    ok: {"Brazil":"Brazil","India":"India","United States":"United States","Chad":"Chad"},
+    no: ["Mexico","Australia","Colombia","Russia","Tanzania"],
   },
   "most-sheep": {
     ok: {"China":"China","India":"India","Australia":"Australia"},
@@ -1191,8 +1191,8 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["Russia","Turkey","Bangladesh","Vietnam","Egypt"],
   },
   "honey-producers": {
-    ok: {"China":"China","Türkiye":"Turkey","Iran":"Iran"},
-    no: ["United States","Brazil","Canada","Spain"],
+    ok: {"China":"China","Türkiye":"Turkey","Iran":"Iran","Brazil":"Brazil","Ethiopia":"Ethiopia"},
+    no: ["United States","Mexico","Ukraine","Canada","Spain"],
   },
   "mammal-species": {
     ok: {"Indonesia":"Indonesia","Brazil":"Brazil","China":"China"},
@@ -1307,8 +1307,8 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["United Kingdom","Poland","South Africa","Netherlands"],
   },
   "sugarcane-producers": {
-    ok: {"Brazil":"Brazil","India":"India","China":"China"},
-    no: ["Indonesia","Philippines","Guatemala","Egypt","United States"],
+    ok: {"Brazil":"Brazil","India":"India","China":"China","Indonesia":"Indonesia"},
+    no: ["Australia","Philippines","Guatemala","Egypt","United States"],
   },
   "starbucks-countries": {
     ok: {"United States":"United States","China":"China","South Korea":"South Korea"},
@@ -1392,15 +1392,15 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   },
   "avocado-producers": {
     ok: {"Mexico":"Mexico","Colombia":"Colombia","Dominican Republic":"Dominican Republic"},
-    no: ["Chile","Israel","Spain","Guatemala","South Africa"],
+    no: ["Chile","Haiti","Ethiopia","Spain","Guatemala","South Africa"],
   },
   "cotton-producers": {
     ok: {"China":"China","India":"India","United States":"United States"},
     no: ["Argentina","Mali","Egypt","Greece","Burkina Faso"],
   },
   "gold-mining": {
-    ok: {"China":"China","Russia":"Russia","Australia":"Australia"},
-    no: ["Peru","Uzbekistan","Indonesia","South Africa","Brazil"],
+    ok: {"China":"China","Russia":"Russia","Australia":"Australia","Kazakhstan":"Kazakhstan / Uzbekistan","Uzbekistan":"Kazakhstan / Uzbekistan"},
+    no: ["Peru","Indonesia","South Africa","Brazil"],
   },
   "silver-mining": {
     ok: {"Mexico":"Mexico","China":"China","Peru":"Peru"},
@@ -1654,8 +1654,8 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["Australia", "Mexico", "Germany", "Indonesia", "Spain"],
   },
   "students-abroad": {
-    ok: { China: "China", India: "India", Nigeria: "Nigeria", Uzbekistan: "Uzbekistan", "United States": "United States" },
-    no: ["France", "Syria", "Nepal", "Iran", "South Korea"],
+    ok: { China: "China", India: "India", Nigeria: "Nigeria", Nepal: "Nepal", "United States": "United States" },
+    no: ["France", "Syria", "Uzbekistan", "Iran", "South Korea"],
   },
 
   "farms-by-state": {
