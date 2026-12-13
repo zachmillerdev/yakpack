@@ -20,6 +20,8 @@ export interface Category {
   count: number;
   known: number;
   famous: number;
+  /** A group category's own groups (by animal index: Serpentes for Snake), which are too broad to answer it. */
+  own?: number[];
   /** No longer picked (kept so past games still show it). */
   retired?: boolean;
 }

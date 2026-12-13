@@ -219,8 +219,9 @@ export function parseAnimals(file: AnimalsFile): Animals {
       }
     }
     if (!answer) {
-      // Too broad: a group so wide the build keeps it out of every category (Mammal, Bird, Animal).
-      const tooBroad = !rows[i][5].length && parentOf(i) == null;
+      // Too broad: a group so wide the build keeps it out of every category (Mammal, Bird, Animal), or the category's
+      // own group ("Snake" for Snake).
+      const tooBroad = (!rows[i][5].length && parentOf(i) == null) || !!getCategory(categoryId)?.own?.includes(i);
       return { result: tooBroad ? "too-broad" : "no-fit", animal: inEnglish(animal, match, typed) };
     }
     // A name category holds the name typed to its rule ("panda" isn't a Size word answer, though Giant panda is), and
@@ -281,11 +282,14 @@ export function parseAnimals(file: AnimalsFile): Animals {
 
   const topIn = (categoryId: string, count: number) => listIn(categoryId, count, false);
 
+  // Each listed name scores as typed, in its tier: a name that counts as another animal (Bengal tiger is Tiger) or
+  // doesn't count isn't listed.
   const answersIn = (categoryId: string): Animal[][] => {
-    const place = isPlace(categoryId);
-    const cutoffs = getCategory(categoryId)?.tiers;
     const tiers: Animal[][] = TIERS.map(() => []);
-    for (const a of listIn(categoryId, Infinity, true)) tiers[place && everywhere.has(a.index) ? 0 : tierOf(a.views, cutoffs)].push(a);
+    for (const a of listIn(categoryId, Infinity, true)) {
+      const g = judge(a.name, categoryId);
+      if (g.result === "counted" && g.animal.id === a.id) tiers[g.tier].push(a);
+    }
     for (const t of tiers) t.sort((x, y) => x.name.localeCompare(y.name));
     return tiers;
   };

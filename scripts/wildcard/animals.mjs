@@ -231,6 +231,9 @@ for (const [title, isos] of Object.entries(EXTRA_PLACES_BY_ANIMAL))
 
 // Sightings that are pets or zoo animals, though they pass the bar (title → ISO codes).
 // GBIF files Central African lions under the Barbary lion, which people know as the lost lion of North Africa.
+// Endangered where it's native only: an animal threatened at home but brought in elsewhere, as a pest (title → ISO codes).
+export const ENDANGERED_ONLY_IN = { "European rabbit": ["ES", "PT"] };
+
 export const NOT_PLACES = { "African spurred tortoise": ["US"], "Sumatran tiger": ["DE", "US"], "Barbary lion": ["UG"] };
 
 // Famous animals Wikidata has no IUCN status for (subspecies, mostly): title → status item.
@@ -240,6 +243,7 @@ export const STATUS_FIXES = { "Amur leopard": "Q219127" };
 // (Coccinellidae → Ladybug). Animals a FAMOUS or NICKNAMES word points to show that word, unless listed here.
 // Title → shown name. The shown name also counts as a typed name.
 export const SHOWN = {
+  "Nordlandshest/Lyngshest": "Nordland horse",
   Ploceidae: "Weaver",
   "Lampyris noctiluca": "Glow-worm",
   "Naso (fish)": "Unicornfish",
@@ -760,7 +764,7 @@ export const FAMOUS = {
   firefly: "Firefly",
   dragonfly: "Dragonfly",
   grasshopper: "Grasshopper",
-  cricket: "Cricket",
+  cricket: "Cricket (insect)",
   mosquito: "Mosquito",
   fly: "Fly",
   housefly: "Housefly",

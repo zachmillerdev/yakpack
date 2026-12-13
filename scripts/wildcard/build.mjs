@@ -43,6 +43,7 @@ import {
   NO_PLACES,
   EVERYWHERE,
   NOT_PLACES,
+  ENDANGERED_ONLY_IN,
   NOT_PREHISTORIC,
   SECTION_REDIRECT,
   SHOWN,
@@ -58,6 +59,8 @@ import {
   COMBOS,
   COUNTRY_NAMES,
   GROUP_CATEGORIES,
+  CATEGORY_WORDS,
+  OWN_COUNTS,
   NAME_RULES,
   NAMED_AFTER_PERSON,
   PERSON_NAME,
@@ -280,21 +283,34 @@ for (const [t, title] of commonNames) if (!byTitle.has(title)) byTitle.set(title
 const lookups = [...new Set([...Object.keys(DOMESTIC), ...Object.values(FAMOUS), ...Object.values(NICKNAMES)])].filter(
   (t) => !byTitle.has(t),
 );
-const items = await cached("title-items.json", async () => {
+const itemsOf = async (titles) => {
   const out = {};
-  for (let i = 0; i < lookups.length; i += 50) {
+  for (let i = 0; i < titles.length; i += 50) {
     const data = await wikipedia({
       action: "query",
       prop: "pageprops",
       ppprop: "wikibase_item|disambiguation",
-      titles: lookups.slice(i, i + 50).join("|"),
+      titles: titles.slice(i, i + 50).join("|"),
     });
     for (const p of data.query?.pages ?? []) {
       if (p.pageprops?.wikibase_item && !("disambiguation" in p.pageprops)) out[p.title] = p.pageprops.wikibase_item;
     }
   }
   return out;
-});
+};
+const items = await cached("title-items.json", () => itemsOf(lookups));
+// Titles added to the lists since the cache was made: looked up now, and saved with the rest.
+{
+  const askedFile = path.join(CACHE, "title-items-asked.json");
+  const asked = new Set(fs.existsSync(askedFile) ? JSON.parse(fs.readFileSync(askedFile, "utf8")) : []);
+  const fresh = lookups.filter((t) => !(t in items) && !asked.has(t));
+  if (fresh.length) {
+    Object.assign(items, await itemsOf(fresh));
+    for (const t of fresh) asked.add(t);
+    fs.writeFileSync(path.join(CACHE, "title-items.json"), JSON.stringify(items));
+    fs.writeFileSync(askedFile, JSON.stringify([...asked]));
+  }
+}
 for (const [title, id] of Object.entries(items)) if (!byTitle.has(title)) byTitle.set(title, id);
 const idOf = (title) => byTitle.get(title);
 // Famous animals Wikidata has no IUCN status for (title → status item).
@@ -337,6 +353,25 @@ const views = await cached(`views-median-${month}.json`, async () => {
   console.log(`  ${Object.keys(out).length} of ${wanted.size} articles read`);
   return out;
 });
+// Lists' titles the month's file was read without (added to FAMOUS and the like since): each one's median day from
+// the per-article API, saved into the cache.
+{
+  const listed = [...new Set([...Object.keys(DOMESTIC), ...Object.values(FAMOUS), ...Object.values(NICKNAMES)])].map((t) =>
+    t.replace(/ /g, "_"),
+  );
+  const missing = listed.filter((t) => !(t in views) && byTitle.has(t.replace(/_/g, " ")));
+  for (const t of missing) {
+    const [y, m] = month.split("-");
+    const end = new Date(Date.UTC(Number(y), Number(m), 0)).getUTCDate();
+    const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(t)}/daily/${y}${m}01/${y}${m}${end}`;
+    const res = await fetch(url, { headers: { "User-Agent": AGENT } });
+    const days = res.ok ? ((await res.json()).items ?? []).map((x) => x.views) : [];
+    while (days.length < end) days.push(0);
+    views[t] = days.sort((a, b) => a - b)[Math.floor(end / 2)];
+    console.log(`  views for ${t}: ${views[t]}`);
+  }
+  if (missing.length) fs.writeFileSync(path.join(CACHE, `views-median-${month}.json`), JSON.stringify(views));
+}
 const viewsOfTitle = (title) => views[title.replace(/ /g, "_")] ?? 0;
 const viewsOf = (id) => (animals.has(id) ? viewsOfTitle(animals.get(id).title) : 0);
 const read = (id) => animals.has(id) && animals.get(id).title.replace(/ /g, "_") in views;
@@ -489,8 +524,17 @@ const c = {
   isEnglish,
 };
 const prehistoric = new Set();
+// A living group category's own group (Rodentia for Rodent), which isn't an answer to it: "Rodent" doesn't name a
+// rodent. Only for a category that's one group: one made of several counts each (Owl is a Bird of prey). A prehistoric
+// one's groups are its members' (Pterosaur is a Prehistoric reptile), so it has only its CATEGORY_WORDS.
+const ownGroups = new Map();
 for (const [id, title, rule, opts] of GROUP_CATEGORIES) {
-  members.set(id, rule(c));
+  const used = new Set();
+  const s = rule({ ...c, g: (name) => (used.add(GROUPS[name]), g(name)) });
+  members.set(id, s);
+  const taken = inter(used, s);
+  const one = !opts?.prehistoric && !OWN_COUNTS.has(id) && taken.size === 1;
+  ownGroups.set(id, union(one ? taken : new Set(), titled(...(CATEGORY_WORDS[id] ?? []))));
   categories.push({ id, title, kind: opts?.prehistoric ? "prehistoric" : "group" });
   if (opts?.prehistoric) prehistoric.add(id);
 }
@@ -543,6 +587,20 @@ for (const [w, groupName] of Object.entries(WORDMAP)) {
   for (const cat of livingGroups) if (inter(gs, members.get(cat)).size >= DOMESTIC_SHARE * gs.size) members.get(cat).add(id);
 }
 console.log(`  ${groupWords.size} group words`);
+
+// A Latin group people know by a word (Batomorphi, "ray"; Columbidae, "pigeon") is read as much as its best-known
+// animal at least: its Latin article is little read, but the word shouldn't score more than a stingray.
+for (const title of new Set([...Object.keys(SHOWN), ...Object.values(FAMOUS)])) {
+  const id = idOf(title);
+  const a = animals.get(id);
+  if (!a?.sci || !a.rank || ["species", "subspecies"].includes(a.rank) || stripNote(a.title).toLowerCase() !== a.sci.toLowerCase())
+    continue;
+  const best = Math.max(0, ...[...below([id])].filter((m) => m !== id && !pre.has(m)).map(viewsOf));
+  if (best > viewsOf(id)) {
+    if (process.env.SHOW_GROUP_VIEWS) console.log(`  ${title}: ${viewsOf(id)} → ${best}`);
+    views[a.title.replace(/ /g, "_")] = best;
+  }
+}
 
 // ── 4. Breeds ──────────────────────────────────────────────────────────
 const breedOf = new Map(); // breed id → the animal it counts as
@@ -706,6 +764,15 @@ const DATELINE = new Set([
   "Kiribati",
   "Marshall Islands",
 ]);
+const OVERSEAS = [
+  ["France", "FR"],
+  ["Netherlands", "NL"],
+];
+const EUROPE = new Set(
+  "Aland|Albania|Andorra|Austria|Belarus|Belgium|Bosnia and Herzegovina|Bulgaria|Croatia|Czech Republic|Denmark|Estonia|Finland|France|Germany|Gibraltar|Greece|Guernsey|Hungary|Ireland|Isle of Man|Italy|Jersey|Kosovo|Latvia|Liechtenstein|Lithuania|Luxembourg|Macedonia|Moldova|Monaco|Montenegro|Netherlands|Norway|Poland|Portugal|Republic of Serbia|Romania|Russia|San Marino|Slovakia|Slovenia|Spain|Sweden|Switzerland|Ukraine|United Kingdom|Vatican".split(
+    "|",
+  ),
+);
 const wrapped = (names) =>
   names.some((n) => DATELINE.has(n)) &&
   names.includes("Bolivia") &&
@@ -726,6 +793,11 @@ for (const [species, all] of Object.entries(birdRanges)) {
     names = names.filter((n) => !LANDLOCKED.has(n));
   }
   if (!names.some((n) => NORTH_ATLANTIC.has(n))) names = names.filter((n) => n !== "Norway");
+  // BirdLife's France and Netherlands take in their lands overseas (French Guiana, Réunion, Bonaire): a bird counts for
+  // them only if it's in Europe too, or people have seen it there (5+ GBIF sightings, which count those lands apart).
+  for (const [n, iso] of OVERSEAS)
+    if (names.includes(n) && !names.some((m) => m !== n && EUROPE.has(m)) && (sightings[id]?.[iso] ?? 0) < 5)
+      names = names.filter((m) => m !== n);
   for (const n of names) {
     const iso = BIRDLIFE_NAMES[n] ?? isoOf.get(n);
     if (iso) {
@@ -1050,10 +1122,17 @@ const placeName = (iso) =>
 // Pets and farm animals are in every place (but Antarctica), added only now so the groups above them (Canidae,
 // Bovid) don't spread to every place too.
 for (const id of keptEverywhere) for (const iso of PLACES) if (iso !== "AQ") placeAdd(iso, id);
+const notNativeIn = (iso) =>
+  new Set(
+    Object.entries(ENDANGERED_ONLY_IN)
+      .filter(([, isos]) => !isos.includes(iso))
+      .map(([title]) => idOf(title)),
+  );
+for (const title of Object.keys(ENDANGERED_ONLY_IN)) if (!idOf(title)) throw new Error(`ENDANGERED_ONLY_IN: no animal titled ${title}`);
 const placeKinds = (iso, ids) => {
   const clears = ([, , rule]) => {
     // Pets and farm animals don't help a place over the bar.
-    const [known, famous] = fame(minus(rule(ids, c), keptEverywhere));
+    const [known, famous] = fame(minus(rule(ids, c), keptEverywhere, notNativeIn(iso)));
     return known >= PLACE_BAR.known && famous >= PLACE_BAR.famous;
   };
   const picked = [...PLACE_KINDS, ENDANGERED_PLACE].filter(clears).concat(NARROW_PLACE_KINDS.filter(clears).slice(0, 1));
@@ -1066,7 +1145,9 @@ for (const iso of [...PLACES].sort((a, b) => placeName(a).localeCompare(placeNam
   const ids = place.get(iso) ?? new Set();
   for (const [kind, prefix, rule] of placeKinds(iso, ids)) {
     const id = `${kind}-of-${iso.toLowerCase()}`;
-    members.set(id, rule(ids, c));
+    // A place's endangered animals: not its pets (the Golden hamster is endangered, but only in the wild in Syria),
+    // nor an animal endangered only at home (ENDANGERED_ONLY_IN).
+    members.set(id, kind === "endangered" ? minus(rule(ids, c), keptEverywhere, notNativeIn(iso)) : rule(ids, c));
     categories.push({ id, title: `${prefix} ${placeName(iso)}`, kind: "place", country: iso });
   }
 }
@@ -1204,8 +1285,10 @@ const latinTitle = (id) => {
 };
 const aboveGenus = (id) => !GENUS_OR_BELOW.has(animals.get(id).rank);
 const shown = new Map();
+const keptByTitle = new Map([...keep].map((id) => [animals.get(id).title, id]));
 for (const [title, name] of Object.entries(SHOWN)) {
-  const id = idOf(title);
+  // Breeds aren't in idOf's titles (Nordlandshest/Lyngshest): by their kept titles.
+  const id = keptByTitle.get(title) ?? idOf(title);
   if (id && keep.has(id)) shown.set(id, name);
   else console.log(`  SHOWN: no kept animal titled ${title}`);
 }
@@ -1256,7 +1339,9 @@ const placeCategory = (cat) => cat.kind === "place" || cat.id.includes("-of-");
 const finalMembers = new Map(
   categories.map((cat) => [
     cat.id,
-    [...members.get(cat.id)].filter((id) => keep.has(id) && !tooBroad.has(id) && !(placeCategory(cat) && latinGroup(id))),
+    [...members.get(cat.id)].filter(
+      (id) => keep.has(id) && !tooBroad.has(id) && !ownGroups.get(cat.id)?.has(id) && !(placeCategory(cat) && latinGroup(id)),
+    ),
   ]),
 );
 const passes = (cat) => {
@@ -1302,9 +1387,11 @@ const categoryList = categories
       const e = Math.min(exotic, Math.floor(r / 2));
       if (f < famous || cm < common) tiers = [f, cm, r, e];
     }
+    const own = [...(ownGroups.get(cat.id) ?? [])].filter((id) => index.has(id)).map((id) => index.get(id));
     return {
       ...cat,
       ...(group && { group }),
+      ...(own.length && { own }),
       ...(tiers && { tiers }),
       ...(retired.has(cat.id) && { retired: true }),
       count: s.length,
@@ -1336,6 +1423,14 @@ const rows = kept.map((id, i) => {
   if (countsAs.has(id)) row.push(index.get(countsAs.get(id)));
   return row;
 });
+// A title whose word no kept animal has (Roosterfish's went to its family, which isn't kept) is the animal's own name.
+for (let k = notTitled.length - 1; k >= 0; k--) {
+  const i = notTitled[k];
+  const own = normalize(stripNote(animals.get(kept[i]).title));
+  if (!index.has(owner.get(own)?.[2]) && !blocked.has(own)) {
+    notTitled.splice(k, 1);
+  }
+}
 // English words aren't typos of an animal (stallion isn't Stellion, a lizard; house isn't Horse): the game takes a typo
 // as the name it's closest to, so English words that aren't names are blocked, as baby names are. TYPO_WORDS are
 // words that are typos people make (hoarse).
@@ -1414,6 +1509,16 @@ for (const [word, ids] of lookalikes) {
   const more = [...ids].filter((id) => keep.has(id) && id !== first).sort((a, b) => viewsOf(b) - viewsOf(a));
   const list = [...new Set([...(also[n] ?? []), ...more.map((id) => index.get(id))])];
   if (list.length) also[n] = list;
+}
+// A title whose word is another animal's (Beluga, the sturgeon; Harrier, the dog) is tried when that one doesn't fit:
+// for animals people read about, not a genus sharing its family's word or an obscure namesake (Shark, a moth).
+for (const i of notTitled) {
+  const title = animals.get(kept[i]).title;
+  if (viewsOf(kept[i]) < 15 || /\((genus|subgenus|family|subfamily|order|tribe|[A-Z][a-z]+)\)$/.test(title)) continue;
+  const n = normalize(stripNote(title));
+  const first = index.get(owner.get(n)?.[2]);
+  if (first == null || first === i) continue;
+  also[n] = [...new Set([...(also[n] ?? []), i])];
 }
 const shownOut = Object.fromEntries([...shown].map(([id, name]) => [index.get(id), name]));
 fs.writeFileSync(

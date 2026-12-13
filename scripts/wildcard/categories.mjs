@@ -152,6 +152,18 @@ export const BREED_CATEGORIES = [
   ["cat-breed", "Cat breed", "Q43577"],
 ];
 // Filed as breeds in Wikidata but not breeds: mixed or no breed, and a mutation. They still count as dogs and cats.
+// The word a group category is named for, where it isn't one of the category's own groups (those are found from its
+// rule): not an answer to its own category, as "Too broad" ("Monkey" for Monkey). Category id → titles.
+// Categories whose own group still counts: Penguin has too few known penguins without it.
+export const OWN_COUNTS = new Set(["penguin"]);
+export const CATEGORY_WORDS = {
+  monkey: ["Monkey"],
+  snake: ["Snake"],
+  lizard: ["Lizard"],
+  dinosaur: ["Dinosaur"],
+  pterosaur: ["Pterosaur"],
+};
+
 export const NOT_BREEDS = new Set([
   "Mongrel",
   "African village dog",
@@ -161,6 +173,7 @@ export const NOT_BREEDS = new Set([
   "Domestic long-haired cat",
   "Rex mutation",
   "Squitten",
+  "List of U.S. state dogs",
 ]);
 
 // ── Conservation and traits ───────────────────────────────────────────

@@ -186,7 +186,7 @@ const CASES: [string, string, string | null][] = [
   ["no-backbone", "tapeworm", "Tapeworm"],
   // A Latin group isn't an answer for a place, only in its own group.
   ["mammal-of-ke", "felidae", null],
-  ["cat-family", "felidae", "Felidae"],
+  ["cat-family", "felidae", null],
   ["reptile", "snake", "Snake"],
   ["no-backbone", "snake", null],
   ["no-backbone", "starfish", "Starfish"],
@@ -389,6 +389,31 @@ describe("guesses", () => {
     expect(animals.judge("pinto", "horse-breed").result).toBe("unknown");
   });
 
+  it("calls a category's own name too broad", () => {
+    for (const [typed, id] of [
+      ["snake", "snake"],
+      ["dinosaur", "dinosaur"],
+      ["rodent", "rodent"],
+      ["monkey", "monkey"],
+      ["pinniped", "seal"],
+      ["ray", "ray"],
+    ])
+      expect(animals.judge(typed, id).result, typed).toBe("too-broad");
+    expect(animals.judge("snake", "reptile").result).toBe("counted");
+  });
+
+  it("tries the other animal a name means when the first doesn't fit", () => {
+    expect(animals.judge("beluga", "fish")).toMatchObject({ result: "counted", animal: { name: "Beluga" } });
+    expect(animals.judge("harrier", "dog-breed")).toMatchObject({ result: "counted", animal: { name: "Harrier" } });
+    expect(animals.judge("roosterfish", "fish").result).toBe("counted");
+    expect(animals.judge("shark", "insect").result).toBe("no-fit");
+  });
+
+  it("scores ray and cricket as the animals people mean", () => {
+    expect(animals.judge("ray", "fish")).toMatchObject({ result: "counted", points: TIERS[2].points });
+    expect(animals.judge("cricket", "insect")).toMatchObject({ result: "counted", points: TIERS[2].points });
+  });
+
   it("says what doesn't fit by its English name, not a Latin card's", () => {
     const g = animals.judge("Giant centipede", "mammal");
     expect(g.result === "no-fit" && g.animal.name).toBe("Giant centipede");
@@ -480,6 +505,31 @@ describe("the categories", () => {
     expect(animals.judge("mutt", "dog-breed").result).toBe("no-fit");
     expect(animals.judge("mutt", "mammal").result).toBe("counted");
     expect(animals.judge("moggy", "cat-breed").result).toBe("no-fit");
+  });
+
+  it("keep pets, pests and groups out of endangered lists", () => {
+    for (const [typed, id] of [
+      ["golden hamster", "endangered-of-au"],
+      ["european rabbit", "endangered-of-nz"],
+      ["earthworm", "endangered"],
+      ["ape", "endangered"],
+    ])
+      expect(animals.judge(typed, id).result, `${typed} in ${id}`).toBe("no-fit");
+    expect(animals.judge("european rabbit", "endangered-of-es").result).toBe("counted");
+  });
+
+  it("keep South American birds out of France", () => {
+    for (const typed of ["harpy eagle", "toucan", "hoatzin"]) expect(animals.judge(typed, "animal-of-fr").result, typed).toBe("no-fit");
+    expect(animals.judge("european robin", "animal-of-fr").result).toBe("counted");
+  });
+
+  it("keep list pages out of breeds", () => {
+    expect(
+      animals
+        .answersIn("dog-breed")
+        .flat()
+        .some((a) => a.name.startsWith("List of")),
+    ).toBe(false);
   });
 
   it("count sea cows as marine mammals", () => {
