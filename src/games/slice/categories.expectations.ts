@@ -89,8 +89,8 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Shrek", "Madagascar", "How to Train Your Dragon", "Kung Fu Panda 3", "Puss in Boots", "Shrek 3", "Shrek 4"],
   },
   "netflix-movies": {
-    ok: { "kpop demon hunters": "KPop Demon Hunters", "k-pop demon hunters": "KPop Demon Hunters", "red notice": "Red Notice", "carry on": "Carry-On", "dont look up": "Don't Look Up", "adam project": "The Adam Project", "bird box": "Bird Box", "back in action": "Back in Action", "leave the world behind": "Leave the World Behind", "leave world behind": "Leave the World Behind" },
-    no: ["The Gray Man", "Extraction", "Glass Onion", "Bird"],
+    ok: { "kpop demon hunters": "KPop Demon Hunters", "k-pop demon hunters": "KPop Demon Hunters", "red notice": "Red Notice", "carry on": "Carry-On", "dont look up": "Don't Look Up", "adam project": "The Adam Project", "bird box": "Bird Box", "back in action": "Back in Action", swapped: "Swapped" },
+    no: ["The Gray Man", "Extraction", "Glass Onion", "Bird", "Leave the World Behind", "War Machine"],
   },
   "highest-grossing-actors": {
     ok: { "tom holland": "Tom Holland", holland: "Tom Holland", "zoe saldana": "Zoe Saldaña", scarjo: "Scarlett Johansson", "scarlet johanson": "Scarlett Johansson", "chris pratt": "Chris Pratt", "samuel jackson": "Samuel L. Jackson", "samuel l jackson": "Samuel L. Jackson", rdj: "Robert Downey Jr.", "robert downey": "Robert Downey Jr.", cruise: "Tom Cruise", hemsworth: "Chris Hemsworth" },
@@ -455,7 +455,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Suicide", "Liver disease", "Flu", "Pneumonia", "COVID-19", "Homicide", "Old age", "Overdoses", "Car crashes", "Dementia"],
   },
   "twitch-followers": {
-    ok: { kaicenat: "KaiCenat", "kai cenat": "KaiCenat", ibai: "Ibai", ninja: "Ninja", "tyler blevins": "Ninja", auronplay: "Auronplay", "auron play": "Auronplay", rubius: "Rubius", elrubius: "Rubius", xqc: "xQc", easyliker: "EasyLiker (TheGrefg)", thegrefg: "EasyLiker (TheGrefg)", grefg: "EasyLiker (TheGrefg)" },
+    ok: { kaicenat: "KaiCenat", "kai cenat": "KaiCenat", ibai: "Ibai", ninja: "Ninja", "tyler blevins": "Ninja", auronplay: "Auronplay", "auron play": "Auronplay", rubius: "Rubius", elrubius: "Rubius", xqc: "xQc", easyliker: "EasyLiker", thegrefg: "TheGrefg", grefg: "TheGrefg" },
     no: ["Tfue", "Shroud", "Pokimane", "Juansguarnizo", "IShowSpeed", "Jynxzi", "Summit1g", "TimTheTatman", "DrDisrespect"],
   },
   // ── Pop culture (November 2026) ──
