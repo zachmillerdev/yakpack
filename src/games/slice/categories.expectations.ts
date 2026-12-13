@@ -888,6 +888,14 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["2010s", "Tens", "1950s", "50s", "Fifties", "1940s", "40s", "Forties"],
   },
 
+  "domain-endings": {
+    ok: { ".cn": ".cn", cn: ".cn", china: ".cn", ".de": ".de", germany: ".de", ".net": ".net", net: ".net", ".org": ".org", org: ".org", ".uk": ".uk", ".co.uk": ".uk", uk: ".uk", ".xyz": ".xyz", xyz: ".xyz", ".ru": ".ru", russia: ".ru", ".top": ".top" },
+    no: [".com", "com", ".nl", ".io", ".info", ".br", ".edu", ".gov", ".co", ".ai"],
+  },
+  "county-names": {
+    ok: { washington: "Washington", "washington county": "Washington", jefferson: "Jefferson", jeferson: "Jefferson", franklin: "Franklin", jackson: "Jackson", lincoln: "Lincoln", "lincoln county": "Lincoln", madison: "Madison", clay: "Clay / Montgomery / Union", montgomery: "Clay / Montgomery / Union", "montgomery county": "Clay / Montgomery / Union", union: "Clay / Montgomery / Union" },
+    no: ["Marion", "Monroe", "Greene", "Wayne", "Grant", "Warren", "Adams", "Orange", "Cook", "County"],
+  },
 };
 
 /**
@@ -1650,4 +1658,20 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["France", "Syria", "Nepal", "Iran", "South Korea"],
   },
 
+  "farms-by-state": {
+    ok: { Texas: "Texas", Missouri: "Missouri", Iowa: "Iowa", Minnesota: "Minnesota" },
+    no: ["California", "Tennessee", "Wisconsin", "Nebraska", "Kansas"],
+  },
+  "international-feature-oscars": {
+    ok: { Italy: "Italy", France: "France", Germany: "Germany", "West Germany": "Germany", "Soviet Union": "Soviet Union", Netherlands: "Netherlands" },
+    no: ["Japan", "Hungary", "Argentina", "Russia", "Mexico", "Iran"],
+  },
+  "nobel-literature-countries": {
+    ok: { France: "France", "United Kingdom": "United Kingdom", Sweden: "Sweden", Poland: "Poland" },
+    no: ["Russia", "Ireland", "Norway", "Canada", "Denmark"],
+  },
+  "chess-grandmasters": {
+    ok: { Russia: "Russia", "United States": "United States", India: "India", Serbia: "Serbia" },
+    no: ["China", "Poland", "Hungary", "Israel", "Netherlands", "Norway"],
+  },
 };

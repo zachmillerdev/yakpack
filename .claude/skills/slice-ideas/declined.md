@@ -51,6 +51,11 @@ passed over or dropped, with the date.
 - Most important problem facing the country: Gallup's October 2026 article names only the top 5 or so; the full list
   is in an embed we can't read (2026-11-29).
 
+- Olympic sports with the most athletes at Paris 2024: no single per-sport table; sources disagree and "sport" is
+  ambiguous (aquatics vs swimming) (2026-12-13).
+- Most-owned board games on BoardGameGeek: no published counts; BGG's API needs a registered token (2026-12-13).
+- Planets with the strongest surface gravity: not a Slice shape, as the answers are just all 8 planets (2026-12-13).
+
 ## Lopsided or too tied: don't suggest
 
 One answer over ~45%, or a tie for last too big to combine.
@@ -136,3 +141,10 @@ May be offered once more, marked "(passed before)". Passed twice: don't offer ag
   Americans spend the most on, after the winter holidays; Best-selling fiction authors; College football programs
   with the most wins; Marathons with the most finishers; Largest snakes; Hottest chili peppers; Largest big cats by
   weight
+
+**Passed once, 2026-12-13 (researched round)**
+
+- Most distant spacecraft from Earth; Countries that sent the most athletes to Paris 2024; US states with the most
+  craft breweries; US states with the most Walmart stores; US states with the most Waffle Houses; Longest-serving US
+  senators; Longest speeches in US Senate history; Presidential libraries with the most visitors; Most common US birds
+  (landbirds); Most common US trees; Longest-running West End shows. All had solid data when checked.
