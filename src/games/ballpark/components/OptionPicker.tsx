@@ -34,6 +34,8 @@ interface Props {
   errorClassName?: string;
   /** Waiting on the server for the last pick: the button can't be pressed, and shows a spinner after a moment. */
   busy?: boolean;
+  /** Keep the focus in the box when the button's tapped (and a phone's keyboard open), for the next pick. */
+  keepFocus?: boolean;
 }
 
 /** A text box that suggests options (countries, presidents) as you type. Only real options can be locked in. */
@@ -48,6 +50,7 @@ export default function OptionPicker({
   hints = false,
   errorClassName = "",
   busy = false,
+  keepFocus = false,
 }: Props) {
   const picker: PickList = list ?? { ...PICKERS[kind!], alphabetical: kind === "country" };
   const findOption = (t: string) => findIn(picker.options, t);
@@ -151,6 +154,9 @@ export default function OptionPicker({
             aria-autocomplete="list"
             aria-activedescendant={suggestions.length ? `${listId}-${active}` : undefined}
             autoComplete="off"
+            // Names, not words: iPhones would "correct" a half-typed one ("Tay" to "Yay").
+            autoCorrect="off"
+            spellCheck={false}
             autoFocus
             placeholder={picker.placeholder}
             value={text}
@@ -193,7 +199,9 @@ export default function OptionPicker({
             </ul>
           )}
         </div>
-        <BusyButton busy={busy}>{submitLabel}</BusyButton>
+        <BusyButton busy={busy} keepFocus={keepFocus}>
+          {submitLabel}
+        </BusyButton>
       </div>
       {error && (
         <p className={`${ui.error} ${errorClassName}`} role="alert">

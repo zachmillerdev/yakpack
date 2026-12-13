@@ -142,6 +142,7 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
             hideLabel
             inline
             hints
+            keepFocus
           />
         </div>
       )}

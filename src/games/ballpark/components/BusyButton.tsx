@@ -10,16 +10,26 @@ export default function BusyButton({
   className = `${ui.btn} ${ui.primary}`,
   type = "submit",
   onClick,
+  keepFocus = false,
   children,
 }: {
   busy?: boolean;
   className?: string;
   type?: "submit" | "button";
   onClick?: () => void;
+  /** Leave the focus where it is (the text box, so a phone's keyboard stays open for the next guess). */
+  keepFocus?: boolean;
   children: ReactNode;
 }) {
   return (
-    <button className={`${className} ${ui.lateBusy}`} type={type} disabled={busy} aria-busy={busy || undefined} onClick={onClick}>
+    <button
+      className={`${className} ${ui.lateBusy}`}
+      type={type}
+      disabled={busy}
+      aria-busy={busy || undefined}
+      onClick={onClick}
+      onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
+    >
       <span className={ui.lateBusyLabel}>{children}</span>
       {busy && (
         <span className={ui.lateBusySpin} aria-hidden="true">

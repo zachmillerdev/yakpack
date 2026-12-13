@@ -572,6 +572,7 @@ function Turns({
                       return null;
                     }}
                     busy={sending && !race}
+                    keepFocus={keepTyping}
                     onPick={(pick) => guess({ type: "guess", pick })}
                   />
                 ) : (
@@ -928,7 +929,9 @@ function FreeGuess({
             setError(null);
           }}
         />
-        <BusyButton busy={busy}>Guess</BusyButton>
+        <BusyButton busy={busy} keepFocus={keepFocus}>
+          Guess
+        </BusyButton>
       </div>
       {error && (
         <p className={`${ui.error} ${styles.bubble}`} role="alert">

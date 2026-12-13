@@ -36,6 +36,11 @@
   color-scheme: dark;
 }
 
+/* Behind the page too (above it under a phone's status bar, and where it bounces past the end), so it's never white. */
+:global(html):has(.page) {
+  background: #0e131a;
+}
+
 /* What's picked (with the keyboard, or a TV remote's arrows): a butter ring with a soft glow, following the corners.
    (A ring of shadow, not an outline: older TV browsers draw an outline as a plain rectangle.) */
 .page a:focus-visible {

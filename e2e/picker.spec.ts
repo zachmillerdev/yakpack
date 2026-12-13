@@ -32,3 +32,16 @@ test("a finger-sized tap anywhere on the pick list picks the option there", asyn
   await tap((l, o) => [l.x + l.width / 2, l.y + l.height - 2, o.length - 1]); // the padding under the last
   await tap((l, o) => [l.x + 2, o[1].y + o[1].height / 2, 1]); // the padding at its side
 });
+
+test("tapping Add keeps the box focused, so a phone's keyboard stays open for the next pick", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "Touch only");
+  const day = await page.request.get("/").then(async (r) => (await r.text()).match(/"day":"([\d-]+)"/)![1]);
+  await page.goto(`/offside/daily/${day}`);
+  const start = page.getByRole("button", { name: "Start" });
+  if (await start.isVisible({ timeout: 3000 }).catch(() => false)) await start.click();
+  const box = page.getByRole("combobox");
+  await box.fill("ma");
+  await page.getByRole("listbox").getByRole("option").first().tap();
+  await page.getByRole("button", { name: "Add" }).tap();
+  await expect(page.getByPlaceholder(/2nd player/)).toBeFocused();
+});

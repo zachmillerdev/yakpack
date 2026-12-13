@@ -96,7 +96,10 @@
   outline: none;
   background: none;
   color: var(--chalk);
-  font: 600 2.4rem/1.15 var(--f-body);
+  /* A fixed height (Safari sizes a text box by its font), so the smaller hint below keeps the box the same height and
+     Lock it in doesn't jump down when you start typing. */
+  height: 2.76rem;
+  font: 600 2.4rem/2.76rem var(--f-body);
   font-variant-numeric: tabular-nums;
   text-align: center;
   caret-color: var(--amber);
