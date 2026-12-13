@@ -409,6 +409,18 @@ describe("guesses", () => {
     expect(animals.judge("shark", "insect").result).toBe("no-fit");
   });
 
+  it("scores a name for two animals as the one it names (Abyssinian, the horse breed)", () => {
+    expect(animals.judge("abyssinian", "horse-breed")).toMatchObject({ result: "counted", points: TIERS[3].points });
+  });
+
+  it("takes other spellings of an animal's name", () => {
+    expect(animals.judge("narwal", "whale")).toMatchObject({ result: "counted", animal: { name: "Narwhal" } });
+    expect(animals.judge("tuatera", "reptile")).toMatchObject({ result: "counted", animal: { name: "Tuatara" } });
+    expect(animals.judge("cayman", "crocodile").result).toBe("counted");
+    // A misspelling shows the card's own name.
+    expect(animals.judge("titanboa", "prehistoric")).toMatchObject({ result: "counted", animal: { name: "Titanoboa" } });
+  });
+
   it("scores ray and cricket as the animals people mean", () => {
     expect(animals.judge("ray", "fish")).toMatchObject({ result: "counted", points: TIERS[2].points });
     expect(animals.judge("cricket", "insect")).toMatchObject({ result: "counted", points: TIERS[2].points });
@@ -519,8 +531,30 @@ describe("the categories", () => {
   });
 
   it("keep South American birds out of France", () => {
-    for (const typed of ["harpy eagle", "toucan", "hoatzin"]) expect(animals.judge(typed, "animal-of-fr").result, typed).toBe("no-fit");
+    for (const typed of ["harpy eagle", "toucan", "hoatzin", "hummingbird", "macaw"])
+      expect(animals.judge(typed, "animal-of-fr").result, typed).toBe("no-fit");
+    expect(animals.judge("hummingbird", "animal-of-nl").result).toBe("no-fit");
     expect(animals.judge("european robin", "animal-of-fr").result).toBe("counted");
+  });
+
+  it("keep animals brought in elsewhere out of those places' endangered lists", () => {
+    for (const [typed, id] of [
+      ["barbary sheep", "endangered-of-es"],
+      ["burmese python", "endangered-of-us"],
+      ["sambar deer", "endangered-of-au"],
+    ])
+      expect(animals.judge(typed, id).result, `${typed} in ${id}`).toBe("no-fit");
+    expect(animals.judge("sambar deer", "endangered-of-in").result).toBe("counted");
+  });
+
+  it("count tarantulas only where real tarantulas live", () => {
+    expect(animals.judge("tarantula", "animal-of-gb").result).toBe("no-fit");
+    expect(animals.judge("tarantula", "animal-of-mx").result).toBe("counted");
+  });
+
+  it("don't count Homo, the genus people are in, as prehistoric", () => {
+    expect(animals.judge("homo", "prehistoric-mammal").result).toBe("no-fit");
+    expect(animals.judge("homo erectus", "prehistoric-mammal").result).toBe("counted");
   });
 
   it("keep list pages out of breeds", () => {

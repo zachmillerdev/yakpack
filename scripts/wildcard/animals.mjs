@@ -231,8 +231,21 @@ for (const [title, isos] of Object.entries(EXTRA_PLACES_BY_ANIMAL))
 
 // Sightings that are pets or zoo animals, though they pass the bar (title → ISO codes).
 // GBIF files Central African lions under the Barbary lion, which people know as the lost lion of North Africa.
+// Animals named for a group they aren't in, so they don't give the group's word their places (the Atypical tarantula,
+// a purseweb spider of northern Europe, isn't a tarantula).
+export const NOT_KIN = ["Atypical tarantula"];
+
 // Endangered where it's native only: an animal threatened at home but brought in elsewhere, as a pest (title → ISO codes).
-export const ENDANGERED_ONLY_IN = { "European rabbit": ["ES", "PT"] };
+export const ENDANGERED_ONLY_IN = {
+  "European rabbit": ["ES", "PT"],
+  "Barbary sheep": ["MA", "DZ", "TN", "LY", "EG", "SD", "TD", "NE", "ML", "MR"],
+  "Burmese python": ["IN", "BD", "NP", "MM", "TH", "KH", "LA", "VN", "CN", "MY", "ID"],
+  "Sambar deer": ["IN", "LK", "NP", "BD", "BT", "MM", "TH", "KH", "LA", "VN", "MY", "ID", "CN", "TW", "PH"],
+  "Javan rusa": ["ID", "TL"],
+  "Scimitar oryx": ["TD", "NE"],
+  "Java sparrow": ["ID"],
+  "Przewalski's horse": ["MN", "CN", "KZ"],
+};
 
 export const NOT_PLACES = { "African spurred tortoise": ["US"], "Sumatran tiger": ["DE", "US"], "Barbary lion": ["UG"] };
 
@@ -693,6 +706,7 @@ export const FAMOUS = {
   crocodile: "Crocodile",
   alligator: "Alligator",
   caiman: "Caiman",
+  cayman: "Caiman",
   gharial: "Gharial",
   turtle: "Turtle",
   tortoise: "Tortoise",
@@ -923,6 +937,7 @@ export const JUNK_REDIRECT =
 // Not prehistoric, though Wikipedia files them with fossils: living groups first described from fossils, and animals
 // that died out in modern times with no IUCN status.
 export const NOT_PREHISTORIC = [
+  "Homo",
   "Plover",
   "Limulus",
   "Microbiotheria",
@@ -948,7 +963,7 @@ export const NOT_PREHISTORIC = [
 // English words that still take typos, as old spellings of an animal (holibut: Halibut) or a typo people make (hoarse:
 // Horse). The build blocks other English words from taking typos (see build.mjs).
 export const TYPO_WORDS = new Set(
-  "hoarse horsey horsy doggo cicala cicalas tuateras markhoor nilgau quezal quezals albicore albicores holibut holibuts chamoix agouty agouties echidnae megapod megapods turacou tamandu tamandus".split(
+  "hoarse horsey horsy doggo cicala cicalas tuatera tuateras narwal narwals markhoor nilgau quezal quezals albicore albicores holibut holibuts chamoix agouty agouties echidnae megapod megapods turacou tamandu tamandus".split(
     " ",
   ),
 );

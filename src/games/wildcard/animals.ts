@@ -99,6 +99,9 @@ export function normalizeName(s: string): string {
 /** "Crane (bird)" → "Crane" */
 export const displayName = (title: string) => title.replace(/\s*\(.*\)$/, "");
 
+/** Whether a name is another spelling of a card's name (Titanboa, Titanoboa): 2 edits or fewer apart. */
+const isSpelling = (name: string, card: string) => distance(name, normalizeName(card), 2) <= 2;
+
 /** A typo's two closest animals at the same distance: the most read wins only if it's read this many times more. */
 const TYPO_LEAD = 10;
 
@@ -195,6 +198,7 @@ export function parseAnimals(file: AnimalsFile): Animals {
    */
   const inEnglish = (animal: Animal, match: { i: number; name: string; latin?: boolean }, typed: string): Animal => {
     if (animal.index !== match.i || match.latin || !rows[match.i][4].includes(normalizeName(animal.name))) return animal;
+    if (isSpelling(match.name, animal.name)) return animal;
     const name = normalizeName(typed) === match.name ? typed.trim().replace(/\s+/g, " ") : match.name;
     return { ...animal, name: name[0].toUpperCase() + name.slice(1) };
   };
@@ -207,14 +211,15 @@ export function parseAnimals(file: AnimalsFile): Animals {
     let animal = all[i];
     let answer = answerFor(animal, categoryId);
     // A word for more than one animal (buffalo): the first of the others that fits. It scores as the word's own
-    // animal would at most, so a vague "robin" isn't worth a rare robin's points.
+    // animal would at most, so a vague "robin" isn't worth a rare robin's points, unless it's the other's own name
+    // (Abyssinian, the horse breed, scores as the horse, not the cat).
     let views = answer?.views ?? 0;
     const key = normalizeName(typed);
     for (const j of also[key] ?? singulars(key).flatMap((s) => also[s] ?? [])) {
       if (answer) break;
       const other = answerFor(all[j], categoryId);
       if (other) {
-        views = Math.max(other.views, animal.views);
+        views = normalizeName(other.name) === key ? other.views : Math.max(other.views, animal.views);
         [animal, answer] = [all[j], other];
       }
     }
@@ -233,11 +238,13 @@ export function parseAnimals(file: AnimalsFile): Animals {
         return { result: "no-fit", animal: inEnglish(animal, match, typed) };
       if (!test(normalizeName(answer.name), words)) answer = { ...answer, name: match.name[0].toUpperCase() + match.name.slice(1) };
     } else if (
-      // A Latin card typed by an English name (stonefish for Synanceia) shows the name typed.
+      // A Latin card typed by an English name (stonefish for Synanceia) shows the name typed, but not a misspelling
+      // of its own (Titanboa for Titanoboa).
       answer.index === match.i &&
       !match.latin &&
       !rows[match.i][4].includes(match.name) &&
-      rows[match.i][4].includes(normalizeName(answer.name))
+      rows[match.i][4].includes(normalizeName(answer.name)) &&
+      !isSpelling(match.name, answer.name)
     )
       answer = { ...answer, name: match.name[0].toUpperCase() + match.name.slice(1) };
     const tier = isPlace(categoryId) && everywhere.has(answer.index) ? 0 : tierOf(views, getCategory(categoryId)?.tiers);

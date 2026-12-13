@@ -44,6 +44,7 @@ import {
   EVERYWHERE,
   NOT_PLACES,
   ENDANGERED_ONLY_IN,
+  NOT_KIN,
   NOT_PREHISTORIC,
   SECTION_REDIRECT,
   SHOWN,
@@ -764,6 +765,10 @@ const DATELINE = new Set([
   "Kiribati",
   "Marshall Islands",
 ]);
+const seenIn = (id, iso) => {
+  const n = sightings[id]?.[iso] ?? 0;
+  return n >= 50 && n >= 0.02 * Object.values(sightings[id] ?? {}).reduce((a, b) => a + b, 0);
+};
 const OVERSEAS = [
   ["France", "FR"],
   ["Netherlands", "NL"],
@@ -794,9 +799,10 @@ for (const [species, all] of Object.entries(birdRanges)) {
   }
   if (!names.some((n) => NORTH_ATLANTIC.has(n))) names = names.filter((n) => n !== "Norway");
   // BirdLife's France and Netherlands take in their lands overseas (French Guiana, Réunion, Bonaire): a bird counts for
-  // them only if it's in Europe too, or people have seen it there (5+ GBIF sightings, which count those lands apart).
+  // them only if it's in Europe too, or people often see it there (50+ GBIF sightings and 2%+ of its own, GBIF counting
+  // those lands apart; a few escaped macaws don't count).
   for (const [n, iso] of OVERSEAS)
-    if (names.includes(n) && !names.some((m) => m !== n && EUROPE.has(m)) && (sightings[id]?.[iso] ?? 0) < 5)
+    if (names.includes(n) && !names.some((m) => EUROPE.has(m) && !OVERSEAS.some(([o]) => o === m)) && !seenIn(id, iso))
       names = names.filter((m) => m !== n);
   for (const n of names) {
     const iso = BIRDLIFE_NAMES[n] ?? isoOf.get(n);
@@ -1007,6 +1013,8 @@ for (const id of taxa) {
   wordsFor.set(id, new Set([stripNote(a.title).toLowerCase()]));
   ownWord.add(id);
 }
+const notKin = titled(...NOT_KIN);
+if (notKin.size < NOT_KIN.length) throw new Error(`NOT_KIN: no animal titled ${NOT_KIN.filter((t) => !idOf(t)).join(", ")}`);
 const lookalikes = new Map(); // word → ids of other species it could mean (robin → American robin)
 const extinctNow = statusOf.get("Q237350") ?? new Set();
 const kin = new Map(); // group id → the species named by its word (Gorilla → Western gorilla, Eastern gorilla)
@@ -1023,7 +1031,7 @@ for (const [id, ws] of wordsFor) {
     const sing = base.endsWith("s") && !base.endsWith("ss") ? base.slice(0, -1) : base;
     const pattern = new RegExp(`(^|[ -])${sing.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?$`);
     for (const [m, n] of named) {
-      if (m === id || n === base || n === sing || pre.has(m) || !pattern.test(n)) continue;
+      if (m === id || n === base || n === sing || pre.has(m) || notKin.has(m) || !pattern.test(n)) continue;
       if (!cats.every((cat) => members.get(cat).has(m))) continue;
       if (species && !animals.get(m).sci?.toLowerCase().startsWith(`${sci} `)) {
         (lookalikes.get(base) ?? lookalikes.set(base, new Set()).get(base)).add(m);
