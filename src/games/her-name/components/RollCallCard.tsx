@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
-import { dailyDay, shortDate } from "../../../lib/daily/daily";
+import { dailyDay, shortDate, streakLine } from "../../../lib/daily/daily";
 import TopPill from "../../../lib/daily/TopPill";
 import { DAILY_ROUNDS, ROUND_SECONDS } from "../settings";
 import { fetchGame, fetchResults, fetchToday, rollCallName, shareResults } from "../lib/dailyApi";
@@ -132,10 +132,7 @@ export default function RollCallCard() {
         </>
       )}
       <div className={styles.foot}>
-        <span className={ui.muted}>
-          {today && today.streak > 0 && `🔥 ${today.streak}-day streak · `}
-          {today ? `${today.players.toLocaleString()} played` : ""}
-        </span>
+        <span className={ui.muted}>{today && streakLine(today)}</span>
         <Link className={styles.textLink} to="/her-name/past-roll-calls">
           Past roll calls →
         </Link>

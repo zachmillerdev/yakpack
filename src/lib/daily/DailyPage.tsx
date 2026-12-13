@@ -13,6 +13,7 @@ import styles from "./DailyPages.module.css";
 import { useFromState, type BackLink } from "./useBackToDaily";
 import { introSeen, rememberIntro } from "./intro";
 import { ensureLatestVersion } from "../version";
+import { focusOnLoad } from "../focusOnLoad";
 
 /** A game's page frame (SliceShell, BallparkShell). `logo: false` leaves out the game's name under the back link, if it can. */
 export type Shell = ComponentType<{ children: ReactNode; back?: BackLink; header?: boolean; logo?: boolean }>;
@@ -152,7 +153,7 @@ export function DailyPage({ info, Shell, Room, Detail, Badge, Extra }: PageProps
               ))}
             </ul>
           </section>
-          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={intro.start} autoFocus>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={intro.start} autoFocus={focusOnLoad()}>
             Start
           </button>
         </div>

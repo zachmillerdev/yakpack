@@ -3,6 +3,7 @@ import { BET_POINTS, MAX_PLAYERS } from "../settings";
 import ui from "../../ballpark/components/ui.module.css";
 import sheet from "../../../lib/daily/DailyPages.module.css";
 import styles from "../Betcha.module.css";
+import { focusOnLoad } from "../../../lib/focusOnLoad";
 
 /** How to play (the ? button in the header): a sheet that slides up on phones, a dialog with ✕ on wider screens. */
 export default function HelpSheet({ onClose }: { onClose: () => void }) {
@@ -40,7 +41,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           </li>
         </ol>
         <p className={styles.credit}>2 to {MAX_PLAYERS} players. Everyone faces everyone once a round.</p>
-        <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus style={{ width: "100%" }}>
+        <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus={focusOnLoad()} style={{ width: "100%" }}>
           Got it
         </button>
       </div>

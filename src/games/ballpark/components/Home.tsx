@@ -59,7 +59,7 @@ export default function Home({ message, onEnterRoom }: Props) {
         <DailyCard />
       </div>
       <section className={`${ui.panel} ${styles.play}`}>
-        <h2 className={ui.panelTitle}>Start a game</h2>
+        <h2 className={ui.panelTitle}>Play with friends</h2>
         <p className={ui.muted}>Play alone, or invite up to {MAX_PLAYERS - 1} friends.</p>
         <div className={ui.stack}>
           <div>
@@ -82,11 +82,9 @@ export default function Home({ message, onEnterRoom }: Props) {
               }}
             />
           </div>
-          <div>
-            <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={creating} onClick={create}>
-              {creating ? "Creating…" : "Create a room"}
-            </button>
-          </div>
+          <button className={`${ui.btn} ${ui.primary} ${styles.full}`} type="button" disabled={creating} onClick={create}>
+            {creating ? "Creating…" : "Create a room"}
+          </button>
           <p className={ui.or} aria-hidden="true">
             or
           </p>

@@ -12,6 +12,7 @@ import {
   pickDailyItems,
   pickDailySlots,
   scoreCurve,
+  streakLine,
   topBand,
   topPercent,
 } from "./daily";
@@ -299,5 +300,14 @@ describe("the curve", () => {
     const peak = curve.reduce((best, p) => (p[1] > best[1] ? p : best));
     expect(peak[1]).toBe(1);
     expect(peak[0]).toBe(600);
+  });
+});
+
+describe("streakLine", () => {
+  it("leaves out whatever is 0", () => {
+    expect(streakLine({ streak: 0, players: 0 })).toBe("");
+    expect(streakLine({ streak: 0, players: 1234 })).toBe("1,234 played today");
+    expect(streakLine({ streak: 3, players: 0 })).toBe("🔥 3-day streak");
+    expect(streakLine({ streak: 3, players: 12 })).toBe("🔥 3-day streak · 12 played today");
   });
 });

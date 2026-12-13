@@ -1,5 +1,5 @@
-/* The Daily lineup across the top, then Start a game and Recent games side by side under it.
-   On narrow screens: one column, in the order Daily, Start a game, Recent. */
+/* The Daily lineup across the top, then Play with friends and Recent games side by side under it.
+   On narrow screens: one column, in the order Daily, Play with friends, Recent. */
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

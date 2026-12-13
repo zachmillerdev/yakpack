@@ -15,6 +15,7 @@ import DailyCard from "./components/DailyCard";
 import ui from "../ballpark/components/ui.module.css";
 import sheet from "../../lib/daily/DailyPages.module.css";
 import styles from "./Wildcard.module.css";
+import { focusOnLoad } from "../../lib/focusOnLoad";
 
 type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
 
@@ -131,7 +132,7 @@ function HelpSheet({ onClose }: { onClose: () => void }) {
           Animals and fame from Wikipedia and Wikidata. Where animals live: GBIF, and for birds BirdLife International and Handbook of the
           Birds of the World (2019) range maps, via AVONET (Tobias et al. 2022).
         </p>
-        <button className={`${ui.btn} ${ui.primary} ${styles.full}`} type="button" onClick={onClose} autoFocus>
+        <button className={`${ui.btn} ${ui.primary} ${styles.full}`} type="button" onClick={onClose} autoFocus={focusOnLoad()}>
           Got it
         </button>
       </div>

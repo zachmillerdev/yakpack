@@ -57,7 +57,7 @@ export default function Home({ message, onEnterRoom }: Props) {
     <div className={styles.homeGrid}>
       <TodaysPie className={styles.homeDaily} />
       <section className={`${ui.panel} ${styles.homePlay}`}>
-        <h2 className={`${ui.panelTitle} ${styles.plainTitle}`}>Start a game</h2>
+        <h2 className={`${ui.panelTitle} ${styles.plainTitle}`}>Play with friends</h2>
         <p className={ui.muted}>Play alone, or invite up to {MAX_PLAYERS - 1} friends.</p>
         <div className={styles.ways}>
           <div className={ui.stack}>

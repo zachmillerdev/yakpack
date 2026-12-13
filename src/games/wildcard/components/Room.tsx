@@ -24,6 +24,7 @@ import { CategoryCard } from "./RoundParts";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Wildcard.module.css";
 import r from "./Room.module.css";
+import { focusOnLoad } from "../../../lib/focusOnLoad";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
@@ -479,11 +480,21 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
             <CardTable room={room} you={you} flipped={reveal.flipped} latest={reveal.latest} />
             {reveal.allFlipped &&
               (solo && isHost ? (
-                <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => send({ type: "next" })} autoFocus>
+                <button
+                  className={`${ui.btn} ${ui.primary} ${r.wide}`}
+                  type="button"
+                  onClick={() => send({ type: "next" })}
+                  autoFocus={focusOnLoad()}
+                >
                   {last ? "See the winner" : "Next round"}
                 </button>
               ) : (
-                <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => setToStandings(true)} autoFocus>
+                <button
+                  className={`${ui.btn} ${ui.primary} ${r.wide}`}
+                  type="button"
+                  onClick={() => setToStandings(true)}
+                  autoFocus={focusOnLoad()}
+                >
                   See standings
                 </button>
               ))}
@@ -497,7 +508,12 @@ function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHo
       <RoundHead room={room} />
       <Standings room={room} you={you} title="Standings" answers />
       {isHost ? (
-        <button className={`${ui.btn} ${ui.primary} ${r.wide}`} type="button" onClick={() => send({ type: "next" })} autoFocus>
+        <button
+          className={`${ui.btn} ${ui.primary} ${r.wide}`}
+          type="button"
+          onClick={() => send({ type: "next" })}
+          autoFocus={focusOnLoad()}
+        >
           {last ? "See the winner" : "Next round"}
         </button>
       ) : (

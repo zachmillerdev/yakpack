@@ -15,6 +15,7 @@ import { useTicks } from "../../ballpark/lib/useSounds";
 import { keepAwake, play, prepare, type SoundName } from "../../../lib/sound";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../Wildcard.module.css";
+import { focusOnLoad } from "../../../lib/focusOnLoad";
 
 /** A day's play, kept in this browser so a reload (or leaving and coming back) carries on where you were. */
 interface Progress {
@@ -343,7 +344,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
                 type="button"
                 disabled={last && saving === null}
                 onClick={next}
-                autoFocus
+                autoFocus={focusOnLoad()}
               >
                 {!last ? "Next round" : saving === null ? "Saving…" : saving === "failed" ? "Try again" : "See your results"}
               </button>

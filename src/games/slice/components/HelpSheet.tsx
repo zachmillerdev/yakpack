@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { DAILY_CATEGORIES, DAILY_LIVES, DAILY_TIMER } from "../dailySettings";
 import ui from "../../ballpark/components/ui.module.css";
 import styles from "../../../lib/daily/DailyPages.module.css";
+import { focusOnLoad } from "../../../lib/focusOnLoad";
 
 /** How to play (the ? button in the header): a sheet that slides up on phones, a dialog with ✕ on wider screens. */
 export default function HelpSheet({ onClose }: { onClose: () => void }) {
@@ -39,7 +40,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
             each.
           </li>
         </ol>
-        <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus style={{ width: "100%" }}>
+        <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus={focusOnLoad()} style={{ width: "100%" }}>
           Got it
         </button>
       </div>

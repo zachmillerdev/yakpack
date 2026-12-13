@@ -1,4 +1,4 @@
-/* Home: the Daily pie across the top as the page's hero, then Start a game and Recent games side by side under it.
+/* Home: the Daily pie across the top as the page's hero, then Play with friends and Recent games side by side under it.
    On narrow screens: one column, the Daily pie first. */
 .homeGrid {
   display: grid;
@@ -33,11 +33,9 @@
   letter-spacing: 0;
 }
 
-/* Phones: Create a room as wide as the Daily pie's Play button. */
-@media (max-width: 680px) {
-  .createBtn {
-    width: 100%;
-  }
+/* Create a room across the card, as in every game. */
+.createBtn {
+  width: 100%;
 }
 
 /* Create a room, then join with a code. */
