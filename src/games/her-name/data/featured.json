@@ -40,6 +40,7 @@
     [30449, "Avril Lavigne"],
     [22673974, "Kaia Gerber"],
     [207598, "Shannen Doherty"],
+    [193982, "Sinéad O'Connor"],
     [28054, "Judi Dench"],
     [254947, "Riley Keough"],
     [235519, "Connie Britton"],
@@ -60,8 +61,7 @@
     [215976, "Patricia Arquette"],
     [70003, "Sandra Hüller"],
     [187033, "Sally Field"],
-    [372311, "Glenn Close"],
-    [449402, "Jodie Whittaker"]
+    [372311, "Glenn Close"]
   ],
   "singers": [
     [11637, "Judy Garland"],
@@ -128,6 +128,7 @@
     [23215, "Adele"]
   ],
   "writers": [
+    [230203, "Amy Poehler"],
     [228755, "Lauren Graham"],
     [10853588, "Kamala Harris"],
     [161819, "Julie Andrews"],
@@ -135,6 +136,7 @@
     [4583, "Anne Frank"],
     [7259, "Ada Lovelace"],
     [60036, "Heidi Klum"],
+    [234606, "Martha Stewart"],
     [231270, "Khloé Kardashian"],
     [189400, "Brooke Shields"],
     [47152, "Mary Shelley"],
@@ -152,14 +154,13 @@
     [557, "Patti Smith"],
     [2633699, "Anne Carson"],
     [234058, "Rhea Perlman"],
+    [237270, "Mara Wilson"],
     [19526, "Maya Angelou"],
     [232837, "Katharine Ross"],
-    [192943, "Catherine Parr"],
-    [230929, "Melissa Gilbert"],
-    [152843, "Joan Collins"],
-    [237602, "Katie Price"]
+    [192943, "Catherine Parr"]
   ],
   "poets": [
+    [35064, "Agatha Christie"],
     [7259, "Ada Lovelace"],
     [47152, "Mary Shelley"],
     [133054, "Sylvia Plath"],
@@ -168,6 +169,7 @@
     [557, "Patti Smith"],
     [2633699, "Anne Carson"],
     [19526, "Maya Angelou"],
+    [181659, "Ursula K. Le Guin"],
     [80137, "Emily Brontë"],
     [231815, "Pauley Perrette"],
     [231128, "Amber Tamblyn"],
@@ -187,9 +189,7 @@
     [9738, "Wu Zetian"],
     [229018, "Jewel (singer)"],
     [106275, "Juliette Binoche"],
-    [232592, "Jill Scott (singer)"],
-    [185696, "Louisa May Alcott"],
-    [18637243, "Michaela Coel"]
+    [232592, "Jill Scott (singer)"]
   ],
   "screenwriters": [
     [230993, "Jenny McCarthy"],
@@ -200,6 +200,7 @@
     [229775, "Bryce Dallas Howard"],
     [193482, "Neve Campbell"],
     [208590, "Kristin Scott Thomas"],
+    [35064, "Agatha Christie"],
     [232052, "Asia Argento"],
     [235478, "Shelley Duvall"],
     [7408805, "Samara Weaving"],
@@ -220,13 +221,13 @@
     [495549, "Jennifer Tilly"],
     [231382, "Kristen Wiig"],
     [255565, "Carol Burnett"],
-    [483325, "Ellen DeGeneres"],
-    [220901, "Laura Dern"]
+    [483325, "Ellen DeGeneres"]
   ],
   "scientists": [
     [7186, "Marie Curie"],
     [7259, "Ada Lovelace"],
     [231093, "Mayim Bialik"],
+    [56434717, "Greta Thunberg"],
     [5771800, "Claudia Sheinbaum"],
     [37103, "Florence Nightingale"],
     [184746, "Jane Goodall"],
@@ -252,10 +253,10 @@
     [76346, "Mileva Marić"],
     [11903, "Hypatia"],
     [234224, "Dian Fossey"],
-    [2739159, "Maneka Gandhi"],
-    [19989065, "Alicia Nash"]
+    [2739159, "Maneka Gandhi"]
   ],
   "medicine": [
+    [35064, "Agatha Christie"],
     [3246911, "Naomi Judd"],
     [37103, "Florence Nightingale"],
     [60772, "Ursula von der Leyen"],
@@ -284,10 +285,10 @@
     [79969, "Emma Goldman"],
     [264740, "Jade Goody"],
     [170184, "Princess Marina of Greece and Denmark"],
-    [63702, "Irma Grese"],
-    [237564, "Edith Cavell"]
+    [63702, "Irma Grese"]
   ],
   "thinkers": [
+    [4461939, "Vanessa Trump"],
     [212659, "Monica Lewinsky"],
     [132524, "Ayn Rand"],
     [12071552, "Tiffany Trump"],
@@ -316,10 +317,10 @@
     [229190, "Catherine of Siena"],
     [157309, "Simone Weil"],
     [6698586, "Lucy Worsley"],
-    [124608726, "Justina Shiroka Pula"],
-    [189454, "Helena Blavatsky"]
+    [8044049, "Xi Mingze"]
   ],
   "artists": [
+    [123849, "Jane Seymour (actress)"],
     [102341, "Farrah Fawcett"],
     [228899, "Linda McCartney"],
     [193628, "Sofia Coppola"],
@@ -348,14 +349,14 @@
     [171480, "Joséphine de Beauharnais"],
     [261639, "Lori Petty"],
     [231121, "Yayoi Kusama"],
-    [270635, "Patricia Highsmith"],
-    [466051, "Alia Shawkat"]
+    [270635, "Patricia Highsmith"]
   ],
   "film-directors": [
     [28054, "Judi Dench"],
     [254947, "Riley Keough"],
     [230203, "Amy Poehler"],
     [80966, "Cate Blanchett"],
+    [215976, "Patricia Arquette"],
     [187033, "Sally Field"],
     [372311, "Glenn Close"],
     [229775, "Bryce Dallas Howard"],
@@ -378,10 +379,9 @@
     [190631, "Bette Midler"],
     [95026, "Shirley MacLaine"],
     [207596, "Daryl Hannah"],
+    [190998, "Anjelica Huston"],
     [219373, "Elizabeth Banks"],
-    [232902, "Jennifer Jason Leigh"],
-    [203840, "Isabella Rossellini"],
-    [236189, "Judy Greer"]
+    [232902, "Jennifer Jason Leigh"]
   ],
   "journalists": [
     [165421, "Jacqueline Kennedy Onassis"],
@@ -401,6 +401,7 @@
     [19526, "Maya Angelou"],
     [292973, "Victoria Coren Mitchell"],
     [7595829, "Stacey Dooley"],
+    [181659, "Ursula K. Le Guin"],
     [3194619, "Keely Shaye Smith"],
     [237514, "Laura Ingalls Wilder"],
     [83396, "Eleanor Roosevelt"],
@@ -412,8 +413,7 @@
     [6533414, "Letitia James"],
     [230744, "Anna Wintour"],
     [39086707, "Bari Weiss"],
-    [448757, "Davina McCall"],
-    [2404977, "Jameela Jamil"]
+    [448757, "Davina McCall"]
   ],
   "comedians": [
     [230203, "Amy Poehler"],
@@ -499,6 +499,7 @@
     [207596, "Daryl Hannah"],
     [18720168, "Nora Fatehi"],
     [124692753, "Sophia Laforteza"],
+    [14441, "Liza Minnelli"],
     [255565, "Carol Burnett"],
     [200194, "Victoria Justice"],
     [184885, "Kareena Kapoor"],
@@ -508,8 +509,7 @@
     [180710, "Anna Nicole Smith"],
     [41594, "Christina Aguilera"],
     [3011954, "Sutton Foster"],
-    [182580, "Shirley Temple"],
-    [230605, "Lea Thompson"]
+    [182580, "Shirley Temple"]
   ],
   "composers": [
     [191644, "Eva Green"],
@@ -576,6 +576,7 @@
     [2743544, "Erin Andrews"],
     [235740, "Busy Philipps"],
     [219373, "Elizabeth Banks"],
+    [14441, "Liza Minnelli"],
     [236475, "Olivia Munn"],
     [231093, "Mayim Bialik"],
     [255565, "Carol Burnett"],
@@ -583,15 +584,14 @@
     [293260, "Megyn Kelly"],
     [572761, "Eiza González"],
     [373895, "Betty White"],
+    [212002, "Amanda Bynes"],
     [2597050, "Marla Maples"],
     [228787, "Jada Pinkett Smith"],
     [60713905, "Ashley Hinson"],
     [234207, "Natasha Lyonne"],
     [49001, "Whoopi Goldberg"],
     [230632, "Fran Drescher"],
-    [230654, "Maria Shriver"],
-    [55800, "Oprah Winfrey"],
-    [228692, "Rosario Dawson"]
+    [230654, "Maria Shriver"]
   ],
   "law": [
     [10853588, "Kamala Harris"],
@@ -682,12 +682,12 @@
     [557, "Patti Smith"],
     [231178, "Gloria Steinem"],
     [5771800, "Claudia Sheinbaum"],
+    [199945, "Alicia Silverstone"],
     [116508021, "Erika Kirk"],
     [242155, "Lana Parrilla"],
     [16769592, "Amal Clooney"],
     [19526, "Maya Angelou"],
-    [40064, "Blythe Danner"],
-    [232019, "Erin Brockovich"]
+    [40064, "Blythe Danner"]
   ],
   "royalty": [
     [150782, "Empress Elisabeth of Austria"],
@@ -769,6 +769,7 @@
     [21623331, "A'ja Wilson"],
     [11662, "Steffi Graf"],
     [173633, "Monica Seles"],
+    [60772, "Ursula von der Leyen"],
     [1151944, "Mary-Kate Olsen"],
     [3876871, "Nikki Bella"],
     [15955943, "Amber Glenn"],
@@ -782,8 +783,7 @@
     [7520267, "Simone Biles"],
     [20807289, "Liv Morgan"],
     [268298, "Katheryn Winnick"],
-    [231207, "Charlotte Church"],
-    [67088022, "Alexandra Eala"]
+    [231207, "Charlotte Church"]
   ],
   "tennis": [
     [11662, "Steffi Graf"],
@@ -2626,6 +2626,7 @@
     [11637, "Judy Garland"],
     [481832, "Amy Adams"],
     [30449, "Avril Lavigne"],
+    [193982, "Sinéad O'Connor"],
     [235519, "Connie Britton"],
     [228755, "Lauren Graham"],
     [47899, "Paris Hilton"],
@@ -2651,8 +2652,7 @@
     [228871, "Carla Gugino"],
     [273044, "Keke Palmer"],
     [229507, "Jayne Mansfield"],
-    [175104, "Jennifer Love Hewitt"],
-    [131324, "Janet Jackson"]
+    [175104, "Jennifer Love Hewitt"]
   ],
   "actress-models": [
     [201994, "Ali Larter"],
@@ -2682,9 +2682,9 @@
     [228871, "Carla Gugino"],
     [44077, "Jessica Alba"],
     [229507, "Jayne Mansfield"],
+    [258793, "Krysten Ritter"],
     [131324, "Janet Jackson"],
-    [60036, "Heidi Klum"],
-    [108883717, "Emma Laird"]
+    [60036, "Heidi Klum"]
   ],
   "singer-instrumentalists": [
     [193982, "Sinéad O'Connor"],
@@ -2811,8 +2811,8 @@
     [106086464, "Ilona Maher"],
     [236278, "Tonya Harding"],
     [466989, "Ali Krieger"],
-    [232999, "Tara Lipinski"],
-    [97760769, "Trinity Rodman"]
+    [230320, "Julie Benz"],
+    [232999, "Tara Lipinski"]
   ],
   "royalty-before-1800": [
     [36450, "Catherine the Great"],
@@ -3034,9 +3034,9 @@
     [105695, "AnnaSophia Robb"],
     [2680695, "Kim Ji-won"],
     [1331706, "Ella Purnell"],
-    [121878254, "Bianca Censori"],
-    [3165960, "Nazriya Nazim"],
-    [27449526, "Camila Morrone"]
+    [26262599, "Jennie (singer)"],
+    [26232134, "Natalia Dyer"],
+    [121878254, "Bianca Censori"]
   ],
   "born-2000-later": [
     [22673974, "Kaia Gerber"],

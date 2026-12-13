@@ -1,7 +1,11 @@
 // Which women belong to each Her name category, as Wikidata query patterns on ?p (a woman already in the list).
 // Used by build.mjs. Keep in step with src/games/her-name/categories.ts.
 
-const occ = (...ids) => `?p wdt:P106 ?o . VALUES ?o { ${ids.map((i) => `wd:${i}`).join(" ")} }`;
+// Every occupation she has, not just the preferred one: wdt: gives only the preferred statement when one is marked, so
+// Rachel Maddow (preferred: journalist) lost presenter. Deprecated statements still don't count.
+const job = (o, who = "?p", st = "?job") =>
+  `${who} p:P106 ${st} . ${st} ps:P106 ${o} . FILTER NOT EXISTS { ${st} wikibase:rank wikibase:DeprecatedRank }`;
+const occ = (...ids) => `${job("?o")} VALUES ?o { ${ids.map((i) => `wd:${i}`).join(" ")} }`;
 const born = (from, before) => `?p wdt:P569 ?b . FILTER(YEAR(?b) >= ${from} && YEAR(?b) < ${before})`;
 const citizen = (...ids) => `?p wdt:P27 ?c . VALUES ?c { ${ids.map((i) => `wd:${i}`).join(" ")} }`;
 /**
@@ -57,8 +61,10 @@ export const QUERIES = {
   singers: occ(...SINGER),
   "pop-singers": `?p wdt:P136/wdt:P279* wd:Q37073 . ${occ(...SINGER)}`,
   // A novelist, poet or children's writer, or a "writer" with a notable book, story or play: Wikidata calls anyone with a
-  // memoir a writer or an author (Jenna Ortega, Aubrey Plaza).
-  writers: `{ ${occ("Q6625963", "Q49757", "Q4853732")} } UNION { ?p wdt:P106 wd:Q36180 ; wdt:P800 ?work . ?work wdt:P31/wdt:P279* wd:Q7725634 }`,
+  // memoir a writer or an author (Jenna Ortega, Aubrey Plaza). Films and TV shows don't count as books, though Wikidata
+  // files TV series under literary works.
+  writers: `{ ${occ("Q6625963", "Q49757", "Q4853732")} } UNION { ${job("wd:Q36180")} ?p wdt:P800 ?work .
+    ?work wdt:P31/wdt:P279* wd:Q7725634 . FILTER NOT EXISTS { ?work wdt:P31/wdt:P279* wd:Q2431196 } }`,
   poets: occ("Q49757"),
   screenwriters: occ("Q28389"),
   // Scientist, physicist, chemist, biologist, mathematician, astronomer, computer scientist, geologist, botanist,
@@ -78,11 +84,11 @@ export const QUERIES = {
   "film-directors": occ("Q2526255"),
   journalists: occ("Q1930187"),
   comedians: occ("Q245068", "Q18545066"),
-  models: occ("Q4610556"),
+  models: occ("Q4610556", "Q3357567", "Q865851"), // model, fashion model, supermodel
   dancers: occ("Q5716684", "Q805221"),
   // Composers who aren't also singers: Wikidata calls most singer-songwriters composers too, which made this a list
   // of pop stars.
-  composers: `${occ("Q36834")} FILTER NOT EXISTS { ?p wdt:P106 ?sung . VALUES ?sung { ${SONGWRITER.map((i) => `wd:${i}`).join(" ")} } }`,
+  composers: `${occ("Q36834")} FILTER NOT EXISTS { ${job("?sung", "?p", "?sungJob")} VALUES ?sung { ${SONGWRITER.map((i) => `wd:${i}`).join(" ")} } }`,
   // Any instrument but "voice", which Wikidata gives to nearly every singer (and so to many actresses).
   instrumentalists: "?p wdt:P1303 ?x . FILTER(?x != wd:Q17172850)",
   // Television presenter, announcer, radio personality, presenter; news presenter, talk show host, game show host,
@@ -93,7 +99,7 @@ export const QUERIES = {
   // Businessperson, entrepreneur; or business executive, CEO, business magnate, general manager (Elizabeth Holmes,
   // Marissa Mayer, Mary Barra), but not a politician who once ran a business (Margaret Thatcher).
   business: `{ ${occ("Q43845", "Q131524")} } UNION { ${occ("Q2961975", "Q484876", "Q1979607", "Q1210069")}
-    FILTER NOT EXISTS { ?p wdt:P106 ?pol . VALUES ?pol { ${POLITICIAN.map((i) => `wd:${i}`).join(" ")} } } }`,
+    FILTER NOT EXISTS { ${job("?pol", "?p", "?polJob")} VALUES ?pol { ${POLITICIAN.map((i) => `wd:${i}`).join(" ")} } } }`,
   // Activist, women's rights activist, human rights defender, suffragist, environmentalist, suffragette, political
   // activist, trade unionist, social activist, peace activist, civil rights advocate, feminist, abolitionist, climate
   // activist; LGBTQ rights activist, HIV/AIDS activist, whistleblower (Laverne Cox, Annie Lennox, Frances Haugen).
@@ -111,7 +117,7 @@ export const QUERIES = {
     FILTER NOT EXISTS { ?pos wdt:P279* ?local . VALUES ?local { wd:Q30185 wd:Q132050 } }`),
   // By occupation: every kind of athlete (Wikidata's "sport" field is also filled in for people who just played one,
   // like Agatha Christie). Chess players aside.
-  athletes: "?p wdt:P106 ?o . ?o wdt:P279* wd:Q2066131 . FILTER(?o != wd:Q10873124)",
+  athletes: `${job("?o")} ?o wdt:P279* wd:Q2066131 . FILTER(?o != wd:Q10873124)`,
   tennis: occ("Q10833314"),
   soccer: occ("Q937857"),
   swimmers: occ("Q10843402"),
@@ -163,5 +169,5 @@ export const QUERIES = {
   // Any Grammy (Wikidata's records of them are patchy, but the best-known winners are there).
   "grammy-winners": "?p wdt:P166 ?a . ?a wdt:P31?/wdt:P279* wd:Q41254 .",
   // Married at some point to an actor or actress.
-  "married-actor": `?p wdt:P26 ?h . ?h wdt:P106 ?o . VALUES ?o { ${ACTRESS.map((i) => `wd:${i}`).join(" ")} }`,
+  "married-actor": `?p wdt:P26 ?h . ${job("?o", "?h")} VALUES ?o { ${ACTRESS.map((i) => `wd:${i}`).join(" ")} }`,
 };

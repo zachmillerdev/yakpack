@@ -162,6 +162,8 @@ describe("the categories", () => {
       ["american-singers", "Aaliyah"],
       ["broadcasters", "Megyn Kelly"],
       ["broadcasters", "Erin Andrews"],
+      ["broadcasters", "Rachel Maddow"],
+      ["models", "Gigi Hadid"],
       ["law", "Margaret Thatcher"],
       ["activists", "Laverne Cox"],
       ["activists", "Frances Haugen"],
