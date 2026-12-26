@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type TouchEvent } from "react";
-import { PICKERS, findIn, suggestIn, type PickKind, type PickOption } from "../pickers";
+import { PICKERS, findIn, suggestIn, suggestPeople, type PickKind, type PickOption } from "../pickers";
 import BusyButton from "./BusyButton";
 import ui from "./ui.module.css";
 import styles from "./QuestionCard.module.css";
@@ -13,6 +13,8 @@ export interface PickList {
   options: PickOption[];
   /** Sort equally good suggestions alphabetically (good for countries; not for presidents, which are in order). */
   alphabetical?: boolean;
+  /** A long list of people, best known first (Offside's players): see suggestPeople. */
+  people?: boolean;
 }
 
 interface Props {
@@ -54,7 +56,8 @@ export default function OptionPicker({
 }: Props) {
   const picker: PickList = list ?? { ...PICKERS[kind!], alphabetical: kind === "country" };
   const findOption = (t: string) => findIn(picker.options, t);
-  const suggestOptions = (t: string) => suggestIn(picker.options, t, 6, picker.alphabetical);
+  const suggestOptions = (t: string) =>
+    picker.people ? suggestPeople(picker.options, t) : suggestIn(picker.options, t, 6, picker.alphabetical);
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);

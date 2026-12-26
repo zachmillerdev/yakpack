@@ -135,6 +135,7 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
               placeholder: `Pick your ${ordinal(picks.length + 1)} player…`,
               noMatch: "Pick a player from the list.",
               options: options,
+              people: true,
             }}
             onPick={add}
             check={(id) => (picks.includes(id) ? "Already in your team." : null)}

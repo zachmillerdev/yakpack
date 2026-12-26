@@ -2,6 +2,8 @@
 // Shared by the browser and the server.
 import PLAYERS_JSON from "./data/players.json";
 import QUESTIONS_JSON from "./data/questions.json";
+import type { PickOption } from "../ballpark/pickers";
+import { searchList } from "./search";
 import { FIRST_SEASON, STATS, STAT_KEYS, answerPoints, count, type Stat } from "./settings";
 import {
   filterHeading,
@@ -196,4 +198,8 @@ export const pickPoints = (p: Player, q: Question) => (pickOffside(p, q) ? 0 : a
 export const pickOffside = (p: Player, q: Rule) => (filterOf(q) ? !pickFits(p, q) : p[q.limited!] > q.limit!);
 
 /** The players to search for a round: names only (their numbers stay hidden until picked), and only those it can judge. */
-export const roundOptions = (q: Ruled) => PLAYERS.filter((p) => knows(p, q)).map((p) => ({ id: p.id, name: p.name, aliases: [] }));
+export function roundOptions(q: Ruled) {
+  searchable ??= searchList(PLAYERS);
+  return searchable.filter((o) => knows(getPlayer(o.id)!, q));
+}
+let searchable: PickOption[] | undefined;
