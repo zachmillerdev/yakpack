@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { BUNDLED, classify, depsProblem, mainIsProtected, turnedOn } from "./scope.mjs";
+import { BUNDLED, approvedByZach, classify, depsProblem, mainIsProtected, turnedOn } from "./scope.mjs";
 
 const file = (filename, more = {}) => ({
   filename,
@@ -22,12 +22,27 @@ const deps = (from, to, more) => ({
 });
 const packages = [file("package.json"), file("package-lock.json", { patch: undefined })];
 
+const shot = (when) => `<img src="https://raw.githubusercontent.com/zachmillerdev/yakpack/${"a".repeat(40)}/0123456789-${when}-375.png">`;
+const css = file("src/games/wildcard/Wildcard.module.css");
+const looks = { title: "fix(wildcard): fit long names", body: `${shot("before")} ${shot("after")}` };
+const animals = file("scripts/wildcard/animals.mjs", { patch: '+  "Kudu",' });
+const builtAnimals = file("src/games/wildcard/data/animals.json", { patch: undefined });
+const animalTest = file("src/games/wildcard/data.test.ts");
+const question = (patch) => file("src/games/ballpark/questions.ts", { patch });
+const questionTest = file("src/games/ballpark/questions.test.ts");
+const fact = { title: "fix(ballpark): correct Chicago's population", body: "From https://www.census.gov/chicago" };
+
 test("what can automerge", () => {
   const cases = [
     ["tests", pr([unitTest, file("e2e/slice.spec.ts")])],
     ["docs", pr([file("README.md")])],
     ["fix", pr([file("src/games/slice/components/Room.tsx"), unitTest, file("README.md")])],
     ["fix", pr([file("worker/slice-room.ts"), file("e2e/slice.spec.ts")])],
+    ["fix", pr([css, file("e2e/wildcard.spec.ts")], looks)],
+    ["fix", pr([file("src/games/slice/components/Room.tsx", { additions: 390 }), unitTest])],
+    ["fix", pr([animals, builtAnimals, animalTest], { ...fact, title: "fix(wildcard): count kudu" })],
+    ["fix", pr([question("-    answer: 7,\n+    answer: 8,"), questionTest], fact)],
+    ["fix", pr([question('-  { id: "a", answer: 7 },\n+  { id: "a", answer: 8 },'), questionTest], fact)],
     ["slice-data", pr([sliceData, file("src/games/slice/retired.ts", { patch: '+    topic: "cities",' })], sourced)],
     ["deps", pr(packages, { title: "chore: update vite", deps: deps("^8.3.7", "^8.3.9") })],
   ];
@@ -41,7 +56,7 @@ test("what needs Zach", () => {
     "no files": pr([]),
     "a fix without a test": pr([code]),
     "a feature": pr([code, unitTest], { title: "feat(slice): add hearts" }),
-    "a big fix": pr([file(code.filename, { additions: 400 }), unitTest]),
+    "a big fix": pr([file(code.filename, { additions: 401 }), unitTest]),
     "a migration": pr([file("migrations/0012_x.sql"), unitTest]),
     "sign-in": pr([file("worker/auth.ts"), unitTest]),
     "the site's setup": pr([file("wrangler.toml")]),
@@ -49,9 +64,23 @@ test("what needs Zach", () => {
     "the automerge rules, with their tests": pr([file("scripts/automerge/scope.mjs"), file("scripts/automerge/scope.test.mjs")]),
     "Claude's instructions": pr([file("CLAUDE.md")]),
     "what players send": pr([file("worker/errors.ts"), unitTest]),
-    "the design": pr([file("src/pages/YakPack.module.css"), unitTest]),
+    "a new look": pr([css, animalTest], { ...looks, title: "feat(wildcard): new cards" }),
+    "a new look with no test": pr([css], looks),
+    "a new look with no screenshots": pr([css, animalTest], { ...looks, body: null }),
+    "a new look with only one screenshot": pr([css, animalTest], { ...looks, body: `before ${shot("after")}` }),
+    "styles outside the site": pr([file("scripts/tv/x.css"), unitTest], looks),
     "game rules": pr([file("src/games/ballpark/scoring.ts"), unitTest]),
-    "other games' data": pr([file("src/games/her-name/data/women.json"), unitTest]),
+    "a fact without a source": pr([question("+    answer: 8,"), questionTest], { ...fact, body: `See https://github.com/x ${looks.body}` }),
+    "a fact without a test": pr([question("+    answer: 8,")], fact),
+    "a new question": pr([question('+    id: "new",'), questionTest], fact),
+    "a question swapped for another": pr([question('-    id: "a",\n+    id: "b",'), questionTest], fact),
+    "a retired question": pr([question("+    retired: true,"), questionTest], fact),
+    "questions too long to read": pr([question(undefined), questionTest], fact),
+    "built data on its own": pr([builtAnimals, animalTest], fact),
+    "built data with another game's list": pr([file("src/games/her-name/data/women.json"), animals, animalTest], fact),
+    "Dibs' grids": pr([file("src/games/dibs/data/grids.json"), unitTest], fact),
+    "who counts as a woman": pr([file("scripts/her-name/people.mjs"), unitTest], fact),
+    "paid ratings": pr([file("scripts/wildcard/known.json"), animalTest], fact),
     "an unlisted file": pr([file("vite.config.ts"), unitTest]),
     "a file moved out of a protected place": pr([file("src/a.ts", { previous_filename: "worker/auth.ts" }), unitTest]),
     "a deleted test": pr([file(unitTest.filename, { status: "removed" })]),
@@ -76,6 +105,16 @@ test("what needs Zach", () => {
     expect(category, name).toBeNull();
     expect(reasons, name).not.toEqual([]);
   }
+});
+
+test("Zach turning automerge on counts until the next push", () => {
+  const yes = { enabledBy: "zach", enabledAt: "2026-12-26T21:17:00Z", pushedAt: "2026-12-26T21:16:50Z", owner: "zach" };
+  expect(approvedByZach(yes)).toBe(true);
+  expect(approvedByZach({ ...yes, pushedAt: "2026-12-26T21:18:00Z" })).toBe(false);
+  expect(approvedByZach({ ...yes, enabledBy: "github-actions[bot]" })).toBe(false);
+  expect(approvedByZach({ ...yes, enabledBy: undefined })).toBe(false);
+  expect(approvedByZach({ ...yes, enabledAt: undefined })).toBe(false);
+  expect(approvedByZach({ ...yes, pushedAt: undefined })).toBe(false);
 });
 
 test("only categories turned on, and only when main waits for every check", () => {

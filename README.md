@@ -388,7 +388,8 @@ LOGS_ACCOUNT=…
 
 Pull requests Claude opens on its own (from `claude/` branches) can merge without anyone, if they're a kind that's turned on. Everything else waits, labelled `needs-zach`, with the reason in a comment.
 
-- **What can** is in `scripts/automerge/scope.mjs`, in categories: `tests`, `docs` (this file), `slice-data` (number updates, with a source), `deps` (patch updates, and minor ones to development tools), `fix` (a small bug fix with a test) and `revert`. Migrations, sign-in, `wrangler.toml`, CSS, game rules, what's collected from players, Claude's instructions and the checks themselves never do.
+- **What can** is in `scripts/automerge/scope.mjs`, in categories: `tests`, `docs` (this file), `slice-data` (number updates, with a source), `deps` (patch updates, and minor ones to development tools), `fix` (a bug fix with a test, up to 400 lines) and `revert`. A fix that changes CSS needs before and after screenshots in its description, and one that corrects a game's content (Ballpark's questions, Wildcard's animals, Her name's categories) needs a source link. New features, adding or removing questions, Dibs' grids, migrations, sign-in, `wrangler.toml`, game rules, what's collected from players, Claude's instructions and the checks themselves never do.
+- **Turn automerge on yourself** for one that waits, and it merges once the checks pass, whatever kind it is. A new push turns it off again.
 - **Turn a category on** in the repository variable `AUTOMERGE` (Settings → Secrets and variables → Actions → Variables), like `tests,docs`. Empty or missing: nothing merges by itself.
 - **`automerge.yml`** decides, running `main`'s copy of the rules, so a pull request can't loosen its own.
 - **`proof.yml`** runs a bug fix's tests on the code without the fix: at least one must fail there.

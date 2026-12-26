@@ -5,7 +5,7 @@
 export const CATEGORIES = ["tests", "docs", "slice-data", "deps", "fix", "revert"];
 
 /** Most lines (added + removed) an automerged change can have, outside its tests. */
-export const MAX_LINES = { "slice-data": 300, fix: 150 };
+export const MAX_LINES = { "slice-data": 300, fix: 400 };
 
 const isTest = (path) => /^(src|worker)\/.*\.test\.ts$/.test(path) || /^e2e\/[^/]+\.spec\.ts$/.test(path);
 const isDoc = (path) => path === "README.md";
@@ -25,15 +25,52 @@ const NEEDS_ZACH = [
   [/^worker\/her-name-featured\.ts$/, "touches paid Claude calls"],
   [/\/(settings|dailySettings|scoring|schedule|protocol)\.ts$|^worker\/daily\.ts$/, "touches game rules"],
   [/^(src\/lib|worker)\/errors\.ts$/, "changes what's collected from players"],
-  [/\.css$/, "changes the design"],
 ];
 
-/** Code a bug fix can change (game data has its own category, or needs Zach). */
+/** Built from Wikidata and the like by a script, from the lists beside it. Too long to read here. */
+const BUILT_DATA = /^src\/games\/(wildcard|her-name)\/data\/(animals|categories|women)\.json$/;
+
+/**
+ * Game content a bug fix can correct, with a source: Ballpark's questions and lists, Wildcard's animals and Her name's
+ * women. Not Dibs' grids (saved games point at them by place), who counts as a woman (scripts/her-name/people.mjs) or
+ * Wildcard's paid ratings (known.json).
+ */
+const isContent = (path) =>
+  /^src\/games\/ballpark\/(questions|animals|countries|languages|presidents)\.ts$/.test(path) ||
+  /^scripts\/wildcard\/(animals|trait-fixes)\.mjs$/.test(path) ||
+  /^scripts\/her-name\/(queries|derived)\.mjs$/.test(path) ||
+  path === "src/games/her-name/categories.ts" ||
+  BUILT_DATA.test(path);
+
+const isStyle = (path) => /^src\/.*\.css$/.test(path);
+
+/** Whether a description shows the change: a screenshot from before and one from after (scripts/pr-images.mjs). */
+export const showsBeforeAndAfter = (body) =>
+  ["before", "after"].every((when) =>
+    new RegExp(`https://raw\\.githubusercontent\\.com/zachmillerdev/yakpack/[0-9a-f]{40}/[\\w.-]*\\b${when}\\b`).test(body ?? ""),
+  );
+
+/** A link that isn't one of the screenshots, or GitHub's or Claude's own. */
+const hasSource = (body) =>
+  [...(body ?? "").matchAll(/https?:\/\/([\w.-]+)/g)].some(
+    ([, host]) => !/(^|\.)(github\.com|githubusercontent\.com|claude\.(ai|com))$/.test(host),
+  );
+
+/** The ids of the questions or categories on these lines, in order. */
+const idsOn = (lines) =>
+  lines
+    .flatMap((l) => [...l.matchAll(/\bid: "([^"]+)"/g)].map((m) => m[1]))
+    .sort()
+    .join();
+
+/** Code a bug fix can change. Other game data needs Zach. */
 const isFixable = (path) =>
-  /^(src|worker)\/.*\.tsx?$/.test(path) &&
-  !SLICE_DATA.includes(path) &&
-  !/\/(data|test|puzzles)\//.test(path) &&
-  !/\/(questions|categories|lists|animals|countries|languages|presidents|releases|themes)\.ts$/.test(path);
+  isContent(path) ||
+  isStyle(path) ||
+  (/^(src|worker)\/.*\.tsx?$/.test(path) &&
+    !SLICE_DATA.includes(path) &&
+    !/\/(data|test|puzzles)\//.test(path) &&
+    !/\/(questions|categories|lists|animals|countries|languages|presidents|releases|themes)\.ts$/.test(path));
 
 const changedLines = (patch, sign) =>
   (patch ?? "")
@@ -185,8 +222,34 @@ export function classify({ title, body, branch, files, deps }) {
   if (!/^fix(\([\w-]+\))?: /.test(title)) return no("isn't a fix");
   if (!files.some((f) => isTest(f.filename))) return no("has no test for the fix");
   if (lines > MAX_LINES.fix) return no(`changes ${lines} lines`);
+
+  if (main.some((f) => isStyle(f.filename)) && !showsBeforeAndAfter(body))
+    reasons.add("changes how something looks, with no before and after screenshots in its description");
+  const content = main.filter((f) => isContent(f.filename));
+  if (content.length && !hasSource(body)) reasons.add("changes a game's content, with no source link in its description");
+  for (const f of content) {
+    const built = BUILT_DATA.exec(f.filename);
+    if (built) {
+      if (!content.some((o) => o.filename.startsWith(`scripts/${built[1]}/`)))
+        reasons.add(`changes ${f.filename} without the list it's built from`);
+      continue;
+    }
+    if (!f.patch) reasons.add(`too big to read (${f.filename})`);
+    const [added, removed] = [changedLines(f.patch, "+"), changedLines(f.patch, "-")];
+    if (idsOn(added) !== idsOn(removed) || [...added, ...removed].some((l) => /\bretired: /.test(l)))
+      reasons.add(`adds, removes or retires a question or category (${f.filename})`);
+  }
+  if (reasons.size) return no(...reasons);
   return { category: "fix", reasons: [] };
 }
+
+/**
+ * Whether Zach turned automerge on himself, for the code that's there now: that's his yes, whatever the rules say. A push
+ * since then takes it back. Times are as GitHub gives them.
+ * @param {{enabledBy?: string, enabledAt?: string, pushedAt?: string, owner: string}} pr
+ */
+export const approvedByZach = ({ enabledBy, enabledAt, pushedAt, owner }) =>
+  enabledBy === owner && !!enabledAt && !!pushedAt && Date.parse(enabledAt) >= Date.parse(pushedAt);
 
 /** Whether GitHub makes main wait for these checks. Without that, "automerge" would merge at once. */
 export const REQUIRED_CHECKS = ["test", "e2e", "proof"];
