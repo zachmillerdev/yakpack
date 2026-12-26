@@ -401,7 +401,7 @@ These rules catch mistakes. They aren't a lock: whoever has your GitHub access c
 
 Claude looks after the site on its own in two scheduled tasks in Claude's cloud. Each one's whole prompt is to run a skill, so changing what it does is a pull request:
 
-- **Nightly** (`.claude/skills/nightly/SKILL.md`): reads the errors and failed checks, and fixes at most two problems.
+- **Nightly** (`.claude/skills/nightly/SKILL.md`): reads the errors and failed checks, and fixes what it finds.
 - **Weekly** (`.claude/skills/weekly/SKILL.md`): plays every game, updates old Slice numbers and packages, adds missing tests, and sums up the week.
 
 Pause them, or read what each run did, at [claude.ai/code/routines](https://claude.ai/code/routines).

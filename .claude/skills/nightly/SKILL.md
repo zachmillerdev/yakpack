@@ -1,6 +1,6 @@
 ---
 name: nightly
-description: The nightly run on Yak Pack, on its own - read the live site's errors and failed checks, fix at most one or two real problems, and open pull requests. Use for the scheduled nightly run, or when Zach types /nightly.
+description: The nightly run on Yak Pack, on its own - read the live site's errors and failed checks, fix the real problems, and open pull requests. Use for the scheduled nightly run, or when Zach types /nightly.
 ---
 
 # Nightly run
@@ -24,7 +24,6 @@ gh api "$R/pulls?state=closed&per_page=30" --jq '.[] | select(.head.ref | starts
 
 - If `errors.mjs` can't reach the logs, say so in the final message and carry on with the rest.
 - Only count failures since the last night.
-- **Three or more open `needs-zach` pull requests from `claude/` branches:** only look after those (step 2), then stop.
 
 ## 2. Look after what's open
 
@@ -34,7 +33,7 @@ being down), rerun it once: `gh api -X POST "$R/actions/runs/<id>/rerun-failed-j
 
 ## 3. Pick
 
-At most two problems, worst first:
+Every real problem, worst first:
 
 1. The site is broken (an open `site-down` issue, or an error most players would hit).
 2. `main` fails its checks.
