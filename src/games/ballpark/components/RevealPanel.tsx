@@ -6,7 +6,7 @@ import { play } from "../../../lib/sound";
 import AtBatField from "./AtBatField";
 import Celebration from "./Celebration";
 import { PICKERS, type PickKind } from "../pickers";
-import ui from "./ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "./RevealPanel.module.css";
 
 export interface RevealRow {

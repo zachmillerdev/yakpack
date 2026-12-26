@@ -1,16 +1,22 @@
 # Notes for Claude
 
-The README is the main guide to this project (layout, how each game works, the database, deploying). Read the section for whatever you're changing. This file adds how I like to work and the decisions that aren't obvious from the code.
+The README has the project's layout and lists the guides in `docs/`: one per game, plus rooms, dailies, the server, testing and more. Read the guide for whatever you're changing, and keep it true when you change what it says. This file adds how I like to work and the decisions that aren't obvious from the code.
 
 ## How I like to work
 
 - When I ask for thoughts, ideas, "should we", or "show me", give options (with screenshots or mockups for UI) and wait for me to pick. Don't implement until I say so.
 - Mobile matters as much as desktop. Check both widths for UI changes.
-- A pull request that changes how something looks shows it in its description: before and after screenshots, at each width that changes (`scripts/pr-images.mjs`; README, "Screenshots in pull requests").
+- A pull request that changes how something looks shows it in its description: before and after screenshots, at each width that changes (`scripts/pr-images.mjs`; `docs/automation.md`).
 - Keep text in the UI short. Avoid clutter.
 - Only commit or push when I ask (scheduled runs: see "Working on your own"). Merging to `main` deploys the site.
 - Keep commit messages very concise: one short line, no body, in Conventional Commits style: `type(scope): summary`, like `feat(ballpark): show reveals as at-bats`. Types: `feat`, `fix`, `test`, `docs`, `refactor`, `style`, `perf`, `chore`. Scope is the game or area (`ballpark`, `slice`, `think-twice`, `daily`, `worker`), left off for site-wide changes.
 - Database migrations: I run `npm run db:migrate:remote` myself before pushing code that needs them. Say so when a change adds one.
+
+## Finding your way around
+
+- Built data (each game's `data/` folder, `scripts/wildcard/known.json`) has lines up to 11 MB, so `.ignore` hides it from search. Don't open it whole: search the one file by name, or read it with a short script. `git grep` and `grep -r` still go through it.
+- What games share is in `src/lib/` (`ui/`, `rooms/`, `daily/`) and `worker/room-server.ts`. Fix a shared thing there, not in one game, and never import from another game's folder for a shared piece.
+- `src/games/list.ts` is the one list of games.
 
 ## Working on your own
 

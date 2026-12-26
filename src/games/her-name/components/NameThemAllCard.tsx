@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { fetchNamed } from "../lib/list";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

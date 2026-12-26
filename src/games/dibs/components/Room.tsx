@@ -6,8 +6,8 @@ import { useRoom } from "../lib/useRoom";
 import { serverNow } from "../../../lib/rooms/clock";
 import { statsChanged } from "../lib/api";
 import { play } from "../../../lib/sound";
-import Reconnecting from "../../ballpark/components/Reconnecting";
-import SoundToggle from "../../ballpark/components/SoundToggle";
+import Reconnecting from "../../../lib/ui/Reconnecting";
+import SoundToggle from "../../../lib/ui/SoundToggle";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import type { Verdict } from "./Grid";
@@ -19,7 +19,7 @@ import { findPath } from "../solver";
 import Words, { useToast, type Toast } from "./Words";
 import { hiddenFinders, shareLine } from "../lib/finders";
 import WordLists from "./WordLists";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import styles from "../Dibs.module.css";
@@ -221,7 +221,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       <GameSwitch
         current="dibs"
         isHost={isHost}
-        tv={room.screens > 0}
         titleClass={styles.panelLabel}
         name={
           <span className={styles.logoName}>

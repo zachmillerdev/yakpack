@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { MAX_PLAYERS, TEAM_SIZE } from "../settings";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import sheet from "../../../lib/daily/DailyPages.module.css";
 import styles from "../Offside.module.css";
 import { focusOnLoad } from "../../../lib/focusOnLoad";

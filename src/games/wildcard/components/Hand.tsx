@@ -10,10 +10,10 @@ import PlayingCard from "./PlayingCard";
 import SuitIcon from "./SuitIcon";
 import { CategoryCard } from "./RoundParts";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
-import SoundToggle from "../../ballpark/components/SoundToggle";
-import { useTicks } from "../../ballpark/lib/useSounds";
+import SoundToggle from "../../../lib/ui/SoundToggle";
+import { useTicks } from "../../../lib/useTicks";
 import { keepAwake, play, prepare, type SoundName } from "../../../lib/sound";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Wildcard.module.css";
 import { focusOnLoad } from "../../../lib/focusOnLoad";
 

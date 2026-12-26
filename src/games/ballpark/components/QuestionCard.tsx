@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import type { PublicQuestion } from "../protocol";
 import { formatValue, guessWithScale, hasTypedScale, SCALES, unitAdornment, withCommas, type Scale } from "../scoring";
-import { optionName } from "../pickers";
-import OptionPicker from "./OptionPicker";
-import BusyButton from "./BusyButton";
-import TimerBar from "./TimerBar";
+import { PICKERS, optionName } from "../pickers";
+import OptionPicker from "../../../lib/ui/OptionPicker";
+import BusyButton from "../../../lib/ui/BusyButton";
+import TimerBar from "../../../lib/ui/TimerBar";
 import { WaitingField } from "./AtBatField";
-import ui from "./ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "./QuestionCard.module.css";
 
 interface Props {
@@ -79,7 +79,7 @@ export default function QuestionCard(props: Props) {
 
       {question.pick ? (
         lockedGuess == null ? (
-          <OptionPicker key={question.id} kind={question.pick} busy={busy} onPick={(id) => onPick?.(id)} />
+          <OptionPicker key={question.id} list={PICKERS[question.pick]} busy={busy} onPick={(id) => onPick?.(id)} />
         ) : (
           <p className={styles.locked}>
             Locked in: <span className={ui.digits}>{(lockedPick && optionName(question.pick, lockedPick)) ?? "your answer"}</span>

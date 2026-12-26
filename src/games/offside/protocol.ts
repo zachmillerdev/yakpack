@@ -1,7 +1,8 @@
 // Messages between an Offside player's browser and the room server (with friends), over a WebSocket. Shared by both sides.
-import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
+import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { MovedMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
-export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
+export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../../lib/rooms/protocol";
 import type { ANSWER_SECONDS, QUESTION_COUNTS } from "./settings";
 import type { Round } from "./data";
 
@@ -66,6 +67,7 @@ export interface RoomView {
 }
 
 export type ClientMessage =
+  | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
   | { type: "start" }
   /** Your pick for this question (a player's id). It can be changed until the reveal. */
@@ -75,21 +77,13 @@ export type ClientMessage =
   | { type: "playAgain" }
   /** Back to the lobby (to change the settings). */
   | { type: "lobby" }
-  | { type: "kick"; playerId: string }
-  /** The host disconnects every TV showing the room. */
-  | { type: "dropScreens" }
-  /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
-  | SwitchGameMessage
-  /** In the lobby: change your own name (src/lib/rooms/names.ts gives one to anyone who joins without). */
-  | { type: "rename"; name: string }
-  | { type: "leave" }
   /** From a TV only: its VAR check is over (the host's Next waits for it). */
   | { type: "revealDone" };
 
 /** Up to 8 players' colours on a TV, strong enough on the pale pitch. Index = PublicPlayer.color. */
 export const PLAYER_COLORS = ["#6c5ce7", "#e8633a", "#0f9b74", "#d4437a", "#2f7fd8", "#c98a00", "#8a5a3c", "#4b5d73"];
 
-export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked";
+export type JoinError = Exclude<RoomJoinError, "finished">;
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }

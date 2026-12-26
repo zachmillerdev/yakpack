@@ -5,7 +5,8 @@
 // browsers hand a preloaded file or response to the request for the same address.
 //
 // Each page's API addresses here must match what its code asks for first, letter for letter, or the browser downloads
-// them twice (src/pagePreloads.test.ts checks the code files; e2e/home.spec.ts, that nothing's asked for twice).
+// them twice (src/games/list.test.ts checks the code files; e2e/home.spec.ts, that nothing's asked for twice).
+import { DAILY_GAMES, slugPattern, type DailyGameSlug } from "../src/games/list";
 
 interface Page {
   /** The page's address. */
@@ -17,9 +18,18 @@ interface Page {
   api?: (parts: string[]) => string[];
 }
 
-const GAMES = "(slice|ballpark|dibs|offside|her-name|wildcard)";
-/** The games with a Daily page. */
-const DAILY_GAMES = "(slice|ballpark|dibs|offside|her-name|wildcard)";
+/** The games with a Daily: each has a results page too. */
+const DAILY = slugPattern(DAILY_GAMES);
+
+/** Each game's page of past dailies: its address and its file. */
+const PAST: Record<DailyGameSlug, [address: string, file: string]> = {
+  slice: ["old-pies", "OldPies"],
+  ballpark: ["past-lineups", "PastDailies"],
+  dibs: ["past-dailies", "PastDailies"],
+  offside: ["past-lineups", "PastLineups"],
+  "her-name": ["past-roll-calls", "PastRollCalls"],
+  wildcard: ["past-hands", "PastHands"],
+};
 
 export const PAGES: Page[] = [
   // (Today's dailies are in the home page itself: servePage's data.)
@@ -54,37 +64,30 @@ export const PAGES: Page[] = [
   { path: /^\/think-twice$/, code: () => "src/games/think-twice/ThinkTwice.tsx" },
   { path: /^\/tv$/, code: () => "src/pages/Tv.tsx" },
   {
-    path: new RegExp(`^/${DAILY_GAMES}/daily/(\\d{4}-\\d{2}-\\d{2})$`),
+    path: new RegExp(`^/${DAILY}/daily/(\\d{4}-\\d{2}-\\d{2})$`),
     code: (game) => `src/games/${game}/pages/Daily.tsx`,
     api: ([, game, day]) => [`/api/${game}/daily/${day}/results`],
   },
-  {
-    path: /^\/(slice)\/old-pies$|^\/(ballpark|offside)\/past-lineups$|^\/(dibs)\/past-dailies$|^\/(her-name)\/past-roll-calls$|^\/(wildcard)\/past-hands$/,
-    code: (game) => `src/games/${game}/pages/${PAST[game]}.tsx`,
-    api: ([, ...games]) => [`/api/${games.find(Boolean)}/daily/leftovers`],
-  },
+  ...DAILY_GAMES.map(({ slug }): Page => {
+    const [address, file] = PAST[slug];
+    return {
+      path: new RegExp(`^/${slug}/${address}$`),
+      code: () => `src/games/${slug}/pages/${file}.tsx`,
+      api: () => [`/api/${slug}/daily/leftovers`],
+    };
+  }),
   {
     path: /^\/(slice|ballpark|offside|wildcard)\/history$/,
     code: (game) => `src/games/${game}/pages/History.tsx`,
     api: ([, game]) => [`/api/me/games?type=${game}`],
   },
   {
-    path: new RegExp(`^/${GAMES}/results/([^/]+)$`),
+    path: new RegExp(`^/${DAILY}/results/([^/]+)$`),
     code: (game) => `src/games/${game}/pages/Results.tsx`,
     api: ([, , id]) => [`/api/games/${id}`],
   },
   { path: /^\/her-name\/all$/, code: () => "src/games/her-name/pages/NameThemAll.tsx", api: () => ["/api/her-name/list"] },
 ];
-
-/** Each game's list of past dailies, by its page's file name. */
-const PAST: Record<string, string> = {
-  slice: "OldPies",
-  ballpark: "PastDailies",
-  dibs: "PastDailies",
-  offside: "PastLineups",
-  "her-name": "PastRollCalls",
-  wildcard: "PastHands",
-};
 
 /** The page's code file and API addresses, for a page's address (nothing for an address that isn't a page). */
 export function preloadsFor(pathname: string): { code: string | null; api: string[] } {

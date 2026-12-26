@@ -5,7 +5,7 @@ import { DAILY_CATEGORIES, DAILY_TIMER } from "../dailySettings";
 import { longDate, streakLine } from "../../../lib/daily/daily";
 import { fetchToday, shareResults } from "../lib/dailyApi";
 import { PLAYER_COLORS } from "../protocol";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import TopPill from "../../../lib/daily/TopPill";
 import styles from "../../../lib/daily/DailyPages.module.css";
 import own from "./Slice.module.css";

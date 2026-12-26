@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { useMyGames } from "../lib/useMyGames";
+import { useMyGames } from "../useMyGames";
 import GameRow from "./GameRow";
 import ui from "./ui.module.css";
 import styles from "./RecentGames.module.css";

@@ -8,7 +8,7 @@ import { loadAnimals, normalizeName, type Animals } from "../animals";
 import { fetchGame, fetchResults } from "../lib/dailyApi";
 import { TIERS } from "../settings";
 import { WildcardShell } from "../Wildcard";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Wildcard.module.css";
 
 type Finished = Extract<DailyResults, { status: "finished" }>;

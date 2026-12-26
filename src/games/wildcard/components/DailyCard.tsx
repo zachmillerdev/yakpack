@@ -5,7 +5,7 @@ import TopPill from "../../../lib/daily/TopPill";
 import type { Suit, TierIndex } from "../settings";
 import { fetchGame, fetchResults, fetchToday, handName, shareResults, tierFromPoints } from "../lib/dailyApi";
 import PlayingCard from "./PlayingCard";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Wildcard.module.css";
 
 /** One card of your hand, face up: its tier (null: no answer), and the animal and its suit once the game's loaded. */

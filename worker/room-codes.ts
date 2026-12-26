@@ -1,7 +1,8 @@
 // Opening rooms: a fresh code for a new room (POST /api/<game>/rooms), or, when a room switches to another game
 // (src/lib/rooms/switch.ts), the same code in that game's rooms if it's free there.
-import { CODE_ALPHABET, CODE_LENGTH } from "../src/games/ballpark/protocol";
-import { SWITCH_GAMES, canSwitchTo, type MovedMessage, type SwitchGame } from "../src/lib/rooms/switch";
+import { CODE_ALPHABET, CODE_LENGTH } from "../src/lib/rooms/protocol";
+import { ROOM_GAMES } from "../src/games/list";
+import { isSwitchGame, type MovedMessage, type SwitchGame } from "../src/lib/rooms/switch";
 import type { Env } from "./env";
 
 /** Each switchable game's rooms. */
@@ -46,7 +47,7 @@ export function openResponse(room: { movedTo?: unknown; daily?: unknown } | null
  */
 export async function findRoom(env: Env, code: string): Promise<SwitchGame | null> {
   const open = await Promise.all(
-    SWITCH_GAMES.map(async ({ id }) => {
+    ROOM_GAMES.map(async ({ slug: id }) => {
       const rooms = switchRooms(env, id);
       const res = await rooms.get(rooms.idFromName(code)).fetch("https://room/open");
       return res.status === 204 ? id : null;
@@ -79,8 +80,7 @@ export function movedResponse(moved: MovedMessage): Response {
 
 /**
  * The host's switchGame: open a room for `game` (with this room's code if it's free there, and the host kept as
- * host), then send everyone in this room, phones and TVs, over to it. `withTv`: a TV's showing the room, so only a
- * game with a TV screen will do. Returns where the room went, or null if it couldn't move (the same game, not a game
+ * host), then send everyone in this room, phones and TVs, over to it. Returns where the room went, or null if it couldn't move (the same game, not a game
  * it can switch to, or no code free).
  */
 export async function moveRoom(
@@ -88,9 +88,8 @@ export async function moveRoom(
   ctx: DurableObjectState,
   from: { game: SwitchGame; code: string; host: string },
   game: unknown,
-  withTv = false,
 ): Promise<MovedMessage | null> {
-  if (!canSwitchTo(game, withTv) || game === from.game) return null;
+  if (!isSwitchGame(game) || game === from.game) return null;
   const code = await openRoom(switchRooms(env, game), { code: from.code, host: from.host });
   if (!code) return null;
   const moved: MovedMessage = { type: "moved", game, code, by: from.host };

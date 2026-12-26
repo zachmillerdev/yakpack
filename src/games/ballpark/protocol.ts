@@ -1,6 +1,7 @@
 // Messages between a Ballpark player's browser and the room server, over a WebSocket.
 // Shared by both sides; keep it free of browser- or Worker-only code.
-import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
+import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { MovedMessage } from "../../lib/rooms/switch";
 import type { Kind, Unit } from "./questions";
 import type { PickKind } from "./pickers";
 
@@ -10,11 +11,7 @@ export const TIMER_OPTIONS = [30, 45, 60, 0] as const; // seconds, in the order 
 export type RoundCount = (typeof ROUND_OPTIONS)[number];
 export type TimerSeconds = (typeof TIMER_OPTIONS)[number];
 
-export const NAME_MAX_LENGTH = 8;
-/** Room codes use letters that can't be mistaken for each other (no I, O, L). */
-export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ";
-export const CODE_LENGTH = 4;
-export const CODE_PATTERN = /^[A-HJKMNP-Z]{4}$/;
+export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../../lib/rooms/protocol";
 
 export interface Settings {
   rounds: RoundCount;
@@ -89,23 +86,16 @@ export interface RoomView {
 }
 
 export type ClientMessage =
+  | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
   | { type: "start" }
   | { type: "guess"; value: number }
   | { type: "guess"; pick: string }
   | { type: "next" }
-  | { type: "playAgain" }
-  | { type: "kick"; playerId: string }
-  /** The host disconnects every TV showing the room. */
-  | { type: "dropScreens" }
-  /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
-  | SwitchGameMessage
-  /** In the lobby: change your own name (src/lib/rooms/names.ts gives one to anyone who joins without). */
-  | { type: "rename"; name: string }
-  | { type: "leave" };
+  | { type: "playAgain" };
 
 /** Why you couldn't join or were removed ("finished": a Daily you've already played). */
-export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked" | "finished";
+export type JoinError = RoomJoinError;
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }
@@ -116,10 +106,6 @@ export type ServerMessage =
 
 /** Up to 8 players' colours on a TV, bright on the night field. Index = PublicPlayer.color. */
 export const PLAYER_COLORS = ["#ffb935", "#6a9cf0", "#ff7a66", "#63d98f", "#c78af0", "#5fd3e0", "#f07ab8", "#d8c9a3"];
-
-export function cleanName(raw: string): string {
-  return raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX_LENGTH).trimEnd();
-}
 
 /** Heartbeat: the browser sends PING, the server answers PONG (see useRoomSocket and BallparkRoom). */
 export { PING, PONG } from "../../lib/rooms/heartbeat";

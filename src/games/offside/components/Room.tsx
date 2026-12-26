@@ -6,11 +6,11 @@ import { STATS_SINCE, getPlayer, questionTitle, roundOptions } from "../data";
 import { useNow, useRoom } from "../lib/useRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
-import Reconnecting from "../../ballpark/components/Reconnecting";
-import OptionPicker from "../../ballpark/components/OptionPicker";
+import Reconnecting from "../../../lib/ui/Reconnecting";
+import OptionPicker from "../../../lib/ui/OptionPicker";
 import { varMs } from "../lib/var";
 import { RuleBar, bestLine, pickIsOffside, pickSummary, ruleTitle } from "./Parts";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
@@ -106,7 +106,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       <GameSwitch
         current="offside"
         isHost={isHost}
-        tv={room.screens > 0}
         titleClass={`${styles.kicker} ${styles.cardKicker}`}
         onSwitch={(game) => send({ type: "switchGame", game })}
       />

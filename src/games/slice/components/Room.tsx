@@ -17,19 +17,19 @@ import {
 import { useNow, useRoom } from "../lib/useRoom";
 import { useCountdown, useSliceMusic, useSliceSounds, useTicks } from "../lib/useSounds";
 import Countdown from "./Countdown";
-import { useTap } from "../../ballpark/lib/useTap";
-import OptionPicker from "../../ballpark/components/OptionPicker";
-import BusyButton from "../../ballpark/components/BusyButton";
-import TimerBar, { LOW_TIME_SHARE } from "../../ballpark/components/TimerBar";
-import Medal, { medalPlaces } from "../../ballpark/components/Medal";
+import { useTap } from "../../../lib/useTap";
+import OptionPicker from "../../../lib/ui/OptionPicker";
+import BusyButton from "../../../lib/ui/BusyButton";
+import TimerBar, { LOW_TIME_SHARE } from "../../../lib/ui/TimerBar";
+import Medal, { medalPlaces } from "../../../lib/ui/Medal";
 import Hearts, { HeartLossBurst } from "./Hearts";
 import Pie, { AnswerList, MissChips, PlayAnswers } from "./Pie";
 import VoteButtons from "./VoteButtons";
-import Reconnecting from "../../ballpark/components/Reconnecting";
-import SoundToggle from "../../ballpark/components/SoundToggle";
+import Reconnecting from "../../../lib/ui/Reconnecting";
+import SoundToggle from "../../../lib/ui/SoundToggle";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Slice.module.css";
 import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
@@ -201,7 +201,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       <GameSwitch
         current="slice"
         isHost={isHost}
-        tv={room.screens > 0}
         titleClass={styles.playersTitle}
         onSwitch={(game) => send({ type: "switchGame", game })}
       />

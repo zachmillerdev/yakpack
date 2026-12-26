@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
-import OptionPicker from "../../ballpark/components/OptionPicker";
+import OptionPicker from "../../../lib/ui/OptionPicker";
 import { STATS_SINCE, getPlayer, offsidePicks as offsideOf, questionTitle, roundOptions, teamResult } from "../data";
 import { TEAM_SIZE } from "../settings";
 import { dailyName, finishDaily, loadPicks, savePicks, startDaily, type ShownQuestion } from "../lib/api";
-import { EmptyPick, OFFSIDE_TOAST_MS, OffsideToast, PickHead, PickRow, RuleBar, ordinal } from "./Parts";
-import ui from "../../ballpark/components/ui.module.css";
+import { ordinal } from "../../../lib/ordinal";
+import { EmptyPick, OFFSIDE_TOAST_MS, OffsideToast, PickHead, PickRow, RuleBar } from "./Parts";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Offside.module.css";
 
 /**

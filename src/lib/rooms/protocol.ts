@@ -1,0 +1,30 @@
+// What every game's rooms have in common: codes, names, and the messages every room understands (worker/room-server.ts).
+// Each game adds its own messages and views in its protocol.ts. Shared by the browser and the room server: keep it free of
+// browser- or Worker-only code.
+import type { SwitchGameMessage } from "./switch";
+
+/** Room codes use letters that can't be mistaken for each other (no I, O, L). */
+export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ";
+export const CODE_LENGTH = 4;
+export const CODE_PATTERN = /^[A-HJKMNP-Z]{4}$/;
+
+export const NAME_MAX_LENGTH = 8;
+
+export function cleanName(raw: string): string {
+  return raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX_LENGTH).trimEnd();
+}
+
+/** Why you couldn't join or were removed ("finished": a Daily you've already played). */
+export type RoomJoinError = "no_room" | "room_full" | "game_in_progress" | "kicked" | "finished";
+
+/** What a browser can ask of any game's room. */
+export type SharedMessage =
+  /** Host only: remove someone. */
+  | { type: "kick"; playerId: string }
+  /** Host only: disconnect every TV showing the room. */
+  | { type: "dropScreens" }
+  /** Host only, in the lobby: move the room to another game (switch.ts). */
+  | SwitchGameMessage
+  /** In the lobby: change your own name (names.ts gives one to anyone who joins without). */
+  | { type: "rename"; name: string }
+  | { type: "leave" };

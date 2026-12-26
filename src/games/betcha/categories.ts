@@ -3,7 +3,7 @@
 // yellow") have no full list: anything typed goes, and a judge decides at the end. They do list some answers we know
 // are right, which count by themselves, so the judge only decides the rest.
 // Shared by the browser and the room server: keep it free of browser-only code.
-import type { PickOption } from "../ballpark/pickers";
+import type { PickOption } from "../../lib/pick";
 import { LISTS } from "../slice/lists";
 import { matchAnswer, normalizeText } from "../slice/match";
 import { OPEN_KNOWN } from "./open";

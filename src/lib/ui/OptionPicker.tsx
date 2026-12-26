@@ -1,26 +1,11 @@
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type TouchEvent } from "react";
-import { PICKERS, findIn, suggestIn, suggestPeople, type PickKind, type PickOption } from "../pickers";
+import { findIn, suggestIn, suggestPeople, type PickList } from "../pick";
 import BusyButton from "./BusyButton";
 import ui from "./ui.module.css";
-import styles from "./QuestionCard.module.css";
-
-/** A list to pick from, and the words around the box. */
-export interface PickList {
-  label: string;
-  placeholder: string;
-  /** What to say when the text doesn't match anything on the list. */
-  noMatch: string;
-  options: PickOption[];
-  /** Sort equally good suggestions alphabetically (good for countries; not for presidents, which are in order). */
-  alphabetical?: boolean;
-  /** A long list of people, best known first (Offside's players): see suggestPeople. */
-  people?: boolean;
-}
+import styles from "./OptionPicker.module.css";
 
 interface Props {
-  /** One of Ballpark's lists, or any other list (Slice has its own). */
-  kind?: PickKind;
-  list?: PickList;
+  list: PickList;
   onPick: (id: string) => void;
   /** Text on the submit button. */
   submitLabel?: string;
@@ -42,8 +27,7 @@ interface Props {
 
 /** A text box that suggests options (countries, presidents) as you type. Only real options can be locked in. */
 export default function OptionPicker({
-  kind,
-  list,
+  list: picker,
   onPick,
   submitLabel = "Lock it in",
   check,
@@ -54,7 +38,6 @@ export default function OptionPicker({
   busy = false,
   keepFocus = false,
 }: Props) {
-  const picker: PickList = list ?? { ...PICKERS[kind!], alphabetical: kind === "country" };
   const findOption = (t: string) => findIn(picker.options, t);
   const suggestOptions = (t: string) =>
     picker.people ? suggestPeople(picker.options, t) : suggestIn(picker.options, t, 6, picker.alphabetical);
@@ -93,7 +76,7 @@ export default function OptionPicker({
 
   // On a phone, a tap only becomes a mousedown if the finger stays perfectly still: one that moves a little is taken as
   // a scroll, and nothing happens. So a touch picks the option the finger lifts on (the list can't be scrolled:
-  // touch-action: none, in QuestionCard.module.css), going by height alone, so one on the list's padding picks the
+  // touch-action: none, in OptionPicker.module.css), going by height alone, so one on the list's padding picks the
   // nearest option rather than nothing. It's handled around both the box and the list: phones move a touch near the
   // box onto it (a finger is wide), so a tap on the top of the first option would otherwise reach the box instead.
   // preventDefault stops the mousedown and click that follow, which would otherwise take the focus from the box
@@ -150,7 +133,7 @@ export default function OptionPicker({
             id="guess"
             // iPhones offer contacts above the keyboard even with autoComplete off, but not for a field named like a search box.
             name="search-guess"
-            className={`${ui.input} ${styles.country} ${hints ? styles.withHints : ""}`}
+            className={`${ui.input} ${styles.text} ${hints ? styles.withHints : ""}`}
             role="combobox"
             aria-expanded={suggestions.length > 0}
             aria-controls={listId}

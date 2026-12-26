@@ -3,7 +3,7 @@ import type { DailyResults, WildcardGameResult } from "../../../lib/apiTypes";
 import type { TierIndex } from "../settings";
 import { fetchGame, tierFromPoints } from "../lib/dailyApi";
 import PlayingCard from "./PlayingCard";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Wildcard.module.css";
 
 type Finished = Extract<DailyResults, { status: "finished" }>;

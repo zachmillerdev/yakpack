@@ -1,8 +1,8 @@
 // Your own row in a lobby's player list: your name with a pencil button, which turns the row into a name field. While
 // you still have the name the room gave you ("Shy Yak", src/lib/rooms/names.ts), the pencil stands out, to nudge you.
 import { useState, type FormEvent, type ReactNode } from "react";
-import { NAME_MAX_LENGTH, cleanName } from "../../games/ballpark/protocol";
-import ui from "../../games/ballpark/components/ui.module.css";
+import { NAME_MAX_LENGTH, cleanName } from "./protocol";
+import ui from "../ui/ui.module.css";
 import { isDefaultName } from "./names";
 import { saveName } from "./tickets";
 import styles from "./YourName.module.css";

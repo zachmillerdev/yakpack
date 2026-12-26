@@ -1,10 +1,11 @@
 // Messages between a Slice player's browser and the room server, over a WebSocket.
 // Shared by both sides; keep it free of browser- or Worker-only code.
-import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
+import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { MovedMessage } from "../../lib/rooms/switch";
 import type { ListKind } from "./lists";
 
 export { PING, PONG } from "../../lib/rooms/heartbeat";
-export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
+export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../../lib/rooms/protocol";
 
 export const MAX_PLAYERS = 8;
 export const ROUND_OPTIONS = [5, 10, 15] as const;
@@ -139,6 +140,7 @@ export interface RoomView {
 }
 
 export type ClientMessage =
+  | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
   | { type: "start" }
   | { type: "guess"; pick: string }
@@ -146,19 +148,11 @@ export type ClientMessage =
   | { type: "next" }
   /** Host only, during turns: swap the current category for a new one. */
   | { type: "skip" }
-  | { type: "playAgain" }
-  | { type: "kick"; playerId: string }
-  /** Host only: disconnect the room's TVs. */
-  | { type: "dropScreens" }
-  /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
-  | SwitchGameMessage
-  /** In the lobby: change your own name (src/lib/rooms/names.ts gives one to anyone who joins without). */
-  | { type: "rename"; name: string }
-  | { type: "leave" };
+  | { type: "playAgain" };
 
 /** Why you couldn't join or were removed. */
 /** `finished`: a daily pie you've already finished (it can't be played again). */
-export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked" | "finished";
+export type JoinError = RoomJoinError;
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }

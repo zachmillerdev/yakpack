@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Finished } from "../../../lib/daily/DailyPage";
 import { fetchGame, fetchWoman, type FeaturedWoman } from "../lib/dailyApi";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
 /** "Marie Curie" → "MC", for when she has no photo. */

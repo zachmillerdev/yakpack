@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TIERS } from "../settings";
 import type { Woman, Women } from "../women";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
 /** A tier's badge: "🩷 +2", or "❤️‍🔥 +5 deep cut". */

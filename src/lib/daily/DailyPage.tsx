@@ -7,8 +7,8 @@ import { DAY_PATTERN, dailyDay, longDate, playerCount, shortDate, topPercent } f
 import { dailyApi, dayMax, scaleMax, type DailyInfo } from "./api";
 import DailyCurve from "./DailyCurve";
 import TopPill from "./TopPill";
-import Pager, { PAGE_SIZE } from "../../games/ballpark/components/Pager";
-import ui from "../../games/ballpark/components/ui.module.css";
+import Pager, { PAGE_SIZE } from "../ui/Pager";
+import ui from "../ui/ui.module.css";
 import styles from "./DailyPages.module.css";
 import { useFromState, type BackLink } from "./useBackToDaily";
 import { introSeen, rememberIntro } from "./intro";

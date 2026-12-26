@@ -1,7 +1,8 @@
 // Messages between a Dibs player's browser and the room server (with friends), over a WebSocket. Shared by both sides.
-import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
+import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { MovedMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
-export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
+export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../../lib/rooms/protocol";
 import type { MODES, SIZES, ROUND_SECONDS } from "./settings";
 
 export type GridSize = (typeof SIZES)[number];
@@ -80,6 +81,7 @@ export interface RoomView {
 }
 
 export type ClientMessage =
+  | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
   | { type: "start" }
   | { type: "claim"; word: string }
@@ -90,17 +92,9 @@ export type ClientMessage =
   /** From a TV: it has finished playing the round's reveal (see RoomView.revealDone). */
   | { type: "revealDone" }
   /** Host only: reveals play at normal speed or fast, from now on (part way through one, the rest of it). */
-  | { type: "revealSpeed"; fast: boolean }
-  | { type: "kick"; playerId: string }
-  /** The host disconnects every TV showing the room. */
-  | { type: "dropScreens" }
-  /** Host only, in the lobby: move the room to another game (src/lib/rooms/switch.ts). */
-  | SwitchGameMessage
-  /** In the lobby: change your own name (src/lib/rooms/names.ts gives one to anyone who joins without). */
-  | { type: "rename"; name: string }
-  | { type: "leave" };
+  | { type: "revealSpeed"; fast: boolean };
 
-export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked";
+export type JoinError = Exclude<RoomJoinError, "finished">;
 
 /** How a claim went: yours, someone else's first, not a word in this grid. */
 export type ClaimResult = { word: string; result: "yours" | "taken" | "not_in_grid"; by?: string };

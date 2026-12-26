@@ -10,9 +10,9 @@ import { loadSeen, rememberSeen } from "../lib/seen";
 import { FAST, places, revealMs, useReveal } from "../lib/reveal";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
-import Reconnecting from "../../ballpark/components/Reconnecting";
-import SoundToggle from "../../ballpark/components/SoundToggle";
-import { useTicks } from "../../ballpark/lib/useSounds";
+import Reconnecting from "../../../lib/ui/Reconnecting";
+import SoundToggle from "../../../lib/ui/SoundToggle";
+import { useTicks } from "../../../lib/useTicks";
 import { play } from "../../../lib/sound";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
@@ -21,7 +21,7 @@ import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
 import PlayingCard from "./PlayingCard";
 import { CategoryCard } from "./RoundParts";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Wildcard.module.css";
 import r from "./Room.module.css";
 import { focusOnLoad } from "../../../lib/focusOnLoad";
@@ -164,13 +164,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   return (
     <>
-      <GameSwitch
-        current="wildcard"
-        isHost={isHost}
-        tv={room.screens > 0}
-        titleClass={styles.kicker}
-        onSwitch={(game) => send({ type: "switchGame", game })}
-      />
+      <GameSwitch current="wildcard" isHost={isHost} titleClass={styles.kicker} onSwitch={(game) => send({ type: "switchGame", game })} />
       <section className={ui.panel}>
         <RoomCode code={room.code} slug="wildcard" gameName="Wildcard" labelClass={ui.label} codeClass={r.bigCode} />
         <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />

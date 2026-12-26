@@ -1,5 +1,5 @@
 // On the phones, in a room's lobby: whether a TV is showing the room (see TvStage.tsx).
-import ui from "../../../games/ballpark/components/ui.module.css";
+import ui from "../../ui/ui.module.css";
 import tv from "./tv.module.css";
 
 export function TvIcon() {

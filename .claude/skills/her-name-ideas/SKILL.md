@@ -6,7 +6,7 @@ description: Brainstorm new Her name categories for Zach to pick from, then buil
 # Her name category ideas
 
 Two phases: **suggest** (a checked, numbered list, then stop and wait), and **build** (only the numbers Zach picks).
-The rules in CLAUDE.md ("Her name") always apply; this adds the routine around them. The README's Her name section says
+The rules in CLAUDE.md ("Her name") always apply; this adds the routine around them. `docs/her-name.md` says
 how the list and categories are built.
 
 ## Phase 1: suggest

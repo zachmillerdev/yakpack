@@ -1,10 +1,10 @@
 import type { MyGame } from "../../../lib/apiTypes";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
-import GameRow from "../../ballpark/components/GameRow";
-import Pager, { usePaged } from "../../ballpark/components/Pager";
-import { useMyGames } from "../../ballpark/lib/useMyGames";
-import ui from "../../ballpark/components/ui.module.css";
-import styles from "../../ballpark/pages/pages.module.css";
+import GameRow from "../../../lib/ui/GameRow";
+import Pager, { usePaged } from "../../../lib/ui/Pager";
+import { useMyGames } from "../../../lib/useMyGames";
+import ui from "../../../lib/ui/ui.module.css";
+import styles from "../../../lib/ui/pages.module.css";
 import { SliceShell } from "../Slice";
 
 /** /games/slice/history: the Slice games this browser has finished, newest first. */

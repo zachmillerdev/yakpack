@@ -8,7 +8,7 @@ import Home from "./components/Home";
 import Room from "./components/Room";
 import HelpSheet from "./components/HelpSheet";
 import daily from "../../lib/daily/DailyPages.module.css";
-import { useFixScrollAfterKeyboard } from "./lib/viewport";
+import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import styles from "./Ballpark.module.css";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 

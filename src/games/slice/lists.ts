@@ -1,9 +1,9 @@
 // The lists players pick their answers from: countries, languages, US states, Olympic teams. A list holds every
 // reasonable answer, not just the right ones, so the suggestions don't give anything away.
 // Shared by the browser and the room server: keep it free of browser-only code.
-import { COUNTRIES } from "../ballpark/countries";
-import type { PickOption } from "../ballpark/pickers";
-import { PRESIDENTS } from "../ballpark/presidents";
+import { COUNTRIES } from "../../lib/data/countries";
+import type { PickOption } from "../../lib/pick";
+import { PRESIDENTS } from "../../lib/data/presidents";
 
 export type ListKind =
   | "country"

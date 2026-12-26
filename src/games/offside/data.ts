@@ -2,7 +2,7 @@
 // Shared by the browser and the server.
 import PLAYERS_JSON from "./data/players.json";
 import QUESTIONS_JSON from "./data/questions.json";
-import type { PickOption } from "../ballpark/pickers";
+import type { PickOption } from "../../lib/pick";
 import { searchList } from "./search";
 import { FIRST_SEASON, STATS, STAT_KEYS, answerPoints, count, type Stat } from "./settings";
 import {

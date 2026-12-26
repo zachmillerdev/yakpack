@@ -1,7 +1,7 @@
 // The secret that lets a browser reconnect to a room as the same player, kept per game in localStorage.
 // Storage can be blocked, so every access is guarded.
 
-import { cleanName } from "../../games/ballpark/protocol";
+import { cleanName } from "./protocol";
 
 export interface RoomTicket {
   name: string;

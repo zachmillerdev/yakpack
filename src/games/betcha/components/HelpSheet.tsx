@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { BET_POINTS, MAX_PLAYERS } from "../settings";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import sheet from "../../../lib/daily/DailyPages.module.css";
 import styles from "../Betcha.module.css";
 import { focusOnLoad } from "../../../lib/focusOnLoad";

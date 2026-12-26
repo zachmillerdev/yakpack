@@ -8,8 +8,8 @@ import { introSeen, rememberIntro } from "../../../lib/daily/intro";
 import { pickTagNames, saveTagNames } from "../lib/cardNames";
 import NamingBox, { NamedList, TierBadge, lifespan } from "./NamingBox";
 import { preloadMusic, startMusic, stopMusic } from "../../../lib/sound";
-import SoundToggle from "../../ballpark/components/SoundToggle";
-import ui from "../../ballpark/components/ui.module.css";
+import SoundToggle from "../../../lib/ui/SoundToggle";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
 /** A day's play, kept in this browser so a reload (or leaving and coming back) carries on where you were. */

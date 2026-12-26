@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { DAILY_CATEGORIES, DAILY_LIVES, DAILY_TIMER } from "../dailySettings";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../../../lib/daily/DailyPages.module.css";
 import { focusOnLoad } from "../../../lib/focusOnLoad";
 

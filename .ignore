@@ -1,0 +1,9 @@
+# Files search tools skip (ripgrep, and Claude Code's search): built data with lines up to 11 MB, which would bury every
+# real result. They're all still in git. To search one, name it: rg "Snow leopard" src/games/wildcard/data/animals.json
+src/games/dibs/data/
+src/games/her-name/data/
+src/games/offside/data/
+src/games/wildcard/data/
+scripts/wildcard/known.json
+src/styles/fonts.css
+package-lock.json

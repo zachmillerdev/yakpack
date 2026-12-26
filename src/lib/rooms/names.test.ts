@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NAME_MAX_LENGTH, cleanName } from "../../games/ballpark/protocol";
+import { NAME_MAX_LENGTH, cleanName } from "./protocol";
 import { DEFAULT_NAMES, defaultName, isDefaultName } from "./names";
 
 describe("default names", () => {

@@ -1,8 +1,9 @@
 // Messages between a Betcha player's browser (or a TV) and the room server, over a WebSocket. Shared by both sides.
-import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
+import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { MovedMessage } from "../../lib/rooms/switch";
 import type { NAME_MINUTES, ROUND_COUNTS } from "./settings";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
-export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
+export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../../lib/rooms/protocol";
 
 export interface Settings {
   rounds: (typeof ROUND_COUNTS)[number];
@@ -108,6 +109,7 @@ export interface RoomView {
 }
 
 export type ClientMessage =
+  | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
   | { type: "start" }
   | { type: "playAgain" }
@@ -125,18 +127,13 @@ export type ClientMessage =
   | { type: "judged" }
   /** The host moves on from a result. */
   | { type: "next" }
-  | { type: "kick"; playerId: string }
-  | { type: "dropScreens" }
-  | SwitchGameMessage
-  | { type: "rename"; name: string }
-  | { type: "leave" }
   /** From a TV only: it has played the result. */
   | { type: "revealDone" };
 
 /** Up to 4 players' colours: cherry, blue, mint and gold. Index = PublicPlayer.color. */
 export const PLAYER_COLORS = ["#e5403b", "#2f7fd8", "#12a37a", "#c98a00"];
 
-export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked";
+export type JoinError = Exclude<RoomJoinError, "finished">;
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }

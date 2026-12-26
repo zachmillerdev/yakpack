@@ -1,0 +1,59 @@
+# Rooms
+
+How playing with friends works in every game with rooms (`rooms: true` in `src/games/list.ts`). A game's own rules are in its own guide.
+
+## The server
+
+`POST /api/<game>/rooms` makes a room and returns a 4-letter code. Each code maps to one instance of the game's Durable Object, which holds the room's state and every player's WebSocket (`/api/<game>/rooms/<code>/ws`).
+
+`worker/room-server.ts` (`RoomServer`) does everything the games have in common. `worker/<game>-room.ts` extends it with the game's settings, messages, clock and what everyone sees. **Fix something shared in `room-server.ts`, not in one game**; `worker/rooms.test.ts` runs the same tests on every game.
+
+Pitfalls:
+
+- Rooms hibernate, so an idle one costs nothing. Only what's in `this.room` survives: a field kept on the class is forgotten.
+- Rooms that are open during a deploy carry on with the state they have. A new field must be optional, and an old one can't change its meaning.
+- `onMessage` returns false when nothing changed. Returning true saves the room and sends it to everyone.
+- A game's class name is in `wrangler.toml`. To rename one, add a migration there; never edit an old one.
+- Rooms are rate-limited per IP (`ROOM_LIMITER`).
+
+The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection through phone drops, `tickets.ts` keeps the reconnect secrets, and `protocol.ts` has the messages and limits every game shares.
+
+## Players and the host
+
+- Anyone with the code can join mid-game (not in Betcha). Rooms are full at the game's `MAX_PLAYERS`.
+- The host (whoever created the room) changes settings, starts the game, moves it on, removes players and starts another. Each tap sends only the setting it changes and the room keeps the rest, so two quick taps can't undo each other.
+- If the host drops out, the longest-standing player gets the controls after a minute, until they come back. If the host leaves, the next player is host for good.
+- Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score.
+- **Leave room** mid-game keeps the player and their points, and the game's page fills in the code for 30 minutes. Joining again under the same name, on any device, picks up where they left off. Until then they're skipped and don't take up a place. The same goes for anyone who dropped out, so the name of someone who's away can be taken over. Leaving from the lobby removes the player completely.
+- When everyone's gone, the room waits 30 minutes for someone to come back. In Ballpark and Slice, it's deleted straight away if the last player used Leave room, unless a TV is showing it.
+- A game played alone in a room isn't saved. Betcha's games never are.
+
+## Names
+
+Nobody has to pick a name to create or join a room, and an invite link goes straight into the lobby. Names are unique in a room, ignoring case. Without one, or with one that someone who's here already has, the room gives you a default ("Shy Yak", `src/lib/rooms/names.ts`).
+
+In the lobby, your row's Edit (`YourName.tsx`) changes it, and stands out while you still have a default. A name you pick is remembered for your next room; a default isn't. Names can't change once a game starts.
+
+## On a TV
+
+A room can be shown on a big screen everyone can see, by making it there, at `/tv` (`src/pages/Tv.tsx`). Each game's screens are its `components/Tv.tsx`, and the parts they share are in `src/lib/rooms/tv/`. Dailies can't be shown on a TV.
+
+- **Making a room:** the remote's left and right on Create room switch games (`data-keep-arrows`, which `useArrowKeys` leaves alone). Nobody's in the new room yet, and the first to join becomes the host. On a phone the games are listed instead.
+- A TV always makes its own room: there's no showing one made on a phone. The code isn't in the address. The tab remembers it (`sessionStorage`), so a reload shows the same room again, or the game it's moved to.
+- **It isn't a player:** it connects with `?screen=1`, gets every update with an empty `you`, and can only say its reveal is over (`revealDone`).
+- **The lobby** shows a QR code of the invite link (`src/lib/QrCode.tsx`) and the room's code. A small QR code stays in the header during the game, so people can join late (in Betcha, only once the game's over).
+- **Layout:** drawn at 960 × 540 and scaled to fill the screen, so it looks the same on any TV. TV browsers are old: see [testing.md](testing.md#testing-on-a-tv).
+- **Phones** are told how many TVs are connected (`screens`). While there's one, they leave the shared parts of the screen to it, and play only the sounds that happen to you. The host can disconnect the TV, and the TV can leave. Either way the room carries on, and phones go back to showing everything.
+- **Reveals:** a TV's browser runs behind, so phones don't go by the clock. They wait for its `revealDone`, or for 5 seconds after it should have finished.
+- While a TV shows a room, the room isn't deleted for being empty. A TV that's switched off doesn't close its connection, so the room lets it go after a minute without a ping (`worker/screens.ts`).
+
+## Switching games
+
+The lobby's Game bar (`src/lib/rooms/GameSwitch.tsx`) shows everyone the game. The host's Change moves the whole room to any other game with rooms, only from the lobby, and points don't carry over.
+
+The room opens one for the other game, with the same code if it's free there (a room that's moved away frees its code, so switching back keeps it), and with its host as host even if someone else gets there first (`worker/room-codes.ts`). Then it sends everyone, TVs included, a `moved` message, and they open the new room under the same name. Anyone who connects to the old room later is sent on too.
+
+## From the home page
+
+- **Host a game** opens a Slice room, and the host picks the game from there. A room made or joined on the home page goes back there on Leave room, even after a game switch: the link carries `FROM_HOME` (`useOpenedFromHome` and `useFollowMove` in `GameSwitch.tsx`). Being refused (room full, and so on) shows on the game's page.
+- **Join with a code:** a code is only one game's, so the home page asks every game's rooms which has an open one (`GET /api/rooms/:code`, `findRoom` in `worker/room-codes.ts`), then opens `/<game>?room=CODE`. A room that's moved leaves only a pointer, so only one game answers.

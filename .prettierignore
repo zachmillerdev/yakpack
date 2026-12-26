@@ -3,7 +3,7 @@ src/games/slice/categories.ts
 src/games/slice/categories.expectations.ts
 src/games/slice/lists.ts
 src/games/ballpark/questions.ts
-src/games/ballpark/countries.ts
+src/lib/data/countries.ts
 src/games/ballpark/animals.ts
 src/games/think-twice/puzzles/
 package-lock.json
@@ -21,3 +21,9 @@ src/games/wildcard/data/
 
 # Fonts: made by scripts/fonts.mjs from Google Fonts.
 src/styles/fonts.css
+
+# Local scratch: mockups, screenshots and notes that aren't in git.
+.claude/mockups/
+.claude/screenshots/
+.claude/*.html
+.audit*.mts

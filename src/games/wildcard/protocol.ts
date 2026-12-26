@@ -1,9 +1,10 @@
 // Messages between a Wildcard player's browser and the room server (with friends), over a WebSocket. Shared by both
 // sides. The animal list is only in the browser, so each phone judges its own answers and sends the animal that
 // counted with its points; the room keeps them hidden until everyone's in, then reveals them.
-import type { MovedMessage, SwitchGameMessage } from "../../lib/rooms/switch";
+import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { MovedMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
-export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../ballpark/protocol";
+export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../../lib/rooms/protocol";
 import type { ANSWER_SECONDS, ROUND_COUNTS, Suit } from "./settings";
 
 export interface Settings {
@@ -70,6 +71,7 @@ export interface RoomView {
 }
 
 export type ClientMessage =
+  | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
   | { type: "start" }
   /** The categories this browser has played lately, oldest first, so a new game here picks others (see seen.ts). */
@@ -80,11 +82,6 @@ export type ClientMessage =
   | { type: "next" }
   | { type: "playAgain" }
   | { type: "lobby" }
-  | { type: "kick"; playerId: string }
-  | { type: "dropScreens" }
-  | SwitchGameMessage
-  | { type: "rename"; name: string }
-  | { type: "leave" }
   /** Host only: skip this reveal, for everyone. */
   | { type: "skipReveal" }
   /** Host only: reveals play fast, or at normal speed, from now on. */
@@ -95,7 +92,7 @@ export type ClientMessage =
 /** Up to 8 players' colors, bright on the green felt. Index = PublicPlayer.color. */
 export const PLAYER_COLORS = ["#ffcc3d", "#ff7a9c", "#6cb8ff", "#b48cff", "#7ddc8a", "#ffa24c", "#4fd6c6", "#ff5a5a"];
 
-export type JoinError = "no_room" | "room_full" | "game_in_progress" | "kicked";
+export type JoinError = Exclude<RoomJoinError, "finished">;
 
 export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }

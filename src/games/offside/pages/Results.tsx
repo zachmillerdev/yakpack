@@ -6,7 +6,7 @@ import { questionTitle, ruleText } from "../data";
 import { bestLine, pickIsOffside, pickSummary } from "../components/Parts";
 import { CODE_PATTERN } from "../protocol";
 import { OffsideShell } from "../Offside";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Offside.module.css";
 
 const MEDALS = ["🥇", "🥈", "🥉"];

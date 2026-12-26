@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { MyGame } from "../../../lib/apiTypes";
+import type { MyGame } from "./apiTypes";
 
 /** This browser's finished games of one kind ("ballpark" or "slice"), newest first. `games` is null while loading. */
 export function useMyGames(gameType = "ballpark"): { games: MyGame[] | null; failed: boolean } {

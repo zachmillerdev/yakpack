@@ -1,4 +1,5 @@
 // Small pieces shared by Offside's screens: the question as chips, the rule bar, and a picked player's row.
+import { ordinal } from "../../../lib/ordinal";
 import {
   bestSeasonName,
   filterOf,
@@ -161,8 +162,6 @@ export function EmptyPick({ n }: { n: number }) {
     </li>
   );
 }
-
-export const ordinal = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
 
 /** How long the Offside toast shows. */
 export const OFFSIDE_TOAST_MS = 2000;

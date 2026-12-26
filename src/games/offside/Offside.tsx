@@ -1,18 +1,19 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
-import RecentGames from "../ballpark/components/RecentGames";
+import RecentGames from "../../lib/ui/RecentGames";
 import { CODE_PATTERN } from "./protocol";
 import { tickets } from "./lib/useRoom";
-import FriendsCard from "./components/FriendsCard";
+import FriendsCard from "../../lib/rooms/FriendsCard";
 import Room from "./components/Room";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
-import { useFixScrollAfterKeyboard } from "../ballpark/lib/viewport";
+import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import daily from "../../lib/daily/DailyPages.module.css";
 import DailyCard from "./components/DailyCard";
 import HelpSheet from "./components/HelpSheet";
 import { Flag } from "./components/Flag";
+import { MAX_PLAYERS } from "./settings";
 import styles from "./Offside.module.css";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 
@@ -64,6 +65,9 @@ export default function Offside() {
         <div className={styles.homeGrid}>
           <DailyCard />
           <FriendsCard
+            game="offside"
+            titleClass={styles.cardTitle}
+            about={`Pick a player each round. Up to ${MAX_PLAYERS} players.`}
             key={screen.message ?? "home"}
 
             message={screen.message}

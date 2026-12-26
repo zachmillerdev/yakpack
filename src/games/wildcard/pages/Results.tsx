@@ -5,7 +5,7 @@ import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { TIERS, tierOfPoints } from "../settings";
 import { CODE_PATTERN } from "../protocol";
 import { WildcardShell } from "../Wildcard";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Wildcard.module.css";
 import r from "../components/Room.module.css";
 

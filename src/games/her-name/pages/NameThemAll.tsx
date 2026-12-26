@@ -7,8 +7,8 @@ import { fetchNamed, flushNamed, queueNamed, type Named } from "../lib/list";
 import NamingBox, { NamedList } from "../components/NamingBox";
 import { HerNameShell } from "../HerName";
 import { startMusic, stopMusic } from "../../../lib/sound";
-import SoundToggle from "../../ballpark/components/SoundToggle";
-import ui from "../../ballpark/components/ui.module.css";
+import SoundToggle from "../../../lib/ui/SoundToggle";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -1,4 +1,4 @@
-import { setMuted, soundOn, soundState, useSoundState, wokenByTap } from "../../../lib/sound";
+import { setMuted, soundOn, soundState, useSoundState, wokenByTap } from "../sound";
 import ui from "./ui.module.css";
 
 /**

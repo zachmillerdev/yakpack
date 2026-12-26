@@ -2,7 +2,7 @@
 // (the share sheet where there is one, as the daily's Share does, otherwise it copies the link). The game passes its
 // own classes, so the card keeps each game's look.
 import { useState } from "react";
-import ui from "../../games/ballpark/components/ui.module.css";
+import ui from "../ui/ui.module.css";
 import styles from "./RoomCode.module.css";
 
 interface Props {

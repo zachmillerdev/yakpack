@@ -8,7 +8,7 @@ export const CATEGORIES = ["tests", "docs", "slice-data", "deps", "fix", "revert
 export const MAX_LINES = { "slice-data": 300, fix: 400 };
 
 const isTest = (path) => /^(src|worker)\/.*\.test\.ts$/.test(path) || /^e2e\/[^/]+\.spec\.ts$/.test(path);
-const isDoc = (path) => path === "README.md";
+const isDoc = (path) => path === "README.md" || /^docs\/[^/]+\.md$/.test(path);
 const SLICE_DATA = ["categories.ts", "categories.expectations.ts", "retired.ts"].map((f) => `src/games/slice/${f}`);
 const DEPS = ["package.json", "package-lock.json"];
 
@@ -36,7 +36,8 @@ const BUILT_DATA = /^src\/games\/(wildcard|her-name)\/data\/(animals|categories|
  * Wildcard's paid ratings (known.json).
  */
 const isContent = (path) =>
-  /^src\/games\/ballpark\/(questions|animals|countries|languages|presidents)\.ts$/.test(path) ||
+  /^src\/games\/ballpark\/(questions|animals|languages)\.ts$/.test(path) ||
+  /^src\/lib\/data\/(countries|presidents)\.ts$/.test(path) ||
   /^scripts\/wildcard\/(animals|trait-fixes)\.mjs$/.test(path) ||
   /^scripts\/her-name\/(queries|derived)\.mjs$/.test(path) ||
   path === "src/games/her-name/categories.ts" ||

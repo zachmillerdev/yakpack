@@ -2,7 +2,7 @@
 // Run with `npm test`.
 import { describe, expect, it } from "vitest";
 import { findOption, optionName, PICKERS, suggestOptions, type PickKind } from "./pickers";
-import { LATEST_PRESIDENT, PRESIDENTS } from "./presidents";
+import { LATEST_PRESIDENT, PRESIDENTS } from "../../lib/data/presidents";
 
 const kinds = Object.keys(PICKERS) as PickKind[];
 

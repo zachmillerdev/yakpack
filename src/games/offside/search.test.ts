@@ -1,6 +1,6 @@
 // Searching for a player: what's suggested first, and the other names that find them.
 import { describe, expect, it } from "vitest";
-import { findIn, suggestPeople } from "../ballpark/pickers";
+import { findIn, suggestPeople } from "../../lib/pick";
 import { PLAYERS, roundOptions } from "./data";
 import { NICKNAMES } from "./search";
 

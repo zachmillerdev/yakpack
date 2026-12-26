@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
-import { GAMES, type Game, type GameMode } from "../games";
+import { GAMES, type Game } from "../games";
+import type { GameMode } from "../games/list";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import Yak from "./Yak";
 import AccountButton from "./AccountButton";
@@ -152,7 +153,7 @@ function GameCard({ game }: { game: Game }) {
     <Link className={styles.card} to={`/${game.slug}`}>
       <GamePreview slug={game.slug} />
       <div className={styles.cardBody}>
-        <h3 className={styles.cardTitle}>{game.title}</h3>
+        <h3 className={styles.cardTitle}>{game.name}</h3>
         <p className={styles.cardTagline}>{game.tagline}</p>
         <ul className={styles.modes}>
           {game.modes.map((m) => (

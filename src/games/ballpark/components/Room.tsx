@@ -2,17 +2,18 @@ import { useEffect, useState, type ReactNode } from "react";
 import { resolveQuestion } from "../generated";
 import { MAX_PLAYERS, PLAYER_COLORS, TIMER_OPTIONS, type JoinError, type RoomView, type Settings } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
-import { useBallparkSounds, useTicks } from "../lib/useSounds";
+import { useBallparkSounds } from "../lib/useSounds";
+import { useTicks } from "../../../lib/useTicks";
 import QuestionCard from "./QuestionCard";
 import RevealPanel from "./RevealPanel";
 import Standings from "./Standings";
-import Medal, { medalPlaces } from "./Medal";
-import { LOW_TIME_SHARE } from "./TimerBar";
+import Medal, { medalPlaces } from "../../../lib/ui/Medal";
+import { LOW_TIME_SHARE } from "../../../lib/ui/TimerBar";
 import { RoundPicker } from "./Home";
-import Reconnecting from "./Reconnecting";
-import SoundToggle from "./SoundToggle";
-import ui from "./ui.module.css";
-import { useTap } from "../lib/useTap";
+import Reconnecting from "../../../lib/ui/Reconnecting";
+import SoundToggle from "../../../lib/ui/SoundToggle";
+import ui from "../../../lib/ui/ui.module.css";
+import { useTap } from "../../../lib/useTap";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
@@ -158,7 +159,6 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
       <GameSwitch
         current="ballpark"
         isHost={isHost}
-        tv={room.screens > 0}
         titleClass={ui.label}
         name={
           <>

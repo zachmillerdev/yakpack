@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type RefObject } from "react";
 import type { PublicAnswer, PublicPlayer } from "../protocol";
 import { PLAYER_COLORS } from "../protocol";
 import styles from "./Pie.module.css";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import { middleCut } from "../middleCut";
 
 interface Props {
