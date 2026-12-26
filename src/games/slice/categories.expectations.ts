@@ -143,7 +143,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Pokemon", "Yellow", "Pokemon Yellow", "Emerald", "Black and White", "Pokemon Go", "Crystal"],
   },
   "video-game-franchises": {
-    ok: { mario: "Mario", "super mario": "Mario", tetris: "Tetris", pokemon: "Pokémon", "call of duty": "Call of Duty", cod: "Call of Duty", gta: "Grand Theft Auto", "grand theft auto": "Grand Theft Auto", minecraft: "Minecraft", fifa: "FIFA", "ea sports fc": "FIFA", "assassins creed": "Assassin's Creed" },
+    ok: { mario: "Mario", "super mario": "Mario", tetris: "Tetris", pokemon: "Pokémon", "call of duty": "Call of Duty", cod: "Call of Duty", gta: "Grand Theft Auto", "grand theft auto": "Grand Theft Auto", "gta 5": "Grand Theft Auto", "gta v": "Grand Theft Auto", "grand theft auto 5": "Grand Theft Auto", "mario bros": "Mario", "super mario bros.": "Mario", "mario kart": "Mario", minecraft: "Minecraft", fifa: "FIFA", "ea sports fc": "FIFA", "assassins creed": "Assassin's Creed" },
     no: ["Zelda", "Sonic", "Halo", "Final Fantasy", "Fortnite"],
   },
   "minecraft-mob-health": {
@@ -484,7 +484,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["news", "videos", "todayilearned", "movies", "memes", "Showerthoughts", "announcements", "politics"],
   },
   "manga-sales": {
-    ok: { "one piece": "One Piece", doraemon: "Doraemon", "golgo 13": "Golgo 13", "detective conan": "Detective Conan", "case closed": "Detective Conan", "dragon ball": "Dragon Ball", dragonball: "Dragon Ball", naruto: "Naruto", "demon slayer": "Demon Slayer", "slam dunk": "Slam Dunk" },
+    ok: { "one piece": "One Piece", doraemon: "Doraemon", "golgo 13": "Golgo 13", "detective conan": "Detective Conan", "case closed": "Detective Conan", "dragon ball": "Dragon Ball", dragonball: "Dragon Ball", naruto: "Naruto", "naruto shippuden": "Naruto", "demon slayer": "Demon Slayer", "slam dunk": "Slam Dunk" },
     no: ["Jujutsu Kaisen", "Attack on Titan", "Bleach", "My Hero Academia", "Death Note", "JoJo's Bizarre Adventure", "KochiKame"],
   },
   "bestselling-novels": {
