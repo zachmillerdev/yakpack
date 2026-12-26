@@ -41,8 +41,6 @@ const NOTE_BY_ID: Record<string, string> = {
   "habitat-name": "A kind of place it might live in its usual English name.",
   "dino-saurus": "Its usual name.",
   "dino-not-saurus": "Its usual name.",
-  "extinct-mammal": "Since 1500.",
-  extinct: "Since 1500.",
 };
 export const noteOf = (c: Category): string | undefined => NOTE_BY_ID[c.id] ?? NOTES[c.kind];
 

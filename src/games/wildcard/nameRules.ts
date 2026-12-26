@@ -90,7 +90,7 @@ const animalIn: NameTest = (n, words) => {
 /** [id, title, test], in the order the build lists them. */
 export const NAME_RULES: [id: string, title: string, test: NameTest][] = [
   // (The color ids keep their old spelling: saved games and Daily hands name categories by id.)
-  ["colour-name", "Name has a color", (n) => COLOR.test(n)],
+  ["colour-name", "Color in the name", (n) => COLOR.test(n)],
   ["red-name", '"Red" in the name', (n) => /\bred/.test(n)],
   ["black-name", '"Black" in the name', (n) => /\bblack/.test(n)],
   ["white-name", '"White" in the name', (n) => /\bwhite/.test(n)],
@@ -99,10 +99,10 @@ export const NAME_RULES: [id: string, title: string, test: NameTest][] = [
   ["grey-name", '"Grey" in the name', (n) => /\b(grey|gray)/.test(n)],
   ["brown-name", '"Brown" in the name', (n) => /\bbrown/.test(n)],
   ["one-word-name", "One-word name", (n) => !n.includes(" ")],
-  ["long-name", "Name of 3 or more words", (n) => n.split(" ").length >= 3],
+  ["long-name", "Name with 3 or more words", (n) => n.split(" ").length >= 3],
   ["body-part-name", "Body part in the name", (n) => BODY_PART.test(n)],
   ["place-name", "Place in the name", (n) => PLACE.test(n)],
-  ["short-name", "Name of 4 letters or fewer", (n) => /^[a-z]{1,4}$/.test(n)],
+  ["short-name", "Name with 4 letters or fewer", (n) => /^[a-z]{1,4}$/.test(n)],
   ["size-name", "Size word in the name", (n) => SIZE.test(n)],
   ["direction-name", "North, South, East or West in the name", (n) => DIRECTION.test(n)],
   ["common-name", '"Common" in the name', (n) => /\bcommon\b/.test(n)],
@@ -110,7 +110,7 @@ export const NAME_RULES: [id: string, title: string, test: NameTest][] = [
   ["myth-name", "Monster or myth in the name", (n) => MYTH.test(n)],
   ["tool-name", "Weapon or tool in the name", (n) => TOOL.test(n)],
   ["royal-name", "Royalty in the name", (n) => ROYAL.test(n)],
-  ["animal-in-name", "Name has another animal in it", animalIn],
+  ["animal-in-name", "Another animal in the name", animalIn],
   // Starts with a letter: every letter with enough animals (not Q, U, X or Z).
   ...[..."abcdefghijklmnoprstvwy"].map((l): [string, string, NameTest] => [
     `starts-${l}`,

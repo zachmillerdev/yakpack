@@ -56,7 +56,7 @@ export const GROUP_CATEGORIES = [
   ["primate", "Primate", (c) => c.live(c.g("Primates"))],
   ["monkey", "Monkey", (c) => c.live(union(c.g("Cercopithecidae"), c.g("Platyrrhini")))],
   ["ape", "Ape", (c) => c.live(c.g("Hominoidea"))],
-  ["carnivore", "Carnivore (the mammal order)", (c) => c.live(c.g("Carnivora"))],
+  ["carnivore", "Mammal in the order Carnivora", (c) => c.live(c.g("Carnivora"))],
   ["dog-family", "Member of the dog family", (c) => c.live(c.g("Canidae"))],
   ["cat-family", "Member of the cat family", (c) => c.live(c.g("Felidae"))],
   ["bear", "Bear", (c) => c.live(c.g("Ursidae"))],
@@ -200,13 +200,13 @@ export const TRAIT_CATEGORIES = [
   ["vulnerable", "Vulnerable animal", "status", (c) => c.status(VU)],
   ["endangered-mammal", "Endangered mammal", "status", (c) => inter(endangered(c), c.cat("mammal"))],
   ["endangered-bird", "Endangered bird", "status", (c) => inter(endangered(c), c.cat("bird"))],
-  ["extinct", "Animal that went extinct in modern times", "status", (c) => c.status(EX)],
+  ["extinct", "Animal extinct since 1500", "status", (c) => c.status(EX)],
 
   // Mammals: EltonTraits (activity, diet, where it feeds, weight) and PanTHERIA (life history, range).
   ["nocturnal-mammal", "Nocturnal mammal", "mammal", elton(mam, (r) => r["Activity-Nocturnal"] === "1" && r["Activity-Diurnal"] === "0")],
   [
     "daytime-mammal",
-    "Mammal active in the day",
+    "Mammal that's active during the day",
     "mammal",
     elton(mam, (r) => r["Activity-Diurnal"] === "1" && r["Activity-Nocturnal"] === "0"),
   ],
@@ -248,7 +248,12 @@ export const TRAIT_CATEGORIES = [
   ["solitary-mammal", "Mammal that lives alone", "mammal", elton(pan, (r) => num(r["10-2_SocialGrpSize"]) === 1)],
   ["long-lived-mammal", "Mammal that can live 30+ years", "mammal", elton(pan, (r) => (num(r["17-1_MaxLongevity_m"]) ?? 0) >= 360)],
   ["big-litter-mammal", "Mammal with litters of 5 or more", "mammal", elton(pan, (r) => (num(r["15-1_LitterSize"]) ?? 0) >= 5)],
-  ["long-pregnancy-mammal", "Mammal pregnant over 9 months", "mammal", elton(pan, (r) => (num(r["9-1_GestationLen_d"]) ?? 0) >= 270)],
+  [
+    "long-pregnancy-mammal",
+    "Mammal that's pregnant for about 9 months or more",
+    "mammal",
+    elton(pan, (r) => (num(r["9-1_GestationLen_d"]) ?? 0) >= 270),
+  ],
   ["far-north-mammal", "Mammal found in the far north", "mammal", elton(pan, (r) => (num(r["26-2_GR_MaxLat_dd"]) ?? -99) > 60)],
   [
     "tropical-mammal",
@@ -261,7 +266,7 @@ export const TRAIT_CATEGORIES = [
   ],
   [
     "southern-mammal",
-    "Southern hemisphere mammal",
+    "Mammal found only south of the equator",
     "mammal",
     elton(pan, (r) => num(r["26-2_GR_MaxLat_dd"]) != null && num(r["26-2_GR_MaxLat_dd"]) < 0),
   ],
@@ -269,7 +274,7 @@ export const TRAIT_CATEGORIES = [
   // Birds: EltonTraits (night, diet, where it feeds, weight) and AVONET (habitat, niche, migration, shape, range).
   ["nocturnal-bird", "Nocturnal bird", "bird", elton(bird, (r) => r.Nocturnal === "1")],
   ["seed-eating-bird", "Seed-eating bird", "bird", elton(bird, (r) => r["Diet-5Cat"] === "PlantSeed")],
-  ["fruit-nectar-bird", "Fruit- or nectar-eating bird", "bird", elton(bird, (r) => r["Diet-5Cat"] === "FruiNect")],
+  ["fruit-nectar-bird", "Bird that eats fruit or nectar", "bird", elton(bird, (r) => r["Diet-5Cat"] === "FruiNect")],
   ["meat-eating-bird", "Bird that eats fish or other animals", "bird", elton(bird, (r) => r["Diet-5Cat"] === "VertFishScav")],
   ["omnivorous-bird", "Omnivorous bird", "bird", elton(avo, (r) => r["Trophic.Niche"] === "Omnivore")],
   ["insect-eating-bird", "Insect-eating bird", "bird", elton(avo, (r) => r["Trophic.Niche"] === "Invertivore")],
@@ -279,7 +284,7 @@ export const TRAIT_CATEGORIES = [
     "bird",
     elton(avo, (r) => r["Trophic.Niche"] === "Herbivore aquatic" || r["Trophic.Niche"] === "Herbivore terrestrial"),
   ],
-  ["seabird", "Ocean-going seabird", "bird", elton(bird, (r) => r.PelagicSpecialist === "1")],
+  ["seabird", "Bird that lives out at sea", "bird", elton(bird, (r) => r.PelagicSpecialist === "1")],
   ["diving-bird", "Bird that dives underwater for food", "bird", elton(bird, (r) => (num(r["ForStrat-watbelowsurf"]) ?? 0) >= 50)],
   ["ground-bird", "Ground-feeding bird", "bird", elton(bird, (r) => (num(r["ForStrat-ground"]) ?? 0) >= 70)],
   ["bird-over-1kg", "Bird over 1 kg", "bird", elton(bird, (r) => (num(r["BodyMass-Value"]) ?? 0) >= 1000)],
@@ -301,7 +306,7 @@ export const TRAIT_CATEGORIES = [
   ["arctic-bird", "Arctic bird", "bird", elton(avo, (r) => (num(r["Max.Latitude"]) ?? 0) > 65)],
   [
     "tiny-range-bird",
-    "Bird found in a tiny range",
+    "Bird found only in a tiny area",
     "bird",
     // Seabirds' ranges (penguins, storm petrels, frigatebirds) are only their nesting islands, though they roam
     // whole oceans.
@@ -416,7 +421,7 @@ export const COMBOS = [
   ["endangered-primate", "Endangered primate", (c) => inter(c.cat("primate"), c.cat("endangered"))],
   ["endangered-reptile", "Endangered reptile", (c) => inter(c.cat("reptile"), c.cat("endangered"))],
   ["endangered-shark-ray", "Endangered shark or ray", (c) => inter(union(c.cat("shark"), c.cat("ray")), c.cat("endangered"))],
-  ["extinct-mammal", "Mammal that went extinct in modern times", (c) => inter(c.cat("mammal"), c.cat("extinct"))],
+  ["extinct-mammal", "Mammal extinct since 1500", (c) => inter(c.cat("mammal"), c.cat("extinct"))],
   ["mammal-of-africa", "Mammal found in Africa", (c) => inter(c.continent("Africa"), c.cat("mammal"))],
   ["mammal-of-south-america", "Mammal found in South America", (c) => inter(c.continent("South America"), c.cat("mammal"))],
   ["mammal-of-north-america", "Mammal found in North America", (c) => inter(c.continent("North America"), c.cat("mammal"))],
