@@ -63,3 +63,18 @@ test("a page opened directly gets its code and data at once, each asked for once
     expect(twice, path).toEqual([]);
   }
 });
+
+test("a crash is reported without cookies or the address's ids, and a dropped connection isn't", async ({ page }) => {
+  await page.goto("/slice/results/nobody?room=WXYZ");
+  const sent = page.waitForRequest("**/api/errors");
+  await page.evaluate(() => {
+    setTimeout(() => void Promise.reject(new TypeError("Failed to fetch")));
+    setTimeout(() => {
+      throw new Error("e2e crash");
+    }, 50);
+  });
+  const request = await sent;
+  expect(request.postDataJSON()).toMatchObject({ message: "Error: e2e crash", path: "/slice/results/:id" });
+  expect(await request.headerValue("cookie")).toBeNull();
+  expect((await request.response())?.status()).toBe(204);
+});

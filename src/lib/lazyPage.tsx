@@ -26,10 +26,11 @@ export function lazyPage<P extends object>(load: () => Promise<{ default: Compon
 
 /**
  * A page's code didn't load. Most likely the site was deployed since this page was opened, and the old version's files
- * are gone: reload once to get the new version. If it fails again right after a reload, it's something else.
+ * are gone: reload once to get the new version (never resolving meanwhile, so it isn't reported as a crash). If it fails
+ * again right after a reload, it's something else.
  */
-function codeMissing(err: unknown): never {
-  reloadForNewVersion();
+function codeMissing(err: unknown): Promise<never> {
+  if (reloadForNewVersion()) return new Promise(() => {});
   throw err;
 }
 

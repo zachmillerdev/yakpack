@@ -29,6 +29,7 @@
 //   GET  /api/me/games?type=ballpark      Your finished games of one kind, newest first
 //   GET  /api/games/:id                   One finished game's full results (the shareable results page)
 //   GET  /api/me/votes?type=slice         Your likes and dislikes on one game's categories
+//   POST /api/errors                      A page's crash, for the logs (errors.ts)
 //   POST /api/votes                       Like or dislike a category, once: {type, categoryId, vote}
 // The API key lives in the ANTHROPIC_API_KEY secret and never reaches the browser.
 // A nightly scheduled run (see `scheduled` below and [triggers] in wrangler.toml) picks the coming week of each daily.
@@ -43,6 +44,7 @@ import { openSession, withBookmark } from "./db";
 import { finishGoogle, startGoogle } from "./auth";
 import { castVote, myVotes } from "./votes";
 import { servePage } from "./previews";
+import { reportError } from "./errors";
 import {
   DAYS_AHEAD,
   ensureDays,
@@ -207,7 +209,7 @@ async function grade(request: Request, env: Env): Promise<Response> {
 
   if (!upstream.ok) {
     const raw = await upstream.text();
-    console.error("Anthropic API error", upstream.status, raw);
+    console.error("Anthropic API error", upstream.status, raw.slice(0, 300));
     // Pass Anthropic's own error type and message back (they never contain the key), so a failure can be
     // diagnosed from the browser's Network tab.
     let detail = raw.slice(0, 300);
@@ -227,7 +229,8 @@ async function grade(request: Request, env: Env): Promise<Response> {
     .join("");
   const result = parseVerdict(text);
   if (!result) {
-    console.error("Unparseable grader reply", data.stop_reason, text);
+    // (Not the reply itself: it can quote the player's answer, which isn't kept.)
+    console.error("Unparseable grader reply", data.stop_reason, `${text.length} characters`);
     return json(
       { error: "upstream_error", detail: `Couldn't read a verdict from the model's reply (stop_reason: ${data.stop_reason})` },
       502,
@@ -442,6 +445,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (user) headers.set(USER_HEADER, user.id);
     return room.fetch(new Request(request, { headers }));
   }
+
+  if (pathname === "/api/errors") return reportError(request, env);
 
   if (pathname === "/api/me") return me(request, env);
 
