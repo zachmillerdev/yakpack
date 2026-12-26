@@ -9,15 +9,16 @@ export const DAILY_ROUNDS = 5;
 export const ROUND_SECONDS = 30;
 
 /**
- * Tiers by how well known an animal is: the median daily views of its English Wikipedia article last month. An answer
- * scores its tier's points. `square` is its square in the share text.
+ * Tiers by how well known an animal is: its fame, 1,000 to 10,000 (under 1,000 for the barely read), a mix of how
+ * readily people think of it, its Wikipedia views and how often books use its name (scripts/wildcard/fame.mjs). An
+ * answer scores its tier's points. `square` is its square in the share text.
  */
 export const TIERS = [
-  { name: "Famous", points: 10, minViews: 2000, square: "⬜" },
-  { name: "Common", points: 20, minViews: 1000, square: "🟦" },
-  { name: "Rare", points: 35, minViews: 200, square: "🟪" },
-  { name: "Exotic", points: 60, minViews: 40, square: "🟥" },
-  { name: "Wildcard", points: 100, minViews: 0, square: "🃏" },
+  { name: "Famous", points: 10, minFame: 7500, square: "⬜" },
+  { name: "Common", points: 20, minFame: 5500, square: "🟦" },
+  { name: "Rare", points: 35, minFame: 3000, square: "🟪" },
+  { name: "Exotic", points: 60, minFame: 1250, square: "🟥" },
+  { name: "Wildcard", points: 100, minFame: 0, square: "🃏" },
 ] as const;
 
 /** A round with no answer, in the share text. */
@@ -25,13 +26,29 @@ export const NO_ANSWER_SQUARE = "⬛";
 
 export type TierIndex = 0 | 1 | 2 | 3 | 4;
 
+/** The views a day where each tier starts (Exotic, Rare, Common, Famous) for an animal that goes by its views alone. */
+const TIER_VIEWS = [40, 200, 1000, 2000];
+/** The views a day from which an animal is worth rating (scripts/wildcard/rate.mjs): under it, it's a Wildcard. */
+export const RATED_VIEWS = TIER_VIEWS[0];
+
+/** The fame of an animal nobody has rated (breeds, and all the barely read ones), from its views a day alone. */
+export function fameOfViews(views: number): number {
+  const fames = TIERS.slice(0, 4).map((t) => t.minFame);
+  fames.reverse();
+  if (views < TIER_VIEWS[0]) return Math.round((views / TIER_VIEWS[0]) * fames[0]);
+  // Between two tiers' starts, or on past the last one at the same rate.
+  const i = Math.min(TIER_VIEWS.filter((v) => views >= v).length, TIER_VIEWS.length - 1) - 1;
+  const along = Math.log(views / TIER_VIEWS[i]) / Math.log(TIER_VIEWS[i + 1] / TIER_VIEWS[i]);
+  return Math.min(10_000, Math.round(fames[i] + along * (fames[i + 1] - fames[i])));
+}
+
 /**
- * An animal's tier from its views. Breed lists have their own cutoffs (`cutoffs`, the least views for Famous,
- * Common, Rare and Exotic), since dog, horse and cat breeds are read very differently.
+ * An animal's tier from its fame. Some categories have their own cutoffs (`cutoffs`, the least fame for Famous,
+ * Common, Rare and Exotic): breed lists, and those with too few easy answers.
  */
-export function tierOf(views: number, cutoffs?: readonly number[]): TierIndex {
-  const mins = cutoffs ?? TIERS.slice(0, 4).map((t) => t.minViews);
-  const i = mins.findIndex((min) => views >= min);
+export function tierOf(fame: number, cutoffs?: readonly number[]): TierIndex {
+  const mins = cutoffs ?? TIERS.slice(0, 4).map((t) => t.minFame);
+  const i = mins.findIndex((min) => fame >= min);
   return (i < 0 ? 4 : i) as TierIndex;
 }
 

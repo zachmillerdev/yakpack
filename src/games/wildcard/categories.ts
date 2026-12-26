@@ -11,7 +11,7 @@ export interface Category {
   kind: CategoryKind;
   /** Categories that overlap a lot share a group, so a day never has two of them. */
   group?: string;
-  /** Breed lists' own tier cutoffs (see tierOf). */
+  /** Its own tier cutoffs, for breed lists and categories with too few easy answers (see tierOf). */
   tiers?: number[];
   /** A place category's country (ISO code), or its two countries. */
   country?: string;

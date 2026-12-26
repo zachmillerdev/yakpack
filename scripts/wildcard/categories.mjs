@@ -481,11 +481,11 @@ export const PLACES = new Set(
   ),
 );
 
-// Breeds have their own tiers, by rank within each list (dog, horse and cat breeds are read very differently): the
+// Breeds have their own tiers, by rank within each list (dog, horse and cat breeds are read very differently, and none are rated): the
 // share of each list in Famous, Common, Rare and Exotic, the rest Wildcard.
 export const BREED_TIER_SHARES = [0.01, 0.07, 0.17, 0.3];
 
-// Every other category has at least this many Famous answers, and this many Famous or Common: where too few are read
-// enough, its most-read animals move up (lowering its cutoffs), so a round always has easy answers.
+// Every other category has at least this many Famous answers, and this many Famous or Common: where too few are known
+// enough, its best-known animals move up (lowering its cutoffs), so a round always has easy answers.
 export const MIN_FAMOUS = 3;
 export const MIN_EASY = 8;

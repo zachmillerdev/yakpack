@@ -18,7 +18,9 @@
 // plus everything with an English article below the groups categories are made from (queries.mjs GROUPS), pets and
 // farm animals (animals.mjs), group words like Eagle or Crab (Wikidata "common name" items the rules below fit), and
 // dog, horse, cat and farm breeds. Animals under 1 view a day are left out unless a small category needs them.
-// Fame: the article's views on a typical day last month (the median day, from Wikimedia's monthly file).
+// Views: the article's on a typical day last month (the median day, from Wikimedia's monthly file).
+// Fame, which sets an animal's points: its views mixed with Claude's rating and book use, from known.json (fame.mjs).
+// Animals that became well read since have no rating yet: rate.mjs adds them, then build again.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -26,7 +28,8 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { allowedTypos, distance, sameStarts, singulars } from "../../src/games/wildcard/typos.ts";
-import { TIERS } from "../../src/games/wildcard/settings.ts";
+import { RATED_VIEWS, TIERS } from "../../src/games/wildcard/settings.ts";
+import { mixFame } from "./fame.mjs";
 import { BREEDS, GROUPS, QUERIES, groupQuery } from "./queries.mjs";
 import { RANGE_CATEGORIES, TRAIT_FIXES, TRAIT_KIN } from "./trait-fixes.mjs";
 import {
@@ -53,6 +56,7 @@ import {
   NOT_ANIMALS,
   STATUS_FIXES,
   WORDMAP,
+  normalize,
 } from "./animals.mjs";
 import {
   BREED_CATEGORIES,
@@ -93,7 +97,7 @@ const AGENT = "yakpack-data-build/1.0 (https://yakpack.fun)";
 const PREFIXES = `PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX schema: <http://schema.org/> `;
-// Fame lines (views a day): "known" and "famous" in the category counts; below KEEP an animal is left out.
+// Lines in views a day: "known" and "famous" in the category counts; below KEEP an animal is left out.
 const KNOWN = 5;
 const FAMOUS_VIEWS = 100;
 const KEEP = 1;
@@ -201,17 +205,6 @@ async function wikipedia(params) {
 }
 
 const stripNote = (title) => title.replace(/\s*\(.*\)$/, "");
-// Like Slice's normalizeText (src/games/slice/match.ts), plus a leading "a"/"an": how typed names are compared.
-const normalize = (s) =>
-  s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/['’.]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .replace(/^(the|a|an) /, "");
 
 // ── 1. The animals ─────────────────────────────────────────────────────
 console.log("Animals (Wikidata)…");
@@ -1364,6 +1357,17 @@ const retired = new Set(
 for (const [id] of previous) if (!members.has(id)) throw new Error(`Category ${id} is gone: saved games use it`);
 // Never a top answer (notTop in src/games/wildcard/animals.ts).
 const notTop = titled("Passerine");
+// How well known each animal is, which sets its points.
+const ratings = JSON.parse(fs.readFileSync(path.join(HERE, "known.json"), "utf8"));
+const fameById = mixFame(
+  kept.map((id) => {
+    const [rating, books] = ratings[id.slice(1)] ?? [];
+    return { id, views: viewsOf(id), rating: viewsOf(id) >= RATED_VIEWS ? rating : null, books };
+  }),
+);
+// A subspecies scores as its species, which is at least as well known (Grizzly bear, a Brown bear).
+for (const [id, p] of countsAs) if (fameById.get(id) > fameById.get(p)) fameById.set(p, fameById.get(id));
+const fameOf = (id) => fameById.get(id) ?? 0;
 const categoryList = categories
   .filter((cat) => passes(cat) || retired.has(cat.id))
   .map((cat, i) => {
@@ -1371,28 +1375,31 @@ const categoryList = categories
     for (const id of s) catsOf.get(id).push(i);
     const [known, famous] = fame(s);
     const group = Object.keys(OVERLAP_GROUPS).find((g) => OVERLAP_GROUPS[g].includes(cat.id));
-    // Breed tiers: the views a day an answer needs for Famous, Common, Rare and Exotic (see BREED_TIER_SHARES).
+    // Breed tiers: the fame an answer needs for Famous, Common, Rare and Exotic (see BREED_TIER_SHARES).
     let tiers;
     if (cat.kind === "breed") {
-      const views = s.map(viewsOf).sort((a, b) => b - a);
+      const fames = s.map(fameOf).sort((a, b) => b - a);
       let share = 0;
-      tiers = BREED_TIER_SHARES.map((x) => views[Math.min(views.length - 1, Math.max(0, Math.floor(views.length * (share += x)) - 1))]);
+      tiers = BREED_TIER_SHARES.map((x) => fames[Math.min(fames.length - 1, Math.max(0, Math.floor(fames.length * (share += x)) - 1))]);
     } else {
-      // Too few easy answers: the most-read move up (see MIN_FAMOUS). Not pets in places (they're always Famous), nor
+      // Too few easy answers: the best known move up (see MIN_FAMOUS). Not pets in places (they're always Famous), nor
       // Latin names (Hominidae, Homo sapiens), which no one would list, though fossils go by a genus. As the
       // game's top answers (topIn in src/games/wildcard/animals.ts).
       const fossils = cat.kind === "prehistoric" || /^dino-|^prehistoric-/.test(cat.id);
-      const views = [...minus(s, placeCategory(cat) ? keptEverywhere : new Set())]
+      const fames = [...minus(s, placeCategory(cat) ? keptEverywhere : new Set())]
         .filter((id) => !latinGroup(id) && !notTop.has(id) && (fossils || shown.has(id) || !latinTitle(id)))
-        .map(viewsOf)
+        .map(fameOf)
         .sort((a, b) => b - a);
-      const at = (n) => views[Math.min(n, views.length) - 1] ?? 0;
-      const [famous, common, rare, exotic] = TIERS.slice(0, 4).map((t) => t.minViews);
+      const at = (n) => fames[Math.min(n, fames.length) - 1] ?? 0;
+      const [famous, common, rare, exotic] = TIERS.slice(0, 4).map((t) => t.minFame);
       const f = Math.min(famous, at(MIN_FAMOUS));
       const cm = Math.min(common, f, at(MIN_EASY));
-      // Rare and Exotic keep a band each below the new Common line.
-      const r = Math.min(rare, Math.floor(cm / 2));
-      const e = Math.min(exotic, Math.floor(r / 2));
+      // Rare and Exotic start as far down from the new Common line as usual, in proportion (rated animals' fame starts
+      // at 1,000).
+      const down = (from, usual, start) =>
+        Math.min(usual, Math.floor(1000 + ((Math.max(from, 1000) - 1000) * (usual - 1000)) / (start - 1000)));
+      const r = Math.min(down(cm, rare, common), cm);
+      const e = Math.min(down(r, exotic, rare), r);
       if (f < famous || cm < common) tiers = [f, cm, r, e];
     }
     const own = [...(ownGroups.get(cat.id) ?? [])].filter((id) => index.has(id)).map((id) => index.get(id));
@@ -1498,6 +1505,7 @@ const animalsOut = path.join(OUT, "animals.json");
 // counts as (subspecies and breeds)], most read first. Names are normalized (see normalize above); the title's own
 // name (normalized, without its "(bird)" note) counts too, unless the animal is in notTitled; a Latin title is in the
 // Latin list, so it matches exactly only.
+// fame: how well known the animals over RATED_VIEWS are (the first in the list), for their points.
 // blocked: names that are no animal (baby names like "puppy"), so a typo of one isn't taken for another animal.
 // shown: what a card says for animals whose title is a Latin name people don't use (index → name).
 // everywhere: pets and farm animals (EVERYWHERE), Common in every place round.
@@ -1535,6 +1543,7 @@ fs.writeFileSync(
     built,
     month,
     animals: rows,
+    fame: kept.filter((id) => viewsOf(id) >= RATED_VIEWS).map(fameOf),
     notTitled,
     shown: shownOut,
     also,
