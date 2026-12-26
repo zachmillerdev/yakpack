@@ -9,6 +9,7 @@
 //
 // In a race (settings.mode "race") there are no turns: everyone with lives guesses at once, the first to name an
 // answer gets it, and the category has one clock (raceTimer) for everyone. Each category starts with a 3-2-1.
+import { shuffle } from "../src/lib/shuffle";
 import { CATEGORIES, getCategory, matchTyped, pickCategoryIds } from "../src/games/slice/categories";
 import { LISTS } from "../src/games/slice/lists";
 import { compactText } from "../src/games/slice/match";
@@ -91,15 +92,6 @@ interface Room extends RoomState<Player> {
 
 /** With unlimited time, how long to wait for someone who dropped out on their turn before skipping them. */
 const DISCONNECTED_TURN_GRACE_MS = 20 * 1000;
-
-function shuffle<T>(items: T[]): T[] {
-  const a = [...items];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 /** A category's answers as played, saved with the game so later changes to the category don't change its results. */
 const savedAnswers = (categoryId: string) =>

@@ -4,14 +4,13 @@
 //   POST /api/wildcard/daily/:day/start    Starting a day's hand (counts toward your streak; once only)
 //   POST /api/wildcard/daily/:day/finish   Each round's answer (a Wikidata number and name, or null) and points
 import type { Env } from "./env";
+import { json } from "./http";
 import { currentUser, later } from "./session";
 import { finishPlayStatements, getDay, hasFinished, startPlay, startPlayStatement } from "./daily";
 import { saveGameSummary } from "./history";
 import { WILDCARD_DAILY } from "./wildcard-daily";
 import { GAME, isSuit, TIERS, type Suit } from "../src/games/wildcard/settings";
 import { DAY_PATTERN } from "../src/lib/daily/daily";
-
-const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 const POINTS = new Set<number>([0, ...TIERS.map((t) => t.points)]);
 const isAnimalId = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) < 1e10;

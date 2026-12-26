@@ -17,15 +17,6 @@ export interface Template {
 export function choose<T>(rand: () => number, xs: readonly T[]): T {
   return xs[Math.floor(rand() * xs.length)];
 }
-
-/** "10000_7_40" → [10000, 7, 40]. Returns undefined unless it's exactly `count` numbers. */
-export function parseParams(param: string, count: number): number[] | undefined {
-  const parts = param.split("_");
-  if (parts.length !== count) return undefined;
-  const nums = parts.map(Number);
-  return nums.every((n) => Number.isFinite(n)) ? nums : undefined;
-}
-
 /** Round to a number of significant figures: 149,745 → 150,000. */
 export function roundSig(v: number, sig = 2): number {
   if (v === 0) return 0;
@@ -36,15 +27,6 @@ export function roundSig(v: number, sig = 2): number {
 /** "About $150,000", "About 2.1 times". */
 export function about(v: number, unit: Unit, sig = 2): string {
   return `About ${formatValue(roundSig(v, sig), unit)}`;
-}
-
-const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-/** 40 → "⁴⁰", for writing powers like 1.07⁴⁰. */
-export function sup(n: number): string {
-  return String(n)
-    .split("")
-    .map((d) => SUPERSCRIPT[Number(d)] ?? d)
-    .join("");
 }
 
 /** Plain number with thousands separators and at most `digits` decimals: 1.5, 2,048. */

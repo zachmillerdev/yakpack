@@ -28,9 +28,3 @@ function ask(method: "GET" | "POST"): Promise<Me | null> {
     .then((res) => (res.ok ? (res.json() as Promise<Me | null>) : null))
     .catch(() => null);
 }
-
-/** Forget the results, so the next calls ask again (for tests). */
-export function forgetSession(): void {
-  pending = null;
-  looked = null;
-}

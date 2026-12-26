@@ -6,3 +6,7 @@
 # Which build is live, checked by pages left open across a deploy (src/lib/version.ts): always fresh.
 /version.json
   Cache-Control: no-store
+
+# Browsers go by a file's stated type, never a guess. (Pages get more headers from the Worker: worker/http.ts.)
+/*
+  X-Content-Type-Options: nosniff

@@ -69,6 +69,10 @@ describe("starting sign-in", () => {
     expect((await signIn(undefined, { back: "https://evil.example/" })).location).toBe("/");
     googleSays({ sub: "g-return" });
     expect((await signIn(undefined, { back: "//evil.example" })).location).toBe("/");
+    // These start like a path here, but a browser follows them to evil.example.
+    for (const back of ["/\\evil.example", "/.//evil.example", "/x/..//evil.example"]) {
+      expect((await signIn(undefined, { back, error: "access_denied" })).location).toBe("/");
+    }
   });
 });
 
@@ -157,6 +161,54 @@ describe("coming back from Google", () => {
     googleSays({}, 400);
     expect((await signIn(undefined)).location).toBe("/slice?signin=failed");
   });
+});
+
+it("gives an email to the Google account that has it now", async () => {
+  const [old, now] = [await newGuest(), await newGuest()];
+  googleSays({ sub: "g-old", email: "shared@example.com" });
+  await signIn(old.cookie);
+  googleSays({ sub: "g-now", email: "shared@example.com" });
+  expect((await signIn(now.cookie)).location).toBe("/slice");
+  expect((await me(now.cookie)).account?.email).toBe("shared@example.com");
+  expect(await me(old.cookie)).toMatchObject({ id: old.id, account: { email: null } });
+});
+
+it("deletes an account and its Dailies, but not its games with friends", async () => {
+  const [ann, bob] = [await newGuest(), await newGuest()];
+  const save = (names: [string, string][]) =>
+    saveBallparkGame(env, {
+      settings: { rounds: 5, timer: 30 },
+      startedAt: 1,
+      finishedAt: 2,
+      players: names.map(([userId, name]) => ({ userId, name, score: 5 })),
+      questions: [],
+    });
+  await save([
+    [ann.id, "Ann"],
+    [bob.id, "Bob"],
+  ]);
+  await save([[ann.id, "Ann"]]);
+  const solo = await env.DB.prepare("SELECT game_id FROM game_players GROUP BY game_id HAVING COUNT(*) = 1 AND MIN(user_id) = ?")
+    .bind(ann.id)
+    .first<string>("game_id");
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO daily (game, day, number, item_ids, created_at) VALUES ('ballpark', '2026-01-01', 1, '[]', 1)"),
+    env.DB.prepare(
+      "INSERT INTO daily_plays (game, day, user_id, started_at, on_time, finished_at, total, game_id) VALUES ('ballpark', '2026-01-01', ?, 1, 1, 2, 5, ?)",
+    ).bind(ann.id, solo),
+  ]);
+  const remove = () => worker.fetch(new Request(`${ORIGIN}/api/auth/delete`, { method: "POST", headers: { cookie: ann.cookie } }), env);
+  expect((await remove()).status).toBe(401); // A guest has no account to delete.
+  googleSays({ sub: "g-del", email: "del@example.com", given_name: "Ann" });
+  await signIn(ann.cookie);
+
+  expect((await remove()).status).toBe(200);
+  expect(await me(ann.cookie)).toBeNull();
+  const left = await env.DB.prepare("SELECT google_sub, email, account_name FROM users WHERE id = ?").bind(ann.id).first();
+  expect(left).toEqual({ google_sub: null, email: null, account_name: null });
+  expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM games WHERE id = ?").bind(solo).first("n")).toBe(0);
+  const [theirs] = await getJson<{ id: string }[]>("/api/me/games", bob.cookie);
+  expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM game_players WHERE game_id = ?").bind(theirs!.id).first("n")).toBe(2);
 });
 
 it("signs out: the session ends, and the browser is no one until it saves", async () => {

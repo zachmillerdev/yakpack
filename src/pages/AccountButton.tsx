@@ -13,6 +13,8 @@ import styles from "./AccountButton.module.css";
 export default function AccountButton() {
   const [me, setMe] = useState<Me | null>(null);
   const [open, setOpen] = useState(false);
+  // Deleting the account asks first, in the menu.
+  const [deleting, setDeleting] = useState<"ask" | "busy" | "failed" | null>(null);
   const menu = useRef<HTMLDivElement>(null);
   const { pathname, search } = useLocation();
   const params = new URLSearchParams(search);
@@ -45,6 +47,7 @@ export default function AccountButton() {
 
   // Nothing until we know, so the button doesn't flash from one to the other.
   if (!me) return null;
+  if (!open && deleting) setDeleting(null);
 
   if (!me.account) {
     if (isTvBrowser()) return null;
@@ -68,6 +71,12 @@ export default function AccountButton() {
     await fetch("/api/auth/signout", { method: "POST" }).catch(() => {});
     window.location.reload();
   };
+  const deleteAccount = async () => {
+    setDeleting("busy");
+    const res = await fetch("/api/auth/delete", { method: "POST" }).catch(() => null);
+    if (res?.ok) window.location.reload();
+    else setDeleting("failed");
+  };
 
   return (
     <div className={styles.account} ref={menu}>
@@ -87,9 +96,30 @@ export default function AccountButton() {
             {name && <b>{name}</b>}
             {email && <span>{email}</span>}
           </div>
-          <button className={styles.item} role="menuitem" type="button" onClick={signOut}>
-            Sign out
-          </button>
+          {!deleting ? (
+            <>
+              <button className={styles.item} role="menuitem" type="button" onClick={signOut}>
+                Sign out
+              </button>
+              <button className={`${styles.item} ${styles.quiet}`} role="menuitem" type="button" onClick={() => setDeleting("ask")}>
+                Delete account
+              </button>
+            </>
+          ) : (
+            <div className={styles.confirm}>
+              <p role="alert">
+                {deleting === "failed" ? "That didn't work. Try again." : "Delete your account, scores and streaks? This can't be undone."}
+              </p>
+              <div>
+                <button className={styles.danger} type="button" disabled={deleting === "busy"} onClick={deleteAccount}>
+                  Delete
+                </button>
+                <button className={styles.keep} type="button" disabled={deleting === "busy"} onClick={() => setDeleting(null)} autoFocus>
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -4,6 +4,7 @@
 //   GET  /api/auth/google?return=/ballpark   Off to Google's sign-in page.
 //   GET  /api/auth/google/callback           Back from Google: signs this browser in, then returns to the page.
 //   POST /api/auth/signout                   Signs this browser out; it's a fresh guest from then on.
+//   POST /api/auth/delete                    Deletes the account (deleteAccount).
 //
 // The round trip is the standard OAuth "authorization code" flow, with a one-time `state` (so nobody can send a browser
 // back here with someone else's sign-in) and PKCE, both kept in a short-lived cookie. The token comes straight from
@@ -16,7 +17,8 @@
 // - a new Google account: the guest this browser was playing as becomes the account, with everything it already had.
 //   (A browser signed in as another account gets a new user instead.)
 import type { Env } from "./env";
-import { currentUser, forgetCachedSession, newId, newSession, type User } from "./session";
+import { json } from "./http";
+import { currentUser, endSession, forgetCachedSession, newId, newSession, type User } from "./session";
 
 const GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN = "https://oauth2.googleapis.com/token";
@@ -38,9 +40,15 @@ const redirect = (location: string, cookies: string[] = []) => {
   return new Response(null, { status: 302, headers });
 };
 
-/** A page on this site to go back to: only a path here, never another site. */
+/**
+ * A page on this site to go back to: only a path here, never another site. Read the way a browser would, since "/\x.com"
+ * and "/.//x.com" both start like a path here but lead to x.com.
+ */
 function safeReturn(path: string | null): string {
-  return path && path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/api/") ? path : "/";
+  const here = "https://here.invalid";
+  if (!path?.startsWith("/") || !URL.canParse(path, here)) return "/";
+  const { origin, pathname, search } = new URL(path, here);
+  return origin === here && !pathname.startsWith("//") && !pathname.startsWith("/api/") ? pathname + search : "/";
 }
 
 function readFlow(request: Request): { state: string; verifier: string; back: string } | null {
@@ -123,8 +131,8 @@ async function exchange(env: Env, url: URL, code: string, verifier: string): Pro
   const { id_token: idToken } = (await res.json()) as { id_token?: string };
   const payload = idToken?.split(".")[1];
   if (!payload) return null;
-  const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-  const claims = JSON.parse(new TextDecoder().decode(Uint8Array.from(json, (c) => c.charCodeAt(0)))) as GoogleClaims;
+  const text = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+  const claims = JSON.parse(new TextDecoder().decode(Uint8Array.from(text, (c) => c.charCodeAt(0)))) as GoogleClaims;
   const ok = claims.aud === env.GOOGLE_CLIENT_ID && ISSUERS.includes(claims.iss) && claims.exp * 1000 > Date.now() && !!claims.sub;
   return ok ? claims : null;
 }
@@ -154,7 +162,13 @@ export async function finishGoogle(request: Request, env: Env): Promise<Response
   }
   if (!claims) return redirect(back(true), [clear]);
 
-  const setCookie = await signIn(request, env, claims);
+  let setCookie: string | null;
+  try {
+    setCookie = await signIn(request, env, claims);
+  } catch (err) {
+    console.error("Couldn't save a Google sign-in", err);
+    return redirect(back(true), [clear]);
+  }
   // Who this browser's session is may have changed (a guest became an account), so it's read fresh next time.
   await forgetCachedSession(request);
   return redirect(back(), setCookie ? [clear, setCookie] : [clear]);
@@ -172,21 +186,29 @@ async function signIn(request: Request, env: Env, claims: GoogleClaims): Promise
   const email = claims.email && claims.email_verified !== false ? claims.email : null;
   const known = await db.prepare("SELECT id FROM users WHERE google_sub = ?").bind(claims.sub).first<string>("id");
 
+  // An email saved with another Google account has changed hands since: it's this one's now (no two users share one).
+  const freeEmail = db.prepare("UPDATE users SET email = NULL WHERE email = ? AND google_sub IS NOT ?").bind(email, claims.sub);
+
   if (known) {
     if (current?.id === known) return null;
     const session = await newSession(env, known);
     // A guest's games come along; another account's stay with it.
     const merge = current && !current.account ? mergeStatements(env, current.id, known) : [];
-    await db.batch([...merge, db.prepare("UPDATE users SET account_name = ? WHERE id = ?").bind(name, known), session.statement]);
+    await db.batch([
+      ...merge,
+      freeEmail,
+      db.prepare("UPDATE users SET account_name = ?, email = COALESCE(?, email) WHERE id = ?").bind(name, email, known),
+      session.statement,
+    ]);
     return session.setCookie;
   }
 
   // A new Google account: the guest this browser is playing as becomes it, keeping its session.
   if (current && !current.account) {
-    await db
-      .prepare("UPDATE users SET google_sub = ?, email = ?, account_name = ? WHERE id = ?")
-      .bind(claims.sub, email, name, current.id)
-      .run();
+    await db.batch([
+      freeEmail,
+      db.prepare("UPDATE users SET google_sub = ?, email = ?, account_name = ? WHERE id = ?").bind(claims.sub, email, name, current.id),
+    ]);
     return null;
   }
   // No guest yet, or signed in as someone else: a new user for this account.
@@ -194,6 +216,7 @@ async function signIn(request: Request, env: Env, claims: GoogleClaims): Promise
   const now = Date.now();
   const session = await newSession(env, id);
   await db.batch([
+    freeEmail,
     db
       .prepare("INSERT INTO users (id, google_sub, email, account_name, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?)")
       .bind(id, claims.sub, email, name, now, now),
@@ -224,4 +247,29 @@ export function mergeStatements(env: Env, from: string, to: string): D1PreparedS
     ...move("her_name_named"),
     db.prepare("UPDATE users SET merged_into = ? WHERE id = ?").bind(to, from),
   ];
+}
+
+/**
+ * POST /api/auth/delete: delete the account this browser is signed in to, and everything only it has: its Google
+ * details, sessions, Daily games, scores, votes and lists. Games with friends stay for the friends, under the name typed
+ * in the room. Its user row stays too, emptied: those games point to it, and so may one being played right now.
+ */
+export async function deleteAccount(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const user = await currentUser(request, env, { fresh: true });
+  if (!user?.account) return json({ error: "not_signed_in" }, 401);
+  const db = env.DB;
+  const mine = (sql: string) => db.prepare(sql).bind(user.id);
+  await db.batch([
+    db.prepare("PRAGMA defer_foreign_keys = on"),
+    // A Daily has one player, so its whole game goes (its players and guesses with it).
+    mine("DELETE FROM games WHERE id IN (SELECT game_id FROM daily_plays WHERE user_id = ?)"),
+    ...["daily_plays", "category_votes", "think_twice_progress", "her_name_named", "sessions"].map((table) =>
+      mine(`DELETE FROM ${table} WHERE user_id = ?`),
+    ),
+    // Guests that became part of it (mergeStatements) have nothing left but their sessions, which sign in as it.
+    mine("DELETE FROM users WHERE merged_into = ?"),
+    mine("UPDATE users SET google_sub = NULL, email = NULL, account_name = NULL, display_name = NULL WHERE id = ?"),
+  ]);
+  return json({ ok: true }, 200, { "set-cookie": await endSession(request, env) });
 }

@@ -6,7 +6,7 @@ Name one animal that fits each category; the less known it is, the more it score
 
 ## Matching
 
-In `animals.ts`, in the browser like Her name: the list (`data/animals.json`, about 94,000 animals) is fetched when a round starts. A name is looked up as written, then by its Latin name, then as a plural, then with typos (none under 5 letters, 1 under 9, else 2; a typo tie goes to the most-read only if it has 10× the next one's views, otherwise "Not sure which animal"). An English word that isn't an animal name never counts as a typo ("stallion" isn't Stellion, a lizard), except the misspellings in `TYPO_WORDS` (`scripts/wildcard/animals.mjs`). A subspecies counts as its species when the species fits ("Bengal tiger" is Tiger). Classes and wider ("Bird") never count.
+In `animals.ts`, in the browser like Her name: the list (`data/animals.json`, about 94,000 animals) is fetched when a round starts. A name is looked up as written, then by its Latin name, then as a plural, then with typos (none under 5 letters, 1 under 9, else 2; a typo tie goes to the most-read only if it has 10× the next one's views, otherwise "Not sure which animal"). An English word that isn't an animal name never counts as a typo ("stallion" isn't Stellion, a lizard), except the misspellings in `TYPO_WORDS` (`scripts/wildcard/animals.mjs`). A subspecies counts as its species when the species fits ("Bengal tiger" is Tiger). Classes and wider ("Bird") never count. Every rule, with examples: [wildcard-matching.md](wildcard-matching.md).
 
 ## Daily hand
 

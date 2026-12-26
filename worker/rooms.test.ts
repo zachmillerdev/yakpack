@@ -143,6 +143,19 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     expect(back.host()).toBe("Ann");
   });
 
+  test("a dropped player's name alone gets their spot only once they've been gone a while", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    ann.close();
+    await expect.poll(() => bob.room!.players.find((p: Message) => p.name === "Ann")?.connected).toBe(false);
+    expect((await join(game, code, "Ann")).you).not.toBe(ann.you);
+    await edit(code, (room) => {
+      room.players[0]!.awayAt = Date.now() - 31_000;
+    });
+    expect((await join(game, code, "Ann")).you).toBe(ann.you);
+  });
+
   test("leaving the lobby frees your spot and passes on the controls", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");

@@ -4,6 +4,7 @@
 // With a `list`, players pick from that list (lists.ts) and answers are ids from it. Without one, players type
 // freely, and answers are matched by name, `aliases` and small typos (match.ts).
 // Shared by the browser and the room server: keep it free of browser-only code.
+import { shuffle } from "../../lib/shuffle";
 import type { ListKind } from "./lists";
 import { matchAnswer } from "./match";
 import { EARLIER, RETIRED } from "./retired";
@@ -8677,11 +8678,7 @@ export function categoryAsPlayed(id: string, finishedAt: number): Category | und
 
 /** `count` different categories in random order, no two of the same topic (fewer if there aren't that many). */
 export function pickCategoryIds(count: number, random: () => number = Math.random): string[] {
-  const shuffled = [...CATEGORIES];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
+  const shuffled = shuffle(CATEGORIES, random);
   // One of each topic, so a game has a variety; only a game longer than there are topics gets a second of any.
   const picked: Category[] = [];
   const topics = new Set<Topic>();

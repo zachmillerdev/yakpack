@@ -47,6 +47,8 @@ run_worker_first = [
 [triggers]
 crons = ["0 2 * * *"]
 
+# ANTHROPIC_API_KEY is a secret: add it in the Cloudflare dashboard as type "Secret", never here.
+
 # The Claude model that grades answers. Haiku is the fastest and cheapest.
 [vars]
 MODEL = "claude-haiku-5-5"
@@ -72,9 +74,7 @@ namespace_id = "1001"
   limit = 10
   period = 60
 
-# ANTHROPIC_API_KEY is a secret: add it in the Cloudflare dashboard as type "Secret", never here.
-
-# Each visitor can create at most 5 Ballpark rooms per minute.
+# Each visitor can create at most 5 rooms per minute, in any game.
 [[ratelimits]]
 name = "ROOM_LIMITER"
 namespace_id = "1002"
@@ -83,16 +83,16 @@ namespace_id = "1002"
   limit = 5
   period = 60
 
-# Each visitor can create at most 20 guest users per minute (normally they need just 1).
+# Saving Her name lists and roll calls, per player: generous, since names are saved every few seconds while typing.
 [[ratelimits]]
 name = "HER_NAME_LIMITER"
 namespace_id = "1004"
 
-  # Saving Her name lists and roll calls, per player: generous, since names are saved every few seconds while typing.
   [ratelimits.simple]
   limit = 60
   period = 60
 
+# Each visitor can create at most 20 guest users per minute (normally they need just 1).
 [[ratelimits]]
 name = "USER_LIMITER"
 namespace_id = "1003"
@@ -108,6 +108,25 @@ namespace_id = "1005"
 
   [ratelimits.simple]
   limit = 10
+  period = 60
+
+# Each visitor can look up at most 60 room codes per minute, and join (or rejoin) rooms 60 times. A house full of players
+# shares one address.
+[[ratelimits]]
+name = "LOOKUP_LIMITER"
+namespace_id = "1006"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# Each visitor can vote on at most 60 categories per minute.
+[[ratelimits]]
+name = "VOTE_LIMITER"
+namespace_id = "1007"
+
+  [ratelimits.simple]
+  limit = 60
   period = 60
 
 # The site's database (Cloudflare D1, which is SQLite). Tables are created by the files in migrations/.

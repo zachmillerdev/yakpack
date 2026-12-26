@@ -5,6 +5,7 @@
 //
 // The images are in public/og/, 1200×630 (the size every app crops to).
 import type { Env } from "./env";
+import { PAGE_SECURITY_HEADERS } from "./http";
 import { PAGE_DATA_ID } from "../src/lib/pageDataId";
 import { DAILY_GAMES, ROOM_GAMES, slugPattern, type GameSlug } from "../src/games/list";
 import { preloadTags } from "./page-preloads";
@@ -145,8 +146,9 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   }
 
   const match = path.match(/^\/([a-z-]+)(?:\/(history|results)(?:\/([A-Za-z0-9_-]+))?)?$/);
-  const game = match && (GAMES as Record<string, Preview & { name: string }>)[match[1]];
-  if (!game) return null;
+  // (hasOwn: "/constructor" isn't a game, but every object has one.)
+  if (!match || !Object.hasOwn(GAMES, match[1])) return null;
+  const game = GAMES[match[1] as GameSlug];
   const [, , section, id] = match;
 
   // A room invite: /slice?room=KQTR.
@@ -305,5 +307,6 @@ function withExtras(page: Response, preloads: string, data: unknown): Response {
   headers.set("cache-control", data === undefined ? "no-cache" : "private, no-store");
   headers.delete("etag");
   headers.delete("last-modified");
+  for (const [name, value] of Object.entries(PAGE_SECURITY_HEADERS)) headers.set(name, value);
   return new Response(response.body, { status: response.status, headers });
 }
