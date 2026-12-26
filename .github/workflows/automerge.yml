@@ -1,13 +1,15 @@
 # Decides whether a pull request from a claude/ branch can merge by itself or waits for Zach (scripts/automerge/).
 # Turn categories on in the repository variable AUTOMERGE, like "tests,docs". Empty: nothing merges by itself.
 #
-# pull_request_target runs main's copy of this file and the scripts, never the pull request's, so a pull request can't
-# loosen its own rules. It must never check out or run the pull request's code.
+# It starts whenever Proof does, which is on every change to a pull request. workflow_run runs main's copy of this file and
+# the scripts, never the pull request's, so a pull request can't loosen its own rules. It must never check out or run the
+# pull request's code. (pull_request_target would do the same, but GitHub blocks it in public repositories.)
 name: Automerge
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_run:
+    workflows: [Proof]
+    types: [requested]
 
 permissions:
   contents: write
@@ -15,12 +17,16 @@ permissions:
   issues: write
 
 concurrency:
-  group: automerge-${{ github.event.pull_request.number }}
+  group: automerge-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
   automerge:
-    if: startsWith(github.head_ref, 'claude/')
+    # Only branches in this repository, not a fork's.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'claude/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
