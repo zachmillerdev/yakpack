@@ -1,6 +1,8 @@
 // The secret that lets a browser reconnect to a room as the same player, kept per game in localStorage.
 // Storage can be blocked, so every access is guarded.
 
+import { cleanName } from "../../games/ballpark/protocol";
+
 export interface RoomTicket {
   name: string;
   token: string;
@@ -59,7 +61,7 @@ export function loadLeftRoom(key: string): string {
   return left?.code && left.at && Date.now() - left.at < LEFT_ROOM_MS ? left.code : "";
 }
 
-/** The name you last played under, shared by every game. */
+/** The name you last played under, shared by every game. (Cut to fit: names could be longer once.) */
 const NAME_KEY = "ballpark:name";
-export const loadName = (): string => read(NAME_KEY, "");
+export const loadName = (): string => cleanName(read(NAME_KEY, ""));
 export const saveName = (name: string): void => write(NAME_KEY, name);

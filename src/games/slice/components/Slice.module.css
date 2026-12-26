@@ -721,14 +721,44 @@
   opacity: 0.5;
 }
 
-/* Phones: the highlighted row already shows who's guessing, so drop the word to make room for the hearts. */
+/* Phones: the highlighted row already shows who's guessing, so drop the word (and "You") to make room for the hearts. */
 @media (max-width: 480px) {
   .status {
     display: none;
   }
 
+  .player {
+    gap: 6px;
+  }
+
+  /* A name too long for its column wraps, rather than running under the hearts. */
   .playerName {
-    overflow-wrap: normal;
+    overflow-wrap: break-word;
+  }
+
+  .tag {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .youTag {
+    display: none;
+  }
+
+  .roundPts {
+    min-width: 2em;
+  }
+
+  .total {
+    min-width: 1.8em;
+  }
+}
+
+/* The narrowest phones: smaller hearts, so an ordinary 8-letter name fits on one line. */
+@media (max-width: 340px) {
+  .player [role="img"] svg {
+    width: 14px;
+    height: 14px;
   }
 }
 

@@ -10,7 +10,7 @@ export const TIMER_OPTIONS = [30, 45, 60, 0] as const; // seconds, in the order 
 export type RoundCount = (typeof ROUND_OPTIONS)[number];
 export type TimerSeconds = (typeof TIMER_OPTIONS)[number];
 
-export const NAME_MAX_LENGTH = 10;
+export const NAME_MAX_LENGTH = 8;
 /** Room codes use letters that can't be mistaken for each other (no I, O, L). */
 export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ";
 export const CODE_LENGTH = 4;
@@ -118,7 +118,7 @@ export type ServerMessage =
 export const PLAYER_COLORS = ["#ffb935", "#6a9cf0", "#ff7a66", "#63d98f", "#c78af0", "#5fd3e0", "#f07ab8", "#d8c9a3"];
 
 export function cleanName(raw: string): string {
-  return raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX_LENGTH);
+  return raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX_LENGTH).trimEnd();
 }
 
 /** Heartbeat: the browser sends PING, the server answers PONG (see useRoomSocket and BallparkRoom). */

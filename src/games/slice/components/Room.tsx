@@ -689,7 +689,7 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
               {dot(p)}
               <span className={styles.playerName}>
                 {p.name}
-                {p.id === you && <span className={styles.tag}>You</span>}
+                {p.id === you && <span className={`${styles.tag} ${styles.youTag}`}>You</span>}
                 {!p.connected && <span className={styles.tag}>Away</span>}
               </span>
               <span className={styles.status}>{turn ? "Guessing" : ""}</span>

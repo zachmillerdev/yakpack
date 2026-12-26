@@ -101,11 +101,11 @@ test("long names in a face-off don't run into each other on a narrow phone", asy
   const bob = await newPlayer(browser);
   await ann.setViewportSize({ width: 320, height: 700 });
   await ann.goto("/betcha");
-  await ann.getByLabel("Your name").fill("Wwwwwwwwww");
+  await ann.getByLabel("Your name").fill("Wwwwwwww");
   await ann.getByRole("button", { name: "Create a room" }).click();
   await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
   await bob.goto("/betcha");
-  await bob.getByLabel("Your name").fill("Mmmmmmmmmm");
+  await bob.getByLabel("Your name").fill("Mmmmmmmm");
   await bob.getByLabel("Join with a code").fill(new URL(ann.url()).searchParams.get("room")!);
   await bob.getByRole("button", { name: "Join" }).click();
   await expect(bob.getByText(/Waiting for/)).toBeVisible();
@@ -113,7 +113,7 @@ test("long names in a face-off don't run into each other on a narrow phone", asy
 
   // Once the intro's over, both names are in the header: neither may spill out of its half.
   await expect(ann.getByText(/^Face-off 1 of/)).toBeVisible({ timeout: 10_000 });
-  for (const name of ["Wwwwwwwwww", "Mmmmmmmmmm"]) {
+  for (const name of ["Wwwwwwww", "Mmmmmmmm"]) {
     const cell = ann.getByText(name, { exact: true }).first();
     await expect(cell).toBeVisible();
     expect(await cell.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
