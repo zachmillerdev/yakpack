@@ -231,7 +231,6 @@
 .dailyHead h2 {
   margin: 0;
   font: 800 1.35rem / 1.1 var(--f-display);
-  white-space: nowrap;
 }
 .dailyAct {
   grid-area: act;

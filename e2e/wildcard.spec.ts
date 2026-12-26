@@ -186,3 +186,10 @@ test("a long animal name stays in one piece on its card", async ({ page }) => {
     });
   await expect.poll(lines).toBe(1);
 });
+
+test("the home screen fits a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/wildcard");
+  await expect(page.getByRole("heading", { name: /^Daily hand #\d+/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
