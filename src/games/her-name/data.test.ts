@@ -2,6 +2,7 @@
 // the ways people type them, lone surnames and men aren't, and every category is there and big enough. Rerun after
 // every rebuild: a change in how Wikidata stores names once dropped hundreds of women (Beyoncé among them).
 import { describe, expect, it } from "vitest";
+import featured from "./data/featured.json";
 import file from "./data/women.json";
 import { parseWomen, type WomenFile } from "./women";
 import { CATEGORIES, LEVELS, levelOf } from "./categories";
@@ -81,6 +82,20 @@ describe("the women list", () => {
 });
 
 describe("the categories", () => {
+  it("doesn't take a cheerleader for an athlete, or feature an actress, singer or model as one", () => {
+    expect(inCategory("athletes", "Teri Hatcher")).toBe(false);
+    expect(inCategory("american-athletes", "Teri Hatcher")).toBe(false);
+    // Still an answer, since she's done a sport, but not the Woman of the day for it.
+    expect(inCategory("athletes", "Brenda Song")).toBe(true);
+    const performers = new Set(["actresses", "singers", "models"].flatMap((id) => women.categories.get(id)!.map((r) => women.all[r].id)));
+    const wrong = CATEGORIES.filter((c) => [c.group].flat().includes("sport")).flatMap((c) => {
+      const picks = (featured as unknown as Record<string, [number, string][]>)[c.id];
+      expect(picks.length, c.id).toBeGreaterThan(5);
+      return picks.filter(([id]) => performers.has(id)).map(([, title]) => `${c.id}: ${title}`);
+    });
+    expect(wrong).toEqual([]);
+  });
+
   it("has enough of each level for 21 days without a repeat, easy ones knowing more women than hard ones", () => {
     const daily = CATEGORIES.filter((c) => !c.retired && !c.id.startsWith("letter-"));
     const known = (id: string) => (women.categories.get(id) ?? []).filter((r) => r < TIERS[1].upTo).length;
