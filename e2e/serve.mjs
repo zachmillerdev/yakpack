@@ -1,11 +1,16 @@
 // Serves the built site for the end-to-end tests (playwright.config.ts starts it): builds the app, makes a fresh local
 // database with every migration, then runs the app and Worker together the way Cloudflare does. The Claude key is a
 // stand-in, so no test can reach the real API with the one in .dev.vars.
+// With UPCOMING=1 (or a day, like 2026-12-28), today's dailies are the live site's for tomorrow (or that day): upcoming.mjs.
 import { execSync, spawn } from "node:child_process";
-import { rmSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
+import { fetchUpcoming, upcomingSql } from "./upcoming.mjs";
 
 const port = process.env.PORT ?? "8791";
 const persist = ".wrangler/e2e";
+const { UPCOMING, UPCOMING_FROM } = process.env;
+// First, so a wrong token fails before the slow part.
+const coming = UPCOMING && (await fetchUpcoming({ day: UPCOMING === "1" ? undefined : UPCOMING, site: UPCOMING_FROM }));
 
 rmSync(persist, { recursive: true, force: true });
 execSync("npm run build", { stdio: "inherit" });
@@ -13,6 +18,14 @@ execSync(`npx wrangler d1 migrations apply DB --local --persist-to ${persist}`, 
   stdio: "inherit",
   env: { ...process.env, CI: "true" }, // no "are you sure?" prompt
 });
+
+if (coming) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+  const file = `${persist}/upcoming.sql`;
+  writeFileSync(file, upcomingSql(coming, today));
+  execSync(`npx wrangler d1 execute DB --local --persist-to ${persist} --file ${file} --yes`, { stdio: "inherit" });
+  console.log(`Today's dailies here are the live site's for ${coming.day}.`);
+}
 
 const dev = spawn(
   "npx",

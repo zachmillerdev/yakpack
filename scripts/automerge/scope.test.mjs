@@ -49,6 +49,7 @@ test("what needs Zach", () => {
     "the automerge rules, with their tests": pr([file("scripts/automerge/scope.mjs"), file("scripts/automerge/scope.test.mjs")]),
     "Claude's instructions": pr([file("CLAUDE.md")]),
     "what players send": pr([file("worker/errors.ts"), unitTest]),
+    "who sees the coming dailies": pr([file("worker/upcoming.ts"), unitTest]),
     "the design": pr([file("src/pages/YakPack.module.css"), unitTest]),
     "game rules": pr([file("src/games/ballpark/scoring.ts"), unitTest]),
     "other games' data": pr([file("src/games/her-name/data/women.json"), unitTest]),

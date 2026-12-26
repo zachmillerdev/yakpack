@@ -6,7 +6,7 @@ description: The weekly run on Yak Pack, on its own - play every game at both wi
 # Weekly run
 
 Nobody is watching, so nobody can answer a question. CLAUDE.md's "Working on your own" always applies, and so do the
-nightly skill's rules on GitHub (`gh api` only) and on fixing (its step 4). Open as many pull requests as there are real
+nightly skill's rules on GitHub (`gh api` only) and on fixing (its step 5). Open as many pull requests as there are real
 problems, one problem each, in the order below. Don't look for something to change just to open one.
 
 ## 1. Look
