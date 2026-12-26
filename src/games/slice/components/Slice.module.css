@@ -727,8 +727,22 @@
     display: none;
   }
 
+  .player {
+    gap: 6px;
+  }
+
+  /* A name too long for its column wraps, rather than running under the hearts. */
   .playerName {
-    overflow-wrap: normal;
+    overflow-wrap: break-word;
+  }
+
+  .tag {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .roundPts {
+    min-width: 2em;
   }
 }
 
