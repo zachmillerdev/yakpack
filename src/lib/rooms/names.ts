@@ -1,9 +1,9 @@
 // Names for players who join a room without picking one ("Shy Yak"), shared by the rooms (worker/*-room.ts) and the
 // lobbies, which highlight Edit on your row while you still have one. No imports: the Worker loads this too.
 
-const ADJECTIVES = ["Shy", "Wee", "Zen", "Sly", "Coy", "Rad", "Odd", "Fab", "Hip", "Big", "Wild", "Bold", "Cozy", "Calm", "Glad", "Lucky"];
+const ADJECTIVES = ["Shy", "Wee", "Zen", "Sly", "Coy", "Rad", "Odd", "Fab", "Hip", "Big", "Wild", "Bold", "Cozy", "Calm", "Glad", "Keen"];
 
-/** Every default name, like "Shy Yak": short enough for NAME_MAX_LENGTH (10). */
+/** Every default name, like "Shy Yak": short enough for NAME_MAX_LENGTH (8). */
 export const DEFAULT_NAMES = ADJECTIVES.map((a) => `${a} Yak`);
 
 /** A default name nobody in the room has (left or not), picked at random; numbered once they've all gone. */

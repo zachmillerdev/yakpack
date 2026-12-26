@@ -104,3 +104,35 @@ test("plays today's Daily pie to its results", async ({ page }) => {
   // Desktop and phone play the same day, so whoever finishes second gets a Top %.
   await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
 });
+
+test("the scoreboard fits 8-letter names on one line on a narrow phone", async ({ browser }) => {
+  const ann = await newPlayer(browser);
+  const bob = await newPlayer(browser);
+  for (const page of [ann, bob]) await page.setViewportSize({ width: 320, height: 700 });
+
+  await ann.goto("/slice");
+  await ann.getByLabel("Your name").fill("Samantha");
+  await ann.getByRole("button", { name: "Create a room" }).click();
+  await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
+  await bob.goto("/slice");
+  await bob.getByLabel("Your name").fill("Jonathan");
+  await bob.getByLabel("Join with a code").fill(new URL(ann.url()).searchParams.get("room")!);
+  await bob.getByRole("button", { name: "Join" }).click();
+  await expect(ann.getByRole("heading", { name: "Players (2/8)" })).toBeVisible();
+  await ann.getByRole("button", { name: "Start game" }).first().click();
+
+  // Neither spilling out of its column (under the hearts) nor breaking onto a second line.
+  for (const name of ["Samantha", "Jonathan"]) {
+    const cell = ann.getByRole("listitem").getByText(name);
+    await expect(cell).toBeVisible({ timeout: 10_000 });
+    expect(await cell.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    expect(
+      await cell.evaluate((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el.firstChild!);
+        return text.getClientRects().length;
+      }),
+    ).toBe(1);
+  }
+  await expect(ann.getByRole("listitem").getByText("You", { exact: true })).toBeHidden();
+});
