@@ -74,8 +74,8 @@ const COLOUR_NAMES = new Set([
 
 /**
  * Categories that feel alike, which a room's game takes as one item, then one of them: the first letters ("Starts with
- * B"), the colour words, and four kinds of place ("Animal of Kenya", a narrower kind like "Mammal of Kenya",
- * "Endangered animal of Kenya" and two-country pairs). Undefined for a category that's an item of its own.
+ * B"), the colour words, and four kinds of place ("Found in Kenya", a narrower kind like "Mammal found in Kenya",
+ * "Endangered animal found in Kenya" and two-country pairs). Undefined for a category that's an item of its own.
  */
 export function familyOf(c: Category): string | undefined {
   if (c.kind === "letter") return "letter";

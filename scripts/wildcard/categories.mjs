@@ -61,30 +61,30 @@ export const GROUP_CATEGORIES = [
   ["cat-family", "Member of the cat family", (c) => c.live(c.g("Felidae"))],
   ["bear", "Bear", (c) => c.live(c.g("Ursidae"))],
   ["weasel-family", "Member of the weasel family", (c) => c.live(c.g("Mustelidae"))],
-  ["seal", "Seal, sea lion or walrus", (c) => c.live(c.g("Pinnipedia"))],
-  ["whale", "Whale, dolphin or porpoise", (c) => c.live(c.g("Cetacea"))],
+  ["seal", "Kind of seal, sea lion or walrus", (c) => c.live(c.g("Pinnipedia"))],
+  ["whale", "Kind of whale, dolphin or porpoise", (c) => c.live(c.g("Cetacea"))],
   [
     "hoofed",
     "Hoofed mammal",
     // Whales are artiodactyls to biologists, but not hoofed; nor are the order articles themselves.
     (c) => c.live(minus(union(c.g("Artiodactyla"), c.g("Perissodactyla")), c.g("Cetacea"), c.titled("Artiodactyla", "Cetartiodactyla"))),
   ],
-  ["bovid", "Antelope, cattle, goat or sheep", (c) => c.live(c.g("Bovidae"))],
+  ["bovid", "Kind of antelope, cattle, goat or sheep", (c) => c.live(c.g("Bovidae"))],
   ["deer", "Deer", (c) => c.live(c.g("Cervidae"))],
-  ["horse-rhino-tapir", "Horse, rhino or tapir", (c) => c.live(c.g("Perissodactyla"))],
+  ["horse-rhino-tapir", "Kind of horse, rhino or tapir", (c) => c.live(c.g("Perissodactyla"))],
   ["bat", "Bat", (c) => c.live(c.g("Chiroptera"))],
   ["squirrel", "Squirrel", (c) => c.live(c.g("Sciuridae"))],
-  ["rabbit-hare", "Rabbit or hare", (c) => c.live(c.g("Lagomorpha"))],
+  ["rabbit-hare", "Kind of rabbit or hare", (c) => c.live(c.g("Lagomorpha"))],
   ["snake", "Snake", (c) => c.live(c.snake)],
   ["lizard", "Lizard", (c) => c.live(minus(c.g("Squamata"), c.snake))],
-  ["turtle", "Turtle or tortoise", (c) => c.live(c.g("Testudines"))],
-  ["crocodile", "Crocodile or alligator", (c) => c.live(c.g("Crocodilia"))],
-  ["frog", "Frog or toad", (c) => c.live(c.g("Anura"))],
-  ["salamander", "Salamander or newt", (c) => c.live(c.g("Caudata"))],
+  ["turtle", "Kind of turtle or tortoise", (c) => c.live(c.g("Testudines"))],
+  ["crocodile", "Kind of crocodile or alligator", (c) => c.live(c.g("Crocodilia"))],
+  ["frog", "Kind of frog or toad", (c) => c.live(c.g("Anura"))],
+  ["salamander", "Kind of salamander or newt", (c) => c.live(c.g("Caudata"))],
   ["shark", "Shark", (c) => c.live(c.g("Selachimorpha"))],
-  ["ray", "Ray or skate", (c) => c.live(c.g("Batomorphi"))],
-  ["salmon-trout", "Salmon or trout", (c) => c.live(c.g("Salmonidae"))],
-  ["tuna-mackerel", "Tuna or mackerel", (c) => c.live(union(c.g("Scombridae"), c.titled("Mackerel")))],
+  ["ray", "Kind of ray or skate", (c) => c.live(c.g("Batomorphi"))],
+  ["salmon-trout", "Kind of salmon or trout", (c) => c.live(c.g("Salmonidae"))],
+  ["tuna-mackerel", "Kind of tuna or mackerel", (c) => c.live(union(c.g("Scombridae"), c.titled("Mackerel")))],
   // Perching birds but the suboscines: Wikidata files many songbird families straight under the order, not Passeri.
   [
     "songbird",
@@ -98,17 +98,17 @@ export const GROUP_CATEGORIES = [
     (c) => c.live(union(c.g("Accipitriformes"), c.g("Falconiformes"), c.g("Strigiformes"), c.g("Cathartidae"))),
   ],
   ["owl", "Owl", (c) => c.live(c.g("Strigiformes"))],
-  ["duck-goose-swan", "Duck, goose or swan", (c) => c.live(c.g("Anatidae"))],
+  ["duck-goose-swan", "Kind of duck, goose or swan", (c) => c.live(c.g("Anatidae"))],
   ["game-bird", "Game bird", (c) => c.live(c.g("Galliformes"))],
   // Wikidata doesn't file the dodo and solitaire under the pigeons, though they are pigeons.
-  ["pigeon-dove", "Pigeon or dove", (c) => c.live(union(c.g("Columbidae"), c.titled("Dodo", "Rodrigues solitaire")))],
+  ["pigeon-dove", "Kind of pigeon or dove", (c) => c.live(union(c.g("Columbidae"), c.titled("Dodo", "Rodrigues solitaire")))],
   ["crow-family", "Member of the crow family", (c) => c.live(c.g("Corvidae"))],
-  ["shorebird-gull", "Shorebird or gull", (c) => c.live(c.g("Charadriiformes"))],
-  ["heron-egret", "Heron or egret", (c) => c.live(c.g("Ardeidae"))],
+  ["shorebird-gull", "Kind of shorebird or gull", (c) => c.live(c.g("Charadriiformes"))],
+  ["heron-egret", "Kind of heron or egret", (c) => c.live(c.g("Ardeidae"))],
   ["penguin", "Penguin", (c) => c.live(c.g("Sphenisciformes"))],
-  ["butterfly-moth", "Butterfly or moth", (c) => c.live(c.g("Lepidoptera"))],
+  ["butterfly-moth", "Kind of butterfly or moth", (c) => c.live(c.g("Lepidoptera"))],
   ["beetle", "Beetle", (c) => c.live(c.g("Coleoptera"))],
-  ["ant-bee-wasp", "Ant, bee or wasp", (c) => c.live(c.g("Hymenoptera"))],
+  ["ant-bee-wasp", "Kind of ant, bee or wasp", (c) => c.live(c.g("Hymenoptera"))],
   ["spider", "Spider", (c) => c.live(c.g("Araneae"))],
   ["arachnid", "Arachnid", (c) => c.live(c.g("Arachnida"))],
   // Wikidata files some crustacean groups (brine and fairy shrimp, copepods) outside Crustacea.
@@ -249,7 +249,7 @@ export const TRAIT_CATEGORIES = [
   ["long-lived-mammal", "Mammal that can live 30+ years", "mammal", elton(pan, (r) => (num(r["17-1_MaxLongevity_m"]) ?? 0) >= 360)],
   ["big-litter-mammal", "Mammal with litters of 5 or more", "mammal", elton(pan, (r) => (num(r["15-1_LitterSize"]) ?? 0) >= 5)],
   ["long-pregnancy-mammal", "Mammal pregnant over 9 months", "mammal", elton(pan, (r) => (num(r["9-1_GestationLen_d"]) ?? 0) >= 270)],
-  ["far-north-mammal", "Mammal of the far north", "mammal", elton(pan, (r) => (num(r["26-2_GR_MaxLat_dd"]) ?? -99) > 60)],
+  ["far-north-mammal", "Mammal found in the far north", "mammal", elton(pan, (r) => (num(r["26-2_GR_MaxLat_dd"]) ?? -99) > 60)],
   [
     "tropical-mammal",
     "Tropical mammal",
@@ -329,11 +329,11 @@ export const PERSON_NAME_AT = 8;
 // ── Places ────────────────────────────────────────────────────────────
 // For each country, these kinds become categories when they pass the bar (40 known animals, 10 famous).
 export const PLACE_BAR = { known: 40, famous: 10 };
-// Each country gets "Animal of…", plus the first narrower kind that clears the bar, so one country never fills
+// Each country gets "Found in…", plus the first narrower kind that clears the bar, so one country never fills
 // many rounds.
-export const PLACE_KINDS = [["animal", "Animal of", (s) => s]];
+export const PLACE_KINDS = [["animal", "Found in", (s) => s]];
 // Any country whose endangered animals clear the bar gets a round of them too.
-export const ENDANGERED_PLACE = ["endangered", "Endangered animal of", (s, c) => inter(s, c.cat("endangered"))];
+export const ENDANGERED_PLACE = ["endangered", "Endangered animal found in", (s, c) => inter(s, c.cat("endangered"))];
 // Two countries in one round, picked to be far apart: [kind, first country, second country].
 export const PLACE_PAIRS = [
   ["mammal", "JP", "AU"],
@@ -362,10 +362,10 @@ export const PLACE_PAIRS = [
   ["animal", "KR", "GA"],
 ];
 export const NARROW_PLACE_KINDS = [
-  ["mammal", "Mammal of", (s, c) => inter(s, c.cat("mammal"))],
-  ["herp", "Reptile or amphibian of", (s, c) => inter(s, union(c.cat("reptile"), c.cat("amphibian")))],
-  ["fish", "Fish of", (s, c) => inter(s, c.cat("fish"))],
-  ["invertebrate", "Invertebrate of", (s, c) => inter(s, c.cat("no-backbone"))],
+  ["mammal", "Mammal found in", (s, c) => inter(s, c.cat("mammal"))],
+  ["herp", "Reptile or amphibian found in", (s, c) => inter(s, union(c.cat("reptile"), c.cat("amphibian")))],
+  ["fish", "Fish found in", (s, c) => inter(s, c.cat("fish"))],
+  ["invertebrate", "Invertebrate found in", (s, c) => inter(s, c.cat("no-backbone"))],
 ]; // Country names as players see them, where the ISO name is long or formal.
 export const COUNTRY_NAMES = {
   US: "the United States",
@@ -417,16 +417,16 @@ export const COMBOS = [
   ["endangered-reptile", "Endangered reptile", (c) => inter(c.cat("reptile"), c.cat("endangered"))],
   ["endangered-shark-ray", "Endangered shark or ray", (c) => inter(union(c.cat("shark"), c.cat("ray")), c.cat("endangered"))],
   ["extinct-mammal", "Mammal that went extinct in modern times", (c) => inter(c.cat("mammal"), c.cat("extinct"))],
-  ["mammal-of-africa", "Mammal of Africa", (c) => inter(c.continent("Africa"), c.cat("mammal"))],
-  ["mammal-of-south-america", "Mammal of South America", (c) => inter(c.continent("South America"), c.cat("mammal"))],
-  ["mammal-of-north-america", "Mammal of North America", (c) => inter(c.continent("North America"), c.cat("mammal"))],
-  ["bird-of-africa", "Bird of Africa", (c) => inter(c.continent("Africa"), c.cat("bird"))],
-  ["bird-of-prey-of-africa", "Bird of prey of Africa", (c) => inter(c.continent("Africa"), c.cat("bird-of-prey"))],
-  ["carnivore-of-asia", "Carnivore of Asia", (c) => inter(c.continent("Asia"), c.cat("carnivore"))],
-  ["snake-of-asia", "Snake of Asia", (c) => inter(c.continent("Asia"), c.cat("snake"))],
-  ["reptile-of-australia", "Reptile of Australia", (c) => inter(c.place("AU"), c.cat("reptile"))],
-  ["insect-of-north-america", "Insect of North America", (c) => inter(c.continent("North America"), c.cat("insect"))],
-  ["rodent-of-north-america", "Rodent of North America", (c) => inter(c.continent("North America"), c.cat("rodent"))],
+  ["mammal-of-africa", "Mammal found in Africa", (c) => inter(c.continent("Africa"), c.cat("mammal"))],
+  ["mammal-of-south-america", "Mammal found in South America", (c) => inter(c.continent("South America"), c.cat("mammal"))],
+  ["mammal-of-north-america", "Mammal found in North America", (c) => inter(c.continent("North America"), c.cat("mammal"))],
+  ["bird-of-africa", "Bird found in Africa", (c) => inter(c.continent("Africa"), c.cat("bird"))],
+  ["bird-of-prey-of-africa", "Bird of prey found in Africa", (c) => inter(c.continent("Africa"), c.cat("bird-of-prey"))],
+  ["carnivore-of-asia", "Carnivore found in Asia", (c) => inter(c.continent("Asia"), c.cat("carnivore"))],
+  ["snake-of-asia", "Snake found in Asia", (c) => inter(c.continent("Asia"), c.cat("snake"))],
+  ["reptile-of-australia", "Reptile found in Australia", (c) => inter(c.place("AU"), c.cat("reptile"))],
+  ["insect-of-north-america", "Insect found in North America", (c) => inter(c.continent("North America"), c.cat("insect"))],
+  ["rodent-of-north-america", "Rodent found in North America", (c) => inter(c.continent("North America"), c.cat("rodent"))],
   // Name combos are filled with the names (see build.mjs), as their rules are name rules.
   ["bird-colour-name", "Bird with a color in its name", (c) => inter(c.cat("bird"), c.cat("colour-name"))],
   ["mammal-colour-name", "Mammal with a color in its name", (c) => inter(c.cat("mammal"), c.cat("colour-name"))],
