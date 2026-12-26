@@ -370,7 +370,7 @@
 .held .card.heldCard .ans {
   margin: 4cqi 7cqi 0;
   text-align: left;
-  font-size: 11cqi;
+  font-size: min(11cqi, 140cqi / var(--long));
 }
 .held .card.heldCard .cat,
 .held i:not(:last-child) .card.heldCard .ans {
@@ -513,7 +513,7 @@
   flex: 1;
   min-height: 0;
   margin: 5cqi 6cqi 0;
-  font: 800 max(12.5cqi, 0.6rem) / 1.12 var(--f-display);
+  font: 800 max(min(12.5cqi, 140cqi / var(--long)), 0.6rem) / 1.12 var(--f-display);
   overflow-wrap: break-word;
   hyphens: manual;
 }

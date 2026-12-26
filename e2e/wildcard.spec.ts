@@ -166,6 +166,27 @@ test("a reload mid-round carries on where it was", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: /^An animal/ })).toBeVisible();
 });
 
+test("a long animal name stays in one piece on its card", async ({ page }) => {
+  // The day's categories are random, so the first round is swapped for one with a long answer.
+  await page.route(/\/api\/wildcard\/daily\/[\d-]+\/start$/, async (route) => {
+    const res = await route.fetch();
+    const body = (await res.json()) as { categories: string[] };
+    await route.fulfill({ response: res, json: { ...body, categories: ["grassland-bird", ...body.categories.slice(1)] } });
+  });
+  await startDaily(page, "wildcard");
+  await guess(page, "secretary bird");
+
+  const name = page.getByText("Secretarybird", { exact: true }).first();
+  await expect(name).toBeVisible();
+  const lines = () =>
+    name.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    });
+  await expect.poll(lines).toBe(1);
+});
+
 test("the home screen fits a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/wildcard");

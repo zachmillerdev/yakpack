@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { TIERS, type Suit, type TierIndex } from "../settings";
 import SuitIcon from "./SuitIcon";
 import styles from "../Wildcard.module.css";
@@ -29,6 +30,8 @@ export default function PlayingCard({
 }) {
   const played = tier != null && !state;
   const cls = state ? styles[state] : played ? styles[`t${tier}`] : styles.empty;
+  // The longest word's letters, so a long one (Secretarybird) shrinks to fit rather than breaking.
+  const long = Math.max(1, ...(name ?? "").split(/[\s-]+/).map((word) => word.length));
   return (
     <div className={`${styles.card} ${cls} ${className}`}>
       {played && suit && (
@@ -59,7 +62,9 @@ export default function PlayingCard({
             ""
           ))}
       </span>
-      <span className={styles.ans}>{name ?? (state === "now" ? "Now" : state === "empty" ? "–" : "")}</span>
+      <span className={styles.ans} style={{ "--long": long } as CSSProperties}>
+        {name ?? (state === "now" ? "Now" : state === "empty" ? "–" : "")}
+      </span>
       <span className={styles.cat}>{foot ?? (played ? TIERS[tier].name : "")}</span>
     </div>
   );
