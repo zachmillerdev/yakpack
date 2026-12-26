@@ -6,14 +6,13 @@ description: The weekly run on Yak Pack, on its own - play every game at both wi
 # Weekly run
 
 Nobody is watching, so nobody can answer a question. CLAUDE.md's "Working on your own" always applies, and so do the
-nightly skill's rules on GitHub (`gh api` only) and on fixing (its step 4). At most **four** pull requests, one problem
-each, in the order below. Fewer is fine: don't look for something to change just to open one.
+nightly skill's rules on GitHub (`gh api` only) and on fixing (its step 4). Open as many pull requests as there are real
+problems, one problem each, in the order below. Don't look for something to change just to open one.
 
 ## 1. Look
 
 Run the nightly skill's step 1, so you know what's open and what Zach has turned down (closed without merging: don't
-open it again). Do its step 2 for what's open. If three or more pull requests from `claude/` branches are labelled
-`needs-zach`, open nothing: play the games and write the summary.
+open it again). Do its step 2 for what's open.
 
 `npm ci`, then see that the checks pass on `main` before you change anything.
 
@@ -62,7 +61,7 @@ warning in what the site ships: open a pull request for that on its own.
 
 ## 5. Missing tests
 
-Only if fewer than four pull requests are open from this run: tests for one piece of code that matters (scoring, saving a
+Last, tests for one piece of code that matters (scoring, saving a
 game, rooms, matching answers) and has none. They have to check what the code should do, and fail if it breaks: break it
 to see that, then put it back. If a test shows a bug, that's a fix, not a test.
 
