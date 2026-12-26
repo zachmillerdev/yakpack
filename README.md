@@ -387,7 +387,7 @@ LOGS_ACCOUNT=…
 
 Pull requests Claude opens on its own (from `claude/` branches) can merge without anyone, if they're a kind that's turned on. Everything else waits, labelled `needs-zach`, with the reason in a comment.
 
-- **What can** is in `scripts/automerge/scope.mjs`, in categories: `tests`, `docs` (this file), `slice-data` (number updates, with a source), `deps` (patch updates), `fix` (a small bug fix with a test) and `revert`. Migrations, sign-in, `wrangler.toml`, CSS, game rules, what's collected from players, Claude's instructions and the checks themselves never do.
+- **What can** is in `scripts/automerge/scope.mjs`, in categories: `tests`, `docs` (this file), `slice-data` (number updates, with a source), `deps` (patch updates, and minor ones to development tools), `fix` (a small bug fix with a test) and `revert`. Migrations, sign-in, `wrangler.toml`, CSS, game rules, what's collected from players, Claude's instructions and the checks themselves never do.
 - **Turn a category on** in the repository variable `AUTOMERGE` (Settings → Secrets and variables → Actions → Variables), like `tests,docs`. Empty or missing: nothing merges by itself.
 - **`automerge.yml`** decides, running `main`'s copy of the rules, so a pull request can't loosen its own.
 - **`proof.yml`** runs a bug fix's tests on the code without the fix: at least one must fail there.
@@ -399,14 +399,18 @@ These rules catch mistakes. They aren't a lock: whoever has your GitHub access c
 
 ### Scheduled runs
 
-Claude looks after the site on its own in a scheduled task in Claude's cloud, whose whole prompt is "Run the nightly skill". What it does is in `.claude/skills/nightly/SKILL.md`, so changing the run is a pull request. Pause it, or read what each run did, at [claude.ai/code/routines](https://claude.ai/code/routines).
+Claude looks after the site on its own in two scheduled tasks in Claude's cloud. Each one's whole prompt is to run a skill, so changing what it does is a pull request:
 
-Its cloud environment needs:
+- **Nightly** (`.claude/skills/nightly/SKILL.md`): reads the errors and failed checks, and fixes at most two problems.
+- **Weekly** (`.claude/skills/weekly/SKILL.md`): plays every game, updates old Slice numbers and packages, adds missing tests, and sums up the week.
 
-- **Network access:** Limited, with package managers, plus `yakpack.fun`.
+Pause them, or read what each run did, at [claude.ai/code/routines](https://claude.ai/code/routines).
+
+Their cloud environment needs:
+
+- **Network access:** Limited, with package managers, plus `yakpack.fun`, and `en.wikipedia.org` and `ourworldindata.org` for Slice numbers.
 - **Network secret:** the logs token (see [Errors](#errors)), for `api.cloudflare.com` only.
 - **Environment variables:** `LOGS_ACCOUNT`, `NODE_USE_ENV_PROXY=1` (so Node goes through the cloud's proxy) and `E2E_CHROME=/usr/bin/google-chrome`.
-- **Setup script:** `ln -sf /opt/node24/bin/* /usr/local/bin/` (the site needs Node 24).
 
 ## Testing on a TV
 

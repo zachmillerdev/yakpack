@@ -1,5 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { classify, mainIsProtected, turnedOn } from "./scope.mjs";
+import { BUNDLED, classify, depsProblem, mainIsProtected, turnedOn } from "./scope.mjs";
 
 const file = (filename, more = {}) => ({
   filename,
@@ -60,7 +61,8 @@ test("what needs Zach", () => {
     "a new Slice category": pr([file(sliceData.filename, { patch: '+    topic: "cities",' })], sourced),
     "Slice code": pr([file(sliceData.filename, { patch: "+export function pick() {" })], sourced),
     "a Slice change too big to read": pr([file(sliceData.filename, { patch: undefined })], sourced),
-    "a minor update": pr(packages, { deps: deps("^8.3.7", "^8.4.0") }),
+    "a major update": pr(packages, { deps: deps("^8.3.7", "^9.0.0") }),
+    "a minor update below 1.0": pr(packages, { deps: deps("^0.3.7", "^0.4.0") }),
     "a downgrade": pr(packages, { deps: deps("^8.3.7", "^8.3.1") }),
     "a package from elsewhere": pr(packages, { deps: deps("^8.3.7", "^8.3.8", { resolved: "https://evil.example/vite.tgz" }) }),
     "the same version, other contents": pr(packages, { deps: deps("^8.3.7", "^8.3.7", { integrity: "x" }) }),
@@ -85,4 +87,63 @@ test("only categories turned on, and only when main waits for every check", () =
   expect(mainIsProtected([])).toBe(false);
   expect(mainIsProtected(rule("test", "e2e"))).toBe(false);
   expect(mainIsProtected(rule("test", "e2e", "proof"))).toBe(true);
+});
+
+/** Package files with these packages installed: name to version, or to its lockfile entry. */
+const installed = (packages, { dependencies = { react: "^19.3.1" }, devDependencies = { wrangler: "^4.159.0" } } = {}) => ({
+  pkg: { dependencies, devDependencies },
+  lock: {
+    packages: Object.fromEntries(
+      Object.entries(packages).map(([name, p]) => {
+        const entry = typeof p === "string" ? { version: p } : p;
+        return [`node_modules/${name}`, { integrity: entry.version, resolved: `https://registry.npmjs.org/${name}`, ...entry }];
+      }),
+    ),
+  },
+});
+const react = { version: "19.3.1", dependencies: { scheduler: "^0.28.0" } };
+const start = { react, scheduler: "0.28.0", wrangler: "4.163.0", undici: "7.30.1", miniflare: "5.1.0-beta", blake3: "2.1.5" };
+
+test("development tools can have minor updates, and what they depend on follows", () => {
+  const { blake3: _, ...rest } = start;
+  const after = { ...rest, wrangler: "4.177.0", undici: "8.13.1", miniflare: "5.2.0", chalk: "5.3.0" };
+  expect(depsProblem(installed(start), installed(after))).toBeNull();
+});
+
+test("package updates that need Zach", () => {
+  const cases = {
+    "a minor update to what the site ships": [{ react: { ...react, version: "19.4.0" } }, /react by more than a patch/],
+    "and to what that depends on": [{ scheduler: "0.29.0" }, /scheduler by more than a patch/],
+    "a new package in what the site ships": [
+      { react: { ...react, version: "19.3.2", dependencies: { ...react.dependencies, extra: "1" } }, extra: "1.0.0" },
+      /adds or removes extra/,
+    ],
+    "a tool's major update": [{ wrangler: "5.0.0" }, /wrangler by more than a minor/],
+    "an older version": [{ undici: "7.30.0" }, /older/],
+    "a beta": [{ undici: "8.0.0-beta.1" }, /unfinished/],
+    "a new install script": [{ chalk: { version: "5.3.0", hasInstallScript: true } }, /run a script/],
+    "a new package from elsewhere": [{ chalk: { version: "5.3.0", resolved: "https://evil.example/chalk.tgz" } }, /outside npm/],
+    "a new package from nowhere": [{ chalk: { version: "5.3.0", resolved: undefined } }, /outside npm/],
+  };
+  for (const [name, [change, why]] of Object.entries(cases)) {
+    expect(depsProblem(installed(start), installed({ ...start, ...change })), name).toMatch(why);
+  }
+});
+
+test("every package the site is built with counts as shipped", () => {
+  const root = new URL("../../", import.meta.url);
+  const { dependencies } = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
+  const used = new Set();
+  for (const dir of ["src", "worker"]) {
+    for (const path of readdirSync(new URL(dir, root), { recursive: true })) {
+      if (!/\.tsx?$/.test(path) || /\.test\.tsx?$|(^|\/)test\//.test(path)) continue;
+      const code = readFileSync(new URL(`${dir}/${path}`, root), "utf8");
+      for (const [, name] of code.matchAll(
+        /^(?:import (?!type\b)|\} from |export .* from ).*?"((?:@[\w.-]+\/)?[a-z][\w.-]*)(?:\/[^"]*)?";$/gm,
+      ))
+        used.add(name);
+    }
+  }
+  expect(used).toContain("react");
+  expect([...used].filter((name) => !dependencies[name] && !BUNDLED.includes(name))).toEqual([]);
 });
