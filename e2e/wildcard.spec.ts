@@ -165,3 +165,10 @@ test("a reload mid-round carries on where it was", async ({ page }) => {
   await expect(page.getByText("Round 1 of 5")).toBeVisible();
   await expect(page.getByRole("textbox", { name: /^An animal/ })).toBeVisible();
 });
+
+test("the home screen fits a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/wildcard");
+  await expect(page.getByRole("heading", { name: /^Daily hand #\d+/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
