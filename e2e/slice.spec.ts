@@ -1,7 +1,7 @@
 // Slice, played in a real browser against the real Worker: a room with two players taking turns from start to finish,
 // and a Daily pie played to its results.
-import { expect, test, type Page } from "@playwright/test";
-import { choose, newPlayer, pickFromList, startDaily } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { choose, newPlayer, pickFromList, startDaily, test } from "./helpers";
 
 let tries = 0;
 /**

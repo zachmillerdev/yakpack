@@ -36,9 +36,10 @@ Read the one for what you're changing:
 | `src/lib/ui/`           | Interface pieces games share: `ui.module.css` (buttons, panels, inputs), the pick-list box, medals, timer bar, pager. |
 | `src/lib/rooms/`        | The browser's side of rooms: the connection, the lobby's shared pieces, `protocol.ts`, and `tv/`.                     |
 | `src/lib/daily/`        | The browser's side of dailies.                                                                                        |
+| `src/lib/sound/`        | Sound effects and music.                                                                                              |
 | `src/lib/data/`         | Lists more than one game uses: countries, presidents.                                                                 |
 | `src/lib/`              | Other small helpers. `apiTypes.ts` has the shapes of the API's answers, `pick.ts` the pick lists' matching.           |
-| `worker/index.ts`       | The server's routes.                                                                                                  |
+| `worker/index.ts`       | The server's routes, listed at the top. Rooms' are in `room-routes.ts`, dailies' in `daily-routes.ts`.                |
 | `worker/room-server.ts` | What every game's room does the same. Each game's own rules are in `worker/<game>-room.ts`.                           |
 | `worker/daily.ts`       | What every Daily does the same. Each game's picking is in `worker/<game>-daily.ts`.                                   |
 | `worker/history.ts`     | Saving finished games, and reading them back.                                                                         |

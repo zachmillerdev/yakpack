@@ -33,6 +33,7 @@ const questionTest = file("src/games/ballpark/questions.test.ts");
 const fact = { title: "fix(ballpark): correct Chicago's population", body: "From https://www.census.gov/chicago" };
 
 test("what can automerge", () => {
+  /** @type {[string, any][]} */
   const cases = [
     ["tests", pr([unitTest, file("e2e/slice.spec.ts")])],
     ["docs", pr([file("README.md")])],
@@ -61,6 +62,9 @@ test("what needs Zach", () => {
     "a big fix": pr([file(code.filename, { additions: 401 }), unitTest]),
     "a migration": pr([file("migrations/0012_x.sql"), unitTest]),
     "sign-in": pr([file("worker/auth.ts"), unitTest]),
+    "a room's address": pr([file("worker/room-routes.ts"), unitTest]),
+    "a daily's address": pr([file("worker/daily-routes.ts"), unitTest]),
+    "paid grading": pr([file("worker/grade.ts"), unitTest]),
     "the site's setup": pr([file("wrangler.toml")]),
     "the checks": pr([file(".github/workflows/test.yml")]),
     "the automerge rules, with their tests": pr([file("scripts/automerge/scope.mjs"), file("scripts/automerge/scope.test.mjs")]),
@@ -153,6 +157,7 @@ test("development tools can have minor updates, and what they depend on follows"
 });
 
 test("package updates that need Zach", () => {
+  /** @type {Record<string, [any, RegExp]>} */
   const cases = {
     "a minor update to what the site ships": [{ react: { ...react, version: "19.4.0" } }, /react by more than a patch/],
     "and to what that depends on": [{ scheduler: "0.29.0" }, /scheduler by more than a patch/],
@@ -177,7 +182,7 @@ test("every package the site is built with counts as shipped", () => {
   const { dependencies } = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
   const used = new Set();
   for (const dir of ["src", "worker"]) {
-    for (const path of readdirSync(new URL(dir, root), { recursive: true })) {
+    for (const path of /** @type {string[]} */ (readdirSync(new URL(dir, root), { recursive: true }))) {
       if (!/\.tsx?$/.test(path) || /\.test\.tsx?$|(^|\/)test\//.test(path)) continue;
       const code = readFileSync(new URL(`${dir}/${path}`, root), "utf8");
       for (const [, name] of code.matchAll(

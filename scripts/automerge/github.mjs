@@ -2,9 +2,9 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-export const repo = process.env.GITHUB_REPOSITORY;
+export const repo = /** @type {string} */ (process.env.GITHUB_REPOSITORY);
 /** What started this workflow. */
-export const event = () => JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+export const event = () => JSON.parse(readFileSync(/** @type {string} */ (process.env.GITHUB_EVENT_PATH), "utf8"));
 
 export const run = (cmd, ...args) => execFileSync(cmd, args, { encoding: "utf8", maxBuffer: 1 << 28 }).trim();
 export const gh = (...args) => run("gh", ...args);

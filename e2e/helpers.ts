@@ -1,14 +1,25 @@
 // Shared by the end-to-end tests.
-import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
+import { expect, test as base, type Browser, type Locator, type Page } from "@playwright/test";
 
-let players = 0;
+let visitors = 0;
 /**
- * A new player: their own browser session, as if on their own device. Each gets its own made-up IP address, since
- * rooms are rate-limited per IP (5 a minute) and every test comes from this machine.
+ * A made-up IP address for each new visitor. The site limits new guests (20 a minute) and rooms (5 a minute) per IP, and
+ * every test comes from this machine.
  */
+const ownAddress = () => {
+  visitors++;
+  return { "cf-connecting-ip": `10.${base.info().parallelIndex}.${Math.floor(visitors / 250)}.${visitors % 250}` };
+};
+
+/** Playwright's `test`, with its `page` and `request` coming from their own address. Every spec uses this one. */
+export const test = base.extend({
+  // eslint-disable-next-line no-empty-pattern -- Playwright needs the braces.
+  extraHTTPHeaders: async ({}, provide) => provide(ownAddress()),
+});
+
+/** A new player: their own browser session, as if on their own device. */
 export async function newPlayer(browser: Browser): Promise<Page> {
-  const ip = `10.${test.info().parallelIndex}.${Math.floor(++players / 250)}.${players % 250}`;
-  const context = await browser.newContext({ ...test.info().project.use, extraHTTPHeaders: { "cf-connecting-ip": ip } });
+  const context = await browser.newContext({ ...test.info().project.use, extraHTTPHeaders: ownAddress() });
   return context.newPage();
 }
 

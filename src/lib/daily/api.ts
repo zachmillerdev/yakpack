@@ -1,4 +1,4 @@
-// Reading a game's dailies from the server (GET /api/<game>/daily…, see worker/index.ts), and sharing a result.
+// Reading a game's dailies from the server (GET /api/<game>/daily…, see worker/daily-routes.ts), and sharing a result.
 // Each game sets this up with its own DailyInfo (Slice's in src/games/slice/lib/dailyApi.ts).
 import type { DailyGameSlug } from "../../games/list";
 import type { DailyLeftover, DailyOverview, DailyResults, DailyToday } from "../apiTypes";

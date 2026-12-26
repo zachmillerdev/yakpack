@@ -48,7 +48,7 @@ The TV (`components/Tv.tsx`) shows each round big, its rule in referee yellow, i
 
 Phones leave the reveal to the TV: they show "Watch the TV", and the host's phone has Next round, which comes on once the TV says its check is over (`revealDone`, which only a TV can send), or 5 seconds after it should have been, if the TV never says.
 
-Only the TV plays sounds, and Offside has its own (in `src/lib/sound.ts`): a referee's whistle for kick-off, two blasts and a thud for an offside call, a flick and a bright "yes" for an onside one (bigger for a better pick), a drum roll for the best answer, and short-short-long into the winner's chord at full time. Joining, the next round and the last 5 seconds' ticks use the shared sounds. Phones have none in Offside.
+Only the TV plays sounds, and Offside has its own (in `src/lib/sound/effects.ts`): a referee's whistle for kick-off, two blasts and a thud for an offside call, a flick and a bright "yes" for an onside one (bigger for a better pick), a drum roll for the best answer, and short-short-long into the winner's chord at full time. Joining, the next round and the last 5 seconds' ticks use the shared sounds. Phones have none in Offside.
 
 ## Rounds
 

@@ -1,7 +1,7 @@
 // Yak Pack's home page, in a real browser: today's dailies come in the page itself (worker/previews.ts), so they show
 // with it, without another trip to the server.
-import { expect, test } from "@playwright/test";
-import { startDaily } from "./helpers";
+import { expect } from "@playwright/test";
+import { startDaily, test } from "./helpers";
 
 test("today's dailies show with the page, and come fresh within the app", async ({ page, request }) => {
   // Someone new: the page has the dailies, all to play, and is never kept by the browser.

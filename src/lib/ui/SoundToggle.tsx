@@ -9,7 +9,7 @@ import ui from "./ui.module.css";
 export default function SoundToggle({ className = "" }: { className?: string }) {
   const state = useSoundState();
   const muted = state !== "on";
-  // The tap itself starts sound (sound.ts listens for every tap) before the click arrives: a tap that brought sound
+  // The tap itself starts sound (sound/engine.ts listens for every tap) before the click arrives: a tap that brought sound
   // back mustn't then turn it off.
   const toggle = () => (soundState() === "on" && !wokenByTap() ? setMuted(true) : soundOn());
   return (

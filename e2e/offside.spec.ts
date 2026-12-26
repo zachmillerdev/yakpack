@@ -1,8 +1,8 @@
 // Offside, played in a real browser against the real Worker: a room with two players from the lobby to the final
 // standings, and a Daily lineup picked to its results. Rounds are random, so players are picked from the list's
 // suggestions; whether a pick fits the rule is left to the unit tests.
-import { expect, test, type Page } from "@playwright/test";
-import { choose, newPlayer, pickFromList } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { choose, newPlayer, pickFromList, test } from "./helpers";
 
 /** Picks a player from the suggestions (the `nth`, so picks differ) and sends it. */
 async function pick(page: Page, nth = 0) {

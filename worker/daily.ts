@@ -3,7 +3,7 @@
 // DailyGame (Slice's is in slice-daily.ts). The game itself runs in that game's own room (for Slice, a one-player
 // SliceRoom), which records the start (startPlay) and the finished play (finishPlayStatements).
 //
-// Each day's items are picked ahead of time by a nightly scheduled run (see `scheduled` in index.ts and
+// Each day's items are picked ahead of time by a nightly scheduled run (see `pickComingDays` in daily-routes.ts and
 // [triggers] in wrangler.toml), which keeps the next week filled in. If a day is somehow still missing when someone
 // opens it, it's picked on the spot.
 import {

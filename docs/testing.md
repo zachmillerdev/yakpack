@@ -7,7 +7,7 @@ Two kinds. The unit tests (Vitest, `npm test`, a few seconds) cover the rules, e
 
 A data check is one test per rule, run over every category or question, and it fails with a list of everything that breaks the rule ("pixar-box-office: \"Toy Stry\" → null (should be Toy Story)"). Lists of examples are one test too, and a failure names the example.
 
-GitHub Actions (`.github/workflows/test.yml`) runs the type check, lint, format check, unit tests and end-to-end tests on every pull request, and on `main`. `main` only takes pull requests that pass (see [automation.md](automation.md)).
+GitHub Actions (`.github/workflows/test.yml`) runs the type check (`npm run typecheck`: the app, the Worker, the end-to-end tests and `scripts/`), lint, format check, unit tests and end-to-end tests on every pull request, and on `main`. `main` only takes pull requests that pass (see [automation.md](automation.md)).
 
 The rules and data, in `src/`:
 
@@ -41,7 +41,7 @@ The Worker, in `worker/`, with a local D1 database with every migration applied 
 
 `npm run e2e` runs the end-to-end tests (Playwright, in `e2e/`): a real browser plays the built site the way a player would, against the real Worker, with its Durable Objects and a database. Each test runs twice, at desktop width and on a phone (`projects` in `playwright.config.ts`). The first time, install the browser with `npx playwright install chromium`.
 
-`e2e/serve.mjs` builds the app, makes a fresh local database in `.wrangler/e2e` (wiped each run, so it never touches the one `npm run dev:worker` uses), applies every migration and runs `wrangler dev` on port 8791, with stand-in keys for Claude and Google. Daily days are picked on the spot when first opened. Rooms are rate-limited per IP, so each test player sends its own made-up `cf-connecting-ip`.
+`e2e/serve.mjs` builds the app, makes a fresh local database in `.wrangler/e2e` (wiped each run, so it never touches the one `npm run dev:worker` uses), applies every migration and runs `wrangler dev` on port 8791, with stand-in keys for Claude and Google. Daily days are picked on the spot when first opened. Rooms and new guests are rate-limited per IP, so every test and test player sends its own made-up `cf-connecting-ip`: specs import `test` from `e2e/helpers.ts`, not from Playwright.
 
 These test the screens, the rooms (real WebSockets between players) and the Worker and app working together, at both widths. Keep the rules (scoring, matching, data) in the unit tests, where they're fast and exact.
 

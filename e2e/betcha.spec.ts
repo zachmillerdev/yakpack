@@ -1,10 +1,10 @@
 // Betcha, played in a real browser against the real Worker: two players through a game's two face-offs, bidding,
 // calling "Prove it!" and naming them, to the final standings. Rooms only (no Daily). Categories are random, so the
 // test reads each face-off's category from what the room sends, and names answers from its list.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { getCategory } from "../src/games/betcha/categories";
 import type { RoomView } from "../src/games/betcha/protocol";
-import { choose, newPlayer } from "./helpers";
+import { choose, newPlayer, test } from "./helpers";
 
 /** The room as this page last heard it. */
 function watchRoom(page: Page): () => RoomView | null {

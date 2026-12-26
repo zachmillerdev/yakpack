@@ -1,9 +1,9 @@
 // Dibs, played in a real browser against the real Worker: a room with two players racing for words, from the lobby to
 // the standings, and a Daily played to its results. Grids are random, so the tests read the grid's word list from
 // what the server sends, then type words from it.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import type { PublicGrid } from "../src/games/dibs/protocol";
-import { choose, newPlayer, startDaily } from "./helpers";
+import { choose, newPlayer, startDaily, test } from "./helpers";
 
 /** Types a word on the keyboard and sends it. */
 async function send(page: Page, word: string) {

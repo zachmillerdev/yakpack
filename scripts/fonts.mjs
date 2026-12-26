@@ -32,9 +32,9 @@ for (const file of readdirSync(DIR)) if (file.endsWith(".woff2")) rmSync(`${DIR}
 const names = new Map(); // Google's file address → our file name
 let out = "";
 for (const [, subset, rule] of css.matchAll(/\/\* ([\w-]+) \*\/\s*(@font-face \{[^}]*\})/g)) {
-  const family = rule.match(/font-family: '([^']+)'/)[1];
-  const weight = rule.match(/font-weight: (\d+)/)[1];
-  const url = rule.match(/url\((https:[^)]+)\)/)[1];
+  const family = /** @type {RegExpMatchArray} */ (rule.match(/font-family: '([^']+)'/))[1];
+  const weight = /** @type {RegExpMatchArray} */ (rule.match(/font-weight: (\d+)/))[1];
+  const url = /** @type {RegExpMatchArray} */ (rule.match(/url\((https:[^)]+)\)/))[1];
   if (!names.has(url)) {
     const slug = family.toLowerCase().replace(/ /g, "-");
     const taken = [...names.values()].some((n) => n.startsWith(`${slug}-${subset}.`));

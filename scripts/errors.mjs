@@ -87,7 +87,7 @@ if (process.argv[1] === import.meta.filename) {
         );
     }
   } catch (e) {
-    console.error(e.message);
+    console.error(/** @type {Error} */ (e).message);
     process.exitCode = 1;
   }
 }

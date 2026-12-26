@@ -64,7 +64,7 @@ const env = Object.fromEntries(
     .readFileSync(path.join(ROOT, ".dev.vars"), "utf8")
     .split("\n")
     .map((l) => l.match(/^(\w+)\s*=\s*"?(.*?)"?\s*$/))
-    .filter(Boolean)
+    .filter((m) => m != null)
     .map((m) => [m[1], m[2]]),
 );
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? env.ANTHROPIC_API_KEY });
@@ -423,6 +423,7 @@ if (process.argv.includes("--fix-grids")) {
         const hidden = secret.toLowerCase();
         if (KEEP.has(`${size}-${t.id}-${i}`)) continue;
         if (hiddenWords[t.id].includes(hidden) && checkGrid(size, themeSet, letters.toLowerCase(), hidden)) continue;
+        /** @type {ReturnType<typeof makeGrid>} */
         let g = null;
         for (let tries = 0; tries < 20 && (!g || seen.has(g.letters)); tries++) g = makeGrid(size, t.id);
         if (!g) {

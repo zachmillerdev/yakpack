@@ -15,7 +15,7 @@ import SoundToggle from "../../../lib/ui/SoundToggle";
 import { TvConnecting, TvJoin, TvJoinQr, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Hearts, { HeartLossBurst } from "./Hearts";
 import Pie, { AnswerList, MissChips } from "./Pie";
-import { describe, dot, wrongGuesses } from "./Room";
+import { describe, dot, wrongGuesses } from "./roomParts";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Slice.module.css";
 import tv from "./Tv.module.css";

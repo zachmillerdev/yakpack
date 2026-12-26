@@ -1,6 +1,7 @@
 // The pick list (OptionPicker) on a phone: a finger-sized tap anywhere on the list picks an option, even right at the
 // top of the first one, where the phone moves a wide touch onto the box above, and on the list's padding.
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers";
 
 test("a finger-sized tap anywhere on the pick list picks the option there", async ({ page, context }, info) => {
   test.skip(info.project.name !== "phone", "Touch only");

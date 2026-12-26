@@ -18,7 +18,7 @@ async function visitPage(browser, { device, path }) {
   const bad = (what) => found.push(`${path} (${device}): ${what}`);
   const context = await browser.newContext(devices[device]);
   const page = await context.newPage();
-  page.on("pageerror", (e) => bad(e.message));
+  page.on("pageerror", (e) => bad(/** @type {Error} */ (e).message));
   page.on("response", (r) => {
     const { origin, pathname } = new URL(r.url());
     if (origin === site && (r.status() >= 500 || (r.status() >= 400 && pathname.startsWith("/assets/")))) bad(`${r.status()} ${pathname}`);
@@ -31,7 +31,7 @@ async function visitPage(browser, { device, path }) {
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
     if ((await page.title()).startsWith("Page not found")) bad("page not found");
   } catch (e) {
-    bad(e.message.split("\n")[0]);
+    bad(/** @type {Error} */ (e).message.split("\n")[0]);
   }
   await context.close();
   return found;
