@@ -398,6 +398,12 @@ It relies on these GitHub settings: a ruleset on `main` with nobody on its bypas
 
 These rules catch mistakes. They aren't a lock: whoever has your GitHub access can still press Merge.
 
+### Screenshots in pull requests
+
+A pull request that changes how something looks shows it before and after, with the same screen, names and width in both: a phone (375px, and 320px if that's where it changes) and a desktop if that changes too. Crop to the part that matters.
+
+`node scripts/pr-images.mjs before-375.png after-375.png` uploads them and prints a table for the description. They go on the `claude/screenshots` branch, which is never merged; deleting it breaks the pictures in old pull requests. They're public, so only use a local copy of the site and made-up names.
+
 ### Scheduled runs
 
 Claude looks after the site on its own in two scheduled tasks in Claude's cloud. Each one's whole prompt is to run a skill, so changing what it does is a pull request:

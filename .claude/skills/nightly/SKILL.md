@@ -91,7 +91,9 @@ One problem per pull request, on its own `claude/` branch from the latest `main`
    gh api "$R/pulls" -f base=main -f head=claude/<name> -f title="fix(<scope>): <summary>" -F body=@<file>
    ```
 
-   The description: what players saw, how often, the cause, the fix, and what you couldn't check. Short.
+   The description: what players saw, how often, the cause, the fix, and what you couldn't check. Short. If it changes how
+   something looks, before and after screenshots too: `node scripts/pr-images.mjs before-375.png after-375.png` prints what
+   to paste. Look at them yourself first.
 
 If you can't reproduce it or the fix is Zach's call, open an issue instead, with what you found and your
 suggestion. One issue per problem.
