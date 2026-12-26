@@ -211,6 +211,8 @@ The rules and data, in `src/`:
 - Slice's `middleCut.test.ts`: shortening long names.
 - `lib/rooms/clock.test.ts`: the server's clock.
 
+The automerge rules: `scripts/automerge/scope.test.mjs`, which pull requests can merge by themselves and which need Zach.
+
 The Worker, in `worker/`, with a local D1 database with every migration applied (`test/setup.ts`). The Claude API key is a stand-in (`test-key`), so no test can call the real API.
 
 - `auth.test.ts`: signing in with Google (a guest becomes the account, keeping its games; tampered sign-ins change nothing; safe return pages; signing out). E2e can't reach Google's page, so this stays here. `test/helpers.ts` makes guests for it.
