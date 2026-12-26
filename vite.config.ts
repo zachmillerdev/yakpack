@@ -12,6 +12,9 @@ const herNameWomen: number = JSON.parse(readFileSync(new URL("./src/games/her-na
 // This build's id, in the page (__BUILD_ID__) and in /version.json, which is never cached: a page left open across a
 // deploy sees a different id there and reloads before a daily or a room (src/lib/version.ts).
 const buildId = Date.now().toString(36);
+// The commit Cloudflare is building, in /version.json too: the smoke test waits for it (scripts/smoke.mjs).
+// @ts-ignore: as above, Node's types aren't installed.
+const commit: string | undefined = process.env.WORKERS_CI_COMMIT_SHA;
 
 /**
  * /page-files.json: for each page whose code loads only when it's opened (lazyPage), the files it needs beyond what
@@ -60,7 +63,7 @@ export default defineConfig({
     {
       name: "version-file",
       generateBundle() {
-        this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ id: buildId }) });
+        this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ id: buildId, commit }) });
       },
     },
   ],
@@ -81,8 +84,8 @@ export default defineConfig({
     // Generous, so a busy machine can't time out the data checks (each well under a second alone).
     testTimeout: 30_000,
     projects: [
-      // The game rules and other plain code, in Node.
-      { extends: true, test: { name: "app", include: ["src/**/*.test.ts"] } },
+      // The game rules and other plain code, and the automerge rules (scripts/automerge/), in Node.
+      { extends: true, test: { name: "app", include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"] } },
       // The Worker (worker/), inside Cloudflare's Workers runtime, with its bindings from wrangler.toml: a local D1
       // database with every migration applied (worker/test/setup.ts), and real Durable Objects.
       {

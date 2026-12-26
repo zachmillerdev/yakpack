@@ -195,7 +195,7 @@ Two kinds. The end-to-end tests (`e2e/`, below) play every game in a real browse
 
 A data check is one test per rule, run over every category or question, and it fails with a list of everything that breaks the rule ("pixar-box-office: \"Toy Stry\" → null (should be Toy Story)"). Lists of examples are one test too, and a failure names the example.
 
-GitHub Actions (`.github/workflows/test.yml`) runs the type check, lint, format check, unit tests and end-to-end tests on every push. A failing check doesn't stop Cloudflare from deploying.
+GitHub Actions (`.github/workflows/test.yml`) runs the type check, lint, format check, unit tests and end-to-end tests on every pull request, and on `main`. `main` only takes pull requests that pass (see [Automerge](#automerge)).
 
 The rules and data, in `src/`:
 
@@ -358,7 +358,7 @@ Other commands:
 
 ## Deploying
 
-Cloudflare builds and deploys every push to `main` (it runs `npm install`, then `npx wrangler deploy`, which runs `npm run build` first). If a build fails, the site keeps the last working version; the error is in the Worker's Builds tab in the Cloudflare dashboard.
+Cloudflare builds and deploys every push to `main`, which is every merged pull request (it runs `npm install`, then `npx wrangler deploy`, which runs `npm run build` first). If a build fails, the site keeps the last working version; the error is in the Worker's Builds tab in the Cloudflare dashboard.
 
 The API key must be saved in the Cloudflare dashboard as a **Secret** named `ANTHROPIC_API_KEY` (Worker → Settings → Variables and Secrets). Plain text variables are replaced on every deploy; secrets are not. So must `GOOGLE_CLIENT_SECRET`, for signing in.
 
@@ -367,6 +367,20 @@ To change the grading model or the rate limit, edit `MODEL` or `[ratelimits.simp
 Routing: any address that isn't a built file, like `/think-twice`, goes to the Worker, which serves the app's `index.html` (`servePage`), and the app shows the right page. It also lists the page's own code (from `page-files.json`, made by the build) and the API answers it asks for first, so the browser downloads them alongside the main code instead of a round or two after it (`worker/page-preloads.ts`; a new page or a change to what one asks for first goes there too). A missing file under `/assets/` gets a 404 instead, which browsers don't keep: built files are kept for a year, so a page there in its place would break the site for that browser. `/api/*` and the pages listed in `run_worker_first` reach the Worker first (for link previews).
 
 Domains: `wrangler.toml` lists yakpack.fun and www.yakpack.fun (which the Worker redirects to the bare domain). A domain must be added to the same Cloudflare account (and active) before a deploy that lists it, or the deploy fails. The Worker is called `yakpack` in Cloudflare; `name` in `wrangler.toml` must match it, or a deploy creates a new Worker.
+
+### Automerge
+
+Pull requests Claude opens on its own (from `claude/` branches) can merge without anyone, if they're a kind that's turned on. Everything else waits, labelled `needs-zach`, with the reason in a comment.
+
+- **What can** is in `scripts/automerge/scope.mjs`, in categories: `tests`, `docs` (this file), `slice-data` (number updates, with a source), `deps` (patch updates), `fix` (a small bug fix with a test) and `revert`. Migrations, sign-in, `wrangler.toml`, CSS, game rules, Claude's instructions and the checks themselves never do.
+- **Turn a category on** in the repository variable `AUTOMERGE` (Settings → Secrets and variables → Actions → Variables), like `tests,docs`. Empty or missing: nothing merges by itself.
+- **`automerge.yml`** decides, running `main`'s copy of the rules, so a pull request can't loosen its own.
+- **`proof.yml`** runs a bug fix's tests on the code without the fix: at least one must fail there.
+- **`smoke.yml`** opens every game on the live site after each deploy and once a day (`scripts/smoke.mjs`, which you can run yourself: `node scripts/smoke.mjs`). If the site's broken it opens an issue labelled `site-down`, and after a deploy, a pull request that reverts it.
+
+It relies on these GitHub settings: a ruleset on `main` with nobody on its bypass list, requiring a pull request (0 approvals) and the checks `test`, `e2e` and `proof`; "Allow auto-merge"; and "Allow GitHub Actions to create and approve pull requests". If `main` doesn't require the checks, nothing automerges.
+
+These rules catch mistakes. They aren't a lock: whoever has your GitHub access can still press Merge.
 
 ## Testing on a TV
 

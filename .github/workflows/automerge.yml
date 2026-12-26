@@ -1,0 +1,32 @@
+# Decides whether a pull request from a claude/ branch can merge by itself or waits for Zach (scripts/automerge/).
+# Turn categories on in the repository variable AUTOMERGE, like "tests,docs". Empty: nothing merges by itself.
+#
+# pull_request_target runs main's copy of this file and the scripts, never the pull request's, so a pull request can't
+# loosen its own rules. It must never check out or run the pull request's code.
+name: Automerge
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  automerge:
+    if: startsWith(github.head_ref, 'claude/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: node scripts/automerge/pull-request.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTOMERGE: ${{ vars.AUTOMERGE }}

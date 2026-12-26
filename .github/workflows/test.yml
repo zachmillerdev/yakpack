@@ -1,10 +1,16 @@
-# Checks every push the way CLAUDE.md asks before calling something done: types, lint, formatting and tests (unit and
-# end-to-end).
+# Checks every pull request, and main, the way CLAUDE.md asks before calling something done: types, lint, formatting and
+# tests (unit and end-to-end). main requires both jobs, by name, before a pull request can merge.
 name: Test
 
 on:
   push:
+    branches: [main]
   pull_request:
+  # Started by name for a revert (scripts/automerge/after-smoke.mjs).
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:

@@ -1,0 +1,41 @@
+# A bug fix that could automerge has to come with a test that fails without it (scripts/automerge/proof.mjs). For every
+# other pull request this passes at once. main requires it, by name.
+name: Proof
+
+on:
+  pull_request:
+    # "edited": the title says whether it's a fix.
+    types: [opened, synchronize, reopened, edited]
+  # Started by name for a revert (scripts/automerge/after-smoke.mjs), which has nothing to prove.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proof-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    env:
+      CLAUDE_PR: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'claude/') }}
+    steps:
+      - if: env.CLAUDE_PR == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - if: env.CLAUDE_PR == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - if: env.CLAUDE_PR == 'true'
+        run: npm ci && npx playwright install --with-deps chromium
+      - if: env.CLAUDE_PR == 'true'
+        run: node scripts/automerge/proof.mjs "$BASE"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BRANCH: ${{ github.head_ref }}

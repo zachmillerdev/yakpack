@@ -1,0 +1,55 @@
+# Checks the live site when Cloudflare finishes deploying main, and once a day (scripts/smoke.mjs). If it's broken:
+# an issue, and a pull request reverting the deploy that broke it (scripts/automerge/after-smoke.mjs).
+name: Smoke
+
+on:
+  # Cloudflare reports each build as a check on its commit.
+  check_run:
+    types: [completed]
+  schedule:
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: >-
+      github.event_name != 'check_run' ||
+      (startsWith(github.event.check_run.name, 'Workers Builds') && github.event.check_run.check_suite.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: The build worked
+        if: github.event_name == 'check_run' && github.event.check_run.conclusion != 'success'
+        run: exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/smoke.mjs ${COMMIT:+--commit "$COMMIT"}
+        env:
+          COMMIT: ${{ github.event.check_run.head_sha }}
+
+  # Apart from the test, so only this has permission to change anything.
+  broken:
+    needs: smoke
+    if: failure() && github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: node scripts/automerge/after-smoke.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTOMERGE: ${{ vars.AUTOMERGE }}

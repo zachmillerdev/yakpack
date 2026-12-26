@@ -7,9 +7,20 @@ The README is the main guide to this project (layout, how each game works, the d
 - When I ask for thoughts, ideas, "should we", or "show me", give options (with screenshots or mockups for UI) and wait for me to pick. Don't implement until I say so.
 - Mobile matters as much as desktop. Check both widths for UI changes.
 - Keep text in the UI short. Avoid clutter.
-- Only commit or push when I ask. Pushing to `main` deploys the site (Cloudflare builds every push).
+- Only commit or push when I ask (scheduled runs: see "Working on your own"). Merging to `main` deploys the site.
 - Keep commit messages very concise: one short line, no body, in Conventional Commits style: `type(scope): summary`, like `feat(ballpark): show reveals as at-bats`. Types: `feat`, `fix`, `test`, `docs`, `refactor`, `style`, `perf`, `chore`. Scope is the game or area (`ballpark`, `slice`, `think-twice`, `daily`, `worker`), left off for site-wide changes.
 - Database migrations: I run `npm run db:migrate:remote` myself before pushing code that needs them. Say so when a change adds one.
+
+## Working on your own
+
+For scheduled runs, or when I say to work on your own. In a session with me, the rules above hold.
+
+- Commit to a `claude/` branch and open a pull request, one problem each. Its title is the commit message `main` gets. Never push to `main`.
+- Never merge, turn on automerge, or change the `AUTOMERGE` variable or `main`'s rules yourself. The Automerge workflow decides (`scripts/automerge/scope.mjs`) and labels the pull request `automerge` or `needs-zach`.
+- Don't shape a change to get past those rules (splitting it up, retitling it, a test that only looks like it covers it). If it needs me, let it wait.
+- A bug fix comes with a test that fails without it. A Slice number update links its source in the description.
+- Anything that's my call (new features, design, game rules, over $1 of spending, or you're not sure): describe it in the pull request or an issue, and leave it.
+- At most two pull requests a run. If three are already waiting for me, don't open more.
 
 ## Before saying something is done
 
