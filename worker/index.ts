@@ -6,6 +6,7 @@
 //   POST /api/slice/rooms                 Slice: creates a room
 //   GET  /api/slice/rooms/:code/ws        Slice: joins a room (WebSocket), handled by the SliceRoom Durable Object
 //   GET  /api/daily                       Today's daily in every game, whether you've played each, and your streak
+//   GET  /api/upcoming                    The coming dailies, only for the nightly run (upcoming.ts)
 //   GET  /api/rooms/:code                 Which game has an open room with this code: {game} (the home page's Join box)
 //   GET  /api/:game/daily                 Slice, Ballpark, Her name, Dibs or Offside: today's daily, your play of it, and your streak
 //   GET  /api/:game/daily/leftovers       Every earlier daily, newest first, with your plays
@@ -45,6 +46,7 @@ import { finishGoogle, startGoogle } from "./auth";
 import { castVote, myVotes } from "./votes";
 import { servePage } from "./previews";
 import { reportError } from "./errors";
+import { upcoming } from "./upcoming";
 import {
   DAYS_AHEAD,
   ensureDays,
@@ -447,6 +449,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   }
 
   if (pathname === "/api/errors") return reportError(request, env);
+  if (pathname === "/api/upcoming") return upcoming(request, env);
 
   if (pathname === "/api/me") return me(request, env);
 

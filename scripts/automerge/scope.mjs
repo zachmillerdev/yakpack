@@ -25,6 +25,7 @@ const NEEDS_ZACH = [
   [/^worker\/her-name-featured\.ts$/, "touches paid Claude calls"],
   [/\/(settings|dailySettings|scoring|schedule|protocol)\.ts$|^worker\/daily\.ts$/, "touches game rules"],
   [/^(src\/lib|worker)\/errors\.ts$/, "changes what's collected from players"],
+  [/^worker\/upcoming\.ts$/, "changes who can see the coming dailies"],
   [/\.css$/, "changes the design"],
 ];
 

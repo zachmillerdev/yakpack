@@ -6,6 +6,8 @@ export interface Env {
   GOOGLE_CLIENT_SECRET?: string;
   /** Only locally (.dev.vars): the address Google sends the browser back to, like http://localhost:8787. */
   SITE_ORIGIN?: string;
+  /** Lets the nightly run see the coming dailies (upcoming.ts). A Cloudflare secret; without it nobody can. */
+  UPCOMING_TOKEN?: string;
   MODEL?: string;
   GRADE_LIMITER?: RateLimit;
   ROOM_LIMITER?: RateLimit;
