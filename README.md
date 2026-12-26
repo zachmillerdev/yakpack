@@ -397,6 +397,17 @@ It relies on these GitHub settings: a ruleset on `main` with nobody on its bypas
 
 These rules catch mistakes. They aren't a lock: whoever has your GitHub access can still press Merge.
 
+### Scheduled runs
+
+Claude looks after the site on its own in a scheduled task in Claude's cloud, whose whole prompt is "Run the nightly skill". What it does is in `.claude/skills/nightly/SKILL.md`, so changing the run is a pull request. Pause it, or read what each run did, at [claude.ai/code/routines](https://claude.ai/code/routines).
+
+Its cloud environment needs:
+
+- **Network access:** Limited, with package managers, plus `yakpack.fun`.
+- **Network secret:** the logs token (see [Errors](#errors)), for `api.cloudflare.com` only.
+- **Environment variables:** `LOGS_ACCOUNT`, `NODE_USE_ENV_PROXY=1` (so Node goes through the cloud's proxy) and `E2E_CHROME=/usr/bin/google-chrome`.
+- **Setup script:** `ln -sf /opt/node24/bin/* /usr/local/bin/` (the site needs Node 24).
+
 ## Testing on a TV
 
 TV browsers are old. An LG C1 (2021, webOS 6) says it's `Chrome/87.0.3945.79`: Chromium 79's build number, with some newer parts, and it lays pages out like Chromium 87. So newer CSS and JavaScript (like `aspect-ratio`, `color-mix`, `:has()` and `dvh`) don't work there; `build.cssTarget` in `vite.config.ts` includes Chrome 87 so the build keeps the CSS fallbacks it needs (like `100vh` before `100dvh`). Its emoji are black and white, and Google's Noto Color Emoji needs Chrome 98, so it can't help. `scripts/tv/browser.mjs` runs Chromium 87 itself, telling the site it's an LG TV and sized like one (1920 × 1080), so the TV's screens can be checked against the site running locally (`npm run preview`, at http://yakpack.localhost:8787):

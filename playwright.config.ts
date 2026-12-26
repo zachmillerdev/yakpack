@@ -13,6 +13,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
+    // A Chrome that's already there, where Playwright can't download its own (Claude's cloud).
+    launchOptions: { executablePath: process.env.E2E_CHROME },
   },
   // Every test runs at both widths.
   projects: [
