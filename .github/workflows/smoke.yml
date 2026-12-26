@@ -8,10 +8,16 @@ on:
     types: [completed]
   schedule:
     - cron: "17 14 * * *"
+  # By hand, or started by name for a commit an automerge just put on main (scripts/automerge/after-merge.mjs): GitHub
+  # doesn't start the above for merges its own bot makes.
   workflow_dispatch:
+    inputs:
+      commit:
+        description: "Wait for this commit's deploy, and act if it's broken. Empty: just test the site."
 
 permissions:
   contents: read
+  checks: read
 
 jobs:
   smoke:
@@ -20,6 +26,8 @@ jobs:
       (startsWith(github.event.check_run.name, 'Workers Builds') && github.event.check_run.check_suite.head_branch == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      site: ${{ steps.site.outcome }}
     steps:
       - name: The build worked
         if: github.event_name == 'check_run' && github.event.check_run.conclusion != 'success'
@@ -29,18 +37,27 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Wait for Cloudflare's build
+        if: inputs.commit
+        run: node scripts/automerge/build-done.mjs "$COMMIT"
+        env:
+          COMMIT: ${{ inputs.commit }}
+          GH_TOKEN: ${{ github.token }}
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/smoke.mjs ${COMMIT:+--commit "$COMMIT"}
+      - id: site
+        run: node scripts/smoke.mjs ${COMMIT:+--commit "$COMMIT"}
         env:
-          COMMIT: ${{ github.event.check_run.head_sha }}
+          COMMIT: ${{ github.event.check_run.head_sha || inputs.commit }}
 
   # Apart from the test, so only this has permission to change anything.
   broken:
     needs: smoke
-    if: failure() && github.event_name != 'workflow_dispatch'
+    if: failure() && (github.event_name != 'workflow_dispatch' || inputs.commit)
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
+      checks: read
       contents: write
       pull-requests: write
       issues: write
@@ -53,3 +70,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           AUTOMERGE: ${{ vars.AUTOMERGE }}
+          # "failure" only if the site failed, not something before the test (npm being down, say).
+          SITE: ${{ needs.smoke.outputs.site }}

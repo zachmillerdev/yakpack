@@ -1,6 +1,7 @@
 // Sorts a pull request from a claude/ branch: automerge, or wait for Zach (scope.mjs). Says which in a label and a
 // comment, and turns GitHub's automerge on if its category is turned on. GitHub then merges once the checks pass.
 import { classify, mainIsProtected, turnedOn } from "./scope.mjs";
+import { smokeOnceMerged } from "./after-merge.mjs";
 import { api, apiAll, branchRules, event, gh, repo } from "./github.mjs";
 
 const [open] = apiAll(`pulls?state=open&base=main&head=${repo.split("/")[0]}:${event().workflow_run.head_branch}`);
@@ -45,3 +46,5 @@ if (guarded && !pr.draft && !pr.auto_merge) {
 }
 gh("pr", "comment", number, "--repo", repo, "--edit-last", "--create-if-none", "--body", comment);
 console.log(comment);
+
+if (guarded && !pr.draft) await smokeOnceMerged(number, pr.head.sha);

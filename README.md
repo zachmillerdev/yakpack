@@ -378,7 +378,7 @@ Pull requests Claude opens on its own (from `claude/` branches) can merge withou
 - **Turn a category on** in the repository variable `AUTOMERGE` (Settings → Secrets and variables → Actions → Variables), like `tests,docs`. Empty or missing: nothing merges by itself.
 - **`automerge.yml`** decides, running `main`'s copy of the rules, so a pull request can't loosen its own.
 - **`proof.yml`** runs a bug fix's tests on the code without the fix: at least one must fail there.
-- **`smoke.yml`** opens every game on the live site after each deploy and once a day (`scripts/smoke.mjs`, which you can run yourself: `node scripts/smoke.mjs`). If the site's broken it opens an issue labelled `site-down`, and after a deploy, a pull request that reverts it.
+- **`smoke.yml`** opens every game on the live site after each deploy and once a day (GitHub doesn't start it for its own bot's merges, so `automerge.yml` waits for the merge and does) (`scripts/smoke.mjs`, which you can run yourself: `node scripts/smoke.mjs`). If the site's broken it opens an issue labelled `site-down`, and after a deploy, a pull request that reverts it.
 
 It relies on these GitHub settings: a ruleset on `main` with nobody on its bypass list, requiring a pull request (0 approvals) and the checks `test`, `e2e` and `proof`; "Allow auto-merge"; and "Allow GitHub Actions to create and approve pull requests". If `main` doesn't require the checks, nothing automerges.
 
