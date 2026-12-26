@@ -1,9 +1,9 @@
 // Wildcard, played in a real browser against the real Worker: today's Daily hand to its results, and a room with
 // friends. Categories are random, so the tests read the animal list and answer from it.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import file from "../src/games/wildcard/data/animals.json" with { type: "json" };
 import { parseAnimals, type AnimalsFile } from "../src/games/wildcard/animals";
-import { choose, newPlayer, startDaily } from "./helpers";
+import { choose, newPlayer, startDaily, test } from "./helpers";
 
 /** The animal list, as the browser loads it (imported here: it's too big for the browser's response cache). */
 const animals = parseAnimals(file as unknown as AnimalsFile);

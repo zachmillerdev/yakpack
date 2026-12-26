@@ -10,6 +10,7 @@
 export const union = (...sets) => new Set(sets.flatMap((s) => [...s]));
 export const inter = (a, b) => new Set([...a].filter((x) => b.has(x)));
 export const minus = (a, ...bs) => new Set([...a].filter((x) => !bs.some((b) => b.has(x))));
+/** @type {(s: any) => any} */
 const num = (s) => (s == null || s === "" || s === "NA" || Number(s) === -999 ? null : Number(s));
 const where = (rows, test) => new Set([...rows].filter(([, r]) => test(r)).map(([id]) => id));
 
@@ -39,6 +40,7 @@ const SUBOSCINES = [
   "Calyptomenidae",
   "Eurylaimidae",
 ];
+/** @type {[id: string, title: string, rule: (c: any) => any, options?: { prehistoric: boolean }][]} */
 export const GROUP_CATEGORIES = [
   ["mammal", "Mammal", (c) => c.live(c.g("Mammalia"))],
   ["bird", "Bird", (c) => c.live(c.g("Aves"))],
@@ -194,6 +196,7 @@ const sum = (r, keys) => keys.reduce((t, k) => t + (num(r[k]) ?? 0), 0);
 // Categories kept only for saved games and Daily lineups, never picked again: Endangered took them in.
 export const RETIRED = ["critically-endangered", "vulnerable"];
 
+/** @type {[id: string, title: string, kind: string, rule: (c: any) => any][]} */
 export const TRAIT_CATEGORIES = [
   ["endangered", "Endangered animal", "status", endangered],
   ["critically-endangered", "Critically endangered animal", "status", (c) => c.status(CR)],
@@ -336,8 +339,10 @@ export const PERSON_NAME_AT = 8;
 export const PLACE_BAR = { known: 40, famous: 10 };
 // Each country gets "Found in…", plus the first narrower kind that clears the bar, so one country never fills
 // many rounds.
+/** @type {[kind: string, titleStart: string, rule: (animals: any, c?: any) => any][]} */
 export const PLACE_KINDS = [["animal", "Found in", (s) => s]];
 // Any country whose endangered animals clear the bar gets a round of them too.
+/** @type {[kind: string, titleStart: string, rule: (animals: any, c?: any) => any]} */
 export const ENDANGERED_PLACE = ["endangered", "Endangered animal found in", (s, c) => inter(s, c.cat("endangered"))];
 // Two countries in one round, picked to be far apart: [kind, first country, second country].
 export const PLACE_PAIRS = [
@@ -366,6 +371,7 @@ export const PLACE_PAIRS = [
   ["animal", "GR", "VN"],
   ["animal", "KR", "GA"],
 ];
+/** @type {[kind: string, titleStart: string, rule: (animals: any, c?: any) => any][]} */
 export const NARROW_PLACE_KINDS = [
   ["mammal", "Mammal found in", (s, c) => inter(s, c.cat("mammal"))],
   ["herp", "Reptile or amphibian found in", (s, c) => inter(s, union(c.cat("reptile"), c.cat("amphibian")))],
@@ -417,6 +423,7 @@ export const COUNTRY_NAMES = {
 // ── Combos (the Daily's wild slot) ────────────────────────────────────
 // c.place(iso) and c.continent(name) are the animals found there.
 const saurus = (c) => new Set([...c.dino].filter((a) => c.name(a).endsWith("saurus")));
+/** @type {[id: string, title: string, rule: (c: any) => any][]} */
 export const COMBOS = [
   ["endangered-primate", "Endangered primate", (c) => inter(c.cat("primate"), c.cat("endangered"))],
   ["endangered-reptile", "Endangered reptile", (c) => inter(c.cat("reptile"), c.cat("endangered"))],

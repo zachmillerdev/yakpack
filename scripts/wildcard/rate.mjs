@@ -105,7 +105,7 @@ await each(chunks(toRate, 150), 5, async (list) => {
   if (response.stop_reason !== "end_turn") throw new Error(`Claude stopped: ${response.stop_reason}`);
   const text = response.content.find((b) => b.type === "text")?.text ?? "";
   for (const [, n, rating] of text.matchAll(/^(\d+) (10|[1-9])\s*$/gm)) {
-    const id = list[n - 1]?.id;
+    const id = list[Number(n) - 1]?.id;
     if (id) ratings.set(id, Math.max(ratings.get(id) ?? 0, Number(rating)));
   }
 });

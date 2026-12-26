@@ -24,7 +24,10 @@ export function upcomingSql(upcoming, today) {
   ].join("\n");
 }
 
-/** One coming day's dailies from the site (tomorrow's, unless `day` says another). */
+/**
+ * One coming day's dailies from the site (tomorrow's, unless `day` says another).
+ * @param {{ day?: string, site?: string }} [options]
+ */
 export async function fetchUpcoming({ day, site = "https://yakpack.fun" } = {}) {
   const res = await fetch(`${site}/api/upcoming${day ? `?day=${day}` : ""}`, { signal: AbortSignal.timeout(20_000) });
   if (!res.ok) throw new Error(`Couldn't get the coming dailies (${res.status}).`);

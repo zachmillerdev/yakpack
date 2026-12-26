@@ -147,7 +147,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   protected onGone(_id: string): void {}
   /** Before every save after a message or a deadline: save the game if it's just ended, say. */
   protected async settle(): Promise<void> {}
-  /** Joining a Daily played in a room (only the Worker can ask: see dailyRoutes in index.ts). */
+  /** Joining a Daily played in a room (only the Worker can ask: see daily-routes.ts). */
   protected async joinDaily(_url: URL, _name: string, _userId?: string): Promise<Joined<P>> {
     return { error: "no_room" };
   }

@@ -488,7 +488,7 @@ for (const same of byName.values()) {
   if (same.length < 2) continue;
   for (const p of same) {
     const year = same.filter((q) => q.traits.b === p.traits.b).length > 1 ? null : p.traits.b;
-    const club = Object.entries(Object.groupBy(p.rows, (r) => r.club))
+    const club = /** @type {[string, any[]][]} */ (Object.entries(Object.groupBy(p.rows, (r) => r.club)))
       .map(([c, rs]) => [c, rs.reduce((n, r) => n + r.apps, 0)])
       .sort((a, b) => b[1] - a[1])[0][0];
     p.name = `${p.name} (${year != null ? `born ${year}` : club})`;
@@ -499,6 +499,7 @@ if (new Set(players.map((p) => p.name)).size !== players.length) throw new Error
 
 // The clubs, each with its league (null outside the big five), and each league season's champions as places in the list.
 const clubNames = [...new Set(Object.values(CLUB_NAMES))].sort((a, b) => a.localeCompare(b));
+/** @type {Map<string, any>} */
 const clubIndex = new Map(clubNames.map((c, i) => [c, i]));
 const clubLeague = clubNames.map((c) => {
   const id = Object.keys(CLUB_NAMES).find((k) => CLUB_NAMES[k] === c);
@@ -573,6 +574,7 @@ for (const f of FILTERS)
 
 // Rounds with a limit: [what to get the most of, what's limited, the limits]. A bigger limit that doesn't change the
 // best answer is the same question twice, so it's skipped.
+/** @type {[most: string, limited: string, limits: number[]][]} */
 const DAILY = [
   ["goals", "titles", [0, 1, 2, 3, 5]],
   ["games", "titles", [0, 1, 2, 3]],
@@ -606,6 +608,7 @@ const DAILY = [
   ["seasons", "titles", [0, 1]],
   ["seasons", "clubs", [5, 6]],
 ];
+/** @type {[most: string, limited: string, limits: number[]][]} */
 const FRIENDS = [
   ["goals", "titles", [0, 1, 2]],
   ["games", "titles", [0, 1]],
@@ -646,7 +649,7 @@ function bestTeam(most, limited, limit, size) {
   const zero = players.filter((p) => p[most] === 0 && p[limited] <= limit).sort((a, b) => a[limited] - b[limited]);
   const pool = [...players.filter((p) => p[most] > 0 && p[limited] <= limit), ...zero.slice(0, size)];
   // best[k][b] = { score, picks } for k players using exactly b of the limit (0/1: each player once).
-  const best = Array.from({ length: size + 1 }, () => Array.from({ length: limit + 1 }, () => null));
+  const best = Array.from({ length: size + 1 }, () => Array.from({ length: limit + 1 }, () => /** @type {any} */ (null)));
   best[0][0] = { score: 0, picks: [] };
   for (const p of pool) {
     const w = p[limited];
@@ -662,6 +665,7 @@ function bestTeam(most, limited, limit, size) {
   return best[size].filter(Boolean).reduce((a, b) => (b.score > a.score ? b : a));
 }
 
+/** @type {{ daily: any[], friends: any[] }} */
 const questions = { daily: [], friends: [] };
 for (const [most, limited, limits] of DAILY) {
   let last = null;
@@ -771,10 +775,10 @@ const top = (pool, value, n) =>
     .filter((p) => value(p) > 0)
     .sort((a, b) => value(b) - value(a) || a.name.localeCompare(b.name))
     .slice(0, n);
-for (const [size, out] of [
+for (const [size, out] of /** @type {[number, any[]][]} */ ([
   [TEAM, questions.daily],
   [1, questions.friends],
-]) {
+])) {
   for (const [most, ids] of ROUNDS) {
     const whole = (p) => p[most];
     const unfiltered = top(players, whole, size).reduce((n, p) => n + whole(p), 0);

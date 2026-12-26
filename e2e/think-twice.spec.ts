@@ -1,6 +1,7 @@
 // Think Twice, played in a real browser: answering a puzzle and its grade, a hint, giving up, and progress kept after a
 // reload. Grading calls Claude, so the test answers /api/grade itself in the browser.
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers";
 import { PUZZLES } from "../src/games/think-twice/puzzles";
 
 const [first, second, third] = PUZZLES;

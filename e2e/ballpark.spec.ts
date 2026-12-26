@@ -1,7 +1,7 @@
 // Ballpark, played in a real browser against the real Worker: a room with two players from start to finish, and a
 // Daily lineup played to its results.
-import { expect, test, type Page } from "@playwright/test";
-import { choose, newPlayer, pickFromList, startDaily } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { choose, newPlayer, pickFromList, startDaily, test } from "./helpers";
 
 /**
  * Answers the question on screen: a country (or other pick) from the list, or a number. Questions are random, so if

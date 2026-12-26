@@ -16,7 +16,7 @@ The puzzle HTML uses a few plain class names (`math`, `tbl`, `cards`). Their sty
 ## Grading
 
 1. The player submits an answer. The page sends only the puzzle's `id` and the answer to `/api/grade`.
-2. The Worker looks up that puzzle, asks Claude for a verdict (correct, partially correct or incorrect) and a short note, and sends them back.
+2. The Worker (`worker/grade.ts`) looks up that puzzle, asks Claude for a verdict (correct, partially correct or incorrect) and a short note, and sends them back.
 3. If grading isn't available (no key, rate limit, or an API problem), the page lets the player mark their own answer. Anthropic's error reason is included in the failed response, visible in the browser's Network tab.
 
 Answers are capped at 3,000 characters and only this game's puzzles can be graded, so the endpoint can't be used as a general-purpose Claude proxy. Each visitor is limited to 10 grades a minute.

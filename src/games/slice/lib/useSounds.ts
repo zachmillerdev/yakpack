@@ -1,4 +1,4 @@
-// Slice's sound effects: watches the room and plays a sound for each thing that happens (src/lib/sound.ts).
+// Slice's sound effects: watches the room and plays a sound for each thing that happens (src/lib/sound).
 import { useEffect, useRef } from "react";
 import { play, rightLength, setMusicLevel, startMusic, stopMusic } from "../../../lib/sound";
 import { FINAL_SECONDS, type RoomView } from "../protocol";

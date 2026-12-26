@@ -1,4 +1,4 @@
-// Ballpark's sound effects: watches the room and plays a sound for each thing that happens (src/lib/sound.ts).
+// Ballpark's sound effects: watches the room and plays a sound for each thing that happens (src/lib/sound).
 import { useEffect, useRef } from "react";
 import { play } from "../../../lib/sound";
 import type { RoomView } from "../protocol";

@@ -1,9 +1,9 @@
 // Her name, played in a real browser against the real Worker: today's Daily roll call to its results, and Name them
 // all, whose list is saved and still there after a reload. There are no rooms. Categories are random, so the tests
 // read the list of women the browser loads and name women from it.
-import { expect, test, type Page, type Response } from "@playwright/test";
+import { expect, type Page, type Response } from "@playwright/test";
 import { normalizeName, type WomenFile } from "../src/games/her-name/women";
-import { startDaily } from "./helpers";
+import { startDaily, test } from "./helpers";
 
 interface List {
   /** Women's names, most read first, left out where an earlier woman has the same name (typing it means her). */

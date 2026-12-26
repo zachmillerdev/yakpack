@@ -21,7 +21,7 @@ A big built data file also goes in `.ignore` and `.prettierignore`.
 
 Set `daily: true`. How dailies work: [dailies.md](dailies.md).
 
-1. `worker/<slug>-daily.ts`: a `DailyGame`, which says how to pick a day. Add it to `DAILIES` in `worker/index.ts`.
+1. `worker/<slug>-daily.ts`: a `DailyGame`, which says how to pick a day. Add it to `DAILIES` in `worker/daily-routes.ts`.
 2. Played in the browser: a route to start and finish it, like `worker/dibs.ts`. Played in a room, like Slice's: `inRoom` in `DAILIES`, and `joinDaily` in the room.
 3. Pages in `src/games/<slug>/pages/`: `Daily.tsx`, the past days' page and `Results.tsx`, routed in `src/App.tsx`. Add the past days' address to `PAST` in `worker/page-preloads.ts`.
 

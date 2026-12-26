@@ -12,17 +12,20 @@ const isDoc = (path) => path === "README.md" || /^docs\/[^/]+\.md$/.test(path);
 const SLICE_DATA = ["categories.ts", "categories.expectations.ts", "retired.ts"].map((f) => `src/games/slice/${f}`);
 const DEPS = ["package.json", "package-lock.json"];
 
-/** Files that always need Zach, and why. The first match is the reason given. */
+/**
+ * Files that always need Zach, and why. The first match is the reason given.
+ * @type {[RegExp, string][]}
+ */
 const NEEDS_ZACH = [
   [/^migrations\//, "changes the database"],
   [/^wrangler\.toml$|^public\/_headers$/, "changes how the site is served"],
   [/^(\.github|scripts\/automerge)\/|^scripts\/smoke\.mjs$/, "changes the checks themselves"],
   [/^(CLAUDE\.md$|\.claude\/)/, "changes Claude's instructions"],
   [
-    /^worker\/(auth|session|db|env|index)\.ts$|^src\/lib\/session\.ts$|^src\/pages\/(AccountButton|Privacy)\.tsx$/,
+    /^worker\/(auth|session|db|env|http|index|room-routes|daily-routes)\.ts$|^src\/lib\/session\.ts$|^src\/pages\/(AccountButton|Privacy)\.tsx$/,
     "touches sign-in, accounts or routing",
   ],
-  [/^worker\/her-name-featured\.ts$/, "touches paid Claude calls"],
+  [/^worker\/(grade|her-name-featured)\.ts$/, "touches paid Claude calls"],
   [/\/(settings|dailySettings|scoring|schedule|protocol)\.ts$|^worker\/daily\.ts$/, "touches game rules"],
   [/^(src\/lib|worker)\/errors\.ts$/, "changes what's collected from players"],
 ];
@@ -181,7 +184,7 @@ export function classify({ title, body, branch, files, deps }) {
 
   const reasons = new Set();
   for (const f of files) {
-    for (const path of [f.filename, f.previous_filename].filter(Boolean)) {
+    for (const path of [f.filename, f.previous_filename].filter((p) => p != null)) {
       const why = NEEDS_ZACH.find(([pattern]) => pattern.test(path))?.[1];
       if (why) reasons.add(`${why} (${path})`);
     }

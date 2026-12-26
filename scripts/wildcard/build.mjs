@@ -184,7 +184,7 @@ async function download(name, url) {
 }
 
 // A tab-separated table with a header row, as objects. The trait tables are Latin-1.
-function readTable(file, sep = "\t", encoding = "latin1") {
+function readTable(file, sep = "\t", /** @type {BufferEncoding} */ encoding = "latin1") {
   const [head, ...lines] = fs.readFileSync(file, encoding).split(/\r?\n/).filter(Boolean);
   const keys = head.split(sep).map((k) => k.replace(/^"|"$/g, ""));
   return lines.map((l) => Object.fromEntries(l.split(sep).map((v, i) => [keys[i], v.replace(/^"|"$/g, "")])));
@@ -1067,7 +1067,7 @@ for (const [id, { add = [], remove = [] }] of Object.entries(TRAIT_FIXES)) {
       // own, as a subfamily and a farm word; Giraffe: the other giraffe species are beside it, not below).
       // A name only counts in the group's own animal groups too: a flying fox (a bat) isn't a meat-eating fox.
       const cats = livingGroups.filter((cat) => members.get(cat).has(gid));
-      const cls = members.get(TRAIT_CATEGORIES.find(([cid]) => cid === id)[2]);
+      const cls = members.get(/** @type {any} */ (TRAIT_CATEGORIES.find(([cid]) => cid === id))[2]);
       const inGroups = (m) => cls.has(m) && cats.every((cat) => members.get(cat).has(m));
       const word = stripNote(animals.get(gid).title).toLowerCase();
       const pattern = new RegExp(`(^|[ -])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
@@ -1153,7 +1153,7 @@ for (const iso of [...PLACES].sort((a, b) => placeName(a).localeCompare(placeNam
   }
 }
 for (const [kind, a, b] of PLACE_PAIRS) {
-  const [, prefix, rule] = [...PLACE_KINDS, ...NARROW_PLACE_KINDS].find(([k]) => k === kind);
+  const [, prefix, rule] = /** @type {(typeof PLACE_KINDS)[0]} */ ([...PLACE_KINDS, ...NARROW_PLACE_KINDS].find(([k]) => k === kind));
   const id = `${kind}-of-${a.toLowerCase()}-${b.toLowerCase()}`;
   members.set(id, rule(union(place.get(a) ?? new Set(), place.get(b) ?? new Set()), c));
   categories.push({ id, title: `${prefix} ${placeName(a)} or ${placeName(b)}`, kind: "place", countries: [a, b] });
@@ -1325,6 +1325,7 @@ fillNames(
 // Categories: only members that are kept. Counts of all members, known (5+ views a day) and famous (100+).
 const kept = [...keep].sort((a, b) => viewsOf(b) - viewsOf(a) || animals.get(a).title.localeCompare(animals.get(b).title));
 const index = new Map(kept.map((id, i) => [id, i]));
+/** @type {Map<string, any>} */
 const catsOf = new Map(kept.map((id) => [id, []]));
 // Never answers: classes and anything wider (Bird, Mammal, Vertebrate). They stay matchable, so the game can say
 // why they don't count.
@@ -1337,6 +1338,7 @@ for (const id of titled(...NO_ANSWER)) tooBroad.add(id);
 const latinGroup = (id) => latinTitle(id) && aboveGenus(id) && !shown.has(id);
 const placeCategory = (cat) => cat.kind === "place" || cat.id.includes("-of-");
 // A place that falls below the bar once the members are final (too-broad groups out) is dropped.
+/** @type {Map<string, any>} */
 const finalMembers = new Map(
   categories.map((cat) => [
     cat.id,

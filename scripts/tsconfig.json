@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "types": ["node"],
+    "noImplicitAny": false,
+    "allowImportingTsExtensions": true,
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "noUnusedParameters": false
+  },
+  "include": [".", "../e2e/*.mjs", "../src/vite-env.d.ts"]
+}
