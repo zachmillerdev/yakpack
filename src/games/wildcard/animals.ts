@@ -4,7 +4,7 @@
 // Wikidata's English names, the Latin name), plurals, and small typos in names people type.
 import { categoryIndex, getCategory } from "./categories";
 import { nameTest, type NameTest } from "./nameRules";
-import { SUITS, TIERS, tierOf, type Suit, type TierIndex } from "./settings";
+import { SUITS, TIERS, fameOfViews, tierOf, type Suit, type TierIndex } from "./settings";
 import { allowedTypos, distance, sameStarts, singulars } from "./typos";
 
 /** The file as built. Names are already normalized (see normalizeName). */
@@ -21,6 +21,8 @@ export interface AnimalsFile {
     /** A subspecies or breed that also counts as this animal (by index), which is read at least as much. */
     countsAs?: number | null,
   ][];
+  /** How well known each of the most-read animals is (see TIERS), in the same order; the rest go by their views. */
+  fame: number[];
   /** Animals whose title doesn't count as a name (it's another animal's too, or not a name people type). */
   notTitled: number[];
   /** What a card says for an animal whose title is a Latin name people don't use (index → name): Coccinellidae → Ladybug. */
@@ -41,7 +43,10 @@ export interface Animal {
   id: number;
   /** As shown: its English Wikipedia title ("Lion", "Crane" from "Crane (bird)"), or its English name for a Latin title. */
   name: string;
+  /** Its Wikipedia article's views a day, for telling which animal a typo means. */
   views: number;
+  /** How well known it is, for its points (see TIERS). */
+  fame: number;
   /** Its card's suit: its group (paw, feather…). */
   suit: Suit;
 }
@@ -77,7 +82,7 @@ export interface Animals {
   judge: (typed: string, categoryId: string) => Guess;
   /** Whether an animal (by id) counts in a category, and as which animal. */
   answerFor: (animal: Animal, categoryId: string) => Animal | null;
-  /** The best-known animals in a category, most read first. */
+  /** The best-known animals in a category, best known first. */
   topIn: (categoryId: string, count: number) => Animal[];
   /** Every answer people would list in a category (as topIn, all of them), by tier, A to Z in each. */
   answersIn: (categoryId: string) => Animal[][];
@@ -114,6 +119,7 @@ export function parseAnimals(file: AnimalsFile): Animals {
     id,
     name: shown[index] ?? displayName(title),
     views,
+    fame: file.fame[index] ?? fameOfViews(views),
     suit: suitOf(categories),
   }));
   const notTitled = new Set(file.notTitled);
@@ -213,13 +219,13 @@ export function parseAnimals(file: AnimalsFile): Animals {
     // A word for more than one animal (buffalo): the first of the others that fits. It scores as the word's own
     // animal would at most, so a vague "robin" isn't worth a rare robin's points, unless it's the other's own name
     // (Abyssinian, the horse breed, scores as the horse, not the cat).
-    let views = answer?.views ?? 0;
+    let fame = answer?.fame ?? 0;
     const key = normalizeName(typed);
     for (const j of also[key] ?? singulars(key).flatMap((s) => also[s] ?? [])) {
       if (answer) break;
       const other = answerFor(all[j], categoryId);
       if (other) {
-        views = normalizeName(other.name) === key ? other.views : Math.max(other.views, animal.views);
+        fame = normalizeName(other.name) === key ? other.fame : Math.max(other.fame, animal.fame);
         [animal, answer] = [all[j], other];
       }
     }
@@ -247,7 +253,7 @@ export function parseAnimals(file: AnimalsFile): Animals {
       !isSpelling(match.name, answer.name)
     )
       answer = { ...answer, name: match.name[0].toUpperCase() + match.name.slice(1) };
-    const tier = isPlace(categoryId) && everywhere.has(answer.index) ? 0 : tierOf(views, getCategory(categoryId)?.tiers);
+    const tier = isPlace(categoryId) && everywhere.has(answer.index) ? 0 : tierOf(fame, getCategory(categoryId)?.tiers);
     return { result: "counted", animal: answer, tier, points: TIERS[tier].points };
   };
 
@@ -257,13 +263,13 @@ export function parseAnimals(file: AnimalsFile): Animals {
     return test(card, words) && !rows[a.index][4].includes(card);
   };
 
-  let mostRead: Animal[] | null = null;
+  let bestKnown: Animal[] | null = null;
   // Latin group names (Felidae, Hominini) count when typed but aren't what anyone would list as top answers.
   const latinGroup = /(idae|inae|ini|iformes|oidea)$/;
   // Cards that are another card under its Latin name (Homo sapiens is Human), and group words no one would list.
   let latinNames: Set<string> | undefined;
   const notTop = new Set(["Passerine"]);
-  /** A category's answers people would list, most read first: `count` of them, or all. Pets in a place only if `pets`. */
+  /** A category's answers people would list, best known first: `count` of them, or all. Pets in a place only if `pets`. */
   const listIn = (categoryId: string, count: number, pets: boolean): Animal[] => {
     const c = categoryIndex(categoryId);
     // Latin cards (Panthera, Coregonus albula) aren't what anyone would list, except fossils, which go by them.
@@ -273,8 +279,8 @@ export function parseAnimals(file: AnimalsFile): Animals {
     const test = nameTest(categoryId);
     const place = isPlace(categoryId);
     const out: Animal[] = [];
-    mostRead ??= [...all].sort((x, y) => y.views - x.views);
-    for (const a of mostRead) {
+    bestKnown ??= [...all].sort((x, y) => y.fame - x.fame || y.views - x.views);
+    for (const a of bestKnown) {
       if (out.length >= count) break;
       if (!inCategory(a.index, c) || latinGroup.test(a.name) || seen.has(a.name)) continue;
       if (notTop.has(a.name) || (place && !pets && everywhere.has(a.index))) continue;

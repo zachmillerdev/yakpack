@@ -382,6 +382,40 @@ describe("guesses", () => {
     expect(lion).toMatchObject({ result: "counted", points: TIERS[0].points });
   });
 
+  it("scores by what comes to mind, not only by what's looked up", () => {
+    const points = (typed: string, categoryId: string) => {
+      const g = animals.judge(typed, categoryId);
+      return g.result === "counted" ? g.points : 0;
+    };
+    // Everyday animals few people read about…
+    for (const [typed, id] of [
+      ["ant", "insect"],
+      ["bee", "insect"],
+      ["eagle", "bird"],
+      ["crow", "bird"],
+      ["whale", "mammal"],
+      ["zebra", "mammal-of-ke"],
+      ["cow", "mammal"],
+    ])
+      expect(points(typed, id), typed).toBe(TIERS[0].points);
+    // …and obscure ones many people do.
+    for (const [typed, id] of [
+      ["binturong", "mammal"],
+      ["shoebill", "bird"],
+      ["quokka", "mammal"],
+      ["okapi", "mammal"],
+    ])
+      expect(points(typed, id), typed).toBe(TIERS[2].points);
+    expect(points("numbat", "mammal")).toBe(TIERS[3].points);
+  });
+
+  it("scores a subspecies as its species, as well known as either", () => {
+    const grizzly = animals.judge("grizzly bear", "mammal");
+    expect(grizzly).toEqual(animals.judge("brown bear", "mammal"));
+    const kinds = animals.all.filter((a) => a.name === "Grizzly bear" || a.name === "Brown bear");
+    expect(kinds.map((a) => a.fame)).toEqual([kinds[0].fame, kinds[0].fame]);
+  });
+
   it("scores two animals with the same name as one", () => {
     const python = animals.judge("python", "snake");
     const pythonidae = animals.judge("pythonidae", "snake");
@@ -431,8 +465,8 @@ describe("guesses", () => {
   });
 
   it("scores ray and cricket as the animals people mean", () => {
-    expect(animals.judge("ray", "fish")).toMatchObject({ result: "counted", points: TIERS[2].points });
-    expect(animals.judge("cricket", "insect")).toMatchObject({ result: "counted", points: TIERS[2].points });
+    expect(animals.judge("ray", "fish")).toMatchObject({ result: "counted", points: TIERS[1].points });
+    expect(animals.judge("cricket", "insect")).toMatchObject({ result: "counted", points: TIERS[1].points });
   });
 
   it("says what doesn't fit by its English name, not a Latin card's", () => {

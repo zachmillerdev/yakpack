@@ -1050,3 +1050,15 @@ export const TYPO_WORDS = new Set(
     " ",
   ),
 );
+
+// Like Slice's normalizeText (src/games/slice/match.ts), plus a leading "a"/"an": how typed names are compared.
+export const normalize = (s) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/['’.]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/^(the|a|an) /, "");
