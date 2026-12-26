@@ -1,9 +1,7 @@
 // GET /api/upcoming?day=2026-12-28: one day's picked dailies, up to a week ahead, so the nightly run can play them on its
-// own copy of the site before any player does (e2e/upcoming.mjs). Only with the UPCOMING_TOKEN secret: to anyone else,
-// it's an address that doesn't exist.
+// own copy of the site before any player does (e2e/upcoming.mjs). Anyone can ask: seeing a daily early is fine.
 import type { Env } from "./env";
 import { DAYS_AHEAD } from "./daily";
-import { sha256 } from "./session";
 import { DAY_PATTERN, addDays, dailyDay } from "../src/lib/daily/daily";
 
 export interface Upcoming {
@@ -16,10 +14,6 @@ export interface Upcoming {
 const notFound = () => new Response("Not found", { status: 404 });
 
 export async function upcoming(request: Request, env: Env): Promise<Response> {
-  const sent = /^Bearer (.+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
-  // Compared as hashes, so how long it takes says nothing about the token.
-  if (!env.UPCOMING_TOKEN || !sent || (await sha256(sent)) !== (await sha256(env.UPCOMING_TOKEN))) return notFound();
-
   const today = dailyDay();
   const day = new URL(request.url).searchParams.get("day") ?? addDays(today, 1);
   if (!DAY_PATTERN.test(day) || day < today || day > addDays(today, DAYS_AHEAD)) return notFound();

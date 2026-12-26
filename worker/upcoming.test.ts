@@ -1,19 +1,15 @@
-// The nightly run's look at the coming dailies (upcoming.ts): who may see them, and which days.
+// The nightly run's look at the coming dailies (upcoming.ts): which days it has.
 import { env } from "cloudflare:test";
 import { beforeEach, expect, it } from "vitest";
 import { DAYS_AHEAD, ensureDays } from "./daily";
 import { SLICE_DAILY } from "./slice-daily";
 import { call } from "./test/helpers";
-import { upcoming, type Upcoming } from "./upcoming";
+import type { Upcoming } from "./upcoming";
 import { addDays, dailyDay } from "../src/lib/daily/daily";
 
 const today = dailyDay();
 const tomorrow = addDays(today, 1);
-const ask = (query = "", token: string | null = "right", secret: string | undefined = "right") =>
-  upcoming(new Request(`https://yakpack.fun/api/upcoming${query}`, { headers: token ? { authorization: `Bearer ${token}` } : {} }), {
-    ...env,
-    UPCOMING_TOKEN: secret,
-  } as never);
+const ask = (query = "") => call(`/api/upcoming${query}`);
 
 beforeEach(async () => {
   await env.DB.batch(["daily_counts", "daily_plays", "daily", "her_name_featured"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
@@ -44,14 +40,6 @@ it("gives Her name's Woman of the day too", async () => {
   const { featured } = (await (await ask()).json()) as Upcoming;
   expect(featured).toMatchObject({ woman_id: 7186, name: "Marie Curie" });
   expect(featured).not.toHaveProperty("day");
-});
-
-it("doesn't exist for anyone else", async () => {
-  expect((await ask("", null)).status).toBe(404);
-  expect((await ask("", "wrong")).status).toBe(404);
-  // No secret set: nothing gets in, not even an empty one.
-  expect((await ask("", "undefined", "")).status).toBe(404);
-  expect((await call("/api/upcoming", { headers: { authorization: "Bearer undefined" } })).status).toBe(404);
 });
 
 it("only has the days already picked", async () => {
