@@ -116,8 +116,8 @@ export const QUERIES = {
     FILTER(?pos NOT IN (wd:Q30461, wd:Q48352, wd:Q2285706))
     FILTER NOT EXISTS { ?pos wdt:P279* ?local . VALUES ?local { wd:Q30185 wd:Q132050 } }`),
   // By occupation: every kind of athlete (Wikidata's "sport" field is also filled in for people who just played one,
-  // like Agatha Christie). Chess players aside.
-  athletes: `${job("?o")} ?o wdt:P279* wd:Q2066131 . FILTER(?o != wd:Q10873124)`,
+  // like Agatha Christie). Chess players and cheerleaders (Teri Hatcher) aside.
+  athletes: `${job("?o")} ?o wdt:P279* wd:Q2066131 . FILTER(?o NOT IN (wd:Q10873124, wd:Q28971125))`,
   tennis: occ("Q10833314"),
   soccer: occ("Q937857"),
   swimmers: occ("Q10843402"),

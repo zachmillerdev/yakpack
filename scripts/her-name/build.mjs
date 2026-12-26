@@ -17,6 +17,7 @@ import { createInterface } from "node:readline";
 import { QUERIES } from "./queries.mjs";
 import { CATEGORY_FIXES, EXCLUDE, INCLUDE, WOMEN } from "./people.mjs";
 import { DERIVED } from "./derived.mjs";
+import { CATEGORIES } from "../../src/games/her-name/categories.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(HERE, ".cache");
@@ -229,12 +230,15 @@ console.log(`Wrote ${path.relative(process.cwd(), OUT)} (${(fs.statSync(OUT).siz
 // Who can be a day's Woman of the day (worker/her-name-featured.ts), small enough for the Worker: for each category,
 // its Familiar women (+2: ranks 300 to 1,499) in fame order, topped up from Under the radar (to 5,999) if there are
 // too few, each with her English Wikipedia title. [Wikidata number, title] pairs. Keep the ranks in step with TIERS
-// in src/games/her-name/settings.ts.
+// in src/games/her-name/settings.ts. For a sport, not an actress, singer or model who also did one (Brenda Song's
+// taekwondo): she still counts as an answer, but isn't who the day is about.
 const FEATURED_PER_CATEGORY = 30;
+const SPORTS = new Set(CATEGORIES.filter((c) => [c.group].flat().includes("sport")).map((c) => c.id));
+const performs = (rank) => ["actresses", "singers", "models"].some((id) => members[id].has(rank));
 const featured = {};
 for (const [id, gaps] of Object.entries(categories)) {
   let rank = 0;
-  const titled = gaps.map((g, i) => (rank = i ? rank + g : g)).filter((r) => women[r].title);
+  const titled = gaps.map((g, i) => (rank = i ? rank + g : g)).filter((r) => women[r].title && !(SPORTS.has(id) && performs(r)));
   const picks = [...titled.filter((r) => r >= 300 && r < 1500), ...titled.filter((r) => r >= 1500 && r < 6000)];
   featured[id] = picks.slice(0, FEATURED_PER_CATEGORY).map((r) => [women[r].id, women[r].title]);
 }
