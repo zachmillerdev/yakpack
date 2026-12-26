@@ -244,7 +244,7 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
       ) : (
         <div style={{ marginTop: 12 }}>
           <OptionPicker
-            list={{ label: "Your pick", placeholder: "Pick a player…", noMatch: "Pick a player from the list.", options }}
+            list={{ label: "Your pick", placeholder: "Pick a player…", noMatch: "Pick a player from the list.", options, people: true }}
             onPick={(id) => {
               setMine(id);
               setChanging(false);
