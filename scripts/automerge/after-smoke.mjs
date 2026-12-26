@@ -1,9 +1,14 @@
 // The live site failed its smoke test, or a build failed (.github/workflows/smoke.yml): opens an issue, and if a deploy
 // just broke the site, a pull request that reverts it. That automerges if "revert" is turned on.
 import { mainIsProtected, turnedOn } from "./scope.mjs";
-import { api, branchRules, event, gh, repo, run } from "./github.mjs";
+import { smokeOnceMerged } from "./after-merge.mjs";
+import { api, apiAll, branchRules, buildOf, event, gh, repo, run } from "./github.mjs";
 
-const check = event().check_run;
+// The commit whose deploy was tested: Cloudflare's own report started the test, or an automerge did (after-merge.mjs).
+// None for the daily test.
+const { check_run, inputs } = event();
+const sha = check_run?.head_sha ?? inputs?.commit;
+const build = check_run ?? (sha && buildOf(sha));
 const log = `${process.env.GITHUB_SERVER_URL}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}`;
 
 /** Tell Zach: a new issue, or a comment on the one that's open. */
@@ -15,23 +20,27 @@ function tell(title, body) {
 }
 
 /** Why this deploy can't be reverted without Zach, or null. */
-function whyNot(sha, title, files) {
+function whyNot(title, files) {
   if (api("commits/main").sha !== sha) return "main has moved on since";
   if (/^revert\b/i.test(title)) return "it's already a revert";
+  if (apiAll(`pulls?state=open&head=${repo.split("/")[0]}:revert/${sha.slice(0, 7)}`).length)
+    return "a pull request to revert it is already open";
   if (files.some((f) => /^(migrations\/|wrangler\.toml$|\.github\/)/.test(f.filename)))
     return "it changed the database, the site's setup or the checks";
   return null;
 }
 
-if (!check) tell("The live site failed its daily smoke test", log);
-else if (check.conclusion !== "success")
-  tell("A Cloudflare build failed", `The site is still on the last working version. Build: ${check.details_url}`);
+const siteFailed = process.env.SITE === "failure";
+if (sha && build?.conclusion !== "success") {
+  const where = build?.details_url ?? "it never finished";
+  tell("A Cloudflare build failed", `The site is still on the last working version. Build: ${where}. ${log}`);
+} else if (!siteFailed) tell("The smoke test couldn't run", `The site may be fine. ${log}`);
+else if (!sha) tell("The live site failed its daily smoke test", log);
 else {
-  const sha = check.head_sha;
   const commit = api(`commits/${sha}`);
   const title = commit.commit.message.split("\n")[0];
   const short = sha.slice(0, 7);
-  const reason = whyNot(sha, title, commit.files);
+  const reason = whyNot(title, commit.files);
   if (reason) tell("The live site failed its smoke test after a deploy", `Not reverting ${short}: ${reason}. ${log}`);
   else {
     const branch = `revert/${short}`;
@@ -62,5 +71,7 @@ else {
       "The live site failed its smoke test after a deploy",
       `${auto ? "Reverting it once the checks pass" : "Merge this to revert it"}: ${url}. ${log}`,
     );
+    // The revert's deploy has to be tested too.
+    if (auto) await smokeOnceMerged(url.split("/").pop(), run("git", "rev-parse", "HEAD"));
   }
 }

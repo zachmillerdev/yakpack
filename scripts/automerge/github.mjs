@@ -12,5 +12,10 @@ export const api = (path) => JSON.parse(gh("api", `repos/${repo}/${path}`));
 /** Every page of a list. */
 export const apiAll = (path) => JSON.parse(gh("api", "--paginate", "--slurp", `repos/${repo}/${path}`)).flat();
 
+/** Cloudflare's build of a commit, which it reports as a check. */
+export const buildOf = (sha) => api(`commits/${sha}/check-runs`).check_runs.find((c) => c.name.startsWith("Workers Builds"));
+
+export const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
+
 /** Whether main waits for its checks, so automerge can be trusted to. */
 export const branchRules = () => apiAll("rules/branches/main");
