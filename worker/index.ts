@@ -18,6 +18,7 @@
 //   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
 //   GET  /api/auth/google                 Sign in with Google (auth.ts); /api/auth/google/callback is Google's way back
 //   POST /api/auth/signout                Sign out: this browser is a fresh guest from then on
+//   POST /api/auth/delete                 Delete the account and what only it has
 //   GET  /api/me/games?type=ballpark      Your finished games of one kind, newest first
 //   GET  /api/games/:id                   One finished game's full results (the shareable results page)
 //   GET  /api/me/votes?type=slice         Your likes and dislikes on one game's categories
@@ -26,14 +27,14 @@
 // A nightly scheduled run (see `scheduled` below and [triggers] in wrangler.toml) picks the coming week of each daily.
 import type { Me } from "../src/lib/apiTypes";
 import type { Bindings, Env } from "./env";
-import { json } from "./http";
+import { json, overLimit } from "./http";
 import { grade } from "./grade";
 import { DAILY_PATH, dailyRoutes, homeDailies, pickComingDays } from "./daily-routes";
 import { roomRoutes } from "./room-routes";
 import { gameResult, myGames } from "./history";
-import { currentUser, endSession, getOrCreateUser, later, touchUser, type User } from "./session";
+import { currentUser, deleteExpiredSessions, endSession, getOrCreateUser, later, touchUser, type User } from "./session";
 import { openSession, withBookmark } from "./db";
-import { finishGoogle, startGoogle } from "./auth";
+import { deleteAccount, finishGoogle, startGoogle } from "./auth";
 import { castVote, myVotes } from "./votes";
 import { servePage } from "./previews";
 import { reportError } from "./errors";
@@ -75,9 +76,13 @@ async function me(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  /** Nightly: make sure each game's daily for today and the next week is picked (and Her name's Woman of the day). */
+  /**
+   * Nightly: make sure each game's daily for today and the next week is picked (and Her name's Woman of the day), and
+   * clear out old sessions.
+   */
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     pickComingDays(env, ctx);
+    ctx.waitUntil(deleteExpiredSessions(env));
   },
 
   async fetch(request: Request, env: Bindings, ctx?: ExecutionContext): Promise<Response> {
@@ -173,6 +178,7 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (pathname === "/api/auth/google") return startGoogle(request, env);
   if (pathname === "/api/auth/google/callback") return finishGoogle(request, env);
+  if (pathname === "/api/auth/delete") return deleteAccount(request, env);
   if (pathname === "/api/auth/signout") {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     return json({ ok: true }, 200, { "set-cookie": await endSession(request, env) });
@@ -200,6 +206,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     const user = await currentUser(request, env);
     if (!user) return json({ error: "no_session" }, 401);
+    if (await overLimit(env.VOTE_LIMITER, request)) return json({ error: "rate_limited" }, 429);
     try {
       const vote = await castVote(env, user, await request.json().catch(() => null));
       return vote ? json({ vote }) : json({ error: "bad_request" }, 400);

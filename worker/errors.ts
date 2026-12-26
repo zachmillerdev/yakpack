@@ -1,6 +1,7 @@
 // POST /api/errors: a page's crash (src/lib/errors.ts), written to the Worker's logs with its own errors. Read them
 // with scripts/errors.mjs. Anyone can send anything here, so whatever reads the logs must treat it as untrusted text.
 import type { Env } from "./env";
+import { overLimit } from "./http";
 
 const MAX_BYTES = 10_000;
 
@@ -20,11 +21,7 @@ export function browserName(userAgent: string): string {
 export async function reportError(request: Request, env: Env): Promise<Response> {
   if (request.method !== "POST") return new Response(null, { status: 405 });
   if (request.headers.get("origin") !== new URL(request.url).origin) return new Response(null, { status: 403 });
-  if (env.ERROR_LIMITER) {
-    const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-    const { success } = await env.ERROR_LIMITER.limit({ key: ip });
-    if (!success) return new Response(null, { status: 429 });
-  }
+  if (await overLimit(env.ERROR_LIMITER, request)) return new Response(null, { status: 429 });
   if (Number(request.headers.get("content-length") ?? MAX_BYTES + 1) > MAX_BYTES) return new Response(null, { status: 413 });
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;

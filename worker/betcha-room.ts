@@ -6,6 +6,7 @@
 // the players sitting out bet on it; then, after a 3-2-1, the last bidder names them against the clock. An open
 // category is then judged by the host. Made it: the bidder scores the bid; fell short: the one who called it does.
 // The room keeps every deadline, so phones and TVs all move on at the same moment.
+import { shuffle } from "../src/lib/shuffle";
 import type { ClientMessage, Faceoff, FaceoffResult, Phase, RoomView, ServerMessage, Settings } from "../src/games/betcha/protocol";
 import {
   BET_POINTS,
@@ -67,12 +68,6 @@ interface Room extends RoomState<Player> {
 
 /** Phases with a deadline the room acts on. */
 const TIMED: Phase[] = ["intro", "bidding", "betting", "naming", "judging"];
-
-const shuffle = <T>(a: T[]): T[] =>
-  a
-    .map((x) => [Math.random(), x] as const)
-    .sort((x, y) => x[0] - y[0])
-    .map(([, x]) => x);
 
 export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
   protected readonly game = "betcha";

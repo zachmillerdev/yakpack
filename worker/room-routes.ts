@@ -3,7 +3,7 @@
 import { ROOM_GAMES, slugPattern, type RoomGameSlug } from "../src/games/list";
 import { CODE_PATTERN } from "../src/lib/rooms/protocol";
 import type { Env } from "./env";
-import { json } from "./http";
+import { json, overLimit } from "./http";
 import { findRoom, openRoom, switchRooms } from "./room-codes";
 import { USER_HEADER, currentUser } from "./session";
 
@@ -13,11 +13,7 @@ const JOIN_ROOM_PATH = new RegExp(`^/api/${slugPattern(ROOM_GAMES)}/rooms/([A-Za
 /** Create a room with a fresh code. Retries a few times in the unlikely case a code is already in use. */
 async function createRoom(request: Request, env: Env, rooms: DurableObjectNamespace): Promise<Response> {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  if (env.ROOM_LIMITER) {
-    const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-    const { success } = await env.ROOM_LIMITER.limit({ key: ip });
-    if (!success) return json({ error: "rate_limited" }, 429);
-  }
+  if (await overLimit(env.ROOM_LIMITER, request)) return json({ error: "rate_limited" }, 429);
   const code = await openRoom(rooms);
   return code ? json({ code }) : json({ error: "no_code_available" }, 503);
 }
@@ -26,6 +22,8 @@ async function createRoom(request: Request, env: Env, rooms: DurableObjectNamesp
 export async function roomRoutes(request: Request, env: Env, pathname: string): Promise<Response | null> {
   const lookup = pathname.match(/^\/api\/rooms\/([A-Za-z]+)$/);
   if (lookup) {
+    // Codes are short, so without a limit someone could try them all to find open rooms.
+    if (await overLimit(env.LOOKUP_LIMITER, request, "find:")) return json({ error: "rate_limited" }, 429);
     const code = lookup[1].toUpperCase();
     const game = CODE_PATTERN.test(code) ? await findRoom(env, code) : null;
     return game ? json({ game, code }) : json({ error: "no_room" }, 404);
@@ -38,6 +36,7 @@ export async function roomRoutes(request: Request, env: Env, pathname: string): 
   if (join) {
     const code = join[2].toUpperCase();
     if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);
+    if (await overLimit(env.LOOKUP_LIMITER, request, "join:")) return json({ error: "rate_limited" }, 429);
     const rooms = switchRooms(env, join[1] as RoomGameSlug);
     const room = rooms.get(rooms.idFromName(code));
     // Tell the room who this is, so it can save their games to their history. The header is set here, never

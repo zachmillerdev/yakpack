@@ -19,8 +19,3 @@ export function ensureLatestVersion(): Promise<void> {
     });
   return checked;
 }
-
-/** Check again next time (for tests). */
-export function forgetVersion(): void {
-  checked = null;
-}

@@ -26,7 +26,7 @@ export async function myVotes(env: Env, user: User, gameType: string): Promise<M
 export async function castVote(env: Env, user: User, body: unknown): Promise<CategoryVote | null> {
   const { type, categoryId, vote } = (body ?? {}) as { type?: unknown; categoryId?: unknown; vote?: unknown };
   if (typeof type !== "string" || typeof categoryId !== "string" || (vote !== "like" && vote !== "dislike")) return null;
-  if (!CATEGORY_EXISTS[type]?.(categoryId)) return null;
+  if (!Object.hasOwn(CATEGORY_EXISTS, type) || !CATEGORY_EXISTS[type](categoryId)) return null;
   // One trip: save it, then read back the vote that stands.
   const [, read] = await env.DB.batch([
     env.DB.prepare(

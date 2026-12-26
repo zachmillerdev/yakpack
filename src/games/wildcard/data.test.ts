@@ -1,6 +1,6 @@
 // Checks on the real animal list (data/animals.json and categories.json, built by scripts/wildcard/build.mjs): guesses
 // count the ways people type them (names, nicknames, plurals, Latin names, small typos), and the ones that mustn't
-// don't. Rerun after every rebuild. The rules are in .claude/mockups/wildcard/matching-rules.md.
+// don't. Rerun after every rebuild. The rules are in docs/wildcard-matching.md.
 import { describe, expect, it } from "vitest";
 import file from "./data/animals.json";
 import { parseAnimals, type AnimalsFile } from "./animals";

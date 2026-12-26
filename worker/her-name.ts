@@ -7,6 +7,7 @@
 //   GET  /api/her-name/list                Every woman you've named in "Name them all"
 //   POST /api/her-name/list                Add women to it: { ids: [36153, …] }
 import type { Env } from "./env";
+import { json } from "./http";
 import { currentUser, later, type User } from "./session";
 import { COUNTS_TTL_MS, dayCounts, finishPlayStatements, getDay, hasFinished, myPlay, startPlay, startPlayStatement } from "./daily";
 import { NAMED_HER_SLOT, featuredOn } from "./her-name-featured";
@@ -14,8 +15,6 @@ import { saveGameSummary } from "./history";
 import { HER_NAME_DAILY } from "./her-name-daily";
 import { GAME, MAX_ROUND_POINTS } from "../src/games/her-name/settings";
 import { DAY_PATTERN, playerCount } from "../src/lib/daily/daily";
-
-const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 /** The most women one request can add, and the most one round can name. */
 export const MAX_IDS = 200;

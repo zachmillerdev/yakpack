@@ -42,6 +42,8 @@
 
 .avatar:focus-visible,
 .signIn:focus-visible,
+.danger:focus-visible,
+.keep:focus-visible,
 .item:focus-visible {
   outline: 2px solid var(--butter);
   outline-offset: 2px;
@@ -93,4 +95,39 @@
 
 .item:hover {
   background: var(--sky);
+}
+
+.quiet {
+  color: var(--muted);
+}
+
+.confirm {
+  padding: 6px 10px 8px;
+}
+
+.confirm p {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+}
+
+.confirm div {
+  display: flex;
+  gap: 8px;
+}
+
+.danger,
+.keep {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: 500 0.88rem var(--f-body);
+  cursor: pointer;
+}
+
+.danger {
+  border-color: #ff9a87;
+  color: #ff9a87;
 }

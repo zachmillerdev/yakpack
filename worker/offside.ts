@@ -4,6 +4,7 @@
 //   POST /api/offside/daily/:day/start    Start a day's Daily: its question (counts toward your streak)
 //   POST /api/offside/daily/:day/finish   Your team: { picks: ["434207", …] } (player ids, in pick order)
 import type { Env } from "./env";
+import { json } from "./http";
 import { currentUser, later } from "./session";
 import { finishPlayStatements, getDay, hasFinished, startPlay, startPlayStatement } from "./daily";
 import { saveGameSummary } from "./history";
@@ -11,8 +12,6 @@ import { OFFSIDE_DAILY } from "./offside-daily";
 import { getDailyQuestion, getPlayer, knows, teamResult } from "../src/games/offside/data";
 import { GAME, TEAM_SIZE } from "../src/games/offside/settings";
 import { DAY_PATTERN } from "../src/lib/daily/daily";
-
-const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 /** An Offside address, or null if it isn't one. */
 export async function offsideRoutes(request: Request, env: Env, pathname: string): Promise<Response | null> {

@@ -16,14 +16,19 @@ When a link to the site is shared (iMessage, WhatsApp, Slack, Discord…), the c
 
 The images are in `public/og/` (1200×630). Apps cache previews, so a link shared before a change can keep its old card.
 
+## Limits and security headers
+
+Limits per visitor are in `wrangler.toml` (`[[ratelimits]]`) and checked with `overLimit` (`worker/http.ts`), which counts an IPv6 visitor by their /64. The app's pages go out with `PAGE_SECURITY_HEADERS` (same file): only the site's own scripts run, and no other site can frame a page. Anything loaded from a new place (an image host, a script) has to be added to its content security policy, or browsers block it.
+
 ## The database
 
 The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to the Worker as `env.DB` (see `[[d1_databases]]` in `wrangler.toml`). It holds:
 
-- `users` and `sessions`: a browser gets a guest user and a session cookie (`yak_session`) before its first save (`POST /api/me`, which the app sends through `ensureSession()` before joining a room, starting a Daily, voting or saving a Her name list). Just looking around makes no one: `GET /api/me` answers `null` without a session. `last_seen_at` is written at most once a day. The cookie holds a random token; only its SHA-256 hash is stored. Signing in with Google adds `google_sub`, `email` and `account_name` to the user (see [Signing in](#signing-in-with-google)).
+- `users` and `sessions`: a browser gets a guest user and a session cookie (`yak_session`) before its first save (`POST /api/me`, which the app sends through `ensureSession()` before joining a room, starting a Daily, voting or saving a Her name list). Just looking around makes no one: `GET /api/me` answers `null` without a session. `last_seen_at` is written at most once a day. The cookie holds a random token; only its SHA-256 hash is stored. The nightly run deletes sessions that have run out. Signing in with Google adds `google_sub`, `email` and `account_name` to the user (see [Signing in](#signing-in-with-google)).
 - `games` and `game_players`: one row per finished game of any kind, and who played it. Shared by every game. A game played alone in a room isn't saved (Dailies are).
 - `ballpark_questions` and `ballpark_guesses`: Ballpark's details for each game, saved by the room when the host finishes the game, in one transaction.
 - `think_twice_progress`: not used yet.
+- `grade_counts`: how many Think Twice answers were graded each day ([think-twice.md](think-twice.md)).
 - `daily`, `daily_plays` and `daily_counts`: every game's dailies (a `game` column says whose; see [dailies.md](dailies.md)).
 - `her_name_named`: every woman each player has named in Her name's Name them all, once each (by Wikidata number). No row id, so each row is stored once.
 - `category_votes`: likes and dislikes on Slice categories. Players can rate a category (optional) while it's being played or after it's revealed, once per category ever: the primary key (user, game, category) stops a second vote, so the first one stands. `GET /api/me/votes?type=slice` returns yours; `POST /api/votes` casts one.
@@ -57,6 +62,7 @@ Everyone starts as a guest. Signing in (top-right of the home page) lets your ga
 - `GET /api/auth/google/callback` checks `state`, trades the code for Google's ID token (server to server, with `GOOGLE_CLIENT_SECRET`), checks it's for this app and current, then goes back to the page (or adds `?signin=failed`).
 - The first sign-in turns this browser's guest into the account, keeping its games. Signing in on another browser moves that browser's guest games into the account (the guest is marked `merged_into`, like before).
 - `POST /api/auth/signout` ends the session; the browser becomes a fresh guest, and the games stay with the account.
+- `POST /api/auth/delete` (Delete account, in the account menu) deletes the Google details, sessions, Daily games, scores, votes and lists. Games with friends stay for the friends, under the name typed in the room, so the user row stays too, emptied.
 
 `GOOGLE_CLIENT_ID` is in `wrangler.toml`. The secret is a Cloudflare Secret, plus `.dev.vars` locally. Without them, sign-in answers 503. The OAuth client is in Google Cloud Console (APIs & Services → Credentials), with `https://yakpack.fun/api/auth/google/callback` and `http://localhost:8787/api/auth/google/callback` as redirect URIs. `/privacy` says what's kept.
 

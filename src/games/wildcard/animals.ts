@@ -1,6 +1,6 @@
 // Wildcard's animals (data/animals.json, built by scripts/wildcard/build.mjs) and reading a typed guess. The list is
 // big (several MB), so the browser fetches it only when a round needs it (loadAnimals); the Worker never uses it.
-// What counts is in .claude/mockups/wildcard/matching-rules.md: any name for the animal (Wikipedia redirects,
+// What counts is in docs/wildcard-matching.md: any name for the animal (Wikipedia redirects,
 // Wikidata's English names, the Latin name), plurals, and small typos in names people type.
 import { categoryIndex, getCategory } from "./categories";
 import { nameTest, type NameTest } from "./nameRules";

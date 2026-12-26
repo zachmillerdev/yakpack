@@ -3,6 +3,7 @@
 // visits that never save (most of them, bots included) cost the database nothing. The cookie holds a random secret token; the database stores only the
 // token's SHA-256 hash, so someone who reads the database still can't sign in as anyone.
 import type { Env } from "./env";
+import { overLimit } from "./http";
 import { memo } from "./memo";
 
 const COOKIE = "yak_session";
@@ -125,11 +126,7 @@ export async function getOrCreateUser(request: Request, env: Env): Promise<{ use
   const existing = await currentUser(request, env, { fresh: true });
   if (existing) return { user: existing };
 
-  if (env.USER_LIMITER) {
-    const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-    const { success } = await env.USER_LIMITER.limit({ key: ip });
-    if (!success) return "rate_limited";
-  }
+  if (await overLimit(env.USER_LIMITER, request)) return "rate_limited";
 
   const userId = newId("u");
   const now = Date.now();
@@ -170,6 +167,11 @@ export async function endSession(request: Request, env: Env): Promise<string> {
 export async function later(env: Env, work: Promise<unknown>): Promise<void> {
   if (env.later) env.later(work);
   else await work;
+}
+
+/** Nightly: delete the sessions that have run out (nothing accepts them any more). */
+export async function deleteExpiredSessions(env: Env): Promise<void> {
+  await env.DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(Date.now()).run();
 }
 
 /** Drop this browser's session from the cache, after signing in changes who it is. */

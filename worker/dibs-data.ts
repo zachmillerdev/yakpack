@@ -30,12 +30,6 @@ export function gridById(id: string): GridRecord | null {
   const [letters, hidden] = entry.split(":");
   return { id, size: Number(size), theme, letters, hidden };
 }
-
-/** Every grid of a size, by id (the Daily's picks come from the 5×5 ones). */
-export function gridIds(size: number): string[] {
-  return Object.entries(grids[String(size)] ?? {}).flatMap(([theme, list]) => list.map((_, i) => `${size}-${theme}-${i}`));
-}
-
 /** A random grid of a size, avoiding the themes in `avoid` when there's another. */
 export function randomGrid(size: number, avoid: string[] = []): GridRecord {
   const themes = Object.keys(grids[String(size)] ?? {});

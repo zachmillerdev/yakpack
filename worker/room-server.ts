@@ -86,6 +86,8 @@ const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
 const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 /** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
 const HOST_GRACE_MS = 60 * 1000;
+/** How long the spot of someone who dropped out is kept for their own browser, before their name alone gets it back. */
+const SEAT_HELD_MS = 30 * 1000;
 /** An alarm can come a moment early: this close to a deadline counts as past it. */
 const EARLY_MS = 50;
 
@@ -253,9 +255,10 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     // The same browser joining again without its token: a second connection made before the first one's welcome arrived
     // (React does this in development), a cleared ticket, or another tab. It's the same person, so they get their spot.
     if (sameName && userId && sameName.userId === userId) return back(sameName);
-    // Someone who left (or dropped out) coming back under the same name, maybe on another device: their spot back, points
-    // and all, with a new token so the two devices don't keep taking it from each other.
-    if (sameName && !sameName.connected) {
+    // Someone who left (or dropped out a while ago) coming back under the same name, maybe on another device: their spot
+    // back, points and all, with a new token so the two devices don't keep taking it from each other. Not straight after
+    // they drop out: their own phone is probably about to be back, and this might be someone else.
+    if (sameName && !sameName.connected && (sameName.left || Date.now() - (sameName.awayAt ?? 0) >= SEAT_HELD_MS)) {
       sameName.token = crypto.randomUUID();
       sameName.userId = userId ?? sameName.userId;
       return back(sameName);

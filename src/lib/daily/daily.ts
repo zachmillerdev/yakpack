@@ -3,6 +3,7 @@
 // without recent repeats, and the percentile and curve math. Each game's own settings live with the game (like
 // src/games/slice/dailySettings.ts). Shared by the browser and the Worker (tested in daily.test.ts); keep it free of
 // browser- and Worker-only code. The server side is worker/daily.ts.
+import { shuffle } from "../shuffle";
 
 /** An item (a category, a question) used in a daily can't come back for this many days. */
 export const REPEAT_WINDOW_DAYS = 21;
@@ -138,21 +139,16 @@ export function pickDailyItems(
  * heavier item tends to come earlier (twice the weight, twice the chance of coming first).
  */
 function freshFirst(ids: string[], recent: Map<string, number>, random: () => number, weight?: (id: string) => number): string[] {
-  const shuffle = (items: string[]) => {
+  const mix = (items: string[]) => {
     if (weight) {
       // Each item's key is an exponential draw with its weight as the rate: sorting by it is a weighted shuffle.
       const key = new Map(items.map((id) => [id, -Math.log(1 - random()) / weight(id)]));
       return [...items].sort((a, b) => key.get(a)! - key.get(b)!);
     }
-    const a = [...items];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
+    return shuffle(items, random);
   };
-  const stale = shuffle(ids.filter((id) => recent.has(id))).sort((a, b) => recent.get(b)! - recent.get(a)!);
-  return [...shuffle(ids.filter((id) => !recent.has(id))), ...stale];
+  const stale = mix(ids.filter((id) => recent.has(id))).sort((a, b) => recent.get(b)! - recent.get(a)!);
+  return [...mix(ids.filter((id) => !recent.has(id))), ...stale];
 }
 
 /**

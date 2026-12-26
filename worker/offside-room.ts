@@ -5,6 +5,7 @@
 // hidden (only who has answered shows) until everyone has answered or time's up. Then the reveal: each pick, its
 // numbers and its points out of 100 (against the best possible answer, less 25% a title over the limit, say). The host
 // moves on to the next question, and after the last, the standings, which are saved.
+import { shuffle } from "../src/lib/shuffle";
 import type { Answer, ClientMessage, Phase, RoomView, Settings } from "../src/games/offside/protocol";
 import { ANSWER_SECONDS, GAME, MAX_PLAYERS, QUESTION_COUNTS } from "../src/games/offside/settings";
 import { isSingleSeason } from "../src/games/offside/filters";
@@ -134,11 +135,6 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
   private startGame(): void {
     const room = this.room!;
     // Questions not asked in this room yet come first, in a random order; then the rest.
-    const shuffle = <T>(a: T[]) =>
-      a
-        .map((x) => [Math.random(), x] as const)
-        .sort((x, y) => x[0] - y[0])
-        .map(([, x]) => x);
     const ids = FRIENDS_QUESTIONS.map((q) => q.id);
     const fresh = shuffle(ids.filter((id) => !room.asked.includes(id)));
     const old = shuffle(ids.filter((id) => room.asked.includes(id)));

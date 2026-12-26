@@ -1,12 +1,15 @@
 // Think Twice's grading: asks Claude whether an answer to a puzzle is right (docs/think-twice.md). The API key lives in the
 // ANTHROPIC_API_KEY secret and never reaches the browser.
 import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
+import { dailyDay } from "../src/lib/daily/daily";
 import type { Env } from "./env";
-import { json } from "./http";
+import { json, overLimit } from "./http";
 
 type Verdict = "correct" | "partial" | "incorrect";
 
 const MAX_ANSWER_CHARS = 3000;
+/** The most answers graded in a day, for everyone together, so nobody can run up the bill. */
+export const MAX_GRADES_A_DAY = 500;
 const VERDICTS: Verdict[] = ["correct", "partial", "incorrect"];
 const BY_ID = new Map(PUZZLES.map((p) => [p.id, p]));
 
@@ -55,17 +58,30 @@ function parseVerdict(text: string): { verdict: Verdict; feedback: string } | nu
   }
 }
 
-/** POST /api/grade: Think Twice's grading. Each call costs money, so it's limited per visitor (GRADE_LIMITER). */
+/** Count one more grade today, for the whole site, and say whether that's over MAX_GRADES_A_DAY. */
+async function overDailyCap(env: Env): Promise<boolean> {
+  try {
+    const n = await env.DB.prepare("INSERT INTO grade_counts (day, n) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET n = n + 1 RETURNING n")
+      .bind(dailyDay())
+      .first<number>("n");
+    if (n === MAX_GRADES_A_DAY + 1) console.error("Think Twice reached its grades for the day", MAX_GRADES_A_DAY);
+    return (n ?? 0) > MAX_GRADES_A_DAY;
+  } catch (err) {
+    // Most likely the grade_counts table is missing: run npm run db:migrate:remote. Grading goes on without the cap.
+    console.error("Couldn't count a grade", err);
+    return false;
+  }
+}
+
+/**
+ * POST /api/grade: Think Twice's grading. Each call costs money, so it's limited per visitor (GRADE_LIMITER) and for
+ * the whole site each day.
+ */
 export async function grade(request: Request, env: Env): Promise<Response> {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!env.ANTHROPIC_API_KEY) return json({ error: "not_configured" }, 503);
 
-  // Per-visitor limit, set in wrangler.toml.
-  if (env.GRADE_LIMITER) {
-    const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-    const { success } = await env.GRADE_LIMITER.limit({ key: ip });
-    if (!success) return json({ error: "rate_limited" }, 429);
-  }
+  if (await overLimit(env.GRADE_LIMITER, request)) return json({ error: "rate_limited" }, 429);
 
   if (Number(request.headers.get("content-length") ?? 0) > 20000) return json({ error: "too_large" }, 413);
   let body: { id?: unknown; answer?: unknown };
@@ -79,6 +95,7 @@ export async function grade(request: Request, env: Env): Promise<Response> {
     .trim()
     .slice(0, MAX_ANSWER_CHARS);
   if (!puzzle || !answer) return json({ error: "bad_request" }, 400);
+  if (await overDailyCap(env)) return json({ error: "daily_limit" }, 503);
 
   const upstream = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",

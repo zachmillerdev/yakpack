@@ -4,6 +4,7 @@
 //   POST /api/dibs/daily/:day/finish   The words you found: { words: ["pear", …] }
 //   GET  /api/dibs/stats               Your games with friends: how many, and how often you came 1st, 2nd and 3rd
 import type { Env } from "./env";
+import { json } from "./http";
 import { currentUser, later } from "./session";
 import { finishPlayStatements, getDay, hasFinished, startPlay, startPlayStatement } from "./daily";
 import { saveGameSummary } from "./history";
@@ -12,8 +13,6 @@ import { gridById, publicGrid, wordPoints } from "./dibs-data";
 import { GAME } from "../src/games/dibs/settings";
 import { DAY_PATTERN } from "../src/lib/daily/daily";
 import type { DibsStats } from "../src/lib/apiTypes";
-
-const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 /** A Dibs address, or null if it isn't one. */
 export async function dibsRoutes(request: Request, env: Env, pathname: string): Promise<Response | null> {
