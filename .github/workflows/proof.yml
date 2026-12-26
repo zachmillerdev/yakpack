@@ -38,4 +38,6 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           PR_TITLE: ${{ github.event.pull_request.title }}
+          # What it needs in its description is part of the rules, so this has to see the same one.
+          PR_BODY: ${{ github.event.pull_request.body }}
           PR_BRANCH: ${{ github.head_ref }}

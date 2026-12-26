@@ -93,7 +93,8 @@ One problem per pull request, on its own `claude/` branch from the latest `main`
 
    The description: what players saw, how often, the cause, the fix, and what you couldn't check. Short. If it changes how
    something looks, before and after screenshots too: `node scripts/pr-images.mjs before-375.png after-375.png` prints what
-   to paste. Look at them yourself first.
+   to paste. Look at them yourself first. A CSS change can't automerge without them, nor a change to a game's content
+   without a link to its source.
 
 If you can't reproduce it or the fix is Zach's call, open an issue instead, with what you found and your
 suggestion. One issue per problem.

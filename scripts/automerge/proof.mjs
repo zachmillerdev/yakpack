@@ -6,7 +6,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { classify } from "./scope.mjs";
 import { run } from "./github.mjs";
 
-const { PR_TITLE: title = "", PR_BRANCH: branch = "" } = process.env;
+const { PR_TITLE: title = "", PR_BODY: body = "", PR_BRANCH: branch = "" } = process.env;
 const base = run("git", "merge-base", process.argv[2], "HEAD");
 const names = Object.fromEntries(
   run("git", "diff", "--no-renames", "--name-status", base, "HEAD")
@@ -28,7 +28,7 @@ const files = run("git", "diff", "--no-renames", "--numstat", base, "HEAD")
     };
   });
 
-if (classify({ title, branch, files }).category !== "fix") {
+if (classify({ title, body, branch, files }).category !== "fix") {
   console.log("Not an automerge bug fix: nothing to prove.");
   process.exit(0);
 }

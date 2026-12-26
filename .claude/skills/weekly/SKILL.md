@@ -70,6 +70,9 @@ to see that, then put it back. If a test shows a bug, that's a fix, not a test.
 The final message is all Zach reads. Under 15 lines:
 
 - **Merged this week:** what changed for players, from the pull requests merged in the last 7 days.
+- **Looks different:** every one that automerged (labelled `automerge`) and changed CSS: a line each, with links to its before
+  and after pictures. Zach hasn't seen these, and may want them another way. Skip any whose
+  comment says Zach turned automerge on.
 - **Waiting for you:** each open pull request and issue, with its link and the one thing to decide.
 - **Noticed:** at most three things from this run that are his call, the most useful first.
 - **Couldn't do:** anything that failed or was blocked, and what would fix it.
