@@ -34,6 +34,7 @@ The Worker, in `worker/`, with a local D1 database with every migration applied 
 - `auth.test.ts`: signing in with Google (a guest becomes the account, keeping its games; tampered sign-ins change nothing; safe return pages; signing out). E2e can't reach Google's page, so this stays here. `test/helpers.ts` makes guests for it.
 - `rooms.test.ts`: every shared room rule, on every game's real Durable Object: joining, names and colours, coming back, who's the host, removing and leaving, TVs, moving to another game, and deleting an empty room. A new game with rooms is tested as soon as it's in `GAME_LIST`.
 - `daily.test.ts`: picking days (numbering, no repeats within 21 days, Ballpark's kinds, the Daily pie's families).
+- `daily-saves.test.ts`: saving a Dibs, Offside, Wildcard or Her name Daily: the points, what's turned away, and that a day counts once.
 - `errors.test.ts`: what's logged when a page crashes, and what's turned away.
 - `her-name-featured.test.ts`: the Woman of the day's photo and Claude's check.
 
