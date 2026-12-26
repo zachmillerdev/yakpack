@@ -524,6 +524,8 @@
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--muted);
+  /* A guess with no spaces can be wider than the box. */
+  overflow-wrap: anywhere;
 }
 
 .message.bad {

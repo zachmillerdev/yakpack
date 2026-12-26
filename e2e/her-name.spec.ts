@@ -128,3 +128,15 @@ test("names women in Name them all, and the list is still there after a reload",
   await page.getByRole("link", { name: "Keep going" }).click();
   for (const n of picked) await expect(page.getByRole("listitem").filter({ hasText: n })).toBeVisible();
 });
+
+test("a very long wrong guess stays on the screen", async ({ page }) => {
+  await page.goto("/her-name/all");
+  await name(page, "Q".repeat(200));
+  const status = page.getByRole("status");
+  await expect(status).toContainText(/goes by “Q+…”/);
+  // The message ends inside its own box, and the page doesn't scroll sideways.
+  expect(await status.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  // Still in the box, to fix.
+  await expect(page.getByRole("textbox", { name: /^Name a woman/ })).toHaveValue("Q".repeat(200));
+});
