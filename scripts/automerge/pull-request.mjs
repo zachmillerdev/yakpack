@@ -3,7 +3,12 @@
 import { classify, mainIsProtected, turnedOn } from "./scope.mjs";
 import { api, apiAll, branchRules, event, gh, repo } from "./github.mjs";
 
-const number = String(event().pull_request.number);
+const [open] = apiAll(`pulls?state=open&base=main&head=${repo.split("/")[0]}:${event().workflow_run.head_branch}`);
+if (!open) {
+  console.log("No open pull request to main from this branch.");
+  process.exit(0);
+}
+const number = String(open.number);
 const pr = api(`pulls/${number}`);
 const files = apiAll(`pulls/${number}/files?per_page=100`);
 

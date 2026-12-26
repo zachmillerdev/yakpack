@@ -4,8 +4,8 @@ name: Proof
 
 on:
   pull_request:
-    # "edited": the title says whether it's a fix.
-    types: [opened, synchronize, reopened, edited]
+    # "edited": the title says whether it's a fix. "ready_for_review": for Automerge, which starts with this.
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   # Started by name for a revert (scripts/automerge/after-smoke.mjs), which has nothing to prove.
   workflow_dispatch:
 
