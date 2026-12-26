@@ -208,6 +208,86 @@ const EXTRA_PLACES_BY_ANIMAL = {
   "Great white shark": "ZA US MX AU NZ CL JP",
   "Nine-banded armadillo": "US MX",
 };
+// Zimbabwe has too few GBIF sightings for its best-known animals to clear the bar. The mammals are from Wikipedia's
+// List of mammals of Zimbabwe.
+const ZIMBABWE = [
+  "Leopard",
+  "Cheetah",
+  "Hyena",
+  "Spotted hyena",
+  "Brown hyena",
+  "African buffalo",
+  "White rhinoceros",
+  "Plains zebra",
+  "Impala",
+  "Taurotragus",
+  "Common eland",
+  "Roan antelope",
+  "Reedbuck",
+  "Southern reedbuck",
+  "Steenbok",
+  "Duiker",
+  "Common duiker",
+  "Klipspringer",
+  "Common tsessebe",
+  "Topi",
+  "Wildebeest",
+  "Blue wildebeest",
+  "Bushpig",
+  "Blue monkey",
+  "Sykes' monkey",
+  "Galago",
+  "Mohol bushbaby",
+  "Black-backed jackal",
+  "Side-striped jackal",
+  "Jackal",
+  "Bat-eared fox",
+  "Cape fox",
+  "Honey badger",
+  "Aardvark",
+  "Aardwolf",
+  "Pangolin",
+  "Ground pangolin",
+  "Porcupine",
+  "Cape porcupine",
+  "Serval",
+  "Caracal",
+  "African civet",
+  "Civet",
+  "Genet (animal)",
+  "African clawless otter",
+  "Otter",
+  "Pedetes",
+  "South African springhare",
+  "Rock hyrax",
+  "Hyrax",
+  "Nyala",
+  "Sitatunga",
+  "Hartebeest",
+  "Lichtenstein's hartebeest",
+  "Cape scrub hare",
+  "Hare",
+  "Bat",
+  "Tree squirrel",
+  "Gemsbok",
+  "Oryx",
+  "Suni",
+  "Oribi",
+  "Puku",
+  "Cape bushbuck",
+  "Black mamba",
+  "Puff adder",
+  "Boomslang",
+  "Leopard tortoise",
+  "Monitor lizard",
+  "African clawed frog",
+  "African bullfrog",
+  "Bullfrog",
+  "Hydrocynus",
+  "Catfish",
+  "Termite",
+  "Gonimbrasia belina",
+];
 // Pets and farm animals kept in every country: they count in every place round, as Famous whatever their views
 // (the game reads `everywhere` in animals.json), and are never a place's top answers.
 export const EVERYWHERE = [
@@ -228,6 +308,7 @@ export const EVERYWHERE = [
 export const EXTRA_PLACES = {};
 for (const [title, isos] of Object.entries(EXTRA_PLACES_BY_ANIMAL))
   for (const iso of isos.split(" ")) (EXTRA_PLACES[iso] ??= []).push(title);
+(EXTRA_PLACES.ZW ??= []).push(...ZIMBABWE);
 
 // Sightings that are pets or zoo animals, though they pass the bar (title → ISO codes).
 // GBIF files Central African lions under the Barbary lion, which people know as the lost lion of North Africa.
@@ -806,6 +887,8 @@ export const FAMOUS = {
   "woolly mammoth": "Woolly mammoth",
   "sabre-toothed cat": "Machairodontinae",
   dodo: "Dodo",
+  kudu: "Greater kudu",
+  bushbuck: "Cape bushbuck",
 };
 
 // Short names people type that Wikipedia doesn't list as redirects, or that the junk rules below would drop.
