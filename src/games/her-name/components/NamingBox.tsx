@@ -22,6 +22,9 @@ export function lifespan(w: Woman): string {
   return w.died != null ? `${year(w.born)}–${year(w.died)}` : `b. ${year(w.born)}`;
 }
 
+/** A guess as the message repeats it: cut short if it's far longer than a name. */
+const short = (typed: string) => (typed.length > 40 ? `${typed.slice(0, 40).trimEnd()}…` : typed);
+
 interface Props {
   women: Women;
   /** Women already named (here, in this round or list). */
@@ -54,7 +57,10 @@ export default function NamingBox({ women, named, allowed, onName, disabled, lab
     const woman = women.find(typed);
     // A wrong guess stays in the box, to fix a typo or finish a name; one that counts (or already did) clears it.
     if (!woman)
-      return setMessage({ text: `No one on our list goes by “${typed}”.${typed.includes(" ") ? "" : " Try her full name."}`, bad: true });
+      return setMessage({
+        text: `No one on our list goes by “${short(typed)}”.${typed.includes(" ") ? "" : " Try her full name."}`,
+        bad: true,
+      });
     if (allowed && !allowed.has(woman.rank) && !named.has(woman.id))
       return setMessage({ text: `${woman.name} isn't on the list.`, bad: true });
     if (named.has(woman.id)) setMessage({ text: `${woman.name} is already on your list 💕` });
