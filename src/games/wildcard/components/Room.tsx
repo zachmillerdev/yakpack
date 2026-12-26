@@ -7,7 +7,7 @@ import { loadAnimals, type Animals } from "../animals";
 import { useRoom } from "../lib/useRoom";
 import { missText, useNow } from "../lib/guess";
 import { loadSeen, rememberSeen } from "../lib/seen";
-import { FAST, places, revealMs, sharedCounts, useReveal } from "../lib/reveal";
+import { FAST, places, revealMs, useReveal } from "../lib/reveal";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../ballpark/components/Reconnecting";
@@ -537,7 +537,6 @@ export function CardTable({
   latest: string[];
   big?: boolean;
 }) {
-  const shared = sharedCounts(room.answers);
   const answers = new Map(room.answers.map((a) => [a.playerId, a]));
   const order = big ? room.players : seats(room, you);
   return (
@@ -546,7 +545,6 @@ export function CardTable({
         const a = answers.get(p.id);
         const shown = flipped.has(p.id);
         const tier = a ? tierOfPoints(a.points) : null;
-        const times = a?.animal != null ? (shared.get(a.animal) ?? 1) : 1;
         const gained = a?.points ?? 0;
         const score = shown ? p.score : p.score - gained;
         // The card just flipped: its points fly down into the score under it.
@@ -563,7 +561,7 @@ export function CardTable({
               {!shown ? (
                 <PlayingCard state="faceDown" foot="" />
               ) : a && tier != null && a.name ? (
-                <PlayingCard tier={tier} name={a.name} suit={a.suit} foot={`${TIERS[tier].name}${times > 1 ? ` · ×${times}` : ""}`} />
+                <PlayingCard tier={tier} name={a.name} suit={a.suit} />
               ) : (
                 <PlayingCard state="empty" name="No answer" foot="" corner="" />
               )}

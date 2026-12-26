@@ -42,13 +42,6 @@ export function revealMs(answers: Answer[]): number {
   return START_MS + revealSteps(answers).reduce((sum, s) => sum + stepMs(s), 0) + END_MS;
 }
 
-/** How many players named each animal (for "×2" on a card). */
-export function sharedCounts(answers: Answer[]): Map<number, number> {
-  const counts = new Map<number, number>();
-  for (const a of answers) if (a.animal != null) counts.set(a.animal, (counts.get(a.animal) ?? 0) + 1);
-  return counts;
-}
-
 /**
  * Plays the reveal: which players' cards have flipped, the one just flipped, and whether it's over. It follows the
  * host's Faster (read at every wait) and Skip. Worked out once when the reveal starts, so later room updates (someone
