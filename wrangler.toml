@@ -54,6 +54,15 @@ MODEL = "claude-haiku-5-5"
 # Cloudflare secret (and in .dev.vars locally), never here.
 GOOGLE_CLIENT_ID = "115143466193-pp7b4qfc3s991bogt8cfkijiergn7scb.apps.googleusercontent.com"
 
+# Errors, for a week, in the Worker's Observability tab and scripts/errors.mjs. Only what the code logs and what crashes:
+# not every request (invocation_logs), and never the part of an address after "?" (sign-in codes).
+[observability]
+redact_query_string = true
+
+  [observability.logs]
+  enabled = true
+  invocation_logs = false
+
 # Each visitor can request at most 10 grades per minute.
 [[ratelimits]]
 name = "GRADE_LIMITER"
@@ -90,6 +99,15 @@ namespace_id = "1003"
 
   [ratelimits.simple]
   limit = 20
+  period = 60
+
+# Each visitor can report at most 10 of their pages' errors per minute (worker/errors.ts).
+[[ratelimits]]
+name = "ERROR_LIMITER"
+namespace_id = "1005"
+
+  [ratelimits.simple]
+  limit = 10
   period = 60
 
 # The site's database (Cloudflare D1, which is SQLite). Tables are created by the files in migrations/.

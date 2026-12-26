@@ -210,6 +210,7 @@ The rules and data, in `src/`:
 - Wildcard (`games/wildcard/data.test.ts`): the real animal list (the ways people type an animal, what mustn't count, tiers and suits).
 - Slice's `middleCut.test.ts`: shortening long names.
 - `lib/rooms/clock.test.ts`: the server's clock.
+- `lib/errors.test.ts`: what a crash report says, and what isn't reported. `scripts/errors.test.mjs`: grouping errors from the logs.
 
 The automerge rules: `scripts/automerge/scope.test.mjs`, which pull requests can merge by themselves and which need Zach.
 
@@ -217,6 +218,7 @@ The Worker, in `worker/`, with a local D1 database with every migration applied 
 
 - `auth.test.ts`: signing in with Google (a guest becomes the account, keeping its games; tampered sign-ins change nothing; safe return pages; signing out). E2e can't reach Google's page, so this stays here. `test/helpers.ts` makes guests for it.
 - `daily.test.ts`: picking days (numbering, no repeats within 21 days, Ballpark's kinds, the Daily pie's families).
+- `errors.test.ts`: what's logged when a page crashes, and what's turned away.
 - `her-name-featured.test.ts`: the Woman of the day's photo and Claude's check.
 
 ### End-to-end tests
@@ -370,11 +372,22 @@ Routing: any address that isn't a built file, like `/think-twice`, goes to the W
 
 Domains: `wrangler.toml` lists yakpack.fun and www.yakpack.fun (which the Worker redirects to the bare domain). A domain must be added to the same Cloudflare account (and active) before a deploy that lists it, or the deploy fails. The Worker is called `yakpack` in Cloudflare; `name` in `wrangler.toml` must match it, or a deploy creates a new Worker.
 
+### Errors
+
+The Worker's errors are kept for a week in Cloudflare's logs (`[observability]` in `wrangler.toml`; the Worker's Observability tab). So are crashes in players' browsers: `src/lib/errors.ts` sends each to `POST /api/errors`, which logs the message, the stack, the page (without ids), the build and the browser. No cookie goes with it, so it isn't linked to a player. `/privacy` says so: keep it true if you change what's sent. Never log what a player typed.
+
+`node scripts/errors.mjs` lists the last day's errors, the most frequent first (`--hours 168` for the week). It needs a Cloudflare API token that can only read logs: My Profile → API Tokens → Create Custom Token, with the one permission Account → Workers Observability → Read. Put it, and the account's ID, in `.env.logs` (never committed):
+
+```
+LOGS_TOKEN=…
+LOGS_ACCOUNT=…
+```
+
 ### Automerge
 
 Pull requests Claude opens on its own (from `claude/` branches) can merge without anyone, if they're a kind that's turned on. Everything else waits, labelled `needs-zach`, with the reason in a comment.
 
-- **What can** is in `scripts/automerge/scope.mjs`, in categories: `tests`, `docs` (this file), `slice-data` (number updates, with a source), `deps` (patch updates), `fix` (a small bug fix with a test) and `revert`. Migrations, sign-in, `wrangler.toml`, CSS, game rules, Claude's instructions and the checks themselves never do.
+- **What can** is in `scripts/automerge/scope.mjs`, in categories: `tests`, `docs` (this file), `slice-data` (number updates, with a source), `deps` (patch updates), `fix` (a small bug fix with a test) and `revert`. Migrations, sign-in, `wrangler.toml`, CSS, game rules, what's collected from players, Claude's instructions and the checks themselves never do.
 - **Turn a category on** in the repository variable `AUTOMERGE` (Settings → Secrets and variables → Actions → Variables), like `tests,docs`. Empty or missing: nothing merges by itself.
 - **`automerge.yml`** decides, running `main`'s copy of the rules, so a pull request can't loosen its own.
 - **`proof.yml`** runs a bug fix's tests on the code without the fix: at least one must fail there.

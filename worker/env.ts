@@ -11,6 +11,7 @@ export interface Env {
   ROOM_LIMITER?: RateLimit;
   USER_LIMITER?: RateLimit;
   HER_NAME_LIMITER?: RateLimit;
+  ERROR_LIMITER?: RateLimit;
   BALLPARK_ROOMS: DurableObjectNamespace;
   SLICE_ROOMS: DurableObjectNamespace;
   DIBS_ROOMS: DurableObjectNamespace;
