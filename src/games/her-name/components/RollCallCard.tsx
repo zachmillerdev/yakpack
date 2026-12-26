@@ -7,7 +7,7 @@ import { DAILY_ROUNDS, ROUND_SECONDS } from "../settings";
 import { fetchGame, fetchResults, fetchToday, rollCallName, shareResults } from "../lib/dailyApi";
 import { loadTagNames, pickTagNames, saveTagNames } from "../lib/cardNames";
 import { loadWomen } from "../women";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
 /**

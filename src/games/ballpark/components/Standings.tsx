@@ -1,7 +1,7 @@
 import type { PublicPlayer } from "../protocol";
-import Medal, { medalPlaces } from "./Medal";
+import Medal, { medalPlaces } from "../../../lib/ui/Medal";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
-import ui from "./ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Standings.module.css";
 import HostCrown from "../../../lib/rooms/HostCrown";
 

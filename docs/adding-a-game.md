@@ -1,0 +1,40 @@
+# Adding a game
+
+Start by copying the closest game: Dibs or Wildcard (a Daily in the browser, and rooms), Betcha (rooms only), Her name (no rooms) or Think Twice (alone). Shared pieces should look like the other games', not be redesigned.
+
+After step 1, `npm run typecheck` and `npx vitest run src/games/list.test.ts` name most of what's missing.
+
+## Every game
+
+1. **List it:** add it to `GAME_LIST` in `src/games/list.ts`. This is what the app, the Worker and the tests work from.
+2. **Its page:** `src/games/<slug>/<Game>.tsx`, added to `PAGES` in `src/games/index.ts`. Give its outer element its own colors, and call `useDocumentTitle("My Game · Yak Pack")`. Buttons, panels and inputs are in `src/lib/ui/`.
+3. **Its address:** add `/<slug>` and `/<slug>/*` to `run_worker_first` in `wrangler.toml`.
+4. **Loading it fast:** add its page, and what it asks the API for first, to `PAGES` in `worker/page-preloads.ts`.
+5. **Its link preview:** add it to `GAMES` in `worker/previews.ts`, with a 1200×630 image in `public/og/` (`games.png` until it has its own).
+6. **Its card:** an icon at `public/icons/<slug>.svg`, and a small picture in `GamePreview` in `src/pages/YakPack.tsx`.
+7. **Its guide:** `docs/<slug>.md`, linked from the README's table. Say what the code can't: the rules, why they're that way, where the data's from and how to rebuild it, and what goes wrong.
+8. **Tests:** the rules and data beside the code, and an e2e test that plays a whole game (`e2e/<slug>.spec.ts`).
+
+A big built data file also goes in `.ignore` and `.prettierignore`.
+
+## With a Daily
+
+Set `daily: true`. How dailies work: [dailies.md](dailies.md).
+
+1. `worker/<slug>-daily.ts`: a `DailyGame`, which says how to pick a day. Add it to `DAILIES` in `worker/index.ts`.
+2. Played in the browser: a route to start and finish it, like `worker/dibs.ts`. Played in a room, like Slice's: `inRoom` in `DAILIES`, and `joinDaily` in the room.
+3. Pages in `src/games/<slug>/pages/`: `Daily.tsx`, the past days' page and `Results.tsx`, routed in `src/App.tsx`. Add the past days' address to `PAST` in `worker/page-preloads.ts`.
+
+Its tile on the home page appears by itself.
+
+## With rooms
+
+Set `rooms: true`. How rooms work: [rooms.md](rooms.md).
+
+1. `src/games/<slug>/protocol.ts`: its messages and what everyone sees. Shared ones come from `src/lib/rooms/protocol.ts`.
+2. `worker/<slug>-room.ts`: a class extending `RoomServer`. The abstract members are what it has to fill in.
+3. In `wrangler.toml`: a Durable Object binding named `<SLUG>_ROOMS`, and a **new** migration with the class. Export the class from `worker/index.ts`, and add the binding to `worker/env.ts` and `worker/room-codes.ts`.
+4. The browser: `src/lib/rooms/FriendsCard.tsx` for the game's page, `useRoomSocket.ts` for the connection, and `GameSwitch`, `RoomCode` and `YourName` in the lobby.
+5. A TV screen, `components/Tv.tsx`, added to `SCREENS` and `CARDS` in `src/pages/Tv.tsx`, and a logo in `src/lib/rooms/logos.tsx`.
+
+`worker/rooms.test.ts` then tests everything shared on it.

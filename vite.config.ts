@@ -69,7 +69,7 @@ export default defineConfig({
   ],
   define: { __HER_NAME_WOMEN__: JSON.stringify(herNameWomen), __BUILD_ID__: JSON.stringify(buildId) },
   build: {
-    // TV browsers are old (LG's are Chromium 87, see README "Testing on a TV"): keep the CSS fallbacks they need, like
+    // TV browsers are old (LG's are Chromium 87, see docs/testing.md, "Testing on a TV"): keep the CSS fallbacks they need, like
     // `min-height: 100vh` before `100dvh`, which the build drops for newer browsers alone.
     cssTarget: ["chrome87", "edge111", "firefox114", "safari16.4"],
     // Small files go inline, except fonts: a page downloads only the fonts it shows, but everything inline in the CSS.
@@ -113,7 +113,13 @@ export default defineConfig({
             },
           })),
         ],
-        test: { name: "worker", include: ["worker/**/*.test.ts"], setupFiles: ["./worker/test/setup.ts"] },
+        test: {
+          name: "worker",
+          include: ["worker/**/*.test.ts"],
+          setupFiles: ["./worker/test/setup.ts"],
+          // Rooms answer within a few milliseconds, so look again that often (rooms.test.ts).
+          expect: { poll: { interval: 5, timeout: 5000 } },
+        },
       },
     ],
   },

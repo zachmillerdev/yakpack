@@ -1,58 +1,30 @@
-// One Dibs room (with friends). Each room code maps to one instance of this Durable Object, which holds the room's state
-// and every player's WebSocket. Like the other rooms it uses WebSocket hibernation: state is saved to storage and
-// reloaded when the room wakes, so an idle room costs nothing.
+// One Dibs room (with friends): its settings, its rules and what everyone sees. Everything every game's room does the same
+// way (joining, the host, TVs, going to sleep…) is in room-server.ts.
 //
 // The rules: everyone sees the same grid at once and races to find words. The first to send a word calls dibs on it:
 // it's theirs, and nobody else can score it. Or, if the host picks Share, everyone who finds a word scores it, and a
-// word only one player found scores double once the round is over. The round ends when the clock runs out. Then: standings, who found the
-// hidden word (if anyone), and the best theme words nobody claimed.
-import { DurableObject } from "cloudflare:workers";
+// word only one player found scores double once the round is over. The round ends when the clock runs out. Then:
+// standings, who found the hidden word (if anyone), and the best theme words nobody claimed.
 import {
-  PING,
-  PONG,
-  cleanName,
   findersOf,
   type Claim,
   type ClaimResult,
   type ClientMessage,
-  type JoinError,
   type Phase,
   type RoomView,
   type ServerMessage,
   type Settings,
 } from "../src/games/dibs/protocol";
 import { COUNTDOWN_SECONDS, GAME, MAX_PLAYERS, MODES, RARE_TIMES, ROUND_SECONDS, SIZES } from "../src/games/dibs/settings";
-import type { Env } from "./env";
-import { defaultName, isDefaultName } from "../src/lib/rooms/names";
-import { moveRoom, movedResponse, openResponse } from "./room-codes";
-import type { MovedMessage } from "../src/lib/rooms/switch";
 import { saveGameSummary } from "./history";
 import { bestMissed, gridById, publicGrid, randomGrid, wordPoints } from "./dibs-data";
-import { USER_HEADER } from "./session";
 import { announceSaved } from "./db";
-import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
+import { isDue, type From, type GameMessage, onePerUser, RoomServer, type NewRoom, type RoomPlayer, type RoomState } from "./room-server";
 
-interface Player {
-  id: string;
-  name: string;
-  /** Secret the player's browser keeps so it can reconnect as the same player. */
-  token: string;
-  joinedAt: number;
-  score: number;
-  connected: boolean;
-  /** When they lost their connection, if they have. */
-  awayAt?: number;
-  color: number;
-  userId?: string;
-  left?: boolean;
-}
+type Player = RoomPlayer;
 
-interface RoomState {
-  code: string;
-  createdAt: number;
+interface Room extends RoomState<Player> {
   phase: Phase;
-  hostId: string | null;
-  players: Player[];
   settings: Settings;
   /** The round's grid, by id (see dibs-data.ts). */
   gridId: string | null;
@@ -60,189 +32,40 @@ interface RoomState {
   themes: string[];
   claims: Claim[];
   deadline: number | null;
-  emptySince: number | null;
   startedAt?: number;
-  gameId: string | null;
   /** The host skipped this round's reveal (for everyone). */
   revealSkipped?: boolean;
-  /** A TV has finished playing this round's reveal. */
-  revealDone?: boolean;
   /** The host set reveals to play fast (for everyone), until they set them back: it carries over to later rounds. */
   revealFast?: boolean;
-  /** Set when the room opens to switch from another game: the name of that room's host, who's host here too. */
-  reservedHost?: string | null;
-  /** Once the host has moved the room to another game: where it went. Anyone connecting is sent there. */
-  movedTo?: MovedMessage | null;
 }
 
-const EMPTY_ROOM_TTL_MS = 30 * 60 * 1000;
-const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
-/** How long the host can be away (a locked phone, a blip) before someone else gets the host's controls. */
-const HOST_GRACE_MS = 60 * 1000;
+export class DibsRoom extends RoomServer<Player, Room, ClientMessage> {
+  protected readonly game = GAME;
+  protected readonly maxPlayers = MAX_PLAYERS;
+  protected readonly tvPhase = "over";
 
-export class DibsRoom extends DurableObject<Env> {
-  private room: RoomState | null = null;
-
-  constructor(ctx: DurableObjectState, env: Env) {
-    super(ctx, env);
-    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
-    ctx.blockConcurrencyWhile(async () => {
-      this.room = (await ctx.storage.get<RoomState>("room")) ?? null;
-    });
-  }
-
-  async fetch(request: Request): Promise<Response> {
-    const url = new URL(request.url);
-    // Is there a room here to join? (The home page's Join box asks every game's rooms: findRoom in room-codes.ts.)
-    if (url.pathname === "/open") return openResponse(this.room);
-    if (url.pathname.endsWith("/init") && request.method === "POST") {
-      // (A room that's moved to another game is free again: switching back keeps the code.)
-      if (this.room && !this.room.movedTo) return new Response("taken", { status: 409 });
-      this.room = {
-        code: url.searchParams.get("code") ?? "",
-        reservedHost: url.searchParams.get("host"),
-        createdAt: Date.now(),
-        phase: "lobby",
-        hostId: null,
-        players: [],
-        settings: { mode: "dibs", size: 5, seconds: 120 },
-        gridId: null,
-        themes: [],
-        claims: [],
-        deadline: null,
-        emptySince: Date.now(),
-        gameId: null,
-      };
-      await this.save(UNUSED_ROOM_TTL_MS);
-      return new Response("ok");
-    }
-    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("Expected a WebSocket", { status: 426 });
-    // The host moved the room to another game: send whoever this is there.
-    if (this.room?.movedTo) return movedResponse(this.room.movedTo);
-    // A TV showing the room: not a player, it just gets every update.
-    if (url.searchParams.get("screen") === "1") return this.connectScreen();
-
-    const pair = new WebSocketPair();
-    const [client, server] = [pair[0], pair[1]];
-    const result = this.join(
-      cleanName(url.searchParams.get("name") ?? ""),
-      url.searchParams.get("token") ?? "",
-      request.headers.get(USER_HEADER) ?? undefined,
-    );
-    if ("error" in result) {
-      server.accept();
-      server.send(JSON.stringify({ type: "error", error: result.error } satisfies ServerMessage));
-      server.close(4000, result.error);
-      return new Response(null, { status: 101, webSocket: client });
-    }
-    const player = result.player;
-    for (const ws of this.ctx.getWebSockets(player.id)) ws.close(4001, "replaced");
-    this.ctx.acceptWebSocket(server, [player.id]);
-    server.send(JSON.stringify({ type: "welcome", playerId: player.id, token: player.token } satisfies ServerMessage));
-    await this.save();
-    this.broadcast();
-    return new Response(null, { status: 101, webSocket: client });
-  }
-
-  /** A TV joining the room (see /tv). */
-  private async connectScreen(): Promise<Response> {
-    const pair = new WebSocketPair();
-    const [client, server] = [pair[0], pair[1]];
-    if (!this.room) {
-      server.accept();
-      server.send(JSON.stringify({ type: "error", error: "no_room" } satisfies ServerMessage));
-      server.close(4000, "no_room");
-      return new Response(null, { status: 101, webSocket: client });
-    }
-    acceptScreen(this.ctx, server);
-    // Everyone hears about it: phones leave the reveal and the room's sounds to the TV.
-    this.broadcast();
-    await this.save(); // (To check on it now and then.)
-    return new Response(null, { status: 101, webSocket: client });
-  }
-
-  /** The TVs showing the room, apart from `gone` (one that's just closed). */
-  private screens(gone?: WebSocket): WebSocket[] {
-    return this.ctx.getWebSockets(SCREEN).filter((ws) => ws !== gone && ws.readyState === WebSocket.OPEN);
-  }
-
-  private join(name: string, token: string, userId?: string): { player: Player } | { error: JoinError } {
-    const room = this.room;
-    if (!room) return { error: "no_room" };
-    const returning = token ? room.players.find((p) => p.token === token) : undefined;
-    if (returning) {
-      returning.connected = true;
-      returning.awayAt = undefined;
-      returning.left = false;
-      returning.userId ??= userId;
-      room.emptySince = null;
-      return { player: returning };
-    }
-    // No name picked: a default one ("Shy Yak"), which they can change in the lobby. The same browser connecting again
-    // before its welcome arrived gets the one it was just given (the same-name check below takes it over).
-    if (!name) {
-      const mine = userId ? room.players.find((p) => p.userId === userId && p.connected && isDefaultName(p.name)) : undefined;
-      name = mine?.name ?? defaultName(room.players.map((p) => p.name));
-    }
-    const sameName = room.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
-    if (sameName && ((userId && sameName.userId === userId) || !sameName.connected)) {
-      // The same person again (another tab, a lost ticket), or someone who dropped out coming back: their spot back.
-      sameName.connected = true;
-      sameName.awayAt = undefined;
-      sameName.left = false;
-      sameName.userId = userId ?? sameName.userId;
-      room.emptySince = null;
-      return { player: sameName };
-    }
-    // Someone here already has that name: a default one instead ("Shy Yak"), to change in the lobby.
-    if (sameName) name = defaultName(room.players.map((p) => p.name));
-    if (room.players.filter((p) => !p.left).length >= MAX_PLAYERS) return { error: "room_full" };
-    const taken = new Set(room.players.map((p) => p.color));
-    const player: Player = {
-      id: crypto.randomUUID(),
-      name,
-      token: crypto.randomUUID(),
-      joinedAt: Date.now(),
-      score: 0,
-      connected: true,
-      color: [0, 1, 2, 3, 4, 5, 6, 7].find((c) => !taken.has(c)) ?? 0,
-      userId,
+  protected newRoom(base: NewRoom): Room {
+    return {
+      ...base,
+      phase: "lobby",
+      settings: { mode: "dibs", size: 5, seconds: 120 },
+      gridId: null,
+      themes: [],
+      claims: [],
+      deadline: null,
+      gameId: null,
     };
-    room.players.push(player);
-    // In a room switched from another game, that room's host is host here too, even if someone else got here first.
-    if (room.reservedHost && name.toLowerCase() === room.reservedHost.toLowerCase()) {
-      room.hostId = player.id;
-      room.reservedHost = null;
-    } else room.hostId ??= player.id;
-    room.emptySince = null;
-    return { player };
   }
 
-  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
-    const room = this.room;
-    if (!room || typeof raw !== "string") return;
-    const playerId = this.ctx.getTags(ws)[0];
-    let msg: ClientMessage;
-    try {
-      msg = JSON.parse(raw) as ClientMessage;
-    } catch {
-      return;
-    }
-    // A TV says one thing: it has finished the round's reveal. Phones waiting for it move on together.
-    if (playerId === SCREEN) {
-      if (msg.type !== "revealDone" || room.phase !== "over" || room.revealDone) return;
-      room.revealDone = true;
-      await this.save();
-      this.broadcast();
-      return;
-    }
-    const player = room.players.find((p) => p.id === playerId);
-    if (!player) return;
-    const isHost = this.effectiveHostId() === player.id;
+  protected newPlayer(base: RoomPlayer & { color: number }): Player {
+    return base;
+  }
 
+  protected onMessage(msg: GameMessage<ClientMessage>, { player, isHost, ws }: From<Player>) {
+    const room = this.room!;
     switch (msg.type) {
       case "settings": {
-        if (!isHost || room.phase === "playing") return;
+        if (!isHost || room.phase === "playing") return false;
         // Only what changed comes (one tap, one setting), so two quick taps can't undo each other.
         const next = { ...room.settings, ...msg.settings };
         const size = SIZES.find((s) => s === next.size);
@@ -253,22 +76,22 @@ export class DibsRoom extends DurableObject<Env> {
       }
       case "start":
       case "playAgain": {
-        if (!isHost || room.phase === "playing") return;
+        if (!isHost || room.phase === "playing") return false;
         this.startRound();
         break;
       }
       case "claim": {
-        if (room.phase !== "playing" || !room.deadline || Date.now() > room.deadline) return;
-        if (Date.now() < (room.startedAt ?? 0)) return; // still counting down
+        if (room.phase !== "playing" || !room.deadline || Date.now() > room.deadline) return false;
+        if (Date.now() < (room.startedAt ?? 0)) return false; // still counting down
         const word = String(msg.word ?? "")
           .toLowerCase()
           .replace(/[^a-z]/g, "");
         const grid = this.grid();
-        if (!grid) return;
-        const reply = (claim: ClaimResult) => ws.send(JSON.stringify({ type: "claimed", claim } satisfies ServerMessage));
+        if (!grid) return false;
+        const reply = (claim: ClaimResult) => this.tell(ws, { type: "claimed", claim } satisfies ServerMessage);
         if (!grid.words.includes(word)) {
           reply({ word, result: "not_in_grid" });
-          return;
+          return false;
         }
         // The room handles one message at a time, so whoever's message arrives first gets the word. (In Share,
         // everyone who finds it scores it too.)
@@ -281,7 +104,7 @@ export class DibsRoom extends DurableObject<Env> {
         }
         if (already) {
           reply(findersOf(already).includes(player.id) ? { word, result: "yours" } : { word, result: "taken", by: already.by });
-          return;
+          return false;
         }
         const points = wordPoints(grid, word);
         room.claims.unshift({ word, by: player.id, points, theme: grid.themeWords.includes(word), hidden: word === grid.hidden });
@@ -290,124 +113,34 @@ export class DibsRoom extends DurableObject<Env> {
         break;
       }
       case "skipReveal": {
-        if (!isHost || room.phase !== "over") return;
+        if (!isHost || room.phase !== "over") return false;
         room.revealSkipped = true;
         break;
       }
       case "revealSpeed": {
-        if (!isHost || typeof msg.fast !== "boolean") return;
+        if (!isHost || typeof msg.fast !== "boolean") return false;
         room.revealFast = msg.fast;
         break;
       }
       case "lobby": {
-        if (!isHost || room.phase !== "over") return;
+        if (!isHost || room.phase !== "over") return false;
         room.phase = "lobby";
         room.players = room.players.filter((p) => !p.left);
         break;
       }
-      case "rename": {
-        if (room.phase !== "lobby") return;
-        const name = cleanName(typeof msg.name === "string" ? msg.name : "");
-        if (!name || room.players.some((p) => p.id !== player.id && p.name.toLowerCase() === name.toLowerCase())) return;
-        player.name = name;
-        break;
-      }
-      case "kick": {
-        if (!isHost || msg.playerId === player.id) return;
-        const target = room.players.find((p) => p.id === msg.playerId);
-        if (!target) return;
-        for (const s of this.ctx.getWebSockets(target.id)) {
-          s.send(JSON.stringify({ type: "error", error: "kicked" } satisfies ServerMessage));
-          s.close(4002, "kicked");
-        }
-        room.players = room.players.filter((p) => p.id !== target.id);
-        if (room.hostId === target.id) room.hostId = this.effectiveHostId();
-        break;
-      }
-      case "switchGame": {
-        if (!isHost || room.phase !== "lobby") return;
-        const moved = await moveRoom(
-          this.env,
-          this.ctx,
-          { game: "dibs", code: room.code, host: player.name },
-          msg.game,
-          this.screens().length > 0,
-        );
-        if (!moved) return;
-        room.movedTo = moved;
-        await this.save();
-        return;
-      }
-      case "dropScreens": {
-        if (!isHost) return;
-        for (const s of this.screens()) {
-          s.send(JSON.stringify({ type: "error", error: "kicked" } satisfies ServerMessage));
-          s.close(4002, "kicked");
-        }
-        break;
-      }
-      case "leave": {
-        player.connected = false;
-        player.left = true;
-        if (room.phase === "lobby") room.players = room.players.filter((p) => p.id !== player.id);
-        if (room.hostId === player.id) room.hostId = this.effectiveHostId();
-        ws.close(1000, "left");
-        if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
-        break;
-      }
       default:
-        return;
+        return false;
     }
-    await this.save();
-    this.broadcast();
+    return true;
   }
 
-  async webSocketClose(ws: WebSocket): Promise<void> {
-    await this.handleDisconnect(ws);
+  protected deadlines() {
+    return this.room!.phase === "playing" ? [this.room!.deadline] : [];
   }
 
-  async webSocketError(ws: WebSocket): Promise<void> {
-    await this.handleDisconnect(ws);
-  }
-
-  private async handleDisconnect(ws: WebSocket): Promise<void> {
-    if (this.ctx.getTags(ws)[0] === SCREEN) {
-      this.broadcast(ws);
-      return;
-    }
-    const room = this.room;
-    if (!room) return;
-    const playerId = this.ctx.getTags(ws)[0];
-    const player = room.players.find((p) => p.id === playerId);
-    if (!player || this.ctx.getWebSockets(player.id).some((s) => s !== ws && s.readyState === WebSocket.OPEN)) return;
-    player.connected = false;
-    player.awayAt = Date.now();
-    if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
-    await this.save();
-    this.broadcast();
-  }
-
-  /** The clock ran out, or the room has been empty long enough to delete. */
-  async alarm(): Promise<void> {
-    const room = this.room;
-    if (!room) return;
-    // A TV that stopped pinging (switched off, say) is gone.
-    if (dropSilentScreens(this.ctx)) this.broadcast();
-    if (room.phase === "playing" && room.deadline && Date.now() >= room.deadline) {
-      await this.endRound();
-      await this.save();
-      this.broadcast();
-      return;
-    }
-    // A TV is showing the room (maybe one that made it, see /tv): it's kept for whoever joins, until the TV goes.
-    if (room.emptySince && this.screens().length) room.emptySince = Date.now();
-    if (room.emptySince && Date.now() - room.emptySince >= (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS) - 1000) {
-      await this.destroy();
-      return;
-    }
-    // The host has been away too long: someone else gets the controls.
-    await this.save();
-    this.broadcast();
+  /** The clock ran out. */
+  protected async onWake(): Promise<void> {
+    if (this.room!.phase === "playing" && isDue(this.room!.deadline)) await this.endRound();
   }
 
   /** Dibs or Share (a room from before Share was added is Dibs). */
@@ -453,9 +186,7 @@ export class DibsRoom extends DurableObject<Env> {
     }
     const grid = this.grid();
     const players = room.players.filter((p) => !p.left && (p.score > 0 || p.connected));
-    // One row per user: two players in the same browser (two tabs) share one, so only the first is saved.
-    const seen = new Set<string>();
-    const saved = players.filter((p) => p.userId && !seen.has(p.userId) && seen.add(p.userId));
+    const saved = onePerUser(players);
     // A game played alone isn't kept: it isn't in anyone's recent games or stats.
     if (!grid || saved.length < 2) return;
     try {
@@ -472,7 +203,7 @@ export class DibsRoom extends DurableObject<Env> {
           },
           startedAt: room.startedAt ?? Date.now(),
           finishedAt: Date.now(),
-          players: saved.map((p) => ({ userId: p.userId!, name: p.name, score: p.score })),
+          players: saved.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
         }),
       );
     } catch (err) {
@@ -480,56 +211,7 @@ export class DibsRoom extends DurableObject<Env> {
     }
   }
 
-  /**
-   * The host, unless they've left or been away more than HOST_GRACE_MS: then the longest-standing connected player.
-   * The host gets their controls back when they return.
-   */
-  private effectiveHostId(): string | null {
-    const room = this.room!;
-    const host = room.players.find((p) => p.id === room.hostId);
-    if (host && !host.left && (host.connected || Date.now() - (host.awayAt ?? 0) < HOST_GRACE_MS)) return host.id;
-    const stand = room.players.filter((p) => p.connected).sort((a, b) => a.joinedAt - b.joinedAt)[0];
-    return stand?.id ?? room.hostId;
-  }
-
-  private async destroy(): Promise<void> {
-    this.room = null;
-    await this.ctx.storage.deleteAlarm();
-    await this.ctx.storage.deleteAll();
-  }
-
-  private async save(extraTtl?: number): Promise<void> {
-    const room = this.room;
-    if (!room) return;
-    await this.ctx.storage.put("room", room);
-    const times: number[] = [];
-    if (room.phase === "playing" && room.deadline) times.push(room.deadline);
-    const host = room.players.find((p) => p.id === room.hostId);
-    if (host && !host.connected && host.awayAt && Date.now() - host.awayAt < HOST_GRACE_MS) times.push(host.awayAt + HOST_GRACE_MS);
-    if (room.emptySince) times.push(room.emptySince + (extraTtl ?? (room.players.length ? EMPTY_ROOM_TTL_MS : UNUSED_ROOM_TTL_MS)));
-    if (this.screens().length) times.push(nextScreenCheck());
-    if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
-    else await this.ctx.storage.deleteAlarm();
-  }
-
-  /** Everyone's view of the room: each player as themselves, each TV as nobody (`you` is empty). */
-  private broadcast(gone?: WebSocket): void {
-    const room = this.room;
-    if (!room) return;
-    const view = this.view(gone);
-    for (const ws of this.ctx.getWebSockets()) {
-      if (ws === gone) continue;
-      const tag = this.ctx.getTags(ws)[0];
-      if (tag !== SCREEN && !room.players.some((p) => p.id === tag)) continue;
-      try {
-        ws.send(JSON.stringify({ type: "state", room: view, you: tag === SCREEN ? "" : tag, now: Date.now() } satisfies ServerMessage));
-      } catch {
-        // Closing; its close handler tidies up.
-      }
-    }
-  }
-
-  private view(gone?: WebSocket): RoomView {
+  protected view(gone?: WebSocket): RoomView {
     const room = this.room!;
     const hostId = this.effectiveHostId();
     const grid = room.phase !== "lobby" ? this.grid() : null;
@@ -541,14 +223,14 @@ export class DibsRoom extends DurableObject<Env> {
       settings: { ...room.settings, mode: this.mode() },
       players: room.players
         .filter((p) => !p.left)
-        .map((p) => ({ id: p.id, name: p.name, isHost: p.id === hostId, connected: p.connected, score: p.score, color: p.color })),
+        .map((p) => ({ id: p.id, name: p.name, isHost: p.id === hostId, connected: p.connected, score: p.score, color: p.color ?? 0 })),
       grid,
       claims: room.claims,
       startsAt: room.phase === "playing" ? (room.startedAt ?? null) : null,
       deadline: room.phase === "playing" ? room.deadline : null,
       hiddenBy: over && grid ? (room.claims.find((c) => c.word === grid.hidden)?.by ?? null) : null,
       missed: over && grid ? bestMissed(grid, claimed) : [],
-      gameId: over ? room.gameId : null,
+      gameId: over ? (room.gameId ?? null) : null,
       revealSkipped: over && !!room.revealSkipped,
       revealDone: over && !!room.revealDone,
       revealFast: !!room.revealFast,

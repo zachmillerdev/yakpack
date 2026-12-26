@@ -1,6 +1,6 @@
 // Finding a player by typing: the order they're suggested in, and the other names people type for them. The data has one
 // name each, as Transfermarkt writes it ("Daniel Carvajal").
-import type { PickOption } from "../ballpark/pickers";
+import type { PickOption } from "../../lib/pick";
 import type { Player } from "./data";
 
 /** First names and their short forms: a player with one is found by the others too ("Dani Carvajal", "Daniel Alves"). */

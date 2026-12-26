@@ -355,30 +355,6 @@
   font: 700 1rem var(--f-body);
   color: var(--amber);
 }
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 12px;
-}
-.full {
-  width: 100%;
-}
-.join {
-  display: flex;
-  align-items: end;
-  gap: 10px;
-}
-.joinField {
-  flex: 1;
-  min-width: 0;
-}
-.joinField input {
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-weight: 700 !important;
-}
-
 /* ── Room: lobby (laid out like Slice's) ─────────────────────────────── */
 
 /* Not ".panels": the panel styles above match any class with "panel" in it. */

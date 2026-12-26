@@ -6,7 +6,7 @@ import { getFilter } from "../filters";
 import { STATS, count, pickBand, type Stat } from "../settings";
 import { fetchGame } from "../lib/api";
 import { QuestionChips } from "./Parts";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Offside.module.css";
 
 /** "goals-titles-3" or "goals-only-spanish" → the question's parts (for a question since retired, too). */

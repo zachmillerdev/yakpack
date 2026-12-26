@@ -8,12 +8,12 @@ import { BET_POINTS, BET_SECONDS, BID_SECONDS, ENDING_MS, TV_RESULT_MS } from ".
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useBetchaSounds, useGoSound } from "../lib/useSounds";
 import { endingText, judgeLine, namedLine, statsLine } from "../lib/text";
-import { useTicks } from "../../ballpark/lib/useSounds";
+import { useTicks } from "../../../lib/useTicks";
 import { serverNow } from "../../../lib/rooms/clock";
 import { TvConnecting, TvJoin, TvJoinQr, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
-import Reconnecting from "../../ballpark/components/Reconnecting";
-import SoundToggle from "../../ballpark/components/SoundToggle";
-import ui from "../../ballpark/components/ui.module.css";
+import Reconnecting from "../../../lib/ui/Reconnecting";
+import SoundToggle from "../../../lib/ui/SoundToggle";
+import ui from "../../../lib/ui/ui.module.css";
 import tv from "./Tv.module.css";
 import HostCrown from "../../../lib/rooms/HostCrown";
 

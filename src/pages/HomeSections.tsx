@@ -1,24 +1,15 @@
 // The top of Yak Pack's home page: Today's puzzles (every game's daily) and Play with friends (rooms, and the TV).
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
+import { DAILY_GAMES } from "../games/list";
 import type { DailyOverview } from "../lib/apiTypes";
 import { fetchDailyOverview } from "../lib/daily/api";
 import { dailyDay } from "../lib/daily/daily";
 import { pageData, usedPageData } from "../lib/pageData";
 import { FROM_HOME } from "../lib/daily/useBackToDaily";
 import { ensureSession } from "../lib/session";
-import { CODE_PATTERN } from "../games/ballpark/protocol";
+import { CODE_PATTERN } from "../lib/rooms/protocol";
 import styles from "./YakPack.module.css";
-
-/** The games with a daily, in Yak Pack's order. */
-export const DAILY_GAMES = [
-  { slug: "slice", name: "Slice" },
-  { slug: "ballpark", name: "Ballpark" },
-  { slug: "dibs", name: "Dibs" },
-  { slug: "wildcard", name: "Wildcard" },
-  { slug: "her-name", name: "Her name" },
-  { slug: "offside", name: "Offside" },
-] as const;
 
 type Status = DailyOverview["games"][number]["status"];
 

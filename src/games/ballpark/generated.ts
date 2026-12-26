@@ -6,10 +6,11 @@
 // - Formula questions with random numbers: bell curves and the scale of the solar system (formulas.ts)
 // Shared by the browser and the room server: keep it free of browser-only code.
 import { ANIMALS } from "./animals";
-import { COUNTRIES, POPULATION_SOURCE } from "./countries";
+import { COUNTRIES, POPULATION_SOURCE } from "../../lib/data/countries";
 import { FORMULA_TEMPLATES } from "./formulas";
 import { LANGUAGES, LANGUAGES_SOURCE } from "./languages";
-import { LATEST_PRESIDENT, PRESIDENTS, PRESIDENTS_SOURCE, ordinal } from "./presidents";
+import { LATEST_PRESIDENT, PRESIDENTS, PRESIDENTS_SOURCE } from "../../lib/data/presidents";
+import { ordinal } from "../../lib/ordinal";
 import { PICKERS } from "./pickers";
 import { BY_ID, QUESTIONS, type Question } from "./questions";
 import { RELEASES } from "./releases";

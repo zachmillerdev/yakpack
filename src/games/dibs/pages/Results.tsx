@@ -10,7 +10,7 @@ import Grid from "../components/Grid";
 import { findPath } from "../solver";
 import WordLists from "../components/WordLists";
 import { DibsShell } from "../Dibs";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
 
 /**

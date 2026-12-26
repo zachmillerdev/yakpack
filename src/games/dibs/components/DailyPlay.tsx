@@ -5,9 +5,9 @@ import type { PublicGrid } from "../protocol";
 import { finishDaily, loadProgress, saveProgress, startDaily } from "../lib/api";
 import type { Verdict } from "./Grid";
 import Play, { leaveRound } from "./Play";
-import SoundToggle from "../../ballpark/components/SoundToggle";
+import SoundToggle from "../../../lib/ui/SoundToggle";
 import { useToast } from "./Words";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
 
 /**

@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
-import RecentGames from "../../ballpark/components/RecentGames";
+import RecentGames from "../../../lib/ui/RecentGames";
 import TodaysPie from "./TodaysPie";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, cleanName } from "../protocol";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Slice.module.css";
 
 interface Props {

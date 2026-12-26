@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { DibsStats } from "../../../lib/apiTypes";
 import { fetchStats } from "../lib/api";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
 
 /** The home screen's record of your games with friends: how many, and your 1st, 2nd and 3rd places. */

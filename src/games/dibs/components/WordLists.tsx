@@ -1,7 +1,7 @@
 import { HIDDEN_POINTS } from "../settings";
 import { PLAYER_COLORS } from "../protocol";
 import Words, { type ChipWord } from "./Words";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
 
 interface Props {

@@ -2,18 +2,15 @@
 // widths without errors, and every daily is there. Only looks: it plays nothing and makes no players.
 //   node scripts/smoke.mjs [--url https://yakpack.fun] [--commit <sha, to wait for its deploy>]
 import { chromium, devices } from "@playwright/test";
-import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { GAME_LIST } from "../src/games/list.ts";
 
 const { values } = parseArgs({ options: { url: { type: "string", default: "https://yakpack.fun" }, commit: { type: "string" } } });
 const site = values.url.replace(/\/$/, "");
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
 const get = (path) => fetch(site + path, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
 
-const slugs = [...readFileSync(new URL("../src/games/index.ts", import.meta.url), "utf8").matchAll(/^\s+slug: "([\w-]+)"/gm)].map(
-  (m) => m[1],
-);
-if (!slugs.length) throw new Error("No games found in src/games/index.ts");
+const slugs = GAME_LIST.map((g) => g.slug);
 
 /** Everything wrong with one page. */
 async function visitPage(browser, { device, path }) {

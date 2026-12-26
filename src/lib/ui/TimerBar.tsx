@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { serverNow } from "../../../lib/rooms/clock";
+import { serverNow } from "../rooms/clock";
 import styles from "./TimerBar.module.css";
 
 interface Props {

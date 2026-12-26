@@ -1,4 +1,4 @@
-// An old Chromium dressed as an LG TV's browser, for testing what the site looks like on a TV (README: "Testing on a
+// An old Chromium dressed as an LG TV's browser, for testing what the site looks like on a TV (docs/testing.md: "Testing on a
 // TV"). LG's 2022 TVs browse with Chromium 87, so features newer than that (aspect-ratio, color-mix, :has()...) don't
 // work there; this browser is the same version, so they don't work here either.
 //
@@ -11,7 +11,7 @@
 //   node scripts/tv/browser.mjs stop          close it
 //
 // The browser itself isn't in the repo: it's Chromium 87.0.4280 (build 812851) from Chromium's snapshot store, in
-// ~/.cache/yakpack-tv (see README for the download). It's an Intel build, so Apple Silicon Macs need Rosetta.
+// ~/.cache/yakpack-tv (see docs/testing.md for the download). It's an Intel build, so Apple Silicon Macs need Rosetta.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -29,7 +29,7 @@ const [WIDTH, HEIGHT] = [1920, 1080];
 const [command, ...args] = process.argv.slice(2);
 
 function launch(headless, url = `${SITE}/tv`) {
-  if (!existsSync(CHROMIUM)) throw new Error(`No browser at ${CHROMIUM}: see the README's "Testing on a TV".`);
+  if (!existsSync(CHROMIUM)) throw new Error(`No browser at ${CHROMIUM}: see "Testing on a TV" in docs/testing.md.`);
   mkdirSync(join(HOME, "profile"), { recursive: true });
   const flags = [
     `--user-data-dir=${join(HOME, "profile")}`,

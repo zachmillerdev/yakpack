@@ -121,6 +121,8 @@ test("the scoreboard fits 8-letter names on one line on a narrow phone", async (
   await expect(ann.getByRole("heading", { name: "Players (2/8)" })).toBeVisible();
   await ann.getByRole("button", { name: "Start game" }).first().click();
 
+  // The lobby lists the names too: wait for it to go, so it's the scoreboard that's measured.
+  await expect(ann.getByRole("heading", { name: "Players (2/8)" })).toBeHidden();
   // Neither spilling out of its column (under the hearts) nor breaking onto a second line.
   for (const name of ["Samantha", "Jonathan"]) {
     const cell = ann.getByRole("listitem").getByText(name);

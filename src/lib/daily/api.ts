@@ -1,5 +1,6 @@
 // Reading a game's dailies from the server (GET /api/<game>/daily…, see worker/index.ts), and sharing a result.
 // Each game sets this up with its own DailyInfo (Slice's in src/games/slice/lib/dailyApi.ts).
+import type { DailyGameSlug } from "../../games/list";
 import type { DailyLeftover, DailyOverview, DailyResults, DailyToday } from "../apiTypes";
 import { withTimeout } from "../timeout";
 import { topBand, topPercent } from "./daily";
@@ -7,7 +8,7 @@ import { topBand, topPercent } from "./daily";
 /** What the shared daily pages need to know about a game. */
 export interface DailyInfo {
   /** The game's address: /api/<slug>/daily, /games/<slug>. */
-  slug: "slice" | "ballpark" | "her-name" | "dibs" | "offside" | "wildcard";
+  slug: DailyGameSlug;
   /** "Slice" */
   gameName: string;
   /** "Daily pie #142" */
@@ -53,7 +54,6 @@ export interface DailyInfo {
   intro?: [icon: string, text: string][];
 }
 
-/** The top of a score scale: the most possible, or with no limit, a little above the best score anyone's got. */
 /**
  * The best possible total for one day's result: one item's best times the day's items when there's an item limit (so
  * a day with more items than today's, Ballpark's old 10-question lineups, keeps its own), else the game's max.
@@ -62,6 +62,7 @@ export function dayMax(info: DailyInfo, r: { items: unknown[] }): number | null 
   return info.max == null ? null : info.itemMax != null && r.items.length ? info.itemMax * r.items.length : info.max;
 }
 
+/** The top of a score scale: the most possible, or with no limit, a little above the best score anyone's got. */
 export function scaleMax(max: number | null, counts: [number, number][]): number {
   if (max != null) return max;
   const best = Math.max(10, ...counts.map(([s]) => s));

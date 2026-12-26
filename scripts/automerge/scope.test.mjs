@@ -36,6 +36,8 @@ test("what can automerge", () => {
   const cases = [
     ["tests", pr([unitTest, file("e2e/slice.spec.ts")])],
     ["docs", pr([file("README.md")])],
+    ["docs", pr([file("docs/slice.md")])],
+    ["fix", pr([file("src/lib/data/countries.ts", { patch: "-  population: 7,\n+  population: 8," }), questionTest], fact)],
     ["fix", pr([file("src/games/slice/components/Room.tsx"), unitTest, file("README.md")])],
     ["fix", pr([file("worker/slice-room.ts"), file("e2e/slice.spec.ts")])],
     ["fix", pr([css, file("e2e/wildcard.spec.ts")], looks)],
@@ -71,6 +73,7 @@ test("what needs Zach", () => {
     "styles outside the site": pr([file("scripts/tv/x.css"), unitTest], looks),
     "game rules": pr([file("src/games/ballpark/scoring.ts"), unitTest]),
     "a fact without a source": pr([question("+    answer: 8,"), questionTest], { ...fact, body: `See https://github.com/x ${looks.body}` }),
+    "a country without a source": pr([file("src/lib/data/countries.ts"), questionTest], { ...fact, body: "" }),
     "a fact without a test": pr([question("+    answer: 8,")], fact),
     "a new question": pr([question('+    id: "new",'), questionTest], fact),
     "a question swapped for another": pr([question('-    id: "a",\n+    id: "b",'), questionTest], fact),

@@ -5,7 +5,7 @@ import { getTheme } from "../themes";
 import { play } from "../../../lib/sound";
 import Grid from "./Grid";
 import { nameList } from "../lib/finders";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
 
 /** How long each word takes, tracing included (milliseconds): the same in every round, however many words. */

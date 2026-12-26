@@ -10,7 +10,7 @@ import { LEVEL_NAMES, fetchGame, fetchResults, rollCallName } from "../lib/daily
 import { loadWomen, type Woman, type Women } from "../women";
 import { NamedList, TierBadge } from "../components/NamingBox";
 import { HerNameShell } from "../HerName";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
 /**

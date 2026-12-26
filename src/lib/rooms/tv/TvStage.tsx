@@ -2,7 +2,7 @@
 // lobby's two ways to join; and, on the host's phone, the card that says a TV can show the room.
 import { useEffect, useState, type ReactNode } from "react";
 import QrCode from "../../QrCode";
-import ui from "../../../games/ballpark/components/ui.module.css";
+import ui from "../../ui/ui.module.css";
 import tv from "./tv.module.css";
 
 /** A TV screen is laid out at this size, then scaled to fill the TV (see useFit), so it looks the same on any TV. */

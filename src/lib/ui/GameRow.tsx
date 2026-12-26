@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import type { MyGame } from "../../../lib/apiTypes";
-import { ordinal } from "../presidents";
+import type { MyGame } from "../apiTypes";
+import { ordinal } from "../ordinal";
 import Medal from "./Medal";
 import ui from "./ui.module.css";
 import styles from "./GameRow.module.css";

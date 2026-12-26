@@ -28,5 +28,3 @@ export async function newGuest(): Promise<{ id: string; cookie: string }> {
   const { id } = (await res.json()) as { id: string };
   return { id, cookie: setCookie.split(";")[0] };
 }
-
-/** A WebSocket client: every message it gets, and a way to wait for the next one that matches. */

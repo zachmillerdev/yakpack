@@ -2,17 +2,17 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
 import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
-import RecentGames from "../ballpark/components/RecentGames";
+import RecentGames from "../../lib/ui/RecentGames";
 import { CODE_PATTERN } from "./protocol";
 import { tickets } from "./lib/useRoom";
-import FriendsCard from "./components/FriendsCard";
+import FriendsCard from "../../lib/rooms/FriendsCard";
 import Room from "./components/Room";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
-import { useFixScrollAfterKeyboard } from "../ballpark/lib/viewport";
+import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
-import { DAILY_ROUNDS, ROUND_SECONDS, TIERS } from "./settings";
+import { DAILY_ROUNDS, ROUND_SECONDS, TIERS, MAX_PLAYERS } from "./settings";
 import DailyCard from "./components/DailyCard";
-import ui from "../ballpark/components/ui.module.css";
+import ui from "../../lib/ui/ui.module.css";
 import sheet from "../../lib/daily/DailyPages.module.css";
 import styles from "./Wildcard.module.css";
 import { focusOnLoad } from "../../lib/focusOnLoad";
@@ -71,7 +71,14 @@ export default function Wildcard() {
           <DailyCard />
         </div>
         <div className={styles.homeFriends}>
-          <FriendsCard key={screen.message ?? "home"} message={screen.message} onEnterRoom={enterRoom} />
+          <FriendsCard
+            game="wildcard"
+            titleClass={styles.cardTitle}
+            about={`Everyone names an animal each round. Up to ${MAX_PLAYERS} players.`}
+            key={screen.message ?? "home"}
+            message={screen.message}
+            onEnterRoom={enterRoom}
+          />
         </div>
         <div className={styles.homeRecent}>
           <RecentGames gameType="wildcard" />

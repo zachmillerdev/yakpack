@@ -35,8 +35,9 @@
 // The API key lives in the ANTHROPIC_API_KEY secret and never reaches the browser.
 // A nightly scheduled run (see `scheduled` below and [triggers] in wrangler.toml) picks the coming week of each daily.
 import { PUZZLES, type Puzzle } from "../src/games/think-twice/puzzles";
-import { CODE_PATTERN } from "../src/games/ballpark/protocol";
-import { findRoom, openRoom } from "./room-codes";
+import { DAILY_GAMES, ROOM_GAMES, slugPattern, type DailyGameSlug, type RoomGameSlug } from "../src/games/list";
+import { CODE_PATTERN } from "../src/lib/rooms/protocol";
+import { findRoom, openRoom, switchRooms } from "./room-codes";
 import type { DailyOverview, Me } from "../src/lib/apiTypes";
 import type { Bindings, Env } from "./env";
 import { gameResult, myGames } from "./history";
@@ -77,17 +78,6 @@ export { DibsRoom } from "./dibs-room";
 export { OffsideRoom } from "./offside-room";
 export { BetchaRoom } from "./betcha-room";
 export { WildcardRoom } from "./wildcard-room";
-
-/** Games with multiplayer rooms, by the name in their address (/api/<game>/rooms). */
-const ROOM_GAMES = {
-  ballpark: (env: Env) => env.BALLPARK_ROOMS,
-  slice: (env: Env) => env.SLICE_ROOMS,
-  dibs: (env: Env) => env.DIBS_ROOMS,
-  offside: (env: Env) => env.OFFSIDE_ROOMS,
-  betcha: (env: Env) => env.BETCHA_ROOMS,
-  wildcard: (env: Env) => env.WILDCARD_ROOMS,
-} as const;
-type RoomGame = keyof typeof ROOM_GAMES;
 
 type Verdict = "correct" | "partial" | "incorrect";
 
@@ -253,28 +243,29 @@ async function createRoom(request: Request, env: Env, rooms: DurableObjectNamesp
   return code ? json({ code }) : json({ error: "no_code_available" }, 503);
 }
 
-/**
- * Every game with a daily mode, by its address (/api/slice/daily…), with the rooms its dailies are played in. Her name,
- * Dibs, Offside and Wildcard have none: their dailies run in the browser and are saved through her-name.ts, dibs.ts,
- * offside.ts and wildcard.ts.
- */
 /** Today's daily in every game, in Yak Pack's order, for its home page (GET /api/daily, and in the page itself). */
 async function homeDailies(request: Request, env: Env): Promise<DailyOverview> {
-  const games = (["slice", "ballpark", "dibs", "wildcard", "her-name", "offside"] as const).map(
-    (g) => [g, DAILY_GAMES[g].daily] as [string, DailyGame],
-  );
+  const games = DAILY_GAMES.map(({ slug }) => [slug, DAILIES[slug].daily] as [string, DailyGame]);
   return dailyOverview(env, games, await currentUser(request, env));
 }
 
-const DAILY_GAMES: Record<DailyGameName, { daily: DailyGame; rooms?: (env: Env) => DurableObjectNamespace }> = {
-  slice: { daily: SLICE_DAILY, rooms: ROOM_GAMES.slice },
-  ballpark: { daily: BALLPARK_DAILY, rooms: ROOM_GAMES.ballpark },
-  "her-name": { daily: HER_NAME_DAILY },
+/**
+ * Each game's daily, and `inRoom` if it's played in one of the game's rooms (Slice, Ballpark). The others' run in the
+ * browser and are saved through her-name.ts, dibs.ts, offside.ts and wildcard.ts.
+ */
+const DAILIES: Record<DailyGameSlug, { daily: DailyGame; inRoom?: RoomGameSlug }> = {
+  slice: { daily: SLICE_DAILY, inRoom: "slice" },
+  ballpark: { daily: BALLPARK_DAILY, inRoom: "ballpark" },
   dibs: { daily: DIBS_DAILY },
-  offside: { daily: OFFSIDE_DAILY },
   wildcard: { daily: WILDCARD_DAILY },
+  "her-name": { daily: HER_NAME_DAILY },
+  offside: { daily: OFFSIDE_DAILY },
 };
-type DailyGameName = "slice" | "ballpark" | "her-name" | "dibs" | "offside" | "wildcard";
+
+// The addresses that work the same for every game.
+const DAILY_PATH = new RegExp(`^/api/${slugPattern(DAILY_GAMES)}/daily(/.*)?$`);
+const NEW_ROOM_PATH = new RegExp(`^/api/${slugPattern(ROOM_GAMES)}/rooms$`);
+const JOIN_ROOM_PATH = new RegExp(`^/api/${slugPattern(ROOM_GAMES)}/rooms/([A-Za-z]+)/ws$`);
 
 /** Answer a WebSocket request with an error the browser can read (it can't read a refused handshake), then close. */
 function refuseSocket(error: "no_room" | "finished"): Response {
@@ -287,8 +278,8 @@ function refuseSocket(error: "no_room" | "finished"): Response {
 }
 
 /** A game's dailies: GET /api/:game/daily… (see the list at the top). Null if the address isn't one of them. */
-async function dailyRoutes(request: Request, env: Env, game: DailyGameName, rest: string): Promise<Response | null> {
-  const { daily, rooms } = DAILY_GAMES[game];
+async function dailyRoutes(request: Request, env: Env, game: DailyGameSlug, rest: string): Promise<Response | null> {
+  const { daily, inRoom } = DAILIES[game];
   if (rest === "") {
     const body = await dailyToday(env, daily, await currentUser(request, env));
     return body ? json(body) : json({ error: "not_found" }, 404);
@@ -302,7 +293,7 @@ async function dailyRoutes(request: Request, env: Env, game: DailyGameName, rest
   if (match[2] === "results") return json(await dailyResults(env, daily, day, user));
 
   // Playing: your own room for this day, set up on the first visit with the day's items.
-  if (!rooms) return null;
+  if (!inRoom) return null;
   if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return json({ error: "expected_websocket" }, 426);
   if (!user) return refuseSocket("no_room");
   const [row, finished] = await Promise.all([getDay(env, daily, day), hasFinished(env, daily.game, day, user)]);
@@ -315,7 +306,7 @@ async function dailyRoutes(request: Request, env: Env, game: DailyGameName, rest
   url.searchParams.set("name", user.displayName || "You");
   const headers = new Headers(request.headers);
   headers.set(USER_HEADER, user.id);
-  const ns = rooms(env);
+  const ns = switchRooms(env, inRoom);
   const room = ns.get(ns.idFromName(`daily:${day}:${user.id}`));
   return room.fetch(new Request(url, { method: "GET", headers }));
 }
@@ -323,7 +314,7 @@ async function dailyRoutes(request: Request, env: Env, game: DailyGameName, rest
 export default {
   /** Nightly: make sure each game's daily for today and the next week is picked (and Her name's Woman of the day). */
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    for (const { daily } of Object.values(DAILY_GAMES)) {
+    for (const { daily } of Object.values(DAILIES)) {
       const picked = ensureDays(env, daily, dailyDay(), DAYS_AHEAD + 1);
       // Her name: then each of those days' Woman of the day (her-name-featured.ts).
       ctx.waitUntil(daily === HER_NAME_DAILY ? picked.then(() => ensureFeatured(env, addDays(dailyDay(), DAYS_AHEAD))) : picked);
@@ -418,10 +409,10 @@ async function route(request: Request, env: Env): Promise<Response> {
     return game ? json({ game, code }) : json({ error: "no_room" }, 404);
   }
 
-  const daily = pathname.match(/^\/api\/(ballpark|slice|her-name|dibs|offside|wildcard)\/daily(\/.*)?$/);
+  const daily = pathname.match(DAILY_PATH);
   if (daily) {
     try {
-      const response = await dailyRoutes(request, env, daily[1] as DailyGameName, daily[2] ?? "");
+      const response = await dailyRoutes(request, env, daily[1] as DailyGameSlug, daily[2] ?? "");
       if (response) return response;
     } catch (err) {
       // Most likely the daily tables are missing: run npm run db:migrate:remote.
@@ -430,14 +421,14 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
   }
 
-  const create = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha|wildcard)\/rooms$/);
-  if (create) return createRoom(request, env, ROOM_GAMES[create[1] as RoomGame](env));
+  const create = pathname.match(NEW_ROOM_PATH);
+  if (create) return createRoom(request, env, switchRooms(env, create[1] as RoomGameSlug));
 
-  const join = pathname.match(/^\/api\/(ballpark|slice|dibs|offside|betcha|wildcard)\/rooms\/([A-Za-z]+)\/ws$/);
+  const join = pathname.match(JOIN_ROOM_PATH);
   if (join) {
     const code = join[2].toUpperCase();
     if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);
-    const rooms = ROOM_GAMES[join[1] as RoomGame](env);
+    const rooms = switchRooms(env, join[1] as RoomGameSlug);
     const room = rooms.get(rooms.idFromName(code));
     // Tell the room who this is, so it can save their games to their history. The header is set here, never
     // passed through from the browser, so nobody can claim to be someone else.

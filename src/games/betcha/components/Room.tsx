@@ -18,14 +18,14 @@ import { useNow, useRoom } from "../lib/useRoom";
 import { useBetchaSounds, useGoSound, useMissSound } from "../lib/useSounds";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
-import { useKeepTopAboveKeyboard } from "../../ballpark/lib/viewport";
-import BusyButton from "../../ballpark/components/BusyButton";
-import Reconnecting from "../../ballpark/components/Reconnecting";
-import SoundToggle from "../../ballpark/components/SoundToggle";
+import { useKeepTopAboveKeyboard } from "../../../lib/viewport";
+import BusyButton from "../../../lib/ui/BusyButton";
+import Reconnecting from "../../../lib/ui/Reconnecting";
+import SoundToggle from "../../../lib/ui/SoundToggle";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Betcha.module.css";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
@@ -264,7 +264,6 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
       <GameSwitch
         current="betcha"
         isHost={isHost}
-        tv={room.screens > 0}
         titleClass={`${styles.kicker} ${styles.cardKicker}`}
         name={
           <>

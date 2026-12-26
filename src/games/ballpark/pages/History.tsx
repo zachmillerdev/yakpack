@@ -2,11 +2,11 @@ import { useState } from "react";
 import type { MyGame } from "../../../lib/apiTypes";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { BallparkShell } from "../Ballpark";
-import GameRow from "../components/GameRow";
-import Pager, { usePaged } from "../components/Pager";
-import { useMyGames } from "../lib/useMyGames";
-import ui from "../components/ui.module.css";
-import styles from "./pages.module.css";
+import GameRow from "../../../lib/ui/GameRow";
+import Pager, { usePaged } from "../../../lib/ui/Pager";
+import { useMyGames } from "../../../lib/useMyGames";
+import ui from "../../../lib/ui/ui.module.css";
+import styles from "../../../lib/ui/pages.module.css";
 
 type Filter = "all" | "daily" | "friends";
 const FILTERS: [Filter, string][] = [

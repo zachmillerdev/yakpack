@@ -5,7 +5,7 @@ import { longDate } from "../../../lib/daily/daily";
 import TopPill from "../../../lib/daily/TopPill";
 import { dailyName, fetchQuestion, fetchToday, shareResults, type ShownQuestion } from "../lib/api";
 import { QuestionChips } from "./Parts";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Offside.module.css";
 
 /**

@@ -5,7 +5,7 @@ import { DAILY_TIMER, QUESTION_MAX, dailyQuestions } from "../dailySettings";
 import { longDate, streakLine } from "../../../lib/daily/daily";
 import { fetchToday, shareResults } from "../lib/dailyApi";
 import TopPill from "../../../lib/daily/TopPill";
-import ui from "./ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import daily from "../../../lib/daily/DailyPages.module.css";
 import styles from "./DailyCard.module.css";
 import { FieldArt } from "./AtBatField";

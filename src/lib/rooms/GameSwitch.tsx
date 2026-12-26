@@ -3,61 +3,34 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { FROM_HOME, useFromHome } from "../daily/useBackToDaily";
-import { SWITCH_GAMES, type MovedMessage, type SwitchGame } from "./switch";
-import ui from "../../games/ballpark/components/ui.module.css";
+import { ROOM_GAMES } from "../../games/list";
+import { LOGOS } from "./logos";
+import type { MovedMessage, SwitchGame } from "./switch";
+import ui from "../ui/ui.module.css";
 import styles from "./GameSwitch.module.css";
-
-/** Each game's name as its logo writes it, for its tile (coloured by GameSwitch.module.css, in the game's own look). */
-const LOGOS: Record<SwitchGame, ReactNode> = {
-  slice: "Slice",
-  ballpark: (
-    <>
-      Ball<span>park</span>
-    </>
-  ),
-  dibs: (
-    <>
-      Dib<span>s</span>
-    </>
-  ),
-  betcha: (
-    <>
-      Bet<span>cha</span>
-    </>
-  ),
-  wildcard: (
-    <>
-      Wild<span>card</span>
-    </>
-  ),
-  offside: "Offside",
-};
 
 /**
  * The lobby's Game bar, at the top: the game being played, for everyone. The host also gets Change, which opens a
  * sheet with a tile for each game (the current one marked "Playing"); picking another moves the whole room there. It's
- * one line however many games there are. `tv`: a TV's showing the room, so games without a TV screen are off ("Not on
- * TV"). `titleClass`: the game's own panel-heading style, for the sheet's title. `name`: the game's name as its logo
+ * one line however many games there are. `titleClass`: the game's own panel-heading style, for the sheet's title. `name`: the game's name as its logo
  * writes it (its colours), for the bar; its plain name otherwise.
  */
 export function GameSwitch({
   current,
   isHost,
-  tv = false,
   titleClass,
   name,
   onSwitch,
 }: {
   current: SwitchGame;
   isHost: boolean;
-  tv?: boolean;
   titleClass: string;
   name?: ReactNode;
   onSwitch: (game: SwitchGame) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [switching, setSwitching] = useState<SwitchGame | null>(null);
-  const game = SWITCH_GAMES.find((g) => g.id === current)!;
+  const game = ROOM_GAMES.find((g) => g.slug === current)!;
 
   useEffect(() => {
     if (!open) return;
@@ -69,7 +42,7 @@ export function GameSwitch({
   return (
     <>
       <section className={`${ui.panel} ${styles.bar}`} aria-label="Game">
-        <img src={`/icons/${game.id}.svg`} alt="" />
+        <img src={`/icons/${game.slug}.svg`} alt="" />
         <p>
           <span className={styles.barLabel}>Game</span>
           <strong>{name ?? game.name}</strong>
@@ -98,34 +71,27 @@ export function GameSwitch({
               </button>
             </div>
             <ul className={styles.tiles}>
-              {SWITCH_GAMES.map((g) => {
-                const playing = g.id === current;
-                const noTv = tv && !g.tv && !playing;
+              {ROOM_GAMES.map((g) => {
+                const playing = g.slug === current;
                 return (
-                  <li key={g.id}>
+                  <li key={g.slug}>
                     <button
                       type="button"
-                      className={`${styles.tile} ${styles[g.id]} ${playing ? styles.current : ""} ${noTv ? styles.off : ""}`}
+                      className={`${styles.tile} ${styles[g.slug]} ${playing ? styles.current : ""}`}
                       aria-pressed={playing}
-                      disabled={playing || noTv || switching != null}
+                      disabled={playing || switching != null}
                       onClick={() => {
-                        setSwitching(g.id);
-                        onSwitch(g.id);
+                        setSwitching(g.slug);
+                        onSwitch(g.slug);
                       }}
                     >
-                      <img src={`/icons/${g.id}.svg`} alt="" />
+                      <img src={`/icons/${g.slug}.svg`} alt="" />
                       <span>
                         <span className={styles.logo} aria-hidden="true">
-                          {LOGOS[g.id]}
+                          {LOGOS[g.slug]}
                         </span>
                         <span className={ui.srOnly}>{g.name}</span>
-                        {playing ? (
-                          <small>Playing</small>
-                        ) : noTv ? (
-                          <small>Not on TV</small>
-                        ) : switching === g.id ? (
-                          <small>Switching…</small>
-                        ) : null}
+                        {playing ? <small>Playing</small> : switching === g.slug ? <small>Switching…</small> : null}
                       </span>
                     </button>
                   </li>
@@ -176,7 +142,7 @@ export function useArrivedByMove(): MoveState | null {
 
 /** In the lobby after a move: who switched to this game (not shown to whoever did). */
 export function MovedNote({ by, game }: { by: string; game: SwitchGame }) {
-  const name = SWITCH_GAMES.find((g) => g.id === game)?.name ?? game;
+  const name = ROOM_GAMES.find((g) => g.slug === game)?.name ?? game;
   return (
     <section className={`${ui.panel} ${styles.moved}`} role="status">
       <img src={`/icons/${game}.svg`} alt="" />

@@ -7,7 +7,7 @@ import { HIDDEN_POINTS } from "../settings";
 import { getTheme } from "../themes";
 import { fetchGame } from "../lib/api";
 import Words from "./Words";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
 
 /** The day's theme, on the score card. The grid's id says it ("5-nature-185"), so it shows straight away. */

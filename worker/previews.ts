@@ -6,6 +6,7 @@
 // The images are in public/og/, 1200×630 (the size every app crops to).
 import type { Env } from "./env";
 import { PAGE_DATA_ID } from "../src/lib/pageDataId";
+import { DAILY_GAMES, ROOM_GAMES, slugPattern, type GameSlug } from "../src/games/list";
 import { preloadTags } from "./page-preloads";
 import { DAILY_ROUNDS, ROUND_SECONDS } from "../src/games/her-name/settings";
 import { DAILY_ROUNDS as WILDCARD_ROUNDS, ROUND_SECONDS as WILDCARD_SECONDS } from "../src/games/wildcard/settings";
@@ -19,8 +20,8 @@ interface Preview {
   image: string;
 }
 
-/** The games, as their links are previewed. Titles and taglines match src/games/index.ts. */
-const GAMES: Record<string, Preview & { name: string }> = {
+/** The games, as their links are previewed. */
+const GAMES: Record<GameSlug, Preview & { name: string }> = {
   ballpark: {
     name: "Ballpark",
     title: "Ballpark",
@@ -72,6 +73,7 @@ const GAMES: Record<string, Preview & { name: string }> = {
 };
 
 const ROOM_CODE = /^[A-Z]{4}$/;
+const DAILY_PAGE = new RegExp(`^/${slugPattern(DAILY_GAMES)}/daily/(\\d{4}-\\d{2}-\\d{2})$`);
 
 /** The preview for a page, or null to keep the default (the whole site's, in index.html). */
 export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
@@ -86,7 +88,7 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
 
   // The daily pages: /slice/daily/2026-11-15, /slice/old-pies, and Ballpark's /ballpark/daily/… and
   // /ballpark/past-lineups.
-  const daily = path.match(/^\/(slice|ballpark|her-name|dibs|offside|wildcard)\/daily\/(\d{4}-\d{2}-\d{2})$/);
+  const daily = path.match(DAILY_PAGE);
   if (daily) {
     const date = new Date(`${daily[2]}T12:00:00Z`);
     const day = Number.isNaN(date.getTime())
@@ -143,13 +145,13 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
   }
 
   const match = path.match(/^\/([a-z-]+)(?:\/(history|results)(?:\/([A-Za-z0-9_-]+))?)?$/);
-  const game = match && GAMES[match[1]];
+  const game = match && (GAMES as Record<string, Preview & { name: string }>)[match[1]];
   if (!game) return null;
   const [, , section, id] = match;
 
   // A room invite: /slice?room=KQTR.
   const room = url.searchParams.get("room")?.toUpperCase();
-  if (!section && room && ROOM_CODE.test(room) && match[1] !== "think-twice") {
+  if (!section && room && ROOM_CODE.test(room) && ROOM_GAMES.some((g) => g.slug === match[1])) {
     return { ...game, title: `Join my ${game.name} game`, description: `Room ${room}. Tap to join: just pick a name, no sign-up.` };
   }
   if (section === "history") return { ...game, title: `My ${game.name} games` };

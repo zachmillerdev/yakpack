@@ -1,8 +1,7 @@
 // The live site's coming dailies (worker/upcoming.ts), as SQL that makes them the local copy's dailies for today. For
 // playing tomorrow's before anyone else does: `UPCOMING=1 node e2e/serve.mjs` (serve.mjs uses this).
 
-/** Every game with a daily, as the `daily` table calls it. */
-export const DAILY_GAMES = ["ballpark", "dibs", "her-name", "offside", "slice", "wildcard"];
+import { DAILY_GAMES } from "../src/games/list.ts";
 
 const quote = (value) =>
   value == null ? "NULL" : typeof value === "number" && Number.isFinite(value) ? String(value) : `'${String(value).replaceAll("'", "''")}'`;
@@ -15,7 +14,7 @@ const insert = (table, row) => {
 
 /** `upcoming` (what the site answered), saved under `today`. */
 export function upcomingSql(upcoming, today) {
-  const missing = DAILY_GAMES.filter((game) => !upcoming.dailies.some((d) => d.game === game));
+  const missing = DAILY_GAMES.map((g) => g.slug).filter((game) => !upcoming.dailies.some((d) => d.game === game));
   if (missing.length) console.warn(`Not picked for ${upcoming.day}: ${missing.join(", ")}. The local copy will pick its own.`);
   return [
     ...upcoming.dailies.map(({ game, number, itemIds }) =>

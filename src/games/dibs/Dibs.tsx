@@ -3,13 +3,14 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
 import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
-import { useFixScrollAfterKeyboard } from "../ballpark/lib/viewport";
+import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import { CODE_PATTERN } from "./protocol";
 import { tickets } from "./lib/useRoom";
 import DailyCard from "./components/DailyCard";
-import FriendsCard from "./components/FriendsCard";
+import FriendsCard from "../../lib/rooms/FriendsCard";
 import StatsCard from "./components/StatsCard";
 import Room from "./components/Room";
+import { MAX_PLAYERS } from "./settings";
 import styles from "./Dibs.module.css";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 
@@ -68,6 +69,9 @@ export default function Dibs() {
           <StatsCard className={styles.areaStats} />
           <div className={styles.areaFriends}>
             <FriendsCard
+              game="dibs"
+              titleClass={styles.cardTitle}
+              about={`Call dibs on words before anyone else. Up to ${MAX_PLAYERS} players.`}
               key={screen.message ?? "home"}
 
               message={screen.message}

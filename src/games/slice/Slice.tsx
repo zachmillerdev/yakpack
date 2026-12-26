@@ -5,7 +5,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
 import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
-import { useFixScrollAfterKeyboard } from "../ballpark/lib/viewport";
+import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import { CODE_PATTERN } from "./protocol";
 import { tickets } from "./lib/useRoom";
 import Home from "./components/Home";

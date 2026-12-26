@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
 import DailyCard from "./DailyCard";
-import RecentGames from "./RecentGames";
+import RecentGames from "../../../lib/ui/RecentGames";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadName, saveName } from "../lib/storage";
 import { loadLeftRoom } from "../../../lib/rooms/tickets";
-import ui from "./ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Home.module.css";
 
 interface Props {

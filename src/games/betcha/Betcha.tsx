@@ -3,13 +3,14 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
 import { CODE_PATTERN } from "./protocol";
 import { tickets } from "./lib/useRoom";
-import FriendsCard from "./components/FriendsCard";
+import FriendsCard from "../../lib/rooms/FriendsCard";
 import Room from "./components/Room";
 import HelpSheet from "./components/HelpSheet";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
-import { useFixScrollAfterKeyboard } from "../ballpark/lib/viewport";
+import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import daily from "../../lib/daily/DailyPages.module.css";
+import { MAX_PLAYERS } from "./settings";
 import styles from "./Betcha.module.css";
 
 type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
@@ -51,7 +52,16 @@ export default function Betcha() {
 
   return (
     <BetchaShell banner={screen.kind === "home"} header={screen.kind !== "room"}>
-      {screen.kind === "home" && <FriendsCard key={screen.message ?? "home"} message={screen.message} onEnterRoom={enterRoom} />}
+      {screen.kind === "home" && (
+        <FriendsCard
+          game="betcha"
+          titleClass={styles.cardTitle}
+          about={`Bid on how many you can name, then prove it. 2 to ${MAX_PLAYERS} players.`}
+          key={screen.message ?? "home"}
+          message={screen.message}
+          onEnterRoom={enterRoom}
+        />
+      )}
       {screen.kind === "room" && <Room key={screen.code} code={screen.code} name={screen.name} movedBy={screen.movedBy} onExit={goHome} />}
     </BetchaShell>
   );

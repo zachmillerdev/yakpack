@@ -40,11 +40,3 @@ export function useBallparkSounds(room: RoomView | null, you: string | null, tv 
     }
   }, [room, you, tv]);
 }
-
-/** While the timer is red and you haven't answered: a tick each second, and a double tick for the last one. */
-export function useTicks(secondsLeft: number | null, active: boolean): void {
-  useEffect(() => {
-    if (!active || secondsLeft == null || secondsLeft <= 0) return;
-    play(secondsLeft === 1 ? "tickLast" : "tick");
-  }, [secondsLeft, active]);
-}

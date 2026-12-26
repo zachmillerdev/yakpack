@@ -7,7 +7,7 @@ import { DAILY_SECONDS } from "../settings";
 import { findPath } from "../solver";
 import { getTheme } from "../themes";
 import { dailyName, fetchGame, fetchResults, fetchToday, shareResults } from "../lib/api";
-import ui from "../../ballpark/components/ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
 
 /** What the face-up card shows, kept in this browser so a return visit shows it straight away. */

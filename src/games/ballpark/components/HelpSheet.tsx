@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { DAILY_QUESTIONS, DAILY_TIMER } from "../dailySettings";
-import ui from "./ui.module.css";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../../../lib/daily/DailyPages.module.css";
 import { focusOnLoad } from "../../../lib/focusOnLoad";
 
