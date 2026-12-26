@@ -9,7 +9,7 @@ import { fetchUpcoming, upcomingSql } from "./upcoming.mjs";
 const port = process.env.PORT ?? "8791";
 const persist = ".wrangler/e2e";
 const { UPCOMING, UPCOMING_FROM } = process.env;
-// First, so a wrong token fails before the slow part.
+// First, so a failure comes before the slow part.
 const coming = UPCOMING && (await fetchUpcoming({ day: UPCOMING === "1" ? undefined : UPCOMING, site: UPCOMING_FROM }));
 
 rmSync(persist, { recursive: true, force: true });

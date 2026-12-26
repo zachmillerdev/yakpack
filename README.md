@@ -211,7 +211,7 @@ The rules and data, in `src/`:
 - Slice's `middleCut.test.ts`: shortening long names.
 - `lib/rooms/clock.test.ts`: the server's clock.
 - `lib/errors.test.ts`: what a crash report says, and what isn't reported. `scripts/errors.test.mjs`: grouping errors from the logs.
-- `worker/upcoming.test.ts`: who can see the coming dailies, and which days. `scripts/upcoming.test.mjs`: loading them into a local copy.
+- `worker/upcoming.test.ts`: the coming dailies, and which days it has. `scripts/upcoming.test.mjs`: loading them into a local copy.
 
 The automerge rules: `scripts/automerge/scope.test.mjs`, which pull requests can merge by themselves and which need Zach.
 
@@ -410,10 +410,11 @@ Pause them, or read what each run did, at [claude.ai/code/routines](https://clau
 Their cloud environment needs:
 
 - **Network access:** Limited, with package managers, plus `yakpack.fun`, and `en.wikipedia.org` and `ourworldindata.org` for Slice numbers.
-- **Network secrets:** the logs token (see [Errors](#errors)), for `api.cloudflare.com` only, and `UPCOMING_TOKEN` (below), for `yakpack.fun` only. Both are Bearer tokens.
+- **Network secret:** the logs token (see [Errors](#errors)), for `api.cloudflare.com` only.
+- **GitHub:** the Claude GitHub App, with access to this repository. Without it the runs can read (it's public) but not push.
 - **Environment variables:** `LOGS_ACCOUNT`, `NODE_USE_ENV_PROXY=1` (so Node goes through the cloud's proxy) and `E2E_CHROME=/usr/bin/google-chrome`.
 
-**Tomorrow's dailies:** `UPCOMING=1 PORT=8791 node e2e/serve.mjs` runs a local copy of the site whose dailies for today are the live site's for tomorrow (`UPCOMING=2026-12-28` for another day in the coming week). It gets them from `GET /api/upcoming` (`worker/upcoming.ts`), which answers only to the `UPCOMING_TOKEN` secret and is a 404 to everyone else. The token is a long random password, saved in the Cloudflare dashboard as a **Secret** (Worker → Settings → Variables and Secrets). To run it on your own computer, put it in `.env.logs` too.
+**Tomorrow's dailies:** `UPCOMING=1 PORT=8791 node e2e/serve.mjs` runs a local copy of the site whose dailies for today are the live site's for tomorrow (`UPCOMING=2026-12-28` for another day in the coming week). It gets them from `GET /api/upcoming` (`worker/upcoming.ts`), which anyone can open: seeing a daily early is fine.
 
 ## Testing on a TV
 

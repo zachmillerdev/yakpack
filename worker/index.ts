@@ -6,7 +6,7 @@
 //   POST /api/slice/rooms                 Slice: creates a room
 //   GET  /api/slice/rooms/:code/ws        Slice: joins a room (WebSocket), handled by the SliceRoom Durable Object
 //   GET  /api/daily                       Today's daily in every game, whether you've played each, and your streak
-//   GET  /api/upcoming                    The coming dailies, only for the nightly run (upcoming.ts)
+//   GET  /api/upcoming                    The coming dailies, for the nightly run (upcoming.ts)
 //   GET  /api/rooms/:code                 Which game has an open room with this code: {game} (the home page's Join box)
 //   GET  /api/:game/daily                 Slice, Ballpark, Her name, Dibs or Offside: today's daily, your play of it, and your streak
 //   GET  /api/:game/daily/leftovers       Every earlier daily, newest first, with your plays
