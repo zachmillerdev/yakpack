@@ -41,8 +41,6 @@ const NOTE_BY_ID: Record<string, string> = {
   "habitat-name": "A kind of place it might live in its usual English name.",
   "dino-saurus": "Its usual name.",
   "dino-not-saurus": "Its usual name.",
-  "extinct-mammal": "Since 1500.",
-  extinct: "Since 1500.",
 };
 export const noteOf = (c: Category): string | undefined => NOTE_BY_ID[c.id] ?? NOTES[c.kind];
 
@@ -74,8 +72,8 @@ const COLOUR_NAMES = new Set([
 
 /**
  * Categories that feel alike, which a room's game takes as one item, then one of them: the first letters ("Starts with
- * B"), the colour words, and four kinds of place ("Animal of Kenya", a narrower kind like "Mammal of Kenya",
- * "Endangered animal of Kenya" and two-country pairs). Undefined for a category that's an item of its own.
+ * B"), the colour words, and four kinds of place ("Found in Kenya", a narrower kind like "Mammal found in Kenya",
+ * "Endangered animal found in Kenya" and two-country pairs). Undefined for a category that's an item of its own.
  */
 export function familyOf(c: Category): string | undefined {
   if (c.kind === "letter") return "letter";
