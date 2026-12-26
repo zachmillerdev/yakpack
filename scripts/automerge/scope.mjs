@@ -51,29 +51,80 @@ function patchUpdate(from, to) {
   return !!a && !!b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && Number(b[3]) > Number(a[3]);
 }
 
-/** Why these package files need Zach, or null if they only have patch updates. */
+/** A patch or minor update. Below 1.0 a minor update can break things, so only a patch counts. */
+function minorUpdate(from, to) {
+  if (patchUpdate(from, to)) return true;
+  const [a, b] = [version(from), version(to)];
+  return !!a && !!b && a[0] === b[0] && a[1] === b[1] && a[1] !== "0" && Number(b[2]) > Number(a[2]);
+}
+
+/** Any later release, to a finished version (not a beta). */
+function laterVersion(from, to) {
+  if (from === to) return true;
+  const [a, b] = [version(from?.replace(/-.*$/, "")), version(to)];
+  if (!a || !b) return false;
+  const i = [1, 2, 3].find((n) => a[n] !== b[n]);
+  return i ? Number(b[i]) > Number(a[i]) : true;
+}
+
+/** Listed as development packages, but the Worker is built with them. */
+export const BUNDLED = ["@anthropic-ai/sdk"];
+
+/** The names of the packages that end up on the live site: those, and everything they depend on. */
+function shipped({ pkg, lock }) {
+  const packages = Object.entries(lock.packages ?? {});
+  const names = new Set([...Object.keys(pkg.dependencies ?? {}), ...BUNDLED]);
+  for (const name of names) {
+    for (const [path, p] of packages) {
+      if (path !== `node_modules/${name}` && !path.endsWith(`/node_modules/${name}`)) continue;
+      for (const d of Object.keys({ ...p.dependencies, ...p.optionalDependencies })) names.add(d);
+    }
+  }
+  return names;
+}
+
+/**
+ * Why these package files need Zach, or null. What the site ships can only have patch updates. Development tools can
+ * have minor ones, and what they depend on can follow them.
+ */
 export function depsProblem(before, after) {
   const { dependencies: d1 = {}, devDependencies: v1 = {}, ...rest1 } = before.pkg;
   const { dependencies: d2 = {}, devDependencies: v2 = {}, ...rest2 } = after.pkg;
   if (JSON.stringify(rest1) !== JSON.stringify(rest2)) return "changes package.json beyond versions";
+  const ships = new Set([...shipped(before), ...shipped(after)]);
+  const [l1, l2] = [before.lock.packages ?? {}, after.lock.packages ?? {}];
+
   for (const [a, b] of [
     [d1, d2],
     [v1, v2],
   ]) {
     for (const name of new Set([...Object.keys(a), ...Object.keys(b)])) {
       if (!a[name] || !b[name]) return `adds or removes ${name}`;
-      if (!patchUpdate(a[name], b[name])) return `updates ${name} by more than a patch`;
+      // The range, and the version it really gets.
+      const path = `node_modules/${name}`;
+      const steps = [
+        [a[name], b[name]],
+        [l1[path]?.version, l2[path]?.version],
+      ];
+      const [ok, most] = ships.has(name) ? [patchUpdate, "patch"] : [minorUpdate, "minor update"];
+      if (!steps.every(([from, to]) => ok(from, to))) return `updates ${name} by more than a ${most}`;
     }
   }
+
   // The lockfile too: what the packages themselves depend on.
-  const [l1, l2] = [before.lock.packages ?? {}, after.lock.packages ?? {}];
   for (const path of new Set([...Object.keys(l1), ...Object.keys(l2)])) {
     if (path === "") continue;
     const name = path.replace(/^.*node_modules\//, "");
-    if (!l1[path] || !l2[path]) return `adds or removes ${name}`;
-    if (l1[path].version === l2[path].version && l1[path].integrity !== l2[path].integrity) return `changes ${name} without a new version`;
-    if (!patchUpdate(l1[path].version, l2[path].version)) return `updates ${name} by more than a patch`;
-    if (l2[path].resolved && !l2[path].resolved.startsWith("https://registry.npmjs.org/")) return `gets ${name} from outside npm`;
+    const [from, to] = [l1[path], l2[path]];
+    if (ships.has(name)) {
+      if (!from || !to) return `adds or removes ${name}, which the site ships`;
+      if (!patchUpdate(from.version, to.version)) return `updates ${name} by more than a patch`;
+    }
+    if (!to) continue;
+    if (from && !laterVersion(from.version, to.version)) return `moves ${name} to an older or unfinished version`;
+    if (from?.version === to.version && from.integrity !== to.integrity) return `changes ${name} without a new version`;
+    if (to.hasInstallScript && !from?.hasInstallScript) return `lets ${name} run a script when it's installed`;
+    if ((!from || to.resolved) && !to.resolved?.startsWith("https://registry.npmjs.org/")) return `gets ${name} from outside npm`;
   }
   return null;
 }
