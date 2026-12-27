@@ -22,7 +22,7 @@ The rules and data, in `src/`:
 - Wildcard (`games/wildcard/data.test.ts`): the real animal list (the ways people type an animal, what mustn't count, tiers and suits).
 - Slice's `middleCut.test.ts`: shortening long names.
 - `lib/rooms/clock.test.ts`: the server's clock.
-- `lib/errors.test.ts`: what a crash report says, and what isn't reported. `scripts/errors.test.mjs`: grouping errors from the logs.
+- `lib/errors.test.ts`: what a crash report says, and what isn't reported. `scripts/errors.test.mjs`: grouping errors from the logs, and finding one kind of crash.
 - `worker/upcoming.test.ts`: the coming dailies, and which days it has. `scripts/upcoming.test.mjs`: loading them into a local copy.
 
 - `games/list.test.ts`: the list of games against `wrangler.toml`, the routes, icons and files, so a new game can't be half added.
@@ -36,6 +36,7 @@ The Worker, in `worker/`, with a local D1 database with every migration applied 
 - `daily.test.ts`: picking days (numbering, no repeats within 21 days, Ballpark's kinds, the Daily pie's families).
 - `daily-saves.test.ts`: saving a Dibs, Offside, Wildcard or Her name Daily: the points, what's turned away, and that a day counts once.
 - `errors.test.ts`: what's logged when a page crashes, and what's turned away.
+- `crash.test.ts`: starting Claude on a new kind of crash: once each, the daily limit, no GitHub token, GitHub failing, and nothing a visitor sent in the issue.
 - `her-name-featured.test.ts`: the Woman of the day's photo and Claude's check.
 
 ## End-to-end tests

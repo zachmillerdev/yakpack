@@ -93,7 +93,7 @@ Fonts are Google Fonts copied into the repo (`src/styles/fonts/`, with `fonts.cs
 
 Cloudflare builds and deploys every push to `main`, which is every merged pull request (it runs `npm install`, then `npx wrangler deploy`, which runs `npm run build` first). If a build fails, the site keeps the last working version; the error is in the Worker's Builds tab in the Cloudflare dashboard.
 
-The API key must be saved in the Cloudflare dashboard as a **Secret** named `ANTHROPIC_API_KEY` (Worker → Settings → Variables and Secrets). Plain text variables are replaced on every deploy; secrets are not. So must `GOOGLE_CLIENT_SECRET`, for signing in.
+The API key must be saved in the Cloudflare dashboard as a **Secret** named `ANTHROPIC_API_KEY` (Worker → Settings → Variables and Secrets). Plain text variables are replaced on every deploy; secrets are not. So must `GOOGLE_CLIENT_SECRET`, for signing in, and `GITHUB_ISSUES_TOKEN`, for [starting Claude on new crashes](docs/automation.md#crash-to-fix).
 
 To change the grading model or the rate limit, edit `MODEL` or `[ratelimits.simple]` in `wrangler.toml`.
 

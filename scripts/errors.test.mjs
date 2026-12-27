@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { groupErrors } from "./errors.mjs";
+import { crashId } from "../src/lib/crash.ts";
+import { groupErrors, onlyCrash } from "./errors.mjs";
 
 const browser = (more) => ({
   timestamp: 1,
@@ -32,4 +33,15 @@ test("groups errors by kind, most frequent first, and leaves out other logs", ()
   ]);
   expect([...groups[1].builds]).toEqual(["b1", "b2"]);
   expect(groupErrors([])).toEqual([]);
+});
+
+test("finds one kind of crash by its id", async () => {
+  const events = [
+    browser({ message: "Error: 12 left" }),
+    browser({ message: "Error: 7 left", path: "/slice/daily/2026-12-27" }),
+    browser({ message: "Error: 7 left", path: "/dibs" }),
+    browser(),
+    { $metadata: { level: "error", message: "Error: 12 left" } },
+  ];
+  expect(await onlyCrash(events, await crashId("Error: 5 left", "slice"))).toEqual(events.slice(0, 2));
 });

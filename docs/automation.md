@@ -23,10 +23,11 @@ A pull request that changes how something looks shows it before and after, with 
 
 ## Scheduled runs
 
-Claude looks after the site on its own in two scheduled tasks in Claude's cloud. Each one's whole prompt is to run a skill, so changing what it does is a pull request:
+Claude looks after the site on its own in three tasks in Claude's cloud. Each one's whole prompt is to run a skill, so changing what it does is a pull request:
 
 - **Nightly** (`.claude/skills/nightly/SKILL.md`): reads the errors and failed checks, plays tomorrow's dailies on its own copy of the site, and fixes what it finds.
 - **Weekly** (`.claude/skills/weekly/SKILL.md`): plays every game, updates old Slice numbers and packages, adds missing tests, and sums up the week.
+- **Crash** (`.claude/skills/crash/SKILL.md`): starts when the site opens an issue labelled `crash`, not at a set time.
 
 Pause them, or read what each run did, at [claude.ai/code/routines](https://claude.ai/code/routines).
 
@@ -37,4 +38,16 @@ Their cloud environment needs:
 - **GitHub:** the Claude GitHub App, with access to this repository. Without it the runs can read (it's public) but not push.
 - **Environment variables:** `LOGS_ACCOUNT`, `NODE_USE_ENV_PROXY=1` (so Node goes through the cloud's proxy) and `E2E_CHROME=/usr/bin/google-chrome`.
 
-**Tomorrow's dailies:** `UPCOMING=1 PORT=8791 node e2e/serve.mjs` runs a local copy of the site whose dailies for today are the live site's for tomorrow (`UPCOMING=2026-12-28` for another day in the coming week). It gets them from `GET /api/upcoming` (`worker/upcoming.ts`), which anyone can open: seeing a daily early is fine.
+### Crash to fix
+
+The first time a new kind of crash reaches the site, it opens an issue labelled `crash` ([Errors](server.md#errors)). That starts the crash run, which checks the report against the code, reproduces it and opens a pull request with a failing test and the fix. If it can't, or it's Zach's call, it says so on the issue. Made-up crashes get closed.
+
+- **What it can cost:** at most 3 runs a day (`MAX_CRASHES_A_DAY` in `worker/errors.ts`), however many crashes anyone sends.
+- **What starts it:** the task's GitHub trigger, `issues.opened`, only for the label `crash` and issues by `zachmillerdev` (the owner of the site's token). Only people with access to the repository can add a label, so nobody else's issue starts it.
+- **Turn it off:** pause the task, or delete the `GITHUB_ISSUES_TOKEN` secret in Cloudflare.
+
+To start Claude on something else from the Worker, call `openClaudeIssue` (`worker/claude-issue.ts`) with its own label, and give that label its own skill and task.
+
+### Tomorrow's dailies
+
+`UPCOMING=1 PORT=8791 node e2e/serve.mjs` runs a local copy of the site whose dailies for today are the live site's for tomorrow (`UPCOMING=2026-12-28` for another day in the coming week). It gets them from `GET /api/upcoming` (`worker/upcoming.ts`), which anyone can open: seeing a daily early is fine.

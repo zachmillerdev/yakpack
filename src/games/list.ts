@@ -94,5 +94,8 @@ export type RoomGameSlug = Extract<Listed, { rooms: true }>["slug"];
 export const DAILY_GAMES = GAME_LIST.filter((g): g is Extract<Listed, { daily: true }> => g.daily);
 export const ROOM_GAMES = GAME_LIST.filter((g): g is Extract<Listed, { rooms: true }> => g.rooms);
 
+/** The game whose page this address is, or undefined for the rest of the site. */
+export const gameAt = (path: string): Listed | undefined => GAME_LIST.find((g) => path === `/${g.slug}` || path.startsWith(`/${g.slug}/`));
+
 /** The slugs as part of a regular expression: "(slice|ballpark|…)". */
 export const slugPattern = (games: readonly { slug: string }[]): string => `(${games.map((g) => g.slug).join("|")})`;
