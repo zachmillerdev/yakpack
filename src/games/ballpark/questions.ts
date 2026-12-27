@@ -3859,7 +3859,7 @@ export const ALL_QUESTIONS: Question[] = [
     countLabel: "nominations",
     answer: 21,
     answerText: "21",
-    explanation: "21 nominations and 3 wins. The actor with the most nominations is Jack Nicholson, with 12.",
+    explanation: "21 nominations and 3 wins. Among men, Jack Nicholson has the most, with 12.",
     source: { label: "Wikipedia, List of Academy Award records", url: "https://en.wikipedia.org/wiki/List_of_Academy_Award_records" },
   },
   {
