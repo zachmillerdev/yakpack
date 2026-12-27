@@ -56,7 +56,7 @@ To look inside: `npx wrangler d1 execute DB --local --command "SELECT * FROM gam
 
 ## Signing in with Google
 
-Everyone starts as a guest. Signing in (top-right of the home page) lets your games follow you to other devices and browsers. It isn't offered on a TV's own browser (spotted by its user agent, `src/lib/tvBrowser.ts`): a TV only shows rooms. It's Google's sign-in flow with PKCE, in `worker/auth.ts`:
+Everyone starts as a guest. Signing in (top-right of the home page, from the first visit) lets your games follow you to other devices and browsers. It isn't offered on a TV's own browser (spotted by its user agent, `src/lib/tvBrowser.ts`): a TV only shows rooms. It's Google's sign-in flow with PKCE, in `worker/auth.ts`:
 
 - `GET /api/auth/google?return=/page` sends the browser to Google, with a one-time `state` and PKCE verifier kept in a short-lived cookie (`yak_signin`).
 - `GET /api/auth/google/callback` checks `state`, trades the code for Google's ID token (server to server, with `GOOGLE_CLIENT_SECRET`), checks it's for this app and current, then goes back to the page (or adds `?signin=failed`).

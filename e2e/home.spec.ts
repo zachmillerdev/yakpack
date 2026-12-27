@@ -34,6 +34,20 @@ test("today's dailies show with the page, and come fresh within the app", async 
   expect(asked).toBe(1);
 });
 
+test("someone new can sign in, and just looking makes no guest", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/api/auth/google?return=%2F");
+  expect(await page.context().cookies()).toEqual([]);
+
+  // Not when the server didn't say who this is: they may be signed in already.
+  await page.route("**/api/me", (route) => route.fulfill({ status: 500, body: "{}" }));
+  const answered = page.waitForResponse("**/api/me");
+  await page.reload();
+  await answered;
+  await expect(page.getByRole("heading", { name: "Today's puzzles" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeHidden();
+});
+
 test("a built file that isn't there is a 404 that isn't kept", async ({ request }) => {
   const res = await request.get("/assets/missing-1234.js");
   expect(res.status()).toBe(404);

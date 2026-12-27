@@ -11,7 +11,7 @@ import styles from "./AccountButton.module.css";
  * offered on a TV's browser: a TV only shows rooms (see /tv), and signing in with a remote is no fun.
  */
 export default function AccountButton() {
-  const [me, setMe] = useState<Me | null>(null);
+  const [me, setMe] = useState<Me | null>();
   const [open, setOpen] = useState(false);
   // Deleting the account asks first, in the menu.
   const [deleting, setDeleting] = useState<"ask" | "busy" | "failed" | null>(null);
@@ -45,11 +45,11 @@ export default function AccountButton() {
     };
   }, [open]);
 
-  // Nothing until we know, so the button doesn't flash from one to the other.
-  if (!me) return null;
+  // Nothing until we know, so the button doesn't flash from one to the other. (null is an answer: someone new.)
+  if (me === undefined) return null;
   if (!open && deleting) setDeleting(null);
 
-  if (!me.account) {
+  if (!me?.account) {
     if (isTvBrowser()) return null;
     return (
       <div className={styles.account}>

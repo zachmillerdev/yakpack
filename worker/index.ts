@@ -15,7 +15,7 @@
 //   GET  /api/dibs/stats                  Dibs: your games with friends, and how often you came 1st, 2nd and 3rd
 //   POST /api/offside/daily/:day/…        Offside's Daily: start it, then save your team (offside.ts)
 //   POST /api/wildcard/daily/:day/…       Wildcard's Daily hand: start it, then save it (wildcard.ts)
-//   GET  /api/me                          Who you are. Creates a guest user and session cookie on the first visit
+//   GET  /api/me                          Who you are, or null if no one yet. POST makes you a guest first (user and session cookie)
 //   GET  /api/auth/google                 Sign in with Google (auth.ts); /api/auth/google/callback is Google's way back
 //   POST /api/auth/signout                Sign out: this browser is a fresh guest from then on
 //   POST /api/auth/delete                 Delete the account and what only it has

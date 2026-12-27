@@ -4,11 +4,14 @@
 import type { Me } from "./apiTypes";
 import { withTimeout } from "./timeout";
 
-let pending: Promise<Me | null> | null = null;
-let looked: Promise<Me | null> | null = null;
+/** Who this browser is: null if it isn't anyone yet, undefined if the server didn't say. */
+type Answer = Me | null | undefined;
+
+let pending: Promise<Answer> | null = null;
+let looked: Promise<Answer> | null = null;
 
 /** POST /api/me once per page load: makes this browser a guest if it isn't anyone yet. Never throws, or waits forever. */
-export function ensureSession(): Promise<Me | null> {
+export function ensureSession(): Promise<Answer> {
   pending ??= ask("POST").then((me) => {
     if (me) looked = Promise.resolve(me);
     else pending = null; // Try again next time.
@@ -17,14 +20,14 @@ export function ensureSession(): Promise<Me | null> {
   return pending;
 }
 
-/** GET /api/me once per page load: who this browser is, or null if it isn't anyone yet (it makes no one). */
-export function fetchMe(): Promise<Me | null> {
+/** GET /api/me once per page load: who this browser is, or null if it isn't anyone yet (it makes no one). Undefined if it failed. */
+export function fetchMe(): Promise<Answer> {
   looked ??= pending ?? ask("GET");
   return looked;
 }
 
-function ask(method: "GET" | "POST"): Promise<Me | null> {
+function ask(method: "GET" | "POST"): Promise<Answer> {
   return withTimeout((signal) => fetch("/api/me", { method, credentials: "same-origin", signal }))
-    .then((res) => (res.ok ? (res.json() as Promise<Me | null>) : null))
-    .catch(() => null);
+    .then((res) => (res.ok ? (res.json() as Promise<Me | null>) : undefined))
+    .catch(() => undefined);
 }
