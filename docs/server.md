@@ -77,7 +77,7 @@ LOGS_TOKEN=…
 LOGS_ACCOUNT=…
 ```
 
-**A new kind of crash** also starts Claude on it, within minutes: the Worker opens a GitHub issue ([Crash to fix](automation.md#crash-to-fix)). Its kind is the message without numbers and long ids, plus the game. Each kind gets one issue, ever, and only if it's from the live build, with at most 20 a day for the whole site (`MAX_CRASHES_A_DAY`). The rest wait for the nightly run. The issue is public and anyone can send a made-up crash, so it never has the message, the stack or the address: only the game and an id, a hash of the kind. `node scripts/errors.mjs --crash <id>` shows the report behind it.
+**A new kind of crash** also starts Claude on it, within minutes: the Worker opens a GitHub issue ([Crash to fix](automation.md#crash-to-fix)). Its kind is the message without numbers, long ids and built files' names, plus the game. Each kind gets one issue, ever, and only if it's from the live build, with at most 20 a day for the whole site (`MAX_CRASHES_A_DAY`). The rest wait for the nightly run. The issue is public and anyone can send a made-up crash, so it never has the message, the stack or the address: only the game and an id, a hash of the kind. `node scripts/errors.mjs --crash <id>` shows the report behind it.
 
 This needs a Cloudflare secret, `GITHUB_ISSUES_TOKEN`: a GitHub fine-grained token for this repository alone, with Issues → Read and write and nothing else. Without it, or if GitHub fails, crashes are only logged. Keep it out of `.dev.vars`, or your local copy could open real issues.
 

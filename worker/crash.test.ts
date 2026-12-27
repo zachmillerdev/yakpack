@@ -52,6 +52,16 @@ it("opens one issue for each new kind of crash", async () => {
   ]);
 });
 
+it("opens one issue when a page's code won't load, whichever file it is", async () => {
+  const message = (file: string) => `TypeError: Failed to fetch dynamically imported module: /assets/${file}`;
+  await crash({ message: message("Ballpark-D0ksBrxj.js"), path: "/ballpark" });
+  await crash({ message: message("Ballpark-gac-L2om.js"), path: "/ballpark" });
+  await crash({ message: message("History-B_x9Qzkw.js"), path: "/ballpark/history" });
+  expect(issues()).toHaveLength(1);
+  await crash({ message: "TypeError: Failed to fetch something else", path: "/ballpark" });
+  expect(issues()).toHaveLength(2);
+});
+
 it("never puts what a visitor sent in the issue", async () => {
   await crash({ message: "EVIL @someone https://evil.example", stack: "EVIL", path: "/slice/EVIL" });
   await crash({ message: "EVIL", path: "/EVIL" });
