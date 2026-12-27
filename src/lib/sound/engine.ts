@@ -148,7 +148,8 @@ export function unlock(): void {
     // of silence. Every tap, not just the first: after a reload the engine often says it's running but stays silent,
     // and one try doesn't always take (it's what tapping the sound toggle twice used to fix). Made at the engine's own
     // rate, so it isn't converted first.
-    void c.resume();
+    // (Safari refuses if the page is hidden, and the engine closed, before it has started.)
+    void c.resume().catch(() => {});
     const silence = c.createBufferSource();
     silence.buffer = c.createBuffer(1, Math.ceil(c.sampleRate / 100), c.sampleRate);
     silence.connect(c.destination);
