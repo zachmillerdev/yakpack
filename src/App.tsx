@@ -87,5 +87,7 @@ export default function App() {
 /** An old /games/… address: the same page at its new address ("/games/ballpark/history" → "/ballpark/history"). */
 function OldAddress() {
   const { pathname, search, hash } = useLocation();
-  return <Navigate replace to={`${pathname.replace(/^\/games(?=\/|$)/, "") || "/"}${search}${hash}`} />;
+  // One leading slash: "/games//slice" would leave "//slice", which is read as another site, and crashes.
+  const path = pathname.replace(/^\/games(?=\/|$)/, "").replace(/^\/+/, "/") || "/";
+  return <Navigate replace to={`${path}${search}${hash}`} />;
 }
