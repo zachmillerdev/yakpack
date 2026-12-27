@@ -334,7 +334,8 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
       {...nextTap}
     >
       {moving && <span className={ui.spinner} aria-hidden="true" />}
-      {last ? (room.daily ? "See your results" : "See final results") : "Next question"}
+      {/* In its own element: a translated page moves bare text, and the spinner couldn't go in before it. */}
+      <span>{last ? (room.daily ? "See your results" : "See final results") : "Next question"}</span>
     </button>
   );
 
