@@ -6,6 +6,7 @@ import { MAX_PLAYERS } from "../settings";
 import { loadAnimals, type Animals } from "../animals";
 import { useRoom } from "../lib/useRoom";
 import { loadSeen, rememberSeen } from "../lib/seen";
+import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
@@ -120,9 +121,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
         </span>
         <span className={r.footerRight}>
           <SoundToggle className={r.ghost} />
-          <button className={`${ui.btn} ${r.ghost} ${r.small}`} type="button" onClick={exit}>
-            Leave room
-          </button>
+          <LeaveRoom className={`${ui.btn} ${r.ghost} ${r.small}`} onLeave={exit} />
         </span>
       </div>
     </>

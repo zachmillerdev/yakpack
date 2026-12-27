@@ -158,3 +158,54 @@ test("the TV copes with far more answers than fit on it", async ({ browser }) =>
   await expect(tv.getByText(/^\+\d+ more$/)).toBeVisible();
   expect(crashes).toEqual([]);
 });
+
+test("a double tap on a bet doesn't leave the room", async ({ browser }) => {
+  const names = ["Ann", "Bob", "Cy"];
+  const phones = [await newPlayer(browser), await newPlayer(browser), await newPlayer(browser)];
+  const room = watchRoom(phones[0]!);
+  for (const [i, phone] of phones.entries()) {
+    await phone.setViewportSize({ width: 375, height: 700 });
+    await phone.goto("/betcha");
+    await phone.getByLabel("Your name").fill(names[i]!);
+    if (i) await phone.getByLabel("Join with a code").fill(room()!.code);
+    await phone.getByRole("button", { name: i ? "Join" : "Create a room" }).click();
+    await expect.poll(() => room()?.players.length).toBe(i + 1);
+  }
+  await phones[0]!.getByRole("button", { name: "Start game" }).first().click();
+  await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("bidding");
+  const { a, b } = room()!.faceoff!;
+  const phoneOf = (id: string) => phones[names.indexOf(room()!.players.find((p) => p.id === id)!.name)]!;
+  await phoneOf(a)
+    .getByRole("button", { name: /^Betcha I can name/ })
+    .click();
+  await phoneOf(b)
+    .getByRole("button", { name: /^Prove it, / })
+    .click();
+
+  // The only one betting: their bet ends the step, and the page gets shorter, with Leave room moving up.
+  const bettor = phoneOf(room()!.players.find((p) => p.id !== a && p.id !== b)!.id);
+  const bet = bettor.getByRole("button", { name: /doesn't$/ });
+  const leave = bettor.getByRole("button", { name: "Leave room" });
+  // The second tap, at a person's speed: on it, just after it's moved.
+  await leave.evaluate((el) => {
+    const top = () => el.getBoundingClientRect().top + scrollY;
+    const from = top();
+    const look = setInterval(() => {
+      if (Math.abs(top() - from) < 20) return;
+      clearInterval(look);
+      setTimeout(() => {
+        el.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 2 }));
+        el.setAttribute("data-tapped", "");
+      }, 200);
+    }, 20);
+  });
+  await bet.click();
+  await expect(leave).toHaveAttribute("data-tapped", "");
+  await bettor.waitForTimeout(500);
+  expect(room()!.players).toHaveLength(3);
+
+  // Tapped once it's still, it leaves.
+  await bettor.waitForTimeout(500);
+  await leave.click();
+  await expect.poll(() => room()!.players.length).toBe(2);
+});

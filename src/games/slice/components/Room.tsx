@@ -8,6 +8,7 @@ import Countdown from "./Countdown";
 import { HeartLossBurst } from "./Hearts";
 import Reconnecting from "../../../lib/ui/Reconnecting";
 import SoundToggle from "../../../lib/ui/SoundToggle";
+import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import ui from "../../../lib/ui/ui.module.css";
@@ -146,14 +147,13 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
           </span>
         )}
         <SoundToggle />
-        <button
+        <LeaveRoom
           className={`${ui.btn} ${styles.leave}`}
-          type="button"
-          onClick={exit}
+          onLeave={exit}
           title={room.daily ? "Come back any time to finish this pie. Leaving in the middle of a category costs a heart." : undefined}
         >
           {room.daily ? "Leave" : "Leave room"}
-        </button>
+        </LeaveRoom>
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ import Reconnecting from "../../../lib/ui/Reconnecting";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import ui from "../../../lib/ui/ui.module.css";
 import { useTap } from "../../../lib/useTap";
+import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
@@ -129,14 +130,13 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
           </span>
         )}
         <SoundToggle />
-        <button
+        <LeaveRoom
           className={`${ui.btn} ${styles.leave}`}
-          type="button"
-          onClick={exit}
+          onLeave={exit}
           title={room.daily ? "Come back any time to finish this Daily. The question you leave keeps its clock." : undefined}
         >
           {room.daily ? "Leave" : "Leave room"}
-        </button>
+        </LeaveRoom>
       </div>
     </div>
   );

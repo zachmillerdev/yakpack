@@ -5,6 +5,7 @@ import type { JoinError, RoomView } from "../protocol";
 import { MAX_PLAYERS } from "../settings";
 import { useRoom } from "../lib/useRoom";
 import { useBetchaSounds, useMissSound } from "../lib/useSounds";
+import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
@@ -104,9 +105,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
         </span>
         <span className={styles.footBtns}>
           <SoundToggle />
-          <button className={`${ui.btn} ${ui.small}`} type="button" onClick={exit}>
-            Leave room
-          </button>
+          <LeaveRoom className={`${ui.btn} ${ui.small}`} onLeave={exit} />
         </span>
       </div>
     </div>
