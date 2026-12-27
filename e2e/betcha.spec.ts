@@ -130,6 +130,45 @@ test("once someone's left, their face-offs aren't announced", async ({ browser }
   await expect(host.getByRole("button", { name: "See final standings" })).toBeVisible();
 });
 
+test("someone who joins mid-game bets on the face-off that's on, then plays", async ({ browser }) => {
+  const names = ["Ann", "Bob", "Cy"];
+  const phones = [await newPlayer(browser), await newPlayer(browser), await newPlayer(browser)];
+  const room = watchRoom(phones[0]!);
+  const enter = async (i: number) => {
+    const phone = phones[i]!;
+    await phone.goto("/betcha");
+    await phone.getByLabel("Your name").fill(names[i]!);
+    if (i) await phone.getByLabel("Join with a code").fill(room()!.code);
+    await phone.getByRole("button", { name: i ? "Join" : "Create a room" }).click();
+    await expect.poll(() => room()?.players.length).toBe(i + 1);
+  };
+  await enter(0);
+  await enter(1);
+  await phones[0]!.getByRole("button", { name: "Start game" }).first().click();
+  await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("bidding");
+  expect(room()!.faceoff!.count).toBe(1);
+  const phoneOf = (id: string) => phones[names.indexOf(room()!.players.find((p) => p.id === id)!.name)]!;
+  const { a, b, category } = room()!.faceoff!;
+  await phoneOf(a).getByRole("button", { name: "Betcha I can name 1" }).click();
+
+  await enter(2);
+  expect(room()!.faceoff).toMatchObject({ a, b, count: 3 });
+  await phoneOf(b)
+    .getByRole("button", { name: /^Prove it, / })
+    .click();
+  await phones[2]!.getByRole("button", { name: /does$/ }).click();
+  await nameThem(phoneOf(a), category.id, 1);
+  await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("result");
+  expect(room()!.players.find((p) => p.name === "Cy")!.score).toBe(2);
+
+  // Next, a face-off of their own.
+  await phones[0]!.getByRole("button", { name: /^Next: .*Cy/ }).click();
+  await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("bidding");
+  const cy = room()!.players.find((p) => p.name === "Cy")!.id;
+  expect([room()!.faceoff!.a, room()!.faceoff!.b]).toContain(cy);
+  await expect(phones[2]!.getByText(/^Face-off 2 of 3/)).toBeVisible();
+});
+
 test("long names in a face-off don't run into each other on a narrow phone", async ({ browser }) => {
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);
