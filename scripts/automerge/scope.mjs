@@ -7,7 +7,12 @@ export const CATEGORIES = ["tests", "docs", "slice-data", "deps", "fix", "revert
 /** Most lines (added + removed) an automerged change can have, outside its tests. */
 export const MAX_LINES = { "slice-data": 300, fix: 400 };
 
+/** Most lines a correction to a game's words or facts can have without a test. */
+export const MAX_UNTESTED = 10;
+
 const isTest = (path) => /^(src|worker)\/.*\.test\.ts$/.test(path) || /^e2e\/[^/]+\.spec\.ts$/.test(path);
+/** What the end-to-end tests share. A fix can change it, but it isn't a test. */
+export const isTestHelper = (path) => path === "e2e/helpers.ts";
 const isDoc = (path) => path === "README.md" || /^docs\/[^/]+\.md$/.test(path);
 const SLICE_DATA = ["categories.ts", "categories.expectations.ts", "retired.ts"].map((f) => `src/games/slice/${f}`);
 const DEPS = ["package.json", "package-lock.json"];
@@ -22,27 +27,29 @@ const NEEDS_ZACH = [
   [/^(\.github|scripts\/automerge)\/|^scripts\/smoke\.mjs$/, "changes the checks themselves"],
   [/^(CLAUDE\.md$|\.claude\/)/, "changes Claude's instructions"],
   [
-    /^worker\/(auth|session|db|env|http|index|room-routes|daily-routes)\.ts$|^src\/lib\/session\.ts$|^src\/pages\/(AccountButton|Privacy)\.tsx$/,
-    "touches sign-in, accounts or routing",
+    /^worker\/(auth|session|db|env|http)\.ts$|^src\/lib\/session\.ts$|^src\/pages\/(AccountButton|Privacy)\.tsx$/,
+    "touches sign-in, accounts or security",
   ],
   [/^worker\/(grade|her-name-featured)\.ts$/, "touches paid Claude calls"],
-  [/\/(settings|dailySettings|scoring|schedule|protocol)\.ts$|^worker\/daily\.ts$/, "touches game rules"],
-  [/^(src\/lib|worker)\/errors\.ts$/, "changes what's collected from players"],
+  [/\/(settings|dailySettings|scoring|schedule)\.ts$|^worker\/daily\.ts$/, "touches game rules"],
 ];
 
+/** The most paid runs or grades in a day (worker/errors.ts, worker/grade.ts). */
+const SPENDING = /\bMAX_\w+_A_DAY\b/;
+
 /** Built from Wikidata and the like by a script, from the lists beside it. Too long to read here. */
-const BUILT_DATA = /^src\/games\/(wildcard|her-name)\/data\/(animals|categories|women)\.json$/;
+const BUILT_DATA = /^src\/games\/(wildcard|her-name)\/data\/(animals|categories|women|featured)\.json$/;
 
 /**
  * Game content a bug fix can correct, with a source: Ballpark's questions and lists, Wildcard's animals and Her name's
- * women. Not Dibs' grids (saved games point at them by place), who counts as a woman (scripts/her-name/people.mjs) or
- * Wildcard's paid ratings (known.json).
+ * women, with the scripts that build them. Not Dibs' grids (saved games point at them by place), who counts as a woman
+ * (scripts/her-name/people.mjs), or Wildcard's paid ratings and how they make points (known.json, rate.mjs, fame.mjs).
  */
 const isContent = (path) =>
   /^src\/games\/ballpark\/(questions|animals|languages)\.ts$/.test(path) ||
   /^src\/lib\/data\/(countries|presidents)\.ts$/.test(path) ||
-  /^scripts\/wildcard\/(animals|trait-fixes)\.mjs$/.test(path) ||
-  /^scripts\/her-name\/(queries|derived)\.mjs$/.test(path) ||
+  /^scripts\/wildcard\/(animals|trait-fixes|build|categories|queries)\.mjs$/.test(path) ||
+  /^scripts\/her-name\/(queries|derived|build)\.mjs$/.test(path) ||
   path === "src/games/her-name/categories.ts" ||
   BUILT_DATA.test(path);
 
@@ -60,10 +67,12 @@ const hasSource = (body) =>
     ([, host]) => !/(^|\.)(github\.com|githubusercontent\.com|claude\.(ai|com))$/.test(host),
   );
 
-/** The ids of the questions or categories on these lines, in order. */
+/** The ids of the questions or categories on these lines, in order: `id: "bird"`, or Wildcard's `["bird", "Bird", …]`. */
 const idsOn = (lines) =>
   lines
-    .flatMap((l) => [...l.matchAll(/\bid: "([^"]+)"/g)].map((m) => m[1]))
+    .flatMap((l) =>
+      [...l.matchAll(/\bid: "([^"]+)"|^\s*\["([a-z][a-z0-9-]*)"|^\s*"([a-z][a-z0-9-]*)",$/g)].map((m) => m[1] ?? m[2] ?? m[3]),
+    )
     .sort()
     .join();
 
@@ -71,6 +80,7 @@ const idsOn = (lines) =>
 const isFixable = (path) =>
   isContent(path) ||
   isStyle(path) ||
+  isTestHelper(path) ||
   (/^(src|worker)\/.*\.tsx?$/.test(path) &&
     !SLICE_DATA.includes(path) &&
     !/\/(data|test|puzzles)\//.test(path) &&
@@ -81,6 +91,16 @@ const changedLines = (patch, sign) =>
     .split("\n")
     .filter((l) => l.startsWith(sign))
     .map((l) => l.slice(1));
+
+const isCode = (line) => /^\s*(export|import|function|const|let|return|if|for)\b/.test(line);
+
+/** Whether a fix only corrects a few lines of a game's words or facts, which a test wouldn't say more about. */
+const isSmallCorrection = (main, lines) =>
+  lines <= MAX_UNTESTED &&
+  main.every((f) => {
+    const edits = [...changedLines(f.patch, "+"), ...changedLines(f.patch, "-")];
+    return f.filename.startsWith("src/") && isContent(f.filename) && !BUILT_DATA.test(f.filename) && !!f.patch && !edits.some(isCode);
+  });
 
 /** "1.2.3", "^1.2.3" or "~1.2.3" to its parts. Null for anything else (tags, git addresses, prereleases). */
 const version = (v) => /^([\^~]?)(\d+)\.(\d+)\.(\d+)$/.exec(v ?? "")?.slice(1) ?? null;
@@ -189,8 +209,14 @@ export function classify({ title, body, branch, files, deps }) {
       if (why) reasons.add(`${why} (${path})`);
     }
     if (f.status === "removed" || f.status === "renamed") reasons.add(`removes or renames ${f.filename}`);
-    if (isTest(f.filename)) {
-      if (f.deletions > f.additions) reasons.add(`removes tests (${f.filename})`);
+    if (
+      !isTest(f.filename) &&
+      !isDoc(f.filename) &&
+      [...changedLines(f.patch, "+"), ...changedLines(f.patch, "-")].some((l) => SPENDING.test(l))
+    )
+      reasons.add(`changes a limit on spending (${f.filename})`);
+    if (isTest(f.filename) || isTestHelper(f.filename)) {
+      if (isTest(f.filename) && f.deletions > f.additions) reasons.add(`removes tests (${f.filename})`);
       if (!f.patch) reasons.add(`too big to read (${f.filename})`);
       if (changedLines(f.patch, "+").some((l) => /\.(skip|fixme|todo|only|fails?)\b/.test(l))) reasons.add(`skips tests (${f.filename})`);
     }
@@ -215,7 +241,7 @@ export function classify({ title, body, branch, files, deps }) {
     if (!title.startsWith("fix(slice): ")) reasons.add('isn\'t titled "fix(slice): …"');
     if (main.some((f) => !f.patch)) reasons.add("too big to read");
     if (edits.some((l) => /^\s*topic: /.test(l))) reasons.add("adds or removes a category");
-    if (edits.some((l) => /^\s*(export|import|function|const|let|return|if|for)\b/.test(l))) reasons.add("changes code, not only data");
+    if (edits.some(isCode)) reasons.add("changes code, not only data");
     if (!/https?:\/\/\S+/.test(body ?? "")) reasons.add("has no source link in its description");
     if (lines > MAX_LINES["slice-data"]) reasons.add(`changes ${lines} lines`);
     return reasons.size ? no(...reasons) : { category: "slice-data", reasons: [] };
@@ -224,7 +250,7 @@ export function classify({ title, body, branch, files, deps }) {
   const other = main.find((f) => !isFixable(f.filename));
   if (other) return no(`changes ${other.filename}, which isn't on the automerge list`);
   if (!/^fix(\([\w-]+\))?: /.test(title)) return no("isn't a fix");
-  if (!files.some((f) => isTest(f.filename))) return no("has no test for the fix");
+  if (!files.some((f) => isTest(f.filename)) && !isSmallCorrection(main, lines)) return no("has no test for the fix");
   if (lines > MAX_LINES.fix) return no(`changes ${lines} lines`);
 
   if (main.some((f) => isStyle(f.filename)) && !showsBeforeAndAfter(body))
@@ -240,7 +266,7 @@ export function classify({ title, body, branch, files, deps }) {
     }
     if (!f.patch) reasons.add(`too big to read (${f.filename})`);
     const [added, removed] = [changedLines(f.patch, "+"), changedLines(f.patch, "-")];
-    if (idsOn(added) !== idsOn(removed) || [...added, ...removed].some((l) => /\bretired: /.test(l)))
+    if (idsOn(added) !== idsOn(removed) || [...added, ...removed].some((l) => /\bretired: |\bRETIRED\b/.test(l)))
       reasons.add(`adds, removes or retires a question or category (${f.filename})`);
   }
   if (reasons.size) return no(...reasons);

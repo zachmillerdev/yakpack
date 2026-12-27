@@ -27,6 +27,7 @@ const css = file("src/games/wildcard/Wildcard.module.css");
 const looks = { title: "fix(wildcard): fit long names", body: `${shot("before")} ${shot("after")}` };
 const animals = file("scripts/wildcard/animals.mjs", { patch: '+  "Kudu",' });
 const builtAnimals = file("src/games/wildcard/data/animals.json", { patch: undefined });
+const wildcardRules = (patch) => file("scripts/wildcard/categories.mjs", { patch });
 const animalTest = file("src/games/wildcard/data.test.ts");
 const question = (patch) => file("src/games/ballpark/questions.ts", { patch });
 const questionTest = file("src/games/ballpark/questions.test.ts");
@@ -46,6 +47,13 @@ test("what can automerge", () => {
     ["fix", pr([animals, builtAnimals, animalTest], { ...fact, title: "fix(wildcard): count kudu" })],
     ["fix", pr([question("-    answer: 7,\n+    answer: 8,"), questionTest], fact)],
     ["fix", pr([question('-  { id: "a", answer: 7 },\n+  { id: "a", answer: 8 },'), questionTest], fact)],
+    ["fix", pr([file("src/games/slice/components/Room.tsx"), file("e2e/slice.spec.ts"), file("e2e/helpers.ts")])],
+    ["fix", pr([question('-    note: "The most is 12.",\n+    note: "Among men, the most is 12.",')], fact)],
+    ["fix", pr([file("scripts/her-name/build.mjs"), file("src/games/her-name/data/featured.json"), animalTest], fact)],
+    ["fix", pr([wildcardRules('-  ["bat", "Bats", x],\n+  ["bat", "Bat", x],'), builtAnimals, animalTest], fact)],
+    ["fix", pr([file("worker/errors.ts"), file("src/lib/errors.ts"), unitTest])],
+    ["fix", pr([file("worker/index.ts"), file("worker/room-routes.ts"), file("worker/daily-routes.ts"), unitTest])],
+    ["fix", pr([file("src/games/betcha/protocol.ts"), unitTest])],
     ["slice-data", pr([sliceData, file("src/games/slice/retired.ts", { patch: '+    topic: "cities",' })], sourced)],
     ["deps", pr(packages, { title: "chore: update vite", deps: deps("^8.3.7", "^8.3.9") })],
   ];
@@ -62,14 +70,23 @@ test("what needs Zach", () => {
     "a big fix": pr([file(code.filename, { additions: 401 }), unitTest]),
     "a migration": pr([file("migrations/0012_x.sql"), unitTest]),
     "sign-in": pr([file("worker/auth.ts"), unitTest]),
-    "a room's address": pr([file("worker/room-routes.ts"), unitTest]),
-    "a daily's address": pr([file("worker/daily-routes.ts"), unitTest]),
+    "the site's security": pr([file("worker/http.ts"), unitTest]),
+    "a new address": pr([file("worker/index.ts"), unitTest], { title: "feat(worker): add an address" }),
+    "more paid runs a day": pr([
+      file("worker/errors.ts", { patch: "-export const MAX_CRASHES_A_DAY = 3;\n+export const MAX_CRASHES_A_DAY = 20;" }),
+      unitTest,
+    ]),
+    "a helper on its own": pr([file("e2e/helpers.ts")]),
+    "a helper that skips tests": pr([
+      file("src/games/slice/components/Room.tsx"),
+      file("e2e/slice.spec.ts"),
+      file("e2e/helpers.ts", { patch: "+  test.skip();" }),
+    ]),
     "paid grading": pr([file("worker/grade.ts"), unitTest]),
     "the site's setup": pr([file("wrangler.toml")]),
     "the checks": pr([file(".github/workflows/test.yml")]),
     "the automerge rules, with their tests": pr([file("scripts/automerge/scope.mjs"), file("scripts/automerge/scope.test.mjs")]),
     "Claude's instructions": pr([file("CLAUDE.md")]),
-    "what players send": pr([file("worker/errors.ts"), unitTest]),
     "a new look": pr([css, animalTest], { ...looks, title: "feat(wildcard): new cards" }),
     "a new look with no test": pr([css], looks),
     "a new look with no screenshots": pr([css, animalTest], { ...looks, body: null }),
@@ -78,7 +95,17 @@ test("what needs Zach", () => {
     "game rules": pr([file("src/games/ballpark/scoring.ts"), unitTest]),
     "a fact without a source": pr([question("+    answer: 8,"), questionTest], { ...fact, body: `See https://github.com/x ${looks.body}` }),
     "a country without a source": pr([file("src/lib/data/countries.ts"), questionTest], { ...fact, body: "" }),
-    "a fact without a test": pr([question("+    answer: 8,")], fact),
+    "a long correction without a test": pr([file("src/games/ballpark/questions.ts", { additions: 9 })], fact),
+    "a small correction without a source": pr([question("+    answer: 8,")], { ...fact, body: null }),
+    "code in a question's file without a test": pr([question("+  if (a) b();")], fact),
+    "a small script change without a test": pr([animals], fact),
+    "how fame makes points": pr([file("scripts/wildcard/fame.mjs"), builtAnimals, animalTest], fact),
+    "a new Wildcard category": pr([wildcardRules('+  ["moth", "Moth", (c) => c.g("Moth")],'), builtAnimals, animalTest], fact),
+    "a retired Wildcard category": pr([wildcardRules('+export const RETIRED = ["bat"];'), builtAnimals, animalTest], fact),
+    "one over several lines": pr(
+      [wildcardRules('+  [\n+    "moth",\n+    "Moth",\n+    (c) => 1,\n+  ],'), builtAnimals, animalTest],
+      fact,
+    ),
     "a new question": pr([question('+    id: "new",'), questionTest], fact),
     "a question swapped for another": pr([question('-    id: "a",\n+    id: "b",'), questionTest], fact),
     "a retired question": pr([question("+    retired: true,"), questionTest], fact),

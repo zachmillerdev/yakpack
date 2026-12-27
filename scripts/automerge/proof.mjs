@@ -3,7 +3,7 @@
 //   node scripts/automerge/proof.mjs <base commit>     (changes the checked-out files: for CI)
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
-import { classify } from "./scope.mjs";
+import { classify, isTestHelper } from "./scope.mjs";
 import { run } from "./github.mjs";
 
 const { PR_TITLE: title = "", PR_BODY: body = "", PR_BRANCH: branch = "" } = process.env;
@@ -34,6 +34,10 @@ if (classify({ title, body, branch, files }).category !== "fix") {
 }
 
 const tests = files.filter((f) => /\.(test|spec)\.ts$/.test(f.filename));
+if (!tests.length) {
+  console.log("A small correction to a game's words or facts, with no test: nothing to prove.");
+  process.exit(0);
+}
 const unit = tests.filter((f) => f.filename.endsWith(".test.ts"));
 const e2e = tests.filter((f) => f.filename.endsWith(".spec.ts"));
 
@@ -52,7 +56,8 @@ function report(file, args, env = {}) {
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
 }
 
-undo(files.filter((f) => !tests.includes(f)));
+// Helpers stay: without a new one, a test would fail whether or not it shows the bug.
+undo(files.filter((f) => !tests.includes(f) && !isTestHelper(f.filename)));
 let failed = 0;
 if (unit.length) {
   const out = ".wrangler/proof-unit.json";
