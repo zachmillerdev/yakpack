@@ -119,3 +119,42 @@ test("long names in a face-off don't run into each other on a narrow phone", asy
     expect(await cell.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   }
 });
+
+test("the TV copes with far more answers than fit on it", async ({ browser }) => {
+  const tv = await newPlayer(browser);
+  const crashes: string[] = [];
+  tv.on("pageerror", (err) => crashes.push(err.message));
+  // A real room, but the TV hears of 150 answers once they're naming: more than a test could type in time.
+  const many = Array.from({ length: 150 }, (_, i) => `Answer ${i + 1}`);
+  await tv.routeWebSocket(/\/api\/betcha\//, (ws) => {
+    ws.connectToServer().onMessage((message) => {
+      const msg = String(message).startsWith("{") ? JSON.parse(String(message)) : null;
+      if (msg?.type !== "state" || msg.room.phase !== "naming") return ws.send(message);
+      Object.assign(msg.room.faceoff, { named: many, marks: many.map(() => true) });
+      ws.send(JSON.stringify(msg));
+    });
+  });
+  await tv.goto("/tv");
+  await tv.getByRole("button", { name: "Betcha" }).click();
+  const code = (await tv.getByText(/^[A-Z]{4}$/).textContent())!;
+
+  const phones = [await newPlayer(browser), await newPlayer(browser)];
+  const room = watchRoom(phones[0]!);
+  for (const [i, phone] of phones.entries()) {
+    await phone.goto("/betcha");
+    await phone.getByLabel("Your name").fill(["Ann", "Bob"][i]!);
+    await phone.getByLabel("Join with a code").fill(code);
+    await phone.getByRole("button", { name: "Join" }).click();
+    await expect(phone).toHaveURL(/\?room=/);
+  }
+  await phones[0]!.getByRole("button", { name: "Start game" }).first().click();
+  await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("bidding");
+  const first = room()!.faceoff!.a === room()!.players.find((p) => p.name === "Ann")!.id ? 0 : 1;
+  await phones[first]!.getByRole("button", { name: "Betcha I can name 1" }).click();
+  await phones[1 - first]!.getByRole("button", { name: /^Prove it, / }).click();
+
+  // The newest answers show, and the rest are counted.
+  await expect(tv.getByText("✓ Answer 150")).toBeVisible({ timeout: 10_000 });
+  await expect(tv.getByText(/^\+\d+ more$/)).toBeVisible();
+  expect(crashes).toEqual([]);
+});

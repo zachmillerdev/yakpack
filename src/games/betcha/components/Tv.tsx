@@ -392,16 +392,24 @@ function AnswerChips({
   const rank = (i: number) => (fo.marks[i] === null ? 0 : fo.marks[i] === false ? 1 : 2);
   const order = fo.named.map((_, i) => i).sort((x, y) => rank(x) - rank(y) || y - x);
   const total = order.length + slots;
-  // Starts with everything, then drops one at a time from the end until it fits (before the TV paints).
+  // Starts with everything, then halves its way to the most that fits (before the TV paints). Not one at a time:
+  // React gives up after 50 updates in a row, and there can be far more answers than that to drop.
   const fit = `${fo.named.join("\n")}|${fo.marks.join()}|${slots}`;
-  const [shown, setShown] = useState({ fit, n: total });
-  if (shown.fit !== fit) setShown({ fit, n: total });
-  const n = shown.fit === fit ? shown.n : total;
+  // `lo` are known to fit, and more than `hi` are known not to.
+  const all = { fit, lo: 0, hi: total, n: total };
+  const [shown, setShown] = useState(all);
+  if (shown.fit !== fit) setShown(all);
+  const { lo, hi, n } = shown.fit === fit ? shown : all;
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = box.current;
-    if (el && n > 0 && el.scrollHeight > el.clientHeight + 1) setShown({ fit, n: n - 1 });
-  }, [fit, n]);
+    if (!el) return;
+    const over = el.scrollHeight > el.clientHeight + 1;
+    const low = over ? lo : n;
+    const high = over ? Math.max(lo, n - 1) : hi;
+    const next = Math.ceil((low + high) / 2);
+    if (next !== n) setShown({ fit, lo: low, hi: high, n: next });
+  }, [fit, lo, hi, n]);
   const more = order.length - Math.min(n, order.length);
   return (
     <div ref={box} className={`${tv.answerChips} ${center ? tv.answerChipsCenter : ""}`}>
