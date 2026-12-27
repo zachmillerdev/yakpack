@@ -137,6 +137,9 @@ describe("the categories", () => {
       ["born-1960-1979", "Reese Witherspoon"],
       // Her birth year was once a century out on Wikidata.
       ["born-1960-1979", "Kathryn Hahn"],
+      // Hers still is (BIRTH_YEARS in scripts/her-name/people.mjs).
+      ["born-1990s", "Jane de Leon"],
+      ["born-1990-later", "Jane de Leon"],
       ["born-1990s", "Zendaya"],
       ["born-1980s", "Beyoncé"],
       ["alive-over-80", "Helen Mirren"],

@@ -70,6 +70,11 @@ export const EXCLUDE = [
   "Q335397", // Joe Sacco, the cartoonist: recorded as a trans woman, which looks like vandalism.
 ];
 
+/** Birth years Wikidata has wrong, by id. The categories asked of Wikidata by year (born-…) need a CATEGORY_FIXES too. */
+export const BIRTH_YEARS = {
+  Q65622109: 1998, // Jane de Leon, a Filipino actress: recorded as born in 1889. https://en.wikipedia.org/wiki/Jane_de_Leon
+};
+
 /**
  * Women to add to or take out of one category (by its id in queries.mjs), where Wikidata is wrong about them or a rule
  * can't tell.
@@ -104,4 +109,7 @@ export const CATEGORY_FIXES = {
   actresses: { add: ["Q19848"] },
   // Catherine the Great: born in Stettin (now Szczecin, Poland), so the Russian Empire rule leaves her out.
   russian: { add: ["Q36450"] },
+  // Jane de Leon: see BIRTH_YEARS.
+  "born-1800s": { remove: ["Q65622109"] },
+  "born-1990-later": { add: ["Q65622109"] },
 };
