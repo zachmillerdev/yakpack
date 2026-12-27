@@ -216,7 +216,10 @@ export async function servePage(request: Request, env: Env, data?: Promise<unkno
   // never answered with "not modified" from index.html's own ETag.
   if (request.method === "GET") request = new Request(request, { headers: withoutConditionals(request.headers) });
   let page = await env.ASSETS.fetch(request);
-  if (page.status === 404) page = await env.ASSETS.fetch(new Request(new URL("/", request.url), request));
+  // (Without the request's body, which the first fetch used up: a bot's POST would crash.)
+  if (page.status === 404) {
+    page = await env.ASSETS.fetch(new Request(new URL("/", request.url), { method: request.method, headers: request.headers }));
+  }
   if (request.method !== "GET" || !page.headers.get("content-type")?.includes("text/html")) return page;
 
   const url = new URL(request.url);
