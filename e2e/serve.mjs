@@ -4,6 +4,7 @@
 // With UPCOMING=1 (or a day, like 2026-12-28), today's dailies are the live site's for tomorrow (or that day): upcoming.mjs.
 import { execSync, spawn } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
+import { accountsSql } from "./accounts.mjs";
 import { fetchUpcoming, upcomingSql } from "./upcoming.mjs";
 
 const port = process.env.PORT ?? "8791";
@@ -19,11 +20,17 @@ execSync(`npx wrangler d1 migrations apply DB --local --persist-to ${persist}`, 
   env: { ...process.env, CI: "true" }, // no "are you sure?" prompt
 });
 
+/** @param {string} name @param {string} sql */
+const runSql = (name, sql) => {
+  const file = `${persist}/${name}.sql`;
+  writeFileSync(file, sql);
+  execSync(`npx wrangler d1 execute DB --local --persist-to ${persist} --file ${file} --yes`, { stdio: "inherit" });
+};
+runSql("accounts", accountsSql());
+
 if (coming) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
-  const file = `${persist}/upcoming.sql`;
-  writeFileSync(file, upcomingSql(coming, today));
-  execSync(`npx wrangler d1 execute DB --local --persist-to ${persist} --file ${file} --yes`, { stdio: "inherit" });
+  runSql("upcoming", upcomingSql(coming, today));
   console.log(`Today's dailies here are the live site's for ${coming.day}.`);
 }
 

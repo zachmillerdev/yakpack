@@ -1,6 +1,7 @@
 // Yak Pack's home page, in a real browser: today's dailies come in the page itself (worker/previews.ts), so they show
 // with it, without another trip to the server.
 import { expect } from "@playwright/test";
+import { mainButtons } from "../scripts/home-buttons.mjs";
 import { startDaily, test } from "./helpers";
 
 test("today's dailies show with the page, and come fresh within the app", async ({ page, request }) => {
@@ -37,6 +38,8 @@ test("today's dailies show with the page, and come fresh within the app", async 
 test("someone new can sign in, and just looking makes no guest", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/api/auth/google?return=%2F");
+  // What the live check looks for (scripts/smoke.mjs).
+  for (const [name, button] of Object.entries(mainButtons(page))) await expect(button, name).toBeVisible();
   expect(await page.context().cookies()).toEqual([]);
 
   // Not when the server didn't say who this is: they may be signed in already.

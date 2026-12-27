@@ -1,9 +1,10 @@
 // Checks the live site after a deploy, and once a day (.github/workflows/smoke.yml): every game's page opens at both
-// widths without errors, and every daily is there. Only looks: it plays nothing and makes no players.
+// widths without errors, the home page has its main buttons, and every daily is there. Only looks: it plays nothing and makes no players.
 //   node scripts/smoke.mjs [--url https://yakpack.fun] [--commit <sha, to wait for its deploy>]
 import { chromium, devices } from "@playwright/test";
 import { parseArgs } from "node:util";
 import { GAME_LIST } from "../src/games/list.ts";
+import { mainButtons } from "./home-buttons.mjs";
 
 const { values } = parseArgs({ options: { url: { type: "string", default: "https://yakpack.fun" }, commit: { type: "string" } } });
 const site = values.url.replace(/\/$/, "");
@@ -30,6 +31,11 @@ async function visitPage(browser, { device, path }) {
     await page.getByRole("heading").first().waitFor({ timeout: 15_000 });
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
     if ((await page.title()).startsWith("Page not found")) bad("page not found");
+    if (path === "/") {
+      for (const [name, button] of Object.entries(mainButtons(page))) {
+        await button.waitFor({ timeout: 5_000 }).catch(() => bad(`no "${name}"`));
+      }
+    }
   } catch (e) {
     bad(/** @type {Error} */ (e).message.split("\n")[0]);
   }
