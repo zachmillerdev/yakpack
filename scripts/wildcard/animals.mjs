@@ -331,7 +331,12 @@ export const ENDANGERED_ONLY_IN = {
 export const NOT_PLACES = { "African spurred tortoise": ["US"], "Sumatran tiger": ["DE", "US"], "Barbary lion": ["UG"] };
 
 // Famous animals Wikidata has no IUCN status for (subspecies, mostly): title → status item.
-export const STATUS_FIXES = { "Amur leopard": "Q219127" };
+export const STATUS_FIXES = {
+  "Amur leopard": "Q219127",
+  "Manta ray": "Q278113",
+  "Reef manta ray": "Q278113",
+  Angelshark: "Q219127",
+};
 
 // What a card shows for an animal whose article title is its Latin name, where people know it by an English one
 // (Coccinellidae → Ladybug). Animals a FAMOUS or NICKNAMES word points to show that word, unless listed here.
