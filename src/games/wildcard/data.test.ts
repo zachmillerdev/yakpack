@@ -223,6 +223,10 @@ const CASES: [string, string, string | null][] = [
   // Endangered is any threatened status: Vulnerable ones count, Near threatened ones don't.
   ["endangered", "giant panda", "Giant panda"],
   ["endangered", "cheetah", "Cheetah"],
+  // Threatened, though Wikidata has no status for them.
+  ["endangered-shark-ray", "manta ray", "Manta ray"],
+  ["endangered-shark-ray", "reef manta ray", "Reef manta ray"],
+  ["endangered-shark-ray", "angel shark", "Angelshark"],
   ["endangered-of-za", "white rhino", null],
   ["mammal-under-100g", "shrew", "Shrew"],
   ["insect-eating-mammal", "shrew", "Shrew"],
