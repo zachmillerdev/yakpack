@@ -38,4 +38,4 @@ The judge is the host, or when the host is naming, the first player sitting out,
 
 Phones show everything, so a TV isn't needed. A TV (`components/Tv.tsx`) shows the same steps big and tells the room once its result has played (`revealDone`); the host's Next waits for that, or for 5 seconds after it should have. The room's sounds play on the TV, or on every phone without one; your turn and your answers' sounds are always on your phone.
 
-Players can't join once a game's started (except to come back), a face-off with a player who's left is skipped, and games aren't saved.
+Someone who joins mid-game sits the face-off that's on out, so they can bet on it, then faces everyone in that round and each one after it (`withNewcomer` in `schedule.ts`): the game gets longer. A face-off with a player who's left is skipped, and games aren't saved.

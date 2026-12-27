@@ -22,7 +22,7 @@ import {
   ROUND_COUNTS,
 } from "../src/games/betcha/settings";
 import { CATEGORIES, checkAnswer, getCategory, totalOf } from "../src/games/betcha/categories";
-import { nextFaceoff, scheduleFor } from "../src/games/betcha/schedule";
+import { nextFaceoff, type Pairing, scheduleFor, withNewcomer } from "../src/games/betcha/schedule";
 import { isDue, type From, type GameMessage, RoomServer, type NewRoom, type RoomPlayer, type RoomState } from "./room-server";
 
 interface Player extends RoomPlayer {
@@ -58,7 +58,7 @@ interface Room extends RoomState<Player> {
   phase: Phase;
   settings: Settings;
   /** This game's face-offs and their categories, and which one we're on. */
-  schedule: { a: string; b: string }[];
+  schedule: Pairing[];
   categories: string[];
   index: number;
   /** Categories played in this room, so the next game tries others first. */
@@ -91,10 +91,19 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
     return { ...base, proved: 0, tried: 0, called: 0, bets: 0 };
   }
 
-  /** A game's face-offs are set when it starts, so nobody new can join until it's over. */
-  protected refuseNew() {
-    const { phase } = this.room!;
-    return phase === "lobby" || phase === "over" ? null : "game_in_progress";
+  /** Joining mid-game: they can bet on this face-off, and face everyone in this round and the ones after it. */
+  protected onJoined(player: Player): void {
+    const room = this.room!;
+    if (room.phase === "lobby" || room.phase === "over") return;
+    const others = this.present().filter((p) => p.id !== player.id);
+    room.schedule = withNewcomer(
+      room.schedule,
+      room.index,
+      player.id,
+      others.map((p) => p.id),
+      room.settings.rounds,
+    );
+    this.pickCategories();
   }
 
   protected onMessage(msg: GameMessage<ClientMessage>, { player, isHost, ws }: From<Player>) {
@@ -303,14 +312,20 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
       players.map((p) => p.id),
       room.settings.rounds,
     );
-    // Categories not played in this room yet come first, in a random order; then the rest.
-    const ids = CATEGORIES.map((c) => c.id);
-    const fresh = shuffle(ids.filter((id) => !room.asked.includes(id)));
-    const old = shuffle(ids.filter((id) => room.asked.includes(id)));
-    room.categories = [...fresh, ...old].slice(0, room.schedule.length);
-    room.asked = [...room.asked.filter((id) => !room.categories.includes(id)), ...room.categories].slice(-(ids.length - 1));
+    room.categories = [];
+    this.pickCategories();
     for (const p of room.players) Object.assign(p, { score: 0, proved: 0, tried: 0, called: 0, bets: 0 });
     this.startFaceoff(0);
+  }
+
+  /** A category for each face-off that hasn't one: those not played in this room yet first, in a random order. */
+  private pickCategories(): void {
+    const room = this.room!;
+    const ids = CATEGORIES.map((c) => c.id).filter((id) => !room.categories.includes(id));
+    const fresh = shuffle(ids.filter((id) => !room.asked.includes(id)));
+    const old = shuffle(ids.filter((id) => room.asked.includes(id)));
+    room.categories.push(...[...fresh, ...old].slice(0, room.schedule.length - room.categories.length));
+    room.asked = [...room.asked.filter((id) => !room.categories.includes(id)), ...room.categories].slice(-(CATEGORIES.length - 1));
   }
 
   /** Face-off `index`: its intro, before the bidding. Face-offs with someone who's left are skipped. */
@@ -480,7 +495,7 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
         ? {
             index: room.index,
             count: room.schedule.length,
-            round: Math.floor(room.index / Math.max(1, room.schedule.length / room.settings.rounds)),
+            round: sched.round,
             a: sched.a,
             b: sched.b,
             category: { id: category.id, title: category.title, total: totalOf(category) },

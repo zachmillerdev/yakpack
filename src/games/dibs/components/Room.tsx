@@ -26,7 +26,6 @@ import { Round } from "./Round";
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
   room_full: `That room is full (${MAX_PLAYERS} players).`,
-  game_in_progress: "That room's game has already started.",
   kicked: "The host removed you from the room.",
 };
 
