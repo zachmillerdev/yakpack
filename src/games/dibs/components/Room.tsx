@@ -9,6 +9,7 @@ import { statsChanged } from "../lib/api";
 import { play } from "../../../lib/sound";
 import Reconnecting from "../../../lib/ui/Reconnecting";
 import SoundToggle from "../../../lib/ui/SoundToggle";
+import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import { leaveRound } from "./Play";
@@ -173,9 +174,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
           Room <span className={styles.code}>{room.code}</span>
         </span>
         <SoundToggle />
-        <button className={`${ui.btn} ${styles.leave}`} type="button" onClick={exit}>
-          Leave room
-        </button>
+        <LeaveRoom className={`${ui.btn} ${styles.leave}`} onLeave={exit} />
       </div>
     </div>
   );

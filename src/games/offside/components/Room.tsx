@@ -4,6 +4,7 @@ import type { Answer, JoinError, RoomView, Settings, ShownPick } from "../protoc
 import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS } from "../settings";
 import { STATS_SINCE, getPlayer, questionTitle, roundOptions } from "../data";
 import { useNow, useRoom } from "../lib/useRoom";
+import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
@@ -88,9 +89,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
         <span>
           Room <span className={styles.code}>{room.code}</span>
         </span>
-        <button className={`${ui.btn} ${ui.small}`} type="button" onClick={exit}>
-          Leave room
-        </button>
+        <LeaveRoom className={`${ui.btn} ${ui.small}`} onLeave={exit} />
       </div>
     </div>
   );
