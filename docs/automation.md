@@ -42,7 +42,7 @@ Their cloud environment needs:
 
 The first time a new kind of crash reaches the site, it opens an issue labelled `crash` ([Errors](server.md#errors)). That starts the crash run, which checks the report against the code, reproduces it and opens a pull request with a failing test and the fix. If it can't, or it's Zach's call, it says so on the issue. Made-up crashes get closed.
 
-- **What it can cost:** at most 3 runs a day (`MAX_CRASHES_A_DAY` in `worker/errors.ts`), however many crashes anyone sends.
+- **What it can cost:** at most 20 runs a day (`MAX_CRASHES_A_DAY` in `worker/errors.ts`), however many crashes anyone sends.
 - **What starts it:** the task's GitHub trigger, `issues.opened`, only for the label `crash` and issues by `zachmillerdev` (the owner of the site's token). Only people with access to the repository can add a label, so nobody else's issue starts it.
 - **Turn it off:** pause the task, or delete the `GITHUB_ISSUES_TOKEN` secret in Cloudflare.
 
