@@ -55,6 +55,7 @@ These test the screens, the rooms (real WebSockets between players) and the Work
 - `betcha.spec.ts`: two players through a 2-round game (two face-offs): a bid and a "Prove it!", then a raise and the call, each time naming just enough (after an answer that isn't on the list, in a listed category), so it ends early as "Proved it", to the winner. Rooms only. Categories are random, so the test reads each face-off's category from the room's WebSocket and names answers from its list (or, in an open one, answers we know are right, so no judging).
 - `think-twice.spec.ts`: a puzzle answered and graded (the test answers `/api/grade` itself, so Claude isn't called), a hint, giving up, and progress kept after a reload.
 - `sound.spec.ts`: Slice's music, listened to on its way to the speaker, plays on when the page is hidden on a computer, and stops and comes back on a phone.
+- `home.spec.ts`: today's dailies in the page itself, Sign in for someone new (who isn't made a guest just by looking), each file asked for once, old addresses, and crash reports.
 - `helpers.ts`: a new player (their own browser session and IP), picking from a list, starting today's Daily, and choosing a lobby setting (waiting until the room has it).
 
 On a failure, `npx playwright show-trace test-results/<test>/trace.zip` steps through it. In GitHub Actions, the `e2e` job runs them and keeps the report and traces of failures for 7 days.
