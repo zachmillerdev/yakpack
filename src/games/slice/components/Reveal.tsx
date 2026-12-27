@@ -1,6 +1,7 @@
 // A category is over: every answer, and what everyone scored.
 import { useEffect, useState } from "react";
 import type { RoomView } from "../protocol";
+import Disputes from "../../../lib/ui/Disputes";
 import { useTap } from "../../../lib/useTap";
 import Pie, { AnswerList } from "./Pie";
 import VoteButtons from "./VoteButtons";
@@ -35,6 +36,10 @@ export function Reveal({ room, you, isHost, send }: { room: RoomView; you: strin
   const ranked = [...room.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   // With a TV showing the room, it has the whole pie and the scoreboard: here, just how you did.
   const tv = room.screens > 0;
+  // What you typed that didn't count. (A pick from a list can't be a right answer we didn't recognize.)
+  const rejected = category.list
+    ? []
+    : room.log.filter((e) => e.playerId === you && e.result === "wrong").map((e) => ({ guess: e.label, categoryId: category.id }));
 
   return (
     <>
@@ -82,6 +87,7 @@ export function Reveal({ room, you, isHost, send }: { room: RoomView; you: strin
             </p>
           </>
         )}
+        <Disputes game="slice" rejected={rejected} className={styles.disputes} />
         <div className={ui.row}>
           {isHost ? (
             <span className={ui.desktopAction}>{nextButton}</span>

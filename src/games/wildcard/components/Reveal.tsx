@@ -7,6 +7,8 @@ import { TvIcon } from "../../../lib/rooms/tv/TvCard";
 import PlayingCard from "./PlayingCard";
 import ui from "../../../lib/ui/ui.module.css";
 import r from "./Room.module.css";
+import type { Rejected } from "../../../lib/disputes";
+import Disputes from "../../../lib/ui/Disputes";
 import { focusOnLoad } from "../../../lib/focusOnLoad";
 import { Standings } from "./Standings";
 import { RoundHead, Seat, type Send, seats, stillMotion } from "./roomParts";
@@ -27,7 +29,20 @@ function useTvDone(room: RoomView): boolean {
   return !tv || room.revealDone || room.revealSkipped || late;
 }
 
-export function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+export function Reveal({
+  room,
+  you,
+  isHost,
+  send,
+  rejected,
+}: {
+  room: RoomView;
+  you: string;
+  isHost: boolean;
+  send: Send;
+  /** Your guesses this round that didn't count. */
+  rejected: Rejected[];
+}) {
   const tv = room.screens > 0;
   const tvDone = useTvDone(room);
   // Without a TV, each phone plays the reveal (and its sounds); with one, phones wait for it.
@@ -72,6 +87,7 @@ export function Reveal({ room, you, isHost, send }: { room: RoomView; you: strin
                   See standings
                 </button>
               ))}
+            {reveal.allFlipped && solo && <Disputes className={r.disputes} game="wildcard" rejected={rejected} />}
           </>
         )}
       </>
@@ -93,6 +109,7 @@ export function Reveal({ room, you, isHost, send }: { room: RoomView; you: strin
       ) : (
         <p className={r.waiting}>Waiting for {host?.name ?? "the host"} to go on…</p>
       )}
+      <Disputes className={r.disputes} game="wildcard" rejected={rejected} />
     </>
   );
 }

@@ -154,7 +154,7 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
         if (!category) return false;
         const checked = checkAnswer(category, msg.text, fo.namedIds);
         if (checked.kind === "miss") {
-          if (category.answers) this.notify(ws, `${msg.text.trim().slice(0, 40)} isn't on the list`, true);
+          if (category.answers) this.notify(ws, `${msg.text.trim().slice(0, 40)} isn't on the list`, true, msg.text.trim());
           return false;
         }
         if (checked.kind === "repeat") {
@@ -283,9 +283,9 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
   }
 
   /** A message to one player. `miss`: their answer didn't count, so their phone buzzes. */
-  private notify(ws: WebSocket, message: string, miss = false): void {
+  private notify(ws: WebSocket, message: string, miss = false, rejected?: string): void {
     try {
-      this.tell(ws, { type: "notice", message, ...(miss && { miss }) } satisfies ServerMessage);
+      this.tell(ws, { type: "notice", message, ...(miss && { miss }), ...(rejected && { rejected }) } satisfies ServerMessage);
     } catch {
       // Closing.
     }

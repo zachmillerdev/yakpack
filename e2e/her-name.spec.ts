@@ -3,7 +3,7 @@
 // read the list of women the browser loads and name women from it.
 import { expect, type Page, type Response } from "@playwright/test";
 import { normalizeName, type WomenFile } from "../src/games/her-name/women";
-import { startDaily, test } from "./helpers";
+import { dispute, startDaily, test } from "./helpers";
 
 interface List {
   /** Women's names, most read first, left out where an earlier woman has the same name (typing it means her). */
@@ -72,6 +72,11 @@ test("plays today's Daily roll call to its results", async ({ page }) => {
     await page.getByRole("button", { name: "Give up" }).click();
     await expect(page.getByText("Time's up!")).toBeVisible();
     await expect(page.getByText(/^2 named · /)).toBeVisible();
+    // Both that didn't count: one who isn't in the category, and one nobody knows.
+    await dispute(page, outsider);
+    // (Once is enough for a name nobody knows: it isn't about the category.)
+    if (round === 0) await dispute(page, "Qwzx Qwzx");
+    else await expect(page.getByRole("button", { name: "Qwzx Qwzx" })).toBeDisabled();
   }
 
   await page.getByRole("button", { name: "See your results" }).click();

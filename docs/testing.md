@@ -37,6 +37,7 @@ The Worker, in `worker/`, with a local D1 database with every migration applied 
 - `daily-saves.test.ts`: saving a Dibs, Offside, Wildcard or Her name Daily: the points, what's turned away, and that a day counts once.
 - `errors.test.ts`: what's logged when a page crashes, and what's turned away.
 - `crash.test.ts`: starting Claude on a new kind of crash: once each, the daily limit, no GitHub token, GitHub failing, and nothing a visitor sent in the issue.
+- `disputes.test.ts`: guesses that should have counted: how many people it takes, what's turned away, and starting Claude on one.
 - `her-name-featured.test.ts`: the Woman of the day's photo and Claude's check.
 
 ## End-to-end tests

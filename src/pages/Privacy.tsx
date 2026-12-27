@@ -25,6 +25,11 @@ export default function Privacy() {
         </p>
         <h2>When something breaks</h2>
         <p>The error, the page and your browser's type are logged for a week, so it can be fixed. It isn't linked to your account.</p>
+        <h2>Guesses that should have counted</h2>
+        <p>
+          If you tell us a guess should have counted, we keep it for 90 days. Once a few people send the same one, the guess is public,
+          without names.
+        </p>
         <h2>Everything else</h2>
         <p>No ads or tracking. Think Twice answers are graded by Claude and not kept.</p>
       </main>

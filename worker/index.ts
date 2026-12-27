@@ -23,6 +23,8 @@
 //   GET  /api/games/:id                   One finished game's full results (the shareable results page)
 //   GET  /api/me/votes?type=slice         Your likes and dislikes on one game's categories
 //   POST /api/errors                      A page's crash, for the logs, and Claude if it's a new kind (errors.ts)
+//   GET  /api/disputes                    Guesses a few people say should have counted (disputes.ts)
+//   POST /api/disputes                    Say one of yours should have: {game, categoryId, guess}
 //   POST /api/votes                       Like or dislike a category, once: {type, categoryId, vote}
 // A nightly scheduled run (see `scheduled` below and [triggers] in wrangler.toml) picks the coming week of each daily.
 import type { Me } from "../src/lib/apiTypes";
@@ -35,6 +37,7 @@ import { gameResult, myGames } from "./history";
 import { currentUser, deleteExpiredSessions, endSession, getOrCreateUser, later, touchUser, type User } from "./session";
 import { openSession, withBookmark } from "./db";
 import { deleteAccount, finishGoogle, startGoogle } from "./auth";
+import { deleteOldDisputes, disputeRoutes } from "./disputes";
 import { castVote, myVotes } from "./votes";
 import { servePage } from "./previews";
 import { reportError } from "./errors";
@@ -78,11 +81,12 @@ async function me(request: Request, env: Env): Promise<Response> {
 export default {
   /**
    * Nightly: make sure each game's daily for today and the next week is picked (and Her name's Woman of the day), and
-   * clear out old sessions.
+   * clear out old sessions and disputes.
    */
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     pickComingDays(env, ctx);
     ctx.waitUntil(deleteExpiredSessions(env));
+    ctx.waitUntil(deleteOldDisputes(env));
   },
 
   async fetch(request: Request, env: Bindings, ctx?: ExecutionContext): Promise<Response> {
@@ -198,6 +202,16 @@ async function route(request: Request, env: Env): Promise<Response> {
     } catch (err) {
       // Most likely the category_votes table is missing: run npm run db:migrate:remote.
       console.error("Couldn't read votes", err);
+      return json({ error: "server_error" }, 500);
+    }
+  }
+
+  if (pathname === "/api/disputes") {
+    try {
+      return await disputeRoutes(request, env);
+    } catch (err) {
+      // Most likely the disputes table is missing: run npm run db:migrate:remote.
+      console.error("Disputes error", err);
       return json({ error: "server_error" }, 500);
     }
   }

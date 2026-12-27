@@ -32,6 +32,8 @@ interface Props {
   /** Who counts: ranks in the round's category, or everyone (Name them all). */
   allowed?: Set<number>;
   onName: (woman: Woman) => void;
+  /** A name that didn't count: one we don't know, or (`known`) someone who isn't in the category. */
+  onReject?: (typed: string, known: boolean) => void;
   disabled?: boolean;
   /** The box's label, for screen readers. */
   label: string;
@@ -42,7 +44,7 @@ interface Props {
  * The name box: type a name, press Enter. A woman who counts is added (onName); otherwise a short note says why
  * (not on the list, not in this round's category, already named). Never suggests names.
  */
-export default function NamingBox({ women, named, allowed, onName, disabled, label, children }: Props) {
+export default function NamingBox({ women, named, allowed, onName, onReject, disabled, label, children }: Props) {
   const [text, setText] = useState("");
   const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -56,13 +58,17 @@ export default function NamingBox({ women, named, allowed, onName, disabled, lab
     if (!typed) return;
     const woman = women.find(typed);
     // A wrong guess stays in the box, to fix a typo or finish a name; one that counts (or already did) clears it.
-    if (!woman)
+    if (!woman) {
+      onReject?.(typed, false);
       return setMessage({
         text: `No one on our list goes by “${short(typed)}”.${typed.includes(" ") ? "" : " Try her full name."}`,
         bad: true,
       });
-    if (allowed && !allowed.has(woman.rank) && !named.has(woman.id))
+    }
+    if (allowed && !allowed.has(woman.rank) && !named.has(woman.id)) {
+      onReject?.(typed, true);
       return setMessage({ text: `${woman.name} isn't on the list.`, bad: true });
+    }
     if (named.has(woman.id)) setMessage({ text: `${woman.name} is already on your list 💕` });
     else {
       onName(woman);

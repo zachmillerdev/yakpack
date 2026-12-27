@@ -8,6 +8,7 @@ import { useBetchaSounds, useMissSound } from "../lib/useSounds";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
+import { useRejected } from "../../../lib/useRejected";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import { MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import ui from "../../../lib/ui/ui.module.css";
@@ -44,6 +45,13 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   useScrollToTopOn(room ? `${room.faceoff?.index ?? -1}:${ending ? "naming" : room.phase}` : null);
   useBetchaSounds(room, you);
   useMissSound(notice);
+  // Your answers that weren't on the list, for the face-off's result.
+  const [rejected, reject] = useRejected(`${room?.faceoff?.index}:${room?.faceoff?.category.id}`);
+  const [heard, setHeard] = useState(notice);
+  if (heard !== notice) {
+    setHeard(notice);
+    if (notice?.rejected && room?.faceoff) reject(notice.rejected, room.faceoff.category.id);
+  }
   const inRoom = !!room;
   useEffect(() => {
     if (inRoom) forgetLeftRoom("betcha:left");
@@ -90,7 +98,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
           {room.phase === "betting" && <Betting {...ctx} />}
           {(room.phase === "naming" || ending) && <Naming {...ctx} notice={notice} ending={ending} />}
           {room.phase === "judging" && !ending && <Judging {...ctx} />}
-          {room.phase === "result" && !ending && <Result {...ctx} />}
+          {room.phase === "result" && !ending && <Result {...ctx} rejected={rejected} />}
         </div>
       )}
       {room.phase === "over" && (

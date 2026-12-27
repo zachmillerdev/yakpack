@@ -39,6 +39,15 @@ export async function startDaily(page: Page, game: string) {
   await page.getByRole("button", { name: "Start" }).click();
 }
 
+/** At a round's end: says `guess`, which didn't count, should have (lib/ui/Disputes.tsx), and sees it's been sent. */
+export async function dispute(page: Page, guess: string) {
+  const asked = page.getByRole("group", { name: "Guesses that didn't count" });
+  const tap = asked.getByRole("button", { name: guess });
+  await tap.click();
+  await expect(asked.getByText("Thanks! We'll check it.")).toBeVisible();
+  await expect(tap).toBeDisabled();
+}
+
 /** Taps a lobby setting and waits until the room has it (it shows as picked once the room says so). */
 export async function choose(setting: Locator) {
   await setting.click();

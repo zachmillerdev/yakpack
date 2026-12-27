@@ -1110,3 +1110,8 @@
     animation: none;
   }
 }
+
+/* The category's over: your guesses that didn't count (lib/ui/Disputes.tsx). */
+.disputes {
+  margin: 4px 0 18px;
+}

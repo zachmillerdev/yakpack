@@ -243,6 +243,7 @@ export function mergeStatements(env: Env, from: string, to: string): D1PreparedS
     ...move("ballpark_guesses"),
     ...move("daily_plays"),
     ...move("category_votes"),
+    ...move("disputes"),
     ...move("think_twice_progress"),
     ...move("her_name_named"),
     db.prepare("UPDATE users SET merged_into = ? WHERE id = ?").bind(to, from),
@@ -264,7 +265,7 @@ export async function deleteAccount(request: Request, env: Env): Promise<Respons
     db.prepare("PRAGMA defer_foreign_keys = on"),
     // A Daily has one player, so its whole game goes (its players and guesses with it).
     mine("DELETE FROM games WHERE id IN (SELECT game_id FROM daily_plays WHERE user_id = ?)"),
-    ...["daily_plays", "category_votes", "think_twice_progress", "her_name_named", "sessions"].map((table) =>
+    ...["daily_plays", "category_votes", "disputes", "think_twice_progress", "her_name_named", "sessions"].map((table) =>
       mine(`DELETE FROM ${table} WHERE user_id = ?`),
     ),
     // Guests that became part of it (mergeStatements) have nothing left but their sessions, which sign in as it.

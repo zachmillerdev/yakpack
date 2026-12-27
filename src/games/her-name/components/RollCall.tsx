@@ -8,6 +8,8 @@ import { introSeen, rememberIntro } from "../../../lib/daily/intro";
 import { pickTagNames, saveTagNames } from "../lib/cardNames";
 import NamingBox, { NamedList, TierBadge, lifespan } from "./NamingBox";
 import { preloadMusic, startMusic, stopMusic } from "../../../lib/sound";
+import Disputes from "../../../lib/ui/Disputes";
+import { useRejected } from "../../../lib/useRejected";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
@@ -122,6 +124,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
     [setProgress],
   );
 
+  const [rejected, reject] = useRejected(`${day}:${progress?.round}`);
   const now = useNow(progress?.phase === "play");
   // A round is over once its time runs out. Worked out here rather than stored, so a reload after the time's up
   // lands on the round's summary too.
@@ -272,6 +275,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
               named={new Set(progress.named[progress.round])}
               allowed={allowed}
               onName={add}
+              onReject={(typed, known) => reject(typed, known ? (category?.id ?? null) : null)}
               label={`Name a woman: ${category?.title}`}
             />
           </div>
@@ -337,6 +341,11 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
             <TierBadge woman={deepest} />
           </div>
           {lifespan(deepest) && <p className={styles.note}>{lifespan(deepest)}</p>}
+        </section>
+      )}
+      {rejected.length > 0 && (
+        <section className={ui.panel}>
+          <Disputes game="her-name" rejected={rejected} />
         </section>
       )}
       {last ? (

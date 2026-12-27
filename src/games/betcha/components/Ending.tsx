@@ -4,6 +4,8 @@ import type { Faceoff, RoomView } from "../protocol";
 import { ENDING_MS, TV_RESULT_MS } from "../settings";
 import { endingText, namedLine } from "../lib/text";
 import { useNow } from "../lib/useRoom";
+import type { Rejected } from "../../../lib/disputes";
+import Disputes from "../../../lib/ui/Disputes";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Betcha.module.css";
 import { CategoryTitle, colorOf, type Ctx, Dot, nameOf, player, VsBar } from "./roomParts";
@@ -98,7 +100,7 @@ function useTvDone(room: RoomView): boolean {
   return !tv || room.revealDone || late;
 }
 
-export function Result({ room, fo, you, isHost, send }: Ctx) {
+export function Result({ room, fo, you, isHost, send, rejected }: Ctx & { rejected: Rejected[] }) {
   const tvDone = useTvDone(room);
   const r = fo.result!;
   const namer = player(room, fo.namer);
@@ -178,6 +180,7 @@ export function Result({ room, fo, you, isHost, send }: Ctx) {
             </div>
           </div>
         )}
+        <Disputes game="betcha" rejected={rejected} />
         <div className={styles.startRow}>
           {isHost ? (
             <button

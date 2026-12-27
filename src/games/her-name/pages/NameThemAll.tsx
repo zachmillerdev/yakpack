@@ -7,6 +7,8 @@ import { fetchNamed, flushNamed, queueNamed, type Named } from "../lib/list";
 import NamingBox, { NamedList } from "../components/NamingBox";
 import { HerNameShell } from "../HerName";
 import { startMusic, stopMusic } from "../../../lib/sound";
+import Disputes from "../../../lib/ui/Disputes";
+import { useRejected } from "../../../lib/useRejected";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
@@ -30,6 +32,7 @@ export default function NameThemAll() {
   const [allChips, setAllChips] = useState(false);
   const [filter, setFilter] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
+  const [rejected, reject] = useRejected("all");
 
   useEffect(() => {
     let cancelled = false;
@@ -135,7 +138,15 @@ export default function NameThemAll() {
             </div>
           </div>
           <div className={styles.barBox}>
-            <NamingBox women={women} named={new Set(named.keys())} onName={add} label="Name a woman" />
+            <NamingBox
+              women={women}
+              named={new Set(named.keys())}
+              onName={add}
+              onReject={(typed) => reject(typed, null)}
+              label="Name a woman"
+            />
+            {/* No round to end here, so just the last few, under the box. */}
+            <Disputes game="her-name" rejected={rejected.slice(-3)} className={styles.disputes} />
           </div>
         </section>
 

@@ -4,7 +4,7 @@
 import { expect, type Page } from "@playwright/test";
 import { getCategory } from "../src/games/betcha/categories";
 import type { RoomView } from "../src/games/betcha/protocol";
-import { choose, newPlayer, test } from "./helpers";
+import { choose, dispute, newPlayer, test } from "./helpers";
 
 /** The room as this page last heard it. */
 function watchRoom(page: Page): () => RoomView | null {
@@ -86,6 +86,7 @@ test("two players bid, call Prove it! and name them, through to the final standi
     // Enough named: it ends there, and they score their bid.
     for (const page of [ann, bob]) await expect(page.getByText("Proved it", { exact: true })).toBeVisible({ timeout: 10_000 });
     await expect(bob.getByText("Waiting for Ann to go on…")).toBeVisible();
+    if (getCategory(fo.category.id)?.answers) await dispute(namer, "Qwzx");
     await ann.getByRole("button", { name: faceoff === 0 ? /^Next: / : "See final standings" }).click();
   }
 

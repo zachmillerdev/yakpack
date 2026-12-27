@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import type { RoomView } from "../protocol";
 import { getCategory, noteOf } from "../categories";
 import type { Animals } from "../animals";
-import { missText, useNow } from "../lib/guess";
+import { disputeFor, missText, useNow } from "../lib/guess";
 import { useTicks } from "../../../lib/useTicks";
 import { play } from "../../../lib/sound";
 import { TvIcon } from "../../../lib/rooms/tv/TvCard";
@@ -22,12 +22,15 @@ export function Round({
   send,
   animals,
   failed,
+  onReject,
 }: {
   room: RoomView;
   you: string;
   send: Send;
   animals: Animals | null;
   failed: boolean;
+  /** A guess that didn't count, for the end of the round. */
+  onReject: (guess: string, categoryId: string | null) => void;
 }) {
   const categoryId = room.category!;
   const category = getCategory(categoryId);
@@ -50,6 +53,8 @@ export function Round({
     const g = animals.judge(typed, categoryId);
     if (g.result !== "counted") {
       setMiss(missText(g));
+      const disputed = disputeFor(g, categoryId);
+      if (disputed !== undefined) onReject(typed, disputed);
       setShake((n) => n + 1);
       return;
     }

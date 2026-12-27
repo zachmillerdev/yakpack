@@ -1589,3 +1589,9 @@ button.sound.sound {
     columns: 3;
   }
 }
+
+/* Your guesses that didn't count, centred like the rest of the table. */
+.disputes {
+  justify-content: center;
+  text-align: center;
+}

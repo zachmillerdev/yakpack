@@ -1,0 +1,60 @@
+/* Guesses that didn't count, to tap any that should have (Disputes.tsx). Quiet: most rounds, nobody needs it. */
+.disputes {
+  min-width: 0;
+}
+
+.ask {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.guesses {
+  display: flex;
+  justify-content: inherit;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guess {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1.5px solid var(--line);
+  border-color: color-mix(in srgb, var(--muted) 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--chalk);
+  font: 600 0.88rem var(--f-body);
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+.guess:hover:not(:disabled) {
+  border-color: var(--amber);
+}
+
+.guess:disabled {
+  cursor: default;
+}
+
+.sent {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.said {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.said:not(:empty) {
+  margin-top: 8px;
+}
+
+.failed {
+  color: var(--bad);
+}

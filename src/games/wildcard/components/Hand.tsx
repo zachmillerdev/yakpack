@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import { getCategory, noteOf } from "../categories";
 import { loadAnimals, type Animals } from "../animals";
-import { missText, useNow } from "../lib/guess";
+import { disputeFor, missText, useNow } from "../lib/guess";
 import { rememberSeen } from "../lib/seen";
 import { MAX_ROUND_POINTS, ROUND_SECONDS, type TierIndex } from "../settings";
 import { finishHand, startHand, tierFromPoints, type SavedRound } from "../lib/dailyApi";
@@ -10,6 +10,8 @@ import PlayingCard from "./PlayingCard";
 import SuitIcon from "./SuitIcon";
 import { CategoryCard } from "./RoundParts";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
+import Disputes from "../../../lib/ui/Disputes";
+import { useRejected } from "../../../lib/useRejected";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import { useTicks } from "../../../lib/useTicks";
 import { keepAwake, play, prepare, type SoundName } from "../../../lib/sound";
@@ -101,6 +103,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
   const [typed, setTyped] = useState("");
   const [miss, setMiss] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
+  const [rejected, reject] = useRejected(`${day}:${progress?.round}`);
   const input = useRef<HTMLInputElement>(null);
   // Every sound of the hand recorded up front, and the speaker kept awake between them (a phone otherwise switches it
   // off in the gaps, and the card's notes come out late), as in Dibs' rounds.
@@ -224,6 +227,8 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
     if (g.result !== "counted") {
       play("notWord", { volume: 0.6 });
       setMiss(missText(g));
+      const disputed = disputeFor(g, categoryId);
+      if (disputed !== undefined) reject(typed, disputed);
       setShake((n) => n + 1);
       return;
     }
@@ -387,6 +392,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
               );
             })}
           </div>
+          {answered && <Disputes className={styles.disputes} game="wildcard" rejected={rejected} />}
         </div>
       </div>
     </div>

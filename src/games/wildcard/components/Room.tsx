@@ -9,6 +9,7 @@ import { loadSeen, rememberSeen } from "../lib/seen";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
+import { useRejected } from "../../../lib/useRejected";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import { play } from "../../../lib/sound";
 import { MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
@@ -66,6 +67,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       cancelled = true;
     };
   }, []);
+  const [rejected, reject] = useRejected(`${room?.index}:${room?.category}`);
   const inRoom = !!room;
   useEffect(() => {
     if (inRoom) forgetLeftRoom("wildcard:left");
@@ -107,9 +109,9 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {(room.phase === "round" || room.phase === "reveal") && (
         <div className={r.play}>
           {room.phase === "round" ? (
-            <Round key={room.index} room={room} you={you} send={send} animals={animals} failed={failed} />
+            <Round key={room.index} room={room} you={you} send={send} animals={animals} failed={failed} onReject={reject} />
           ) : (
-            <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} />
+            <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} rejected={rejected} />
           )}
         </div>
       )}

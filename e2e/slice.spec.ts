@@ -1,9 +1,11 @@
 // Slice, played in a real browser against the real Worker: a room with two players taking turns from start to finish,
 // and a Daily pie played to its results.
 import { expect, type Page } from "@playwright/test";
-import { choose, newPlayer, pickFromList, startDaily, test } from "./helpers";
+import { choose, dispute, newPlayer, pickFromList, startDaily, test } from "./helpers";
 
 let tries = 0;
+/** The nonsense typed this category, for the Daily test. */
+const typedOnes: string[] = [];
 /**
  * Takes a guess on your turn: a nonsense answer, or (for a pick-from-a-list category) a different suggestion each
  * time, so it may be right. Waits for the guess to count: the turn moving on, or the category ending. Gives up quietly
@@ -21,8 +23,10 @@ async function guess(page: Page) {
         await pickFromList(page, pick, tries++);
         await pick.press("Enter", { timeout: 3000 });
       } else {
-        await free.fill(`Qwzx ${String.fromCharCode(97 + (tries++ % 26))}`, { timeout: 3000 });
+        const answer = `Qwzx ${String.fromCharCode(97 + (tries++ % 26))}`;
+        await free.fill(answer, { timeout: 3000 });
         await free.press("Enter", { timeout: 3000 });
+        typedOnes.push(answer);
       }
       // It counts once the turn moves on: the box goes, or empties for your next turn when you're alone. (Read
       // without waiting, since it may be gone.)
@@ -92,10 +96,16 @@ test("two players take turns through a room's game to the final results", async 
 
 test("plays today's Daily pie to its results", async ({ page }) => {
   test.setTimeout(120_000);
+  typedOnes.length = 0;
   await startDaily(page, "slice");
   for (let round = 1; round <= 5; round++) {
     await expect(page.getByLabel(`Category ${round} of 5`)).toBeVisible();
     await playCategory([page], page);
+    // Typed answers can be disputed; picks from a list can't.
+    const typed = page.getByRole("group", { name: "Guesses that didn't count" }).getByRole("button");
+    if (typedOnes.length) await dispute(page, (await typed.first().textContent())!);
+    else await expect(typed).toHaveCount(0);
+    typedOnes.length = 0;
     await page
       .getByRole("button", { name: round < 5 ? "Next category" : "See your results" })
       .first()

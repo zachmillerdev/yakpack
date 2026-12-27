@@ -966,3 +966,8 @@ button.chip[aria-pressed="true"] {
     padding: 0 26px 22px;
   }
 }
+
+/* Name them all: names that didn't count, under the box (lib/ui/Disputes.tsx). */
+.disputes {
+  margin: 10px 4px 0;
+}

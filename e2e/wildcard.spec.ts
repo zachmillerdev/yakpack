@@ -3,7 +3,7 @@
 import { expect, type Page } from "@playwright/test";
 import file from "../src/games/wildcard/data/animals.json" with { type: "json" };
 import { parseAnimals, type AnimalsFile } from "../src/games/wildcard/animals";
-import { choose, newPlayer, startDaily, test } from "./helpers";
+import { choose, dispute, newPlayer, startDaily, test } from "./helpers";
 
 /** The animal list, as the browser loads it (imported here: it's too big for the browser's response cache). */
 const animals = parseAnimals(file as unknown as AnimalsFile);
@@ -69,6 +69,7 @@ test("two players play a room from the lobby to the final points", async ({ brow
     for (const page of [ann, bob]) await expect(page.getByText(`Round ${round} of 5`).first()).toBeVisible();
     const category = categories[round - 1];
     const mine = answerFor(category);
+    if (round === 1) await guess(ann, "Qwzx qwzx");
     await guess(ann, mine.name);
     // Locked in, and hidden: Bob sees only that Ann has answered.
     await expect(ann.getByText("Locked in", { exact: true })).toBeVisible();
@@ -82,6 +83,10 @@ test("two players play a room from the lobby to the final points", async ({ brow
     if (bob.viewportSize()!.width > 520) await expect(shown).toBeVisible();
     else await expect(shown).toBeHidden();
     await expect(bob.getByText("Waiting for Ann to go on…")).toBeVisible();
+    // Only whoever typed it is asked, and only that round.
+    if (round === 1) await dispute(ann, "Qwzx qwzx");
+    else await expect(ann.getByText("Should any of these have counted?")).toHaveCount(0);
+    await expect(bob.getByText("Should any of these have counted?")).toHaveCount(0);
     await ann.getByRole("button", { name: round < 5 ? "Next round" : "See the winner" }).click();
   }
 
@@ -136,6 +141,7 @@ test("plays today's Daily hand to its results", async ({ page }) => {
     await guess(page, answer.name);
     await expect(page.getByText(`+${judged.points}`).first()).toBeVisible();
     await expect(page.getByText(`${total} points so far`)).toBeVisible();
+    if (round === 0) await dispute(page, "Qwzx qwzx");
   }
 
   await page.getByRole("button", { name: "See your results" }).click();

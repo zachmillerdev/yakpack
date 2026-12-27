@@ -139,6 +139,6 @@ export type ServerMessage =
   | { type: "welcome"; playerId: string; token: string }
   | { type: "state"; room: RoomView; you: string; now?: number }
   | { type: "error"; error: JoinError }
-  /** `miss`: your answer didn't count (already named, or not on the list). */
-  | { type: "notice"; message: string; miss?: boolean }
+  /** `miss`: your answer didn't count (already named, or not on the list). `rejected`: what you typed, if it's not on the list. */
+  | { type: "notice"; message: string; miss?: boolean; rejected?: string }
   | MovedMessage;

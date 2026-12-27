@@ -23,11 +23,12 @@ A pull request that changes how something looks shows it before and after, with 
 
 ## Scheduled runs
 
-Claude looks after the site on its own in three tasks in Claude's cloud. Each one's whole prompt is to run a skill, so changing what it does is a pull request:
+Claude looks after the site on its own in four tasks in Claude's cloud. Each one's whole prompt is to run a skill, so changing what it does is a pull request:
 
 - **Nightly** (`.claude/skills/nightly/SKILL.md`): reads the errors and failed checks, plays tomorrow's dailies on its own copy of the site, and fixes what it finds.
 - **Weekly** (`.claude/skills/weekly/SKILL.md`): plays every game, updates old Slice numbers and packages, adds missing tests, and sums up the week.
 - **Crash** (`.claude/skills/crash/SKILL.md`): starts when the site opens an issue labelled `crash`, not at a set time.
+- **Disputes** (`.claude/skills/disputes/SKILL.md`): starts when the site opens an issue labelled `disputed-guess`.
 
 Pause them, or read what each run did, at [claude.ai/code/routines](https://claude.ai/code/routines).
 
@@ -45,6 +46,14 @@ The first time a new kind of crash reaches the site, it opens an issue labelled 
 - **What it can cost:** at most 3 runs a day (`MAX_CRASHES_A_DAY` in `worker/errors.ts`), however many crashes anyone sends.
 - **What starts it:** the task's GitHub trigger, `issues.opened`, only for the label `crash` and issues by `zachmillerdev` (the owner of the site's token). Only people with access to the repository can add a label, so nobody else's issue starts it.
 - **Turn it off:** pause the task, or delete the `GITHUB_ISSUES_TOKEN` secret in Cloudflare.
+
+### Should have counted
+
+Where a round or category ends, Slice (typed categories), Betcha (listed ones), Wildcard and Her name show your guesses that didn't count, to tap any that should have (`src/lib/ui/Disputes.tsx`). Once 3 people send the same one, the site opens an issue labelled `disputed-guess`. That starts the disputes run, which checks the guesses against sources and opens a pull request with the alias and a test for each that should count. Three people agreeing doesn't make it right.
+
+- **What it can cost:** at most 1 run a day (`MAX_RUNS_A_DAY` in `worker/disputes.ts`). It checks every guess that's waiting.
+- **What starts it:** a GitHub trigger like the crash run's, for the label `disputed-guess`. It uses the same secret.
+- **What's public:** the issue has only an id. `GET /api/disputes` lists the guesses 3 people sent in the last 30 days, without who.
 
 To start Claude on something else from the Worker, call `openClaudeIssue` (`worker/claude-issue.ts`) with its own label, and give that label its own skill and task.
 

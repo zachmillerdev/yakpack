@@ -17,8 +17,8 @@ export type ServerMessage<View, Err> =
   | { type: "welcome"; playerId: string; token: string }
   | { type: "state"; room: View; you: string; /** The server's clock as it was sent (see clock.ts). */ now?: number }
   | { type: "error"; error: Err }
-  /** `miss`: an answer of yours that didn't count (a phone plays a sound for it). */
-  | { type: "notice"; message: string; miss?: boolean }
+  /** `miss`: an answer of yours that didn't count (a phone plays a sound for it). `rejected`: that answer, if it isn't on the list. */
+  | { type: "notice"; message: string; miss?: boolean; rejected?: string }
   /** The room saved the game: the database bookmark to read from from now on (worker/db.ts). */
   | SavedMessage
   | MovedMessage;
@@ -30,7 +30,7 @@ export interface RoomConnection<View, Client, Err> {
   /** Set when the server refused us or removed us. The connection stays closed. */
   error: Err | null;
   /** The latest message the server sent just to you (like "Already taken"), with when it arrived. */
-  notice: { message: string; at: number; miss?: boolean } | null;
+  notice: { message: string; at: number; miss?: boolean; rejected?: string } | null;
   /** Something you sent hasn't been confirmed by the server yet (usually for a split second). */
   sending: boolean;
   send: (msg: Client) => void;
@@ -111,7 +111,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
   const [you, setYou] = useState<string | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [error, setError] = useState<Err | null>(null);
-  const [notice, setNotice] = useState<{ message: string; at: number; miss?: boolean } | null>(null);
+  const [notice, setNotice] = useState<{ message: string; at: number; miss?: boolean; rejected?: string } | null>(null);
   const [moved, setMoved] = useState<MovedMessage | null>(null);
   const socket = useRef<WebSocket | null>(null);
   const stopped = useRef(false);
@@ -232,7 +232,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
           setError(msg.error);
           setStatus("closed");
         } else if (msg.type === "notice") {
-          setNotice({ message: msg.message, at: Date.now(), miss: msg.miss });
+          setNotice({ message: msg.message, at: Date.now(), miss: msg.miss, rejected: msg.rejected });
         } else if (msg.type === "saved") {
           // So the pages opened next (like the results) read a database copy that already has the game.
           document.cookie = bookmarkCookie(msg.bookmark);
