@@ -1,5 +1,5 @@
 // Messages between a Dibs player's browser and the room server (with friends), over a WebSocket. Shared by both sides.
-import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { ReadyCheck, RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
 import type { MovedMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
 export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../../lib/rooms/protocol";
@@ -76,6 +76,8 @@ export interface RoomView {
   revealFast: boolean;
   /** A TV has finished playing this round's reveal: phones waiting for it show the standings now, in step with it. */
   revealDone: boolean;
+  /** Between games: who's ready for the next one. */
+  ready: ReadyCheck | null;
   /** How many TVs are showing the room (see /tv). While there's one, it plays the reveal and the room's sounds. */
   screens: number;
 }
@@ -83,9 +85,7 @@ export interface RoomView {
 export type ClientMessage =
   | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
-  | { type: "start" }
   | { type: "claim"; word: string }
-  | { type: "playAgain" }
   /** Back to the lobby (to change the settings). */
   | { type: "lobby" }
   | { type: "skipReveal" }

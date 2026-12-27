@@ -22,6 +22,7 @@ import { FINAL_SECONDS, useFinalTicks } from "./Play";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
 import tv from "./Tv.module.css";
+import { ReadyMark, ReadyScore, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 
 /** How loud the music is during the reveal, as a share of usual. */
@@ -139,7 +140,6 @@ const dot = (p: PublicPlayer | undefined) => (
 );
 
 function TvLobby({ room }: { room: RoomView }) {
-  const host = room.players.find((p) => p.isHost);
   const { mode, size, seconds } = room.settings;
   return (
     <div className={tv.lobby}>
@@ -150,13 +150,13 @@ function TvLobby({ room }: { room: RoomView }) {
             {dot(p)}
             {p.name}
             {p.isHost && <HostCrown />}
+            <ReadyMark check={room.ready} id={p.id} />
           </li>
         ))}
       </ul>
-      <p className={tv.foot}>
-        {host ? `Waiting for ${host.name} to start` : "Waiting for players"} · {size}×{size} grid · {seconds / 60} min ·{" "}
-        {mode === "share" ? "everyone scores what they find" : "a surprise theme"}
-      </p>
+      <TvReady room={room} className={tv.foot}>
+        {size}×{size} grid · {seconds / 60} min · {mode === "share" ? "everyone scores what they find" : "a surprise theme"}
+      </TvReady>
     </div>
   );
 }
@@ -260,7 +260,6 @@ function TvOver({ room }: { room: RoomView }) {
   const ranked = [...room.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   const top = ranked[0];
   const tie = ranked.length > 1 && ranked[1].score === top?.score;
-  const host = room.players.find((p) => p.isHost);
   const finders = hiddenFinders(room);
   const share = room.settings.mode === "share";
   let place = 0;
@@ -304,12 +303,14 @@ function TvOver({ room }: { room: RoomView }) {
                   {p.name}
                   {share && <small className={styles.standSub}>{shareLine(room, p.id)}</small>}
                 </span>
-                <span className={styles.pts}>{p.score}</span>
+                <ReadyScore check={room.ready} id={p.id}>
+                  <span className={styles.pts}>{p.score}</span>
+                </ReadyScore>
               </li>
             );
           })}
         </ol>
-        <p className={tv.waiting}>Waiting for {host?.name ?? "the host"} to start the next game…</p>
+        <TvReady room={room} className={tv.waiting} />
       </div>
     </div>
   );

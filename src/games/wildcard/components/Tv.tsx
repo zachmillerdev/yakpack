@@ -13,6 +13,7 @@ import { play, prepare, type SoundName } from "../../../lib/sound";
 import { TvConnecting, TvJoin, TvJoinQr, TvLeave, TvStage } from "../../../lib/rooms/tv/TvStage";
 import Reconnecting from "../../../lib/ui/Reconnecting";
 import SoundToggle from "../../../lib/ui/SoundToggle";
+import { ReadyMark, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import PlayingCard from "./PlayingCard";
 import TimerBar from "../../../lib/ui/TimerBar";
@@ -104,7 +105,6 @@ const dot = (p: PublicPlayer) => (
 );
 
 function TvLobby({ room }: { room: RoomView }) {
-  const host = room.players.find((p) => p.isHost);
   const { rounds, seconds } = room.settings;
   return (
     <div className={tv.center}>
@@ -115,13 +115,13 @@ function TvLobby({ room }: { room: RoomView }) {
             {dot(p)}
             {p.name}
             {p.isHost && <HostCrown />}
+            <ReadyMark check={room.ready} id={p.id} />
           </li>
         ))}
       </ul>
-      <p className={tv.foot}>
-        {host ? `Waiting for ${host.name} to start` : "Waiting for players"} · {rounds} rounds ·{" "}
-        {seconds ? `${seconds}s each` : "no time limit"}
-      </p>
+      <TvReady room={room} className={tv.foot}>
+        {rounds} rounds · {seconds ? `${seconds}s each` : "no time limit"}
+      </TvReady>
     </div>
   );
 }
@@ -211,6 +211,7 @@ function TvFinal({ room }: { room: RoomView }) {
         <Standings room={room} you="" title="Final points" final />
         <BestAnswers room={room} you="" />
       </div>
+      <TvReady room={room} className={tv.foot} />
     </div>
   );
 }

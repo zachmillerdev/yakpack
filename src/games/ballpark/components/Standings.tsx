@@ -3,6 +3,8 @@ import Medal, { medalPlaces } from "../../../lib/ui/Medal";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Standings.module.css";
+import { ReadyMark } from "../../../lib/rooms/Ready";
+import type { ReadyCheck } from "../../../lib/rooms/protocol";
 import HostCrown from "../../../lib/rooms/HostCrown";
 
 interface Props {
@@ -21,10 +23,23 @@ interface Props {
   medals?: boolean;
   /** In the lobby: change your own name (Edit on your row). */
   onRename?: (name: string) => void;
+  /** Between games: who's ready for the next one. */
+  ready?: ReadyCheck | null;
 }
 
 /** The scoreboard: everyone's total, highest first. */
-export default function Standings({ players, you, outOf, title = "Scoreboard", showAnswered, onKick, lobby, medals, onRename }: Props) {
+export default function Standings({
+  players,
+  you,
+  outOf,
+  title = "Scoreboard",
+  showAnswered,
+  onKick,
+  lobby,
+  medals,
+  onRename,
+  ready = null,
+}: Props) {
   const sorted = lobby ? players : [...players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   const places = medals ? medalPlaces(sorted.map((p) => p.score)) : [];
   return (
@@ -46,6 +61,7 @@ export default function Standings({ players, you, outOf, title = "Scoreboard", s
                 name={p.name}
                 nameClass={styles.name}
                 tags={p.isHost && <HostCrown />}
+                mark={<ReadyMark check={ready} id={p.id} />}
                 others={players.filter((o) => o.id !== you).map((o) => o.name)}
                 onRename={onRename}
               />
@@ -57,12 +73,14 @@ export default function Standings({ players, you, outOf, title = "Scoreboard", s
               </span>
             )}
             {showAnswered && <span className={p.answered ? styles.answered : styles.waiting}>{p.answered ? "✓ In" : "Thinking…"}</span>}
+            {!lobby && <ReadyMark check={ready} id={p.id} />}
             {!lobby && (
               <span className={`${styles.score} ${ui.digits}`}>
                 {p.score}
                 {outOf ? <span className={styles.outOf}>/{outOf}</span> : null}
               </span>
             )}
+            {lobby && p.id !== you && <ReadyMark check={ready} id={p.id} space={!onKick} />}
             {onKick && p.id !== you && <RemovePlayer name={p.name} onRemove={() => onKick(p.id)} />}
           </li>
         ))}

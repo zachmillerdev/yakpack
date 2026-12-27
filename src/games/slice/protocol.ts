@@ -1,6 +1,6 @@
 // Messages between a Slice player's browser and the room server, over a WebSocket.
 // Shared by both sides; keep it free of browser- or Worker-only code.
-import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { ReadyCheck, RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
 import type { MovedMessage } from "../../lib/rooms/switch";
 import type { ListKind } from "./lists";
 
@@ -132,6 +132,8 @@ export interface RoomView {
   gameId: string | null;
   /** A Daily pie (today's or an old one): which day, and whether the finished play has been saved yet. */
   daily: { day: string; number: number; saved: boolean } | null;
+  /** Between games: who's ready for the next one. */
+  ready: ReadyCheck | null;
   /**
    * How many TVs are showing the room (see /tv). With one, phones show less (the TV has the pie and scores) and
    * leave the room's music and shared sounds to it.
@@ -142,13 +144,13 @@ export interface RoomView {
 export type ClientMessage =
   | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
-  | { type: "start" }
   | { type: "guess"; pick: string }
   | { type: "guess"; text: string }
   | { type: "next" }
   /** Host only, during turns: swap the current category for a new one. */
   | { type: "skip" }
-  | { type: "playAgain" };
+  /** Host only, after a game: back to the lobby (to change the settings). */
+  | { type: "lobby" };
 
 /** Why you couldn't join or were removed. */
 /** `finished`: a daily pie you've already finished (it can't be played again). */

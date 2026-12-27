@@ -1,7 +1,7 @@
 // The pick list (OptionPicker) on a phone: a finger-sized tap anywhere on the list picks an option, even right at the
 // top of the first one, where the phone moves a wide touch onto the box above, and on the list's padding.
 import { expect } from "@playwright/test";
-import { newPlayer, test } from "./helpers";
+import { allReady, newPlayer, test } from "./helpers";
 
 test("a finger-sized tap anywhere on the pick list picks the option there", async ({ page, context }, info) => {
   test.skip(info.project.name !== "phone", "Touch only");
@@ -76,7 +76,7 @@ test("Enter still picks after the list changes to one with fewer matches", async
   await bob.getByLabel("Join with a code").fill(new URL(ann.url()).searchParams.get("room")!);
   await bob.getByRole("button", { name: "Join" }).click();
   await expect(ann.getByRole("heading", { name: "Players (2/8)" })).toBeVisible();
-  await ann.getByRole("button", { name: "Start game" }).first().click();
+  await allReady(ann, bob);
 
   const box = bob.getByRole("combobox");
   const options = bob.getByRole("listbox").getByRole("option");

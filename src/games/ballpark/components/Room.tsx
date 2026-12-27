@@ -19,6 +19,7 @@ import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
+import { ReadyBar } from "../../../lib/rooms/Ready";
 import styles from "./Room.module.css";
 import RoomCode from "../../../lib/rooms/RoomCode";
 
@@ -151,8 +152,6 @@ interface PhaseProps {
 
 function Lobby({ room, you, isHost, send }: PhaseProps) {
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: s });
-  const host = room.players.find((p) => p.isHost);
-  const startTap = useTap(() => send({ type: "start" }));
 
   return (
     <>
@@ -177,6 +176,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
         you={you}
         title={`Players (${room.players.length}/${MAX_PLAYERS})`}
         lobby
+        ready={room.ready}
         onKick={isHost ? (playerId) => send({ type: "kick", playerId }) : undefined}
         onRename={room.daily ? undefined : (name) => send({ type: "rename", name })}
       />
@@ -205,25 +205,8 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
             </div>
           </div>
         </div>
-        <div className={styles.startRow}>
-          {isHost ? (
-            <>
-              <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" onClick={() => send({ type: "start" })}>
-                Start game
-              </button>
-            </>
-          ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>
-          )}
-        </div>
+        <ReadyBar className={styles.startRow} room={room} you={you} send={send} />
       </section>
-      {isHost && (
-        <ActionBar>
-          <button className={`${ui.btn} ${ui.primary}`} type="button" {...startTap}>
-            Start game
-          </button>
-        </ActionBar>
-      )}
     </>
   );
 }
@@ -380,7 +363,7 @@ function RevealPhase({ room, you, isHost, send }: PhaseProps) {
   );
 }
 
-function Final({ room, you, isHost, send }: PhaseProps) {
+function Final({ room, you, send }: PhaseProps) {
   const sorted = [...room.players].sort((a, b) => b.score - a.score);
   const top = sorted[0]?.score ?? 0;
   const winners = sorted.filter((p) => p.score === top);
@@ -404,23 +387,9 @@ function Final({ room, you, isHost, send }: PhaseProps) {
           {winners.length === 1 && winners[0]?.id === you ? "" : `${winners.map((w) => w.name).join(" & ")} with `}
           <span className={ui.digits}>{top}</span> points.
         </p>
-        <div className={ui.row}>
-          {isHost ? (
-            // Play again starts another game straight away, with the same settings; Change settings goes back to the lobby.
-            <>
-              <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
-                Play again
-              </button>
-              <button className={ui.btn} type="button" onClick={() => send({ type: "playAgain" })}>
-                Change settings
-              </button>
-            </>
-          ) : (
-            <span className={ui.muted}>The host can start another game.</span>
-          )}
-        </div>
+        <ReadyBar className={styles.startRow} room={room} you={you} send={send} again />
       </section>
-      <Standings players={room.players} you={you} title="Final standings" medals />
+      <Standings players={room.players} you={you} title="Final standings" medals ready={room.ready} />
     </>
   );
 }

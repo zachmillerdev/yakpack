@@ -1,6 +1,6 @@
 # Testing
 
-Two kinds. The unit tests (Vitest, `npm test`, a few seconds) cover the rules, every category's and question's data, picking Daily days, and what every game's room does the same (joining, coming back, the host, TVs, switching games). The end-to-end tests (`e2e/`, below) play every game in a real browser: screens, each game's own room from start to finish, and how the parts work together. Unit tests don't depend on timing or chance: random picks use a seeded generator, so a run always gives the same result. Each test file sits next to the file it tests. There are two sets (`test.projects` in `vite.config.ts`), run one with `npx vitest run --project app`:
+Two kinds. The unit tests (Vitest, `npm test`, a few seconds) cover the rules, every category's and question's data, picking Daily days, and what every game's room does the same (joining, coming back, the host, the ready check, TVs, switching games). The end-to-end tests (`e2e/`, below) play every game in a real browser: screens, each game's own room from start to finish, and how the parts work together. Unit tests don't depend on timing or chance: random picks use a seeded generator, so a run always gives the same result. Each test file sits next to the file it tests. There are two sets (`test.projects` in `vite.config.ts`), run one with `npx vitest run --project app`:
 
 - `app`: the game rules and data (`src/**/*.test.ts`), in Node.
 - `worker`: the Worker (`worker/**/*.test.ts`), inside Cloudflare's Workers runtime (`@cloudflare/vitest-plugin`).

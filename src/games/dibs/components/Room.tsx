@@ -167,7 +167,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
         ) : wordsKey != null && wordsKey === revealKey ? (
           <AllWords room={room} onBack={() => showWords(false)} />
         ) : (
-          <Over room={room} you={you} isHost={isHost} send={send} onAllWords={() => showWords(true)} />
+          <Over room={room} you={you} send={send} onAllWords={() => showWords(true)} />
         ))}
       <div className={styles.roomFooter}>
         <span>

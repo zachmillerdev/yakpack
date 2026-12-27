@@ -1,5 +1,5 @@
-// What every game's room does the same way: joining, coming back, names, the host, removing players, TVs and switching
-// games (room-server.ts). Each test runs on every game with rooms. What a game does once it's started is in e2e/.
+// What every game's room does the same way: joining, coming back, names, the host, removing players, the ready check, TVs and
+// switching games (room-server.ts). Each test runs on every game with rooms. What a game does once it's started is in e2e/.
 import { env, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { afterEach, describe, expect, test } from "vitest";
 import { ROOM_GAMES } from "../src/games/list";
@@ -79,6 +79,26 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
   /** Change what the room has saved: to move a clock on, say. */
   const edit = (code: string, change: (room: RoomState<RoomPlayer>) => void) =>
     runInDurableObject(stub(code), (server: unknown) => change((server as { room: RoomState<RoomPlayer> }).room));
+
+  const names = (client: Client, ids: string[] = []) => ids.map((id) => client.room!.players.find((p: Message) => p.id === id).name).sort();
+  const ready = (client: Client) => client.send({ type: "ready", ready: true });
+  /** Has Slice's or Dibs' own 3-2-1, so there isn't one before it. */
+  const ownCountdown = game === "slice" || game === "dibs";
+  /** Move the 3-2-1 on to its end. */
+  const finishCountdown = async (code: string) => {
+    if (ownCountdown) return;
+    await edit(code, (room) => {
+      room.startingAt = Date.now() - 1;
+    });
+    await runDurableObjectAlarm(stub(code));
+  };
+  /** Everyone's ready, and the game starts. */
+  const start = async (code: string, ...players: Client[]) => {
+    for (const p of players) ready(p);
+    if (!ownCountdown) await expect.poll(() => players[0]!.room?.ready.startsAt).toBeTruthy();
+    await finishCountdown(code);
+    await expect.poll(() => players[0]!.room?.phase).not.toBe("lobby");
+  };
 
   test("the first to join is the host, and everyone sees everyone", async () => {
     const code = await newRoom(game);
@@ -240,8 +260,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     const ann = await join(game, code, "Ann");
     const bob = await join(game, code, "Bob");
     const cy = await join(game, code, "Cy");
-    ann.send({ type: "start" });
-    await expect.poll(() => bob.room?.phase).not.toBe("lobby");
+    await start(code, ann, bob, cy);
     const { you, token } = cy;
     cy.send({ type: "leave" });
     await expect.poll(() => bob.room!.players.find((p: Message) => p.name === "Cy")?.connected ?? false).toBe(false);
@@ -260,7 +279,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     const name = () => ann.room!.players.find((p: Message) => p.id === you)?.name;
     await expect.poll(name).toMatch(/ Yak$/);
     const given = name();
-    ann.send({ type: "start" });
+    await start(code, ann, bob, shy);
     await expect.poll(() => bob.room?.phase).not.toBe("lobby");
     // Still without a name, then with one that's taken, then with their own.
     for (const [typed, becomes] of [
@@ -276,6 +295,124 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     }
     // Someone else can't have it that way.
     expect((await join(game, code, "Di", (await newGuest()).cookie)).you).not.toBe(you);
+  });
+
+  test("a game starts once everyone's said they're ready, host or not", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    const cy = await join(game, code, "Cy");
+    ready(ann);
+    ready(bob);
+    await expect.poll(() => names(cy, cy.room?.ready.ready)).toEqual(["Ann", "Bob"]);
+    expect(names(cy, cy.room!.ready.waiting)).toEqual(["Cy"]);
+    // Bob changes his mind, then Cy's ready: still waiting for Bob.
+    bob.send({ type: "ready", ready: false });
+    ready(cy);
+    await expect.poll(() => names(ann, ann.room?.ready.waiting)).toEqual(["Bob"]);
+    expect(ann.room).toMatchObject({ phase: "lobby", ready: { startsAt: null } });
+    await start(code, bob);
+    expect(bob.room!.ready).toBeNull();
+  });
+
+  test("the same goes for playing again, and changing the settings goes back to the lobby", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    const over = game === "slice" || game === "ballpark" ? "finished" : "over";
+    await edit(code, (room) => {
+      room.phase = over;
+    });
+    ready(bob);
+    await expect.poll(() => names(ann, ann.room?.ready.waiting)).toEqual(["Ann"]);
+    expect(ann.room!.phase).toBe(over);
+    bob.send({ type: "lobby" }); // (Only the host can.)
+    ann.send({ type: "lobby" });
+    await expect.poll(() => ann.room?.phase).toBe("lobby");
+    // Bob was ready for the same game again, not a changed one.
+    expect(names(ann, ann.room!.ready.waiting)).toEqual(["Ann", "Bob"]);
+    await edit(code, (room) => {
+      room.phase = over;
+    });
+    ready(ann);
+    ready(bob);
+    if (!ownCountdown) await expect.poll(() => ann.room?.ready?.startsAt).toBeTruthy();
+    await finishCountdown(code);
+    await expect.poll(() => ["lobby", over].includes(ann.room?.phase)).toBe(false);
+  });
+
+  test("changed settings need everyone to be ready again", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    ready(bob);
+    await expect.poll(() => names(ann, ann.room?.ready.ready)).toEqual(["Bob"]);
+    const change = {
+      slice: { lives: 1 },
+      ballpark: { rounds: 5 },
+      dibs: { size: 6 },
+      betcha: { rounds: 2 },
+      wildcard: { rounds: 10 },
+      offside: { questions: 3 },
+    }[game as string];
+    ann.send({ type: "settings", settings: change });
+    await expect.poll(() => names(ann, ann.room?.ready.ready)).toEqual([]);
+    // Tapping the one that's already picked changes nothing.
+    ready(bob);
+    await expect.poll(() => names(ann, ann.room?.ready.ready)).toEqual(["Bob"]);
+    ann.send({ type: "settings", settings: change });
+    ann.send({ type: "rename", name: "Anna" });
+    await expect.poll(() => bob.names()).toEqual(["Anna", "Bob"]);
+    expect(names(bob, bob.room!.ready.ready)).toEqual(["Bob"]);
+  });
+
+  test.skipIf(ownCountdown)("someone joining stops the 3-2-1 until they're ready too", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    ready(ann);
+    ready(bob);
+    await expect.poll(() => ann.room?.ready.startsAt).toBeTruthy();
+    await join(game, code, "Cy");
+    await expect.poll(() => ann.room?.ready.startsAt).toBeNull();
+    expect(names(ann, ann.room!.ready.waiting)).toEqual(["Cy"]);
+  });
+
+  test("someone who's dropped out is only waited for a moment", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    const cy = await join(game, code, "Cy");
+    ready(ann);
+    ready(bob);
+    cy.close();
+    const cyHere = () => ann.room?.players.find((p: Message) => p.name === "Cy")?.connected;
+    await expect.poll(cyHere).toBe(false);
+    expect(names(ann, ann.room!.ready.waiting)).toEqual(["Cy"]);
+    await edit(code, (room) => {
+      room.players[2]!.awayAt = Date.now() - 6000;
+    });
+    await runDurableObjectAlarm(stub(code));
+    if (!ownCountdown) await expect.poll(() => ann.room?.ready?.startsAt).toBeTruthy();
+    await finishCountdown(code);
+    await expect.poll(() => ann.room?.phase).not.toBe("lobby");
+  });
+
+  test("being ready doesn't start a game alone when everyone else leaves", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    ready(ann);
+    await expect.poll(() => names(ann, ann.room?.ready.ready)).toEqual(["Ann"]);
+    bob.send({ type: "leave" });
+    await expect.poll(() => ann.names()).toEqual(["Ann"]);
+    expect(ann.room).toMatchObject({ phase: "lobby", ready: { ready: [], startsAt: null } });
+    // Saying so when you're already alone does, straight away. (Betcha needs two.)
+    ready(ann);
+    if (game === "betcha") {
+      await expect.poll(() => names(ann, ann.room?.ready.ready)).toEqual(["Ann"]);
+      expect(ann.room!.phase).toBe("lobby");
+    } else await expect.poll(() => ann.room?.phase).not.toBe("lobby");
   });
 
   test("everyone here has their own colour, however many have come and gone", async () => {

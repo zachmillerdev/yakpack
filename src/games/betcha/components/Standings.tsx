@@ -2,6 +2,7 @@
 import type { RoomView } from "../protocol";
 import { MIN_PLAYERS } from "../settings";
 import { statsLine } from "../lib/text";
+import { ReadyBar, ReadyScore } from "../../../lib/rooms/Ready";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Betcha.module.css";
 import { Dot, type Send } from "./roomParts";
@@ -24,7 +25,9 @@ export function Standings({ room, you, title }: { room: RoomView; you: string; t
                 {p.id === you && " (you)"}
                 <small>{statsLine(p)}</small>
               </span>
-              <span className={styles.pts}>{p.score}</span>
+              <ReadyScore check={room.ready} id={p.id}>
+                <span className={styles.pts}>{p.score}</span>
+              </ReadyScore>
             </li>
           );
         })}
@@ -33,36 +36,17 @@ export function Standings({ room, you, title }: { room: RoomView; you: string; t
   );
 }
 
-export function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+export function Over({ room, you, send }: { room: RoomView; you: string; send: Send }) {
   const ranked = [...room.players].sort((a, b) => b.score - a.score);
   const top = ranked[0];
   const tie = ranked.length > 1 && ranked[1].score === top?.score;
-  const host = room.players.find((p) => p.isHost);
   return (
     <>
       <section className={`${ui.panel} ${styles.center}`}>
         <h2 className={`${styles.category} ${styles.winner}`}>
           {!top || top.score <= 0 ? "Game over!" : tie ? "It's a tie! 🎉" : `${top.id === you ? "You win" : `${top.name} wins`}! 🎉`}
         </h2>
-        <div className={`${styles.startRow} ${styles.centerRow}`}>
-          {isHost ? (
-            <>
-              <button
-                className={`${ui.btn} ${ui.primary}`}
-                type="button"
-                disabled={room.players.length < MIN_PLAYERS}
-                onClick={() => send({ type: "playAgain" })}
-              >
-                Play again
-              </button>
-              <button className={ui.btn} type="button" onClick={() => send({ type: "lobby" })}>
-                Change settings
-              </button>
-            </>
-          ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the next game…</span>
-          )}
-        </div>
+        <ReadyBar className={styles.startRow} center room={room} you={you} send={send} again min={MIN_PLAYERS} />
       </section>
       <Standings room={room} you={you} />
     </>

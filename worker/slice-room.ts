@@ -100,6 +100,7 @@ const savedAnswers = (categoryId: string) =>
 export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
   protected readonly game = "slice";
   protected readonly maxPlayers = MAX_PLAYERS;
+  protected readonly ownCountdown = true;
   protected readonly deletedOnceAllLeave = true;
 
   protected newRoom(base: NewRoom): Room {
@@ -142,11 +143,6 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
           if (!MODE_OPTIONS.includes(mode) || !RACE_TIMER_OPTIONS.includes(raceTimer)) return false;
           room.settings = { rounds: s.rounds, timer: s.timer, lives: s.lives, mode, raceTimer };
         }
-        break;
-
-      case "start":
-        if (!isHost || (room.phase !== "lobby" && room.phase !== "finished") || room.daily) return false;
-        this.startGame();
         break;
 
       case "guess": {
@@ -241,7 +237,7 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
         break;
       }
 
-      case "playAgain":
+      case "lobby":
         if (!isHost || room.phase !== "finished" || room.daily) return false;
         room.players = room.players.filter((p) => p.connected);
         room.players.forEach((p, i) => {
@@ -441,7 +437,7 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
   }
 
   // ── Game flow ────────────────────────────────────────────────────────────
-  private startGame(): void {
+  protected startGame(): void {
     const room = this.room!;
     room.players = room.players.filter((p) => p.connected);
     room.players.forEach((p, i) => {
@@ -764,6 +760,7 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
       canSkip: room.phase === "turns" && !room.daily && this.unusedCategoryId() != null,
       gameId: room.phase === "finished" ? (room.gameId ?? null) : null,
       daily: room.daily ? { day: room.daily.day, number: room.daily.number, saved: !!room.gameId } : null,
+      ready: this.readyCheck(),
       screens: this.screens(gone).length,
     };
   }

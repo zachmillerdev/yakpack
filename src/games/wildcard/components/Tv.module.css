@@ -68,6 +68,8 @@
   gap: 16px;
   text-align: center;
   color: #fff;
+  /* The lobby's QR code: dark squares on white, to scan. */
+  --qr-ink: var(--felt-2);
 }
 
 .chips {

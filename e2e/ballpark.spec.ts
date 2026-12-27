@@ -1,7 +1,7 @@
 // Ballpark, played in a real browser against the real Worker: a room with two players from start to finish, and a
 // Daily lineup played to its results.
 import { expect, type Page } from "@playwright/test";
-import { choose, newPlayer, pickFromList, startDaily, test, translatePage } from "./helpers";
+import { allReady, choose, newPlayer, pickFromList, startDaily, test, translatePage } from "./helpers";
 
 /**
  * Answers the question on screen: a country (or other pick) from the list, or a number. Questions are random, so if
@@ -46,12 +46,12 @@ test("two players play a room from the lobby to the final score", async ({ brows
   await bob.getByLabel("Your name").fill("Bob");
   await bob.getByLabel("Join with a code").fill(code);
   await bob.getByRole("button", { name: "Join" }).click();
-  await expect(bob.getByText("Waiting for Ann to start the game…")).toBeVisible();
+  await expect(bob.getByText("0 of 2 ready")).toBeVisible();
   await expect(ann.getByText("Players (2/8)")).toBeVisible();
 
   await choose(ann.getByRole("group", { name: "Number of questions" }).getByRole("button", { name: "5", exact: true }));
   await choose(ann.getByRole("button", { name: "Unlimited" }));
-  await ann.getByRole("button", { name: "Start game" }).first().click();
+  await allReady(ann, bob);
   for (let round = 1; round <= 5; round++) {
     for (const page of [ann, bob]) await expect(page.getByText(`Question ${round} of 5`)).toBeVisible();
     await answer(ann);
@@ -68,7 +68,12 @@ test("two players play a room from the lobby to the final score", async ({ brows
   }
 
   for (const page of [ann, bob]) await expect(page.getByRole("heading", { name: /wins!|You win!|tie!/ })).toBeVisible();
-  await expect(ann.getByRole("button", { name: "Play again" })).toBeVisible();
+  // Another game needs everyone too: Ann waits for Bob, who has no settings to change.
+  await expect(bob.getByRole("button", { name: "Change settings" })).toHaveCount(0);
+  await ann.getByRole("button", { name: "Play again" }).click();
+  await expect(ann.getByText("Waiting for Bob")).toBeVisible();
+  await bob.getByRole("button", { name: "Play again" }).click();
+  for (const page of [ann, bob]) await expect(page.getByText("Question 1 of 5")).toBeVisible({ timeout: 10_000 });
 });
 
 test("plays today's Daily lineup to its results", async ({ page }) => {

@@ -1,7 +1,7 @@
 // Messages between a Wildcard player's browser and the room server (with friends), over a WebSocket. Shared by both
 // sides. The animal list is only in the browser, so each phone judges its own answers and sends the animal that
 // counted with its points; the room keeps them hidden until everyone's in, then reveals them.
-import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { ReadyCheck, RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
 import type { MovedMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
 export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../../lib/rooms/protocol";
@@ -60,6 +60,8 @@ export interface RoomView {
   /** After the last round: the game's best answers, best first (up to 3). */
   best: BestAnswer[];
   gameId: string | null;
+  /** Between games: who's ready for the next one. */
+  ready: ReadyCheck | null;
   /** How many TVs are showing the room (see /tv): with one, the TV plays the reveal and phones wait for it. */
   screens: number;
   /** The host skipped this reveal: everyone goes straight to the standings. */
@@ -73,14 +75,12 @@ export interface RoomView {
 export type ClientMessage =
   | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
-  | { type: "start" }
   /** The categories this browser has played lately, oldest first, so a new game here picks others (see seen.ts). */
   | { type: "seen"; ids: string[] }
   /** Your answer to this round, judged by your browser. The first that counts is locked in. */
   | { type: "answer"; animal: number; name: string; points: number; suit?: Suit }
   /** The host moves on after a reveal: the next round, or the final standings after the last one. */
   | { type: "next" }
-  | { type: "playAgain" }
   | { type: "lobby" }
   /** Host only: skip this reveal, for everyone. */
   | { type: "skipReveal" }

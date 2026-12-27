@@ -6,6 +6,7 @@ import { TIERS, tierOfPoints } from "../settings";
 import { getCategory } from "../categories";
 import { places } from "../lib/reveal";
 import PlayingCard from "./PlayingCard";
+import { ReadyBar, ReadyMark } from "../../../lib/rooms/Ready";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Wildcard.module.css";
 import r from "./Room.module.css";
@@ -107,6 +108,7 @@ export function Standings({
               <span className={r.who}>
                 <Dot player={p} />
                 <span className={r.whoName}>{p.id === you ? "You" : p.name}</span>
+                <ReadyMark check={room.ready} id={p.id} />
               </span>
               {answers && (
                 <span className={r.answer}>
@@ -173,8 +175,7 @@ export function BestAnswers({ room, you }: { room: RoomView; you: string }) {
   );
 }
 
-export function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
-  const host = room.players.find((p) => p.isHost);
+export function Over({ room, you, send }: { room: RoomView; you: string; send: Send }) {
   return (
     <>
       <section className={`${ui.panel} ${r.winner}`}>
@@ -183,18 +184,7 @@ export function Over({ room, you, isHost, send }: { room: RoomView; you: string;
       </section>
       <Standings room={room} you={you} title="Final points" final />
       <BestAnswers room={room} you={you} />
-      {isHost ? (
-        <div className={r.endButtons}>
-          <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "playAgain" })}>
-            Play again
-          </button>
-          <button className={`${ui.btn} ${r.ghost}`} type="button" onClick={() => send({ type: "lobby" })}>
-            Change settings
-          </button>
-        </div>
-      ) : (
-        <p className={r.waiting}>Waiting for {host?.name ?? "the host"} to start the next game…</p>
-      )}
+      <ReadyBar center room={room} you={you} send={send} again />
       {room.gameId && (
         <Link className={r.results} to={`/wildcard/results/${room.gameId}`} state={{ room: room.code }}>
           Every round and answer →

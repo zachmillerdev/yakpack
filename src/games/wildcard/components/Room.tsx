@@ -114,7 +114,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
           )}
         </div>
       )}
-      {room.phase === "over" && <Over room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "over" && <Over room={room} you={you} send={send} />}
       <div className={r.footer}>
         <span>
           Room <b className={r.code}>{room.code}</b>

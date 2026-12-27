@@ -1085,14 +1085,7 @@
   border-radius: 10px;
 }
 .winnerActions {
-  display: flex;
-  gap: 10px;
-  width: 100%;
-  max-width: 420px;
   margin-top: 10px;
-}
-.winnerActions > * {
-  flex: 1;
 }
 .hiddenCaption {
   margin: 12px 0 0;

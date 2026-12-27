@@ -1,7 +1,7 @@
 // What every game's room does the same way. Each room code maps to one instance of a game's Durable Object (BallparkRoom,
 // SliceRoom…), which extends this and adds its own rules: its settings, its messages, its clock and what everyone sees.
 // This looks after the rest: opening, joining and coming back, names and colours, who's the host, renaming, removing and
-// leaving, TVs, moving to another game, and deleting a room nobody's in.
+// leaving, the ready check before each game, TVs, moving to another game, and deleting a room nobody's in.
 //
 // Rooms use WebSocket hibernation: state is saved to storage and reloaded when the room wakes, so an idle room costs
 // nothing. So everything that matters is in `room` (saved as it is under "room"): a field kept only on the class is
@@ -13,7 +13,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { RoomGameSlug } from "../src/games/list";
 import { PING, PONG } from "../src/lib/rooms/heartbeat";
 import { defaultName, isDefaultName } from "../src/lib/rooms/names";
-import { cleanName, type RoomJoinError, type SharedMessage } from "../src/lib/rooms/protocol";
+import { cleanName, type ReadyCheck, type RoomJoinError, type SharedMessage } from "../src/lib/rooms/protocol";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import type { Env } from "./env";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
@@ -62,6 +62,12 @@ export interface RoomState<P extends RoomPlayer> {
   reservedHost?: string | null;
   /** Once the host has moved the room to another game: where it went. Anyone connecting is sent there. */
   movedTo?: MovedMessage | null;
+  /** Between games: the players who've said they're ready for the next one. */
+  ready?: string[];
+  /** Everyone's ready: when the countdown ends and the game starts. */
+  startingAt?: number | null;
+  /** The game's settings. When they change, everyone has to say they're ready again. */
+  settings?: object;
 }
 
 /** What a new room starts with; the game adds the rest (newRoom). */
@@ -88,6 +94,13 @@ const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 const HOST_GRACE_MS = 60 * 1000;
 /** How long the spot of someone who dropped out is kept for their own browser, before their name alone gets it back. */
 const SEAT_HELD_MS = 30 * 1000;
+/** How long the ready check still waits for someone who drops out (they may only be refreshing). */
+const READY_AWAY_MS = 5 * 1000;
+/** The 3-2-1 once everyone's ready. */
+const READY_COUNTDOWN_MS = 3 * 1000;
+/** The phases between games, in any game: the lobby, and the final scores. */
+const BETWEEN_GAMES = ["lobby", "finished", "over"];
+
 /** An alarm can come a moment early: this close to a deadline counts as past it. */
 const EARLY_MS = 50;
 
@@ -114,9 +127,15 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   protected readonly tvPhase: R["phase"] | null = null;
   /** Whether the room is deleted as soon as the last player leaves with Leave room, instead of after a while. */
   protected readonly deletedOnceAllLeave: boolean = false;
+  /** Whether the game opens with a 3-2-1 of its own, so there's none once everyone's ready. */
+  protected readonly ownCountdown: boolean = false;
+  /** How many players a game needs. */
+  protected readonly minPlayers: number = 1;
 
   protected abstract newRoom(base: NewRoom): R;
   protected abstract newPlayer(base: RoomPlayer & { color: number }): P;
+  /** Start a game with whoever's here: from the lobby, or another one straight after the last. */
+  protected abstract startGame(): void;
   /**
    * One of the game's own messages, from `player`. Return false when nothing changed (not allowed, too late), so the room
    * isn't saved and sent to everyone again.
@@ -235,6 +254,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
       player.left = false;
       room.emptySince = null;
       this.onBack(player, wasEmpty);
+      this.checkReady();
       return { player };
     };
 
@@ -282,6 +302,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     } else room.hostId ??= player.id;
     room.emptySince = null;
     this.onJoined(player);
+    this.checkReady();
     return { player };
   }
 
@@ -331,10 +352,14 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     const player = room.players.find((p) => p.id === id);
     if (!player || !msg) return;
     const isHost = this.effectiveHostId() === player.id;
+    const setUp = () => JSON.stringify([room.phase, room.settings]);
+    const before = setUp();
     const changed = isShared(msg)
       ? await this.onSharedMessage(msg, player, isHost, ws)
       : await this.onMessage(msg as GameMessage<M>, { player, isHost, ws });
     if (!changed) return;
+    // Another game than the one they said they were ready for: the settings changed, or it's back to the lobby.
+    if (setUp() !== before) this.clearReady();
     await this.settle();
     await this.save();
     this.broadcast();
@@ -351,6 +376,13 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
         const name = cleanName(typeof msg.name === "string" ? msg.name : "");
         if (!name || room.players.some((p) => p.id !== player.id && p.name.toLowerCase() === name.toLowerCase())) return false;
         player.name = name;
+        return true;
+      }
+      case "ready": {
+        if (!this.betweenGames()) return false;
+        const others = (room.ready ?? []).filter((id) => id !== player.id);
+        room.ready = msg.ready ? [...others, player.id] : others;
+        this.checkReady(!!msg.ready);
         return true;
       }
       case "kick": {
@@ -425,7 +457,68 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     // The next player is host for good (someone who only dropped out gets the controls back: effectiveHostId).
     if (room.hostId === id) room.hostId = this.effectiveHostId();
     if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
+    room.ready = room.ready?.filter((r) => r !== id);
     this.onGone(id);
+    this.checkReady();
+  }
+
+  // ── The ready check: a game starts once everyone here has said they're ready ──
+  private betweenGames(): boolean {
+    return !this.room!.daily && BETWEEN_GAMES.includes(this.room!.phase);
+  }
+
+  private clearReady(): void {
+    this.room!.ready = [];
+    this.room!.startingAt = null;
+  }
+
+  /** Who hasn't said they're ready: everyone here, and anyone who's only just dropped out. */
+  private notReady(): P[] {
+    const room = this.room!;
+    const here = (p: P) => p.connected || (!!p.awayAt && !isDue(p.awayAt + READY_AWAY_MS));
+    return room.players.filter((p) => !p.left && here(p) && !room.ready?.includes(p.id));
+  }
+
+  /**
+   * Start the game if everyone's ready, after a 3-2-1; or stop the 3-2-1 if they no longer are (someone joined, say).
+   * `tapped`: someone's just said they're ready, rather than come or gone.
+   */
+  private checkReady(tapped = false): void {
+    const room = this.room!;
+    if (!this.betweenGames()) return;
+    const here = this.active().length;
+    // Everyone else has gone. Being ready to play with them isn't asking to play alone.
+    if (here < 2 && !tapped) return this.clearReady();
+    if (this.notReady().length || here < this.minPlayers) {
+      room.startingAt = null;
+      return;
+    }
+    // (Nobody to count down with when you're alone.)
+    if (here > 1 && !this.ownCountdown && !isDue(room.startingAt)) {
+      room.startingAt ??= Date.now() + READY_COUNTDOWN_MS;
+      return;
+    }
+    this.clearReady();
+    this.startGame();
+  }
+
+  /** When to look at the ready check again: the 3-2-1's end, or when it stops waiting for someone who dropped out. */
+  private readyDeadlines(): (number | null | undefined)[] {
+    if (!this.betweenGames()) return [];
+    return [this.room!.startingAt, ...this.notReady().map((p) => (p.connected ? null : p.awayAt! + READY_AWAY_MS))];
+  }
+
+  /** The ready check as everyone sees it. Null during a game, and in a Daily. */
+  protected readyCheck(): ReadyCheck | null {
+    if (!this.betweenGames()) return null;
+    const room = this.room!;
+    return {
+      ready: this.active()
+        .filter((p) => room.ready?.includes(p.id))
+        .map((p) => p.id),
+      waiting: this.notReady().map((p) => p.id),
+      startsAt: room.startingAt ?? null,
+    };
   }
 
   // ── Dropped connections, deadlines and cleanup ───────────────────────────
@@ -458,6 +551,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     player.awayAt = Date.now();
     if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
     this.onAway(player);
+    this.checkReady();
     await this.save();
     this.broadcast();
   }
@@ -481,6 +575,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
       return;
     }
     await this.onWake();
+    this.checkReady();
     await this.settle();
     await this.save();
     this.broadcast();
@@ -509,6 +604,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     const hostGone = host && !host.connected && host.awayAt ? host.awayAt + HOST_GRACE_MS : 0;
     const times = [
       ...this.deadlines(),
+      ...this.readyDeadlines(),
       hostGone > Date.now() ? hostGone : null,
       this.deleteAt(),
       this.screens().length ? nextScreenCheck() : null,
@@ -564,5 +660,12 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   }
 }
 
-const SHARED: Record<SharedMessage["type"], true> = { rename: true, kick: true, dropScreens: true, switchGame: true, leave: true };
+const SHARED: Record<SharedMessage["type"], true> = {
+  rename: true,
+  ready: true,
+  kick: true,
+  dropScreens: true,
+  switchGame: true,
+  leave: true,
+};
 const isShared = (msg: { type: string }): msg is SharedMessage => Object.hasOwn(SHARED, msg.type);

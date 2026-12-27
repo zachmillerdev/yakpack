@@ -21,13 +21,25 @@ The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection 
 ## Players and the host
 
 - Anyone with the code can join mid-game (not in Betcha). Rooms are full at the game's `MAX_PLAYERS`.
-- The host (whoever created the room) changes settings, starts the game, moves it on, removes players and starts another. Each tap sends only the setting it changes and the room keeps the rest, so two quick taps can't undo each other.
+- The host (whoever created the room) changes settings, moves the game on and removes players. Everyone starts it: see [The ready check](#the-ready-check). Each tap sends only the setting it changes and the room keeps the rest, so two quick taps can't undo each other.
 - If the host drops out, the longest-standing player gets the controls after a minute, until they come back. If the host leaves, the next player is host for good.
 - Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score.
 - **Leave room** mid-game keeps the player and their points, and the game's page fills in the code for 30 minutes. Joining again under the same name, on any device, picks up where they left off. With a default name, the same browser gets it back whatever name it joins with (a new one replaces the default). Until then they're skipped and don't take up a place. The same goes for anyone who dropped out, once they've been gone 30 seconds (`SEAT_HELD_MS`; their own browser gets it back at any time), so the name of someone who's away can be taken over. Leaving from the lobby removes the player completely.
 - When everyone's gone, the room waits 30 minutes for someone to come back. In Ballpark and Slice, it's deleted straight away if the last player used Leave room, unless a TV is showing it.
 - A game played alone in a room isn't saved. Betcha's games never are.
 - Every game's Leave room button is `LeaveRoom.tsx`. It ignores taps for a moment after it moves: when the page gets shorter, it can land under a finger that's double-tapping something else.
+
+## The ready check
+
+Every game with friends starts once everyone's said they're ready, the first in the lobby and each one after it. Each player, the host included, has the same button (I'm ready, or Play again on the final scores), and ticks in the list of players show who's in. The last tap starts a 3-2-1, then the game. The room decides all of it (`checkReady` in `room-server.ts`); the button, the ticks and the 3-2-1 are `src/lib/rooms/Ready.tsx`, on phones, desktops and the TV.
+
+- Slice and Dibs open with a 3-2-1 of their own, so they start straight away (`ownCountdown`).
+- On your own there's nobody to check: the button is Start game, and starts it. Betcha needs two (`minPlayers`).
+- Someone who drops out is waited for 5 seconds (`READY_AWAY_MS`), in case they're only refreshing, then not at all.
+- Someone joining has to be ready too, and stops the 3-2-1 if it's running.
+- Changing the settings, or going back to the lobby to (the host's Change settings), means everyone has to say so again.
+- If everyone else leaves, being ready to play with them doesn't start a game alone: you tap again.
+- There's no starting without someone who's here and never taps: the host removes them, from the lobby.
 
 ## Names
 

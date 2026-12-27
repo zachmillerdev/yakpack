@@ -129,7 +129,7 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
             </p>
           </section>
         ) : (
-          <Final room={room} you={you} isHost={isHost} send={send} />
+          <Final room={room} you={you} send={send} />
         ))}
 
       {/* The room code and Leave room, out of the way at the bottom of the page. */}

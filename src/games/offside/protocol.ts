@@ -1,5 +1,5 @@
 // Messages between an Offside player's browser and the room server (with friends), over a WebSocket. Shared by both sides.
-import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { ReadyCheck, RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
 import type { MovedMessage } from "../../lib/rooms/switch";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
 export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../../lib/rooms/protocol";
@@ -60,6 +60,8 @@ export interface RoomView {
   answers: Answer[];
   best: ShownPick | null;
   gameId: string | null;
+  /** Between games: who's ready for the next one. */
+  ready: ReadyCheck | null;
   /** How many TVs are showing the room (see /tv): with one, the TV plays the reveal and phones wait for it. */
   screens: number;
   /** At a reveal: a TV has finished its VAR check, so the host can move on. */
@@ -69,12 +71,10 @@ export interface RoomView {
 export type ClientMessage =
   | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
-  | { type: "start" }
   /** Your pick for this question (a player's id). It can be changed until the reveal. */
   | { type: "answer"; pick: string }
   /** The host moves on from a reveal: the next question, or the standings after the last one. */
   | { type: "next" }
-  | { type: "playAgain" }
   /** Back to the lobby (to change the settings). */
   | { type: "lobby" }
   /** From a TV only: its VAR check is over (the host's Next waits for it). */

@@ -80,12 +80,6 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
         if (questions && seconds !== undefined) room.settings = { questions, seconds };
         break;
       }
-      case "start":
-      case "playAgain": {
-        if (!isHost || room.phase === "question" || room.phase === "reveal") return false;
-        this.startGame();
-        break;
-      }
       case "answer": {
         if (room.phase !== "question" || (room.deadline && Date.now() > room.deadline)) return false;
         const q = question(room.questions[room.index]);
@@ -132,7 +126,7 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
     if (room.phase === "question" && this.active().length && this.active().every((p) => room.picks[p.id])) this.reveal();
   }
 
-  private startGame(): void {
+  protected startGame(): void {
     const room = this.room!;
     // Questions not asked in this room yet come first, in a random order; then the rest.
     const ids = FRIENDS_QUESTIONS.map((q) => q.id);
@@ -263,6 +257,7 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
       answers,
       best: showing && q ? shown(q.best[0]) : null,
       gameId: room.phase === "over" ? (room.gameId ?? null) : null,
+      ready: this.readyCheck(),
       screens: this.screens(gone).length,
       revealDone: room.phase === "reveal" && !!room.revealDone,
     };

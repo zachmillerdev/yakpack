@@ -668,12 +668,6 @@ button.ghost.ghost[class] {
   color: var(--muted);
 }
 
-.endButtons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
 .results {
   align-self: center;
   color: var(--mint) !important;

@@ -3,7 +3,7 @@
 // what the server sends, then type words from it.
 import { expect, type Page } from "@playwright/test";
 import type { PublicGrid } from "../src/games/dibs/protocol";
-import { choose, newPlayer, startDaily, test } from "./helpers";
+import { allReady, choose, newPlayer, startDaily, test } from "./helpers";
 
 /** Types a word on the keyboard and sends it. */
 async function send(page: Page, word: string) {
@@ -46,7 +46,7 @@ test("two players race for words in a room, and see the standings", async ({ bro
   await expect(ann.getByText("Players (2/8)")).toBeVisible();
 
   await choose(ann.getByRole("button", { name: "1 min" }));
-  await ann.getByRole("button", { name: "Start game" }).first().click();
+  await allReady(ann, bob);
   const grid = await annGrid;
   // After the 3-2-1 countdown, the grid.
   for (const page of [ann, bob]) await expect(page.getByRole("grid")).toBeVisible();

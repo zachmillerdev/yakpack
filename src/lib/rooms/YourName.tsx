@@ -11,6 +11,8 @@ interface Props {
   name: string;
   /** What follows your name: the host's crown, if you're the host. (The row's tint and the pencil say it's you.) */
   tags: ReactNode;
+  /** What comes before the pencil: whether you're ready. */
+  mark?: ReactNode;
   /** The game's class for a player's name in its list. */
   nameClass?: string;
   /** Everyone else's names: yours can't be one of them. */
@@ -19,7 +21,7 @@ interface Props {
   onRename: (name: string) => void;
 }
 
-export default function YourName({ name, tags, nameClass, others, onRename }: Props) {
+export default function YourName({ name, tags, mark, nameClass, others, onRename }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -32,6 +34,7 @@ export default function YourName({ name, tags, nameClass, others, onRename }: Pr
           {name}
           {tags}
         </span>
+        {mark}
         <button
           className={`${ui.btn} ${styles.icon} ${given ? styles.nudge : ""}`}
           type="button"
