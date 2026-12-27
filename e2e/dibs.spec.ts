@@ -94,3 +94,15 @@ test("plays today's Daily to its results", async ({ page }) => {
   await expect(page.getByText(/^4 words/)).toBeVisible();
   await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
 });
+
+test("says it can't find a Dibs game at another game's id", async ({ page }) => {
+  const crashes: string[] = [];
+  page.on("pageerror", (e) => crashes.push(e.message));
+  // What the server sends for a Her name game: a real game, with no list of players.
+  await page.route("**/api/games/g_hername", (route) =>
+    route.fulfill({ json: { id: "g_hername", gameType: "her-name", total: 3, rounds: [] } }),
+  );
+  await page.goto("/dibs/results/g_hername");
+  await expect(page.getByText("Couldn't find that game.")).toBeVisible();
+  expect(crashes).toEqual([]);
+});

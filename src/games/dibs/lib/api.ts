@@ -39,7 +39,10 @@ export const { fetchToday, fetchLeftovers, fetchResults, shareResults } = dailyA
 export async function fetchGame(id: string): Promise<DibsGameResult> {
   const res = await fetch(`/api/games/${id}`, { credentials: "same-origin" });
   if (!res.ok) throw new Error(`Couldn't load the game (${res.status})`);
-  return (await res.json()) as DibsGameResult;
+  const game = (await res.json()) as DibsGameResult;
+  // The address serves every game's results, and another game's id has none of a grid's parts.
+  if (game.gameType !== "dibs") throw new Error("Not a Dibs game");
+  return game;
 }
 
 /** Start a day's Daily: its grid, or "finished" if you've already played it. */
