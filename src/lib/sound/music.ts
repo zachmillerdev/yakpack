@@ -1,7 +1,7 @@
 // Playing the music: starting, stopping and turning it down, from its recording once it has one. Notes are scheduled a
 // moment ahead, a 16th at a time, so the beat stays steady when the page is busy.
 import { record } from "./record";
-import { ctx, master, muted, onRetire } from "./engine";
+import { ctx, hushed, master, muted, onRetire } from "./engine";
 import { type Loop, type LoopName, LOOPS, type Track, type TrackName, TRACKS } from "./loops";
 
 /** Each track's file (fetched as soon as it's asked for, before the first tap), then the sound decoded from it. */
@@ -44,6 +44,8 @@ function musicVolume(playing: Playing): number {
 }
 /** How far ahead notes are scheduled, in seconds. */
 const LOOKAHEAD = 0.12;
+/** The same in a hidden page, where browsers run timers only about once a second. */
+const HIDDEN_LOOKAHEAD = 1.5;
 
 interface Playing {
   name: LoopName;
@@ -84,7 +86,8 @@ export function preloadMusic(name: TrackName): void {
 
 /**
  * Start a loop (stopping any other), after `delay` seconds. It keeps going until stopMusic. Like the sound effects, it
- * waits for the player's first tap, and goes quiet while sound is muted or the page is in a background tab.
+ * waits for the player's first tap, and goes quiet while sound is muted, or the page is hidden (except on a computer: see
+ * isComputer).
  */
 export function startMusic(name: LoopName, delay = 0): void {
   stopMusic();
@@ -166,7 +169,7 @@ function playTrack(playing: Playing, track: Track, c: AudioContext, out: GainNod
 }
 
 function scheduleMusic(playing: Playing): void {
-  if (muted || !ctx || !master || document.hidden || ctx.state !== "running") {
+  if (muted || !ctx || !master || hushed() || ctx.state !== "running") {
     silenceMusic(playing);
     return;
   }
@@ -185,7 +188,8 @@ function scheduleMusic(playing: Playing): void {
   if (playing.next < ctx.currentTime) {
     playing.next = ctx.currentTime + (playing.step === 0 ? playing.delay : 0) + 0.03;
   }
-  while (playing.next < ctx.currentTime + LOOKAHEAD) {
+  const until = ctx.currentTime + (document.hidden ? HIDDEN_LOOKAHEAD : LOOKAHEAD);
+  while (playing.next < until) {
     const s = playing.step % 16;
     const bar = Math.floor(playing.step / 16) % loop.bars;
     loop.step({ c: ctx, out: playing.out, at: playing.next, points: 0, step: 0 }, bar, s);
