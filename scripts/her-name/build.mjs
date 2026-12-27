@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { QUERIES } from "./queries.mjs";
-import { CATEGORY_FIXES, EXCLUDE, INCLUDE, WOMEN } from "./people.mjs";
+import { BIRTH_YEARS, CATEGORY_FIXES, EXCLUDE, INCLUDE, WOMEN } from "./people.mjs";
 import { DERIVED } from "./derived.mjs";
 import { CATEGORIES } from "../../src/games/her-name/categories.ts";
 
@@ -97,7 +97,7 @@ for (const r of rows) {
     id,
     name,
     aliases: [...aliases],
-    born: year(r.born?.value),
+    born: BIRTH_YEARS[`Q${id}`] ?? year(r.born?.value),
     died: year(r.died?.value),
     sitelinks: Number(r.s.value),
     title: r.title?.value ?? null,
