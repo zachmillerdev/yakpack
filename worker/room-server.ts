@@ -244,13 +244,11 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
       returning.userId ??= userId;
       return back(returning);
     }
-    // No name picked: a default one ("Shy Yak"), which they can change in the lobby. The same browser connecting again
-    // before its welcome arrived gets the one it was just given (the same-name check below takes it over).
+    // No name picked: a default one ("Shy Yak"), which they can change in the lobby. The same browser connecting again,
+    // before its welcome arrived or after leaving, gets the one it was given (the same-name check below takes it over).
     const newName = () => defaultName(room.players.map((p) => p.name));
-    if (!name) {
-      const mine = userId ? room.players.find((p) => p.userId === userId && p.connected && isDefaultName(p.name)) : undefined;
-      name = mine?.name ?? newName();
-    }
+    const unnamed = userId ? room.players.find((p) => p.userId === userId && isDefaultName(p.name) && (!name || p.left)) : undefined;
+    if (!name) name = unnamed?.name ?? newName();
     const sameName = room.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
     // The same browser joining again without its token: a second connection made before the first one's welcome arrived
     // (React does this in development), a cleared ticket, or another tab. It's the same person, so they get their spot.
@@ -262,6 +260,12 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
       sameName.token = crypto.randomUUID();
       sameName.userId = userId ?? sameName.userId;
       return back(sameName);
+    }
+
+    // They left with a default name, and picked one to come back: their spot, under the new name.
+    if (unnamed?.left) {
+      if (!sameName) unnamed.name = name;
+      return back(unnamed);
     }
 
     const refused = this.refuseNew();
