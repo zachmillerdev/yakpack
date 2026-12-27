@@ -48,6 +48,8 @@ export default function OptionPicker({
   const listId = useId();
   const listRef = useRef<HTMLUListElement>(null);
   const suggestions = open ? suggestOptions(text) : [];
+  // The list can change under what's typed (Slice's New category), leaving fewer matches than the highlighted row.
+  const highlighted = active < suggestions.length ? active : 0;
 
   const choose = (name: string) => {
     setText(name);
@@ -103,14 +105,14 @@ export default function OptionPicker({
     if (!suggestions.length) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((a) => (a + 1) % suggestions.length);
+      setActive((highlighted + 1) % suggestions.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActive((a) => (a - 1 + suggestions.length) % suggestions.length);
+      setActive((highlighted - 1 + suggestions.length) % suggestions.length);
     } else if (e.key === "Enter" && !findOption(text)) {
       // Enter on a half-typed name picks the highlighted suggestion; Enter again locks it in.
       e.preventDefault();
-      choose(suggestions[active].name);
+      choose(suggestions[highlighted].name);
     } else if (e.key === "Escape") {
       setOpen(false);
     }
@@ -138,7 +140,7 @@ export default function OptionPicker({
             aria-expanded={suggestions.length > 0}
             aria-controls={listId}
             aria-autocomplete="list"
-            aria-activedescendant={suggestions.length ? `${listId}-${active}` : undefined}
+            aria-activedescendant={suggestions.length ? `${listId}-${highlighted}` : undefined}
             autoComplete="off"
             // Names, not words: iPhones would "correct" a half-typed one ("Tay" to "Yay").
             autoCorrect="off"
@@ -170,8 +172,8 @@ export default function OptionPicker({
                   id={`${listId}-${i}`}
                   data-index={i}
                   role="option"
-                  aria-selected={i === active}
-                  className={i === active ? styles.activeOption : undefined}
+                  aria-selected={i === highlighted}
+                  className={i === highlighted ? styles.activeOption : undefined}
                   // mousedown, not click, so the input doesn't lose focus and close the list first
                   onMouseDown={(e) => {
                     e.preventDefault();
