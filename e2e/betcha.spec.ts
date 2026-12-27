@@ -96,6 +96,40 @@ test("two players bid, call Prove it! and name them, through to the final standi
   await expect(ann.getByRole("button", { name: "Play again" })).toBeVisible();
 });
 
+test("once someone's left, their face-offs aren't announced", async ({ browser }) => {
+  const names = ["Ann", "Bob", "Cy"];
+  const tv = await newPlayer(browser);
+  await tv.goto("/tv");
+  await tv.getByRole("button", { name: "Betcha" }).click();
+  const code = (await tv.getByText(/^[A-Z]{4}$/).textContent())!;
+  const phones = [await newPlayer(browser), await newPlayer(browser), await newPlayer(browser)];
+  const room = watchRoom(phones[0]!);
+  for (const [i, phone] of phones.entries()) {
+    await phone.goto("/betcha");
+    await phone.getByLabel("Your name").fill(names[i]!);
+    await phone.getByLabel("Join with a code").fill(code);
+    await phone.getByRole("button", { name: "Join" }).click();
+    await expect.poll(() => room()?.players.length).toBe(i + 1);
+  }
+  // One round of three face-offs: the third player is in both of the others.
+  await phones[0]!.getByRole("button", { name: "Start game" }).first().click();
+  await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("bidding");
+  await expect(tv.getByText(/Up next: /)).toBeVisible();
+  const { a, b, category } = room()!.faceoff!;
+  const nameOf = (id: string) => room()!.players.find((p) => p.id === id)!.name;
+  const [first, second] = [phones[names.indexOf(nameOf(a))]!, phones[names.indexOf(nameOf(b))]!];
+  const out = phones.find((p) => p !== first && p !== second)!;
+  await out.getByRole("button", { name: "Leave room" }).click();
+  await expect(tv.getByText(/Up next: /)).toBeHidden();
+
+  await first.getByRole("button", { name: "Betcha I can name 1" }).click();
+  await second.getByRole("button", { name: /^Prove it, / }).click();
+  await nameThem(first, category.id, 1);
+  await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("result");
+  const host = phones[names.indexOf(room()!.players.find((p) => p.isHost)!.name)]!;
+  await expect(host.getByRole("button", { name: "See final standings" })).toBeVisible();
+});
+
 test("long names in a face-off don't run into each other on a narrow phone", async ({ browser }) => {
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);

@@ -22,7 +22,7 @@ import {
   ROUND_COUNTS,
 } from "../src/games/betcha/settings";
 import { CATEGORIES, checkAnswer, getCategory, totalOf } from "../src/games/betcha/categories";
-import { scheduleFor } from "../src/games/betcha/schedule";
+import { nextFaceoff, scheduleFor } from "../src/games/betcha/schedule";
 import { isDue, type From, type GameMessage, RoomServer, type NewRoom, type RoomPlayer, type RoomState } from "./room-server";
 
 interface Player extends RoomPlayer {
@@ -312,9 +312,8 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
   /** Face-off `index`: its intro, before the bidding. Face-offs with someone who's left are skipped. */
   private startFaceoff(index: number): void {
     const room = this.room!;
-    const gone = (id: string) => !this.present().some((p) => p.id === id);
-    while (index < room.schedule.length && (gone(room.schedule[index].a) || gone(room.schedule[index].b))) index++;
-    if (index >= room.schedule.length || this.present().length < MIN_PLAYERS) {
+    index = nextFaceoff(room.schedule, index, this.present());
+    if (index < 0 || this.present().length < MIN_PLAYERS) {
       this.endGame();
       return;
     }
