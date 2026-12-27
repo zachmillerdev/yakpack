@@ -2977,9 +2977,9 @@ const DATA: CategoryData[] = [
       { id: "bert-blyleven", label: "Bert Blyleven", value: 3701, valueText: "3,701", aliases: ["Blyleven"] },
       { id: "tom-seaver", label: "Tom Seaver", value: 3640, valueText: "3,640", aliases: ["Seaver"] },
       { id: "don-sutton", label: "Don Sutton", value: 3574, valueText: "3,574", aliases: ["Sutton"] },
-      { id: "justin-verlander", label: "Justin Verlander", value: 3554, valueText: "3,554", aliases: ["Verlander"] },
+      { id: "justin-verlander", label: "Justin Verlander", value: 3560, valueText: "3,560", aliases: ["Verlander"] },
     ],
-    note: "Pitchers' career strikeouts, as of September 2026.",
+    note: "Pitchers' career strikeouts, through the 2026 season.",
     source: { label: "List of MLB career strikeout leaders (Wikipedia)", url: "https://en.wikipedia.org/wiki/List_of_Major_League_Baseball_career_strikeout_leaders" },
   },
   {
