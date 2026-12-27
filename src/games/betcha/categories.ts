@@ -69,10 +69,11 @@ export const getCategory = (id: string): Category | undefined => BY_ID.get(id);
 export const totalOf = (c: Category): number | null => c.answers?.length ?? null;
 
 /**
- * What a typed answer is: one on the list (and which), one already named, or one that isn't on it. In an open
- * category, `known` says it's one we know is right.
+ * What a typed answer is: one on the list (and which), one already named, one that could be several on it ("Bush"), or
+ * one that isn't on it. In an open category, `known` says it's one we know is right.
  */
-export type Checked = { kind: "found"; id: string; label: string; known?: boolean } | { kind: "repeat"; label: string } | { kind: "miss" };
+export type Checked =
+  { kind: "found"; id: string; label: string; known?: boolean } | { kind: "repeat"; label: string } | { kind: "vague" } | { kind: "miss" };
 
 const forms = (options: PickOption[]) => options.map((a) => ({ label: a.name, aliases: a.aliases }));
 
@@ -93,6 +94,13 @@ function knownAnswer(c: Category, text: string): PickOption | null {
   return at == null ? null : known[at];
 }
 
+/** Whether every word of the text is in the names of two answers or more: "George Bush", or "New York" for a team. */
+function isVague(answers: PickOption[], text: string): boolean {
+  const typed = normalizeText(text);
+  const inName = (a: PickOption) => typed.split(" ").every((w) => normalizeText(a.name).split(" ").includes(w));
+  return typed.length >= 4 && answers.filter(inName).length > 1;
+}
+
 /**
  * Check an answer against a category. `named`: the ids of what's been named so far. An open category takes anything
  * that isn't a repeat: a known answer by its id, anything else by its words.
@@ -108,7 +116,7 @@ export function checkAnswer(c: Category, text: string, named: string[]): Checked
     return hit ? { kind: "found", id, label, known: true } : { kind: "found", id, label };
   }
   const at = matchAnswer(typed, forms(c.answers), !!c.people);
-  if (at == null) return { kind: "miss" };
+  if (at == null) return { kind: isVague(c.answers, typed) ? "vague" : "miss" };
   const answer = c.answers[at];
   return named.includes(answer.id) ? { kind: "repeat", label: answer.name } : { kind: "found", id: answer.id, label: answer.name };
 }
