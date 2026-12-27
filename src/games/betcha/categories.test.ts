@@ -20,6 +20,17 @@ describe("Betcha categories", () => {
     expect(checkAnswer(getCategory("countries-stan")!, "kazakstan", [])).toMatchObject({ kind: "found", label: "Kazakhstan" });
   });
 
+  it("say when an answer could be more than one on the list", () => {
+    const kind = (id: string, text: string) => checkAnswer(getCategory(id)!, text, []).kind;
+    for (const name of ["bush", "George Bush", "Roosevelt", "Harrison", "adams", "Johnson"])
+      expect(kind("presidents", name), name).toBe("vague");
+    expect(kind("nba-teams", "Los Angeles")).toBe("vague");
+    expect(kind("nfl-teams", "new york")).toBe("vague");
+    expect(kind("states-n", "Dakota")).toBe("miss");
+    for (const name of ["Teddy Roosevelt", "HW Bush", "W Bush", "Bush Senior"]) expect(kind("presidents", name), name).toBe("found");
+    expect(kind("presidents", "Ben Franklin")).toBe("miss");
+  });
+
   it("take anything in an open category, but not twice or blank", () => {
     const c = getCategory("open-things-that-are-yellow")!;
     expect(checkAnswer(c, "  a   tow truck ", [])).toEqual({ kind: "found", id: "a tow truck", label: "a tow truck" });

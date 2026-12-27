@@ -157,6 +157,10 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
           if (category.answers) this.notify(ws, `${msg.text.trim().slice(0, 40)} isn't on the list`, true);
           return false;
         }
+        if (checked.kind === "vague") {
+          this.notify(ws, `There's more than one “${msg.text.trim().slice(0, 40)}”`, true);
+          return false;
+        }
         if (checked.kind === "repeat") {
           this.notify(ws, `Already got ${checked.label}`, true);
           return false;

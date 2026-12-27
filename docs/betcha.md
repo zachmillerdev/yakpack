@@ -18,7 +18,7 @@ the players sitting out bet the one naming does or doesn't make it (±2), or pas
 
 ## 4. Naming
 
-after a 3-2-1 (`startsAt`), for the room's 1, 2 or 3 minutes. A listed category (`categories.ts`, from Slice's lists) checks each answer as it's typed (`checkAnswer`, Slice's matching) and ends as soon as there are enough; the one naming hears what didn't count ("France isn't on the list", a `notice`).
+after a 3-2-1 (`startsAt`), for the room's 1, 2 or 3 minutes. A listed category (`categories.ts`, from Slice's lists) checks each answer as it's typed (`checkAnswer`, Slice's matching) and ends as soon as there are enough; the one naming hears what didn't count ("France isn't on the list", or "There's more than one “Bush”", a `notice`).
 
 An open category ("Pizza toppings") takes anything, with "I'm done" once there are enough; it ends by itself once enough are on our list (below), and skips the judging when time's up with nothing to judge or enough sure. The count is only answers sure to count: ours show green with a ✓, and ones we'll need the judge for show gold with a "?", as do their pips, with "1 for Ann to check" ("Ann judges · 1 to check" on the TV).
 
