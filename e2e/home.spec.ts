@@ -78,3 +78,10 @@ test("a crash is reported without cookies or the address's ids, and a dropped co
   expect(await request.headerValue("cookie")).toBeNull();
   expect((await request.response())?.status()).toBe(204);
 });
+
+test("an old address goes to its new one, even with a doubled slash", async ({ page }) => {
+  for (const path of ["/games/slice", "/games//slice"]) {
+    await page.goto(path);
+    await expect(page, path).toHaveURL(/:\d+\/slice$/);
+  }
+});
