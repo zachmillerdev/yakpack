@@ -135,6 +135,8 @@ describe("the categories", () => {
       // Worked out from the list itself (scripts/her-name/derived.mjs).
       ["born-1940-1959", "Madonna"],
       ["born-1960-1979", "Reese Witherspoon"],
+      // Her birth year was once a century out on Wikidata.
+      ["born-1960-1979", "Kathryn Hahn"],
       ["born-1990s", "Zendaya"],
       ["born-1980s", "Beyoncé"],
       ["alive-over-80", "Helen Mirren"],

@@ -984,7 +984,6 @@
     [150782, "Empress Elisabeth of Austria"],
     [35064, "Agatha Christie"],
     [7259, "Ada Lovelace"],
-    [271986, "Kathryn Hahn"],
     [3335546, "Nance O'Neil"],
     [76927, "Mary of Teck"],
     [209417, "Wallis Simpson"],
@@ -1009,7 +1008,8 @@
     [214565, "Beatrix Potter"],
     [82180, "Mata Hari"],
     [47842, "Empress Dowager Cixi"],
-    [285514, "Margaret Sanger"]
+    [285514, "Margaret Sanger"],
+    [931994, "Dagmar Overbye"]
   ],
   "born-1900-1939": [
     [11637, "Judy Garland"],
@@ -1792,9 +1792,9 @@
     [230523, "Juliette Lewis"],
     [468499, "Tuva Novotny"],
     [130742, "Alanis Morissette"],
+    [271986, "Kathryn Hahn"],
     [236167, "Kelly Reilly"],
-    [11617, "Aaliyah"],
-    [42770663, "Keisha Lance Bottoms"]
+    [11617, "Aaliyah"]
   ],
   "born-1980s": [
     [439314, "Alicia Vikander"],
