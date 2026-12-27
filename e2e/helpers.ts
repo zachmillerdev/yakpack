@@ -44,3 +44,27 @@ export async function choose(setting: Locator) {
   await setting.click();
   await expect(setting).toHaveAttribute("aria-pressed", "true");
 }
+
+/**
+ * Does to the page what a browser's translator (Chrome's Google Translate) does: swaps each piece of text for a <font>
+ * holding it, so the text React is keeping track of is no longer where it left it. Call before going to the page.
+ */
+export async function translatePage(page: Page) {
+  await page.addInitScript(() => {
+    const swap = (root: Node) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const texts: Text[] = root instanceof Text ? [root] : [];
+      while (walker.nextNode()) texts.push(walker.currentNode as Text);
+      for (const text of texts) {
+        const parent = text.parentElement;
+        if (!parent || !text.data.trim() || parent.closest("font, script, style, svg")) continue;
+        const font = document.createElement("font");
+        font.textContent = text.data;
+        parent.replaceChild(font, text);
+      }
+    };
+    new MutationObserver((changes) => {
+      for (const change of changes) change.addedNodes.forEach(swap);
+    }).observe(document, { childList: true, subtree: true });
+  });
+}
