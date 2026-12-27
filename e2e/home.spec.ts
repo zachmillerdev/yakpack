@@ -91,6 +91,8 @@ test("hiding the page just after a tap isn't a crash", async ({ page }) => {
   page.on("pageerror", (e) => errors.push(e.message));
   // As Safari does it: an engine that's still starting when it's closed says it couldn't.
   await page.addInitScript(() => {
+    // (A computer keeps its engine while the page is hidden.)
+    Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1" });
     const { close } = AudioContext.prototype;
     const starting: (() => void)[] = [];
     AudioContext.prototype.resume = () =>

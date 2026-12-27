@@ -61,7 +61,20 @@ export function useSoundState(): SoundState {
 // Sound in a hidden page. On iPhones, a tab whose sound keeps running in the background (the keep-awake hiss, with the
 // page playing as media) is moved to big battery-saving buffers, and keeps them when it's back: every sound then comes
 // out a second or two late, even after a reload (only a new tab fixes it). So a hidden page lets its sound go
-// completely: the engine is closed and the page stops playing as media, and both come back with the page.
+// completely: the engine is closed and the page stops playing as media, and both come back with the page. Except on
+// computers, which don't have the problem: there the music plays on (sound effects don't: see play).
+
+/**
+ * Whether this is a computer, where a hidden page's music plays on. Phones, tablets and TVs go quiet: you've put the game
+ * away. (An iPad says it's a Mac, but one with a touch screen.)
+ */
+export function isComputer(userAgent: string, touchPoints: number): boolean {
+  return /Windows NT|CrOS/.test(userAgent) || (/Macintosh|X11/.test(userAgent) && touchPoints < 2);
+}
+const playsHidden = typeof navigator !== "undefined" && isComputer(navigator.userAgent, navigator.maxTouchPoints);
+
+/** Whether the page is hidden, and has to be quiet while it is. */
+export const hushed = (): boolean => document.hidden && !playsHidden;
 
 /** Whether the engine should be swapped for a new one at the next tap: the phone paused it (a call) after it had played. */
 let stale = false;
@@ -183,6 +196,7 @@ if (typeof window !== "undefined") {
     window.addEventListener(type, unlock, { capture: true, passive: true });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      if (playsHidden) return;
       if (ctx) {
         retire();
         closedWhileHidden = true;
