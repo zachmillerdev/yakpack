@@ -39,6 +39,14 @@ export async function startDaily(page: Page, game: string) {
   await page.getByRole("button", { name: "Start" }).click();
 }
 
+/** Everyone says they're ready, so the game starts (after a 3-2-1). */
+export async function allReady(...players: Page[]) {
+  for (const [i, page] of players.entries()) {
+    await expect(page.getByText(`${i} of ${players.length} ready`)).toBeVisible();
+    await page.getByRole("button", { name: "I'm ready" }).click();
+  }
+}
+
 /** Taps a lobby setting and waits until the room has it (it shows as picked once the room says so). */
 export async function choose(setting: Locator) {
   await setting.click();

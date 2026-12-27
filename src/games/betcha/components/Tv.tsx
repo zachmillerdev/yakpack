@@ -16,6 +16,7 @@ import Reconnecting from "../../../lib/ui/Reconnecting";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import ui from "../../../lib/ui/ui.module.css";
 import tv from "./Tv.module.css";
+import { ReadyMark, ReadyScore, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 
 interface Props {
@@ -109,7 +110,6 @@ function Bar({ deadline, seconds, color }: { deadline: number | null; seconds: n
 }
 
 function TvLobby({ room }: { room: RoomView }) {
-  const host = room.players.find((p) => p.isHost);
   const { rounds, minutes } = room.settings;
   return (
     <div className={tv.center}>
@@ -120,13 +120,13 @@ function TvLobby({ room }: { room: RoomView }) {
             {dot(p)}
             {p.name}
             {p.isHost && <HostCrown />}
+            <ReadyMark check={room.ready} id={p.id} />
           </li>
         ))}
       </ul>
-      <p className={tv.foot}>
-        {room.players.length < 2 ? "Waiting for players" : `Waiting for ${host?.name ?? "the host"} to start`} · {rounds}{" "}
-        {rounds === 1 ? "round" : "rounds"} · {minutes} min to name them
-      </p>
+      <TvReady room={room} className={tv.foot}>
+        {rounds} {rounds === 1 ? "round" : "rounds"} · {minutes} min to name them
+      </TvReady>
     </div>
   );
 }
@@ -473,11 +473,14 @@ function TvFinal({ room }: { room: RoomView }) {
                 {p.name}
                 <small>{statsLine(p)}</small>
               </span>
-              <b>{p.score}</b>
+              <ReadyScore check={room.ready} id={p.id}>
+                <b>{p.score}</b>
+              </ReadyScore>
             </li>
           );
         })}
       </ol>
+      <TvReady room={room} className={tv.foot} />
     </div>
   );
 }

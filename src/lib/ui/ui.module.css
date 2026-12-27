@@ -280,7 +280,7 @@
   letter-spacing: 0.08em;
 }
 
-/* The main button on a screen (Start game, Next question). Desktop shows it in its panel; phones show it
+/* The main button on a screen (Next question). Desktop shows it in its panel; phones show it
    in a bar that stays at the bottom of the screen (see ActionBar in Room.tsx). */
 .actionBar {
   display: none;

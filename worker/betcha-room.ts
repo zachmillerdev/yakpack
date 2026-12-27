@@ -72,6 +72,7 @@ const TIMED: Phase[] = ["intro", "bidding", "betting", "naming", "judging"];
 export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
   protected readonly game = "betcha";
   protected readonly maxPlayers = MAX_PLAYERS;
+  protected readonly minPlayers = MIN_PLAYERS;
   protected readonly tvPhase = "result";
 
   protected newRoom(base: NewRoom): Room {
@@ -119,13 +120,6 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
         const rounds = ROUND_COUNTS.find((n) => n === next.rounds);
         const minutes = NAME_MINUTES.find((n) => n === next.minutes);
         if (rounds && minutes) room.settings = { rounds, minutes };
-        break;
-      }
-      case "start":
-      case "playAgain": {
-        if (!isHost || (room.phase !== "lobby" && room.phase !== "over")) return false;
-        if (this.present().length < MIN_PLAYERS) return false;
-        this.startGame();
         break;
       }
       case "lobby": {
@@ -304,7 +298,7 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
     }
   }
 
-  private startGame(): void {
+  protected startGame(): void {
     const room = this.room!;
     room.players = room.players.filter((p) => !p.left);
     const players = [...room.players].sort((a, b) => a.joinedAt - b.joinedAt);
@@ -534,6 +528,7 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
         })),
       faceoff,
       schedule: room.phase === "lobby" ? [] : room.schedule,
+      ready: this.readyCheck(),
       screens: this.screens(gone).length,
       revealDone: room.phase === "result" && !!room.revealDone,
     };

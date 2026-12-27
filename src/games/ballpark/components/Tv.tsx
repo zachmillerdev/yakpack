@@ -18,6 +18,7 @@ import SoundToggle from "../../../lib/ui/SoundToggle";
 import ui from "../../../lib/ui/ui.module.css";
 import reveal from "./RevealPanel.module.css";
 import tv from "./Tv.module.css";
+import { ReadyMark, ReadyScore, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 
 /** How long the scoreboard shows "? ? ?" before the answer lights up. */
@@ -89,7 +90,6 @@ const dot = (p: PublicPlayer) => (
 );
 
 function TvLobby({ room }: { room: RoomView }) {
-  const host = room.players.find((p) => p.isHost);
   const { rounds, timer } = room.settings;
   return (
     <div className={tv.center}>
@@ -100,13 +100,13 @@ function TvLobby({ room }: { room: RoomView }) {
             {dot(p)}
             {p.name}
             {p.isHost && <HostCrown />}
+            <ReadyMark check={room.ready} id={p.id} />
           </li>
         ))}
       </ul>
-      <p className={tv.foot}>
-        {host ? `Waiting for ${host.name} to start` : "Waiting for players"} · {rounds} questions ·{" "}
-        {timer ? `${timer}s each` : "no time limit"}
-      </p>
+      <TvReady room={room} className={tv.foot}>
+        {rounds} questions · {timer ? `${timer}s each` : "no time limit"}
+      </TvReady>
     </div>
   );
 }
@@ -229,7 +229,6 @@ function TvFinal({ room }: { room: RoomView }) {
   const places = medalPlaces(sorted.map((p) => p.score));
   const top = sorted[0];
   const tie = sorted.length > 1 && sorted[1].score === top?.score;
-  const host = room.players.find((p) => p.isHost);
   return (
     <div className={tv.center}>
       <span className={ui.label}>Final score</span>
@@ -241,12 +240,14 @@ function TvFinal({ room }: { room: RoomView }) {
             <li key={p.id} className={place === 1 ? tv.first : ""}>
               <span className={tv.medal}>{place ? <Medal place={place} size={26} /> : dot(p)}</span>
               <span className={tv.name}>{p.name}</span>
-              <span className={`${ui.digits} ${tv.pts}`}>{p.score}</span>
+              <ReadyScore check={room.ready} id={p.id}>
+                <span className={`${ui.digits} ${tv.pts}`}>{p.score}</span>
+              </ReadyScore>
             </li>
           );
         })}
       </ol>
-      <p className={tv.foot}>Waiting for {host?.name ?? "the host"} to start the next game…</p>
+      <TvReady room={room} className={tv.foot} />
     </div>
   );
 }

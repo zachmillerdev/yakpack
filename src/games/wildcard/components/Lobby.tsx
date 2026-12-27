@@ -4,6 +4,7 @@ import { ANSWER_SECONDS, MAX_PLAYERS, ROUND_COUNTS } from "../settings";
 import { GameSwitch } from "../../../lib/rooms/GameSwitch";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
+import { ReadyBar, ReadyMark } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
 import ui from "../../../lib/ui/ui.module.css";
@@ -12,7 +13,6 @@ import r from "./Room.module.css";
 import { Dot, type Send } from "./roomParts";
 
 export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
-  const host = room.players.find((p) => p.isHost);
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   return (
     <>
@@ -34,6 +34,7 @@ export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string
                 <YourName
                   name={p.name}
                   tags={p.isHost && <HostCrown />}
+                  mark={<ReadyMark check={room.ready} id={p.id} />}
                   others={room.players.filter((o) => o.id !== you).map((o) => o.name)}
                   onRename={(name) => send({ type: "rename", name })}
                 />
@@ -44,6 +45,7 @@ export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string
                   {!p.connected && <span className={r.tag}>Away</span>}
                 </span>
               )}
+              {p.id !== you && <ReadyMark check={room.ready} id={p.id} space={!isHost} />}
               {isHost && p.id !== you && <RemovePlayer name={p.name} onRemove={() => send({ type: "kick", playerId: p.id })} />}
             </li>
           ))}
@@ -86,15 +88,7 @@ export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string
             </div>
           </div>
         </div>
-        <div className={r.startRow}>
-          {isHost ? (
-            <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
-              Start game
-            </button>
-          ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>
-          )}
-        </div>
+        <ReadyBar className={r.startRow} room={room} you={you} send={send} />
       </section>
     </>
   );

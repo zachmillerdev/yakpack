@@ -3,7 +3,7 @@
 import { expect, type Page } from "@playwright/test";
 import file from "../src/games/wildcard/data/animals.json" with { type: "json" };
 import { parseAnimals, type AnimalsFile } from "../src/games/wildcard/animals";
-import { choose, newPlayer, startDaily, test } from "./helpers";
+import { allReady, choose, newPlayer, startDaily, test } from "./helpers";
 
 /** The animal list, as the browser loads it (imported here: it's too big for the browser's response cache). */
 const animals = parseAnimals(file as unknown as AnimalsFile);
@@ -59,11 +59,11 @@ test("two players play a room from the lobby to the final points", async ({ brow
   await bob.getByLabel("Your name").fill("Bob");
   await bob.getByLabel("Join with a code").fill(code);
   await bob.getByRole("button", { name: "Join" }).click();
-  await expect(bob.getByText("Waiting for Ann to start the game…")).toBeVisible();
+  await expect(bob.getByText("0 of 2 ready")).toBeVisible();
   await expect(ann.getByText("Players (2/8)")).toBeVisible();
 
   await choose(ann.getByRole("button", { name: "Unlimited" }));
-  await ann.getByRole("button", { name: "Start game" }).click();
+  await allReady(ann, bob);
 
   for (let round = 1; round <= 5; round++) {
     for (const page of [ann, bob]) await expect(page.getByText(`Round ${round} of 5`).first()).toBeVisible();

@@ -6,6 +6,7 @@ import Grid from "./Grid";
 import { findPath } from "../solver";
 import Words from "./Words";
 import { hiddenFinders, shareLine } from "../lib/finders";
+import { ReadyBar, ReadyScore } from "../../../lib/rooms/Ready";
 import WordLists from "./WordLists";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
@@ -17,24 +18,11 @@ const MEDALS = ["🥇", "🥈", "🥉"];
  * The end of a round: a winner card (the theme, who won, the standings and what's next), then the grid with the hidden
  * word traced, and the best words nobody called dibs on.
  */
-export function Over({
-  room,
-  you,
-  isHost,
-  send,
-  onAllWords,
-}: {
-  room: RoomView;
-  you: string;
-  isHost: boolean;
-  send: Send;
-  onAllWords: () => void;
-}) {
+export function Over({ room, you, send, onAllWords }: { room: RoomView; you: string; send: Send; onAllWords: () => void }) {
   const grid = room.grid;
   const ranked = [...room.players].sort((a, b) => b.score - a.score);
   const top = ranked[0];
   const tie = ranked.length > 1 && ranked[1].score === top?.score;
-  const host = room.players.find((p) => p.isHost);
   const finders = hiddenFinders(room, you);
   const theme = grid ? getTheme(grid.theme) : undefined;
   const share = room.settings.mode === "share";
@@ -69,23 +57,14 @@ export function Over({
                   {p.id === you && " (you)"}
                   {share && <small className={styles.standSub}>{shareLine(room, p.id)}</small>}
                 </span>
-                <span className={styles.pts}>{p.score}</span>
+                <ReadyScore check={room.ready} id={p.id}>
+                  <span className={styles.pts}>{p.score}</span>
+                </ReadyScore>
               </li>
             );
           })}
         </ol>
-        {isHost ? (
-          <div className={styles.winnerActions}>
-            <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "playAgain" })}>
-              Play again
-            </button>
-            <button className={ui.btn} type="button" onClick={() => send({ type: "lobby" })}>
-              Change settings
-            </button>
-          </div>
-        ) : (
-          <p className={styles.waiting}>Waiting for {host?.name ?? "the host"} to start the next game…</p>
-        )}
+        <ReadyBar className={styles.winnerActions} center room={room} you={you} send={send} again />
       </section>
       <div className={`${styles.overGrid} ${styles.even}`}>
         {grid && (

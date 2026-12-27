@@ -1,0 +1,179 @@
+/* The ready check before a game (Ready.tsx), in each game's colours. TVs show the marks and the countdown too, and their
+   browsers are old (docs/testing.md). */
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px dashed currentColor;
+  border-radius: 50%;
+  opacity: 0.35;
+}
+
+.mark.on {
+  border: 0;
+  background: var(--good, #12a37a);
+  color: var(--field);
+  opacity: 1;
+}
+
+.mark svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* At the end of a player's row, before its button if it has one. */
+.at {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+}
+
+/* (As specific as the button's own margin in YourName.module.css, plus one.) */
+.at.at.at + button {
+  margin-left: 0;
+}
+
+/* That button, and the gap before it. */
+.space::after {
+  content: "";
+  width: 44px;
+}
+
+.score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* The same width for every score, so the ticks before them line up. */
+.score > :last-child {
+  min-width: var(--score-width, 2.2em);
+  text-align: right;
+}
+
+/* (Doubled, to win over the row it sits in, in each game.) */
+.bar.bar {
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+}
+
+.bar.center {
+  justify-content: center;
+}
+
+.bar .note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.done.done.done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-width: 680px) {
+  .bar.bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    margin: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--night) 96%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+  }
+
+  .bar .note {
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  .buttons {
+    flex-wrap: nowrap;
+  }
+
+  .buttons button {
+    flex: 1;
+    min-height: 46px;
+    padding-inline: 10px;
+  }
+
+  /* Room at the end of the page, so the bar doesn't cover it. */
+  [class*="_page_"]:has(.bar) {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* The page's own colour, mostly see-through, behind the number. (A layer with opacity: older TV browsers don't know
+   color-mix.) */
+.countdown {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--chalk);
+  font: 700 1.3rem var(--f-body);
+}
+
+.countdown::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: var(--night);
+  opacity: 0.9;
+}
+
+.countdown strong {
+  font: 900 9rem/1.1 var(--f-display);
+  animation: pop 0.3s ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown strong {
+    animation: none;
+  }
+}

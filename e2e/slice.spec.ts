@@ -1,7 +1,7 @@
 // Slice, played in a real browser against the real Worker: a room with two players taking turns from start to finish,
 // and a Daily pie played to its results.
 import { expect, type Page } from "@playwright/test";
-import { choose, newPlayer, pickFromList, startDaily, test } from "./helpers";
+import { allReady, choose, newPlayer, pickFromList, startDaily, test } from "./helpers";
 
 let tries = 0;
 /**
@@ -72,7 +72,7 @@ test("two players take turns through a room's game to the final results", async 
 
   // One heart each, so a category ends after a few guesses.
   await choose(ann.getByRole("group", { name: "Hearts per category" }).getByRole("button", { name: "1", exact: true }));
-  await ann.getByRole("button", { name: "Start game" }).first().click();
+  await allReady(ann, bob);
 
   for (let round = 1; round <= 5; round++) {
     for (const page of [ann, bob]) await expect(page.getByLabel(`Category ${round} of 5`)).toBeVisible({ timeout: 10_000 });
@@ -119,7 +119,7 @@ test("the scoreboard fits 8-letter names on one line on a narrow phone", async (
   await bob.getByLabel("Join with a code").fill(new URL(ann.url()).searchParams.get("room")!);
   await bob.getByRole("button", { name: "Join" }).click();
   await expect(ann.getByRole("heading", { name: "Players (2/8)" })).toBeVisible();
-  await ann.getByRole("button", { name: "Start game" }).first().click();
+  await allReady(ann, bob);
 
   // The lobby lists the names too: wait for it to go, so it's the scoreboard that's measured.
   await expect(ann.getByRole("heading", { name: "Players (2/8)" })).toBeHidden();

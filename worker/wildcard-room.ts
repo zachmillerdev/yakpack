@@ -88,12 +88,6 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
         await this.save();
         return false;
       }
-      case "start":
-      case "playAgain": {
-        if (!isHost || room.phase === "round" || room.phase === "reveal") return false;
-        this.startGame();
-        break;
-      }
       case "answer": {
         // The first answer that counts is locked in: it can't be changed.
         if (room.phase !== "round" || room.answers[player.id] || (room.deadline && Date.now() > room.deadline)) return false;
@@ -151,7 +145,7 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
     if (room.phase === "round" && this.active().length && this.active().every((p) => room.answers[p.id])) this.reveal();
   }
 
-  private startGame(): void {
+  protected startGame(): void {
     const room = this.room!;
     room.categories = roomCategories(room.settings.rounds, this.recentlyAsked());
     // Remembered for later games here, as many as there are categories (older ones drop off).
@@ -272,6 +266,7 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
       answers,
       best,
       gameId: room.phase === "over" ? (room.gameId ?? null) : null,
+      ready: this.readyCheck(),
       screens: this.screens(gone).length,
       revealSkipped: room.phase === "reveal" && !!room.revealSkipped,
       revealFast: room.revealFast,

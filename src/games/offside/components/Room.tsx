@@ -16,6 +16,7 @@ import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwi
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import styles from "../Offside.module.css";
+import { ReadyBar, ReadyMark, ReadyScore } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
 
@@ -83,7 +84,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
       {room.phase === "question" && <Question key={room.index} room={room} you={you} send={send} />}
       {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "over" && <Over room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "over" && <Over room={room} you={you} send={send} />}
       <div className={styles.roomFooter}>
         <span>
           Room <span className={styles.code}>{room.code}</span>
@@ -97,7 +98,6 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
 // ── Lobby ─────────────────────────────────────────────────────────────────
 
 function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
-  const host = room.players.find((p) => p.isHost);
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   return (
     <>
@@ -123,6 +123,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
                 <YourName
                   name={p.name}
                   tags={p.isHost && <HostCrown />}
+                  mark={<ReadyMark check={room.ready} id={p.id} />}
                   others={room.players.filter((o) => o.id !== you).map((o) => o.name)}
                   onRename={(name) => send({ type: "rename", name })}
                 />
@@ -133,6 +134,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
                   {!p.connected && <span className={styles.tag}>Away</span>}
                 </span>
               )}
+              {p.id !== you && <ReadyMark check={room.ready} id={p.id} space={!isHost} />}
               {isHost && p.id !== you && <RemovePlayer name={p.name} onRemove={() => send({ type: "kick", playerId: p.id })} />}
             </li>
           ))}
@@ -176,17 +178,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
           </div>
         </div>
         <p className={ui.muted}>Everyone picks one player a round. The best answer scores 100.</p>
-        <div className={styles.startRow}>
-          {isHost ? (
-            <>
-              <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "start" })}>
-                Start game
-              </button>
-            </>
-          ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>
-          )}
-        </div>
+        <ReadyBar className={styles.startRow} room={room} you={you} send={send} />
       </section>
     </>
   );
@@ -383,7 +375,9 @@ function Standings({ room, you, title }: { room: RoomView; you: string; title?: 
                 {p.name}
                 {p.id === you && " (you)"}
               </span>
-              <span className={styles.pts}>{p.score}</span>
+              <ReadyScore check={room.ready} id={p.id}>
+                <span className={styles.pts}>{p.score}</span>
+              </ReadyScore>
             </li>
           );
         })}
@@ -392,31 +386,17 @@ function Standings({ room, you, title }: { room: RoomView; you: string; title?: 
   );
 }
 
-function Over({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+function Over({ room, you, send }: { room: RoomView; you: string; send: Send }) {
   const ranked = [...room.players].sort((a, b) => b.score - a.score);
   const top = ranked[0];
   const tie = ranked.length > 1 && ranked[1].score === top?.score;
-  const host = room.players.find((p) => p.isHost);
   return (
     <>
       <section className={ui.panel}>
         <h2 className={styles.question}>
           {!top || top.score === 0 ? "Full time!" : tie ? "It's a tie! 🎉" : `${top.id === you ? "You win" : `${top.name} wins`}! 🎉`}
         </h2>
-        <div className={styles.startRow}>
-          {isHost ? (
-            <>
-              <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={() => send({ type: "playAgain" })}>
-                Play again
-              </button>
-              <button className={ui.btn} type="button" onClick={() => send({ type: "lobby" })}>
-                Change settings
-              </button>
-            </>
-          ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the next game…</span>
-          )}
-        </div>
+        <ReadyBar className={styles.startRow} room={room} you={you} send={send} again />
       </section>
       <Standings room={room} you={you} />
       {/* Below the standings, apart from the host's buttons. */}

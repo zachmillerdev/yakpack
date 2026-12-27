@@ -19,6 +19,7 @@ import { describe, dot, wrongGuesses } from "./roomParts";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Slice.module.css";
 import tv from "./Tv.module.css";
+import { ReadyMark, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 
 interface Props {
@@ -100,7 +101,6 @@ export default function SliceTv({ code, onExit, onMoved }: Props) {
 }
 
 function TvLobby({ room }: { room: RoomView }) {
-  const host = room.players.find((p) => p.isHost);
   const { timer, lives, mode, raceTimer } = room.settings;
   const time = mode === "race" ? `a race, ${raceTimer}s a category` : timer ? `${timer}s a turn` : "no time limit";
   const rounds = Math.min(room.settings.rounds, room.categoryCount);
@@ -113,13 +113,13 @@ function TvLobby({ room }: { room: RoomView }) {
             {dot(p)}
             {p.name}
             {p.isHost && <HostCrown />}
+            <ReadyMark check={room.ready} id={p.id} />
           </li>
         ))}
       </ul>
-      <p className={tv.lobbyFoot}>
-        {host ? `Waiting for ${host.name} to start` : "Waiting for players"} · {rounds} categories · {lives}{" "}
-        {lives === 1 ? "heart" : "hearts"} each · {time}
-      </p>
+      <TvReady room={room} className={tv.lobbyFoot}>
+        {rounds} categories · {lives} {lives === 1 ? "heart" : "hearts"} each · {time}
+      </TvReady>
     </div>
   );
 }
@@ -257,11 +257,12 @@ function TvFinal({ room }: { room: RoomView }) {
             </span>
             {dot(p)}
             <span className={styles.playerName}>{p.name}</span>
+            <ReadyMark check={room.ready} id={p.id} />
             <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>
           </li>
         ))}
       </ol>
-      <p className={ui.muted}>The host can start another game.</p>
+      <TvReady room={room} className={ui.muted} />
     </div>
   );
 }

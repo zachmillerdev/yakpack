@@ -1,19 +1,17 @@
 // Before the game: the players, the settings, and moving to another game.
 import { LIVES_OPTIONS, MAX_PLAYERS, RACE_TIMER_OPTIONS, type RoomView, ROUND_OPTIONS, type Settings, TIMER_OPTIONS } from "../protocol";
-import { useTap } from "../../../lib/useTap";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Slice.module.css";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
 import { GameSwitch } from "../../../lib/rooms/GameSwitch";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
+import { ReadyBar, ReadyMark } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
-import { ActionBar, dot, type Send } from "./roomParts";
+import { dot, type Send } from "./roomParts";
 
 export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
-  const host = room.players.find((p) => p.isHost);
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: s });
-  const startTap = useTap(() => send({ type: "start" }));
 
   return (
     <>
@@ -46,6 +44,7 @@ export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string
                   name={p.name}
                   nameClass={styles.playerName}
                   tags={p.isHost && <HostCrown />}
+                  mark={<ReadyMark check={room.ready} id={p.id} />}
                   others={room.players.filter((o) => o.id !== you).map((o) => o.name)}
                   onRename={(name) => send({ type: "rename", name })}
                 />
@@ -56,6 +55,7 @@ export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string
                   {!p.connected && <span className={styles.tag}>Away</span>}
                 </span>
               )}
+              {p.id !== you && <ReadyMark check={room.ready} id={p.id} space={!isHost} />}
               {isHost && p.id !== you && <RemovePlayer name={p.name} onRemove={() => send({ type: "kick", playerId: p.id })} />}
             </li>
           ))}
@@ -161,25 +161,8 @@ export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string
             </div>
           )}
         </div>
-        <div className={styles.startRow}>
-          {isHost ? (
-            <>
-              <button className={`${ui.btn} ${ui.primary} ${ui.desktopAction}`} type="button" {...startTap}>
-                Start game
-              </button>
-            </>
-          ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to start the game…</span>
-          )}
-        </div>
+        <ReadyBar className={styles.startRow} room={room} you={you} send={send} />
       </section>
-      {isHost && (
-        <ActionBar>
-          <button className={`${ui.btn} ${ui.primary}`} type="button" {...startTap}>
-            Start game
-          </button>
-        </ActionBar>
-      )}
     </>
   );
 }

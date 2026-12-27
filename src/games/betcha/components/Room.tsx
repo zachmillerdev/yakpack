@@ -94,8 +94,8 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
         </div>
       )}
       {room.phase === "over" && (
-        <div className={styles.step}>
-          <Over room={room} you={you} isHost={isHost} send={send} />
+        <div className={`${styles.step} ${styles.stepOver}`}>
+          <Over room={room} you={you} send={send} />
         </div>
       )}
       <div className={styles.roomFooter}>

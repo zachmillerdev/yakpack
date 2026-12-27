@@ -42,6 +42,7 @@ interface Room extends RoomState<Player> {
 export class DibsRoom extends RoomServer<Player, Room, ClientMessage> {
   protected readonly game = GAME;
   protected readonly maxPlayers = MAX_PLAYERS;
+  protected readonly ownCountdown = true;
   protected readonly tvPhase = "over";
 
   protected newRoom(base: NewRoom): Room {
@@ -72,12 +73,6 @@ export class DibsRoom extends RoomServer<Player, Room, ClientMessage> {
         const seconds = ROUND_SECONDS.find((s) => s === next.seconds);
         const mode = MODES.find((m) => m === next.mode) ?? this.mode();
         if (size && seconds) room.settings = { mode, size, seconds };
-        break;
-      }
-      case "start":
-      case "playAgain": {
-        if (!isHost || room.phase === "playing") return false;
-        this.startRound();
         break;
       }
       case "claim": {
@@ -153,7 +148,7 @@ export class DibsRoom extends RoomServer<Player, Room, ClientMessage> {
     return record ? publicGrid(record) : null;
   }
 
-  private startRound(): void {
+  protected startGame(): void {
     const room = this.room!;
     const record = randomGrid(room.settings.size, room.themes.slice(-6));
     room.gridId = record.id;
@@ -234,6 +229,7 @@ export class DibsRoom extends RoomServer<Player, Room, ClientMessage> {
       revealSkipped: over && !!room.revealSkipped,
       revealDone: over && !!room.revealDone,
       revealFast: !!room.revealFast,
+      ready: this.readyCheck(),
       screens: this.screens(gone).length,
     };
   }

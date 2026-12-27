@@ -1,5 +1,5 @@
 // Messages between a Betcha player's browser (or a TV) and the room server, over a WebSocket. Shared by both sides.
-import type { RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { ReadyCheck, RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
 import type { MovedMessage } from "../../lib/rooms/switch";
 import type { NAME_MINUTES, ROUND_COUNTS } from "./settings";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
@@ -102,6 +102,8 @@ export interface RoomView {
   faceoff: Faceoff | null;
   /** The game's face-offs, in order: who plays whom. */
   schedule: { a: string; b: string }[];
+  /** Between games: who's ready for the next one. */
+  ready: ReadyCheck | null;
   /** How many TVs are showing the room (see /tv). */
   screens: number;
   /** At a result: a TV has played it, so the host can move on. */
@@ -111,8 +113,6 @@ export interface RoomView {
 export type ClientMessage =
   | SharedMessage
   | { type: "settings"; settings: Partial<Settings> } // only what changed
-  | { type: "start" }
-  | { type: "playAgain" }
   | { type: "lobby" }
   /** "Betcha I can name n." */
   | { type: "bid"; n: number }

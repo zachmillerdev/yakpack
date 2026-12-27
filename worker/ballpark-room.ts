@@ -95,11 +95,6 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
         }
         break;
 
-      case "start":
-        if (!isHost || (room.phase !== "lobby" && room.phase !== "finished") || room.daily) return false;
-        this.startGame();
-        break;
-
       case "guess": {
         if (room.phase !== "question") return false;
         const q = resolveQuestion(room.questionIds[room.round]);
@@ -132,7 +127,7 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
         }
         break;
 
-      case "playAgain":
+      case "lobby":
         if (!isHost || room.phase !== "finished" || room.daily) return false;
         // Back to the lobby with everyone still here.
         room.players = room.players.filter((p) => p.connected);
@@ -202,7 +197,7 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
   }
 
   // ── Game flow ────────────────────────────────────────────────────────────
-  private startGame(): void {
+  protected startGame(): void {
     const room = this.room!;
     // Anyone who dropped out of the lobby doesn't take part.
     room.players = room.players.filter((p) => p.connected);
@@ -380,6 +375,7 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
       reveal: room.phase === "reveal" ? room.reveal : null,
       gameId: room.phase === "finished" ? (room.gameId ?? null) : null,
       daily: room.daily ? { day: room.daily.day, number: room.daily.number, saved: !!room.gameId } : null,
+      ready: this.readyCheck(),
       screens: this.screens(gone).length,
     };
   }

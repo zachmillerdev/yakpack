@@ -4,7 +4,7 @@
 import { expect, type Page } from "@playwright/test";
 import { getCategory } from "../src/games/betcha/categories";
 import type { RoomView } from "../src/games/betcha/protocol";
-import { choose, newPlayer, test } from "./helpers";
+import { allReady, choose, newPlayer, test } from "./helpers";
 
 /** The room as this page last heard it. */
 function watchRoom(page: Page): () => RoomView | null {
@@ -57,12 +57,12 @@ test("two players bid, call Prove it! and name them, through to the final standi
   await bob.getByLabel("Your name").fill("Bob");
   await bob.getByLabel("Join with a code").fill(code);
   await bob.getByRole("button", { name: "Join" }).click();
-  await expect(bob.getByText("Waiting for Ann to start the game…")).toBeVisible();
+  await expect(bob.getByText("0 of 2 ready")).toBeVisible();
 
   // Two rounds: two face-offs, each player bidding first once.
   await choose(ann.getByRole("group", { name: "Rounds" }).getByRole("button", { name: "2", exact: true }));
   await choose(ann.getByRole("group", { name: "Time to name them" }).getByRole("button", { name: "1 min" }));
-  await ann.getByRole("button", { name: "Start game" }).click();
+  await allReady(ann, bob);
 
   let opener = "";
   for (let faceoff = 0; faceoff < 2; faceoff++) {
@@ -112,7 +112,7 @@ test("once someone's left, their face-offs aren't announced", async ({ browser }
     await expect.poll(() => room()?.players.length).toBe(i + 1);
   }
   // One round of three face-offs: the third player is in both of the others.
-  await phones[0]!.getByRole("button", { name: "Start game" }).first().click();
+  await allReady(...phones);
   await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("bidding");
   await expect(tv.getByText(/Up next: /)).toBeVisible();
   const { a, b, category } = room()!.faceoff!;
@@ -144,7 +144,7 @@ test("someone who joins mid-game bets on the face-off that's on, then plays", as
   };
   await enter(0);
   await enter(1);
-  await phones[0]!.getByRole("button", { name: "Start game" }).first().click();
+  await allReady(phones[0]!, phones[1]!);
   await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("bidding");
   expect(room()!.faceoff!.count).toBe(1);
   const phoneOf = (id: string) => phones[names.indexOf(room()!.players.find((p) => p.id === id)!.name)]!;
@@ -181,8 +181,8 @@ test("long names in a face-off don't run into each other on a narrow phone", asy
   await bob.getByLabel("Your name").fill("Mmmmmmmm");
   await bob.getByLabel("Join with a code").fill(new URL(ann.url()).searchParams.get("room")!);
   await bob.getByRole("button", { name: "Join" }).click();
-  await expect(bob.getByText(/Waiting for/)).toBeVisible();
-  await ann.getByRole("button", { name: "Start game" }).first().click();
+  await expect(bob.getByText("0 of 2 ready")).toBeVisible();
+  await allReady(ann, bob);
 
   // Once the intro's over, both names are in the header: neither may spill out of its half.
   await expect(ann.getByText(/^Face-off 1 of/)).toBeVisible({ timeout: 10_000 });
@@ -220,7 +220,7 @@ test("the TV copes with far more answers than fit on it", async ({ browser }) =>
     await phone.getByRole("button", { name: "Join" }).click();
     await expect(phone).toHaveURL(/\?room=/);
   }
-  await phones[0]!.getByRole("button", { name: "Start game" }).first().click();
+  await allReady(...phones);
   await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("bidding");
   const first = room()!.faceoff!.a === room()!.players.find((p) => p.name === "Ann")!.id ? 0 : 1;
   await phones[first]!.getByRole("button", { name: "Betcha I can name 1" }).click();
@@ -244,7 +244,7 @@ test("a double tap on a bet doesn't leave the room", async ({ browser }) => {
     await phone.getByRole("button", { name: i ? "Join" : "Create a room" }).click();
     await expect.poll(() => room()?.players.length).toBe(i + 1);
   }
-  await phones[0]!.getByRole("button", { name: "Start game" }).first().click();
+  await allReady(...phones);
   await expect.poll(() => room()?.phase, { timeout: 10_000 }).toBe("bidding");
   const { a, b } = room()!.faceoff!;
   const phoneOf = (id: string) => phones[names.indexOf(room()!.players.find((p) => p.id === id)!.name)]!;

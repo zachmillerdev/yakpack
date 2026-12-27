@@ -243,9 +243,6 @@
   gap: 10px;
   margin: 6px 0 0;
 }
-.centerRow {
-  justify-content: center;
-}
 .center {
   text-align: center;
 }
@@ -912,7 +909,8 @@ span.judgeBtn:not(.yes):not(.no) {
   display: grid;
   grid-template-columns: 22px 12px 1fr auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  --score-width: 1.5em;
   padding: 9px 0;
   border-bottom: 1px solid #f3e6cf;
   font-weight: 600;
@@ -1012,6 +1010,10 @@ span.judgeBtn:not(.yes):not(.no) {
   flex-direction: column;
   gap: 12px;
   animation: stepIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+/* (It only fades: a parent that moves would hold the ready bar in place, off the bottom of a phone.) */
+.step.stepOver {
+  animation-name: fadeIn;
 }
 @keyframes stepIn {
   from {

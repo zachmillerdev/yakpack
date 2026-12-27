@@ -17,6 +17,14 @@ export function cleanName(raw: string): string {
 /** Why you couldn't join or were removed ("finished": a Daily you've already played). */
 export type RoomJoinError = "no_room" | "room_full" | "kicked" | "finished";
 
+/** Between games: who's ready for the next one (player ids). Someone who's away is in neither list. */
+export interface ReadyCheck {
+  ready: string[];
+  waiting: string[];
+  /** Everyone's ready: when the 3-2-1 ends and the game starts. Null until then, and in games with a 3-2-1 of their own. */
+  startsAt: number | null;
+}
+
 /** What a browser can ask of any game's room. */
 export type SharedMessage =
   /** Host only: remove someone. */
@@ -27,4 +35,6 @@ export type SharedMessage =
   | SwitchGameMessage
   /** In the lobby: change your own name (names.ts gives one to anyone who joins without). */
   | { type: "rename"; name: string }
+  /** Between games: ready for the next one, or not after all. It starts once everyone is (room-server.ts). */
+  | { type: "ready"; ready: boolean }
   | { type: "leave" };
