@@ -10,7 +10,7 @@ import { later } from "./session";
 
 const MAX_BYTES = 10_000;
 /** The most crashes Claude starts on in a day. Anyone can send made-up ones, and each costs a run. */
-export const MAX_CRASHES_A_DAY = 3;
+export const MAX_CRASHES_A_DAY = 10;
 
 /** "Chrome 143 on Android": enough to reproduce a bug, too little to tell people apart. */
 export function browserName(userAgent: string): string {

@@ -61,7 +61,7 @@ it("never puts what a visitor sent in the issue", async () => {
 
 it("stops at the day's limit, even all at once, and starts again the next day", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-27T18:00:00Z") });
-  await Promise.all(Array.from({ length: 10 }, (_, i) => crash({ message: `Error: ${"abcdefghij"[i]}` })));
+  await Promise.all(Array.from({ length: MAX_CRASHES_A_DAY + 5 }, (_, i) => crash({ message: `Error: ${"x".repeat(i)}` })));
   expect(issues()).toHaveLength(MAX_CRASHES_A_DAY);
   // Another label has its own limit.
   expect(await openClaudeIssue(site(), { label: "other", key: "1", title: "T", body: "B", perDay: 1 })).toBe(true);
