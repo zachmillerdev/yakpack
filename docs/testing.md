@@ -27,7 +27,7 @@ The rules and data, in `src/`:
 
 - `games/list.test.ts`: the list of games against `wrangler.toml`, the routes, icons and files, so a new game can't be half added.
 
-The automerge rules: `scripts/automerge/scope.test.mjs`, which pull requests can merge by themselves and which need Zach.
+The automerge rules: `scripts/automerge/scope.test.mjs`, which pull requests can merge by themselves and which need Zach. `scripts/automerge/after-merge.test.mjs`: what happens once one has merged.
 
 The Worker, in `worker/`, with a local D1 database with every migration applied (`test/setup.ts`). The Claude API key is a stand-in (`test-key`), so no test can call the real API.
 
