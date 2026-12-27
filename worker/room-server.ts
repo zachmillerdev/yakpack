@@ -154,10 +154,6 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     const view = this.view(gone);
     return () => view;
   }
-  /** Why someone new can't join now, if they can't. */
-  protected refuseNew(): RoomJoinError | null {
-    return null;
-  }
   /** Someone new has joined. */
   protected onJoined(_player: P): void {}
   /** Someone has come back. `wasEmpty`: nobody was here. */
@@ -288,8 +284,6 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
       return back(unnamed);
     }
 
-    const refused = this.refuseNew();
-    if (refused) return { error: refused };
     // Someone here already has that name: a default one instead, to change in the lobby.
     if (sameName) name = newName();
     // Players who left mid-game don't take up a place.

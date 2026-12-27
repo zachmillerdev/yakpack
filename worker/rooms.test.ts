@@ -415,6 +415,17 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     } else await expect.poll(() => ann.room?.phase).not.toBe("lobby");
   });
 
+  test("anyone can join mid-game", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    await start(code, ann, bob);
+    const cy = await join(game, code, "Cy");
+    await expect.poll(() => cy.names()).toEqual(["Ann", "Bob", "Cy"]);
+    expect(cy.room!.phase).not.toBe("lobby");
+    expect(cy.room!.players.find((p: Message) => p.name === "Cy").score).toBe(0);
+  });
+
   test("everyone here has their own colour, however many have come and gone", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");

@@ -20,7 +20,7 @@ The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection 
 
 ## Players and the host
 
-- Anyone with the code can join mid-game (not in Betcha). Rooms are full at the game's `MAX_PLAYERS`.
+- Anyone with the code can join mid-game, in every game, and play the round that's on (in Betcha, bet on it) from 0 points. Rooms are full at the game's `MAX_PLAYERS`.
 - The host (whoever created the room) changes settings, moves the game on and removes players. Everyone starts it: see [The ready check](#the-ready-check). Each tap sends only the setting it changes and the room keeps the rest, so two quick taps can't undo each other.
 - If the host drops out, the longest-standing player gets the controls after a minute, until they come back. If the host leaves, the next player is host for good.
 - Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score.
@@ -54,7 +54,7 @@ A room can be shown on a big screen everyone can see, by making it there, at `/t
 - **Making a room:** the remote's left and right on Create room switch games (`data-keep-arrows`, which `useArrowKeys` leaves alone). Nobody's in the new room yet, and the first to join becomes the host. On a phone the games are listed instead.
 - A TV always makes its own room: there's no showing one made on a phone. The code isn't in the address. The tab remembers it (`sessionStorage`), so a reload shows the same room again, or the game it's moved to.
 - **It isn't a player:** it connects with `?screen=1`, gets every update with an empty `you`, and can only say its reveal is over (`revealDone`).
-- **The lobby** shows a QR code of the invite link (`src/lib/QrCode.tsx`) and the room's code. A small QR code stays in the header during the game, so people can join late (in Betcha, only once the game's over).
+- **The lobby** shows a QR code of the invite link (`src/lib/QrCode.tsx`) and the room's code. A small QR code stays in the header during the game, so people can join late.
 - **Layout:** drawn at 960 × 540 and scaled to fill the screen, so it looks the same on any TV. TV browsers are old: see [testing.md](testing.md#testing-on-a-tv).
 - **Phones** are told how many TVs are connected (`screens`). While there's one, they leave the shared parts of the screen to it, and play only the sounds that happen to you. The host can disconnect the TV, and the TV can leave. Either way the room carries on, and phones go back to showing everything.
 - **Reveals:** a TV's browser runs behind, so phones don't go by the clock. They wait for its `revealDone`, or for 5 seconds after it should have finished.

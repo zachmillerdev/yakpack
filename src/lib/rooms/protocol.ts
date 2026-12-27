@@ -15,7 +15,7 @@ export function cleanName(raw: string): string {
 }
 
 /** Why you couldn't join or were removed ("finished": a Daily you've already played). */
-export type RoomJoinError = "no_room" | "room_full" | "game_in_progress" | "kicked" | "finished";
+export type RoomJoinError = "no_room" | "room_full" | "kicked" | "finished";
 
 /** Between games: who's ready for the next one (player ids). Someone who's away is in neither list. */
 export interface ReadyCheck {

@@ -58,8 +58,8 @@ export default function BetchaTv({ code, onExit, onMoved }: Props) {
                 Face-off <span className={ui.digits}>{fo.index + 1}</span> of {fo.count}
               </span>
             )}
-            {/* Nobody new can join mid-game, only once it's over. */}
-            {room.phase === "over" && <TvJoinQr game="betcha" code={room.code} />}
+            {/* The lobby shows the code (and the QR code) big already. */}
+            {room.phase !== "lobby" && <TvJoinQr game="betcha" code={room.code} />}
             {room.phase !== "lobby" && (
               <span>
                 Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>

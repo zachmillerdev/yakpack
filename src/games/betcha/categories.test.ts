@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, checkAnswer, getCategory, totalOf } from "./categories";
-import { nextFaceoff, perRound, scheduleFor } from "./schedule";
+import { nextFaceoff, perRound, scheduleFor, withNewcomer } from "./schedule";
 
 describe("Betcha categories", () => {
   it("have unique ids and enough answers to bid on", () => {
@@ -72,9 +72,34 @@ describe("Betcha schedule", () => {
       expect(games).toHaveLength(perRound(n) * 2);
       const pairs = games.slice(0, perRound(n)).map((g) => [g.a, g.b].sort().join());
       expect(new Set(pairs).size).toBe((n * (n - 1)) / 2);
-      expect(games[perRound(n)]).toEqual({ a: games[0].b, b: games[0].a });
+      expect(games[perRound(n)]).toEqual({ a: games[0].b, b: games[0].a, round: 1 });
     }
     expect(scheduleFor(["a"], 1)).toEqual([]);
+  });
+
+  it("has someone who joins face everyone, in the round that's on and the ones after it", () => {
+    for (const [players, rounds, on] of [
+      [["a", "b"], 1, 0],
+      [["a", "b"], 3, 1],
+      [["a", "b", "c"], 2, 0],
+      [["a", "b", "c"], 3, 8],
+    ] as const) {
+      const before = scheduleFor([...players], rounds);
+      const after = withNewcomer(before, on, "new", [...players], rounds);
+      expect(after.slice(0, on + 1)).toEqual(before.slice(0, on + 1));
+      // Everyone else's are all still there, in the same rounds.
+      for (const p of before) expect(after).toContainEqual(p);
+      const theirs = after.filter((p) => p.a === "new" || p.b === "new");
+      const roundsLeft = rounds - before[on]!.round;
+      expect(after).toHaveLength(before.length + roundsLeft * players.length);
+      expect(new Set(theirs.map((p) => [p.a, p.b, p.round].sort().join())).size).toBe(roundsLeft * players.length);
+      expect(after.map((p) => p.round)).toEqual(after.map((p) => p.round).sort());
+      // Taking turns to bid first.
+      expect(theirs.some((p) => p.a === "new") && theirs.some((p) => p.b === "new")).toBe(true);
+    }
+    // With four, nobody's in two in a row more than they have to be.
+    const four = withNewcomer(scheduleFor(["a", "b", "c"], 1), 0, "d", ["a", "b", "c"], 1).map((p) => p.a + p.b);
+    expect(four.slice(0, 2).join("")).toHaveLength(new Set(four.slice(0, 2).join("")).size);
   });
 
   it("skips face-offs with someone who's left", () => {
