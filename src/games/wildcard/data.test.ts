@@ -227,6 +227,8 @@ const CASES: [string, string, string | null][] = [
   ["endangered-shark-ray", "manta ray", "Manta ray"],
   ["endangered-shark-ray", "reef manta ray", "Reef manta ray"],
   ["endangered-shark-ray", "angel shark", "Angelshark"],
+  ["fruit-nectar-bird", "oriole", "Oriole"],
+  ["fruit-nectar-bird", "baltimore oriole", "Baltimore oriole"],
   ["endangered-of-za", "white rhino", null],
   ["mammal-under-100g", "shrew", "Shrew"],
   ["insect-eating-mammal", "shrew", "Shrew"],

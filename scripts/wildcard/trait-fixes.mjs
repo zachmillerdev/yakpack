@@ -486,6 +486,8 @@ export const TRAIT_FIXES = {
   },
   "fruit-nectar-bird": {
     add: [
+      "Baltimore oriole",
+      "Oriolus",
       "Sunbird",
       "Honeyeater",
       "Loriini",
