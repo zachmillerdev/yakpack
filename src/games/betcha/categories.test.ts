@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, checkAnswer, getCategory, totalOf } from "./categories";
-import { scheduleFor, perRound } from "./schedule";
+import { nextFaceoff, perRound, scheduleFor } from "./schedule";
 
 describe("Betcha categories", () => {
   it("have unique ids and enough answers to bid on", () => {
@@ -64,5 +64,14 @@ describe("Betcha schedule", () => {
       expect(games[perRound(n)]).toEqual({ a: games[0].b, b: games[0].a });
     }
     expect(scheduleFor(["a"], 1)).toEqual([]);
+  });
+
+  it("skips face-offs with someone who's left", () => {
+    const games = scheduleFor(["a", "b", "c"], 1); // a-b, c-a, b-c
+    const here = (...ids: string[]) => ids.map((id) => ({ id }));
+    expect(nextFaceoff(games, 1, here("a", "b", "c"))).toBe(1);
+    expect(nextFaceoff(games, 1, here("b", "c"))).toBe(2);
+    expect(nextFaceoff(games, 1, here("a", "b"))).toBe(-1);
+    expect(nextFaceoff(games, 3, here("a", "b", "c"))).toBe(-1);
   });
 });

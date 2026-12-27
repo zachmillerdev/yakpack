@@ -28,5 +28,9 @@ export function scheduleFor(players: string[], rounds: number): { a: string; b: 
   return out;
 }
 
+/** The first face-off from number `from` on with both players still here, or -1: ones with someone who's left are skipped. */
+export const nextFaceoff = (schedule: { a: string; b: string }[], from: number, here: { id: string }[]): number =>
+  schedule.findIndex(({ a, b }, i) => i >= from && [a, b].every((id) => here.some((p) => p.id === id)));
+
 /** Face-offs in each round, for this many players. */
 export const perRound = (players: number): number => (ROUND[players] ?? []).length;

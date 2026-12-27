@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import { PLAYER_COLORS, type Faceoff, type PublicPlayer, type RoomView } from "../protocol";
+import { nextFaceoff } from "../schedule";
 import { BET_POINTS, BET_SECONDS, BID_SECONDS, ENDING_MS, TV_RESULT_MS } from "../settings";
 import { useNow, useRoomScreen } from "../lib/useRoom";
 import { useBetchaSounds, useGoSound } from "../lib/useSounds";
@@ -162,7 +163,7 @@ function TvIntro({ room, fo }: { room: RoomView; fo: Faceoff }) {
 function TvBidding({ room, fo }: { room: RoomView; fo: Faceoff }) {
   const { s } = useSecondsLeft(fo.deadline);
   const watchers = room.players.filter((p) => p.id !== fo.a && p.id !== fo.b);
-  const next = room.schedule[fo.index + 1];
+  const next = room.schedule[nextFaceoff(room.schedule, fo.index + 1, room.players)];
   const side = (id: string) => {
     const p = who(room, id);
     const mine = fo.bid?.by === id;

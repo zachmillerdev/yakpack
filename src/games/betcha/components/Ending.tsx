@@ -2,6 +2,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import type { Faceoff, RoomView } from "../protocol";
 import { ENDING_MS, TV_RESULT_MS } from "../settings";
+import { nextFaceoff } from "../schedule";
 import { endingText, namedLine } from "../lib/text";
 import { useNow } from "../lib/useRoom";
 import ui from "../../../lib/ui/ui.module.css";
@@ -104,8 +105,7 @@ export function Result({ room, fo, you, isHost, send }: Ctx) {
   const namer = player(room, fo.namer);
   const winner = player(room, r.winner);
   const bid = fo.bid!.n;
-  const last = fo.index + 1 >= fo.count;
-  const next = room.schedule[fo.index + 1];
+  const next = room.schedule[nextFaceoff(room.schedule, fo.index + 1, room.players)];
   const host = room.players.find((p) => p.isHost);
   const watchers = room.players.filter((p) => p.id !== fo.a && p.id !== fo.b);
   const line = `${namer?.id === you ? "You" : namer?.name} ${namedLine(r.got, bid)}${r.made ? "" : `. ${winner?.id === you ? "You" : winner?.name} called it!`}`;
@@ -186,7 +186,7 @@ export function Result({ room, fo, you, isHost, send }: Ctx) {
               disabled={!tvDone}
               onClick={() => send({ type: "next" })}
             >
-              {last || !next ? "See final standings" : `Next: ${nameOf(room, next.a)} vs ${nameOf(room, next.b)}`}
+              {!next ? "See final standings" : `Next: ${nameOf(room, next.a)} vs ${nameOf(room, next.b)}`}
             </button>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to go on…</span>
