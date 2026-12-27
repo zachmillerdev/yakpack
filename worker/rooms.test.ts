@@ -250,6 +250,34 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     expect(back.room!.players.find((p: Message) => p.name === "Cy").connected).toBe(true);
   });
 
+  test("leaving mid-game with a default name, then joining again, gives your spot back", async () => {
+    const code = await newRoom(game);
+    const { cookie } = await newGuest();
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    let shy = await join(game, code, "", cookie);
+    const { you } = shy;
+    const name = () => ann.room!.players.find((p: Message) => p.id === you)?.name;
+    await expect.poll(name).toMatch(/ Yak$/);
+    const given = name();
+    ann.send({ type: "start" });
+    await expect.poll(() => bob.room?.phase).not.toBe("lobby");
+    // Still without a name, then with one that's taken, then with their own.
+    for (const [typed, becomes] of [
+      ["", given],
+      ["Bob", given],
+      ["Cy", "Cy"],
+    ]) {
+      shy.send({ type: "leave" });
+      await expect.poll(() => ann.room!.players.find((p: Message) => p.id === you)?.connected ?? false).toBe(false);
+      shy = await join(game, code, typed!, cookie);
+      expect(shy.you).toBe(you);
+      await expect.poll(name).toBe(becomes);
+    }
+    // Someone else can't have it that way.
+    expect((await join(game, code, "Di", (await newGuest()).cookie)).you).not.toBe(you);
+  });
+
   test("everyone here has their own colour, however many have come and gone", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");
