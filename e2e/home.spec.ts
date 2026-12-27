@@ -85,3 +85,29 @@ test("an old address goes to its new one, even with a doubled slash", async ({ p
     await expect(page, path).toHaveURL(/:\d+\/slice$/);
   }
 });
+
+test("hiding the page just after a tap isn't a crash", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  // As Safari does it: an engine that's still starting when it's closed says it couldn't.
+  await page.addInitScript(() => {
+    const { close } = AudioContext.prototype;
+    const starting: (() => void)[] = [];
+    AudioContext.prototype.resume = () =>
+      new Promise((_, refuse) => starting.push(() => refuse(new DOMException("Context is closed", "InvalidStateError"))));
+    AudioContext.prototype.close = function () {
+      for (const refuse of starting.splice(0)) refuse();
+      document.documentElement.dataset.closed = "yes";
+      return close.call(this);
+    };
+  });
+  await page.goto("/dibs");
+  await page.getByRole("heading").first().click();
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { get: () => true, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-closed", "yes");
+  await page.waitForTimeout(200);
+  expect(errors).toEqual([]);
+});
