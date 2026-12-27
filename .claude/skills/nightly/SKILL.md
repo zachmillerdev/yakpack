@@ -70,7 +70,9 @@ Every real problem, worst first:
 
 Skip an error if:
 
-- a pull request or issue already covers it, or Zach closed one for it without merging
+- a pull request or issue already covers it, or Zach closed one for it without merging. (An issue labelled `crash` is
+  the crash run's. If it's over 3 hours old with no pull request and nothing but "Looking into it.", that run failed:
+  take it on, by the crash skill's rules.)
 - it's from an old build that isn't live any more (`https://yakpack.fun/version.json` has the live one) and hasn't happened since
 - it happened once, in one browser, and nothing in the code explains it
 - it's a player's connection, an extension or a bot

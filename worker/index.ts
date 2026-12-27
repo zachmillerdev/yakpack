@@ -22,7 +22,7 @@
 //   GET  /api/me/games?type=ballpark      Your finished games of one kind, newest first
 //   GET  /api/games/:id                   One finished game's full results (the shareable results page)
 //   GET  /api/me/votes?type=slice         Your likes and dislikes on one game's categories
-//   POST /api/errors                      A page's crash, for the logs (errors.ts)
+//   POST /api/errors                      A page's crash, for the logs, and Claude if it's a new kind (errors.ts)
 //   POST /api/votes                       Like or dislike a category, once: {type, categoryId, vote}
 // A nightly scheduled run (see `scheduled` below and [triggers] in wrangler.toml) picks the coming week of each daily.
 import type { Me } from "../src/lib/apiTypes";
