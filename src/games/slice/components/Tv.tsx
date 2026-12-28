@@ -224,7 +224,7 @@ function TvReveal({ room }: { room: RoomView }) {
             <Pie answers={category.answers} remaining={0} players={room.players} revealed />
           </div>
           <p className={`${styles.source} ${tv.source}`}>
-            {category.measure} · Source: {category.source.label}
+            {category.measure && `${category.measure} · `}Source: {category.source.label}
           </p>
         </div>
         <div className={tv.middle}>

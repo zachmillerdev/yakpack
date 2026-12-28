@@ -134,7 +134,7 @@ function AnswerRow({
         ) : (
           <span className={styles.label}>{a.label}</span>
         )}
-        <span className={styles.value}>{a.valueText}</span>
+        {a.valueText && <span className={styles.value}>{a.valueText}</span>}
       </span>
       {showBy && <span className={styles.by}>{finder?.name ?? ""}</span>}
     </li>
@@ -166,7 +166,7 @@ export function AnswerList({ answers, remaining, players, revealed, tv = false }
             <span className={styles.swatch} style={color ? { background: color } : undefined} aria-hidden="true" />
             <span className={styles.answer}>
               <span className={styles.label}>{a.label}</span>
-              <span className={styles.value}>{a.valueText}</span>
+              {a.valueText && <span className={styles.value}>{a.valueText}</span>}
             </span>
             <span className={styles.pts}>{a.points}</span>
           </li>
