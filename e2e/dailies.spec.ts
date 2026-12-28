@@ -96,7 +96,7 @@ class Play {
     expect(results.total).toBe(expected);
     expect(results.items.reduce((sum, item) => sum + item.score, 0)).toBe(expected);
     await expect(page.getByText(expected.toLocaleString("en-US"), { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Share" }).click();
+    await page.getByRole("button", { name: "Share", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-shared", /\S/);
     const shared = (await page.locator("html").getAttribute("data-shared"))!;
     // Offside shares its picks, not a total.
@@ -234,7 +234,8 @@ test("Wildcard: an answer for each round of the Daily hand", async ({ page }) =>
     await page.getByRole("button", { name: "Lock in" }).click();
     const next = page.getByRole("button", { name: round < 4 ? "Next round" : "See your results" });
     await expect(next).toBeVisible();
-    await expect(page.getByText(`${total} points so far`)).toBeVisible();
+    // (A 100-point card's points fly into the total: they're in the page's text too, between the two.)
+    await expect(page.getByText(new RegExp(`${total}(\\+100)? points so far`))).toBeVisible();
     await play.look(`answer-${round + 1}`);
     await next.click();
   }
