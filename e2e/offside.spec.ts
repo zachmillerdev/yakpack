@@ -81,6 +81,8 @@ test("a page from an older deploy reloads before the Daily, and a dropped save i
   await page.route(/\/api\/offside\/daily\/[\d-]+\/finish$/, (route) => (saves++ ? route.continue() : route.abort("connectionreset")));
   await page.goto("/offside");
   await page.getByRole("link", { name: "Play" }).click();
+  // The page loads twice before there's anything to pick from, which takes a busy machine more than a pick's 3 seconds.
+  await expect(page.getByRole("combobox")).toBeVisible({ timeout: 15_000 });
   for (let n = 0; n < 5; n++) await pick(page, n);
   await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
   expect(checks).toBe(2);
