@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import DailyCard from "./DailyCard";
+import { newRoom } from "../../../lib/rooms/newRoom";
 import RecentGames from "../../../lib/ui/RecentGames";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadName, saveName } from "../lib/storage";
@@ -32,10 +33,7 @@ export default function Home({ message, onEnterRoom }: Props) {
     setCreating(true);
     setError(null);
     try {
-      const res = await fetch("/api/ballpark/rooms", { method: "POST" });
-      if (res.status === 429) throw new Error("You've created several rooms in the last minute. Wait a moment and try again.");
-      if (!res.ok) throw new Error("Couldn't create a room right now. Try again in a moment.");
-      const { code: newCode } = (await res.json()) as { code: string };
+      const newCode = await newRoom("ballpark");
       onEnterRoom(newCode, n);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't create a room right now.");
