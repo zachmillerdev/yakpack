@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { GAMES, type Game } from "../games";
 import type { GameMode } from "../games/list";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { PrayerFlags } from "./PrayerFlags";
 import Yak from "./Yak";
 import AccountButton from "./AccountButton";
 import { PlayWithFriends, TodaysPuzzles } from "./HomeSections";
@@ -14,20 +15,6 @@ import { useArrowKeys } from "../lib/useArrowKeys";
 import styles from "./YakPack.module.css";
 
 // Prayer-flag colours, in their traditional order: blue, white, red, green, yellow.
-// Enough to span a very wide screen; the rest are cut off.
-const FLAG_COUNT = 120;
-
-export function PrayerFlags() {
-  return (
-    <div className={styles.flags} aria-hidden="true">
-      {Array.from({ length: FLAG_COUNT }, (_, i) => (
-        // Its place in the string, so a gust reaches each flag a moment after the one before.
-        <span key={i} style={{ "--i": i } as CSSProperties} />
-      ))}
-    </div>
-  );
-}
-
 // Three ridges, fading into the sky: the far one's tallest peaks have snow, and the near one is the page colour.
 const RIDGES = (
   <>

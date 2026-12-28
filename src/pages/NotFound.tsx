@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
-import { PrayerFlags } from "./YakPack";
+import { PrayerFlags } from "./PrayerFlags";
 import Yak from "./Yak";
 import styles from "./YakPack.module.css";
 

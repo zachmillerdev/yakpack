@@ -31,6 +31,7 @@ async function visitPage(browser, { device, path }) {
     await page.getByRole("heading").first().waitFor({ timeout: 15_000 });
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
     if ((await page.title()).startsWith("Page not found")) bad("page not found");
+    if (/^(Updating|Won't load)/.test(await page.title())) bad("its code didn't load");
     if (path === "/") {
       for (const [name, button] of Object.entries(mainButtons(page))) {
         await button.waitFor({ timeout: 5_000 }).catch(() => bad(`no "${name}"`));
