@@ -4,7 +4,7 @@ import type { RoomView } from "../protocol";
 import { MODE_NAMES } from "../settings";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
-import { Bet, Givers, type Group, GroupText, groupsOf, list, missedBy, NextBar, type Pending, type Send } from "./roomParts";
+import { Bet, Givers, type Group, GroupText, groupsOf, list, missedBy, NextBar, type Pending, type Send, useSettled } from "./roomParts";
 import { Match } from "./Match";
 
 interface Props {
@@ -60,6 +60,7 @@ export function Reveal({ room, you, isHost, send, pending }: Props) {
 /** Unique, for the host: everyone's answer with a ✓ or ✗, like Betcha's judging. The same answers are next to each other. */
 function Judge({ groups, you, onRule }: { groups: Group[]; you: string; onRule: (playerId: string, scores: boolean) => void }) {
   const players = groups.flatMap((g) => g.answers.flatMap((a) => a.players));
+  const settled = useSettled();
   return (
     <>
       {players.length > 0 && <p className={styles.goal}>Who was the only one to say it?</p>}
@@ -78,7 +79,9 @@ function Judge({ groups, you, onRule }: { groups: Group[]; you: string; onRule: 
                   className={`${styles.rule} ${p.times > 0 !== scores ? "" : scores ? styles.yes : styles.no}`}
                   aria-label={`${p.name} ${scores ? "scores" : "doesn't score"}`}
                   aria-pressed={p.times > 0 === scores}
-                  onClick={() => onRule(p.id, scores)}
+                  aria-disabled={!settled}
+                  // (Tapping the one that's already picked changes nothing.)
+                  onClick={() => settled && p.times > 0 !== scores && onRule(p.id, scores)}
                 >
                   {scores ? "✓" : "✗"}
                 </button>
