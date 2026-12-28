@@ -37,15 +37,20 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # If a newer commit replaced this one before it was built, the rest is skipped: that commit gets its own test.
       - name: Wait for Cloudflare's build
+        id: build
         if: inputs.commit
         run: node scripts/automerge/build-done.mjs "$COMMIT"
         env:
           COMMIT: ${{ inputs.commit }}
           GH_TOKEN: ${{ github.token }}
       - run: npm ci
+        if: "!steps.build.outputs.replaced"
       - run: npx playwright install --with-deps chromium
+        if: "!steps.build.outputs.replaced"
       - id: site
+        if: "!steps.build.outputs.replaced"
         run: node scripts/smoke.mjs ${COMMIT:+--commit "$COMMIT"}
         env:
           COMMIT: ${{ github.event.check_run.head_sha || inputs.commit }}
