@@ -7,7 +7,7 @@ const FIRST = "2026-12-28";
 const game = {
   game: "slice",
   perDay: 2,
-  itemIds: () => [],
+  itemIds: () => ["apple", "bread", "corn", "x:", "fresh"],
   title: (id) => (id === "gone" ? "A retired category" : id),
   group: (id) => id[0],
   poolId: (id) => id.replace(/:.*/, ":"),
@@ -41,4 +41,16 @@ test("a game's own shorter wait is for its kinds, not for the very same item", (
   const days = (id) => [day(0, ["x:1", "bread"]), day(8, [id, "corn"])];
   expect(problems(days("x:2"), { repeatWindow: 5 })).toEqual([]);
   expect(problems(days("x:1"), { repeatWindow: 5 })).toHaveLength(1);
+});
+
+test("an item can come back early when nothing fresh could take its place", () => {
+  const days = [day(-10, ["apple", "bread"]), day(0, ["apple", "corn"])];
+  expect(problems(days)).toHaveLength(1);
+  // Only two can go first, and the other was used even later.
+  const slot = (id) => (id === "apple" || id === "fresh" ? 0 : 1);
+  expect(problems([...days, day(-5, ["fresh", "x:1"])], { slot })).toEqual([]);
+  // Or the other is a colour, and a colour was used this week.
+  const family = (id) => (id === "fresh" || id === "x:" ? "colour" : undefined);
+  expect(problems([...days, day(-5, ["corn2", "x:1"])], { slot, family, familyWindow: 6 })).toEqual([]);
+  expect(problems([...days, day(-5, ["corn2", "x:1"])], { slot, family, familyWindow: 3 })).toHaveLength(1);
 });

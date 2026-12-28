@@ -31,12 +31,25 @@ export function weekProblems(days, games, first) {
         .filter((d) => d.day < day)
         .sort((a, b) => b.day.localeCompare(a.day))
         .map((d) => ({ apart: daysBetween(d.day, day), ids: d.dailies.find((x) => x.game === slug)?.itemIds ?? [] }));
+      // Whether something not used lately could have had this item's place. With few to choose from (Wildcard's name rounds),
+      // the one used longest ago comes back early, as it should.
+      const usedWithin = (days, same) => earlier.some((d) => d.apart <= days && d.ids.some(same));
+      const couldBeFresh = (id) => {
+        const others = ids.filter((other) => other !== id).flatMap((other) => game.group?.(pool(other)) ?? []);
+        return game.itemIds().some((other) => {
+          if (pool(other) === pool(id) || game.slot?.(other) !== game.slot?.(pool(id))) return false;
+          if ([game.group?.(other) ?? []].flat().some((g) => others.includes(g))) return false;
+          const family = game.family?.(other);
+          if (family && usedWithin(game.familyWindow ?? 0, (used) => game.family?.(pool(used)) === family)) return false;
+          return !usedWithin(window, (used) => pool(used) === pool(other));
+        });
+      };
       for (const id of ids) {
         const last = earlier.find(
           (d) =>
             (d.apart <= REPEAT_WINDOW_DAYS && d.ids.includes(id)) || (d.apart <= window && d.ids.some((other) => pool(other) === pool(id))),
         );
-        if (last) bad(`"${id}" was used ${last.apart} days before`);
+        if (last && couldBeFresh(id)) bad(`"${id}" was used ${last.apart} days before`);
       }
     }
   }

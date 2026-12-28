@@ -15,7 +15,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // More than Playwright's usual half of the cores: the room tests mostly wait. (Safari's engine is slower: the usual.)
   workers: SAFARI ? undefined : 4,
-  // Safari's engine starts and loads slower here.
+  // Safari's engine is slower here, and much slower on GitHub.
+  timeout: SAFARI ? 90_000 : 30_000,
   expect: { timeout: SAFARI ? 15_000 : 5_000 },
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
