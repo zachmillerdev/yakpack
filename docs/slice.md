@@ -15,6 +15,10 @@ There are two kinds:
 - **Pick from a list** (`list: "country"` and so on): each answer's `id` comes from that list in `lists.ts`. Players get suggestions as they type, so lists should include plenty of wrong answers, or the suggestions would give the right ones away.
 - **Free typing** (no `list`): players type anything. `match.ts` ignores capitals, accents, punctuation, spacing, a missing or extra "the" anywhere ("Love Way You Lie"), "u" for "you", "Mt"/"Mount" and company suffixes like "Inc."; forgives 1 typo in names of 5–8 letters and 2 in longer ones, but none in names under 5 letters ("Stay" isn't "Stan"), and never a different number ("GTA IV" isn't "GTA V"), though Roman and Arabic numerals are the same ("GTA 5" is "GTA V"); and accepts a lone last word that belongs to just one answer ("Bonds", "Superior"). Anything else has to be listed in the answer's `aliases` ("NYC", "The Rock"), including short forms that are right in context ("Sports" for Wii Sports); a similar name that's a different thing goes in its `not` list. Set `noShortcuts: true` if last words are ambiguous (the Kardashians), `exactSpelling: true` where spelling variants are different answers (first names: Sophie isn't Sophia), and `people: true` if the answers are people.
 
+## Sets
+
+A set has nothing to rank ("Countries that border Turkey", "Henry VIII's wives"): it's the full list of 5 to 8 answers, all worth the same. Leave out `measure`, and each answer's `value` and `valueText`; the points still add up to 100, so 8 answers are worth 13 or 12. Give it the topic it fits best. Type it freely when the pick list's suggestions would give it away, like states that start with M.
+
 ## Survey categories
 
 These ("Survey says: …", ids starting `survey-`) are Family Feud–style: the answers are what people picked as their single favorite in a published poll (YouGov, Gallup), and `value` is the share who picked each. Only use polls that publish the full breakdown, not just the top 3. Stop where the tail gets too thin or too tied (at least 5 answers), and set `noShortcuts: true`, since lone last words ("chip", "Jack") are ambiguous.

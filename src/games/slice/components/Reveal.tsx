@@ -81,7 +81,7 @@ export function Reveal({
               <AnswerList answers={category.answers} remaining={0} players={room.players} revealed />
             </div>
             <p className={styles.source}>
-              {category.measure} · Source:{" "}
+              {category.measure && `${category.measure} · `}Source:{" "}
               <a href={category.source.url} target="_blank" rel="noreferrer">
                 {category.source.label}
               </a>

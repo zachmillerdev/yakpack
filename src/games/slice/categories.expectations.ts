@@ -896,6 +896,94 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: { washington: "Washington", "washington county": "Washington", jefferson: "Jefferson", jeferson: "Jefferson", franklin: "Franklin", jackson: "Jackson", lincoln: "Lincoln", "lincoln county": "Lincoln", madison: "Madison", clay: "Clay / Montgomery / Union", montgomery: "Clay / Montgomery / Union", "montgomery county": "Clay / Montgomery / Union", union: "Clay / Montgomery / Union" },
     no: ["Marion", "Monroe", "Greene", "Wayne", "Grant", "Warren", "Adams", "Orange", "Cook", "County"],
   },
+  "hawaiian-islands": {
+    ok: {"Hawaii": "Hawaii", "Maui": "Maui", "Oahu": "Oahu", "Kauai": "Kauai", "Molokai": "Molokai", "Lanai": "Lanai", "Niihau": "Niihau", "Kahoolawe": "Kahoolawe", "big island": "Hawaii", "kawai": "Kauai", "moloka'i": "Molokai", "o'ahu": "Oahu", "kahoolawi": "Kahoolawe"},
+    no: ["Honolulu", "Hilo", "Kona", "Waikiki", "Molokini", "Midway", "Guam", "Samoa"],
+  },
+  "stan-countries": {
+    ok: {"Kazakhstan": "Kazakhstan", "Kyrgyzstan": "Kyrgyzstan", "Tajikistan": "Tajikistan", "Turkmenistan": "Turkmenistan", "Uzbekistan": "Uzbekistan", "Afghanistan": "Afghanistan", "Pakistan": "Pakistan", "kazakstan": "Kazakhstan", "afganistan": "Afghanistan", "kyrgistan": "Kyrgyzstan", "uzbekhistan": "Uzbekistan"},
+    no: ["Kurdistan", "Mongolia", "Iran", "Turkey", "India", "Stan", "Balochistan", "Dagestan", "Tatarstan"],
+  },
+  "m-states": {
+    ok: {"Maine": "Maine", "Maryland": "Maryland", "Massachusetts": "Massachusetts", "Michigan": "Michigan", "Minnesota": "Minnesota", "Mississippi": "Mississippi", "Missouri": "Missouri", "Montana": "Montana", "massachusets": "Massachusetts", "missisippi": "Mississippi", "minesota": "Minnesota"},
+    no: ["Mexico", "New Mexico", "Manitoba", "Miami", "Milwaukee", "Memphis"],
+  },
+  "n-states": {
+    ok: {"Nebraska": "Nebraska", "Nevada": "Nevada", "New Hampshire": "New Hampshire", "New Jersey": "New Jersey", "New Mexico": "New Mexico", "New York": "New York", "North Carolina": "North Carolina", "North Dakota": "North Dakota", "new jersy": "New Jersey", "n dakota": "North Dakota", "north carolna": "North Carolina"},
+    no: ["South Carolina", "South Dakota", "Mexico", "New England", "New Orleans", "Newfoundland"],
+  },
+  "faces-on-us-bills": {
+    ok: {"George Washington": "George Washington", "Thomas Jefferson": "Thomas Jefferson", "Abraham Lincoln": "Abraham Lincoln", "Alexander Hamilton": "Alexander Hamilton", "Andrew Jackson": "Andrew Jackson", "Ulysses S. Grant": "Ulysses S. Grant", "Benjamin Franklin": "Benjamin Franklin", "franklin": "Benjamin Franklin", "jackson": "Andrew Jackson", "ulysses grant": "Ulysses S. Grant", "hamiltn": "Alexander Hamilton"},
+    no: ["John F. Kennedy", "Franklin D. Roosevelt", "Harriet Tubman", "Sacagawea", "John Adams", "William McKinley", "Andrew Johnson"],
+  },
+  "henry-viii-wives": {
+    ok: {"Catherine of Aragon": "Catherine of Aragon", "Anne Boleyn": "Anne Boleyn", "Jane Seymour": "Jane Seymour", "Anne of Cleves": "Anne of Cleves", "Catherine Howard": "Catherine Howard", "Catherine Parr": "Catherine Parr", "boleyn": "Anne Boleyn", "aragon": "Catherine of Aragon", "cleves": "Anne of Cleves", "parr": "Catherine Parr"},
+    no: ["Catherine", "Anne", "Elizabeth", "Mary Boleyn", "Mary Tudor", "Lady Jane Grey", "Catherine the Great"],
+  },
+  "ivy-league": {
+    ok: {"Brown": "Brown", "Columbia": "Columbia", "Cornell": "Cornell", "Dartmouth": "Dartmouth", "Harvard": "Harvard", "Penn": "Penn", "Princeton": "Princeton", "Yale": "Yale", "upenn": "Penn", "yale university": "Yale", "dartmoth": "Dartmouth"},
+    no: ["Stanford", "MIT", "Duke", "Penn State", "Georgetown", "NYU", "Northwestern", "Johns Hopkins"],
+  },
+  "taxonomic-ranks": {
+    ok: {"Domain": "Domain", "Kingdom": "Kingdom", "Phylum": "Phylum", "Class": "Class", "Order": "Order", "Family": "Family", "Genus": "Genus", "Species": "Species", "phylem": "Phylum", "specie": "Species"},
+    no: ["Breed", "Tribe", "Subspecies", "Clade", "Strain", "Variety", "Animal"],
+  },
+  "batman-actors": {
+    ok: {"Adam West": "Adam West", "Michael Keaton": "Michael Keaton", "Val Kilmer": "Val Kilmer", "George Clooney": "George Clooney", "Christian Bale": "Christian Bale", "Ben Affleck": "Ben Affleck", "Robert Pattinson": "Robert Pattinson", "keaton": "Michael Keaton", "bale": "Christian Bale", "ben afleck": "Ben Affleck", "robert patinson": "Robert Pattinson"},
+    no: ["Christopher Reeve", "Heath Ledger", "Joaquin Phoenix", "Will Arnett", "Kevin Conroy", "David Mazouz", "Henry Cavill", "Chris O'Donnell"],
+  },
+  "seven-dwarfs": {
+    ok: {"Doc": "Doc", "Grumpy": "Grumpy", "Happy": "Happy", "Sleepy": "Sleepy", "Bashful": "Bashful", "Sneezy": "Sneezy", "Dopey": "Dopey", "sneezey": "Sneezy", "dopy": "Dopey", "bashfull": "Bashful"},
+    no: ["Lazy", "Angry", "Sleazy", "Snoopy", "Grouchy", "Gimli", "Snow White", "Shy"],
+  },
+  "santas-reindeer": {
+    ok: {"Dasher": "Dasher", "Dancer": "Dancer", "Prancer": "Prancer", "Vixen": "Vixen", "Comet": "Comet", "Cupid": "Cupid", "Donner": "Donner", "Blitzen": "Blitzen", "donder": "Donner", "blitzer": "Blitzen", "vixon": "Vixen"},
+    no: ["Rudolph", "Olive", "Sven", "Blizzard", "Rocket", "Frosty", "Thunder"],
+  },
+  "horcruxes": {
+    ok: {"Tom Riddle's diary": "Tom Riddle's diary", "Marvolo Gaunt's ring": "Marvolo Gaunt's ring", "Slytherin's locket": "Slytherin's locket", "Hufflepuff's cup": "Hufflepuff's cup", "Ravenclaw's diadem": "Ravenclaw's diadem", "Nagini": "Nagini", "Harry Potter": "Harry Potter", "the diary": "Tom Riddle's diary", "the snake": "Nagini", "locket": "Slytherin's locket", "diadem": "Ravenclaw's diadem", "harry": "Harry Potter"},
+    no: ["Elder Wand", "Sword of Gryffindor", "Goblet of Fire", "Invisibility Cloak", "Sorcerer's Stone", "Dobby", "Basilisk", "Snape"],
+  },
+  "weasley-kids": {
+    ok: {"Bill": "Bill", "Charlie": "Charlie", "Percy": "Percy", "Fred": "Fred", "George": "George", "Ron": "Ron", "Ginny": "Ginny", "ron weasley": "Ron", "ginny weasly": "Ginny", "ronald": "Ron", "percey": "Percy"},
+    no: ["Molly", "Arthur", "Weasley", "Hermione", "Harry", "Rose", "Hugo", "Fleur"],
+  },
+  "infinity-stones": {
+    ok: {"Space": "Space", "Mind": "Mind", "Reality": "Reality", "Power": "Power", "Time": "Time", "Soul": "Soul", "time stone": "Time", "soul stone": "Soul", "tesseract": "Space"},
+    no: ["Strength", "Love", "Fire", "Infinity Gauntlet", "Life", "Death", "Thanos", "Stone"],
+  },
+  "kris-jenner-children": {
+    ok: {"Kourtney Kardashian": "Kourtney Kardashian", "Kim Kardashian": "Kim Kardashian", "Khloé Kardashian": "Khloé Kardashian", "Rob Kardashian": "Rob Kardashian", "Kendall Jenner": "Kendall Jenner", "Kylie Jenner": "Kylie Jenner", "kim": "Kim Kardashian", "khloe": "Khloé Kardashian", "courtney": "Kourtney Kardashian", "kendal jenner": "Kendall Jenner"},
+    no: ["Kardashian", "Jenner", "Kris Jenner", "Caitlyn Jenner", "Brody Jenner", "North West", "Kanye West", "Stormi Webster"],
+  },
+  "mario-kart-64-racers": {
+    ok: {"Mario": "Mario", "Luigi": "Luigi", "Princess Peach": "Princess Peach", "Toad": "Toad", "Yoshi": "Yoshi", "Donkey Kong": "Donkey Kong", "Wario": "Wario", "Bowser": "Bowser", "peach": "Princess Peach", "dk": "Donkey Kong", "bowzer": "Bowser", "yoshie": "Yoshi"},
+    no: ["Waluigi", "Daisy", "Koopa Troopa", "Donkey Kong Jr.", "Rosalina", "Birdo", "Toadette", "Baby Mario", "Princess"],
+  },
+  "clue-weapons": {
+    ok: {"Candlestick": "Candlestick", "Knife": "Knife", "Lead pipe": "Lead pipe", "Revolver": "Revolver", "Rope": "Rope", "Wrench": "Wrench", "candle stick": "Candlestick", "gun": "Revolver", "dagger": "Knife", "pipe": "Lead pipe"},
+    no: ["Poison", "Axe", "Hammer", "Baseball bat", "Sword", "Colonel Mustard", "Crowbar"],
+  },
+  "canadian-nhl-teams": {
+    ok: {"Calgary Flames": "Calgary Flames", "Edmonton Oilers": "Edmonton Oilers", "Montreal Canadiens": "Montreal Canadiens", "Ottawa Senators": "Ottawa Senators", "Toronto Maple Leafs": "Toronto Maple Leafs", "Vancouver Canucks": "Vancouver Canucks", "Winnipeg Jets": "Winnipeg Jets", "canucks": "Vancouver Canucks", "habs": "Montreal Canadiens", "leafs": "Toronto Maple Leafs", "jets": "Winnipeg Jets", "oilers": "Edmonton Oilers", "canadians": "Montreal Canadiens"},
+    no: ["Quebec Nordiques", "Seattle Kraken", "Buffalo Sabres", "Toronto Raptors", "Detroit Red Wings", "Hamilton Tigers"],
+  },
+  "nhl-original-six": {
+    ok: {"Boston Bruins": "Boston Bruins", "Chicago Blackhawks": "Chicago Blackhawks", "Detroit Red Wings": "Detroit Red Wings", "Montreal Canadiens": "Montreal Canadiens", "New York Rangers": "New York Rangers", "Toronto Maple Leafs": "Toronto Maple Leafs", "bruins": "Boston Bruins", "black hawks": "Chicago Blackhawks", "rangers": "New York Rangers", "red wings": "Detroit Red Wings", "leafs": "Toronto Maple Leafs"},
+    no: ["Philadelphia Flyers", "Pittsburgh Penguins", "New York Islanders", "St. Louis Blues", "Ottawa Senators", "New Jersey Devils"],
+  },
+  "heptathlon-events": {
+    ok: {"100 m hurdles": "100 m hurdles", "High jump": "High jump", "Shot put": "Shot put", "200 m": "200 m", "Long jump": "Long jump", "Javelin throw": "Javelin throw", "800 m": "800 m", "hurdles": "100 m hurdles", "javelin": "Javelin throw", "200 meters": "200 m", "800m": "800 m", "shotput": "Shot put"},
+    no: ["100 m", "400 m", "1500 m", "Discus", "Pole vault", "Triple jump", "Hammer throw", "110 m hurdles"],
+  },
+  "big-mac": {
+    ok: {"Beef patties": "Beef patties", "Special sauce": "Special sauce", "Lettuce": "Lettuce", "Cheese": "Cheese", "Pickles": "Pickles", "Onions": "Onions", "Sesame seed bun": "Sesame seed bun", "beef patty": "Beef patties", "special sauce": "Special sauce", "bun": "Sesame seed bun", "pickle": "Pickles", "onion": "Onions"},
+    no: ["Tomato", "Ketchup", "Mustard", "Bacon", "Mayonnaise", "Chicken", "Fries"],
+  },
+  "chicago-l-lines": {
+    ok: {"Red Line": "Red Line", "Blue Line": "Blue Line", "Brown Line": "Brown Line", "Green Line": "Green Line", "Orange Line": "Orange Line", "Pink Line": "Pink Line", "Purple Line": "Purple Line", "Yellow Line": "Yellow Line", "red": "Red Line", "brown": "Brown Line", "pink": "Pink Line", "yelow line": "Yellow Line"},
+    no: ["Gold", "Silver Line", "Gray Line", "Black Line", "Metra", "White", "Line"],
+  },
 };
 
 /**
@@ -1673,5 +1761,77 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "chess-grandmasters": {
     ok: { Russia: "Russia", "United States": "United States", India: "India", Serbia: "Serbia" },
     no: ["China", "Poland", "Hungary", "Israel", "Netherlands", "Norway"],
+  },
+  "borders-france": {
+    ok: {"Andorra": "Andorra", "Belgium": "Belgium", "Germany": "Germany", "Italy": "Italy", "Luxembourg": "Luxembourg", "Monaco": "Monaco", "Spain": "Spain", "Switzerland": "Switzerland"},
+    no: ["Netherlands", "Austria", "Portugal", "United Kingdom", "Liechtenstein", "Brazil", "Suriname"],
+  },
+  "borders-turkey": {
+    ok: {"Armenia": "Armenia", "Azerbaijan": "Azerbaijan", "Bulgaria": "Bulgaria", "Georgia": "Georgia", "Greece": "Greece", "Iran": "Iran", "Iraq": "Iraq", "Syria": "Syria"},
+    no: ["Lebanon", "Cyprus", "Russia", "Romania", "Ukraine", "North Macedonia"],
+  },
+  "borders-iran": {
+    ok: {"Afghanistan": "Afghanistan", "Armenia": "Armenia", "Azerbaijan": "Azerbaijan", "Iraq": "Iraq", "Pakistan": "Pakistan", "Turkey": "Turkey", "Turkmenistan": "Turkmenistan"},
+    no: ["Kuwait", "Syria", "Saudi Arabia", "Uzbekistan", "Georgia", "Tajikistan"],
+  },
+  "borders-poland": {
+    ok: {"Belarus": "Belarus", "Czechia": "Czechia", "Germany": "Germany", "Lithuania": "Lithuania", "Russia": "Russia", "Slovakia": "Slovakia", "Ukraine": "Ukraine", "Czech Republic": "Czechia"},
+    no: ["Latvia", "Hungary", "Austria", "Denmark", "Estonia", "Slovenia"],
+  },
+  "borders-tennessee": {
+    ok: {"Alabama": "Alabama", "Arkansas": "Arkansas", "Georgia": "Georgia", "Kentucky": "Kentucky", "Mississippi": "Mississippi", "Missouri": "Missouri", "North Carolina": "North Carolina", "Virginia": "Virginia"},
+    no: ["South Carolina", "West Virginia", "Illinois", "Louisiana", "Indiana"],
+  },
+  "borders-colorado": {
+    ok: {"Arizona": "Arizona", "Kansas": "Kansas", "Nebraska": "Nebraska", "New Mexico": "New Mexico", "Oklahoma": "Oklahoma", "Utah": "Utah", "Wyoming": "Wyoming"},
+    no: ["Texas", "South Dakota", "Idaho", "Nevada", "Montana"],
+  },
+  "persian-gulf-countries": {
+    ok: {"Bahrain": "Bahrain", "Iran": "Iran", "Iraq": "Iraq", "Kuwait": "Kuwait", "Oman": "Oman", "Qatar": "Qatar", "Saudi Arabia": "Saudi Arabia", "United Arab Emirates": "United Arab Emirates", "UAE": "United Arab Emirates"},
+    no: ["Yemen", "Jordan", "Pakistan", "Syria", "Egypt"],
+  },
+  "black-sea-countries": {
+    ok: {"Bulgaria": "Bulgaria", "Georgia": "Georgia", "Romania": "Romania", "Russia": "Russia", "Turkey": "Turkey", "Ukraine": "Ukraine"},
+    no: ["Moldova", "Greece", "Armenia", "Azerbaijan", "Serbia"],
+  },
+  "alps-countries": {
+    ok: {"Austria": "Austria", "France": "France", "Germany": "Germany", "Italy": "Italy", "Liechtenstein": "Liechtenstein", "Monaco": "Monaco", "Slovenia": "Slovenia", "Switzerland": "Switzerland"},
+    no: ["Spain", "Croatia", "Slovakia", "Andorra", "Czechia", "Norway"],
+  },
+  "central-america-countries": {
+    ok: {"Belize": "Belize", "Costa Rica": "Costa Rica", "El Salvador": "El Salvador", "Guatemala": "Guatemala", "Honduras": "Honduras", "Nicaragua": "Nicaragua", "Panama": "Panama"},
+    no: ["Mexico", "Colombia", "Cuba", "Dominican Republic", "Venezuela"],
+  },
+  "great-lakes-states": {
+    ok: {"Illinois": "Illinois", "Indiana": "Indiana", "Michigan": "Michigan", "Minnesota": "Minnesota", "New York": "New York", "Ohio": "Ohio", "Pennsylvania": "Pennsylvania", "Wisconsin": "Wisconsin"},
+    no: ["Iowa", "Vermont", "Kentucky", "West Virginia", "North Dakota"],
+  },
+  "route-66-states": {
+    ok: {"Illinois": "Illinois", "Missouri": "Missouri", "Kansas": "Kansas", "Oklahoma": "Oklahoma", "Texas": "Texas", "New Mexico": "New Mexico", "Arizona": "Arizona", "California": "California"},
+    no: ["Nevada", "Colorado", "Arkansas", "Iowa", "Utah"],
+  },
+  "peso-countries": {
+    ok: {"Argentina": "Argentina", "Chile": "Chile", "Colombia": "Colombia", "Cuba": "Cuba", "Dominican Republic": "Dominican Republic", "Mexico": "Mexico", "Philippines": "Philippines", "Uruguay": "Uruguay"},
+    no: ["Peru", "Bolivia", "Spain", "Paraguay", "Venezuela", "Costa Rica", "Ecuador"],
+  },
+  "un-languages": {
+    ok: {"Arabic": "Arabic", "Chinese": "Chinese", "English": "English", "French": "French", "Russian": "Russian", "Spanish": "Spanish", "Mandarin": "Chinese", "Cantonese": "Chinese"},
+    no: ["German", "Portuguese", "Hindi", "Japanese", "Italian"],
+  },
+  "presidents-died-in-office": {
+    ok: {"William Henry Harrison": "William Henry Harrison", "Zachary Taylor": "Zachary Taylor", "Abraham Lincoln": "Abraham Lincoln", "James A. Garfield": "James A. Garfield", "William McKinley": "William McKinley", "Warren G. Harding": "Warren G. Harding", "Franklin D. Roosevelt": "Franklin D. Roosevelt", "John F. Kennedy": "John F. Kennedy"},
+    no: ["Theodore Roosevelt", "Woodrow Wilson", "Benjamin Harrison", "Andrew Jackson", "George Washington"],
+  },
+  "presidents-lost-popular-vote": {
+    ok: {"John Quincy Adams": "John Quincy Adams", "Rutherford B. Hayes": "Rutherford B. Hayes", "Benjamin Harrison": "Benjamin Harrison", "George W. Bush": "George W. Bush", "Donald Trump": "Donald Trump"},
+    no: ["Abraham Lincoln", "Bill Clinton", "John F. Kennedy", "Richard Nixon", "John Adams", "George H. W. Bush"],
+  },
+  "nfl-bird-teams": {
+    ok: {"Arizona Cardinals": "Arizona Cardinals", "Atlanta Falcons": "Atlanta Falcons", "Baltimore Ravens": "Baltimore Ravens", "Philadelphia Eagles": "Philadelphia Eagles", "Seattle Seahawks": "Seattle Seahawks", "Ravens": "Baltimore Ravens"},
+    no: ["Miami Dolphins", "New York Jets", "Detroit Lions", "Buffalo Bills", "Denver Broncos"],
+  },
+  "repeat-summer-olympic-cities": {
+    ok: {"Athens": "Athens", "London": "London", "Los Angeles": "Los Angeles", "Paris": "Paris", "Tokyo": "Tokyo"},
+    no: ["Rome", "Beijing", "Sydney", "Berlin", "Atlanta"],
   },
 };

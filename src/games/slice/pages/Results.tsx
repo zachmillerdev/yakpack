@@ -166,7 +166,7 @@ export default function Results() {
               </ul>
             </div>
             <p className={styles.source}>
-              {c.measure} · Source:{" "}
+              {c.measure && `${c.measure} · `}Source:{" "}
               <a href={c.source.url} target="_blank" rel="noreferrer">
                 {c.source.label}
               </a>

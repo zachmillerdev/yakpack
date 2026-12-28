@@ -125,8 +125,8 @@ test("Slice: every answer of the Daily pie", async ({ page }) => {
     const category = sliceCategory(id)!;
     play.note(
       `## ${category.title} (${id})`,
-      `${category.measure}. ${category.note ?? ""}`,
-      ...category.answers.map((a) => `- ${a.label}: ${a.valueText}, ${a.points} points`),
+      [category.measure, category.note].filter(Boolean).join(". "),
+      ...category.answers.map((a) => `- ${a.label}: ${a.valueText && `${a.valueText}, `}${a.points} points`),
       `Source: ${category.source.url}`,
     );
     await expect(page.getByLabel(`Category ${round + 1} of 5`)).toBeVisible();
@@ -134,7 +134,9 @@ test("Slice: every answer of the Daily pie", async ({ page }) => {
     for (const [n, answer] of category.answers.entries()) {
       await expect(box).toBeVisible();
       if (n < 2) await play.look(`round-${round + 1}-${n ? "one-found" : "start"}`);
-      await box.fill(category.list ? optionName(category.list, answer.id)! : answer.label);
+      // A tie's label can be longer than the 60 letters the box takes: one of its names, then.
+      const typed = answer.label.length > 60 ? answer.label.split(" / ")[0] : answer.label;
+      await box.fill(category.list ? optionName(category.list, answer.id)! : typed);
       await box.press("Enter");
       const found = () => room?.category?.answers.filter((a) => a.foundBy).length;
       await expect.poll(found, { message: `"${answer.label}" counts in ${id}` }).toBe(n + 1);
