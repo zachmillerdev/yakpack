@@ -96,7 +96,7 @@ export const Bet = ({ player: p, you }: { player: Player; you: string }) => (
 );
 
 /** The players still here who didn't answer. */
-export const missedBy = (room: RoomView) => room.players.filter((p) => !room.answers.some((a) => a.playerId === p.id));
+export const missedBy = (room: RoomView) => room.players.filter((p) => room.missed.includes(p.id));
 
 /** "Ann", "Ann and Bob", "Ann, Bob and Cy". */
 export const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);

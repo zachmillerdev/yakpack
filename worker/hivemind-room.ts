@@ -22,6 +22,8 @@ interface Room extends RoomState<RoomPlayer> {
   asked: string[];
   /** Every round's answers so far, this one's last (grouped once it's revealed). */
   rounds: Answer[][];
+  /** Who was here when the round ended, without an answer. */
+  missed?: string[];
   deadline: number | null;
 }
 
@@ -154,6 +156,7 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
   /** Everyone's in, or time's up: group the same answers and show them. */
   private reveal(): void {
     const room = this.room!;
+    room.missed = room.players.filter((p) => !p.left && !this.answered(p)).map((p) => p.id);
     room.phase = "reveal";
     room.deadline = null;
     room.rounds[room.index] = groupAnswers(room.rounds[room.index]!, room.settings.mode);
@@ -202,6 +205,7 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
         room.phase === "reveal" || room.phase === "scores"
           ? answers.map((a) => ({ ...a, name: byId.get(a.playerId)?.name ?? "Someone", color: byId.get(a.playerId)?.color ?? 0 }))
           : [],
+      missed: room.phase === "reveal" ? (room.missed ?? []) : [],
       ready: this.readyCheck(),
       screens: this.screens(gone).length,
     };

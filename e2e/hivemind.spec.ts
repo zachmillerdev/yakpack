@@ -129,6 +129,16 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await allReady(ann, bob);
   await answer(ann, "Owl", 10);
   await answer(bob, "Bat", 1);
+  // Cy joins at the reveal, and hasn't missed anything.
+  const cy = await newPlayer(browser);
+  await cy.goto(ann.url());
+  await expect(cy.getByText("Owl")).toBeVisible();
+  await expect(cy.getByText("No answer from")).toBeHidden();
+  // (Leave ignores taps for a moment after it moves.)
+  await expect(async () => {
+    await cy.getByRole("button", { name: "Leave room" }).click({ timeout: 1000 });
+    await expect(cy.getByRole("button", { name: "Create a room" })).toBeVisible({ timeout: 500 });
+  }).toPass();
   await done(ann);
   await expect(score(ann, "Ann")).toHaveText(/10$/);
   await expect(bob.getByText("+1", { exact: true }).first()).toBeVisible();
