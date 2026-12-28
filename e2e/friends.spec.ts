@@ -178,6 +178,10 @@ test("lots of friends playing: the home page and a game's page stay the same siz
   await page.goto("/slice");
   await expect(page.getByRole("button", { name: /^Join (Dee|Kai|Zoe)$/ })).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Join Leo" })).toBeHidden();
+  // Friends' Join buttons line up with the room code's.
+  const [friend, code] = [page.getByRole("button", { name: "Join Dee" }), page.getByRole("button", { name: "Join", exact: true })];
+  const [a, b] = [(await friend.boundingBox())!, (await code.boundingBox())!];
+  expect([a.x, a.width, a.height]).toEqual([b.x, b.width, b.height]);
   await checkLayout(page, "Game page, lots of friends");
   await page.getByRole("link", { name: "See all 6" }).click();
   await expect(page.getByRole("link", { name: "Join Leo in Slice" })).toBeVisible();

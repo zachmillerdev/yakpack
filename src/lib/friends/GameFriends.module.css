@@ -1,24 +1,24 @@
 /* The rooms friends are in, on a game's page (GameFriends.tsx), in the game's colours. */
 .rooms {
+  --avatar-edge: var(--field);
+
   list-style: none;
-  margin: 12px 0 16px;
+  margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
 }
 
 .rooms li {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 60px;
-  border-bottom: 1px solid var(--line);
 }
 
 .who {
   flex: 1;
   min-width: 0;
-  padding: 8px 0;
-  line-height: 1.35;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
@@ -33,28 +33,23 @@
   color: var(--muted);
 }
 
-/* (The whole height of the row to tap.) */
-.join {
-  align-self: stretch;
+/* As wide as the room code's Join under them (JoinRoom.module.css), so they line up. */
+.rooms button,
+.full {
   flex: none;
-  padding: 0 0 0 16px;
-  border: 0;
-  background: none;
-  color: var(--amber);
-  font: 700 0.95rem var(--f-body);
-  white-space: nowrap;
-  cursor: pointer;
+  box-sizing: border-box;
+  width: 76px;
+  padding-inline: 0;
+  text-align: center;
 }
 
 .all {
-  padding: 12px 0;
   color: var(--amber);
   font-weight: 700;
   font-size: 0.95rem;
   text-decoration: none;
 }
 
-.all:hover,
-.join:hover {
+.all:hover {
   text-decoration: underline;
 }

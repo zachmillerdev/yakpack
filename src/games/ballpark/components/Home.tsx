@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from "react";
 import DailyCard from "./DailyCard";
 import { newRoom } from "../../../lib/rooms/newRoom";
-import GameFriends from "../../../lib/friends/GameFriends";
+import JoinRoom from "../../../lib/rooms/JoinRoom";
 import RecentGames from "../../../lib/ui/RecentGames";
 import { CODE_PATTERN, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadName, saveName } from "../lib/storage";
-import { codeIn } from "../../../lib/rooms/protocol";
 import { loadLeftRoom } from "../../../lib/rooms/tickets";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Home.module.css";
@@ -60,7 +59,6 @@ export default function Home({ message, onEnterRoom }: Props) {
       </div>
       <section className={`${ui.panel} ${styles.play}`}>
         <h2 className={ui.panelTitle}>Play with friends</h2>
-        <GameFriends game="ballpark" onJoin={(c) => onEnterRoom(c, needName())} />
         <div className={ui.stack}>
           <div>
             <label className={ui.label} htmlFor="player-name">
@@ -85,31 +83,16 @@ export default function Home({ message, onEnterRoom }: Props) {
           <button className={`${ui.btn} ${ui.primary} ${styles.full}`} type="button" disabled={creating} onClick={create}>
             {creating ? "Creating…" : "Create a room"}
           </button>
-          <p className={ui.or} aria-hidden="true">
-            or
-          </p>
-          <form className={styles.join} onSubmit={join}>
-            <div className={styles.joinField}>
-              <label className={ui.label} htmlFor="room-code">
-                Join with a code
-              </label>
-              <input
-                id="room-code"
-                className={`${ui.input} ${ui.code} ${styles.full}`}
-                autoComplete="off"
-                autoCapitalize="characters"
-                placeholder="ABCD"
-                value={code}
-                onChange={(e) => {
-                  setCode(codeIn(e.target.value));
-                  setError(null);
-                }}
-              />
-            </div>
-            <button className={ui.btn} type="submit">
-              Join
-            </button>
-          </form>
+          <JoinRoom
+            game="ballpark"
+            code={code}
+            onCode={(c) => {
+              setCode(c);
+              setError(null);
+            }}
+            onSubmit={join}
+            onJoinFriend={(c) => onEnterRoom(c, needName())}
+          />
           {error && (
             <p className={ui.error} role="alert">
               {error}

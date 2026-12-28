@@ -1,11 +1,11 @@
 import { Link } from "react-router";
 import { ROOM_GAMES } from "../games/list";
 import { FROM_HOME } from "../lib/daily/useBackToDaily";
+import { Faces } from "../lib/friends/Avatar";
 import { friendNames, shortNames } from "../lib/friends/text";
 import type { FriendsRoom } from "../lib/friends/types";
 import { useFriends } from "../lib/friends/useFriends";
 import { useSideScroll } from "../lib/useSideScroll";
-import { Avatar } from "./FriendRows";
 import styles from "./FriendsStrip.module.css";
 import page from "./YakPack.module.css";
 
@@ -50,11 +50,7 @@ function Tile({ room }: { room: FriendsRoom }) {
   const inside = (
     <>
       <img src={`/icons/${room.game}.svg`} alt="" />
-      <span className={styles.faces}>
-        {room.friends.slice(0, 3).map((p) => (
-          <Avatar key={p.id} person={p} />
-        ))}
-      </span>
+      <Faces people={room.friends} />
       <span className={styles.text}>
         <b>{shortNames(room)}</b>
         <small>{`${game} · ${room.players} of ${room.max}`}</small>

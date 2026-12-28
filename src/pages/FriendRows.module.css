@@ -35,17 +35,6 @@ b.text {
   color: var(--muted);
 }
 
-.avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  color: #10151c;
-  font: 700 1rem var(--f-display);
-}
-
 .full {
   font-size: 0.92rem;
   color: var(--muted);

@@ -1,0 +1,29 @@
+/* The room code, last of the ways to join (JoinRoom.tsx). */
+.join {
+  display: flex;
+  gap: 10px;
+}
+
+.join .code {
+  flex: 1;
+  min-width: 0;
+  /* (Or a box's own usual width holds the whole card open on a phone.) */
+  width: 100%;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.join .code::placeholder {
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* As wide as friends' Join buttons over it (GameFriends.module.css). */
+.join button {
+  flex: none;
+  box-sizing: border-box;
+  width: 76px;
+  padding-inline: 0;
+}

@@ -1,0 +1,28 @@
+/* Friends' initials (Avatar.tsx). `--avatar-edge`: what's behind them, so overlapping ones look cut out. */
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #10151c;
+  font: 700 1rem var(--f-display);
+}
+
+.faces {
+  display: flex;
+  flex: none;
+}
+
+.faces .avatar {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--avatar-edge);
+  font-size: 0.82rem;
+}
+
+.faces .avatar + .avatar {
+  margin-left: -9px;
+}

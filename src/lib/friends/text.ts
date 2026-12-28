@@ -14,6 +14,6 @@ export function shortNames({ friends }: Pick<FriendsRoom, "friends">): string {
   return names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2}` : names.join(" and ");
 }
 
-/** "In the lobby · 3 of 8" */
+/** "Not started · 3 of 8" */
 export const roomStatus = ({ lobby, players, max }: Pick<FriendsRoom, "lobby" | "players" | "max">): string =>
-  `${lobby ? "In the lobby" : "Playing"} · ${players} of ${max}`;
+  `${lobby ? "Not started" : "Playing"} · ${players} of ${max}`;

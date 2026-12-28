@@ -14,6 +14,6 @@ test("friends in a room, by name until it's a lot", () => {
 });
 
 test("what the room's doing", () => {
-  expect(roomStatus({ lobby: true, players: 3, max: 8 })).toBe("In the lobby · 3 of 8");
+  expect(roomStatus({ lobby: true, players: 3, max: 8 })).toBe("Not started · 3 of 8");
   expect(roomStatus({ lobby: false, players: 4, max: 4 })).toBe("Playing · 4 of 4");
 });
