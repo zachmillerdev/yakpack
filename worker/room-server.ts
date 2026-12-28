@@ -285,10 +285,13 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     // Someone here already has that name: a default one instead, to change in the lobby.
     if (sameName) name = newName();
     // Players who left mid-game don't take up a place.
-    if (room.players.filter((p) => !p.left).length >= this.maxPlayers) return { error: "room_full" };
+    // In a room switched from another game, that room's host is host here too, even if someone else got here first. They're
+    // kept a place for a while, if this game takes fewer players.
+    const isReserved = !!room.reservedHost && name.toLowerCase() === room.reservedHost.toLowerCase();
+    const kept = room.reservedHost && !isReserved && Date.now() - room.createdAt < SEAT_HELD_MS ? 1 : 0;
+    if (room.players.filter((p) => !p.left).length + kept >= this.maxPlayers) return { error: "room_full" };
     const player = this.addPlayer(name, userId);
-    // In a room switched from another game, that room's host is host here too, even if someone else got here first.
-    if (room.reservedHost && name.toLowerCase() === room.reservedHost.toLowerCase()) {
+    if (isReserved) {
       room.hostId = player.id;
       room.reservedHost = null;
     } else room.hostId ??= player.id;

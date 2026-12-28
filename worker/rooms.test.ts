@@ -272,6 +272,17 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     expect(late.messages[0]).toMatchObject({ type: "moved", game: to });
   });
 
+  test.skipIf(game === "betcha")("a host who moves everyone to a smaller game gets a place there, even if they're last", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    ann.send({ type: "switchGame", game: "betcha" });
+    await expect.poll(() => ann.messages.at(-1)?.type).toBe("moved");
+    const { code: next } = ann.messages.at(-1)!;
+    for (const name of ["Bob", "Cy", "Di"]) expect((await join("betcha", next, name)).names()).toContain(name);
+    expect((await join("betcha", next, "Eve")).messages[0]).toMatchObject({ type: "error", error: "room_full" });
+    expect((await join("betcha", next, "Ann")).host()).toBe("Ann");
+  });
+
   test("starting, then leaving mid-game, keeps your spot for when you come back", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");
