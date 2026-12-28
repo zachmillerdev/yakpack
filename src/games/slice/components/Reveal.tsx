@@ -1,29 +1,35 @@
 // A category is over: every answer, and what everyone scored.
-import { useEffect, useState } from "react";
 import type { RoomView } from "../protocol";
+import { isPending } from "../../../lib/rooms/predict";
 import { useTap } from "../../../lib/useTap";
 import Pie, { AnswerList } from "./Pie";
 import VoteButtons from "./VoteButtons";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Slice.module.css";
 import { TvIcon } from "../../../lib/rooms/tv/TvCard";
-import { ActionBar, dot, type Send } from "./roomParts";
+import { ActionBar, dot, type Pending, type Send } from "./roomParts";
 
-export function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+export function Reveal({
+  room,
+  you,
+  isHost,
+  send,
+  pending,
+}: {
+  room: RoomView;
+  you: string;
+  isHost: boolean;
+  send: Send;
+  pending: Pending;
+}) {
   const category = room.category!;
   const last = room.round + 1 >= room.totalRounds;
   const host = room.players.find((p) => p.isHost);
   const nobody = category.answers.filter((a) => !a.foundBy).length;
-  // After tapping, spin until the next category arrives; let the host try again if nothing comes back.
-  const [moving, setMoving] = useState(false);
-  useEffect(() => {
-    if (!moving) return;
-    const t = setTimeout(() => setMoving(false), 5000);
-    return () => clearTimeout(t);
-  }, [moving]);
+  // After tapping, spin until the next category arrives.
+  const moving = isPending(pending, "next");
   const nextTap = useTap(() => {
     if (moving) return;
-    setMoving(true);
     send({ type: "next" });
   });
   const nextButton = (

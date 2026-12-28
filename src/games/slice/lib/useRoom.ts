@@ -1,5 +1,6 @@
 // Slice's room connection: the shared room socket (src/lib/rooms), with Slice's messages.
 import { ticketStore, type TicketStore } from "../../../lib/rooms/tickets";
+import { predictShared } from "../../../lib/rooms/predict";
 import { useRoomSocket, type RoomConnection } from "../../../lib/rooms/useRoomSocket";
 import type { ClientMessage, JoinError, RoomView } from "../protocol";
 
@@ -17,6 +18,8 @@ export function useRoom(code: string, name: string, daily?: string): RoomConnect
     tickets,
     // A tap made while offline only counts if it's still the same turn of the same category.
     screenKey: (room) => `${room.phase}:${room.round}:${room.turn}:${room.log.length}`,
+    // (Whether a guess is right is only known to the room, so it shows as being checked: Turns.tsx.)
+    predict: predictShared,
   });
 }
 

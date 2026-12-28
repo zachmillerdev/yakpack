@@ -7,6 +7,7 @@ import { useCountdown, useSliceMusic, useSliceSounds } from "../lib/useSounds";
 import Countdown from "./Countdown";
 import { HeartLossBurst } from "./Hearts";
 import Reconnecting from "../../../lib/ui/Reconnecting";
+import Failed from "../../../lib/rooms/Failed";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
@@ -40,7 +41,7 @@ interface Props {
 }
 
 export default function Room({ code, name, onExit, daily, onFinished, movedBy }: Props) {
-  const { room, you, status, error, notice, sending, send, leave, playHere, moved } = useRoom(code, name, daily);
+  const { room, you, status, error, notice, pending, failed, send, leave, playHere, moved } = useRoom(code, name, daily);
   // As the name you have now (you may have changed it in the lobby, or been given one).
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   // "Ann switched to Slice", until the first game starts.
@@ -96,6 +97,7 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
 
   return (
     <div className={styles.panels}>
+      <Failed failed={failed} />
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
 
@@ -110,16 +112,16 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
       {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
         <MovedNote by={movedBy} game="slice" />
       )}
-      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "turns" && count > 0 && (
         <section className={ui.panel}>
           <Countdown category={room.category!} count={count} round={room.round} />
         </section>
       )}
       {room.phase === "turns" && count === 0 && (
-        <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} sending={sending} />
+        <Turns room={room} you={you} isHost={isHost} send={send} notice={notice} pending={pending} />
       )}
-      {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "reveal" && <Reveal room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "finished" &&
         (room.daily ? (
           <section className={ui.panel}>

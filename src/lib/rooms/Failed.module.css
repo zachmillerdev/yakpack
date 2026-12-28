@@ -1,0 +1,27 @@
+/* At the top, clear of the phone's keyboard and the buttons at the bottom. The same in every game, whatever its colours. */
+.failed {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #2b1512;
+  border: 1px solid #ff9a87;
+  color: #ffe9e4;
+  font-size: 0.95rem;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
+  animation: failedIn 0.2s ease-out;
+}
+
+@keyframes failedIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}

@@ -125,6 +125,23 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     expect(new Set(ann.names().map((n) => n.toLowerCase())).size).toBe(3);
   });
 
+  test("each message is answered, done or refused, after the room it led to", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    const answer = (client: Client, seq: number) => client.messages.find((m) => m.type === "done" && m.seq === seq);
+    bob.send({ type: "rename", name: "Rob", seq: 1 });
+    await expect.poll(() => answer(bob, 1)).toEqual({ type: "done", seq: 1, ok: true });
+    const before = bob.messages.slice(0, bob.messages.indexOf(answer(bob, 1)!));
+    expect(before.filter((m) => m.type === "state").at(-1)!.room.players[1].name).toBe("Rob");
+    expect(answer(ann, 1)).toBeUndefined();
+    // Taken, and not the host.
+    bob.send({ type: "rename", name: "ann", seq: 2 });
+    bob.send({ type: "kick", playerId: ann.you, seq: 3 });
+    await expect.poll(() => answer(bob, 3)).toEqual({ type: "done", seq: 3, ok: false });
+    expect(answer(bob, 2)).toEqual({ type: "done", seq: 2, ok: false });
+  });
+
   test("a full room turns people away", async () => {
     const code = await newRoom(game);
     const max = game === "betcha" ? 4 : 8;

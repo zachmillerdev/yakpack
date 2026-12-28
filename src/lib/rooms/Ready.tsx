@@ -2,6 +2,7 @@
 // the lists of players, and the 3-2-1 once everyone's ready. On your own there's nobody to check, so it's just Start game.
 import type { ReactNode } from "react";
 import type { ReadyCheck } from "./protocol";
+import BusyButton from "../ui/BusyButton";
 import { useTap } from "../useTap";
 import { useTicks } from "../useTicks";
 import { useNow } from "./useRoomSocket";
@@ -106,9 +107,10 @@ export function ReadyBar({ room, you, send, again, min = 1, className = "", cent
               You're ready
             </button>
           ) : (
-            <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={count < min} {...tap}>
+            // (On your own, being ready starts the game: a spinner until it does.)
+            <BusyButton type="button" busy={ready} disabled={count < min} {...tap}>
               {again ? "Play again" : alone ? "Start game" : "I'm ready"}
-            </button>
+            </BusyButton>
           )}
           {again && isHost && (
             <button className={ui.btn} type="button" {...settings}>

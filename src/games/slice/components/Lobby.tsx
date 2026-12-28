@@ -8,9 +8,21 @@ import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import { ReadyBar, ReadyMark } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
-import { dot, type Send } from "./roomParts";
+import { dot, type Pending, type Send } from "./roomParts";
 
-export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+export function Lobby({
+  room,
+  you,
+  isHost,
+  send,
+  pending,
+}: {
+  room: RoomView;
+  you: string;
+  isHost: boolean;
+  send: Send;
+  pending: Pending;
+}) {
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: s });
 
   return (
@@ -19,6 +31,7 @@ export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string
         current="slice"
         isHost={isHost}
         titleClass={styles.playersTitle}
+        switching={pending}
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={ui.panel}>

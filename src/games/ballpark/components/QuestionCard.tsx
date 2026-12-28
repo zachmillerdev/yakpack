@@ -3,7 +3,6 @@ import type { PublicQuestion } from "../protocol";
 import { formatValue, guessWithScale, hasTypedScale, SCALES, unitAdornment, withCommas, type Scale } from "../scoring";
 import { PICKERS, optionName } from "../pickers";
 import OptionPicker from "../../../lib/ui/OptionPicker";
-import BusyButton from "../../../lib/ui/BusyButton";
 import TimerBar from "../../../lib/ui/TimerBar";
 import { WaitingField } from "./AtBatField";
 import ui from "../../../lib/ui/ui.module.css";
@@ -26,12 +25,10 @@ interface Props {
   timer?: { deadline: number; totalSeconds: number } | null;
   /** Extra things under the guess box, like who has answered. */
   children?: ReactNode;
-  /** Waiting on the server for the lock-in: the button can't be pressed, and shows a spinner after a moment. */
-  busy?: boolean;
 }
 
 export default function QuestionCard(props: Props) {
-  const { question, round, totalRounds, lockedGuess, onGuess, lockedPick, onPick, aside, timer, children, busy = false } = props;
+  const { question, round, totalRounds, lockedGuess, onGuess, lockedPick, onPick, aside, timer, children } = props;
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [scale, setScale] = useState<Scale | null>(null);
@@ -79,7 +76,7 @@ export default function QuestionCard(props: Props) {
 
       {question.pick ? (
         lockedGuess == null ? (
-          <OptionPicker key={question.id} list={PICKERS[question.pick]} busy={busy} onPick={(id) => onPick?.(id)} />
+          <OptionPicker key={question.id} list={PICKERS[question.pick]} onPick={(id) => onPick?.(id)} />
         ) : (
           <p className={styles.locked}>
             Locked in: <span className={ui.digits}>{(lockedPick && optionName(question.pick, lockedPick)) ?? "your answer"}</span>
@@ -148,9 +145,9 @@ export default function QuestionCard(props: Props) {
               </div>
             </div>
           )}
-          <BusyButton className={`${ui.btn} ${ui.primary} ${styles.lock}`} busy={busy}>
+          <button className={`${ui.btn} ${ui.primary} ${styles.lock}`} type="submit">
             Lock it in
-          </BusyButton>
+          </button>
           {error && (
             <p className={ui.error} role="alert">
               {error}

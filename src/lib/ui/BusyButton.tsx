@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { PointerEventHandler, ReactNode } from "react";
 import ui from "./ui.module.css";
 
 /**
@@ -10,6 +10,9 @@ export default function BusyButton({
   className = `${ui.btn} ${ui.primary}`,
   type = "submit",
   onClick,
+  onPointerUp,
+  disabled = false,
+  autoFocus,
   keepFocus = false,
   children,
 }: {
@@ -17,6 +20,10 @@ export default function BusyButton({
   className?: string;
   type?: "submit" | "button";
   onClick?: () => void;
+  /** With useTap's props. */
+  onPointerUp?: PointerEventHandler<HTMLButtonElement>;
+  disabled?: boolean;
+  autoFocus?: boolean;
   /** Leave the focus where it is (the text box, so a phone's keyboard stays open for the next guess). */
   keepFocus?: boolean;
   children: ReactNode;
@@ -25,9 +32,11 @@ export default function BusyButton({
     <button
       className={`${className} ${ui.lateBusy}`}
       type={type}
-      disabled={busy}
+      disabled={busy || disabled}
+      autoFocus={autoFocus}
       aria-busy={busy || undefined}
       onClick={onClick}
+      onPointerUp={onPointerUp}
       onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
     >
       <span className={ui.lateBusyLabel}>{children}</span>

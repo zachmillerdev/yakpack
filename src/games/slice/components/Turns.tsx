@@ -5,6 +5,7 @@ import { compactText } from "../match";
 import type { PublicPlayer, RoomView } from "../protocol";
 import { useNow } from "../lib/useRoom";
 import { useTicks } from "../lib/useSounds";
+import { isPending } from "../../../lib/rooms/predict";
 import { useTap } from "../../../lib/useTap";
 import OptionPicker from "../../../lib/ui/OptionPicker";
 import BusyButton from "../../../lib/ui/BusyButton";
@@ -14,7 +15,7 @@ import Pie, { MissChips, PlayAnswers } from "./Pie";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Slice.module.css";
 import { TvIcon } from "../../../lib/rooms/tv/TvCard";
-import { describe, dot, type Send, wrongGuesses } from "./roomParts";
+import { describe, dot, type Pending, type Send, wrongGuesses } from "./roomParts";
 
 export function Turns({
   room,
@@ -22,14 +23,14 @@ export function Turns({
   isHost,
   send,
   notice,
-  sending,
+  pending,
 }: {
   room: RoomView;
   you: string;
   isHost: boolean;
   send: Send;
   notice: { message: string; at: number } | null;
-  sending: boolean;
+  pending: Pending;
 }) {
   const category = room.category!;
   const misses = wrongGuesses(room.log);
@@ -69,6 +70,10 @@ export function Turns({
     if (!keepTyping) (document.activeElement as HTMLElement | null)?.blur();
     setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 60);
   };
+  // What you've guessed that the room hasn't checked yet.
+  const checking = pending.flatMap((m) =>
+    m.type !== "guess" ? [] : "pick" in m ? [list?.options.find((o) => o.id === m.pick)?.name ?? ""] : [m.text],
+  );
   // Show the server's "already been guessed" message for a few seconds.
   const showNotice = notice && Date.now() - notice.at < 5000 ? notice.message : null;
   // Someone named it first (a race): who, for "Bob got Texas first."
@@ -130,7 +135,7 @@ export function Turns({
               <span className={styles.narrowOnly}>/</span>
               {room.totalRounds}
             </span>
-            {isHost && room.canSkip && <SkipCategory send={send} />}
+            {isHost && room.canSkip && <SkipCategory send={send} busy={isPending(pending, "skip")} />}
             {room.daily && (
               <span className={styles.dailyTotal}>
                 <span className={ui.digits}>{room.players.find((p) => p.id === you)?.score ?? 0}</span> pts
@@ -188,7 +193,7 @@ export function Turns({
                       if (wrongIds.has(id)) return `${name} has already been guessed.`;
                       return null;
                     }}
-                    busy={sending && !race}
+                    busy={checking.length > 0 && !race}
                     keepFocus={keepTyping}
                     onPick={(pick) => guess({ type: "guess", pick })}
                   />
@@ -196,7 +201,7 @@ export function Turns({
                   <FreeGuess
                     key={boxKey}
                     keepFocus={keepTyping}
-                    busy={sending && !race}
+                    busy={checking.length > 0 && !race}
                     check={(text) => {
                       const key = compactText(text);
                       if (!key) return "Type an answer first.";
@@ -208,7 +213,14 @@ export function Turns({
                     onGuess={(text) => guess({ type: "guess", text })}
                   />
                 )}
-                {myTurn && showNotice && <p className={`${ui.error} ${styles.bubble}`}>{showNotice}</p>}
+                {/* (On a turn, the guess is still in the box. In a race it empties, ready for the next.) */}
+                {myTurn && race && checking.length > 0 ? (
+                  <p className={`${styles.bubble} ${styles.checking}`} role="status">
+                    Checking {checking.join(", ")}…
+                  </p>
+                ) : (
+                  myTurn && showNotice && <p className={`${ui.error} ${styles.bubble}`}>{showNotice}</p>
+                )}
               </div>
               {!myTurn && race && (
                 <div className={`${styles.turnLayer} ${styles.waitLayer}`}>
@@ -269,10 +281,10 @@ export function Turns({
  * The host's New category button, next to the category count: one tap swaps the category for one this game
  * hasn't used. Points already found in the swapped-out category don't count.
  */
-function SkipCategory({ send }: { send: Send }) {
+function SkipCategory({ send, busy }: { send: Send; busy: boolean }) {
   const skip = useTap(() => send({ type: "skip" }));
   return (
-    <button className={`${ui.btn} ${styles.skip}`} type="button" aria-label="New category" title="New category" {...skip}>
+    <button className={`${ui.btn} ${styles.skip}`} type="button" aria-label="New category" title="New category" disabled={busy} {...skip}>
       <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.skipIcon}>
         <path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5" />
       </svg>

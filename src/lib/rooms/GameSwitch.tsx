@@ -20,16 +20,19 @@ export function GameSwitch({
   isHost,
   titleClass,
   name,
+  switching,
   onSwitch,
 }: {
   current: SwitchGame;
   isHost: boolean;
   titleClass: string;
   name?: ReactNode;
+  /** On the way to another game (what's been sent: useRoomSocket's `pending`). */
+  switching: { type: string; game?: SwitchGame }[];
   onSwitch: (game: SwitchGame) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [switching, setSwitching] = useState<SwitchGame | null>(null);
+  const next = switching.find((m) => m.type === "switchGame")?.game;
   const game = ROOM_GAMES.find((g) => g.slug === current)!;
 
   useEffect(() => {
@@ -79,11 +82,8 @@ export function GameSwitch({
                       type="button"
                       className={`${styles.tile} ${styles[g.slug]} ${playing ? styles.current : ""}`}
                       aria-pressed={playing}
-                      disabled={playing || switching != null}
-                      onClick={() => {
-                        setSwitching(g.slug);
-                        onSwitch(g.slug);
-                      }}
+                      disabled={playing || next != null}
+                      onClick={() => onSwitch(g.slug)}
                     >
                       <img src={`/icons/${g.slug}.svg`} alt="" />
                       <span>
@@ -91,7 +91,7 @@ export function GameSwitch({
                           {LOGOS[g.slug]}
                         </span>
                         <span className={ui.srOnly}>{g.name}</span>
-                        {playing ? <small>Playing</small> : switching === g.slug ? <small>Switching…</small> : null}
+                        {playing ? <small>Playing</small> : next === g.slug ? <small>Switching…</small> : null}
                       </span>
                     </button>
                   </li>

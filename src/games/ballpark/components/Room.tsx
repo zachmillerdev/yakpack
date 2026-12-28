@@ -11,6 +11,7 @@ import Medal, { medalPlaces } from "../../../lib/ui/Medal";
 import { LOW_TIME_SHARE } from "../../../lib/ui/TimerBar";
 import { RoundPicker } from "./Home";
 import Reconnecting from "../../../lib/ui/Reconnecting";
+import Failed from "../../../lib/rooms/Failed";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import ui from "../../../lib/ui/ui.module.css";
 import { useTap } from "../../../lib/useTap";
@@ -19,6 +20,7 @@ import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
+import { isPending } from "../../../lib/rooms/predict";
 import { ReadyBar } from "../../../lib/rooms/Ready";
 import styles from "./Room.module.css";
 import RoomCode from "../../../lib/rooms/RoomCode";
@@ -44,7 +46,7 @@ interface Props {
 }
 
 export default function Room({ code, name, onExit, daily, onFinished, movedBy }: Props) {
-  const { room, you, status, error, send, sending, leave, playHere, moved } = useRoom(code, name, daily);
+  const { room, you, status, error, pending, failed, send, leave, playHere, moved } = useRoom(code, name, daily);
   // As the name you have now (you may have changed it in the lobby, or been given one).
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   // "Ann switched to {game}", until the first game starts.
@@ -95,15 +97,16 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
 
   return (
     <div className={ui.stack}>
+      <Failed failed={failed} />
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
 
       {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
         <MovedNote by={movedBy} game="ballpark" />
       )}
-      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
-      {room.phase === "question" && <QuestionPhase room={room} you={you} send={send} sending={sending} />}
-      {room.phase === "reveal" && <RevealPhase room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} />}
+      {room.phase === "question" && <QuestionPhase room={room} you={you} send={send} />}
+      {room.phase === "reveal" && <RevealPhase room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "finished" &&
         (room.daily ? (
           <section className={ui.panel}>
@@ -142,6 +145,8 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
   );
 }
 
+type Pending = ReturnType<typeof useRoom>["pending"];
+
 interface PhaseProps {
   room: RoomView;
   you: string;
@@ -149,7 +154,7 @@ interface PhaseProps {
   send: ReturnType<typeof useRoom>["send"];
 }
 
-function Lobby({ room, you, isHost, send }: PhaseProps) {
+function Lobby({ room, you, isHost, send, pending }: PhaseProps & { pending: Pending }) {
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: s });
 
   return (
@@ -163,6 +168,7 @@ function Lobby({ room, you, isHost, send }: PhaseProps) {
             Ball<span className={styles.logoAccent}>park</span>
           </>
         }
+        switching={pending}
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={`${ui.panel} ${styles.lobby}`}>
@@ -246,7 +252,7 @@ function LockedIn({ players }: { players: RoomView["players"] }) {
   );
 }
 
-function QuestionPhase({ room, you, send, sending }: Omit<PhaseProps, "isHost"> & { sending: boolean }) {
+function QuestionPhase({ room, you, send }: Omit<PhaseProps, "isHost">) {
   const question = room.question!;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
@@ -261,7 +267,6 @@ function QuestionPhase({ room, you, send, sending }: Omit<PhaseProps, "isHost"> 
         round={room.round}
         totalRounds={room.totalRounds}
         lockedGuess={room.yourGuess}
-        busy={sending}
         lockedPick={room.yourPick}
         onGuess={(value) => send({ type: "guess", value })}
         onPick={(pick) => send({ type: "guess", pick })}
@@ -286,23 +291,16 @@ function QuestionPhase({ room, you, send, sending }: Omit<PhaseProps, "isHost"> 
   );
 }
 
-function RevealPhase({ room, you, isHost, send }: PhaseProps) {
+function RevealPhase({ room, you, isHost, send, pending }: PhaseProps & { pending: Pending }) {
   const reveal = room.reveal!;
   const question = room.question!;
   const q = resolveQuestion(question.id);
   const last = room.round + 1 >= room.totalRounds;
   const host = room.players.find((p) => p.isHost);
-  // After clicking, spin until the next question arrives (which replaces this whole view). If nothing comes
-  // back, for example because the connection dropped, let the host try again after a few seconds.
-  const [moving, setMoving] = useState(false);
-  useEffect(() => {
-    if (!moving) return;
-    const t = setTimeout(() => setMoving(false), 5000);
-    return () => clearTimeout(t);
-  }, [moving]);
+  // After clicking, spin until the next question arrives (which replaces this whole view).
+  const moving = isPending(pending, "next");
   const nextTap = useTap(() => {
     if (moving) return;
-    setMoving(true);
     send({ type: "next" });
   });
   // Shown in the answer panel on desktop, and in the bottom bar on phones.

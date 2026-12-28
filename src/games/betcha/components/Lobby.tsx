@@ -9,9 +9,21 @@ import styles from "../Betcha.module.css";
 import { ReadyBar, ReadyMark } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
-import { Dot, type Send } from "./roomParts";
+import { Dot, type Pending, type Send } from "./roomParts";
 
-export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+export function Lobby({
+  room,
+  you,
+  isHost,
+  send,
+  pending,
+}: {
+  room: RoomView;
+  you: string;
+  isHost: boolean;
+  send: Send;
+  pending: Pending;
+}) {
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   return (
     <>
@@ -24,6 +36,7 @@ export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string
             Bet<span className={styles.cha}>cha</span>
           </>
         }
+        switching={pending}
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={ui.panel}>

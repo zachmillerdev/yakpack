@@ -1,10 +1,11 @@
 // The start of a face-off: who's playing and the category, then the bidding.
 import { type CSSProperties, useState } from "react";
 import { BID_SECONDS } from "../settings";
+import { isPending } from "../../../lib/rooms/predict";
 import BusyButton from "../../../lib/ui/BusyButton";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Betcha.module.css";
-import { CategoryTitle, Clock, colorOf, type Ctx, Dot, player, type Send, Ticket, VsBar } from "./roomParts";
+import { CategoryTitle, Clock, colorOf, type Ctx, Dot, player, Ticket, VsBar } from "./roomParts";
 
 export function Intro({ room, fo, you }: Ctx) {
   const a = player(room, fo.a);
@@ -34,13 +35,9 @@ export function Intro({ room, fo, you }: Ctx) {
   );
 }
 
-export function Bidding({ room, fo, you, send, sending }: Ctx) {
-  // Which button was pressed, so only it shows a spinner while the server answers.
-  const [pressed, setPressed] = useState<"bid" | "prove" | null>(null);
-  const press = (key: "bid" | "prove", msg: Parameters<Send>[0]) => {
-    setPressed(key);
-    send(msg);
-  };
+export function Bidding({ room, fo, you, send, pending }: Ctx) {
+  // (A bid passes the turn at once. "Prove it!" waits for the room, which says what's next.)
+  const proving = isPending(pending, "prove");
   const yours = fo.turn === you;
   const min = (fo.bid?.n ?? 0) + 1;
   const [n, setN] = useState(min);
@@ -75,22 +72,22 @@ export function Bidding({ room, fo, you, send, sending }: Ctx) {
                   +
                 </button>
               </div>
-              <BusyButton
+              <button
                 className={`${ui.btn} ${ui.primary} ${styles.wide}`}
                 type="button"
-                busy={sending && pressed === "bid"}
-                onClick={() => press("bid", { type: "bid", n })}
+                disabled={proving}
+                onClick={() => send({ type: "bid", n })}
               >
                 Betcha I can name {n}
-              </BusyButton>
+              </button>
             </>
           )}
           {fo.bid && fo.bid.by !== you && (
             <BusyButton
               className={`${ui.btn} ${styles.prove} ${styles.wide}`}
               type="button"
-              busy={sending && pressed === "prove"}
-              onClick={() => press("prove", { type: "prove" })}
+              busy={proving}
+              onClick={() => send({ type: "prove" })}
             >
               Prove it, {other?.name}!
             </BusyButton>

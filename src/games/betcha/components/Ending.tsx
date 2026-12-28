@@ -5,6 +5,8 @@ import { ENDING_MS, TV_RESULT_MS } from "../settings";
 import { nextFaceoff } from "../schedule";
 import { endingText, namedLine } from "../lib/text";
 import { useNow } from "../lib/useRoom";
+import { isPending } from "../../../lib/rooms/predict";
+import BusyButton from "../../../lib/ui/BusyButton";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Betcha.module.css";
 import { CategoryTitle, colorOf, type Ctx, Dot, nameOf, player, VsBar } from "./roomParts";
@@ -17,7 +19,7 @@ export function useEnding(fo: Faceoff | null | undefined): string | null {
   return endingText(fo);
 }
 
-export function Judging({ room, fo, you, send }: Ctx) {
+export function Judging({ room, fo, you, send, pending }: Ctx) {
   // The ones to decide (not on our list) go first. Fixed when judging starts, so a row doesn't jump when it's tapped.
   const [order] = useState(() => fo.named.map((_, i) => i).sort((x, y) => +(fo.marks[x] === true) - +(fo.marks[y] === true)));
   const judge = fo.judge === you;
@@ -71,14 +73,15 @@ export function Judging({ room, fo, you, send }: Ctx) {
           <b className={counted >= bid ? styles.good : styles.bad}>{counted}</b> counted, needs {bid}
         </p>
         {judge && (
-          <button
+          <BusyButton
             className={`${ui.btn} ${ui.primary} ${styles.wide}`}
             type="button"
+            busy={isPending(pending, "judged")}
             disabled={left > 0}
             onClick={() => send({ type: "judged" })}
           >
             {left > 0 ? `${left} left to decide` : "Done judging"}
-          </button>
+          </BusyButton>
         )}
       </div>
     </section>
@@ -99,7 +102,7 @@ function useTvDone(room: RoomView): boolean {
   return !tv || room.revealDone || late;
 }
 
-export function Result({ room, fo, you, isHost, send }: Ctx) {
+export function Result({ room, fo, you, isHost, send, pending }: Ctx) {
   const tvDone = useTvDone(room);
   const r = fo.result!;
   const namer = player(room, fo.namer);
@@ -180,14 +183,15 @@ export function Result({ room, fo, you, isHost, send }: Ctx) {
         )}
         <div className={styles.startRow}>
           {isHost ? (
-            <button
+            <BusyButton
               className={`${ui.btn} ${ui.primary} ${styles.wide}`}
               type="button"
+              busy={isPending(pending, "next")}
               disabled={!tvDone}
               onClick={() => send({ type: "next" })}
             >
               {!next ? "See final standings" : `Next: ${nameOf(room, next.a)} vs ${nameOf(room, next.b)}`}
-            </button>
+            </BusyButton>
           ) : (
             <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to go on…</span>
           )}

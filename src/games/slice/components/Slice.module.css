@@ -804,6 +804,24 @@
   transform: rotate(45deg);
 }
 
+/* A guess on its way. Only after a moment, so it doesn't flicker on a good connection. */
+.checking {
+  margin: 0;
+  border-color: var(--line);
+  color: var(--muted);
+  animation: checking 0.1s 0.15s both;
+}
+
+.checking::before {
+  border-color: var(--line);
+}
+
+@keyframes checking {
+  from {
+    opacity: 0;
+  }
+}
+
 .hiddenLayer {
   visibility: hidden;
 }
