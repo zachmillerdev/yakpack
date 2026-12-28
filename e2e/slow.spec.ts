@@ -44,6 +44,9 @@ async function twoInRoom(ann: Page, bob: Page, game: string) {
   await ann.goto(`/${game}`);
   await ann.getByRole("button", { name: "Create a room" }).click();
   await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
+  // Nobody can start alone.
+  await expect(ann.getByText("Waiting for 1 more player")).toBeVisible();
+  await expect(ann.getByRole("button", { name: "Start game" })).toBeDisabled();
   await bob.goto(ann.url());
   await expect(ann.getByText("0 of 2 ready")).toBeVisible();
 }

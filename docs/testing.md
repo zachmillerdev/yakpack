@@ -63,7 +63,7 @@ These test the screens, the rooms (real WebSockets between players) and the Work
 - `sound.spec.ts`: Slice's music, listened to on its way to the speaker, plays on when the page is hidden on a computer, and stops and comes back on a phone.
 - `account.spec.ts`: signed in, the home page's account menu: signing out, and deleting the account (it asks first), and what it says when either fails, or signing in does. Tests can't go through Google, so `serve.mjs` puts made-up accounts, already signed in, in its database (`accounts.mjs`).
 - `home.spec.ts`: the main buttons the live check looks for (`scripts/home-buttons.mjs`), today's dailies in the page itself, Sign in for someone new (who isn't made a guest just by looking), each file asked for once, old addresses, and crash reports.
-- `slow.spec.ts`: rooms on a slow connection. With the room's answers held back, each game's settings and ready button, a Ballpark guess and a Betcha bid still show at once; and something the room refuses is taken back, with a message.
+- `slow.spec.ts`: rooms on a slow connection (and in each game, that nobody can start alone). With the room's answers held back, each game's settings and ready button, a Ballpark guess and a Betcha bid still show at once; and something the room refuses is taken back, with a message.
 - `dailies.spec.ts`: every game's Daily with right answers, checking that they count and that the total is the same everywhere. `npm run dailies` runs only this, on the live site's dailies for tomorrow, and keeps screenshots and notes ([automation.md](automation.md#tomorrows-dailies)).
 - `helpers.ts`: a new player (their own browser session and IP), picking from a list, starting today's Daily, and choosing a lobby setting.
 

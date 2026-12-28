@@ -1,8 +1,7 @@
 // The ready check before every game with friends (room-server.ts decides when it starts): each player's button, the ticks in
-// the lists of players, and the 3-2-1 once everyone's ready. On your own there's nobody to check, so it's just Start game.
+// the lists of players, and the 3-2-1 once everyone's ready. On your own there's nobody to play with, so it's off.
 import type { ReactNode } from "react";
-import type { ReadyCheck } from "./protocol";
-import BusyButton from "../ui/BusyButton";
+import { MIN_PLAYERS, type ReadyCheck } from "./protocol";
 import { useTap } from "../useTap";
 import { useTicks } from "../useTicks";
 import { useNow } from "./useRoomSocket";
@@ -14,6 +13,9 @@ interface Player {
   name: string;
   isHost: boolean;
 }
+
+/** Why a room of one can't start. */
+const ONE_MORE = "Waiting for 1 more player";
 
 const countOf = (check: ReadyCheck) => check.ready.length + check.waiting.length;
 
@@ -68,8 +70,6 @@ interface Props {
   send: (msg: { type: "ready"; ready: boolean } | { type: "lobby" }) => void;
   /** After a game: the button says Play again, and the host can go back to the lobby to change the settings. */
   again?: boolean;
-  /** How many players the game needs. */
-  min?: number;
   className?: string;
   /** In the middle of its panel, not at the start. */
   center?: boolean;
@@ -79,27 +79,27 @@ interface Props {
  * Your button, and who the game's waiting for. In its panel on a desktop, and in a bar that stays at the bottom of a phone.
  * Put it where a desktop shows it.
  */
-export function ReadyBar({ room, you, send, again, min = 1, className = "", center }: Props) {
+export function ReadyBar({ room, you, send, again, className = "", center }: Props) {
   const check = room.ready;
   const ready = !!check?.ready.includes(you);
   const tap = useTap(() => send({ type: "ready", ready: !ready }));
   const settings = useTap(() => send({ type: "lobby" }));
   if (!check) return null;
   const count = countOf(check);
-  const alone = count < 2;
+  const alone = count < MIN_PLAYERS;
   const isHost = room.players.some((p) => p.id === you && p.isHost);
   return (
     <>
       <div className={`${styles.bar} ${center ? styles.center : ""} ${className}`}>
-        {!alone && (
-          <p className={styles.note} role="status">
-            {!check.waiting.length
+        <p className={styles.note} role="status">
+          {alone
+            ? ONE_MORE
+            : !check.waiting.length
               ? "Everyone's ready"
               : ready
                 ? `Waiting for ${whoIsLeft(check, room.players)}`
                 : `${check.ready.length} of ${count} ready`}
-          </p>
-        )}
+        </p>
         <div className={styles.buttons}>
           {ready && !alone ? (
             <button className={`${ui.btn} ${styles.done}`} type="button" aria-pressed="true" {...tap}>
@@ -107,10 +107,9 @@ export function ReadyBar({ room, you, send, again, min = 1, className = "", cent
               You're ready
             </button>
           ) : (
-            // (On your own, being ready starts the game: a spinner until it does.)
-            <BusyButton type="button" busy={ready} disabled={count < min} {...tap}>
+            <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={alone} {...tap}>
               {again ? "Play again" : alone ? "Start game" : "I'm ready"}
-            </BusyButton>
+            </button>
           )}
           {again && isHost && (
             <button className={ui.btn} type="button" {...settings}>
@@ -143,14 +142,13 @@ export function TvReady({ room, className, children }: { room: Props["room"]; cl
   const check = room.ready;
   if (!check) return null;
   const count = countOf(check);
-  const host = room.players.find((p) => p.isHost);
   return (
     <>
       <p className={className}>
         {!count
           ? "Waiting for players"
-          : count < 2
-            ? `Waiting for ${host?.name ?? "players"} to start`
+          : count < MIN_PLAYERS
+            ? ONE_MORE
             : check.waiting.length
               ? `${check.ready.length} of ${count} ready · waiting for ${whoIsLeft(check, room.players)}`
               : "Everyone's ready"}

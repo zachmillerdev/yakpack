@@ -47,6 +47,15 @@ export async function allReady(...players: Page[]) {
   }
 }
 
+/** Leaves the room. The button ignores taps just after it moves (LeaveRoom.tsx), like when a game's just started. */
+export async function leaveRoom(page: Page) {
+  const leave = page.getByRole("button", { name: "Leave room" });
+  await expect(async () => {
+    if (await leave.isVisible()) await leave.click({ timeout: 1000 });
+    await expect(leave).toBeHidden({ timeout: 500 });
+  }).toPass();
+}
+
 /** Taps a lobby setting. It shows as picked at once, on its way to the room (what this player does next gets there after it). */
 export async function choose(setting: Locator) {
   await setting.click();

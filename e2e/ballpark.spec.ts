@@ -1,7 +1,7 @@
 // Ballpark, played in a real browser against the real Worker: a room with two players from start to finish, and a
 // Daily lineup played to its results.
 import { expect, type Page } from "@playwright/test";
-import { allReady, choose, newPlayer, pickFromList, startDaily, test, translatePage } from "./helpers";
+import { allReady, choose, leaveRoom, newPlayer, pickFromList, startDaily, test, translatePage } from "./helpers";
 
 /**
  * Answers the question on screen: a country (or other pick) from the list, or a number. Questions are random, so if
@@ -92,7 +92,7 @@ test("plays today's Daily lineup to its results", async ({ page }) => {
   await expect(page.getByRole("link", { name: "See results" })).toBeVisible();
 });
 
-test("keeps working on a page the browser has translated", async ({ page }) => {
+test("keeps working on a page the browser has translated", async ({ page, browser }) => {
   await translatePage(page);
   const errors: Error[] = [];
   page.on("pageerror", (error) => errors.push(error));
@@ -100,7 +100,12 @@ test("keeps working on a page the browser has translated", async ({ page }) => {
   await page.getByRole("button", { name: "Create a room" }).click();
   await choose(page.getByRole("group", { name: "Number of questions" }).getByRole("button", { name: "5", exact: true }));
   await choose(page.getByRole("button", { name: "Unlimited" }));
-  await page.getByRole("button", { name: "Start game" }).first().click();
+  // Someone to start with, who then goes.
+  const bob = await newPlayer(browser);
+  await bob.goto(page.url());
+  await allReady(page, bob);
+  await expect(page.getByText("Question 1 of 5")).toBeVisible();
+  await leaveRoom(bob);
   for (let round = 1; round <= 5; round++) {
     await expect(page.getByText(`Question ${round} of 5`)).toBeVisible();
     await answer(page);
@@ -109,6 +114,6 @@ test("keeps working on a page the browser has translated", async ({ page }) => {
       .first()
       .click();
   }
-  await expect(page.getByRole("button", { name: "Play again" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play again" })).toBeDisabled();
   expect(errors).toEqual([]);
 });

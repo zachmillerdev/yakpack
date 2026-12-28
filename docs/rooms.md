@@ -41,11 +41,11 @@ The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection 
 Every game with friends starts once everyone's said they're ready, the first in the lobby and each one after it. Each player, the host included, has the same button (I'm ready, or Play again on the final scores), and ticks in the list of players show who's in. The last tap starts a 3-2-1, then the game. The room decides all of it (`checkReady` in `room-server.ts`); the button, the ticks and the 3-2-1 are `src/lib/rooms/Ready.tsx`, on phones, desktops and the TV.
 
 - Slice and Dibs open with a 3-2-1 of their own, so they start straight away (`ownCountdown`).
-- On your own there's nobody to check: the button is Start game, and starts it. Betcha needs two (`minPlayers`).
+- No game with friends starts with one player (`MIN_PLAYERS`): on your own, Start game (or Play again) is off, with "Waiting for 1 more player". A game that's already on carries on if everyone else leaves.
 - Someone who drops out is waited for 5 seconds (`READY_AWAY_MS`), in case they're only refreshing, then not at all.
 - Someone joining has to be ready too, and stops the 3-2-1 if it's running.
 - Changing the settings, or going back to the lobby to (the host's Change settings), means everyone has to say so again.
-- If everyone else leaves, being ready to play with them doesn't start a game alone: you tap again.
+- If everyone else leaves, you're not ready any more: you tap again once someone joins.
 - There's no starting without someone who's here and never taps: the host removes them, from the lobby.
 
 ## Names

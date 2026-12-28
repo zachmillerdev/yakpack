@@ -22,7 +22,7 @@ Alike categories are one pick, then one of them: the letters, the colour words, 
 
 Each phone judges its own guesses (the animal list is only in the browser) and sends the first that counts; answers stay hidden, only who's in shows, until everyone's in or time's up.
 
-The reveal flips the cards, no answers first, then lowest points up, the same animal together; then See standings shows everyone's answers and the standings. Playing alone, the reveal goes straight on to the next round, with no table of who's in. On a TV (`/tv`), the TV plays the reveal and phones wait for it. Finished games with two or more players are saved; `/wildcard/results/:id` shows every round's answers.
+The reveal flips the cards, no answers first, then lowest points up, the same animal together; then See standings shows everyone's answers and the standings. If everyone else has left, the reveal goes straight on to the next round, with no table of who's in. On a TV (`/tv`), the TV plays the reveal and phones wait for it. Finished games with two or more players are saved; `/wildcard/results/:id` shows every round's answers.
 
 ## Categories
 
