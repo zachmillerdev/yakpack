@@ -162,7 +162,7 @@ export class DibsRoom extends RoomServer<Player, Room, ClientMessage> {
     room.phase = "playing";
     // The clock starts after the 3-2-1 countdown.
     room.startedAt = Date.now() + COUNTDOWN_SECONDS * 1000;
-    room.deadline = room.startedAt + room.settings.seconds * 1000;
+    room.deadline = room.startedAt + (Number(this.env.DIBS_ROUND_SECONDS) || room.settings.seconds) * 1000;
   }
 
   private async endRound(): Promise<void> {

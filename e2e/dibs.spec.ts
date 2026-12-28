@@ -27,8 +27,8 @@ function roomGrid(page: Page): Promise<PublicGrid> {
 const plainWords = (grid: PublicGrid) => grid.words.filter((w) => w !== grid.hidden).sort((a, b) => a.length - b.length);
 
 test("two players race for words in a room, and see the standings", async ({ browser }) => {
-  // A round lasts at least a minute, on the room's own clock.
-  test.setTimeout(150_000);
+  // A round lasts 10 seconds here, on the room's own clock (DIBS_ROUND_SECONDS in serve.mjs).
+  test.setTimeout(60_000);
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);
   const annGrid = roomGrid(ann);
@@ -64,7 +64,7 @@ test("two players race for words in a room, and see the standings", async ({ bro
   await expect(ann.getByRole("status")).toContainText("The best word!");
 
   // When the clock runs out, the reveal; the host skips it for everyone.
-  await ann.getByRole("button", { name: "Skip" }).click({ timeout: 75_000 });
+  await ann.getByRole("button", { name: "Skip" }).click({ timeout: 20_000 });
   await expect(ann.getByRole("heading", { name: "You win! 🎉" })).toBeVisible();
   await expect(bob.getByRole("heading", { name: "Ann wins! 🎉" })).toBeVisible();
   await expect(ann.getByText(/You found the best word/)).toBeVisible();

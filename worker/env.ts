@@ -7,6 +7,8 @@ export interface Env {
   /** Only locally (.dev.vars): the address Google sends the browser back to, like http://localhost:8787. */
   SITE_ORIGIN?: string;
   MODEL?: string;
+  /** Only in the end-to-end tests (e2e/serve.mjs): how long every Dibs room's round lasts, whatever the host picked. */
+  DIBS_ROUND_SECONDS?: string;
   /** A GitHub token that can only write this repository's issues (claude-issue.ts). Only on the live site. */
   GITHUB_ISSUES_TOKEN?: string;
   GRADE_LIMITER?: RateLimit;
