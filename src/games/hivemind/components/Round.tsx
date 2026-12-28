@@ -55,7 +55,7 @@ export function Round({ room, you, send }: { room: RoomView; you: string; send: 
   const here = room.players.filter((p) => p.connected || p.answered);
   return (
     <>
-      <section className={`${ui.panel} ${styles.round}`}>
+      <section className={ui.panel}>
         <div className={styles.head}>
           <span>
             Round {index + 1} of {room.count} · {MODE_NAMES[room.settings.mode]}

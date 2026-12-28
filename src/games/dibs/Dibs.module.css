@@ -471,9 +471,6 @@
   margin: 4px 0;
 }
 .roomFooter {
-  display: flex;
-  align-items: center;
-  gap: 16px;
   margin-top: 4px;
   padding-top: 14px;
   border-top: 2px solid var(--line);
@@ -481,21 +478,6 @@
   font: 700 0.75rem var(--f-display);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-}
-.roomFooter > :first-child {
-  flex: 1;
-}
-/* The footer's buttons (speaker, Leave) small and the same height. */
-.page .roomFooter button[class*="btn"] {
-  padding: 6px 12px;
-  font-size: 0.8rem;
-  min-height: 34px;
-}
-.leave {
-  padding: 6px 12px !important;
-  font-size: 0.8rem !important;
-  text-transform: none;
-  letter-spacing: 0;
 }
 .code {
   letter-spacing: 0.15em;

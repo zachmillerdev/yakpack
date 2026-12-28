@@ -240,8 +240,8 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
     return (
       <div className={`${styles.wrap} ${styles.full}`}>
         {top}
-        <section className={`${ui.panel} ${styles.topCard}`}>
-          <div className={styles.barTitle}>
+        <section className={ui.panel}>
+          <div>
             <div className={styles.roundHead}>
               <div>
                 <span className={styles.kicker}>{category ? promptLead(category) : "Name women who are"}</span>
@@ -272,7 +272,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
               label={`Name a woman: ${category?.title}`}
             />
           </div>
-          <div className={`${styles.stats} ${styles.barStats}`}>
+          <div className={styles.stats}>
             <div className={styles.stat}>
               <b>{pointsOf(named)}</b>
               <span>points</span>

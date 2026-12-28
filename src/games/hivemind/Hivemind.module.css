@@ -118,17 +118,8 @@
   margin: 0 auto;
 }
 .roomFooter {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
   padding-top: 6px;
   font-size: 0.9rem;
-}
-.footBtns {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 /* Straight on the honey, a card's pale outline can't be seen. */
 .roomFooter,

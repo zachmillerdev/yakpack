@@ -5,7 +5,7 @@ import type { PublicGrid } from "../protocol";
 import { finishDaily, loadProgress, saveProgress, startDaily } from "../lib/api";
 import type { Verdict } from "./Grid";
 import Play, { leaveRound } from "./Play";
-import SoundToggle from "../../../lib/ui/SoundToggle";
+import RoomFooter from "../../../lib/rooms/RoomFooter";
 import { useToast } from "./Words";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
@@ -142,20 +142,18 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
         music
       />
       {/* The Daily's number, sound on or off, and Leave, at the bottom like a room's. */}
-      <div className={styles.roomFooter}>
-        <span>
-          Daily <span className={styles.code}>#{number}</span>
-        </span>
-        <SoundToggle />
-        <button
-          className={`${ui.btn} ${styles.leave}`}
-          type="button"
-          onClick={() => leaveRound(onExit)}
-          title="The clock keeps running while you're away."
-        >
-          Leave
-        </button>
-      </div>
+      <RoomFooter
+        code={null}
+        label={
+          <>
+            Daily <span className={styles.code}>#{number}</span>
+          </>
+        }
+        onLeave={() => leaveRound(onExit)}
+        leaveLabel="Leave"
+        leaveTitle="The clock keeps running while you're away."
+        className={styles.roomFooter}
+      />
     </div>
   );
 }

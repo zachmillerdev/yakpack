@@ -6,12 +6,11 @@ import { MAX_PLAYERS } from "../settings";
 import { loadAnimals, type Animals } from "../animals";
 import { useRoom } from "../lib/useRoom";
 import { loadSeen, rememberSeen } from "../lib/seen";
-import LeaveRoom from "../../../lib/rooms/LeaveRoom";
+import RoomFooter from "../../../lib/rooms/RoomFooter";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
 import Failed from "../../../lib/rooms/Failed";
-import SoundToggle from "../../../lib/ui/SoundToggle";
 import { play } from "../../../lib/sound";
 import { MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import ui from "../../../lib/ui/ui.module.css";
@@ -116,20 +115,13 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
         </div>
       )}
       {room.phase === "over" && <Over room={room} you={you} send={send} />}
-      <div className={r.footer}>
-        {room.phase === "lobby" ? (
-          // The lobby shows the code big at the top already.
-          <span />
-        ) : (
-          <span>
-            Room <b className={r.code}>{room.code}</b>
-          </span>
-        )}
-        <span className={r.footerRight}>
-          <SoundToggle className={r.ghost} />
-          <LeaveRoom className={`${ui.btn} ${r.ghost} ${r.small}`} onLeave={exit} />
-        </span>
-      </div>
+      <RoomFooter
+        code={room.phase === "lobby" ? null : room.code}
+        onLeave={exit}
+        className={r.footer}
+        codeClass={r.code}
+        buttonClass={r.ghost}
+      />
     </>
   );
 }

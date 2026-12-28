@@ -162,7 +162,7 @@ export function AnswerList({ answers, remaining, players, revealed, tv = false }
         const finder = a.foundBy ? byId.get(a.foundBy) : undefined;
         const color = finder ? PLAYER_COLORS[finder.color % PLAYER_COLORS.length] : undefined;
         return (
-          <li key={a.id} className={`${styles.row} ${a.foundBy ? styles.rowFound : revealed ? styles.rowMissed : ""}`}>
+          <li key={a.id} className={`${styles.row} ${!a.foundBy && revealed ? styles.rowMissed : ""}`}>
             <span className={styles.swatch} style={color ? { background: color } : undefined} aria-hidden="true" />
             <span className={styles.answer}>
               <span className={styles.label}>{a.label}</span>

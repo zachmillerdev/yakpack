@@ -204,23 +204,8 @@
 }
 
 /* Room bar and lobby */
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font: 500 0.85rem var(--f-body);
-}
-
-.bar > :first-child {
-  flex: 1;
-}
-
-.leave {
-  padding: 6px 12px;
-  font-size: 0.8rem;
-}
-
 .roomFooter {
+  font: 500 0.85rem var(--f-body);
   margin-top: 4px;
   padding-top: 14px;
   border-top: 1px solid var(--line);

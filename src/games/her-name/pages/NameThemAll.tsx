@@ -110,8 +110,8 @@ export default function NameThemAll() {
   return (
     <HerNameShell back={{ to: "/her-name", label: "Her name" }}>
       <div className={styles.column}>
-        <section className={`${ui.panel} ${styles.topCard}`}>
-          <div className={styles.barTitle}>
+        <section className={ui.panel}>
+          <div>
             <div className={styles.roundHead}>
               <div>
                 <h2 className={styles.prompt}>Name them all</h2>
@@ -120,7 +120,7 @@ export default function NameThemAll() {
               <SoundToggle className={styles.sound} />
             </div>
           </div>
-          <div className={`${styles.stats} ${styles.barStats}`}>
+          <div className={styles.stats}>
             <div className={styles.stat}>
               <b>{named.size.toLocaleString()}</b>
               <span>named</span>
