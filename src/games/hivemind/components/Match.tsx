@@ -133,6 +133,7 @@ export function Match({ groups, you, onMatch }: Props) {
               className={[
                 styles.tile,
                 joined && styles.joined,
+                groups.length === 1 && g.times > 1 && styles.everyone,
                 !joined && drag?.home === g.id && styles.held,
                 !joined && picked === g.id && styles.picked,
                 target && drag?.over === g.id && styles.over,

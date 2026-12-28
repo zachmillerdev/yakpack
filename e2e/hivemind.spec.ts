@@ -140,3 +140,24 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await done(ann);
   await expect(score(bob, "Ann")).toHaveText(/19$/);
 });
+
+test("a long match keeps its ×2 in the standings, which are read out in order", async ({ browser }) => {
+  const ann = await newPlayer(browser);
+  const bob = await newPlayer(browser);
+  await ann.goto("/hivemind");
+  await ann.getByLabel("Your name").fill("Ann");
+  await ann.getByRole("button", { name: "Create a room" }).click();
+  await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
+  await bob.goto(ann.url());
+  await allReady(ann, bob);
+  await answer(ann, "The one with all the loops in it", 2);
+  await answer(bob, "A roller coaster that goes backwards", 7);
+  await ann.getByRole("button", { name: /^The one/ }).click();
+  await ann.getByRole("button", { name: /^A roller/ }).click();
+  await done(ann);
+  await expect(score(ann, "Ann")).toHaveText(/4$/);
+  const [times, rows] = [(await ann.getByText("×2").boundingBox())!, (await ann.getByRole("list").boundingBox())!];
+  expect(times.x + times.width).toBeLessThanOrEqual(rows.x + rows.width + 1);
+  // Bob passed Ann, on the screen and in the page.
+  await expect(ann.getByRole("listitem").first()).toContainText("14");
+});

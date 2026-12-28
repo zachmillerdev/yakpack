@@ -308,13 +308,13 @@ function GamePreview({ slug }: { slug: string }) {
     );
   }
   if (slug === "hivemind") {
-    // Two players who thought alike, with their bets, and one who didn't.
+    // Two players who thought alike, with what their bets of 9 and 4 pay, and one who didn't.
     return (
       <div className={styles.hive} aria-hidden="true">
         <span className={styles.hiveCat}>A pizza topping</span>
         <div className={styles.hiveAnswers}>
           <span className={styles.hiveMatch}>
-            Pepperoni <b>+9</b> <b>+4</b>
+            Pepperoni <b>+18</b> <b>+8</b>
           </span>
           <span>
             Pineapple <b>7</b>

@@ -70,7 +70,9 @@ export function Givers({ group: g, you }: { group: Group; you?: string }) {
           {p.id === you ? "You" : p.name}
           {a !== g.answers[0] && <small> “{p.text}”</small>}
         </span>
-        <Hex className={p.times ? styles.hexWon : styles.hexLost}>{p.times ? `+${p.bet * p.times}` : p.bet}</Hex>
+        <Hex className={`${p.times ? styles.hexWon : styles.hexLost} ${p.bet * p.times > 99 ? styles.hexLong : ""}`}>
+          {p.times ? `+${p.bet * p.times}` : p.bet}
+        </Hex>
       </span>
     )),
   );
