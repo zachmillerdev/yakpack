@@ -9,8 +9,7 @@ import { statsChanged } from "../lib/api";
 import { play } from "../../../lib/sound";
 import Reconnecting from "../../../lib/ui/Reconnecting";
 import Failed from "../../../lib/rooms/Failed";
-import SoundToggle from "../../../lib/ui/SoundToggle";
-import LeaveRoom from "../../../lib/rooms/LeaveRoom";
+import RoomFooter from "../../../lib/rooms/RoomFooter";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import { leaveRound } from "./Play";
@@ -170,18 +169,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
         ) : (
           <Over room={room} you={you} send={send} onAllWords={() => showWords(true)} />
         ))}
-      <div className={styles.roomFooter}>
-        {room.phase === "lobby" ? (
-          // The lobby shows the code big at the top already.
-          <span />
-        ) : (
-          <span>
-            Room <span className={styles.code}>{room.code}</span>
-          </span>
-        )}
-        <SoundToggle />
-        <LeaveRoom className={`${ui.btn} ${styles.leave}`} onLeave={exit} />
-      </div>
+      <RoomFooter code={room.phase === "lobby" ? null : room.code} onLeave={exit} className={styles.roomFooter} codeClass={styles.code} />
     </div>
   );
 }

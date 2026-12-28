@@ -54,7 +54,7 @@ export default function DailyCard() {
         </>
       ) : (
         <div className={styles.body}>
-          <div className={styles.text}>
+          <div>
             {/* The lineup's name as the title; once played, your score under it. */}
             <h2 className={`${ui.panelTitle} ${styles.title}`}>
               {!today ? "Daily lineup" : done ? `Lineup #${today.number} · Done` : `Daily lineup #${today.number}`}
@@ -75,7 +75,7 @@ export default function DailyCard() {
             </p>
           </div>
 
-          <div className={styles.side}>
+          <div>
             <div className={`${daily.cardActions} ${styles.actions}`}>
               {!today ? (
                 <button className={`${ui.btn} ${ui.primary}`} type="button" disabled>
@@ -96,7 +96,7 @@ export default function DailyCard() {
                 </Link>
               )}
             </div>
-            <div className={`${daily.cardFoot} ${styles.foot}`}>
+            <div className={daily.cardFoot}>
               <span>{today && streakLine(today)}</span>
               <Link className={daily.textLink} to="/ballpark/past-lineups">
                 Past lineups →

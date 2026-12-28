@@ -8,8 +8,7 @@ import Countdown from "./Countdown";
 import { HeartLossBurst } from "./Hearts";
 import Reconnecting from "../../../lib/ui/Reconnecting";
 import Failed from "../../../lib/rooms/Failed";
-import SoundToggle from "../../../lib/ui/SoundToggle";
-import LeaveRoom from "../../../lib/rooms/LeaveRoom";
+import RoomFooter from "../../../lib/rooms/RoomFooter";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import ui from "../../../lib/ui/ui.module.css";
@@ -134,28 +133,21 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
         ))}
 
       {/* The room code and Leave room, out of the way at the bottom of the page. */}
-      <div className={`${styles.bar} ${styles.roomFooter}`}>
-        {room.daily ? (
-          <span>
-            Daily pie <span className={ui.digits}>#{room.daily.number}</span>
-          </span>
-        ) : room.phase === "lobby" ? (
-          // The lobby shows the code big at the top already.
-          <span />
-        ) : (
-          <span>
-            Room <span className={`${ui.digits} ${ui.code}`}>{room.code}</span>
-          </span>
-        )}
-        <SoundToggle />
-        <LeaveRoom
-          className={`${ui.btn} ${styles.leave}`}
-          onLeave={exit}
-          title={room.daily ? "Come back any time to finish this pie. Leaving in the middle of a category costs a heart." : undefined}
-        >
-          {room.daily ? "Leave" : "Leave room"}
-        </LeaveRoom>
-      </div>
+      <RoomFooter
+        code={room.phase === "lobby" ? null : room.code}
+        onLeave={exit}
+        className={styles.roomFooter}
+        codeClass={`${ui.digits} ${ui.code}`}
+        {...(room.daily && {
+          label: (
+            <>
+              Daily pie <span className={ui.digits}>#{room.daily.number}</span>
+            </>
+          ),
+          leaveLabel: "Leave",
+          leaveTitle: "Come back any time to finish this pie. Leaving in the middle of a category costs a heart.",
+        })}
+      />
     </div>
   );
 }

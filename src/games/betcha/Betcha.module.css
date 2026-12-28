@@ -153,18 +153,9 @@
   margin-top: 12px;
 }
 .roomFooter {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
   padding-top: 6px;
   color: var(--muted);
   font-size: 0.9rem;
-}
-.footBtns {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 .code {
   font: 500 1rem var(--f-mono);

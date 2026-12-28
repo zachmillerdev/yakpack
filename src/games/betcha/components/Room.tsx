@@ -5,12 +5,11 @@ import type { JoinError, RoomView } from "../protocol";
 import { MAX_PLAYERS } from "../settings";
 import { useRoom } from "../lib/useRoom";
 import { useBetchaSounds, useMissSound } from "../lib/useSounds";
-import LeaveRoom from "../../../lib/rooms/LeaveRoom";
+import RoomFooter from "../../../lib/rooms/RoomFooter";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
 import Failed from "../../../lib/rooms/Failed";
-import SoundToggle from "../../../lib/ui/SoundToggle";
 import { MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Betcha.module.css";
@@ -100,20 +99,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
           <Over room={room} you={you} send={send} />
         </div>
       )}
-      <div className={styles.roomFooter}>
-        {room.phase === "lobby" ? (
-          // The lobby shows the code big at the top already.
-          <span />
-        ) : (
-          <span>
-            Room <span className={styles.code}>{room.code}</span>
-          </span>
-        )}
-        <span className={styles.footBtns}>
-          <SoundToggle />
-          <LeaveRoom className={`${ui.btn} ${ui.small}`} onLeave={exit} />
-        </span>
-      </div>
+      <RoomFooter code={room.phase === "lobby" ? null : room.code} onLeave={exit} className={styles.roomFooter} codeClass={styles.code} />
     </div>
   );
 }

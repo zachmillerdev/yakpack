@@ -4,7 +4,7 @@ import type { Answer, JoinError, RoomView, Settings, ShownPick } from "../protoc
 import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS } from "../settings";
 import { STATS_SINCE, getPlayer, questionTitle, roundOptions } from "../data";
 import { useNow, useRoom } from "../lib/useRoom";
-import LeaveRoom from "../../../lib/rooms/LeaveRoom";
+import RoomFooter from "../../../lib/rooms/RoomFooter";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
@@ -90,17 +90,13 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {room.phase === "question" && <Question key={room.index} room={room} you={you} send={send} />}
       {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "over" && <Over room={room} you={you} send={send} />}
-      <div className={styles.roomFooter}>
-        {room.phase === "lobby" ? (
-          // The lobby shows the code big at the top already.
-          <span />
-        ) : (
-          <span>
-            Room <span className={styles.code}>{room.code}</span>
-          </span>
-        )}
-        <LeaveRoom className={`${ui.btn} ${ui.small}`} onLeave={exit} />
-      </div>
+      <RoomFooter
+        code={room.phase === "lobby" ? null : room.code}
+        onLeave={exit}
+        sound={false}
+        className={styles.roomFooter}
+        codeClass={styles.code}
+      />
     </div>
   );
 }
@@ -237,7 +233,7 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
           <span>
             Your pick: <b>{picked.name}</b>
           </span>
-          <button className={`${ui.btn} ${ui.small}`} type="button" onClick={() => setChanging(true)}>
+          <button className={ui.btn} type="button" onClick={() => setChanging(true)}>
             Change
           </button>
         </div>

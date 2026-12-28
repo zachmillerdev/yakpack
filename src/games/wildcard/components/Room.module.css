@@ -106,10 +106,6 @@
 }
 
 .footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
   margin-top: 8px;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
@@ -117,13 +113,8 @@
   font-weight: 600;
 }
 
-.footerRight {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .code {
+  font-weight: 700;
   letter-spacing: 0.12em;
   color: #fff;
 }

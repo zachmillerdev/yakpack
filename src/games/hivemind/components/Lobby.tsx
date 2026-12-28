@@ -53,7 +53,7 @@ export function Lobby({
         </span>
         <ul className={styles.roster}>
           {room.players.map((p) => (
-            <li key={p.id} className={`${styles.enterRow} ${p.id === you ? styles.you : ""} ${p.connected ? "" : styles.away}`}>
+            <li key={p.id} className={`${p.id === you ? styles.you : ""} ${p.connected ? "" : styles.away}`}>
               <span className={styles.rosterName}>
                 <Dot player={p} />
                 {p.id === you ? (

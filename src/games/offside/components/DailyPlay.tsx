@@ -113,7 +113,7 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
   return (
     <div className={styles.play}>
       <div className={styles.playTop}>
-        <button className={`${ui.btn} ${ui.small}`} type="button" onClick={onExit}>
+        <button className={ui.btn} type="button" onClick={onExit}>
           ← {exitLabel}
         </button>
         <span className={styles.kicker}>{dailyName(game.number)}</span>

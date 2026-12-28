@@ -35,7 +35,7 @@ The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection 
 - **Leave room** mid-game keeps the player and their points, and the game's page fills in the code for 30 minutes. Joining again under the same name, on any device, picks up where they left off. With a default name, the same browser gets it back whatever name it joins with (a new one replaces the default). Until then they're skipped and don't take up a place. The same goes for anyone who dropped out, once they've been gone 30 seconds (`SEAT_HELD_MS`; their own browser gets it back at any time), so the name of someone who's away can be taken over. Leaving from the lobby removes the player completely.
 - When everyone's gone, the room waits 30 minutes for someone to come back. In Ballpark and Slice, it's deleted straight away if the last player used Leave room, unless a TV is showing it.
 - A game played alone in a room isn't saved. Betcha's and Hivemind's games never are.
-- Every game's Leave room button is `LeaveRoom.tsx`. It ignores taps for a moment after it moves: when the page gets shorter, it can land under a finger that's double-tapping something else.
+- The bottom of every game's room (the code, How to play, sound, Leave) is `RoomFooter.tsx`, which sets the buttons' size; a game only passes its colours. Its Leave room button (`LeaveRoom.tsx`) ignores taps for a moment after it moves: when the page gets shorter, it can land under a finger that's double-tapping something else.
 
 ## The ready check
 
