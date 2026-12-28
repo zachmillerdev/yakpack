@@ -125,6 +125,13 @@ export function PlayWithFriends() {
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
 
+  // Back before the room's page has loaded: this page never went away, so it's ready to make another.
+  useEffect(() => {
+    const onBack = () => setCreating(false);
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, []);
+
   const create = async (e?: FormEvent) => {
     e?.preventDefault();
     setCreating(true);
