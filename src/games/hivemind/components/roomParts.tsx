@@ -2,7 +2,7 @@
 // in their groups.
 import type { CSSProperties, ReactNode } from "react";
 import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
-import { answerKey } from "../rules";
+import { answerKey, isJoined } from "../rules";
 import type { useRoom } from "../lib/useRoom";
 import styles from "../Hivemind.module.css";
 
@@ -27,22 +27,34 @@ export interface Group {
   /** What's shown for the group: its first answer as typed. */
   text: string;
   /** `text` only when they wrote it another way. */
-  players: { id: string; name: string; color: number; bet: number; scores: boolean; text: string | null }[];
+  players: { id: string; name: string; color: number; bet: number; times: number; text: string | null }[];
+  /** What it multiplies bets by: 0 if nobody scored with it. */
+  times: number;
+  /** The host joined different answers in it. */
+  joined: boolean;
 }
 
-/** The revealed answers in their groups, in the order they came in. A ruling doesn't move anything. */
+/** The revealed answers in their groups, in the order they came in. Only joining and splitting moves anything. */
 export function groupsOf(room: RoomView): Group[] {
   const groups = new Map<string, Group>();
   for (const a of room.answers) {
-    const group = groups.get(a.group) ?? { id: a.group, text: a.text, players: [] };
+    const group = groups.get(a.group) ?? { id: a.group, text: a.text, players: [], times: 0, joined: isJoined(room.answers, a.group) };
     const text = answerKey(a.text) === answerKey(group.text) ? null : a.text;
-    group.players.push({ id: a.playerId, name: a.name, color: a.color, bet: a.bet, scores: a.scores, text });
+    group.players.push({ id: a.playerId, name: a.name, color: a.color, bet: a.bet, times: a.times, text });
+    group.times = Math.max(group.times, a.times);
     groups.set(a.group, group);
   }
   return [...groups.values()];
 }
 
-/** Someone who gave an answer, with their bet: gold if it scored. */
+/** An answer, and what it multiplied the bets by. */
+export const GroupText = ({ group: g }: { group: Group }) => (
+  <span className={styles.groupText}>
+    {g.text} {g.times > 1 && <b className={styles.times}>×{g.times}</b>}
+  </span>
+);
+
+/** Someone who gave an answer: what they scored in gold, or the bet they lost. */
 export function Giver({ player: p, you }: { player: Group["players"][number]; you?: string }) {
   return (
     <span className={styles.giver}>
@@ -51,7 +63,7 @@ export function Giver({ player: p, you }: { player: Group["players"][number]; yo
         {p.id === you ? "You" : p.name}
         {p.text && <small> “{p.text}”</small>}
       </span>
-      <Hex className={p.scores ? styles.hexWon : styles.hexLost}>{p.scores ? `+${p.bet}` : p.bet}</Hex>
+      <Hex className={p.times ? styles.hexWon : styles.hexLost}>{p.times ? `+${p.bet * p.times}` : p.bet}</Hex>
     </span>
   );
 }

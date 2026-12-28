@@ -16,15 +16,17 @@ function predict(room: RoomView, msg: ClientMessage, you: string): RoomView {
     case "answer":
       if (room.phase !== "round" || msg.index !== room.index || room.mine) return room;
       return { ...room, mine: { text: msg.text, bet: msg.bet }, players: answered(room.players, you) };
-    case "rule": {
+    case "rule":
+    case "join":
+    case "split": {
       if (room.phase !== "reveal") return room;
-      const ruled = ruleOn(room.answers, msg.playerId, msg.scores);
+      const ruled = ruleOn(room.answers, msg, room.settings.mode);
       if (ruled === room.answers) return room;
-      const change = pointsOf(ruled, msg.playerId) - pointsOf(room.answers, msg.playerId);
+      const change = (id: string) => pointsOf(ruled, id) - pointsOf(room.answers, id);
       return {
         ...room,
-        answers: room.answers.map((a, i) => ({ ...a, scores: ruled[i]!.scores })),
-        players: room.players.map((p) => (p.id === msg.playerId ? { ...p, score: p.score + change } : p)),
+        answers: room.answers.map((a, i) => ({ ...a, ...ruled[i]! })),
+        players: room.players.map((p) => ({ ...p, score: p.score + change(p.id) })),
       };
     }
     default:

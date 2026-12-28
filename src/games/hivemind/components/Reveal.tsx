@@ -1,12 +1,12 @@
 // The reveal: everyone's answers with the same ones together, and the scores. Matches are found for the host, who has the
-// final say on who scores (a ✓ or ✗ for each player), then moves on.
+// final say (a ✓ or ✗ for each player, and which answers are the same), then moves on.
 import { useEffect, useState } from "react";
 import type { RoomView } from "../protocol";
 import { MODE_NAMES } from "../settings";
 import { isPending } from "../../../lib/rooms/predict";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
-import { Giver, groupsOf, list, missedBy, type Pending, type Send } from "./roomParts";
+import { Giver, type Group, GroupText, groupsOf, list, missedBy, type Pending, type Send } from "./roomParts";
 import { Standings } from "./Standings";
 
 /** Next ignores taps for this long, so a double tap on Lock in can't skip the reveal. */
@@ -46,35 +46,27 @@ export function Reveal({ room, you, isHost, send, pending }: Props) {
         )}
         <ul className={styles.groups}>
           {groups.map((g, i) => (
-            <li
-              key={g.id}
-              className={`${styles.group} ${g.players.some((p) => p.scores) ? styles.scored : ""}`}
-              style={{ animationDelay: `${i * 0.12}s` }}
-            >
-              <span className={styles.groupText}>{g.text}</span>
-              <ul className={isHost ? styles.rulings : styles.givers}>
-                {g.players.map((p) => (
-                  <li key={p.id}>
-                    <Giver player={p} you={you} />
-                    {isHost && (
-                      <span className={styles.pair}>
-                        {[true, false].map((scores) => (
-                          <button
-                            key={String(scores)}
-                            type="button"
-                            className={`${styles.rule} ${p.scores !== scores ? "" : scores ? styles.yes : styles.no}`}
-                            aria-label={`${p.name} ${scores ? "scores" : "doesn't score"}`}
-                            aria-pressed={p.scores === scores}
-                            onClick={() => send({ type: "rule", playerId: p.id, scores })}
-                          >
-                            {scores ? "✓" : "✗"}
-                          </button>
-                        ))}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+            <li key={g.id} className={`${styles.group} ${g.times ? styles.scored : ""}`} style={{ animationDelay: `${i * 0.12}s` }}>
+              {isHost ? (
+                <HostGroup
+                  group={g}
+                  others={groups.filter((o) => o !== g)}
+                  matching={room.settings.mode === "match"}
+                  you={you}
+                  send={send}
+                />
+              ) : (
+                <>
+                  <GroupText group={g} />
+                  <ul className={styles.givers}>
+                    {g.players.map((p) => (
+                      <li key={p.id}>
+                        <Giver player={p} you={you} />
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -97,6 +89,96 @@ export function Reveal({ room, you, isHost, send, pending }: Props) {
           <p>Waiting for {room.players.find((p) => p.isHost)?.name ?? "the host"}</p>
         )}
       </div>
+    </>
+  );
+}
+
+interface HostGroupProps {
+  group: Group;
+  others: Group[];
+  matching: boolean;
+  you: string;
+  send: Send;
+}
+
+/**
+ * One answer as the host sees it: a ✓ and ✗ for each player, and in Matching, "Same as…" to join it to another answer. A ✓
+ * for someone who matched nobody asks the same, as who they matched decides what they score.
+ */
+function HostGroup({ group: g, others, matching, you, send }: HostGroupProps) {
+  const [asking, setAsking] = useState(false);
+  const alone = g.players.length === 1 ? g.players[0]! : null;
+  const canJoin = matching && others.length > 0;
+  const rule = (playerId: string, scores: boolean) => {
+    const ask = scores && canJoin && alone !== null && !alone.times;
+    setAsking(ask);
+    if (!ask) send({ type: "rule", playerId, scores });
+  };
+  return (
+    <>
+      <div className={styles.groupHead}>
+        <GroupText group={g} />
+        {canJoin && !asking && (
+          <button type="button" className={styles.link} aria-label={`${g.text} is the same as…`} onClick={() => setAsking(true)}>
+            Same as…
+          </button>
+        )}
+        {g.joined && !asking && (
+          <button
+            type="button"
+            className={styles.link}
+            aria-label={`Split up ${g.text}`}
+            onClick={() => send({ type: "split", group: g.id })}
+          >
+            Split up
+          </button>
+        )}
+      </div>
+      <ul className={styles.rulings}>
+        {g.players.map((p) => (
+          <li key={p.id}>
+            <Giver player={p} you={you} />
+            <span className={styles.pair}>
+              {[true, false].map((scores) => (
+                <button
+                  key={String(scores)}
+                  type="button"
+                  className={`${styles.rule} ${p.times > 0 !== scores ? "" : scores ? styles.yes : styles.no}`}
+                  aria-label={`${p.name} ${scores ? "scores" : "doesn't score"}`}
+                  aria-pressed={p.times > 0 === scores}
+                  onClick={() => rule(p.id, scores)}
+                >
+                  {scores ? "✓" : "✗"}
+                </button>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {asking && canJoin && (
+        <div className={styles.same} role="group" aria-label={`${g.text} is the same as`}>
+          <p>Same as…</p>
+          {others.map((o) => (
+            <button key={o.id} type="button" onClick={() => send({ type: "join", group: g.id, to: o.id })}>
+              {o.text}
+            </button>
+          ))}
+          {alone && !alone.times && (
+            <button
+              type="button"
+              onClick={() => {
+                setAsking(false);
+                send({ type: "rule", playerId: alone.id, scores: true });
+              }}
+            >
+              No match, count it anyway
+            </button>
+          )}
+          <button type="button" className={styles.link} onClick={() => setAsking(false)}>
+            Cancel
+          </button>
+        </div>
+      )}
     </>
   );
 }

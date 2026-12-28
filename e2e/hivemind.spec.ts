@@ -36,9 +36,10 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await expect(bob.getByText("Locked in", { exact: true })).toBeVisible();
   await expect(ann.getByText("the Dogs!")).toBeHidden();
   await answer(ann, "dog", 3);
-  await expect(bob.getByText("+3")).toBeVisible();
-  await expect(score(ann, "Bob")).toHaveText(/5$/);
-  await expect(score(ann, "Ann")).toHaveText(/3$/);
+  await expect(bob.getByText("×2")).toBeVisible();
+  await expect(bob.getByText("+6")).toBeVisible();
+  await expect(score(ann, "Bob")).toHaveText(/10$/);
+  await expect(score(ann, "Ann")).toHaveText(/6$/);
   await expect(bob.getByText("Waiting for Ann")).toBeVisible();
   await expect(bob.getByRole("button", { name: "Ann doesn't score" })).toBeHidden(); // Only the host decides.
 
@@ -58,15 +59,19 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await answer(cy, "Milk", 5);
   await expect(ann.getByRole("button", { name: "Ann doesn't score" })).toHaveAttribute("aria-pressed", "true");
   await ann.getByRole("button", { name: "Ann scores" }).click();
-  await ann.getByRole("button", { name: "Bob scores" }).click();
-  await expect(score(bob, "Ann")).toHaveText(/7$/);
-  await expect(score(bob, "Bob")).toHaveText(/7$/);
+  await ann.getByRole("group", { name: "Soda is the same as" }).getByRole("button", { name: "Pop" }).click();
+  await expect(bob.getByText("×2")).toBeVisible();
+  await expect(score(bob, "Ann")).toHaveText(/14$/); // 6 + 4 × 2
+  await expect(score(bob, "Bob")).toHaveText(/14$/); // 10 + 2 × 2
   await expect(score(bob, "Cy")).toHaveText(/0$/);
-  // And taken back.
-  await ann.getByRole("button", { name: "Bob doesn't score" }).click();
-  await expect(score(bob, "Bob")).toHaveText(/5$/);
+  // Ruled out: Bob's match is gone too. Then back in, and split up again.
   await ann.getByRole("button", { name: "Ann doesn't score" }).click();
-  await expect(score(bob, "Ann")).toHaveText(/3$/);
+  await expect(score(bob, "Bob")).toHaveText(/10$/);
+  await ann.getByRole("button", { name: "Ann scores" }).click();
+  await expect(score(bob, "Bob")).toHaveText(/14$/);
+  await ann.getByRole("button", { name: "Split up Soda" }).click();
+  await expect(score(bob, "Bob")).toHaveText(/10$/);
+  await expect(score(bob, "Ann")).toHaveText(/6$/);
 
   // The rest: Ann and Cy match each time, and Bob never does. The last bet's picked already.
   for (const [a, b, c] of [
@@ -77,7 +82,7 @@ test("a game of Matching to the final standings, with the host's rulings", async
     await answer(ann, "Cat", a);
     await answer(bob, "Horse", b);
     await answer(cy, "cats", c);
-    await expect(ann.getByText(`+${c}`)).toBeVisible();
+    await expect(ann.getByText(`+${c * 2}`, { exact: true })).toBeVisible();
   }
   await ann.getByRole("button", { name: "Next round" }).click();
   for (const page of [ann, bob, cy]) {
@@ -85,11 +90,11 @@ test("a game of Matching to the final standings, with the host's rulings", async
     await page.getByRole("button", { name: "Lock in" }).click();
   }
   await ann.getByRole("button", { name: "Final scores" }).click();
-  // Ann 3 + 5 + 2 + 1; Bob 5 + 1; Cy 4 + 3 + 2.
+  // Ann (3 + 5 + 2) × 2 + 1 × 3; Bob 5 × 2 + 1 × 3; Cy (4 + 3) × 2 + 2 × 3.
   await expect(bob.getByRole("heading", { name: "Ann wins! 🎉" })).toBeVisible();
-  await expect(score(cy, "Ann")).toContainText(/4 of 5 right.*11$/);
-  await expect(score(cy, "Bob")).toContainText(/2 of 5 right.*6$/);
-  await expect(score(cy, "Cy")).toContainText(/3 of 5 right.*9$/);
+  await expect(score(cy, "Ann")).toContainText(/4 of 5 right.*23$/);
+  await expect(score(cy, "Bob")).toContainText(/2 of 5 right.*13$/);
+  await expect(score(cy, "Cy")).toContainText(/3 of 5 right.*20$/);
   await expect(ann.getByRole("button", { name: "Play again" })).toBeEnabled();
 });
 

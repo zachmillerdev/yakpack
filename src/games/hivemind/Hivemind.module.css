@@ -392,6 +392,65 @@
   font: 600 1.25rem/1.2 var(--f-display);
   overflow-wrap: anywhere;
 }
+/* How many said it. */
+.times {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--chalk);
+  color: #fff;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  width: 100%;
+}
+.groupHead > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.link.link {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 600 0.88rem var(--f-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* Which answer it's the same as. */
+.same {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1.5px solid var(--line);
+}
+.same p {
+  width: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+.same button {
+  max-width: 100%;
+  min-height: 42px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--chalk);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--chalk);
+  font: 600 0.95rem var(--f-body);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
 .givers {
   --hex: 32px;
   display: flex;

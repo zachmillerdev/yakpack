@@ -16,7 +16,7 @@ import styles from "../Hivemind.module.css";
 import tv from "./Tv.module.css";
 import { ReadyMark, ReadyScore, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
-import { Dot, Giver, groupsOf, list, missedBy, rightLine } from "./roomParts";
+import { Dot, Giver, GroupText, groupsOf, list, missedBy, rightLine } from "./roomParts";
 
 interface Props {
   code: string;
@@ -127,8 +127,8 @@ function TvReveal({ room }: { room: RoomView }) {
       {!groups.length && <p className={tv.foot}>Nobody answered.</p>}
       <ul className={`${tv.groups} ${groups.length > 4 ? tv.many : ""}`}>
         {groups.map((g, i) => (
-          <li key={g.id} className={g.players.some((p) => p.scores) ? tv.scored : ""} style={{ animationDelay: `${0.2 + i * 0.25}s` }}>
-            <span className={styles.groupText}>{g.text}</span>
+          <li key={g.id} className={g.times ? tv.scored : ""} style={{ animationDelay: `${0.2 + i * 0.25}s` }}>
+            <GroupText group={g} />
             <span className={styles.givers}>
               {g.players.map((p) => (
                 <Giver key={p.id} player={p} />

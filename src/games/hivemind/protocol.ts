@@ -2,7 +2,7 @@
 // Answers and bets stay hidden (only who has locked in shows, and your own) until the reveal.
 import type { ReadyCheck, RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
 import type { MovedMessage } from "../../lib/rooms/switch";
-import type { Answer } from "./rules";
+import type { Answer, Ruling } from "./rules";
 import type { ANSWER_SECONDS, Mode, ROUND_COUNTS } from "./settings";
 export { PING, PONG } from "../../lib/rooms/heartbeat";
 export { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../../lib/rooms/protocol";
@@ -58,8 +58,8 @@ export type ClientMessage =
   | { type: "settings"; settings: Partial<Settings> } // only what changed
   /** Your answer and bet for this round (`index`): locked in. */
   | { type: "answer"; index: number; text: string; bet: number }
-  /** Host only, at the reveal: whether a player's answer scores. */
-  | { type: "rule"; playerId: string; scores: boolean }
+  /** Host only, at the reveal. */
+  | Ruling
   /** The host moves on after a reveal: the next round, or the final standings after the last one. */
   | { type: "next" }
   | { type: "lobby" };
