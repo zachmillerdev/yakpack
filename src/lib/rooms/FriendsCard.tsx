@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { loadLeftRoom, loadName, saveName } from "./tickets";
 import type { RoomGameSlug } from "../../games/list";
-import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "./protocol";
+import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName, codeIn } from "./protocol";
 import ui from "../ui/ui.module.css";
 import styles from "./FriendsCard.module.css";
 
@@ -98,13 +98,12 @@ export default function FriendsCard({ game, about, titleClass, message, onEnterR
             <input
               id={`${game}-code`}
               className={`${ui.input} ${styles.full}`}
-              maxLength={4}
               autoComplete="off"
               autoCapitalize="characters"
               placeholder="ABCD"
               value={code}
               onChange={(e) => {
-                setCode(e.target.value.toUpperCase());
+                setCode(codeIn(e.target.value));
                 setError(null);
               }}
             />

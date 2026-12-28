@@ -3,6 +3,7 @@ import DailyCard from "./DailyCard";
 import RecentGames from "../../../lib/ui/RecentGames";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadName, saveName } from "../lib/storage";
+import { codeIn } from "../../../lib/rooms/protocol";
 import { loadLeftRoom } from "../../../lib/rooms/tickets";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Home.module.css";
@@ -96,13 +97,12 @@ export default function Home({ message, onEnterRoom }: Props) {
               <input
                 id="room-code"
                 className={`${ui.input} ${ui.code} ${styles.full}`}
-                maxLength={4}
                 autoComplete="off"
                 autoCapitalize="characters"
                 placeholder="ABCD"
                 value={code}
                 onChange={(e) => {
-                  setCode(e.target.value.toUpperCase());
+                  setCode(codeIn(e.target.value));
                   setError(null);
                 }}
               />

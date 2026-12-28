@@ -130,3 +130,29 @@ test("hiding the page just after a tap isn't a crash", async ({ page }) => {
   await page.waitForTimeout(200);
   expect(errors).toEqual([]);
 });
+
+test("a pasted room code or invite link joins the room", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create a room" }).click();
+  await expect(page).toHaveURL(/room=/);
+  const link = page.url();
+  const code = new URL(link).searchParams.get("room")!;
+  for (const [path, label] of [
+    ["/", "Got a code?"],
+    ["/slice", "Join with a code"],
+    ["/ballpark", "Join with a code"],
+    ["/dibs", "Join with a code"],
+  ]) {
+    for (const pasted of [` ${code}`, link]) {
+      await page.goto(path);
+      await page.getByLabel(label).focus();
+      // (As a paste does: a box with a length limit cuts it short. fill() would skip that.)
+      await page.evaluate((text) => document.execCommand("insertText", false, text), pasted);
+      await expect(page.getByLabel(label), `${pasted} on ${path}`).toHaveValue(code);
+    }
+  }
+  await page.goto("/");
+  await page.getByLabel("Got a code?").fill(link);
+  await page.getByRole("button", { name: "Join" }).click();
+  await expect(page).toHaveURL(link);
+});
