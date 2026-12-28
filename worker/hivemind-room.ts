@@ -3,12 +3,12 @@
 //
 // The rules (src/games/hivemind/rules.ts): a category a round ("A pizza topping"). Everyone locks in an answer and a bet
 // from 1 to the number of rounds, each used once a game. Once everyone's in, or time's up, the answers show with the same
-// ones grouped, and the host can fix that. Matching pays the bet for an answer someone else gave; Unique, for one nobody
-// else did. Scores are always worked out from every round's answers, so a fix changes them there and then.
+// ones grouped. Matching pays the bet for an answer someone else gave; Unique, for one nobody else did. The host has the
+// final say on each player's. Scores are always worked out from every round's answers, so a ruling changes them there and then.
 import { shuffle } from "../src/lib/shuffle";
 import { CATEGORIES } from "../src/games/hivemind/categories";
 import type { ClientMessage, Phase, RoomView, Settings } from "../src/games/hivemind/protocol";
-import { type Answer, betsLeft, fixAnswers, groupAnswers, pointsOf } from "../src/games/hivemind/rules";
+import { type Answer, betsLeft, groupAnswers, pointsOf, ruleOn } from "../src/games/hivemind/rules";
 import { ANSWER_MAX_CHARS, ANSWER_SECONDS, GAME, MAX_PLAYERS, MODES, ROUND_COUNTS } from "../src/games/hivemind/settings";
 import { isDue, type From, type GameMessage, RoomServer, type NewRoom, type RoomPlayer, type RoomState } from "./room-server";
 
@@ -65,17 +65,14 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
         if (answers.some((a) => a.playerId === player.id) || typeof msg.text !== "string") return false;
         const text = msg.text.replace(/\s+/g, " ").trim().slice(0, ANSWER_MAX_CHARS).trimEnd();
         if (!text || !this.betsOf(player.id).includes(msg.bet)) return false;
-        answers.push({ playerId: player.id, text, bet: msg.bet, group: player.id, counts: true });
+        answers.push({ playerId: player.id, text, bet: msg.bet, group: player.id, scores: false });
         this.revealIfAllIn();
         break;
       }
-      case "fix": {
-        if (!isHost || room.phase !== "reveal" || !msg.fix || typeof msg.fix !== "object") return false;
-        const { type, group } = msg.fix;
-        if (!["join", "split", "count"].includes(type) || typeof group !== "string") return false;
-        if (type === "count" && typeof msg.fix.counts !== "boolean") return false;
+      case "rule": {
+        if (!isHost || room.phase !== "reveal" || typeof msg.scores !== "boolean") return false;
         const before = room.rounds[room.index]!;
-        const after = fixAnswers(before, msg.fix);
+        const after = ruleOn(before, msg.playerId, msg.scores);
         if (after === before) return false;
         room.rounds[room.index] = after;
         this.addUp();
@@ -156,7 +153,7 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
     const room = this.room!;
     room.phase = "reveal";
     room.deadline = null;
-    room.rounds[room.index] = groupAnswers(room.rounds[room.index]!);
+    room.rounds[room.index] = groupAnswers(room.rounds[room.index]!, room.settings.mode);
     this.addUp();
   }
 
@@ -166,8 +163,8 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
 
   /** What a player scored in each round that's been revealed. */
   private scoresOf(playerId: string): number[] {
-    const { rounds, settings, phase, index } = this.room!;
-    return rounds.slice(0, phase === "round" ? index : undefined).map((answers) => pointsOf(answers, playerId, settings.mode));
+    const { rounds, phase, index } = this.room!;
+    return rounds.slice(0, phase === "round" ? index : undefined).map((answers) => pointsOf(answers, playerId));
   }
 
   protected view(gone?: WebSocket): RoomView {

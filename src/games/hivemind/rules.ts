@@ -1,5 +1,4 @@
-// Hivemind's rules, shared by the browser and the room server: which answers are the same, the host's fixes, what each
-// answer scores, and the bets a player has left.
+// Hivemind's rules, shared by the browser and the room server: which answers are the same, who scores, and the bets a player has left.
 import type { Mode } from "./settings";
 
 /** One player's answer to a round, with their bet. Answers in the same `group` are the same answer. */
@@ -9,8 +8,8 @@ export interface Answer {
   bet: number;
   /** The group's name: the id of a player in it. */
   group: string;
-  /** False once the host's said it doesn't count. */
-  counts: boolean;
+  /** They score their bet. Worked out from the groups at first; the host has the final say. */
+  scores: boolean;
 }
 
 /** One word, the same whether it's one or many: "berries" and "berry", "dishes" and "dish". */
@@ -55,48 +54,31 @@ export function sameAnswer(a: string, b: string): boolean {
   return oneMistake(x, y) || p === q;
 }
 
-/** The round's answers, with the same ones grouped. */
-export function groupAnswers(answers: { playerId: string; text: string; bet: number }[]): Answer[] {
+/**
+ * The round's answers, with the same ones grouped, and who scores: in Matching, whoever said the same as someone else; in
+ * Unique, whoever didn't.
+ */
+export function groupAnswers(answers: { playerId: string; text: string; bet: number }[], mode: Mode): Answer[] {
   const out: Answer[] = [];
   for (const { playerId, text, bet } of answers) {
     // An exact match first, so a typo's never preferred to it.
     const same = out.find((o) => answerKey(o.text) === answerKey(text)) ?? out.find((o) => sameAnswer(o.text, text));
-    out.push({ playerId, text, bet, group: same?.group ?? playerId, counts: true });
+    out.push({ playerId, text, bet, group: same?.group ?? playerId, scores: false });
   }
-  return out;
+  const alone = (a: Answer) => out.filter((o) => o.group === a.group).length === 1;
+  return out.map((a) => ({ ...a, scores: alone(a) === (mode === "unique") }));
 }
 
-/** The host's fixes. Each gives back the same list if it changes nothing. */
-export type Fix =
-  /** Two groups are the same answer. */
-  | { type: "join"; group: string; to: string }
-  /** The answers in a group aren't the same after all. */
-  | { type: "split"; group: string }
-  /** Whether an answer fits the category. */
-  | { type: "count"; group: string; counts: boolean };
-
-export function fixAnswers(answers: Answer[], fix: Fix): Answer[] {
-  const members = answers.filter((a) => a.group === fix.group);
-  if (!members.length) return answers;
-  const change = (to: (a: Answer) => Partial<Answer>) => answers.map((a) => (a.group === fix.group ? { ...a, ...to(a) } : a));
-  switch (fix.type) {
-    case "join": {
-      const other = answers.find((a) => a.group === fix.to);
-      return !other || fix.to === fix.group ? answers : change(() => ({ group: fix.to, counts: other.counts }));
-    }
-    case "split":
-      return members.length < 2 ? answers : change((a) => ({ group: a.playerId }));
-    case "count":
-      return members[0]!.counts === fix.counts ? answers : change(() => ({ counts: fix.counts }));
-  }
+/** The answers with the host's ruling on one player's. The same list if it changes nothing. */
+export function ruleOn(answers: Answer[], playerId: string, scores: boolean): Answer[] {
+  if (!answers.some((a) => a.playerId === playerId && a.scores !== scores)) return answers;
+  return answers.map((a) => (a.playerId === playerId ? { ...a, scores } : a));
 }
 
 /** What a player's answer to a round scored: their bet, or nothing. */
-export function pointsOf(answers: Answer[], playerId: string, mode: Mode): number {
+export function pointsOf(answers: Answer[], playerId: string): number {
   const mine = answers.find((a) => a.playerId === playerId);
-  if (!mine?.counts) return 0;
-  const alone = answers.filter((a) => a.group === mine.group).length === 1;
-  return alone === (mode === "unique") ? mine.bet : 0;
+  return mine?.scores ? mine.bet : 0;
 }
 
 /**

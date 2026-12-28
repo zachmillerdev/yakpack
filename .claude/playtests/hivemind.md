@@ -4,7 +4,7 @@ Rooms only, 2 to 8 players. What the playtester starts from; add what each run l
 
 ## Retry
 
-- The host's fixes: joining three answers, splitting them, ruling one out, then joining something to it. Do the scores add up?
+- The host's ✓ and ✗, on matched answers and lone ones, back and forth, on a phone. Do the scores add up?
 - A double tap on Lock in as the last one to answer: it must not skip the reveal.
 - Time running out with something typed, with and without a bet picked.
 - Leaving at a round and at a reveal, as the host and as the last one to answer; coming back with your points.
@@ -15,7 +15,7 @@ Rooms only, 2 to 8 players. What the playtester starts from; add what each run l
 ## Fine as it is
 
 - Nothing's checked against a list: whether an answer fits is the host's call.
-- "Soda" and "pop" are different until the host joins them.
+- "Soda" and "pop" are different until the host gives both a ✓.
 - A wrong bet scores nothing, and takes nothing away.
 - Games aren't saved, so there's no history.
 

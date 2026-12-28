@@ -1,5 +1,5 @@
 // Hivemind's categories. Each works for both modes: a few answers most people think of first (to match on), and plenty
-// that count but few would say (to be the only one). Nothing's checked against a list: the host rules out what doesn't fit.
+// that count but few would say (to be the only one). Nothing's checked against a list: the host has the final say.
 export const CATEGORIES: readonly string[] = [
   // Food and drink
   "A pizza topping",

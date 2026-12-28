@@ -15,11 +15,11 @@ Everyone sees a category ("A pizza topping") and locks in one answer and one bet
 
 ## Which answers are the same
 
-`sameAnswer` ignores capitals, accents, spaces, punctuation, plurals and "a", "the" or "my" at the start, and forgives one typo in answers of 6 letters or more, but not in the first letter ("carrot" and "parrot"). It knows nothing about meaning: "soda" and "pop" are different until the host says otherwise.
+`sameAnswer` ignores capitals, accents, spaces, punctuation, plurals and "a", "the" or "my" at the start, and forgives one typo in answers of 6 letters or more, but not in the first letter ("carrot" and "parrot"). It knows nothing about meaning: "soda" and "pop" are different, until the host gives both a ✓.
 
 ## The reveal
 
-The host taps an answer, then another to join them, or uses Split up or Doesn't count. Nothing is checked against a list, so whether an answer fits the category is the host's call, in both modes. Scores are always worked out from every round's answers, so a fix shows in them straight away. Fixes can only be made until the host moves on.
+Each player has a ✓ or ✗, set from the matches (`groupAnswers`), and the host can change any of them: who scores is always the host's final say, like Betcha's judging. Nothing is checked against a list, so whether an answer fits the category is the host's call too, in both modes. Scores are always worked out from every round's answers, so a ruling shows in them straight away. Rulings can only be changed until the host moves on.
 
 A TV shows the same, and phones show everything too, so one isn't needed. Games aren't saved.
 

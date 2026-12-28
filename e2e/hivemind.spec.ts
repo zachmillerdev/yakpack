@@ -1,5 +1,5 @@
 // Hivemind, played in a real browser against the real Worker: a game of 5 rounds to the final standings, with the host's
-// fixes at the reveal, and someone who joins late. Rooms only (no Daily).
+// rulings at the reveal, and someone who joins late. Rooms only (no Daily).
 import { expect, type Page } from "@playwright/test";
 import { allReady, choose, newPlayer, test } from "./helpers";
 
@@ -12,7 +12,7 @@ async function answer(page: Page, text: string, bet: number) {
 /** A player's score in the standings. */
 const score = (page: Page, name: string) => page.getByRole("listitem").filter({ hasText: new RegExp(`^\\d${name}`) });
 
-test("a game of Matching to the final standings, with the host's fixes", async ({ browser }) => {
+test("a game of Matching to the final standings, with the host's rulings", async ({ browser }) => {
   test.setTimeout(90_000);
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);
@@ -40,7 +40,7 @@ test("a game of Matching to the final standings, with the host's fixes", async (
   await expect(score(ann, "Bob")).toHaveText(/5$/);
   await expect(score(ann, "Ann")).toHaveText(/3$/);
   await expect(bob.getByText("Waiting for Ann")).toBeVisible();
-  await expect(bob.getByRole("button", { name: /Dogs/ })).toBeHidden(); // Only the host can fix.
+  await expect(bob.getByRole("button", { name: "Ann doesn't score" })).toBeHidden(); // Only the host decides.
 
   // Cy joins, and has used up the lowest bet for the round they missed.
   const cy = await newPlayer(browser);
@@ -50,27 +50,23 @@ test("a game of Matching to the final standings, with the host's fixes", async (
   await cy.getByRole("button", { name: "Join" }).click();
   await ann.getByRole("button", { name: "Next round" }).click();
 
-  // Round 2: two ways to say it, that only the host can join.
+  // Round 2: two ways to say it, which only the host can know.
   await expect(cy.getByRole("button", { name: "1, used" })).toBeDisabled();
   await expect(ann.getByRole("button", { name: "3, used" })).toBeDisabled();
   await answer(ann, "Soda", 4);
   await answer(bob, "Pop", 2);
   await answer(cy, "Milk", 5);
-  await expect(score(bob, "Ann")).toHaveText(/3$/);
-  await ann.getByRole("button", { name: /^Soda/ }).click();
-  await ann.getByRole("button", { name: /^Pop/ }).click();
+  await expect(ann.getByRole("button", { name: "Ann doesn't score" })).toHaveAttribute("aria-pressed", "true");
+  await ann.getByRole("button", { name: "Ann scores" }).click();
+  await ann.getByRole("button", { name: "Bob scores" }).click();
   await expect(score(bob, "Ann")).toHaveText(/7$/);
   await expect(score(bob, "Bob")).toHaveText(/7$/);
-  // Ruled out, back in, and split up again.
-  await ann.getByRole("button", { name: /^Soda/ }).click();
-  await ann.getByRole("button", { name: "Doesn't count" }).click();
-  await expect(score(bob, "Ann")).toHaveText(/3$/);
-  await ann.getByRole("button", { name: /^Soda/ }).click();
-  await ann.getByRole("button", { name: "Counts", exact: true }).click();
-  await expect(score(bob, "Ann")).toHaveText(/7$/);
-  await ann.getByRole("button", { name: /^Soda/ }).click();
-  await ann.getByRole("button", { name: "Split up" }).click();
+  await expect(score(bob, "Cy")).toHaveText(/0$/);
+  // And taken back.
+  await ann.getByRole("button", { name: "Bob doesn't score" }).click();
   await expect(score(bob, "Bob")).toHaveText(/5$/);
+  await ann.getByRole("button", { name: "Ann doesn't score" }).click();
+  await expect(score(bob, "Ann")).toHaveText(/3$/);
 
   // The rest: Ann and Cy match each time, and Bob never does. The last bet's picked already.
   for (const [a, b, c] of [
@@ -101,6 +97,7 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);
   await ann.goto("/hivemind");
+  await ann.getByLabel("Your name").fill("Ann");
   await ann.getByRole("button", { name: "Create a room" }).click();
   await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
   await choose(ann.getByRole("button", { name: "Unique" }));
@@ -113,6 +110,6 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await ann.getByRole("button", { name: "Next round" }).click();
   await answer(ann, "Owl", 9);
   await answer(bob, "owls", 2);
-  await expect(ann.getByRole("button", { name: /^Owl/ })).toBeVisible();
+  await expect(ann.getByRole("button", { name: "Ann doesn't score" })).toHaveAttribute("aria-pressed", "true");
   await expect(ann.getByText("+9")).toBeHidden();
 });

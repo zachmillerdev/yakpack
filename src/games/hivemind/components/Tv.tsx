@@ -1,5 +1,5 @@
 // Hivemind on a TV (the /tv page): the room, big, for everyone to watch. The category and who's locked in, then everyone's
-// answers with the same ones together. The host fixes and moves on from their phone, and the TV follows.
+// answers with the same ones together. The host decides who scores and moves on from their phone, and the TV follows.
 import { useEffect } from "react";
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import type { RoomView } from "../protocol";
@@ -16,7 +16,7 @@ import styles from "../Hivemind.module.css";
 import tv from "./Tv.module.css";
 import { ReadyMark, ReadyScore, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
-import { Dot, GroupPlayers, groupsOf, list, missedBy, rightLine } from "./roomParts";
+import { Dot, Giver, groupsOf, list, missedBy, rightLine } from "./roomParts";
 
 interface Props {
   code: string;
@@ -127,13 +127,13 @@ function TvReveal({ room }: { room: RoomView }) {
       {!groups.length && <p className={tv.foot}>Nobody answered.</p>}
       <ul className={`${tv.groups} ${groups.length > 4 ? tv.many : ""}`}>
         {groups.map((g, i) => (
-          <li
-            key={g.id}
-            className={`${g.scores ? tv.scored : ""} ${g.counts ? "" : styles.ruledOut}`}
-            style={{ animationDelay: `${0.2 + i * 0.25}s` }}
-          >
+          <li key={g.id} className={g.players.some((p) => p.scores) ? tv.scored : ""} style={{ animationDelay: `${0.2 + i * 0.25}s` }}>
             <span className={styles.groupText}>{g.text}</span>
-            <GroupPlayers group={g} />
+            <span className={styles.givers}>
+              {g.players.map((p) => (
+                <Giver key={p.id} player={p} />
+              ))}
+            </span>
           </li>
         ))}
       </ul>

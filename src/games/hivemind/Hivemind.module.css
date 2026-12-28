@@ -384,36 +384,30 @@
   font: 500 1rem var(--f-body);
   text-align: left;
 }
-button.group {
-  cursor: pointer;
-}
 .scored {
   border-color: var(--honey);
   background: #fff6db;
 }
-.picked {
-  border-color: var(--chalk);
-}
-.joinable {
-  border-style: dashed;
-  border-color: var(--muted);
-}
 .groupText {
   font: 600 1.25rem/1.2 var(--f-display);
   overflow-wrap: anywhere;
-}
-.ruledOut .groupText {
-  color: var(--muted);
-  text-decoration: line-through;
 }
 .givers {
   --hex: 32px;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.giverName {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .giver {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
   gap: 7px;
   font-weight: 600;
@@ -422,24 +416,50 @@ button.group {
   font-weight: 500;
   color: var(--muted);
 }
-.fixes {
+/* The host's ✓ and ✗ for each player. */
+.rulings {
+  --hex: 32px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 2px 4px;
-}
-.fixes p {
-  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
   margin: 0;
-  font-size: 0.9rem;
-  font-weight: 600;
+  padding: 0;
+  list-style: none;
 }
-.small {
-  padding: 9px 14px;
+.rulings li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
-.missed,
-.hint {
+.pair {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.rule {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: #a08c63;
+  font: 800 1.05rem var(--f-body);
+  cursor: pointer;
+}
+.rule.yes {
+  border-color: #2b8a3e;
+  background: #2b8a3e;
+  color: #fff;
+}
+.rule.no {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: #fff;
+}
+.missed {
   margin: 12px 0 0;
   font-size: 0.9rem;
   color: var(--muted);

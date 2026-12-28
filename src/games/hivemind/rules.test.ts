@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES } from "./categories";
-import { betsLeft, fixAnswers, groupAnswers, pointsOf, sameAnswer } from "./rules";
-import { ROUND_COUNTS } from "./settings";
+import { type Answer, betsLeft, groupAnswers, pointsOf, ruleOn, sameAnswer } from "./rules";
+import { type Mode, ROUND_COUNTS } from "./settings";
 
-const round = (...texts: string[]) => groupAnswers(texts.map((text, i) => ({ playerId: `p${i}`, text, bet: i + 1 })));
-const points = (answers: ReturnType<typeof round>, mode: "match" | "unique") => answers.map((a) => pointsOf(answers, a.playerId, mode));
+const round = (mode: Mode, ...texts: string[]) =>
+  groupAnswers(
+    texts.map((text, i) => ({ playerId: `p${i}`, text, bet: i + 1 })),
+    mode,
+  );
+const points = (answers: Answer[]) => answers.map((a) => pointsOf(answers, a.playerId));
 
 describe("the same answer", () => {
   it.each([
@@ -48,28 +52,23 @@ describe("the same answer", () => {
 
 describe("scoring", () => {
   it("pays the bet for a match in Matching, and for being alone in Unique", () => {
-    const answers = round("Dog", "dogs", "Cat");
-    expect(points(answers, "match")).toEqual([1, 2, 0]);
-    expect(points(answers, "unique")).toEqual([0, 0, 3]);
+    expect(points(round("match", "Dog", "dogs", "Cat"))).toEqual([1, 2, 0]);
+    expect(points(round("unique", "Dog", "dogs", "Cat"))).toEqual([0, 0, 3]);
   });
   it("pays nothing without an answer", () => {
-    expect(pointsOf(round("Dog"), "p9", "unique")).toBe(0);
+    expect(pointsOf(round("unique", "Dog"), "p9")).toBe(0);
   });
-  it("follows the host's fixes", () => {
-    const answers = round("Soda", "Pop", "Milk");
-    const joined = fixAnswers(answers, { type: "join", group: "p1", to: "p0" });
-    expect(points(joined, "match")).toEqual([1, 2, 0]);
-    expect(points(fixAnswers(joined, { type: "split", group: "p0" }), "match")).toEqual([0, 0, 0]);
-    const out = fixAnswers(joined, { type: "count", group: "p0", counts: false });
-    expect(points(out, "match")).toEqual([0, 0, 0]);
-    expect(points(fixAnswers(out, { type: "count", group: "p0", counts: true }), "match")).toEqual([1, 2, 0]);
+  it("goes by the host's ruling on each player", () => {
+    const answers = round("match", "Soda", "Pop", "Milk", "milk");
+    expect(points(answers)).toEqual([0, 0, 3, 4]);
+    const both = ruleOn(ruleOn(answers, "p0", true), "p1", true);
+    expect(points(both)).toEqual([1, 2, 3, 4]);
+    expect(points(ruleOn(both, "p3", false))).toEqual([1, 2, 3, 0]);
   });
-  it("changes nothing for a fix that's already so, or for a group that isn't there", () => {
-    const answers = round("Soda", "Pop");
-    expect(fixAnswers(answers, { type: "count", group: "p0", counts: true })).toBe(answers);
-    expect(fixAnswers(answers, { type: "split", group: "p0" })).toBe(answers);
-    expect(fixAnswers(answers, { type: "join", group: "p0", to: "p0" })).toBe(answers);
-    expect(fixAnswers(answers, { type: "join", group: "p0", to: "p7" })).toBe(answers);
+  it("changes nothing for a ruling that's already so, or on someone who didn't answer", () => {
+    const answers = round("match", "Soda", "Pop");
+    expect(ruleOn(answers, "p0", false)).toBe(answers);
+    expect(ruleOn(answers, "p7", true)).toBe(answers);
   });
 });
 

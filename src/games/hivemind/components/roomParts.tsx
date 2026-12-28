@@ -2,7 +2,7 @@
 // in their groups.
 import type { CSSProperties, ReactNode } from "react";
 import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
-import { answerKey, pointsOf } from "../rules";
+import { answerKey } from "../rules";
 import type { useRoom } from "../lib/useRoom";
 import styles from "../Hivemind.module.css";
 
@@ -26,46 +26,32 @@ export interface Group {
   id: string;
   /** What's shown for the group: its first answer as typed. */
   text: string;
-  counts: boolean;
-  /** Its players score. */
-  scores: boolean;
-  /** `text` only when they wrote it another way ("Pop", joined with "Soda"). */
-  players: { id: string; name: string; color: number; bet: number; text: string | null }[];
+  /** `text` only when they wrote it another way. */
+  players: { id: string; name: string; color: number; bet: number; scores: boolean; text: string | null }[];
 }
 
-/** The revealed answers in their groups, in the order they came in: a fix doesn't move the rest around. */
+/** The revealed answers in their groups, in the order they came in. A ruling doesn't move anything. */
 export function groupsOf(room: RoomView): Group[] {
   const groups = new Map<string, Group>();
   for (const a of room.answers) {
-    const lead = room.answers.find((o) => o.playerId === a.group) ?? a;
-    const group = groups.get(a.group) ?? {
-      id: a.group,
-      text: lead.text,
-      counts: a.counts,
-      scores: pointsOf(room.answers, a.playerId, room.settings.mode) > 0,
-      players: [],
-    };
-    const text = answerKey(a.text) === answerKey(lead.text) ? null : a.text;
-    group.players.push({ id: a.playerId, name: a.name, color: a.color, bet: a.bet, text });
+    const group = groups.get(a.group) ?? { id: a.group, text: a.text, players: [] };
+    const text = answerKey(a.text) === answerKey(group.text) ? null : a.text;
+    group.players.push({ id: a.playerId, name: a.name, color: a.color, bet: a.bet, scores: a.scores, text });
     groups.set(a.group, group);
   }
   return [...groups.values()];
 }
 
-/** Who gave a group's answer, each with their bet: gold if it scored. */
-export function GroupPlayers({ group, you }: { group: Group; you?: string }) {
+/** Someone who gave an answer, with their bet: gold if it scored. */
+export function Giver({ player: p, you }: { player: Group["players"][number]; you?: string }) {
   return (
-    <span className={styles.givers}>
-      {group.players.map((p) => (
-        <span key={p.id} className={styles.giver}>
-          <Dot player={p} />
-          <span>
-            {p.id === you ? "You" : p.name}
-            {p.text && <small> “{p.text}”</small>}
-          </span>
-          <Hex className={group.scores ? styles.hexWon : styles.hexLost}>{group.scores ? `+${p.bet}` : p.bet}</Hex>
-        </span>
-      ))}
+    <span className={styles.giver}>
+      <Dot player={p} />
+      <span className={styles.giverName}>
+        {p.id === you ? "You" : p.name}
+        {p.text && <small> “{p.text}”</small>}
+      </span>
+      <Hex className={p.scores ? styles.hexWon : styles.hexLost}>{p.scores ? `+${p.bet}` : p.bet}</Hex>
     </span>
   );
 }

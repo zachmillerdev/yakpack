@@ -17,7 +17,7 @@ export function useHivemindSounds(room: RoomView | null, you: string | null): vo
     else if (room.phase === "over" && loud) play("winner");
     else if (room.phase === "reveal") {
       if (!you) play("timesUp");
-      else play(pointsOf(room.answers, you, room.settings.mode) ? "right" : "notWord");
+      else play(pointsOf(room.answers, you) ? "right" : "notWord");
     }
   }, [room, you]);
 }

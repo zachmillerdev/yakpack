@@ -40,9 +40,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           <li>Right? You score your bet. Wrong? You score nothing.</li>
           <li>No answer in time uses up your lowest bet.</li>
         </ol>
-        <p className={styles.credit}>
-          2 to {MAX_PLAYERS} players. The host can join answers that mean the same, or rule out ones that don't fit.
-        </p>
+        <p className={styles.credit}>2 to {MAX_PLAYERS} players. Matches are found for you, and the host has the final say.</p>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus={focusOnLoad()} style={{ width: "100%" }}>
           Got it
         </button>
