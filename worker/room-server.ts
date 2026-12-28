@@ -94,8 +94,8 @@ const UNUSED_ROOM_TTL_MS = 10 * 60 * 1000;
 const HOST_GRACE_MS = 60 * 1000;
 /** How long the spot of someone who dropped out is kept for their own browser, before their name alone gets it back. */
 const SEAT_HELD_MS = 30 * 1000;
-/** How long the ready check still waits for someone who drops out (they may only be refreshing). */
-const READY_AWAY_MS = 5 * 1000;
+/** How long the ready check, or a round, still waits for someone who drops out (they may only be refreshing). */
+const DROPPED_WAIT_MS = 5 * 1000;
 /** The 3-2-1 once everyone's ready. */
 const READY_COUNTDOWN_MS = 3 * 1000;
 /** The phases between games, in any game: the lobby, and the final scores. */
@@ -482,8 +482,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   /** Who hasn't said they're ready: everyone here, and anyone who's only just dropped out. */
   private notReady(): P[] {
     const room = this.room!;
-    const here = (p: P) => p.connected || (!!p.awayAt && !isDue(p.awayAt + READY_AWAY_MS));
-    return room.players.filter((p) => !p.left && here(p) && !room.ready?.includes(p.id));
+    return this.waitedFor((p) => !!room.ready?.includes(p.id));
   }
 
   /**
@@ -509,7 +508,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   /** When to look at the ready check again: the 3-2-1's end, or when it stops waiting for someone who dropped out. */
   private readyDeadlines(): (number | null | undefined)[] {
     if (!this.betweenGames()) return [];
-    return [this.room!.startingAt, ...this.notReady().map((p) => (p.connected ? null : p.awayAt! + READY_AWAY_MS))];
+    return [this.room!.startingAt, ...this.notReady().map((p) => (p.connected ? null : p.awayAt! + DROPPED_WAIT_MS))];
   }
 
   /** The ready check as everyone sees it. Null during a game, and in a Daily. */
@@ -626,6 +625,24 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   /** The players taking part: everyone who's here (someone who's away doesn't hold the others up). */
   protected active(): P[] {
     return this.room!.players.filter((p) => !p.left && p.connected);
+  }
+
+  /** Who isn't done yet: everyone here, and anyone who's only just dropped out. */
+  protected waitedFor(done: (player: P) => boolean): P[] {
+    const here = (p: P) => p.connected || (!!p.awayAt && !isDue(p.awayAt + DROPPED_WAIT_MS));
+    return this.room!.players.filter((p) => !p.left && here(p) && !done(p));
+  }
+
+  /** Whether a round can end before its clock: someone's here, and there's nobody left to wait for. */
+  protected allDone(done: (player: P) => boolean): boolean {
+    return this.active().length > 0 && !this.waitedFor(done).length;
+  }
+
+  /** When to look at `allDone` again, if only people who've dropped out are holding it up. Goes in the game's `deadlines`. */
+  protected allDoneAt(done: (player: P) => boolean): number | null {
+    const waiting = this.waitedFor(done);
+    if (!this.active().length || waiting.some((p) => p.connected)) return null;
+    return Math.max(Date.now(), ...waiting.map((p) => p.awayAt! + DROPPED_WAIT_MS));
   }
 
   /**

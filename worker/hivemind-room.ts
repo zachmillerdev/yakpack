@@ -100,11 +100,12 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
   }
 
   protected deadlines() {
-    return this.room!.phase === "round" ? [this.room!.deadline] : [];
+    return this.room!.phase === "round" ? [this.room!.deadline, this.allDoneAt(this.answered)] : [];
   }
 
   protected onWake(): void {
     if (this.room!.phase === "round" && isDue(this.room!.deadline)) this.reveal();
+    this.revealIfAllIn();
   }
 
   /** Mid-game, someone removed is kept as if they'd left: their answers still have a name. */
@@ -118,11 +119,10 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
     this.revealIfAllIn();
   }
 
+  private answered = (p: RoomPlayer): boolean => this.room!.rounds[this.room!.index]!.some((a) => a.playerId === p.id);
+
   private revealIfAllIn(): void {
-    const room = this.room!;
-    if (room.phase !== "round") return;
-    const answers = room.rounds[room.index]!;
-    if (this.active().length && this.active().every((p) => answers.some((a) => a.playerId === p.id))) this.reveal();
+    if (this.room!.phase === "round" && this.allDone(this.answered)) this.reveal();
   }
 
   /** The bets a player has for the round that's on. */

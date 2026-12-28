@@ -128,11 +128,12 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
   }
 
   protected deadlines() {
-    return this.room!.phase === "round" ? [this.room!.deadline] : [];
+    return this.room!.phase === "round" ? [this.room!.deadline, this.allDoneAt(this.answered)] : [];
   }
 
   protected onWake(): void {
     if (this.room!.phase === "round" && isDue(this.room!.deadline)) this.reveal();
+    this.revealIfAllIn();
   }
 
   /** Someone left: they might have been the last one the others were waiting for. */
@@ -140,9 +141,10 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
     this.revealIfAllIn();
   }
 
+  private answered = (p: Player): boolean => !!this.room!.answers[p.id];
+
   private revealIfAllIn(): void {
-    const room = this.room!;
-    if (room.phase === "round" && this.active().length && this.active().every((p) => room.answers[p.id])) this.reveal();
+    if (this.room!.phase === "round" && this.allDone(this.answered)) this.reveal();
   }
 
   protected startGame(): void {

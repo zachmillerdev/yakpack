@@ -111,7 +111,7 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
           if (!Number.isFinite(value) || value < 0) return false;
           room.guesses[player.id] = value;
         }
-        if (this.everyoneAnswered()) this.revealAnswer();
+        this.revealIfAllIn();
         break;
       }
 
@@ -146,12 +146,13 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
   }
 
   protected deadlines() {
-    return this.room!.phase === "question" ? [this.room!.deadline] : [];
+    return this.room!.phase === "question" ? [this.room!.deadline, this.allDoneAt(this.answered)] : [];
   }
 
   /** The question's time is up. (In a Daily, even with its player away: it scores 0, then the game waits at the answer.) */
   protected onWake(): void {
     if (this.room!.phase === "question" && isDue(this.room!.deadline)) this.revealAnswer();
+    this.revealIfAllIn();
   }
 
   /** Someone left: they might have been the last one the others were waiting for. */
@@ -162,7 +163,7 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
       delete room.guesses[id];
       if (room.picks) delete room.picks[id];
     }
-    if (room.phase === "question" && this.everyoneAnswered()) this.revealAnswer();
+    this.revealIfAllIn();
   }
 
   /** Join (or, the first time, set up and start) a Daily: a room only its owner can play. */
@@ -220,10 +221,11 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
     room.deadline = room.settings.timer ? Date.now() + room.settings.timer * 1000 : null;
   }
 
-  private everyoneAnswered(): boolean {
-    const room = this.room!;
-    const active = room.players.filter((p) => p.connected);
-    return active.length > 0 && active.every((p) => p.id in room.guesses);
+  private answered = (p: Player): boolean => p.id in this.room!.guesses;
+
+  /** Everyone's guessed: no need to wait for the clock. */
+  private revealIfAllIn(): void {
+    if (this.room!.phase === "question" && this.allDone(this.answered)) this.revealAnswer();
   }
 
   private revealAnswer(): void {

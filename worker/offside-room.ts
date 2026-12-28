@@ -87,7 +87,7 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
         if (!q || !pick || !knows(pick, q)) return false;
         room.picks[player.id] = msg.pick;
         // Everyone still here has answered: no need to wait for the clock.
-        if (this.active().every((p) => room.picks[p.id])) this.reveal();
+        this.revealIfAllIn();
         break;
       }
       case "next": {
@@ -109,11 +109,12 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
   }
 
   protected deadlines() {
-    return this.room!.phase === "question" ? [this.room!.deadline] : [];
+    return this.room!.phase === "question" ? [this.room!.deadline, this.allDoneAt(this.answered)] : [];
   }
 
   protected onWake(): void {
     if (this.room!.phase === "question" && isDue(this.room!.deadline)) this.reveal();
+    this.revealIfAllIn();
   }
 
   /** Someone left: they might have been the last one the others were waiting for. */
@@ -121,9 +122,10 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
     this.revealIfAllIn();
   }
 
+  private answered = (p: Player): boolean => !!this.room!.picks[p.id];
+
   private revealIfAllIn(): void {
-    const room = this.room!;
-    if (room.phase === "question" && this.active().length && this.active().every((p) => room.picks[p.id])) this.reveal();
+    if (this.room!.phase === "question" && this.allDone(this.answered)) this.reveal();
   }
 
   protected startGame(): void {

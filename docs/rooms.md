@@ -31,6 +31,7 @@ The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection 
 - The host (whoever created the room) changes settings, moves the game on and removes players. Everyone starts it: see [The ready check](#the-ready-check). Each tap sends only the setting it changes and the room keeps the rest, so two quick taps can't undo each other.
 - If the host drops out, the longest-standing player gets the controls after a minute, until they come back. If the host leaves, the next player is host for good.
 - Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score.
+- A round that ends once everyone's answered (Ballpark, Offside, Wildcard, Hivemind) waits 5 seconds for someone who drops out (`allDone`), so a refresh doesn't cost them their turn. After that they don't hold it up.
 - **Leave room** mid-game keeps the player and their points, and the game's page fills in the code for 30 minutes. Joining again under the same name, on any device, picks up where they left off. With a default name, the same browser gets it back whatever name it joins with (a new one replaces the default). Until then they're skipped and don't take up a place. The same goes for anyone who dropped out, once they've been gone 30 seconds (`SEAT_HELD_MS`; their own browser gets it back at any time), so the name of someone who's away can be taken over. Leaving from the lobby removes the player completely.
 - When everyone's gone, the room waits 30 minutes for someone to come back. In Ballpark and Slice, it's deleted straight away if the last player used Leave room, unless a TV is showing it.
 - A game played alone in a room isn't saved. Betcha's and Hivemind's games never are.
@@ -42,7 +43,7 @@ Every game with friends starts once everyone's said they're ready, the first in 
 
 - Slice and Dibs open with a 3-2-1 of their own, so they start straight away (`ownCountdown`).
 - No game with friends starts with one player (`MIN_PLAYERS`): on your own, Start game (or Play again) is off, with "Waiting for 1 more player". A game that's already on carries on if everyone else leaves.
-- Someone who drops out is waited for 5 seconds (`READY_AWAY_MS`), in case they're only refreshing, then not at all.
+- Someone who drops out is waited for 5 seconds (`DROPPED_WAIT_MS`), in case they're only refreshing, then not at all.
 - Someone joining has to be ready too, and stops the 3-2-1 if it's running.
 - Changing the settings, or going back to the lobby to (the host's Change settings), means everyone has to say so again.
 - If everyone else leaves, you're not ready any more: you tap again once someone joins.

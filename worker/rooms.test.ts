@@ -416,6 +416,42 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     await expect.poll(() => ann.room?.phase).not.toBe("lobby");
   });
 
+  /** The games whose round ends once everyone's answered: how to answer for a player, straight into what's saved. */
+  const answerFor = (
+    {
+      ballpark: (room, id) => (room.guesses[id] = 1),
+      offside: (room, id) => (room.picks[id] = "x"),
+      wildcard: (room, id) => (room.answers[id] = { animal: 1, name: "Cat", points: 1 }),
+      hivemind: (room, id) => room.rounds[0].push({ playerId: id, text: "Cat", bet: 1 }),
+    } as Record<string, (room: Message, id: string) => void>
+  )[game as string];
+
+  test.skipIf(!answerFor)("a round waits a moment for someone who's dropped out, then ends without them", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    await start(code, ann, bob);
+    const { phase } = ann.room!;
+    await edit(code, (room) => answerFor!(room, ann.you));
+    const bobHere = () => ann.room!.players.find((p: Message) => p.name === "Bob").connected;
+    // A refresh: he's back in time to answer.
+    bob.close();
+    await expect.poll(bobHere).toBe(false);
+    await runDurableObjectAlarm(stub(code));
+    expect(ann.room!.phase).toBe(phase);
+    const back = await connect(game, code, { name: "Bob", token: bob.token });
+    await expect.poll(bobHere).toBe(true);
+    expect(back.room!.phase).toBe(phase);
+    // Gone for good.
+    back.close();
+    await expect.poll(bobHere).toBe(false);
+    await edit(code, (room) => {
+      room.players[1]!.awayAt = Date.now() - 6000;
+    });
+    await runDurableObjectAlarm(stub(code));
+    await expect.poll(() => ann.room!.phase).toBe("reveal");
+  });
+
   test("nobody can start a game alone", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");
