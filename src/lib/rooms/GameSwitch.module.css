@@ -225,6 +225,11 @@
   color: inherit;
 }
 
+/* Too small for everyone here. */
+.tile .small {
+  color: #b3261e;
+}
+
 /* The game being played: a ring in this room's colour. */
 .current {
   border-color: var(--amber);

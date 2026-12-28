@@ -30,6 +30,7 @@ export function Lobby({
     <>
       <GameSwitch
         current="dibs"
+        players={room.players.length}
         isHost={isHost}
         titleClass={styles.panelLabel}
         name={

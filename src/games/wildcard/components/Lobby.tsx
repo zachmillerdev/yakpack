@@ -30,6 +30,7 @@ export function Lobby({
     <>
       <GameSwitch
         current="wildcard"
+        players={room.players.length}
         isHost={isHost}
         titleClass={styles.kicker}
         switching={pending}
