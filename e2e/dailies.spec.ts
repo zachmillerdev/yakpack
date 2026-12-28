@@ -234,7 +234,8 @@ test("Wildcard: an answer for each round of the Daily hand", async ({ page }) =>
     await page.getByRole("button", { name: "Lock in" }).click();
     const next = page.getByRole("button", { name: round < 4 ? "Next round" : "See your results" });
     await expect(next).toBeVisible();
-    await expect(page.getByText(`${total} points so far`)).toBeVisible();
+    // (A 100-point card's points fly into the total: they're in the page's text too, between the two.)
+    await expect(page.getByText(new RegExp(`${total}(\\+100)? points so far`))).toBeVisible();
     await play.look(`answer-${round + 1}`);
     await next.click();
   }
