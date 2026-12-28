@@ -1,4 +1,4 @@
-// Your own row in a lobby's player list: your name with a pencil button, which turns the row into a name field. While
+// Your own row in a lobby's player list: your name with a pencil after it, which turns the row into a name field. While
 // you still have the name the room gave you ("Shy Yak", src/lib/rooms/names.ts), the pencil stands out, to nudge you.
 import { useState, type FormEvent, type ReactNode } from "react";
 import { NAME_MAX_LENGTH, cleanName } from "./protocol";
@@ -11,8 +11,6 @@ interface Props {
   name: string;
   /** What follows your name: the host's crown, if you're the host. (The row's tint and the pencil say it's you.) */
   tags: ReactNode;
-  /** What comes before the pencil: whether you're ready. */
-  mark?: ReactNode;
   /** The game's class for a player's name in its list. */
   nameClass?: string;
   /** Everyone else's names: yours can't be one of them. */
@@ -21,7 +19,7 @@ interface Props {
   onRename: (name: string) => void;
 }
 
-export default function YourName({ name, tags, mark, nameClass, others, onRename }: Props) {
+export default function YourName({ name, tags, nameClass, others, onRename }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -29,12 +27,9 @@ export default function YourName({ name, tags, mark, nameClass, others, onRename
 
   if (!editing) {
     return (
-      <>
-        <span className={nameClass}>
-          {name}
-          {tags}
-        </span>
-        {mark}
+      <span className={nameClass}>
+        {name}
+        {tags}
         <button
           className={`${ui.btn} ${styles.icon} ${given ? styles.nudge : ""}`}
           type="button"
@@ -51,7 +46,7 @@ export default function YourName({ name, tags, mark, nameClass, others, onRename
             <path d="M14 7l3 3" />
           </svg>
         </button>
-      </>
+      </span>
     );
   }
 
@@ -98,16 +93,5 @@ export default function YourName({ name, tags, mark, nameClass, others, onRename
         </p>
       )}
     </form>
-  );
-}
-
-/** The host's button on everyone else's row: an ✗ that removes them from the room. It matches your row's pencil. */
-export function RemovePlayer({ name, onRemove }: { name: string; onRemove: () => void }) {
-  return (
-    <button className={`${ui.btn} ${styles.icon} ${styles.remove}`} type="button" aria-label={`Remove ${name}`} onClick={onRemove}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18" />
-      </svg>
-    </button>
   );
 }

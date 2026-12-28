@@ -25,13 +25,19 @@ function randomCode(): string {
 
 /**
  * Open a room, and return its code (or null if no code was free, which is very unlikely). `code`: try this one first.
- * `host`: the name of who'll be host once they join, even if someone else gets there first.
+ * `host`: the name of who'll be host once they join, even if someone else gets there first. `kicked`: who the host has
+ * removed, by user id.
  */
-export async function openRoom(rooms: DurableObjectNamespace, opts: { code?: string; host?: string } = {}): Promise<string | null> {
+export async function openRoom(
+  rooms: DurableObjectNamespace,
+  opts: { code?: string; host?: string; kicked?: string[] } = {},
+): Promise<string | null> {
   for (let attempt = 0; attempt < 8; attempt++) {
     const code = attempt === 0 && opts.code ? opts.code : randomCode();
     const query = new URLSearchParams({ code, ...(opts.host ? { host: opts.host } : {}) });
-    const res = await rooms.get(rooms.idFromName(code)).fetch(`https://room/init?${query}`, { method: "POST" });
+    const res = await rooms
+      .get(rooms.idFromName(code))
+      .fetch(`https://room/init?${query}`, { method: "POST", body: JSON.stringify(opts.kicked ?? []) });
     if (res.ok) return code;
   }
   return null;
@@ -87,11 +93,11 @@ export function movedResponse(moved: MovedMessage): Response {
 export async function moveRoom(
   env: Env,
   ctx: DurableObjectState,
-  from: { game: SwitchGame; code: string; host: string },
+  from: { game: SwitchGame; code: string; host: string; kicked?: string[] },
   game: unknown,
 ): Promise<MovedMessage | null> {
   if (!isSwitchGame(game) || game === from.game) return null;
-  const code = await openRoom(switchRooms(env, game), { code: from.code, host: from.host });
+  const code = await openRoom(switchRooms(env, game), { code: from.code, host: from.host, kicked: from.kicked });
   if (!code) return null;
   const moved: MovedMessage = { type: "moved", game, code, by: from.host };
   for (const ws of ctx.getWebSockets()) sendMoved(ws, moved);

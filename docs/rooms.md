@@ -28,13 +28,14 @@ The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection 
 ## Players and the host
 
 - Anyone with the code can join mid-game, in every game, and play the round that's on (in Betcha, bet on it) from 0 points. Rooms are full at the game's `MAX_PLAYERS`.
-- The host (whoever created the room) changes settings, moves the game on and removes players. Everyone starts it: see [The ready check](#the-ready-check). Each tap sends only the setting it changes and the room keeps the rest, so two quick taps can't undo each other.
+- The host (whoever created the room) changes settings, moves the game on and removes players (which asks first). Everyone starts it: see [The ready check](#the-ready-check). Each tap sends only the setting it changes and the room keeps the rest, so two quick taps can't undo each other.
 - If the host drops out, the longest-standing player gets the controls after a minute (20 seconds in the middle of a Hivemind game, where everyone's waiting on the host), until they come back. If the host leaves, the next player is host for good.
 - Each browser keeps a secret token per room, so a refresh or a dropped connection rejoins as the same player with the same score.
 - A round that ends once everyone's answered (Ballpark, Offside, Wildcard, Hivemind) waits 5 seconds for someone who drops out (`allDone`), so a refresh doesn't cost them their turn. After that they don't hold it up.
 - **Leave room** mid-game keeps the player and their points, and the game's page fills in the code for 30 minutes. Joining again under the same name, on any device, picks up where they left off. With a default name, the same browser gets it back whatever name it joins with (a new one replaces the default). Until then they're skipped and don't take up a place. The same goes for anyone who dropped out, once they've been gone 30 seconds (`SEAT_HELD_MS`; their own browser gets it back at any time), so the name of someone who's away can be taken over. Leaving from the lobby removes the player completely.
 - When everyone's gone, the room waits 30 minutes for someone to come back. In Ballpark and Slice, it's deleted straight away if the last player used Leave room, unless a TV is showing it.
 - A game played alone in a room isn't saved. Betcha's and Hivemind's games never are.
+- The end of every player's row in a lobby (ready, friend, remove) is `RowEnd.tsx`: see [friends.md](friends.md).
 - The bottom of every game's room (the code, How to play, sound, Leave) is `RoomFooter.tsx`, which sets the buttons' size; a game only passes its colours. Its Leave room button (`LeaveRoom.tsx`) ignores taps for a moment after it moves: when the page gets shorter, it can land under a finger that's double-tapping something else.
 
 ## The ready check
@@ -53,7 +54,7 @@ Every game with friends starts once everyone's said they're ready, the first in 
 
 Nobody has to pick a name to create or join a room, and an invite link goes straight into the lobby. Names are unique in a room, ignoring case. Without one, or with one that someone who's here already has, the room gives you a default ("Shy Yak", `src/lib/rooms/names.ts`).
 
-In the lobby, your row's Edit (`YourName.tsx`) changes it, and stands out while you still have a default. A name you pick is remembered for your next room; a default isn't. Names can't change once a game starts.
+In the lobby, the pencil after your name (`YourName.tsx`) changes it, and stands out while you still have a default. A name you pick is remembered for your next room; a default isn't. Names can't change once a game starts.
 
 ## On a TV
 

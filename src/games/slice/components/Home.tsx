@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { codeIn } from "../../../lib/rooms/protocol";
 import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
 import { newRoom } from "../../../lib/rooms/newRoom";
+import JoinRoom from "../../../lib/rooms/JoinRoom";
 import RecentGames from "../../../lib/ui/RecentGames";
 import TodaysPie from "./TodaysPie";
 import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../protocol";
@@ -85,31 +85,16 @@ export default function Home({ message, onEnterRoom }: Props) {
               </button>
             </div>
           </div>
-          <p className={ui.or} aria-hidden="true">
-            or
-          </p>
-          <form className={styles.join} onSubmit={join}>
-            <div className={styles.joinField}>
-              <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="room-code">
-                Join with a code
-              </label>
-              <input
-                id="room-code"
-                className={`${ui.input} ${ui.code} ${styles.full}`}
-                autoComplete="off"
-                autoCapitalize="characters"
-                placeholder="ABCD"
-                value={code}
-                onChange={(e) => {
-                  setCode(codeIn(e.target.value));
-                  setError(null);
-                }}
-              />
-            </div>
-            <button className={ui.btn} type="submit">
-              Join
-            </button>
-          </form>
+          <JoinRoom
+            game="slice"
+            code={code}
+            onCode={(c) => {
+              setCode(c);
+              setError(null);
+            }}
+            onSubmit={join}
+            onJoinFriend={(c) => onEnterRoom(c, needName())}
+          />
         </div>
         {error && (
           <p className={`${ui.error} ${styles.homeError}`} role="alert">

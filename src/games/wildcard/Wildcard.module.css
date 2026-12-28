@@ -20,6 +20,7 @@
   --gold: #ffcc3d; /* the wildcard */
   --red: #e0334d;
   --good: #5fd6a0;
+  --friend: var(--good);
   --good-soft: rgba(95, 214, 160, 0.14);
   --bad: #ff7083;
   --bad-soft: rgba(255, 112, 131, 0.14);

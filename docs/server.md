@@ -31,6 +31,7 @@ The site uses a Cloudflare D1 database (SQLite) named `games-db`, connected to t
 - `grade_counts`: how many Think Twice answers were graded each day ([think-twice.md](think-twice.md)). Also which issues the site has opened for Claude, under names like `crash:1a2b3c4d5e6f`, with the day as a number (`worker/claude-issue.ts`).
 - `daily`, `daily_plays`, `daily_counts` and `daily_bot_counts` (made-up players' scores): every game's dailies (a `game` column says whose; see [dailies.md](dailies.md)).
 - `her_name_named`: every woman each player has named in Her name's Name them all, once each (by Wikidata number). No row id, so each row is stored once.
+- `friendships` and `playing`: friends, friend requests, and which room each player is in ([friends.md](friends.md)).
 - `category_votes`: likes and dislikes on Slice categories. Players can rate a category (optional) while it's being played or after it's revealed, once per category ever: the primary key (user, game, category) stops a second vote, so the first one stands. `GET /api/me/votes?type=slice` returns yours; `POST /api/votes` casts one.
 
 To see how each category is rated:

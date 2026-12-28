@@ -23,6 +23,11 @@ export default function Privacy() {
           Delete your account any time from its menu on the home page. Games you played with friends stay on their results pages, under the
           name you typed.
         </p>
+        <h2>Friends</h2>
+        <p>
+          Friends see the name you play under, and which game you're in with others so they can join. You can turn that off on the{" "}
+          <Link to="/friends">Friends page</Link>. They never see your Google name or email.
+        </p>
         <h2>When something breaks</h2>
         <p>The error, the page and your browser's type are logged for a week, so it can be fixed. It isn't linked to your account.</p>
         <h2>Everything else</h2>

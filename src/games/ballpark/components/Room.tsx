@@ -18,6 +18,7 @@ import RoomFooter from "../../../lib/rooms/RoomFooter";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
+import { useRoomFriends } from "../../../lib/friends/useRoomFriends";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import { isPending } from "../../../lib/rooms/predict";
 import { ReadyBar } from "../../../lib/rooms/Ready";
@@ -148,6 +149,7 @@ interface PhaseProps {
 
 function Lobby({ room, you, isHost, send, pending }: PhaseProps & { pending: Pending }) {
   const setSettings = (s: Partial<Settings>) => send({ type: "settings", settings: s });
+  const friends = useRoomFriends("ballpark", room);
 
   return (
     <>
@@ -175,7 +177,7 @@ function Lobby({ room, you, isHost, send, pending }: PhaseProps & { pending: Pen
         title={`Players (${room.players.length}/${MAX_PLAYERS})`}
         lobby
         ready={room.ready}
-        onKick={isHost ? (playerId) => send({ type: "kick", playerId }) : undefined}
+        rowEnd={{ you, isHost, ready: room.ready, friends, onRemove: (playerId) => send({ type: "kick", playerId }) }}
         onRename={room.daily ? undefined : (name) => send({ type: "rename", name })}
       />
 

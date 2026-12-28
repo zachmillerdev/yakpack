@@ -40,14 +40,14 @@ function Mark({ ready }: { ready: boolean }) {
 
 /**
  * Whether a player's ready: a tick, or a dashed circle until then. Nothing for someone who's away, during a game, or when
- * you're on your own. `space`: leave room for the button that other rows end with, so the ticks line up.
+ * you're on your own.
  */
-export function ReadyMark({ check, id, space }: { check: ReadyCheck | null; id: string; space?: boolean }) {
+export function ReadyMark({ check, id }: { check: ReadyCheck | null; id: string }) {
   if (!check || countOf(check) < 2) return null;
   const ready = check.ready.includes(id);
   if (!ready && !check.waiting.includes(id)) return null;
   return (
-    <span className={`${styles.at} ${space ? styles.space : ""}`}>
+    <span className={styles.at}>
       <Mark ready={ready} />
     </span>
   );

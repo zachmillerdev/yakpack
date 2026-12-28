@@ -2,6 +2,7 @@
 // with it, without another trip to the server.
 import { expect } from "@playwright/test";
 import { mainButtons } from "../scripts/home-buttons.mjs";
+import { ROOM_GAMES } from "../src/games/list";
 import { startDaily, test } from "./helpers";
 
 test("today's dailies show with the page, and come fresh within the app", async ({ page, request }) => {
@@ -172,4 +173,19 @@ test("a pasted room code or invite link joins the room", async ({ page }) => {
   await page.getByLabel("Got a code?").fill(link);
   await page.getByRole("button", { name: "Join" }).click();
   await expect(page).toHaveURL(link);
+});
+
+test("every room game's page fits the screen", async ({ page }) => {
+  // The narrowest phone still about, on the phone run.
+  const size = page.viewportSize()!;
+  if (size.width < 500) await page.setViewportSize({ width: 360, height: size.height });
+  for (const { slug } of ROOM_GAMES) {
+    await page.goto(`/${slug}`);
+    await expect(page.getByLabel("Join with a code")).toBeVisible();
+    // (Measured card by card: the page hides what sticks out, so it doesn't scroll sideways.)
+    const wide = await page
+      .locator("section")
+      .evaluateAll((cards) => cards.filter((c) => c.getBoundingClientRect().right > innerWidth).length);
+    expect(wide, `${slug}'s cards off the screen`).toBe(0);
+  }
 });

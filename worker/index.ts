@@ -22,6 +22,10 @@
 //   GET  /api/me/games?type=ballpark      Your finished games of one kind, newest first
 //   GET  /api/games/:id                   One finished game's full results (the shareable results page)
 //   GET  /api/me/votes?type=slice         Your likes and dislikes on one game's categories
+//   GET  /api/friends                     Your friends, friend requests, and the rooms your friends are in (friends.ts)
+//   POST /api/friends/visible             Whether friends can see when you're playing: {visible}
+//   POST /api/friends/:id                 {action}: accept, decline, cancel or remove one
+//   GET  /api/friends/room/:game/:code    Who's a friend in the room you're in. POST {playerId, action} asks or answers one
 //   POST /api/errors                      A page's crash, for the logs, and Claude if it's a new kind (errors.ts)
 //   POST /api/votes                       Like or dislike a category, once: {type, categoryId, vote}
 // A nightly scheduled run (see `scheduled` below and [triggers] in wrangler.toml) picks the coming week of each daily.
@@ -35,6 +39,7 @@ import { gameResult, myGames } from "./history";
 import { currentUser, deleteExpiredSessions, endSession, getOrCreateUser, later, touchUser, type User } from "./session";
 import { openSession, withBookmark } from "./db";
 import { deleteAccount, finishGoogle, startGoogle } from "./auth";
+import { clearStalePlaying, friendsRoutes } from "./friends";
 import { castVote, myVotes } from "./votes";
 import { servePage } from "./previews";
 import { reportError } from "./errors";
@@ -79,11 +84,12 @@ async function me(request: Request, env: Env): Promise<Response> {
 export default {
   /**
    * Nightly: make sure each game's daily for today and the next week is picked (and Her name's Woman of the day), and
-   * clear out old sessions.
+   * clear out old sessions, and players left in rooms that are gone.
    */
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     pickComingDays(env, ctx);
     ctx.waitUntil(deleteExpiredSessions(env));
+    ctx.waitUntil(clearStalePlaying(env));
   },
 
   async fetch(request: Request, env: Bindings, ctx?: ExecutionContext): Promise<Response> {
@@ -165,6 +171,17 @@ async function route(request: Request, env: Env): Promise<Response> {
     } catch (err) {
       // Most likely the daily tables are missing: run npm run db:migrate:remote.
       console.error("Daily error", err);
+      return json({ error: "server_error" }, 500);
+    }
+  }
+
+  if (pathname === "/api/friends" || pathname.startsWith("/api/friends/")) {
+    try {
+      const response = await friendsRoutes(request, env, pathname);
+      if (response) return response;
+    } catch (err) {
+      // Most likely the friendships table is missing: run npm run db:migrate:remote.
+      console.error("Friends error", err);
       return json({ error: "server_error" }, 500);
     }
   }

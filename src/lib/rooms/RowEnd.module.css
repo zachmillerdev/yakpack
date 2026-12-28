@@ -1,0 +1,121 @@
+/* The end of a player's row in a lobby (RowEnd.tsx), in each game's colours. */
+.end {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Out of the way while you're typing your name (YourName.tsx). */
+:is(form, :has(> form)) + .end {
+  display: none;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+}
+
+.cell.cell > * {
+  margin: 0;
+}
+
+/* (Tripled, to win over a game's own button sizes, like Dibs'.) */
+.icon.icon.icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.remove {
+  opacity: 0.75;
+}
+
+.remove svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+}
+
+.remove:hover {
+  opacity: 1;
+}
+
+.friend {
+  color: var(--friend, #12805f);
+}
+
+/* Asked, and waiting for them. */
+.icon.icon.icon.sent {
+  border-color: transparent;
+  color: var(--muted);
+}
+
+/* They've asked you: lit up, with a dot. */
+.icon.icon.icon.got {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--on-amber, #1d1300);
+}
+
+.got::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--field);
+  border-radius: 50%;
+  background: #e5533b;
+}
+
+.popup {
+  position: fixed;
+  inset: auto;
+  z-index: 40;
+  box-sizing: border-box;
+  width: 250px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--field);
+  color: var(--chalk);
+  font: 600 0.95rem/1.4 var(--f-body);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.popup p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.popup div {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.popup.popup button {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 10px;
+}

@@ -15,6 +15,7 @@
   --amber: #ffb935;
   --amber-soft: rgba(255, 185, 53, 0.14);
   --good: #63d98f;
+  --friend: var(--good);
   --good-soft: rgba(99, 217, 143, 0.14);
   --bad: #ff7a66;
   --bad-soft: rgba(255, 122, 102, 0.14);

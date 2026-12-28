@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { loadLeftRoom, loadName, saveName } from "./tickets";
 import { newRoom } from "./newRoom";
+import JoinRoom from "./JoinRoom";
 import type { RoomGameSlug } from "../../games/list";
-import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName, codeIn } from "./protocol";
+import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "./protocol";
 import ui from "../ui/ui.module.css";
 import styles from "./FriendsCard.module.css";
 
@@ -82,31 +83,16 @@ export default function FriendsCard({ game, titleClass, message, onEnterRoom }: 
         <button className={`${ui.btn} ${ui.primary} ${styles.full}`} type="button" disabled={creating} onClick={create}>
           {creating ? "Creating…" : "Create a room"}
         </button>
-        <p className={ui.or} aria-hidden="true">
-          or
-        </p>
-        <form className={styles.join} onSubmit={join}>
-          <div className={styles.joinField}>
-            <label className={ui.label} htmlFor={`${game}-code`}>
-              Join with a code
-            </label>
-            <input
-              id={`${game}-code`}
-              className={`${ui.input} ${styles.full}`}
-              autoComplete="off"
-              autoCapitalize="characters"
-              placeholder="ABCD"
-              value={code}
-              onChange={(e) => {
-                setCode(codeIn(e.target.value));
-                setError(null);
-              }}
-            />
-          </div>
-          <button className={ui.btn} type="submit">
-            Join
-          </button>
-        </form>
+        <JoinRoom
+          game={game}
+          code={code}
+          onCode={(c) => {
+            setCode(c);
+            setError(null);
+          }}
+          onSubmit={join}
+          onJoinFriend={(c) => onEnterRoom(c, needName())}
+        />
         {error && (
           <p className={ui.error} role="alert">
             {error}
