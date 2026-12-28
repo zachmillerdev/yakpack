@@ -5,6 +5,7 @@ import { expect, type Page } from "@playwright/test";
 import { getCategory } from "../src/games/betcha/categories";
 import type { RoomView } from "../src/games/betcha/protocol";
 import { allReady, choose, newPlayer, test } from "./helpers";
+import { checkLayout } from "./layout";
 
 /** The room as this page last heard it. */
 function watchRoom(page: Page): () => RoomView | null {
@@ -62,6 +63,7 @@ test("two players bid, call Prove it! and name them, through to the final standi
   // Two rounds: two face-offs, each player bidding first once.
   await choose(ann.getByRole("group", { name: "Rounds" }).getByRole("button", { name: "2", exact: true }));
   await choose(ann.getByRole("group", { name: "Time to name them" }).getByRole("button", { name: "1 min" }));
+  for (const page of [ann, bob]) await checkLayout(page, "Lobby");
   await allReady(ann, bob);
 
   let opener = "";
@@ -73,6 +75,7 @@ test("two players bid, call Prove it! and name them, through to the final standi
     const [firstName, secondName] = first === ann ? ["Ann", "Bob"] : ["Bob", "Ann"];
 
     if (faceoff === 0) opener = firstName;
+    if (faceoff === 0) for (const page of [ann, bob]) await checkLayout(page, "Bidding");
     await first.getByRole("button", { name: "Betcha I can name 1" }).click();
     let namer = first;
     if (faceoff === 1) {
@@ -82,10 +85,13 @@ test("two players bid, call Prove it! and name them, through to the final standi
       namer = second;
     } else await second.getByRole("button", { name: `Prove it, ${firstName}!` }).click();
 
+    await expect(namer.getByRole("textbox", { name: "Name one" })).toBeEnabled({ timeout: 10_000 }); // After the 3-2-1.
+    if (faceoff === 0) for (const page of [ann, bob]) await checkLayout(page, "Naming");
     await nameThem(namer, fo.category.id, faceoff + 1);
     // Enough named: it ends there, and they score their bid.
     for (const page of [ann, bob]) await expect(page.getByText("Proved it", { exact: true })).toBeVisible({ timeout: 10_000 });
     await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
+    if (faceoff === 0) for (const page of [ann, bob]) await checkLayout(page, "Result");
     await ann.getByRole("button", { name: faceoff === 0 ? /^Next: / : "See final standings" }).click();
   }
 
@@ -94,6 +100,9 @@ test("two players bid, call Prove it! and name them, through to the final standi
   await expect(winner.getByRole("heading", { name: "You win! 🎉" })).toBeVisible();
   await expect(loser.getByRole("heading", { name: `${opener} wins! 🎉` })).toBeVisible();
   await expect(ann.getByRole("button", { name: "Play again" })).toBeVisible();
+  // The title popping in once widened a phone's page, and left this bar off the screen.
+  if (ann.viewportSize()!.width < 680) await expect(ann.getByRole("button", { name: "Play again" })).toBeInViewport({ ratio: 1 });
+  for (const page of [ann, bob]) await checkLayout(page, "Final");
 });
 
 test("once someone's left, their face-offs aren't announced", async ({ browser }) => {

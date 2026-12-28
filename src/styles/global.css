@@ -35,3 +35,9 @@ svg {
 [hidden] {
   display: none !important;
 }
+
+/* Titles pop in from bigger than a phone. Cut off at the sides, or the phone widens the whole page to fit them, and keeps
+   it that way: the bar at the bottom, with Play again, ends up off the screen. */
+#root {
+  overflow-x: clip;
+}
