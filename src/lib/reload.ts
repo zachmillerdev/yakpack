@@ -19,3 +19,36 @@ export function reloadForNewVersion(): boolean {
     return false;
   }
 }
+
+const TRIES_KEY = "yak-page-tries";
+/** Seconds before each try at a page whose code didn't load, after the first reload. */
+const WAITS = [3, 5, 10];
+/** Tries longer ago than this were for something else. */
+const FORGET_MS = 60_000;
+
+/** How many of WAITS this tab has just been through (all of them, if it can't tell). */
+export function nextTry(): number {
+  try {
+    const { n, at } = JSON.parse(sessionStorage.getItem(TRIES_KEY) ?? "{}") as { n?: number; at?: number };
+    return n && at && Date.now() - at < FORGET_MS ? n : 0;
+  } catch {
+    // Storage is off: don't risk reloading forever.
+    return WAITS.length;
+  }
+}
+
+/** How long to wait before reloading for the next try, or null once it has tried enough. */
+export function nextWait(): number | null {
+  const seconds = WAITS[nextTry()];
+  return seconds === undefined ? null : seconds * 1000;
+}
+
+/** Reload for another try, and count it. */
+export function tryAgain(): void {
+  try {
+    sessionStorage.setItem(TRIES_KEY, JSON.stringify({ n: Math.min(nextTry() + 1, WAITS.length), at: Date.now() }));
+  } catch {
+    // (Then only the button gets here.)
+  }
+  location.reload();
+}

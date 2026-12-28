@@ -26,7 +26,8 @@ import wildcardStyles from "../games/wildcard/Wildcard.module.css";
 import betchaStyles from "../games/betcha/Betcha.module.css";
 import hivemindStyles from "../games/hivemind/Hivemind.module.css";
 import yak from "./YakPack.module.css";
-import { Mountains, PrayerFlags } from "./YakPack";
+import { PrayerFlags } from "./PrayerFlags";
+import { Mountains } from "./YakPack";
 import Yak from "./Yak";
 import s from "./Tv.module.css";
 

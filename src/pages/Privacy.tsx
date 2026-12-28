@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
-import { PrayerFlags } from "./YakPack";
+import { PrayerFlags } from "./PrayerFlags";
 import styles from "./YakPack.module.css";
 
 /** /privacy: what Yak Pack keeps about you, in plain words. Google's sign-in setup links here. */
