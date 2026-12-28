@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import YakPack from "./pages/YakPack";
 import NotFound from "./pages/NotFound";
-import Credits from "./pages/Credits";
 import Privacy from "./pages/Privacy";
 import ScrollToTop from "./lib/ScrollToTop";
 import { GAMES } from "./games";
@@ -45,7 +44,6 @@ export default function App() {
         <Routes>
           <Route path="/" element={<YakPack />} />
           <Route path="/privacy" element={<Privacy />} />
-          <Route path="/credits" element={<Credits />} />
           <Route path="/tv" element={<Tv />} />
           {GAMES.map(({ slug, Component }) => (
             <Route key={slug} path={`/${slug}`} element={<Component />} />
