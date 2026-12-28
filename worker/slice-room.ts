@@ -486,7 +486,7 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
     const room = this.room!;
     this.clearCategory();
     room.phase = "turns";
-    if (countdown) room.startsAt = Date.now() + countdown * 1000;
+    if (countdown) room.startsAt = Date.now() + this.countdown(countdown * 1000);
     room.foundBy = Array(getCategory(room.categoryIds[room.round])?.answers.length ?? 0).fill(null);
     // First category: random order. After that, lowest total first, with ties in random order.
     const shuffled = shuffle(room.players);

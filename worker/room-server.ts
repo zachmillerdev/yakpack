@@ -471,6 +471,11 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     return !this.room!.daily && BETWEEN_GAMES.includes(this.room!.phase);
   }
 
+  /** How long a countdown lasts: `ms`, or shorter in the end-to-end tests. */
+  protected countdown(ms: number): number {
+    return Number(this.env.ROOM_COUNTDOWN_MS) || ms;
+  }
+
   private clearReady(): void {
     this.room!.ready = [];
     this.room!.startingAt = null;
@@ -499,7 +504,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     }
     // (Nobody to count down with when you're alone.)
     if (here > 1 && !this.ownCountdown && !isDue(room.startingAt)) {
-      room.startingAt ??= Date.now() + READY_COUNTDOWN_MS;
+      room.startingAt ??= Date.now() + this.countdown(READY_COUNTDOWN_MS);
       return;
     }
     this.clearReady();

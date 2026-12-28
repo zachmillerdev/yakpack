@@ -51,9 +51,11 @@ const dev = spawn(
     "ANTHROPIC_API_KEY:test-key",
     "--var",
     "GOOGLE_CLIENT_SECRET:test-secret",
-    // A Dibs room's round, so its test doesn't wait out a whole minute.
+    // Every room's countdowns, half a second each. And a Dibs room's round, so its test doesn't wait out a whole minute.
     "--var",
     "DIBS_ROUND_SECONDS:3",
+    "--var",
+    "ROOM_COUNTDOWN_MS:500",
   ],
   { stdio: "inherit" },
 );

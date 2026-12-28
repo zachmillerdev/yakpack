@@ -115,6 +115,8 @@ test("a room of one skips the standings", async ({ browser }) => {
 });
 
 test("plays today's Daily hand to its results", async ({ page }) => {
+  // Points land at once, instead of counting up each round (dailies.spec.ts waits for that).
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const started = page.waitForResponse((r) => /\/api\/wildcard\/daily\/[\d-]+\/start$/.test(r.url()));
   await startHand(page);
   const { categories } = (await (await started).json()) as { categories: string[] };

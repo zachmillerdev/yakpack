@@ -59,7 +59,7 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
       asked: [],
       answers: {},
       history: [],
-      revealFast: false,
+      revealFast: !!this.env.ROOM_COUNTDOWN_MS,
       deadline: null,
       gameId: null,
     };

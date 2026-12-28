@@ -67,6 +67,8 @@ These test the screens, the rooms (real WebSockets between players) and the Work
 - `dailies.spec.ts`: every game's Daily with right answers, checking that they count and that the total is the same everywhere. `npm run dailies` runs only this, on the live site's dailies for tomorrow, and keeps screenshots and notes ([automation.md](automation.md#tomorrows-dailies)).
 - `helpers.ts`: a new player (their own browser session and IP), picking from a list, starting today's Daily, and choosing a lobby setting.
 
+Rooms' countdowns (the 3-2-1s, and Betcha's intro) last half a second here, and Wildcard's reveals play on Faster (`ROOM_COUNTDOWN_MS`, set in `serve.mjs`), so the tests aren't mostly waiting. The live site never sets it.
+
 Four run at a time (`workers`; fewer in Safari's engine). Traces aren't recorded normally, since that slows every test down: to look into a failure, run that test again with `npm run e2e -- e2e/<file> --trace on`, then `npx playwright show-trace test-results/<test>/trace.zip` steps through it. In GitHub Actions, the `e2e` job runs them, tries a failed test once more with a trace, and keeps the report and traces for 7 days if it fails again.
 
 ## Testing on a TV

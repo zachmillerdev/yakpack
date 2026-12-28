@@ -345,7 +345,7 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
       marks: [],
       judge: null,
       startsAt: null,
-      deadline: Date.now() + INTRO_MS,
+      deadline: Date.now() + this.countdown(INTRO_MS),
       endedAt: null,
       early: false,
       result: null,
@@ -380,7 +380,7 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
     room.phase = "naming";
     // An open category's judge can rule on answers while they're named.
     if (!getCategory(fo.category)?.answers) fo.judge = this.pickJudge();
-    fo.startsAt = Date.now() + COUNTDOWN_MS;
+    fo.startsAt = Date.now() + this.countdown(COUNTDOWN_MS);
     fo.deadline = fo.startsAt + room.settings.minutes * 60_000;
   }
 
