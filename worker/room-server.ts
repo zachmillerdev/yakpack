@@ -16,6 +16,7 @@ import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { cleanName, MIN_PLAYERS, type ReadyCheck, type RoomJoinError, type SharedMessage } from "../src/lib/rooms/protocol";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import type { Env } from "./env";
+import { savePlaying, type Here } from "./friends";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
 import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 import { USER_HEADER } from "./session";
@@ -66,8 +67,19 @@ export interface RoomState<P extends RoomPlayer> {
   ready?: string[];
   /** Everyone's ready: when the countdown ends and the game starts. */
   startingAt?: number | null;
+  /** The users the host has removed: friends' lists don't offer them this room (they can still use the code). */
+  kicked?: string[];
   /** The game's settings. When they change, everyone has to say they're ready again. */
   settings?: object;
+}
+
+/** What a room says about itself to the Worker (friends.ts). Never sent to a browser: it has user ids. */
+export interface RoomLook {
+  lobby: boolean;
+  max: number;
+  /** `here`: connected right now. */
+  players: { id: string; name: string; userId?: string; here: boolean; left: boolean }[];
+  kicked: string[];
 }
 
 /** What a new room starts with; the game adds the rest (newRoom). */
@@ -119,6 +131,10 @@ export function onePerUser<P extends RoomPlayer>(players: P[]): (P & { userId: s
 /** `P`, `R`, `M`: the game's player, room state and browser messages. */
 export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M extends { type: string }> extends DurableObject<Env> {
   protected room: R | null = null;
+  /** Who the database has as playing here (listPlayers), as saved under "here". */
+  private here: Here = {};
+  /** The last of listPlayers' writes, so each waits for the one before. */
+  private listing: Promise<void> = Promise.resolve();
 
   // ── What each game fills in ──────────────────────────────────────────────
   protected abstract readonly game: RoomGameSlug;
@@ -180,6 +196,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
     ctx.blockConcurrencyWhile(async () => {
       this.room = (await ctx.storage.get<R>("room")) ?? null;
+      this.here = (await ctx.storage.get<Here>("here")) ?? {};
     });
   }
 
@@ -188,6 +205,13 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     const url = new URL(request.url);
     // Is there a room here to join? (The home page's Join box asks every game's rooms: findRoom in room-codes.ts.)
     if (url.pathname === "/open") return openResponse(this.room);
+    // For friends (friends.ts): who's here, and passing on a message to some of them.
+    if (url.pathname === "/look") return this.look();
+    if (url.pathname === "/tell") {
+      const { to, message } = (await request.json()) as { to: string[]; message: object };
+      for (const id of to) for (const ws of this.ctx.getWebSockets(id)) this.tell(ws, message);
+      return new Response("ok");
+    }
     if (url.pathname.endsWith("/init") && request.method === "POST") {
       // (A room that's moved to another game is free again: switching back keeps the code.)
       if (this.room && !this.room.movedTo) return new Response("taken", { status: 409 });
@@ -199,6 +223,8 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
         players: [],
         emptySince: Date.now(),
       });
+      const kicked = (await request.json().catch(() => [])) as string[];
+      if (kicked.length) this.room.kicked = kicked;
       await this.save();
       return new Response("ok");
     }
@@ -398,6 +424,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
         const target = room.players.find((p) => p.id === msg.playerId);
         if (!isHost || !target || target.id === player.id) return false;
         for (const s of this.ctx.getWebSockets(target.id)) this.kick(s);
+        if (target.userId) room.kicked = [...new Set([...(room.kicked ?? []), target.userId])];
         this.removePlayer(target);
         return true;
       }
@@ -407,7 +434,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
         return true;
       case "switchGame": {
         if (!isHost || room.phase !== "lobby") return false;
-        const from = { game: this.game, code: room.code, host: player.name };
+        const from = { game: this.game, code: room.code, host: player.name, kicked: room.kicked };
         const moved = await moveRoom(this.env, this.ctx, from, msg.game);
         if (!moved) return false;
         room.movedTo = moved;
@@ -600,7 +627,9 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
 
   /** Delete the room and everything stored for it. Its code then works like one that was never used. */
   protected async destroy(): Promise<void> {
+    const code = this.room?.code;
     this.room = null;
+    if (code) await this.listPlayers(code, {});
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
   }
@@ -621,6 +650,47 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     ].filter((t): t is number => !!t);
     if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
     else await this.ctx.storage.deleteAlarm();
+    // Nobody waits for it.
+    this.ctx.waitUntil(this.listPlayers(room.code, this.playersHere()));
+  }
+
+  // ── For friends (friends.ts) ─────────────────────────────────────────────
+  private look(): Response {
+    const room = this.room;
+    if (!room || room.movedTo || room.daily) return new Response(null, { status: 404 });
+    const look: RoomLook = {
+      lobby: room.phase === "lobby",
+      max: this.maxPlayers,
+      players: room.players.map((p) => ({ id: p.id, name: p.name, userId: p.userId, here: p.connected, left: !!p.left })),
+      kicked: room.kicked ?? [],
+    };
+    return Response.json(look);
+  }
+
+  /** The users whose friends can join them here. Nobody in a Daily, or once the room's moved to another game. */
+  private playersHere(): Here {
+    const room = this.room!;
+    if (room.daily || room.movedTo) return {};
+    return Object.fromEntries(onePerUser(this.active()).map((p) => [p.userId, p.name]));
+  }
+
+  /** Keep the database's list of who's playing where in step with who's here. A game never stops for it. */
+  private listPlayers(code: string, now: Here): Promise<void> {
+    this.listing = this.listing.then(async () => {
+      const before = this.here;
+      const users = Object.keys(now);
+      if (users.length === Object.keys(before).length && users.every((u) => before[u] === now[u])) return;
+      try {
+        await savePlaying(this.env, this.game, code, before, now);
+        this.here = now;
+        // (Not once the room's been deleted, which this may come after.)
+        if (this.room) await this.ctx.storage.put("here", now);
+      } catch (err) {
+        // The next change tries again.
+        console.error("Couldn't save who's playing", err);
+      }
+    });
+    return this.listing;
   }
 
   // ── Who's here, and telling them ─────────────────────────────────────────

@@ -2,6 +2,8 @@
 // phones are prone to. Shared by every game with rooms (Ballpark, Slice).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bookmarkCookie, type SavedMessage } from "../dbBookmark";
+import { friendsMessage } from "../friends/api";
+import type { FriendsMessage } from "../friends/types";
 import { ensureLatestVersion } from "../version";
 import { ensureSession } from "../session";
 import { serverNow, syncClock } from "./clock";
@@ -23,6 +25,8 @@ export type ServerMessage<View, Err> =
   | { type: "done"; seq: number; ok: boolean }
   /** The room saved the game: the database bookmark to read from from now on (worker/db.ts). */
   | SavedMessage
+  /** Someone here did something about being friends with you. */
+  | FriendsMessage
   | MovedMessage;
 
 export interface RoomConnection<View, Client, Err> {
@@ -308,6 +312,8 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
         } else if (msg.type === "saved") {
           // So the pages opened next (like the results) read a database copy that already has the game.
           document.cookie = bookmarkCookie(msg.bookmark);
+        } else if (msg.type === "friends") {
+          friendsMessage(msg);
         } else if (msg.type === "moved") {
           // This room's done: everyone goes to the other game's room.
           stopped.current = true;

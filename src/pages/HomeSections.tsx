@@ -10,6 +10,8 @@ import { pageData, usedPageData } from "../lib/pageData";
 import { FROM_HOME } from "../lib/daily/useBackToDaily";
 import { ensureSession } from "../lib/session";
 import { CODE_PATTERN, codeIn } from "../lib/rooms/protocol";
+import { useFriends } from "../lib/friends/useFriends";
+import { FriendsLine } from "./FriendRows";
 import styles from "./YakPack.module.css";
 
 type Status = DailyOverview["games"][number]["status"];
@@ -124,6 +126,7 @@ export function PlayWithFriends() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
+  const { friends } = useFriends();
 
   // Back before the room's page has loaded: this page never went away, so it's ready to make another.
   useEffect(() => {
@@ -184,6 +187,7 @@ export function PlayWithFriends() {
           </p>
         )}
       </form>
+      <FriendsLine rooms={friends?.playing ?? []} />
       <form className={styles.joinRow} onSubmit={join} aria-label="Join a game">
         <label htmlFor="home-room-code">Got a code?</label>
         <div>

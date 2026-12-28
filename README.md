@@ -20,6 +20,7 @@ Read the one for what you're changing:
 
 - [Adding a game](docs/adding-a-game.md)
 - [Rooms](docs/rooms.md): multiplayer, TVs, switching games, names
+- [Friends](docs/friends.md): friend requests, joining a friend
 - [Dailies](docs/dailies.md): days, picking, Top %, streaks
 - [The server](docs/server.md): routing, link previews, the database, signing in, errors
 - [Testing](docs/testing.md): unit tests, end-to-end tests, old TV browsers
@@ -33,7 +34,7 @@ Read the one for what you're changing:
 | `src/games/list.ts`     | **The list of games.** The app, the Worker, the tests and the scripts all work from it. `index.ts` adds each page.    |
 | `src/games/<game>/`     | A game: `<Game>.tsx` (its page), `components/`, `pages/`, `lib/`, and its rules as plain code beside them.            |
 | `src/App.tsx`           | Every address on the site.                                                                                            |
-| `src/pages/`            | Pages that aren't a game's: the home page (`YakPack.tsx`, `HomeSections.tsx`), `/tv` (`Tv.tsx`), privacy.             |
+| `src/pages/`            | Pages that aren't a game's: the home page (`YakPack.tsx`, `HomeSections.tsx`), `/tv` (`Tv.tsx`), friends, privacy.    |
 | `src/lib/ui/`           | Interface pieces games share: `ui.module.css` (buttons, panels, inputs), the pick-list box, medals, timer bar, pager. |
 | `src/lib/rooms/`        | The browser's side of rooms: the connection, the lobby's shared pieces, `protocol.ts`, and `tv/`.                     |
 | `src/lib/daily/`        | The browser's side of dailies.                                                                                        |

@@ -4,9 +4,11 @@ import { MAX_PLAYERS, MODES, ROUND_SECONDS, SIZES } from "../settings";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
 import ui from "../../../lib/ui/ui.module.css";
 import { GameSwitch } from "../../../lib/rooms/GameSwitch";
-import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
+import RowEnd from "../../../lib/rooms/RowEnd";
+import YourName from "../../../lib/rooms/YourName";
+import { useRoomFriends } from "../../../lib/friends/useRoomFriends";
 import styles from "../Dibs.module.css";
-import { ReadyBar, ReadyMark } from "../../../lib/rooms/Ready";
+import { ReadyBar } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
 import { type Pending, type Send, dot } from "./roomParts";
@@ -24,6 +26,7 @@ export function Lobby({
   send: Send;
   pending: Pending;
 }) {
+  const friends = useRoomFriends("dibs", room);
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
 
   return (
@@ -59,7 +62,6 @@ export function Lobby({
                   name={p.name}
                   nameClass={styles.playerName}
                   tags={p.isHost && <HostCrown />}
-                  mark={<ReadyMark check={room.ready} id={p.id} />}
                   others={room.players.filter((o) => o.id !== you).map((o) => o.name)}
                   onRename={(name) => send({ type: "rename", name })}
                 />
@@ -70,8 +72,14 @@ export function Lobby({
                   {!p.connected && <span className={styles.tag}>Away</span>}
                 </span>
               )}
-              {p.id !== you && <ReadyMark check={room.ready} id={p.id} space={!isHost} />}
-              {isHost && p.id !== you && <RemovePlayer name={p.name} onRemove={() => send({ type: "kick", playerId: p.id })} />}
+              <RowEnd
+                player={p}
+                you={you}
+                isHost={isHost}
+                ready={room.ready}
+                friends={friends}
+                onRemove={(playerId) => send({ type: "kick", playerId })}
+              />
             </li>
           ))}
         </ul>

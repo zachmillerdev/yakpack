@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import type { Me } from "../lib/apiTypes";
+import { FriendsIcon } from "../lib/friends/icons";
+import { useFriends } from "../lib/friends/useFriends";
 import { fetchMe } from "../lib/session";
 import { isTvBrowser } from "../lib/tvBrowser";
 import styles from "./AccountButton.module.css";
@@ -62,9 +64,12 @@ export default function AccountButton() {
     if (isTvBrowser()) return null;
     return (
       <div className={styles.account}>
-        <a className={styles.signIn} href={`/api/auth/google?return=${encodeURIComponent(here)}`}>
-          Sign in
-        </a>
+        <div className={styles.row}>
+          <FriendsLink />
+          <a className={styles.signIn} href={`/api/auth/google?return=${encodeURIComponent(here)}`}>
+            Sign in
+          </a>
+        </div>
         {failed && (
           <p className={styles.failed} role="alert">
             Sign-in didn't work. Try again.
@@ -94,16 +99,19 @@ export default function AccountButton() {
 
   return (
     <div className={styles.account} ref={menu}>
-      <button
-        className={styles.avatar}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={`Account: ${name || email || "signed in"}`}
-        onClick={() => setOpen(!open)}
-      >
-        {initial}
-      </button>
+      <div className={styles.row}>
+        <FriendsLink />
+        <button
+          className={styles.avatar}
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={`Account: ${name || email || "signed in"}`}
+          onClick={() => setOpen(!open)}
+        >
+          {initial}
+        </button>
+      </div>
       {open && (
         <div className={styles.menu} role="menu">
           <div className={styles.who}>
@@ -142,5 +150,19 @@ export default function AccountButton() {
         </div>
       )}
     </div>
+  );
+}
+
+/** To the Friends page, with a dot while there's a friend request to answer. */
+function FriendsLink() {
+  const waiting = useFriends().friends?.requests.length ?? 0;
+  return (
+    <Link
+      className={`${styles.friends} ${waiting ? styles.waiting : ""}`}
+      to="/friends"
+      aria-label={waiting ? `Friends, ${waiting} friend request${waiting === 1 ? "" : "s"}` : "Friends"}
+    >
+      <FriendsIcon />
+    </Link>
   );
 }

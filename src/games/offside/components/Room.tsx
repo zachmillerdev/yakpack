@@ -16,10 +16,12 @@ import { varMs } from "../lib/var";
 import { RuleBar, bestLine, pickIsOffside, pickSummary, ruleTitle } from "./Parts";
 import ui from "../../../lib/ui/ui.module.css";
 import { GameSwitch, MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
-import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
+import RowEnd from "../../../lib/rooms/RowEnd";
+import YourName from "../../../lib/rooms/YourName";
+import { useRoomFriends } from "../../../lib/friends/useRoomFriends";
 import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import styles from "../Offside.module.css";
-import { ReadyBar, ReadyMark, ReadyScore } from "../../../lib/rooms/Ready";
+import { ReadyBar, ReadyScore } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import RoomCode from "../../../lib/rooms/RoomCode";
 
@@ -104,6 +106,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
 // ── Lobby ─────────────────────────────────────────────────────────────────
 
 function Lobby({ room, you, isHost, send, pending }: { room: RoomView; you: string; isHost: boolean; send: Send; pending: Pending }) {
+  const friends = useRoomFriends("offside", room);
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   return (
     <>
@@ -131,7 +134,6 @@ function Lobby({ room, you, isHost, send, pending }: { room: RoomView; you: stri
                 <YourName
                   name={p.name}
                   tags={p.isHost && <HostCrown />}
-                  mark={<ReadyMark check={room.ready} id={p.id} />}
                   others={room.players.filter((o) => o.id !== you).map((o) => o.name)}
                   onRename={(name) => send({ type: "rename", name })}
                 />
@@ -142,8 +144,14 @@ function Lobby({ room, you, isHost, send, pending }: { room: RoomView; you: stri
                   {!p.connected && <span className={styles.tag}>Away</span>}
                 </span>
               )}
-              {p.id !== you && <ReadyMark check={room.ready} id={p.id} space={!isHost} />}
-              {isHost && p.id !== you && <RemovePlayer name={p.name} onRemove={() => send({ type: "kick", playerId: p.id })} />}
+              <RowEnd
+                player={p}
+                you={you}
+                isHost={isHost}
+                ready={room.ready}
+                friends={friends}
+                onRemove={(playerId) => send({ type: "kick", playerId })}
+              />
             </li>
           ))}
         </ul>

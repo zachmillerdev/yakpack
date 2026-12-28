@@ -1,6 +1,7 @@
 import type { PublicPlayer } from "../protocol";
 import Medal, { medalPlaces } from "../../../lib/ui/Medal";
-import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
+import RowEnd, { type RowEndProps } from "../../../lib/rooms/RowEnd";
+import YourName from "../../../lib/rooms/YourName";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Standings.module.css";
 import { ReadyMark } from "../../../lib/rooms/Ready";
@@ -15,8 +16,8 @@ interface Props {
   title?: string;
   /** Show who has locked in a guess (during a question). */
   showAnswered?: boolean;
-  /** Host-only: remove a player. */
-  onKick?: (id: string) => void;
+  /** In the lobby: what each player's row ends with (RowEnd.tsx). */
+  rowEnd?: Omit<RowEndProps, "player">;
   /** In the lobby: list players in join order, without ranks or scores. */
   lobby?: boolean;
   /** At the end: gold, silver and bronze medals instead of rank numbers for the top 3 (ties share a medal). */
@@ -34,7 +35,7 @@ export default function Standings({
   outOf,
   title = "Scoreboard",
   showAnswered,
-  onKick,
+  rowEnd,
   lobby,
   medals,
   onRename,
@@ -61,7 +62,6 @@ export default function Standings({
                 name={p.name}
                 nameClass={styles.name}
                 tags={p.isHost && <HostCrown />}
-                mark={<ReadyMark check={ready} id={p.id} />}
                 others={players.filter((o) => o.id !== you).map((o) => o.name)}
                 onRename={onRename}
               />
@@ -80,8 +80,7 @@ export default function Standings({
                 {outOf ? <span className={styles.outOf}>/{outOf}</span> : null}
               </span>
             )}
-            {lobby && p.id !== you && <ReadyMark check={ready} id={p.id} space={!onKick} />}
-            {onKick && p.id !== you && <RemovePlayer name={p.name} onRemove={() => onKick(p.id)} />}
+            {rowEnd && <RowEnd player={p} {...rowEnd} />}
           </li>
         ))}
       </ol>

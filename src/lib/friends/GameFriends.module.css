@@ -1,0 +1,51 @@
+/* The rooms friends are in, on a game's page (GameFriends.tsx), in the game's colours. */
+.rooms {
+  list-style: none;
+  margin: 12px 0 16px;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.rooms li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.who b {
+  display: block;
+  font-weight: 600;
+}
+
+.who small,
+.full {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+/* (The whole height of the row to tap.) */
+.join {
+  align-self: stretch;
+  flex: none;
+  padding: 0 0 0 16px;
+  border: 0;
+  background: none;
+  color: var(--amber);
+  font: 700 0.95rem var(--f-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.join:hover {
+  text-decoration: underline;
+}

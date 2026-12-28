@@ -9,6 +9,51 @@
   align-items: flex-end;
 }
 
+/* The friends icon beside it, as tall as it is. */
+.row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.friends {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 34px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.friends:hover {
+  border-color: var(--butter);
+}
+
+.friends svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.waiting::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e5533b;
+}
+
 .signIn {
   padding: 7px 16px;
   border: 1px solid var(--line);
@@ -46,6 +91,7 @@
 }
 
 .avatar:focus-visible,
+.friends:focus-visible,
 .signIn:focus-visible,
 .danger:focus-visible,
 .keep:focus-visible,

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import DailyCard from "./DailyCard";
 import { newRoom } from "../../../lib/rooms/newRoom";
+import GameFriends from "../../../lib/friends/GameFriends";
 import RecentGames from "../../../lib/ui/RecentGames";
 import { CODE_PATTERN, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadName, saveName } from "../lib/storage";
@@ -59,6 +60,7 @@ export default function Home({ message, onEnterRoom }: Props) {
       </div>
       <section className={`${ui.panel} ${styles.play}`}>
         <h2 className={ui.panelTitle}>Play with friends</h2>
+        <GameFriends game="ballpark" onJoin={(c) => onEnterRoom(c, needName())} />
         <div className={ui.stack}>
           <div>
             <label className={ui.label} htmlFor="player-name">

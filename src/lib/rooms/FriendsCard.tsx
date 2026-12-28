@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { loadLeftRoom, loadName, saveName } from "./tickets";
 import { newRoom } from "./newRoom";
+import GameFriends from "../friends/GameFriends";
 import type { RoomGameSlug } from "../../games/list";
 import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName, codeIn } from "./protocol";
 import ui from "../ui/ui.module.css";
@@ -58,6 +59,7 @@ export default function FriendsCard({ game, titleClass, message, onEnterRoom }: 
   return (
     <section className={ui.panel}>
       <h2 className={titleClass}>Play with friends</h2>
+      <GameFriends game={game} onJoin={(c) => onEnterRoom(c, needName())} />
       <div className={styles.stack}>
         <div>
           <label className={ui.label} htmlFor={`${game}-name`}>

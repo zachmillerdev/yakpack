@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { codeIn } from "../../../lib/rooms/protocol";
 import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
 import { newRoom } from "../../../lib/rooms/newRoom";
+import GameFriends from "../../../lib/friends/GameFriends";
 import RecentGames from "../../../lib/ui/RecentGames";
 import TodaysPie from "./TodaysPie";
 import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../protocol";
@@ -57,6 +58,7 @@ export default function Home({ message, onEnterRoom }: Props) {
       <TodaysPie className={styles.homeDaily} />
       <section className={`${ui.panel} ${styles.homePlay}`}>
         <h2 className={`${ui.panelTitle} ${styles.plainTitle}`}>Play with friends</h2>
+        <GameFriends game="slice" onJoin={(c) => onEnterRoom(c, needName())} />
         <div className={styles.ways}>
           <div className={ui.stack}>
             <div>

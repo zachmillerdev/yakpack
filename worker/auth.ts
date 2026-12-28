@@ -18,6 +18,7 @@
 //   (A browser signed in as another account gets a new user instead.)
 import type { Env } from "./env";
 import { json } from "./http";
+import { mergeFriends } from "./friends";
 import { currentUser, endSession, forgetCachedSession, newId, newSession, type User } from "./session";
 
 const GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -226,7 +227,7 @@ async function signIn(request: Request, env: Env, claims: GoogleClaims): Promise
 }
 
 /**
- * Move everything one user has (`from`, a guest) to another (`to`): games, Daily plays, votes, Think Twice progress and Her name lists.
+ * Move everything one user has (`from`, a guest) to another (`to`): games, Daily plays, votes, Think Twice progress, Her name lists and friends.
  * Where both have the same thing (the same day's Daily, say), `to`'s stays. `from` then points to `to`
  * (users.merged_into), so its old sessions sign in as `to`. Foreign keys are checked at the end of the transaction,
  * since a game's players and guesses move one table at a time.
@@ -245,13 +246,14 @@ export function mergeStatements(env: Env, from: string, to: string): D1PreparedS
     ...move("category_votes"),
     ...move("think_twice_progress"),
     ...move("her_name_named"),
+    ...mergeFriends(env, from, to),
     db.prepare("UPDATE users SET merged_into = ? WHERE id = ?").bind(to, from),
   ];
 }
 
 /**
  * POST /api/auth/delete: delete the account this browser is signed in to, and everything only it has: its Google
- * details, sessions, Daily games, scores, votes and lists. Games with friends stay for the friends, under the name typed
+ * details, sessions, Daily games, scores, votes, lists and friends. Games with friends stay for the friends, under the name typed
  * in the room. Its user row stays too, emptied: those games point to it, and so may one being played right now.
  */
 export async function deleteAccount(request: Request, env: Env): Promise<Response> {
@@ -267,9 +269,11 @@ export async function deleteAccount(request: Request, env: Env): Promise<Respons
     ...["daily_plays", "category_votes", "think_twice_progress", "her_name_named", "sessions"].map((table) =>
       mine(`DELETE FROM ${table} WHERE user_id = ?`),
     ),
+    mine("DELETE FROM friendships WHERE from_user = ?1 OR to_user = ?1"),
+    mine("DELETE FROM playing WHERE user_id = ?"),
     // Guests that became part of it (mergeStatements) have nothing left but their sessions, which sign in as it.
     mine("DELETE FROM users WHERE merged_into = ?"),
-    mine("UPDATE users SET google_sub = NULL, email = NULL, account_name = NULL, display_name = NULL WHERE id = ?"),
+    mine("UPDATE users SET google_sub = NULL, email = NULL, account_name = NULL, display_name = NULL, hide_playing = 0 WHERE id = ?"),
   ]);
   return json({ ok: true }, 200, { "set-cookie": await endSession(request, env) });
 }

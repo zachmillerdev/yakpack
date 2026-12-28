@@ -131,6 +131,15 @@ namespace_id = "1007"
   limit = 60
   period = 60
 
+# Each visitor can send, answer or cancel at most 30 friend requests per minute.
+[[ratelimits]]
+name = "FRIENDS_LIMITER"
+namespace_id = "1008"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
 # The site's database (Cloudflare D1, which is SQLite). Tables are created by the files in migrations/.
 [[d1_databases]]
 binding = "DB"

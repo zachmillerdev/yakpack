@@ -36,7 +36,7 @@ Set `rooms: true`. How rooms work: [rooms.md](rooms.md).
 1. `src/games/<slug>/protocol.ts`: its messages and what everyone sees. Shared ones come from `src/lib/rooms/protocol.ts`.
 2. `worker/<slug>-room.ts`: a class extending `RoomServer`. The abstract members are what it has to fill in.
 3. In `wrangler.toml`: a Durable Object binding named `<SLUG>_ROOMS`, and a **new** migration with the class. Export the class from `worker/index.ts`, and add the binding to `worker/env.ts` and `worker/room-codes.ts`.
-4. The browser: `src/lib/rooms/FriendsCard.tsx` for the game's page, `useRoomSocket.ts` for the connection, `GameSwitch`, `RoomCode` and `YourName` in the lobby, and `RoomFooter` at the bottom of every screen.
+4. The browser: `src/lib/rooms/FriendsCard.tsx` for the game's page, `useRoomSocket.ts` for the connection, `GameSwitch`, `RoomCode`, `YourName` and `RowEnd` in the lobby, and `RoomFooter` at the bottom of every screen.
 5. A TV screen, `components/Tv.tsx`, added to `SCREENS` and `CARDS` in `src/pages/Tv.tsx`, and a logo in `src/lib/rooms/logos.tsx`.
 
 `worker/rooms.test.ts` then tests everything shared on it.

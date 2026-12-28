@@ -21,6 +21,7 @@ import { FRIENDS_QUESTIONS, getDailyQuestion, getPlayer, pickPoints, roundOf, st
 import { GAME as OFFSIDE, STAT_KEYS } from "../src/games/offside/settings";
 import { bestMissed, gridById, scoringGrid, wordPoints } from "./dibs-data";
 import { DAILY_SECONDS } from "../src/games/dibs/settings";
+import { isDefaultName } from "../src/lib/rooms/names";
 import type { Env } from "./env";
 import { newId, type User } from "./session";
 import { topPercent } from "../src/lib/daily/daily";
@@ -70,7 +71,9 @@ export async function saveBallparkGame(
       db
         .prepare("INSERT INTO game_players (game_id, user_id, display_name, score, place) VALUES (?, ?, ?, ?, ?)")
         .bind(id, p.userId, p.name, p.score, place[i]),
-      ...(game.keepDisplayNames ? [] : [db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId)]),
+      ...(game.keepDisplayNames || isDefaultName(p.name)
+        ? []
+        : [db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId)]),
     ]),
     ...game.questions.flatMap((q, position) => [
       db
@@ -119,7 +122,9 @@ export async function saveGameSummary(
       db
         .prepare("INSERT INTO game_players (game_id, user_id, display_name, score, place) VALUES (?, ?, ?, ?, ?)")
         .bind(id, p.userId, p.name, p.score, place[i]),
-      ...(game.keepDisplayNames ? [] : [db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId)]),
+      ...(game.keepDisplayNames || isDefaultName(p.name)
+        ? []
+        : [db.prepare("UPDATE users SET display_name = ? WHERE id = ?").bind(p.name, p.userId)]),
     ]),
     ...extra(id),
   ]);

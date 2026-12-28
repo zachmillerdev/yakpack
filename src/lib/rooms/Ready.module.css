@@ -29,22 +29,11 @@
   stroke-linejoin: round;
 }
 
-/* At the end of a player's row, before its button if it has one. */
+/* At the end of a player's row. */
 .at {
   display: inline-flex;
   flex: none;
   margin-left: auto;
-}
-
-/* (As specific as the button's own margin in YourName.module.css, plus one.) */
-.at.at.at + button {
-  margin-left: 0;
-}
-
-/* That button, and the gap before it. */
-.space::after {
-  content: "";
-  width: 44px;
 }
 
 .score {
