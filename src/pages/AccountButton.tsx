@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import type { Me } from "../lib/apiTypes";
 import { fetchMe } from "../lib/session";
 import { isTvBrowser } from "../lib/tvBrowser";
@@ -15,10 +15,13 @@ export default function AccountButton() {
   const [open, setOpen] = useState(false);
   // Deleting the account asks first, in the menu.
   const [deleting, setDeleting] = useState<"ask" | "busy" | "failed" | null>(null);
+  // Signing out didn't work, so you still are signed in.
+  const [stuck, setStuck] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const { pathname, search } = useLocation();
   const params = new URLSearchParams(search);
-  const failed = params.get("signin") === "failed";
+  const navigate = useNavigate();
+  const [failed] = useState(params.get("signin") === "failed");
   params.delete("signin");
   const here = `${pathname}${params.size ? `?${params}` : ""}`;
 
@@ -29,6 +32,11 @@ export default function AccountButton() {
       cancelled = true;
     };
   }, []);
+
+  // Said once: not again after a reload.
+  useEffect(() => {
+    if (failed) void navigate(here, { replace: true });
+  }, [failed, here, navigate]);
 
   // Close the menu on a click elsewhere, or Escape.
   useEffect(() => {
@@ -48,6 +56,7 @@ export default function AccountButton() {
   // Nothing until we know, so the button doesn't flash from one to the other. (null is an answer: someone new.)
   if (me === undefined) return null;
   if (!open && deleting) setDeleting(null);
+  if (!open && stuck) setStuck(false);
 
   if (!me?.account) {
     if (isTvBrowser()) return null;
@@ -65,16 +74,21 @@ export default function AccountButton() {
     );
   }
 
-  const { name, email } = me.account;
-  const initial = (name || email || "?").trim().charAt(0).toUpperCase();
+  const { email } = me.account;
+  const name = me.account.name?.trim();
+  // (Its first whole character: an emoji is two in a string.)
+  const initial = ([...(name || email || "?")][0] ?? "?").toUpperCase();
   const signOut = async () => {
-    await fetch("/api/auth/signout", { method: "POST" }).catch(() => {});
-    window.location.reload();
+    setStuck(false);
+    const res = await fetch("/api/auth/signout", { method: "POST" }).catch(() => null);
+    if (res?.ok) window.location.reload();
+    else setStuck(true);
   };
   const deleteAccount = async () => {
     setDeleting("busy");
     const res = await fetch("/api/auth/delete", { method: "POST" }).catch(() => null);
-    if (res?.ok) window.location.reload();
+    // (401: signed out already, in another tab.)
+    if (res?.ok || res?.status === 401) window.location.reload();
     else setDeleting("failed");
   };
 
@@ -85,7 +99,7 @@ export default function AccountButton() {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Account: ${name ?? email ?? "signed in"}`}
+        aria-label={`Account: ${name || email || "signed in"}`}
         onClick={() => setOpen(!open)}
       >
         {initial}
@@ -98,6 +112,11 @@ export default function AccountButton() {
           </div>
           {!deleting ? (
             <>
+              {stuck && (
+                <p className={styles.stuck} role="alert">
+                  That didn't work. Try again.
+                </p>
+              )}
               <button className={styles.item} role="menuitem" type="button" onClick={signOut}>
                 Sign out
               </button>

@@ -23,8 +23,13 @@
   border-color: var(--butter);
 }
 
+/* (On its own card: on a phone it's over the tagline.) */
 .failed {
   margin: 6px 0 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
   font-size: 0.8rem;
   color: #ff9a87;
 }
@@ -95,6 +100,12 @@
 
 .item:hover {
   background: var(--sky);
+}
+
+.stuck {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 0.86rem;
 }
 
 .quiet {

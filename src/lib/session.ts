@@ -20,9 +20,12 @@ export function ensureSession(): Promise<Answer> {
   return pending;
 }
 
-/** GET /api/me once per page load: who this browser is, or null if it isn't anyone yet (it makes no one). Undefined if it failed. */
+/** GET /api/me once per page load: who this browser is, or null if it isn't anyone yet (it makes no one). Undefined if it failed, and asked again next time. */
 export function fetchMe(): Promise<Answer> {
-  looked ??= pending ?? ask("GET");
+  looked ??= (pending ?? ask("GET")).then((me) => {
+    if (me === undefined) looked = null;
+    return me;
+  });
   return looked;
 }
 
