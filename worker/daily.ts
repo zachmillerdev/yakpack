@@ -150,7 +150,7 @@ export async function getDay(env: Env, g: DailyGame, day: string): Promise<Daily
 
 // ── Counts (for percentiles) ─────────────────────────────────────────────
 
-/** A day's score counts, kept for a minute per Worker instance so busy results pages don't re-read them every time. */
+/** A day's score counts, bots' too (bots.ts), kept for a minute per Worker instance so busy results pages don't re-read them every time. */
 const countsCache = new Map<string, { at: number; slots: Map<number, ScoreCounts> }>();
 export const COUNTS_TTL_MS = 60_000;
 
@@ -158,7 +158,12 @@ export async function dayCounts(env: Env, game: string, day: string, fresh = fal
   const key = `${game}:${day}`;
   const hit = countsCache.get(key);
   if (hit && !fresh && Date.now() - hit.at < COUNTS_TTL_MS) return hit.slots;
-  const { results } = await env.DB.prepare("SELECT slot, score, n FROM daily_counts WHERE game = ? AND day = ?")
+  const { results } = await env.DB.prepare(
+    `SELECT slot, score, SUM(n) AS n FROM (
+       SELECT slot, score, n FROM daily_counts WHERE game = ?1 AND day = ?2
+       UNION ALL SELECT slot, score, n FROM daily_bot_counts WHERE game = ?1 AND day = ?2
+     ) GROUP BY slot, score`,
+  )
     .bind(game, day)
     .all<{ slot: number; score: number; n: number }>();
   const slots = new Map<number, ScoreCounts>();
@@ -334,9 +339,14 @@ export async function leftovers(env: Env, g: DailyGame, user: User | null): Prom
       .all<PlayRow & { number: number }>(),
     user
       ? env.DB.prepare(
-          `SELECT c.day, c.score, c.n FROM daily_counts c
-             JOIN daily_plays p ON p.game = c.game AND p.day = c.day AND p.user_id = ? AND p.finished_at IS NOT NULL
-            WHERE c.game = ? AND c.slot = -1`,
+          // Real players' and the bots'. CROSS JOIN starts from your own days, not every day of the game.
+          ["daily_counts", "daily_bot_counts"]
+            .map(
+              (table) =>
+                `SELECT c.day, c.score, c.n FROM daily_plays p CROSS JOIN ${table} c ON c.game = p.game AND c.day = p.day AND c.slot = -1
+                  WHERE p.user_id = ?1 AND p.game = ?2 AND p.finished_at IS NOT NULL`,
+            )
+            .join(" UNION ALL "),
         )
           .bind(user.id, g.game)
           .all<{ day: string; score: number; n: number }>()

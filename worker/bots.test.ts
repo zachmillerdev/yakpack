@@ -1,0 +1,122 @@
+// The dailies' made-up players (bots.ts): their scores look like real players', and they count as
+// players everywhere.
+import { env } from "cloudflare:test";
+import { beforeEach, describe, expect, it } from "vitest";
+import { DAILY_GAMES } from "../src/games/list";
+import type { DailyResults, DailyToday } from "../src/lib/apiTypes";
+import { addDays, dailyDay } from "../src/lib/daily/daily";
+import { addBots, botPlays, countPlays, FEWEST_BOTS, MOST_BOTS, namedHer } from "./bots";
+import { call, newGuest } from "./test/helpers";
+
+/** Days each game's bots can play: the items, and the middle and spread of real totals on days like them. */
+const DAYS: [game: string, itemIds: string[], middle: [number, number], best: number][] = [
+  ["slice", ["populous-countries", "biggest-states", "spoken-languages", "olympic-golds", "visited-countries"], [180, 330], 500],
+  ["ballpark", ["iq:130", "iq:115", "iq:120", "iq:125", "iq:110"], [200, 400], 500],
+  ["dibs", ["5-weather-82"], [55, 130], 400],
+  ["wildcard", ["mammal", "bird", "fish", "reptile", "insect"], [130, 220], 500],
+  ["her-name", ["singers", "letter-m", "scientists"], [18, 42], 400],
+  ["offside", ["wins-only-defenders"], [200, 1700], 2500],
+];
+
+const total = (scores: number[]) => scores.reduce((sum, s) => sum + s, 0);
+const sortedTotals = (plays: number[][]) => plays.map(total).sort((a, b) => a - b);
+
+describe("bot scores", () => {
+  it("has bots for every game with a daily", () => {
+    expect(DAYS.map(([game]) => game).sort()).toEqual(DAILY_GAMES.map((g) => g.slug).sort());
+  });
+
+  it.each(DAYS)("%s: about 100 whole scores, spread out around what real players get", (game, itemIds, [low, high], best) => {
+    const middles = [];
+    for (let i = 0; i < 10; i++) {
+      const plays = botPlays(game, `day ${i}`, itemIds)!;
+      expect(plays.length).toBeGreaterThanOrEqual(FEWEST_BOTS);
+      expect(plays.length).toBeLessThanOrEqual(MOST_BOTS);
+      for (const scores of plays) {
+        expect(scores).toHaveLength(itemIds.length);
+        expect(scores.every((s) => Number.isInteger(s) && s >= 0)).toBe(true);
+      }
+      const totals = sortedTotals(plays);
+      expect(totals.at(-1)).toBeLessThanOrEqual(best);
+      expect(new Set(totals).size).toBeGreaterThan(15);
+      middles.push(totals[Math.floor(totals.length / 2)]);
+    }
+    const middle = total(middles) / middles.length;
+    expect(middle).toBeGreaterThan(low);
+    expect(middle).toBeLessThan(high);
+  });
+
+  it("is the same every time for a day, and different on another", () => {
+    const play = (day: string) => botPlays("wildcard", day, ["mammal", "bird"]);
+    expect(play("2026-12-28")).toEqual(play("2026-12-28"));
+    expect(play("2026-12-28")).not.toEqual(play("2026-12-29"));
+  });
+
+  it("leaves out a day it can't play", () => {
+    expect(botPlays("slice", "2026-12-28", ["no-such-category"])).toBeNull();
+  });
+});
+
+describe("adding them", () => {
+  const today = dailyDay();
+  beforeEach(async () => {
+    await env.DB.batch(["daily_bot_counts", "daily_counts", "daily_plays", "daily"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    // A past day, today, and one too far ahead.
+    for (const [i, day] of [addDays(today, -30), today, addDays(today, 5)].entries())
+      await env.DB.prepare("INSERT INTO daily (game, day, number, item_ids, created_at) VALUES ('dibs', ?, ?, '[\"5-weather-82\"]', 0)")
+        .bind(day, i + 1)
+        .run();
+  });
+
+  const saved = async () =>
+    (await env.DB.prepare("SELECT day, SUM(n) AS n FROM daily_bot_counts WHERE slot = -1 GROUP BY day ORDER BY day").all()).results;
+
+  it("fills past days and today, once", async () => {
+    await addBots(env);
+    const first = await saved();
+    expect(first).toEqual([addDays(today, -30), today].map((day) => ({ day, n: botPlays("dibs", day, ["5-weather-82"])!.length })));
+    await addBots(env);
+    expect(await saved()).toEqual(first);
+  });
+
+  it("gives the first real player a Top %, and counts as players", async () => {
+    await addBots(env);
+    const bots = botPlays("dibs", today, ["5-weather-82"])!.length;
+    const { cookie } = await newGuest();
+    const get = async <T>(path: string) => (await (await call(path, { cookie })).json()) as T;
+    expect((await get<DailyToday>("/api/dibs/daily")).players).toBe(bots);
+    await call(`/api/dibs/daily/${today}/finish`, { method: "POST", cookie, body: JSON.stringify({ words: ["hail"] }) });
+
+    const { players, play } = await get<DailyToday>("/api/dibs/daily");
+    expect(players).toBe(bots + 1);
+    // One word loses to all of them.
+    expect(play!.top).toBe(100);
+    const results = await get<Extract<DailyResults, { status: "finished" }>>(`/api/dibs/daily/${today}/results`);
+    expect(total(results.counts.map(([, n]) => n))).toBe(bots + 1);
+    const [game] = await get<{ topPercent: number }[]>("/api/me/games?type=dibs");
+    expect(game.topPercent).toBe(100);
+    const past = await get<{ day: string; play: { top: number } | null }[]>("/api/dibs/daily/leftovers");
+    expect(past.find((d) => d.day === today)!.play!.top).toBe(100);
+  });
+});
+
+it("names the Woman of the day about as often as real players do", () => {
+  const days = Array.from({ length: 60 }, (_, i) => namedHer(`day ${i}`, 100));
+  expect(total(days) / days.length).toBeGreaterThan(8);
+  expect(total(days) / days.length).toBeLessThan(17);
+});
+
+it("counts each score in each slot, with the total in -1", () => {
+  expect(
+    countPlays([
+      [10, 20],
+      [20, 10],
+    ]),
+  ).toEqual([
+    [-1, 30, 2],
+    [0, 10, 1],
+    [1, 20, 1],
+    [0, 20, 1],
+    [1, 10, 1],
+  ]);
+});

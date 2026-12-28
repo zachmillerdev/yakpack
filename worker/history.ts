@@ -128,11 +128,20 @@ export async function saveGameSummary(
 
 // ── Reading ───────────────────────────────────────────────────────────────
 
+/** For myGames: how many of a daily's players, bots too, have a total higher than, the same as or lower than yours. */
+const dailyPlayers = (compare: ">" | "=" | "<") =>
+  `CASE WHEN m.mode = 'daily' THEN ${["daily_counts", "daily_bot_counts"]
+    .map(
+      (table) =>
+        `(SELECT COALESCE(SUM(c.n), 0) FROM ${table} c WHERE c.game = m.game_type AND c.day = m.day AND c.slot = -1 AND c.score ${compare} m.score)`,
+    )
+    .join(" + ")} END`;
+
 /** GET /api/me/games: the visitor's most recent finished games of one kind (Ballpark unless `?type=` says). */
 export async function myGames(env: Env, user: User, gameType = "ballpark"): Promise<MyGame[]> {
   const { results } = await env.DB.prepare(
     // For daily games, also how many of that day's players scored higher, the same and lower, to work out "Top N%"
-    // (topPercent, the same as the results page), from the day's score counts (daily_counts, slot -1: totals). Each
+    // (topPercent, the same as the results page), from the day's score counts (slot -1: totals), the bots' too. Each
     // daily play is its own game, marked in its settings JSON. CROSS JOIN starts from your own games (by the
     // game_players_by_user index), not every game of the kind.
     `WITH mine AS (
@@ -146,9 +155,9 @@ export async function myGames(env: Env, user: User, gameType = "ballpark"): Prom
      )
      SELECT m.id, m.game_type, m.settings, m.finished_at, m.score, m.place,
             (SELECT COUNT(*) FROM game_players p WHERE p.game_id = m.id) AS player_count,
-            CASE WHEN m.mode = 'daily' THEN (SELECT COALESCE(SUM(c.n), 0) FROM daily_counts c WHERE c.game = m.game_type AND c.day = m.day AND c.slot = -1 AND c.score > m.score) END AS daily_higher,
-            CASE WHEN m.mode = 'daily' THEN (SELECT COALESCE(SUM(c.n), 0) FROM daily_counts c WHERE c.game = m.game_type AND c.day = m.day AND c.slot = -1 AND c.score = m.score) END AS daily_same,
-            CASE WHEN m.mode = 'daily' THEN (SELECT COALESCE(SUM(c.n), 0) FROM daily_counts c WHERE c.game = m.game_type AND c.day = m.day AND c.slot = -1 AND c.score < m.score) END AS daily_lower
+            ${dailyPlayers(">")} AS daily_higher,
+            ${dailyPlayers("=")} AS daily_same,
+            ${dailyPlayers("<")} AS daily_lower
        FROM mine m
       ORDER BY m.finished_at DESC`,
   )
