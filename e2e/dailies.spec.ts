@@ -96,7 +96,7 @@ class Play {
     expect(results.total).toBe(expected);
     expect(results.items.reduce((sum, item) => sum + item.score, 0)).toBe(expected);
     await expect(page.getByText(expected.toLocaleString("en-US"), { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Share" }).click();
+    await page.getByRole("button", { name: "Share", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-shared", /\S/);
     const shared = (await page.locator("html").getAttribute("data-shared"))!;
     // Offside shares its picks, not a total.
