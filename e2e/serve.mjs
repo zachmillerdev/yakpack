@@ -53,7 +53,7 @@ const dev = spawn(
     "GOOGLE_CLIENT_SECRET:test-secret",
     // A Dibs room's round, so its test doesn't wait out a whole minute.
     "--var",
-    "DIBS_ROUND_SECONDS:10",
+    "DIBS_ROUND_SECONDS:3",
   ],
   { stdio: "inherit" },
 );

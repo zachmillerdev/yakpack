@@ -27,7 +27,7 @@ function roomGrid(page: Page): Promise<PublicGrid> {
 const plainWords = (grid: PublicGrid) => grid.words.filter((w) => w !== grid.hidden).sort((a, b) => a.length - b.length);
 
 test("two players race for words in a room, and see the standings", async ({ browser }) => {
-  // A round lasts 10 seconds here, on the room's own clock (DIBS_ROUND_SECONDS in serve.mjs).
+  // A round lasts 3 seconds here, on the room's own clock (DIBS_ROUND_SECONDS in serve.mjs).
   test.setTimeout(60_000);
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);
