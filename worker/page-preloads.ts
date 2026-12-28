@@ -111,6 +111,12 @@ function filesOf(fetchFile: (url: URL) => Promise<Response>, request: Request): 
   return pageFiles;
 }
 
+/**
+ * Whether this is Safari's engine: Safari itself, and every browser on an iPhone or iPad. It never hands a preloaded API
+ * answer to the page's own request (seen in Safari 26 too), so preloading one only asks for it twice. Code and styles are fine.
+ */
+const isSafari = (request: Request) => /AppleWebKit\/(?!.*Chrom(e|ium)\/)/.test(request.headers.get("user-agent") ?? "");
+
 /** The <link> tags for the page at this request's address: its code and styles, and the API answers it asks for. */
 export async function preloadTags(request: Request, fetchFile: (url: URL) => Promise<Response>): Promise<string> {
   const { code, api } = preloadsFor(new URL(request.url).pathname);
@@ -123,6 +129,6 @@ export async function preloadTags(request: Request, fetchFile: (url: URL) => Pro
         ? `<link rel="preload" as="style" href="${f}" crossorigin />`
         : `<link rel="modulepreload" href="${f}" crossorigin />`,
     ),
-    ...api.map((a) => `<link rel="preload" as="fetch" href="${a.replace(/&/g, "&amp;")}" crossorigin />`),
+    ...(isSafari(request) ? [] : api).map((a) => `<link rel="preload" as="fetch" href="${a.replace(/&/g, "&amp;")}" crossorigin />`),
   ].join("\n    ");
 }
