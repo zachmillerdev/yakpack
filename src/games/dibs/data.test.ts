@@ -48,6 +48,7 @@ describe("Dibs' data", () => {
       food: ["piano", "comet"],
       colors: ["drum", "tuba"],
       body: ["comet", "tractor"],
+      health: ["rasher"], // a slice of bacon
     };
     for (const [theme, list] of Object.entries(must)) for (const w of list) expect(themeWords[theme], `${theme}: ${w}`).toContain(w);
     for (const [theme, list] of Object.entries(mustNot)) for (const w of list) expect(themeWords[theme], `${theme}: ${w}`).not.toContain(w);
