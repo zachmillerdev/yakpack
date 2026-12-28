@@ -1,0 +1,46 @@
+# Two looks at the end-to-end tests that would be too slow for every pull request, ready for Claude's weekly run (Sundays,
+# 4 am in Chicago), which reads what failed and fixes it (.claude/skills/weekly/SKILL.md). Nothing waits for these.
+name: Weekly tests
+
+on:
+  schedule:
+    - cron: "17 7 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # In Safari's engine, which every browser on an iPhone uses. Everywhere else they run in Chrome.
+  safari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npm run e2e
+        env:
+          SAFARI: "1"
+
+  # The usual tests five times over, with no second tries, so one that only fails now and then shows.
+  repeat:
+    strategy:
+      fail-fast: false
+      matrix:
+        time: [1, 2, 3, 4, 5]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- --retries=0

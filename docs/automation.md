@@ -27,10 +27,12 @@ A pull request that changes how something looks shows it before and after, with 
 Claude looks after the site on its own in three tasks in Claude's cloud. Each one's whole prompt is to run a skill, so changing what it does is a pull request:
 
 - **Nightly** (`.claude/skills/nightly/SKILL.md`): reads the errors and failed checks, plays tomorrow's dailies on its own copy of the site, and fixes what it finds.
-- **Weekly** (`.claude/skills/weekly/SKILL.md`): plays every game, updates old Slice numbers and packages, adds missing tests, and sums up the week.
+- **Weekly** (`.claude/skills/weekly/SKILL.md`): plays every game, tries to break one other part of the site (accounts, getting into a room, the TV, or history and results, in turn), fixes what the weekly tests found, checks 15 facts (`scripts/pick-facts.mjs`), updates old Slice numbers and packages, looks at what pages download (`scripts/page-sizes.mjs`), adds missing tests, and sums up the week.
 - **Crash** (`.claude/skills/crash/SKILL.md`): starts when the site opens an issue labelled `crash`, not at a set time.
 
-Pause them, or read what each run did, at [claude.ai/code/routines](https://claude.ai/code/routines).
+**Weekly tests** (`.github/workflows/weekly-tests.yml`) run on GitHub a few hours before the weekly run, for free: the end-to-end tests in Safari's engine, and five times over in Chrome to find the ones that only fail now and then.
+
+Pause the tasks, or read what each run did, at [claude.ai/code/routines](https://claude.ai/code/routines).
 
 Their cloud environment needs:
 

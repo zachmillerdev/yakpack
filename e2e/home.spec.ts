@@ -92,7 +92,7 @@ test("a page opened directly gets its code and data at once, each asked for once
     expect(html, path).toContain('rel="modulepreload"');
     // …and nothing's downloaded twice (a preload the page's own request didn't pick up would be).
     const twice = [...asked].filter(([, n]) => n > 1).map(([url]) => url);
-    expect(twice, path).toEqual([]);
+    expect.soft(twice, path).toEqual([]);
   }
 });
 
@@ -113,7 +113,8 @@ test("a crash is reported without cookies or the address's ids, and a dropped co
 
 test("an old address goes to its new one, even with a doubled slash", async ({ page }) => {
   for (const path of ["/games/slice", "/games//slice"]) {
-    await page.goto(path);
+    // (It moves on before it has loaded, which Safari's engine calls an error.)
+    await page.goto(path).catch(() => {});
     await expect(page, path).toHaveURL(/:\d+\/slice$/);
   }
 });
@@ -150,6 +151,7 @@ test("a pasted room code or invite link joins the room", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Create a room" }).click();
   await expect(page).toHaveURL(/room=/);
+  await expect(page.getByText("Players (1/8)")).toBeVisible();
   const link = page.url();
   const code = new URL(link).searchParams.get("room")!;
   for (const [path, label] of [

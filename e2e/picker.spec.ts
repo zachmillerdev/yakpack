@@ -3,8 +3,8 @@
 import { expect } from "@playwright/test";
 import { allReady, newPlayer, test } from "./helpers";
 
-test("a finger-sized tap anywhere on the pick list picks the option there", async ({ page, context }, info) => {
-  test.skip(info.project.name !== "phone", "Touch only");
+test("a finger-sized tap anywhere on the pick list picks the option there", async ({ page, context, browserName }, info) => {
+  test.skip(info.project.name !== "phone" || browserName !== "chromium", "Touch only, and only Chrome can be sent a wide one");
   const cdp = await context.newCDPSession(page);
   const day = await page.request.get("/").then(async (r) => (await r.text()).match(/"day":"([\d-]+)"/)![1]);
   await page.goto(`/offside/daily/${day}`);
