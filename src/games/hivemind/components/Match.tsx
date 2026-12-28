@@ -129,7 +129,7 @@ export function Match({ groups, you, onMatch }: Props) {
             <li
               key={g.id}
               data-group={g.id}
-              style={joined ? undefined : moved(g.id)}
+              style={{ "--n": g.answers.length, ...(!joined && moved(g.id)) } as CSSProperties}
               className={[
                 styles.tile,
                 joined && styles.joined,

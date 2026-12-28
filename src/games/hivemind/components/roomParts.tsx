@@ -1,8 +1,9 @@
 // Pieces a Hivemind room's screens share, on phones and on a TV: a player's dot, a bet's hexagon, and the revealed answers
 // in their groups.
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
 import type { useRoom } from "../lib/useRoom";
+import { isPending } from "../../../lib/rooms/predict";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
 
@@ -99,3 +100,32 @@ export const missedBy = (room: RoomView) => room.players.filter((p) => !room.ans
 
 /** "Ann", "Ann and Bob", "Ann, Bob and Cy". */
 export const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+
+/** The host's button ignores taps for this long, so a double tap can't skip a screen. */
+const NEXT_AFTER_MS = 900;
+
+/** At the bottom of a reveal and the standings: the host's button to move on, and who everyone else is waiting for. */
+export function NextBar(props: { room: RoomView; isHost: boolean; send: Send; pending: Pending; children: string }) {
+  const { room, isHost, send, pending, children } = props;
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), NEXT_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div className={styles.nextBar}>
+      {isHost ? (
+        <button
+          className={`${ui.btn} ${ui.primary}`}
+          type="button"
+          disabled={!ready || isPending(pending, "next")}
+          onClick={() => send({ type: "next" })}
+        >
+          {children}
+        </button>
+      ) : (
+        <p>Waiting for {room.players.find((p) => p.isHost)?.name ?? "the host"}</p>
+      )}
+    </div>
+  );
+}

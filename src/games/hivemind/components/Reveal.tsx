@@ -1,17 +1,11 @@
-// The reveal: everyone's answers with the same ones together, and the scores. Matches are found for the host, who has the
+// The reveal: everyone's answers with the same ones together. Matches are found for the host, who has the
 // final say: in Matching they drag answers together, in Unique they give each a ✓ or ✗. Then they move on.
-import { useEffect, useState } from "react";
 import type { RoomView } from "../protocol";
 import { MODE_NAMES } from "../settings";
-import { isPending } from "../../../lib/rooms/predict";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
-import { Bet, Givers, type Group, GroupText, groupsOf, list, missedBy, type Pending, type Send } from "./roomParts";
+import { Bet, Givers, type Group, GroupText, groupsOf, list, missedBy, NextBar, type Pending, type Send } from "./roomParts";
 import { Match } from "./Match";
-import { Standings } from "./Standings";
-
-/** Next ignores taps for this long, so a double tap on Lock in can't skip the reveal. */
-const NEXT_AFTER_MS = 900;
 
 interface Props {
   room: RoomView;
@@ -24,13 +18,7 @@ interface Props {
 export function Reveal({ room, you, isHost, send, pending }: Props) {
   const groups = groupsOf(room);
   const missed = missedBy(room);
-  const [canNext, setCanNext] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setCanNext(true), NEXT_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, []);
   const matching = room.settings.mode === "match";
-  const last = room.index + 1 === room.count;
 
   return (
     <>
@@ -62,21 +50,9 @@ export function Reveal({ room, you, isHost, send, pending }: Props) {
           <p className={styles.missed}>No answer from {list(missed.map((p) => (p.id === you ? "you" : p.name)))}</p>
         )}
       </section>
-      <Standings room={room} you={you} title="Scores" />
-      <div className={styles.nextBar}>
-        {isHost ? (
-          <button
-            className={`${ui.btn} ${ui.primary}`}
-            type="button"
-            disabled={!canNext || isPending(pending, "next")}
-            onClick={() => send({ type: "next" })}
-          >
-            {last ? "Final scores" : "Next round"}
-          </button>
-        ) : (
-          <p>Waiting for {room.players.find((p) => p.isHost)?.name ?? "the host"}</p>
-        )}
-      </div>
+      <NextBar room={room} isHost={isHost} send={send} pending={pending}>
+        Done
+      </NextBar>
     </>
   );
 }

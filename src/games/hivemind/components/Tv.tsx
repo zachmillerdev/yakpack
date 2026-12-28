@@ -1,5 +1,5 @@
 // Hivemind on a TV (the /tv page): the room, big, for everyone to watch. The category and who's locked in, then everyone's
-// answers with the same ones together. The host matches answers and moves on from their phone, and the TV follows.
+// answers with the same ones together, then the standings. The host matches answers and moves on from their phone, and the TV follows.
 import { useEffect } from "react";
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import type { RoomView } from "../protocol";
@@ -16,6 +16,7 @@ import styles from "../Hivemind.module.css";
 import tv from "./Tv.module.css";
 import { ReadyMark, ReadyScore, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
+import { Climb } from "./Climb";
 import { Dot, Givers, GroupText, groupsOf, list, missedBy, rightLine } from "./roomParts";
 
 interface Props {
@@ -35,7 +36,7 @@ export default function HivemindTv({ code, onExit, onMoved }: Props) {
   }, [error, onExit]);
 
   if (!room) return <TvConnecting code={code} failed={status === "closed"} />;
-  const playing = room.phase === "round" || room.phase === "reveal";
+  const playing = room.phase === "round" || room.phase === "reveal" || room.phase === "scores";
   return (
     <>
       {status === "reconnecting" && <Reconnecting onLeave={() => onExit()} />}
@@ -64,6 +65,12 @@ export default function HivemindTv({ code, onExit, onMoved }: Props) {
         {room.phase === "lobby" && <TvLobby room={room} />}
         {room.phase === "round" && <TvRound key={room.index} room={room} />}
         {room.phase === "reveal" && <TvReveal key={room.index} room={room} />}
+        {room.phase === "scores" && (
+          <div key={room.index} className={`${tv.center} ${tv.climb}`}>
+            <h2 className={tv.title}>Standings</h2>
+            <Climb room={room} you={null} />
+          </div>
+        )}
         {room.phase === "over" && <TvFinal room={room} />}
       </TvStage>
     </>
@@ -120,7 +127,6 @@ function TvRound({ room }: { room: RoomView }) {
 function TvReveal({ room }: { room: RoomView }) {
   const groups = groupsOf(room);
   const missed = missedBy(room);
-  const ranked = [...room.players].sort((a, b) => b.score - a.score);
   return (
     <div className={tv.reveal}>
       <h2 className={tv.title}>{room.category}</h2>
@@ -136,14 +142,6 @@ function TvReveal({ room }: { room: RoomView }) {
         ))}
       </ul>
       {missed.length > 0 && groups.length > 0 && <p className={tv.foot}>No answer from {list(missed.map((p) => p.name))}</p>}
-      <ol className={tv.scores} aria-label="Scores">
-        {ranked.map((p) => (
-          <li key={p.id}>
-            <Dot player={p} />
-            {p.name} <b>{p.score}</b>
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }

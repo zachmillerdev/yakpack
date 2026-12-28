@@ -116,23 +116,24 @@
 .groups li.scored {
   border-color: var(--chalk);
 }
-.scores {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: 600 1.1rem var(--f-body);
+/* The standings after a round (Climb.tsx), big. */
+.climb {
+  --row: 44px;
+  gap: 8px;
 }
-.scores li {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+.climb .title {
+  font-size: 2.1rem;
 }
-.scores b {
-  font: 700 1.3rem var(--f-display);
+.climb ol {
+  width: 600px;
+  text-align: left;
+  font-size: 1.25rem;
+}
+.climb p {
+  font-size: 1.6rem;
+}
+.climb ol li[class*="climbing"] {
+  background: var(--field);
 }
 
 .standings {

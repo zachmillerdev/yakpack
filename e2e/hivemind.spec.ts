@@ -17,6 +17,9 @@ async function drag(page: Page, from: Locator, to: Locator) {
   await page.mouse.up();
 }
 
+/** The host's finished matching: on to the standings. */
+const done = (page: Page) => page.getByRole("button", { name: "Done" }).click();
+
 /** A player's score in the standings. */
 const score = (page: Page, name: string) => page.getByRole("listitem").filter({ hasText: new RegExp(`^\\d${name}`) });
 
@@ -46,10 +49,14 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await answer(ann, "dog", 3);
   await expect(bob.getByText("×2")).toBeVisible();
   await expect(bob.getByText("+6")).toBeVisible();
-  await expect(score(ann, "Bob")).toHaveText(/10$/);
-  await expect(score(ann, "Ann")).toHaveText(/6$/);
+  await expect(bob.getByText("+10")).toBeVisible();
   await expect(bob.getByText("Waiting for Ann")).toBeVisible();
   await expect(bob.getByRole("button", { name: /^dog/i })).toBeHidden(); // Only the host has tiles.
+
+  // The standings: the points go up, and Bob goes first.
+  await done(ann);
+  await expect(score(bob, "Ann")).toHaveText(/^2Ann\+66$/);
+  await expect(score(bob, "Bob")).toHaveText(/^1Bob \(you\)\+1010$/);
 
   // Cy joins, and has used up the lowest bet for the round they missed.
   const cy = await newPlayer(browser);
@@ -67,21 +74,21 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await answer(cy, "Milk", 5);
   const tile = (text: string) => ann.getByRole("button", { name: new RegExp(`^${text}`) });
   await drag(ann, tile("Pop"), tile("Soda"));
-  await expect(bob.getByText("×2")).toBeVisible();
-  await expect(score(bob, "Ann")).toHaveText(/14$/); // 6 + 4 × 2
-  await expect(score(bob, "Bob")).toHaveText(/14$/); // 10 + 2 × 2
-  await expect(score(bob, "Cy")).toHaveText(/0$/);
+  await expect(bob.getByText("+8")).toBeVisible(); // 4 × 2
+  await expect(bob.getByText("+4")).toBeVisible();
   // Dragged back out, onto the category.
   await drag(ann, tile("Pop"), ann.getByText("Round 2 of 5"));
-  await expect(score(bob, "Bob")).toHaveText(/10$/);
+  await expect(bob.getByText("+4")).toBeHidden();
   // The same by tapping: Milk with Soda, then on its own.
   await tile("Milk").click();
   await tile("Soda").click();
-  await expect(score(bob, "Cy")).toHaveText(/10$/);
+  await expect(bob.getByText("+10")).toBeVisible();
   await tile("Milk").click();
   await ann.getByRole("button", { name: "On its own" }).click();
-  await expect(score(bob, "Cy")).toHaveText(/0$/);
-  await expect(score(bob, "Ann")).toHaveText(/6$/);
+  await expect(bob.getByText("+10")).toBeHidden();
+  await done(ann);
+  await expect(bob.getByText("Nobody scored.")).toBeVisible();
+  await expect(score(bob, "Bob")).toHaveText(/10$/);
 
   // The rest: Ann and Cy match each time, and Bob never does. The last bet's picked already.
   for (const [a, b, c] of [
@@ -93,12 +100,14 @@ test("a game of Matching to the final standings, with the host's rulings", async
     await answer(bob, "Horse", b);
     await answer(cy, "cats", c);
     await expect(bob.getByText(`+${c * 2}`, { exact: true })).toBeVisible();
+    await done(ann);
   }
   await ann.getByRole("button", { name: "Next round" }).click();
   for (const page of [ann, bob, cy]) {
     await page.getByRole("textbox", { name: "Your answer" }).fill("Fish");
     await page.getByRole("button", { name: "Lock in" }).click();
   }
+  await done(ann);
   await ann.getByRole("button", { name: "Final scores" }).click();
   // Ann (3 + 5 + 2) × 2 + 1 × 3; Bob 5 × 2 + 1 × 3; Cy (4 + 3) × 2 + 2 × 3.
   await expect(bob.getByRole("heading", { name: "Ann wins! 🎉" })).toBeVisible();
@@ -120,13 +129,14 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await allReady(ann, bob);
   await answer(ann, "Owl", 10);
   await answer(bob, "Bat", 1);
+  await done(ann);
   await expect(score(ann, "Ann")).toHaveText(/10$/);
-  await expect(bob.getByText("+1", { exact: true })).toBeVisible();
+  await expect(bob.getByText("+1", { exact: true }).first()).toBeVisible();
   await ann.getByRole("button", { name: "Next round" }).click();
   await answer(ann, "Owl", 9);
   await answer(bob, "owls", 2);
   await expect(ann.getByRole("button", { name: "Ann doesn't score" })).toHaveAttribute("aria-pressed", "true");
-  await expect(score(bob, "Ann")).toHaveText(/10$/);
   await ann.getByRole("button", { name: "Ann scores" }).click();
+  await done(ann);
   await expect(score(bob, "Ann")).toHaveText(/19$/);
 });

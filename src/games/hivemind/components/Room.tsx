@@ -1,4 +1,4 @@
-// A Hivemind room on a phone or computer. The lobby, a round, its reveal and the standings each have their own file beside this one; a TV's screens are in
+// A Hivemind room on a phone or computer. The lobby, a round, its reveal, the standings after it and the end each have their own file beside this one; a TV's screens are in
 // Tv.tsx.
 import { useEffect, useState } from "react";
 import type { JoinError } from "../protocol";
@@ -17,6 +17,7 @@ import styles from "../Hivemind.module.css";
 import { Lobby } from "./Lobby";
 import { Over } from "./Standings";
 import { Reveal } from "./Reveal";
+import { Scores } from "./Climb";
 import { Round } from "./Round";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -32,7 +33,7 @@ interface Props {
   movedBy?: string;
 }
 
-/** A Hivemind room: the lobby, then a category a round and its reveal, then the standings. */
+/** A Hivemind room: the lobby, then a category a round with its reveal and the standings, then the end. */
 export default function Room({ code, name, onExit, movedBy }: Props) {
   const { room, you, status, error, pending, failed, send, leave, playHere, moved } = useRoom(code, name);
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
@@ -79,6 +80,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "round" && <Round key={room.index} room={room} you={you} send={send} />}
       {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
+      {room.phase === "scores" && <Scores key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "over" && <Over room={room} you={you} send={send} />}
       <div className={styles.roomFooter}>
         {room.phase === "lobby" ? (

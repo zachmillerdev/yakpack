@@ -24,7 +24,11 @@ Matches are found first (`groupAnswers`), and the host has the final say (`ruleO
 - **Matching:** each answer is a tile with who gave it and their bets (`Match.tsx`). The host drags one onto another to match them ("Pop" onto "Soda"), and back out to undo it. Tapping one and then the other does the same. Everyone in a match scores, times all of them. A typo that was matched can be dragged out too, but the exact same answer always stays together.
 - **Unique:** everyone's answer has a ✓ or ✗, like Betcha's judging.
 
-Nothing is checked against a list. Scores are always worked out from every round's answers, so a change shows in them straight away. Changes can only be made until the host moves on.
+Nothing is checked against a list. Scores are always worked out from every round's answers, so a change shows in them straight away. Changes can only be made until the host taps Done.
+
+## The standings
+
+After each reveal, everyone sees the standings with the round's points going up (`Climb.tsx`, timed in `climb.ts`). In Matching it's one match at a time, from the fewest people to the most, and the places change after each. In Unique it's everyone at once. The host can move on before it's finished.
 
 A TV shows the same, and phones show everything too, so one isn't needed. Games aren't saved.
 

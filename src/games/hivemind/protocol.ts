@@ -13,15 +13,15 @@ export interface Settings {
   seconds: (typeof ANSWER_SECONDS)[number];
 }
 
-/** lobby → round (everyone answers and bets) → reveal (the host has the final say on who scores) → … → over (the standings). */
-export type Phase = "lobby" | "round" | "reveal" | "over";
+/** lobby → round (everyone answers and bets) → reveal (the host has the final say on who scores) → scores (the points go up) → … → over (the standings). */
+export type Phase = "lobby" | "round" | "reveal" | "scores" | "over";
 
 export interface PublicPlayer {
   id: string;
   name: string;
   isHost: boolean;
   connected: boolean;
-  /** Points so far this game (at a reveal, with this round's in). */
+  /** Points so far this game (from a reveal on, with this round's in). */
   score: number;
   /** Rounds that scored so far. */
   right: number;
@@ -45,7 +45,7 @@ export interface RoomView {
   /** While answering: what you've locked in, and the bets you have left (this round's still among them). */
   mine: { text: string; bet: number } | null;
   bets: number[];
-  /** At the reveal: everyone's answers, with whose they are (someone who's left isn't in `players`). */
+  /** From the reveal to the next round: everyone's answers, with whose they are (someone who's left isn't in `players`). */
   answers: (Answer & { name: string; color: number })[];
   /** Between games: who's ready for the next one. */
   ready: ReadyCheck | null;
@@ -60,7 +60,7 @@ export type ClientMessage =
   | { type: "answer"; index: number; text: string; bet: number }
   /** Host only, at the reveal. */
   | Ruling
-  /** The host moves on after a reveal: the next round, or the final standings after the last one. */
+  /** The host moves on: from a reveal to the standings, then to the next round, or the end after the last one. */
   | { type: "next" }
   | { type: "lobby" };
 

@@ -1,16 +1,15 @@
-// The scores, and the end of the game.
+// The end of the game: who won, and the final standings.
 import type { RoomView } from "../protocol";
 import { ReadyBar, ReadyScore } from "../../../lib/rooms/Ready";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
 import { Dot, rightLine, type Send } from "./roomParts";
 
-export function Standings({ room, you, title }: { room: RoomView; you: string; title?: string }) {
+function Standings({ room, you }: { room: RoomView; you: string }) {
   const ranked = [...room.players].sort((a, b) => b.score - a.score);
   let place = 0;
   return (
     <section className={ui.panel}>
-      {title && <span className={ui.label}>{title}</span>}
       <ol className={styles.standings}>
         {ranked.map((p, i) => {
           if (i === 0 || p.score !== ranked[i - 1].score) place = i;
@@ -21,7 +20,7 @@ export function Standings({ room, you, title }: { room: RoomView; you: string; t
               <span>
                 {p.name}
                 {p.id === you && " (you)"}
-                {room.phase === "over" && <small>{rightLine(room, p)}</small>}
+                <small>{rightLine(room, p)}</small>
               </span>
               <ReadyScore check={room.ready} id={p.id}>
                 <span className={styles.pts}>{p.score}</span>
