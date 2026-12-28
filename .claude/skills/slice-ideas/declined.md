@@ -148,3 +148,13 @@ May be offered once more, marked "(passed before)". Passed twice: don't offer ag
   craft breweries; US states with the most Walmart stores; US states with the most Waffle Houses; Longest-serving US
   senators; Longest speeches in US Senate history; Presidential libraries with the most visitors; Most common US birds
   (landbirds); Most common US trees; Longest-running West End shows. All had solid data when checked.
+
+**Sets (every answer worth the same), 2026-12-28**
+
+- Not as a set: anything where each answer has its own obvious count, like English clubs that have won the Champions
+  League. Rank those by the count instead. Dropped for that: English Champions League winners, countries that have
+  hosted the men's World Cup more than once, US cities that have hosted the Olympics, countries that have won the
+  Women's World Cup, countries that have soft-landed on the Moon.
+- Passed once: Eevee's evolutions; Village People characters; The Traveling Wilburys; Notes in "Do-Re-Mi"; Performers in
+  the 2022 Super Bowl halftime show; Classic Trivial Pursuit categories; Dungeons & Dragons ability scores; The original
+  PAW Patrol pups

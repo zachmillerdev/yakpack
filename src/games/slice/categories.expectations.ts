@@ -984,6 +984,238 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     ok: {"Red Line": "Red Line", "Blue Line": "Blue Line", "Brown Line": "Brown Line", "Green Line": "Green Line", "Orange Line": "Orange Line", "Pink Line": "Pink Line", "Purple Line": "Purple Line", "Yellow Line": "Yellow Line", "red": "Red Line", "brown": "Brown Line", "pink": "Pink Line", "yelow line": "Yellow Line"},
     no: ["Gold", "Silver Line", "Gray Line", "Black Line", "Metra", "White", "Line"],
   },
+  "land-countries": {
+    ok: {"finland": "Finland", "iceland": "Iceland", "ireland": "Ireland", "republic of ireland": "Ireland", "new zealand": "New Zealand", "poland": "Poland", "switzerland": "Switzerland", "thailand": "Thailand", "finalnd": "Finland"},
+    no: ["Greenland", "Scotland", "England", "Swaziland", "Netherlands", "Marshall Islands", "Holland"],
+  },
+  "u-countries": {
+    ok: {"uganda": "Uganda", "ukraine": "Ukraine", "united arab emirates": "United Arab Emirates", "uae": "United Arab Emirates", "emirates": "United Arab Emirates", "united kingdom": "United Kingdom", "uk": "United Kingdom", "great britain": "United Kingdom", "britain": "United Kingdom", "united states": "United States", "usa": "United States", "us": "United States", "america": "United States", "united states of america": "United States", "uruguay": "Uruguay", "uzbekistan": "Uzbekistan", "ugadna": "Uganda"},
+    no: ["Yugoslavia", "Upper Volta", "USSR", "United", "Utah", "Paraguay"],
+  },
+  "direction-states": {
+    ok: {"north carolina": "North Carolina", "nc": "North Carolina", "north dakota": "North Dakota", "nd": "North Dakota", "south carolina": "South Carolina", "sc": "South Carolina", "south dakota": "South Dakota", "sd": "South Dakota", "west virginia": "West Virginia", "wv": "West Virginia"},
+    no: ["Virginia", "Southern California", "East Virginia", "New York", "Northern Mariana Islands", "Washington"],
+  },
+  "us-territories": {
+    ok: {"american samoa": "American Samoa", "samoa": "American Samoa", "guam": "Guam", "northern mariana islands": "Northern Mariana Islands", "northern marianas": "Northern Mariana Islands", "mariana islands": "Northern Mariana Islands", "marianas": "Northern Mariana Islands", "saipan": "Northern Mariana Islands", "cnmi": "Northern Mariana Islands", "puerto rico": "Puerto Rico", "pr": "Puerto Rico", "us virgin islands": "US Virgin Islands", "virgin islands": "US Virgin Islands", "usvi": "US Virgin Islands", "united states virgin islands": "US Virgin Islands"},
+    no: ["Hawaii", "Philippines", "Wake Island", "Marshall Islands", "Palau", "Cuba", "British Virgin Islands", "Midway"],
+  },
+  "provinces-bordering-us": {
+    ok: {"alberta": "Alberta", "british columbia": "British Columbia", "bc": "British Columbia", "manitoba": "Manitoba", "new brunswick": "New Brunswick", "ontario": "Ontario", "quebec": "Quebec", "saskatchewan": "Saskatchewan", "albreta": "Alberta"},
+    no: ["Nova Scotia", "Newfoundland", "Prince Edward Island", "Yukon", "Nunavut", "Toronto"],
+  },
+  "nyc-boroughs": {
+    ok: {"the bronx": "The Bronx", "bronx": "The Bronx", "brooklyn": "Brooklyn", "kings county": "Brooklyn", "manhattan": "Manhattan", "queens": "Queens", "staten island": "Staten Island", "richmond county": "Staten Island", "brokolyn": "Brooklyn"},
+    no: ["Long Island", "Harlem", "New Jersey", "Jersey City", "Yonkers", "Hoboken"],
+  },
+  "great-lakes": {
+    ok: {"lake erie": "Lake Erie", "erie": "Lake Erie", "lake huron": "Lake Huron", "huron": "Lake Huron", "lake michigan": "Lake Michigan", "michigan": "Lake Michigan", "lake ontario": "Lake Ontario", "ontario": "Lake Ontario", "lake superior": "Lake Superior", "superior": "Lake Superior"},
+    no: ["Lake Champlain", "Lake Tahoe", "Great Salt Lake", "Lake Winnipeg", "Okeechobee", "Lake"],
+  },
+  "warsaw-pact-countries": {
+    ok: {"albania": "Albania", "bulgaria": "Bulgaria", "czechoslovakia": "Czechoslovakia", "czechia": "Czechoslovakia", "czech republic": "Czechoslovakia", "slovakia": "Czechoslovakia", "east germany": "East Germany", "gdr": "East Germany", "ddr": "East Germany", "german democratic republic": "East Germany", "hungary": "Hungary", "poland": "Poland", "romania": "Romania", "soviet union": "Soviet Union", "ussr": "Soviet Union", "russia": "Soviet Union", "albnaia": "Albania"},
+    no: ["Yugoslavia", "West Germany", "Austria", "Finland", "China", "Cuba", "Greece"],
+  },
+  "presidents-named-james": {
+    ok: {"james madison": "James Madison", "james monroe": "James Monroe", "james k. polk": "James K. Polk", "james buchanan": "James Buchanan", "james a. garfield": "James A. Garfield", "jimmy carter": "Jimmy Carter", "james earl carter": "Jimmy Carter", "james carter": "Jimmy Carter"},
+    no: ["James", "Andrew Jackson", "John Tyler", "Thomas Jefferson", "Grover Cleveland", "Zachary Taylor"],
+  },
+  "women-supreme-court": {
+    ok: {"sandra day o'connor": "Sandra Day O'Connor", "o'connor": "Sandra Day O'Connor", "ruth bader ginsburg": "Ruth Bader Ginsburg", "rbg": "Ruth Bader Ginsburg", "ginsburg": "Ruth Bader Ginsburg", "ginsberg": "Ruth Bader Ginsburg", "sonia sotomayor": "Sonia Sotomayor", "elena kagan": "Elena Kagan", "amy coney barrett": "Amy Coney Barrett", "coney barrett": "Amy Coney Barrett", "ketanji brown jackson": "Ketanji Brown Jackson", "ketanji jackson": "Ketanji Brown Jackson", "kbj": "Ketanji Brown Jackson", "brown jackson": "Ketanji Brown Jackson"},
+    no: ["Harriet Miers", "Hillary Clinton", "Clarence Thomas", "Kamala Harris", "Janet Reno", "Judge Judy"],
+  },
+  "first-amendment": {
+    ok: {"religion": "Religion", "freedom of religion": "Religion", "worship": "Religion", "free exercise of religion": "Religion", "freedom of worship": "Religion", "speech": "Speech", "freedom of speech": "Speech", "free speech": "Speech", "expression": "Speech", "freedom of expression": "Speech", "press": "Press", "freedom of the press": "Press", "free press": "Press", "the press": "Press", "media": "Press", "assembly": "Assembly", "freedom of assembly": "Assembly", "peaceful assembly": "Assembly", "right to assemble": "Assembly", "assemble": "Assembly", "protest": "Assembly", "right to protest": "Assembly", "gathering": "Assembly", "petition": "Petition", "right to petition": "Petition", "petition the government": "Petition", "petitioning the government": "Petition", "freedom to petition": "Petition", "relgiion": "Religion"},
+    no: ["Guns", "Right to bear arms", "Privacy", "Vote", "Jury trial", "Property", "Silence"],
+  },
+  "house-of-windsor": {
+    ok: {"george v": "George V", "king george v": "George V", "edward viii": "Edward VIII", "king edward viii": "Edward VIII", "edward": "Edward VIII", "george vi": "George VI", "king george vi": "George VI", "elizabeth ii": "Elizabeth II", "queen elizabeth ii": "Elizabeth II", "queen elizabeth": "Elizabeth II", "elizabeth": "Elizabeth II", "charles iii": "Charles III", "king charles iii": "Charles III", "king charles": "Charles III", "charles": "Charles III"},
+    no: ["Victoria", "Edward VII", "William", "George III", "Elizabeth I", "Diana", "Philip"],
+  },
+  "british-queens": {
+    ok: {"mary i": "Mary I", "queen mary i": "Mary I", "bloody mary": "Mary I", "mary tudor": "Mary I", "elizabeth i": "Elizabeth I", "queen elizabeth i": "Elizabeth I", "mary ii": "Mary II", "queen mary ii": "Mary II", "anne": "Anne", "queen anne": "Anne", "victoria": "Victoria", "queen victoria": "Victoria", "elizabeth ii": "Elizabeth II", "queen elizabeth ii": "Elizabeth II", "queen elizabeth": "Elizabeth II", "vicotria": "Victoria"},
+    no: ["Mary, Queen of Scots", "Lady Jane Grey", "Camilla", "Anne Boleyn", "Catherine of Aragon", "Cleopatra", "Diana"],
+  },
+  "first-roman-emperors": {
+    ok: {"augustus": "Augustus", "octavian": "Augustus", "caesar augustus": "Augustus", "augustus caesar": "Augustus", "tiberius": "Tiberius", "caligula": "Caligula", "gaius": "Caligula", "claudius": "Claudius", "nero": "Nero", "augsutus": "Augustus"},
+    no: ["Julius Caesar", "Trajan", "Marcus Aurelius", "Hadrian", "Vespasian", "Constantine", "Mark Antony", "Caesar"],
+  },
+  "ancient-wonders": {
+    ok: {"great pyramid of giza": "Great Pyramid of Giza", "great pyramid": "Great Pyramid of Giza", "pyramids of giza": "Great Pyramid of Giza", "pyramid of giza": "Great Pyramid of Giza", "pyramids": "Great Pyramid of Giza", "pyramid": "Great Pyramid of Giza", "giza": "Great Pyramid of Giza", "the pyramids of egypt": "Great Pyramid of Giza", "egyptian pyramids": "Great Pyramid of Giza", "hanging gardens of babylon": "Hanging Gardens of Babylon", "hanging gardens": "Hanging Gardens of Babylon", "gardens of babylon": "Hanging Gardens of Babylon", "babylon": "Hanging Gardens of Babylon", "temple of artemis": "Temple of Artemis", "temple of artemis at ephesus": "Temple of Artemis", "temple of diana": "Temple of Artemis", "artemis": "Temple of Artemis", "statue of zeus": "Statue of Zeus", "statue of zeus at olympia": "Statue of Zeus", "zeus": "Statue of Zeus", "mausoleum at halicarnassus": "Mausoleum at Halicarnassus", "mausoleum of halicarnassus": "Mausoleum at Halicarnassus", "mausoleum": "Mausoleum at Halicarnassus", "tomb of mausolus": "Mausoleum at Halicarnassus", "colossus of rhodes": "Colossus of Rhodes", "colossus": "Colossus of Rhodes", "lighthouse of alexandria": "Lighthouse of Alexandria", "lighthouse": "Lighthouse of Alexandria", "pharos": "Lighthouse of Alexandria", "pharos of alexandria": "Lighthouse of Alexandria", "lighthouse at alexandria": "Lighthouse of Alexandria"},
+    no: ["Colosseum", "Stonehenge", "Library of Alexandria", "Great Wall of China", "Parthenon", "Sphinx", "Petra", "Taj Mahal"],
+  },
+  "new-wonders": {
+    ok: {"great wall of china": "Great Wall of China", "great wall": "Great Wall of China", "wall of china": "Great Wall of China", "petra": "Petra", "christ the redeemer": "Christ the Redeemer", "christ redeemer": "Christ the Redeemer", "cristo redentor": "Christ the Redeemer", "rio jesus statue": "Christ the Redeemer", "jesus statue": "Christ the Redeemer", "machu picchu": "Machu Picchu", "chichen itza": "Chichen Itza", "chichén itzá": "Chichen Itza", "colosseum": "Colosseum", "roman colosseum": "Colosseum", "coliseum": "Colosseum", "the colosseum": "Colosseum", "taj mahal": "Taj Mahal", "colsoseum": "Colosseum"},
+    no: ["Stonehenge", "Eiffel Tower", "Statue of Liberty", "Angkor Wat", "Easter Island", "Grand Canyon", "Sydney Opera House"],
+  },
+  "simple-machines": {
+    ok: {"lever": "Lever", "wheel and axle": "Wheel and axle", "wheel": "Wheel and axle", "axle": "Wheel and axle", "wheel & axle": "Wheel and axle", "pulley": "Pulley", "inclined plane": "Inclined plane", "ramp": "Inclined plane", "incline": "Inclined plane", "slope": "Inclined plane", "wedge": "Wedge", "screw": "Screw", "pulely": "Pulley"},
+    no: ["Gear", "Spring", "Engine", "Hammer", "Motor", "Nail"],
+  },
+  "bear-species": {
+    ok: {"american black bear": "American black bear", "black bear": "American black bear", "north american black bear": "American black bear", "brown bear": "Brown bear", "grizzly bear": "Brown bear", "grizzly": "Brown bear", "kodiak bear": "Brown bear", "kodiak": "Brown bear", "brown": "Brown bear", "polar bear": "Polar bear", "polar": "Polar bear", "asian black bear": "Asian black bear", "asiatic black bear": "Asian black bear", "moon bear": "Asian black bear", "sun bear": "Sun bear", "sun": "Sun bear", "sloth bear": "Sloth bear", "sloth": "Sloth bear", "spectacled bear": "Spectacled bear", "andean bear": "Spectacled bear", "spectacled": "Spectacled bear", "giant panda": "Giant panda", "panda": "Giant panda", "panda bear": "Giant panda", "giant panda bear": "Giant panda"},
+    no: ["Koala", "Red panda", "Raccoon", "Teddy bear", "Wolverine", "Cave bear", "Bear"],
+  },
+  "panthera-cats": {
+    ok: {"lion": "Lion", "tiger": "Tiger", "leopard": "Leopard", "jaguar": "Jaguar", "snow leopard": "Snow leopard", "leoaprd": "Leopard"},
+    no: ["Cheetah", "Cougar", "Puma", "Lynx", "Bobcat", "Clouded leopard", "Ocelot", "Panther"],
+  },
+  "electromagnetic-spectrum": {
+    ok: {"radio waves": "Radio waves", "radio": "Radio waves", "radio wave": "Radio waves", "microwaves": "Microwaves", "microwave": "Microwaves", "micro": "Microwaves", "infrared": "Infrared", "infrared light": "Infrared", "ir": "Infrared", "visible light": "Visible light", "visible": "Visible light", "visible spectrum": "Visible light", "ultraviolet": "Ultraviolet", "uv": "Ultraviolet", "ultraviolet light": "Ultraviolet", "uv light": "Ultraviolet", "ultra violet": "Ultraviolet", "x-rays": "X-rays", "x-ray": "X-rays", "xray": "X-rays", "xrays": "X-rays", "gamma rays": "Gamma rays", "gamma": "Gamma rays", "gamma ray": "Gamma rays", "micorwaves": "Microwaves"},
+    no: ["Sound", "Alpha", "Beta", "Laser", "Red", "Cosmic rays", "Ultrasound", "Neon"],
+  },
+  "basic-tastes": {
+    ok: {"sweet": "Sweet", "sweetness": "Sweet", "sour": "Sour", "sourness": "Sour", "salty": "Salty", "salt": "Salty", "saltiness": "Salty", "bitter": "Bitter", "bitterness": "Bitter", "umami": "Umami", "savory": "Umami", "savoury": "Umami", "savoriness": "Umami", "savouriness": "Umami", "bitetr": "Bitter"},
+    no: ["Spicy", "Tangy", "Minty", "Hot", "Fatty", "Bland", "Smoky"],
+  },
+  "si-base-units": {
+    ok: {"meter": "Meter", "metre": "Meter", "meters": "Meter", "m": "Meter", "kilogram": "Kilogram", "kilograms": "Kilogram", "kg": "Kilogram", "kilo": "Kilogram", "second": "Second", "seconds": "Second", "ampere": "Ampere", "amp": "Ampere", "amps": "Ampere", "amperes": "Ampere", "kelvin": "Kelvin", "kelvins": "Kelvin", "mole": "Mole", "moles": "Mole", "mol": "Mole", "candela": "Candela", "candelas": "Candela", "kilgoram": "Kilogram"},
+    no: ["Gram", "Liter", "Celsius", "Volt", "Watt", "Newton", "Joule", "Mile", "Minute"],
+  },
+  "dwarf-planets": {
+    ok: {"pluto": "Pluto", "eris": "Eris", "haumea": "Haumea", "makemake": "Makemake", "ceres": "Ceres", "hauema": "Haumea"},
+    no: ["Mercury", "Charon", "Sedna", "Quaoar", "Vesta", "Europa", "Titan", "Planet X"],
+  },
+  "space-shuttles": {
+    ok: {"columbia": "Columbia", "challenger": "Challenger", "discovery": "Discovery", "atlantis": "Atlantis", "endeavour": "Endeavour", "endeavor": "Endeavour", "colmubia": "Columbia"},
+    no: ["Enterprise", "Apollo", "Voyager", "Buran", "Pathfinder", "Dragon", "Orion"],
+  },
+  "apollo-landings": {
+    ok: {"apollo 11": "Apollo 11", "11": "Apollo 11", "apollo 12": "Apollo 12", "12": "Apollo 12", "apollo 14": "Apollo 14", "14": "Apollo 14", "apollo 15": "Apollo 15", "15": "Apollo 15", "apollo 16": "Apollo 16", "16": "Apollo 16", "apollo 17": "Apollo 17", "17": "Apollo 17"},
+    no: ["Apollo 13", "13", "Apollo 8", "Apollo 10", "Apollo 18", "Apollo", "Apollo 1", "Gemini 11"],
+  },
+  "quarks": {
+    ok: {"up": "Up", "up quark": "Up", "down": "Down", "down quark": "Down", "charm": "Charm", "charm quark": "Charm", "charmed": "Charm", "strange": "Strange", "strange quark": "Strange", "top": "Top", "top quark": "Top", "truth": "Top", "bottom": "Bottom", "bottom quark": "Bottom", "beauty": "Bottom", "strnage": "Strange"},
+    no: ["Electron", "Left", "Proton", "Gluon", "Side", "Neutrino", "Quark", "Higgs"],
+  },
+  "friends-main-cast": {
+    ok: {"rachel green": "Rachel Green", "rachel": "Rachel Green", "rachel greene": "Rachel Green", "monica geller": "Monica Geller", "monica": "Monica Geller", "phoebe buffay": "Phoebe Buffay", "phoebe": "Phoebe Buffay", "joey tribbiani": "Joey Tribbiani", "joey": "Joey Tribbiani", "chandler bing": "Chandler Bing", "chandler": "Chandler Bing", "ross geller": "Ross Geller", "ross": "Ross Geller"},
+    no: ["Gunther", "Janice", "Mike", "Carol", "Emily", "Jerry", "Geller", "Ben"],
+  },
+  "original-avengers": {
+    ok: {"iron man": "Iron Man", "tony stark": "Iron Man", "stark": "Iron Man", "ironman": "Iron Man", "captain america": "Captain America", "steve rogers": "Captain America", "cap": "Captain America", "rogers": "Captain America", "thor": "Thor", "hulk": "Hulk", "the hulk": "Hulk", "the incredible hulk": "Hulk", "incredible hulk": "Hulk", "bruce banner": "Hulk", "banner": "Hulk", "black widow": "Black Widow", "natasha romanoff": "Black Widow", "natasha": "Black Widow", "romanoff": "Black Widow", "hawkeye": "Hawkeye", "clint barton": "Hawkeye", "barton": "Hawkeye", "hawk eye": "Hawkeye", "hawekye": "Hawkeye"},
+    no: ["Spider-Man", "Black Panther", "Ant-Man", "Scarlet Witch", "Loki", "Vision", "Doctor Strange", "War Machine", "Captain Marvel"],
+  },
+  "breakfast-club": {
+    ok: {"john bender": "John Bender", "bender": "John Bender", "john": "John Bender", "the criminal": "John Bender", "criminal": "John Bender", "claire standish": "Claire Standish", "claire": "Claire Standish", "the princess": "Claire Standish", "princess": "Claire Standish", "andrew clark": "Andrew Clark", "andrew": "Andrew Clark", "andy": "Andrew Clark", "the athlete": "Andrew Clark", "athlete": "Andrew Clark", "the jock": "Andrew Clark", "jock": "Andrew Clark", "brian johnson": "Brian Johnson", "brian": "Brian Johnson", "the brain": "Brian Johnson", "brain": "Brian Johnson", "the nerd": "Brian Johnson", "nerd": "Brian Johnson", "allison reynolds": "Allison Reynolds", "allison": "Allison Reynolds", "alison": "Allison Reynolds", "the basket case": "Allison Reynolds", "basket case": "Allison Reynolds"},
+    no: ["Ferris Bueller", "Vernon", "Carl", "Duckie", "Samantha", "Cameron"],
+  },
+  "golden-tickets": {
+    ok: {"augustus gloop": "Augustus Gloop", "augustus": "Augustus Gloop", "veruca salt": "Veruca Salt", "veruca": "Veruca Salt", "verruca salt": "Veruca Salt", "violet beauregarde": "Violet Beauregarde", "violet": "Violet Beauregarde", "mike teavee": "Mike Teavee", "mike": "Mike Teavee", "mike tv": "Mike Teavee", "charlie bucket": "Charlie Bucket", "charlie": "Charlie Bucket"},
+    no: ["Willy Wonka", "Grandpa Joe", "Matilda", "Slugworth", "Oompa Loompa", "James"],
+  },
+  "brady-bunch": {
+    ok: {"greg": "Greg", "greg brady": "Greg", "marcia": "Marcia", "marcia brady": "Marcia", "marsha": "Marcia", "peter": "Peter", "peter brady": "Peter", "pete": "Peter", "jan": "Jan", "jan brady": "Jan", "bobby": "Bobby", "bobby brady": "Bobby", "cindy": "Cindy", "cindy brady": "Cindy", "marica": "Marcia"},
+    no: ["Alice", "Mike", "Carol", "Oliver", "Tiger", "Sam", "Danny"],
+  },
+  "mystery-inc": {
+    ok: {"scooby-doo": "Scooby-Doo", "scooby": "Scooby-Doo", "scooby dooby doo": "Scooby-Doo", "shaggy": "Shaggy", "shaggy rogers": "Shaggy", "norville rogers": "Shaggy", "norville": "Shaggy", "fred": "Fred", "fred jones": "Fred", "freddie": "Fred", "freddy": "Fred", "daphne": "Daphne", "daphne blake": "Daphne", "velma": "Velma", "velma dinkley": "Velma"},
+    no: ["Scrappy-Doo", "Yogi Bear", "Scooby-Dum", "Barney", "Wilma", "Hanna"],
+  },
+  "incredibles-family": {
+    ok: {"bob parr": "Bob Parr", "mr. incredible": "Bob Parr", "mister incredible": "Bob Parr", "bob": "Bob Parr", "helen parr": "Helen Parr", "elastigirl": "Helen Parr", "helen": "Helen Parr", "mrs. incredible": "Helen Parr", "elasti-girl": "Helen Parr", "elastagirl": "Helen Parr", "violet": "Violet", "violet parr": "Violet", "dash": "Dash", "dash parr": "Dash", "dashiell": "Dash", "dashiell parr": "Dash", "jack-jack": "Jack-Jack", "jack-jack parr": "Jack-Jack", "jack jack": "Jack-Jack", "jack": "Jack-Jack", "vioelt": "Violet"},
+    no: ["Frozone", "Edna Mode", "Syndrome", "Lucius", "Mirage", "Rick", "Tony"],
+  },
+  "inside-out-emotions": {
+    ok: {"joy": "Joy", "happiness": "Joy", "happy": "Joy", "sadness": "Sadness", "sad": "Sadness", "anger": "Anger", "angry": "Anger", "fear": "Fear", "scared": "Fear", "disgust": "Disgust", "disgusted": "Disgust", "sadenss": "Sadness"},
+    no: ["Anxiety", "Envy", "Embarrassment", "Ennui", "Nostalgia", "Love", "Bing Bong", "Surprise"],
+  },
+  "big-bang-theory": {
+    ok: {"leonard hofstadter": "Leonard Hofstadter", "leonard": "Leonard Hofstadter", "sheldon cooper": "Sheldon Cooper", "sheldon": "Sheldon Cooper", "penny": "Penny", "penny hofstadter": "Penny", "howard wolowitz": "Howard Wolowitz", "howard": "Howard Wolowitz", "raj koothrappali": "Raj Koothrappali", "raj": "Raj Koothrappali", "rajesh koothrappali": "Raj Koothrappali", "rajesh": "Raj Koothrappali", "bernadette rostenkowski": "Bernadette Rostenkowski", "bernadette": "Bernadette Rostenkowski", "bernadette wolowitz": "Bernadette Rostenkowski", "bernadette rostenkowski-wolowitz": "Bernadette Rostenkowski", "amy farrah fowler": "Amy Farrah Fowler", "amy": "Amy Farrah Fowler", "amy fowler": "Amy Farrah Fowler"},
+    no: ["Stuart", "Wil Wheaton", "Barry Kripke", "Missy", "Zack", "Leslie Winkle", "Emily"],
+  },
+  "narnia-books": {
+    ok: {"the lion, the witch and the wardrobe": "The Lion, the Witch and the Wardrobe", "lion witch wardrobe": "The Lion, the Witch and the Wardrobe", "lww": "The Lion, the Witch and the Wardrobe", "the lion the witch & the wardrobe": "The Lion, the Witch and the Wardrobe", "prince caspian": "Prince Caspian", "the voyage of the dawn treader": "The Voyage of the Dawn Treader", "dawn treader": "The Voyage of the Dawn Treader", "the silver chair": "The Silver Chair", "the horse and his boy": "The Horse and His Boy", "the magician's nephew": "The Magician's Nephew", "the last battle": "The Last Battle"},
+    no: ["The Hobbit", "The Golden Compass", "The Screwtape Letters", "Narnia", "The Snow Queen", "A Wrinkle in Time", "The Black Stallion"],
+  },
+  "jane-austen-novels": {
+    ok: {"sense and sensibility": "Sense and Sensibility", "pride and prejudice": "Pride and Prejudice", "mansfield park": "Mansfield Park", "emma": "Emma", "northanger abbey": "Northanger Abbey", "persuasion": "Persuasion", "perusasion": "Persuasion"},
+    no: ["Jane Eyre", "Wuthering Heights", "Sanditon", "Little Women", "Middlemarch", "Clueless", "Downton Abbey"],
+  },
+  "twilight-films": {
+    ok: {"twilight": "Twilight", "new moon": "New Moon", "the twilight saga: new moon": "New Moon", "twilight new moon": "New Moon", "eclipse": "Eclipse", "the twilight saga: eclipse": "Eclipse", "twilight eclipse": "Eclipse", "breaking dawn – part 1": "Breaking Dawn – Part 1", "breaking dawn": "Breaking Dawn – Part 1", "the twilight saga: breaking dawn – part 1": "Breaking Dawn – Part 1", "twilight breaking dawn part 1": "Breaking Dawn – Part 1", "breaking dawn 1": "Breaking Dawn – Part 1", "breaking dawn – part 2": "Breaking Dawn – Part 2", "the twilight saga: breaking dawn – part 2": "Breaking Dawn – Part 2", "twilight breaking dawn part 2": "Breaking Dawn – Part 2", "breaking dawn 2": "Breaking Dawn – Part 2", "twiilght": "Twilight"},
+    no: ["Midnight Sun", "The Host", "Full Moon", "Breaking Dawn Part 3", "Underworld", "Catching Fire", "Dawn"],
+  },
+  "indiana-jones-films": {
+    ok: {"raiders of the lost ark": "Raiders of the Lost Ark", "raiders": "Raiders of the Lost Ark", "indiana jones and the raiders of the lost ark": "Raiders of the Lost Ark", "lost ark": "Raiders of the Lost Ark", "temple of doom": "Temple of Doom", "indiana jones and the temple of doom": "Temple of Doom", "the last crusade": "The Last Crusade", "indiana jones and the last crusade": "The Last Crusade", "last crusade": "The Last Crusade", "kingdom of the crystal skull": "Kingdom of the Crystal Skull", "indiana jones and the kingdom of the crystal skull": "Kingdom of the Crystal Skull", "crystal skull": "Kingdom of the Crystal Skull", "crystal skulls": "Kingdom of the Crystal Skull", "dial of destiny": "Dial of Destiny", "indiana jones and the dial of destiny": "Dial of Destiny"},
+    no: ["The Mummy", "Indiana Jones", "National Treasure", "Tomb Raider", "Romancing the Stone", "The Holy Grail"],
+  },
+  "spice-girls": {
+    ok: {"scary spice": "Scary Spice", "scary": "Scary Spice", "mel b": "Scary Spice", "melanie brown": "Scary Spice", "mel brown": "Scary Spice", "sporty spice": "Sporty Spice", "sporty": "Sporty Spice", "mel c": "Sporty Spice", "melanie c": "Sporty Spice", "melanie chisholm": "Sporty Spice", "mel chisholm": "Sporty Spice", "baby spice": "Baby Spice", "baby": "Baby Spice", "emma bunton": "Baby Spice", "emma": "Baby Spice", "ginger spice": "Ginger Spice", "ginger": "Ginger Spice", "geri halliwell": "Ginger Spice", "geri": "Ginger Spice", "geri horner": "Ginger Spice", "geri halliwell-horner": "Ginger Spice", "posh spice": "Posh Spice", "posh": "Posh Spice", "victoria beckham": "Posh Spice", "victoria": "Posh Spice", "victoria adams": "Posh Spice"},
+    no: ["Old Spice", "Pumpkin Spice", "Spice", "Sugar Spice", "Cheryl", "Britney", "Melanie", "Mel", "Sleepy Spice"],
+  },
+  "bts-members": {
+    ok: {"rm": "RM", "rap monster": "RM", "namjoon": "RM", "kim namjoon": "RM", "kim nam-joon": "RM", "jin": "Jin", "kim seok-jin": "Jin", "seokjin": "Jin", "kim seokjin": "Jin", "suga": "Suga", "agust d": "Suga", "yoongi": "Suga", "min yoongi": "Suga", "min yoon-gi": "Suga", "j-hope": "J-Hope", "jhope": "J-Hope", "hoseok": "J-Hope", "jung hoseok": "J-Hope", "jung ho-seok": "J-Hope", "hobi": "J-Hope", "jimin": "Jimin", "park jimin": "Jimin", "park ji-min": "Jimin", "v": "V", "taehyung": "V", "kim taehyung": "V", "kim tae-hyung": "V", "tae": "V", "jungkook": "Jungkook", "jung kook": "Jungkook", "jeon jungkook": "Jungkook", "jeon jung-kook": "Jungkook", "jk": "Jungkook", "junkgook": "Jungkook"},
+    no: ["Lisa", "Psy", "G-Dragon", "Baekhyun", "Felix", "Jennie", "Kai", "Kim"],
+  },
+  "one-direction": {
+    ok: {"harry styles": "Harry Styles", "harry": "Harry Styles", "niall horan": "Niall Horan", "niall": "Niall Horan", "liam payne": "Liam Payne", "liam": "Liam Payne", "louis tomlinson": "Louis Tomlinson", "louis": "Louis Tomlinson", "zayn malik": "Zayn Malik", "zayn": "Zayn Malik"},
+    no: ["Nick Jonas", "Justin Bieber", "Simon Cowell", "Ed Sheeran", "Shawn Mendes", "Calum", "Liam Gallagher"],
+  },
+  "backstreet-boys": {
+    ok: {"aj mclean": "AJ McLean", "aj": "AJ McLean", "a.j.": "AJ McLean", "alexander james mclean": "AJ McLean", "howie dorough": "Howie Dorough", "howie": "Howie Dorough", "howie d": "Howie Dorough", "nick carter": "Nick Carter", "nick": "Nick Carter", "kevin richardson": "Kevin Richardson", "kevin": "Kevin Richardson", "brian littrell": "Brian Littrell", "brian": "Brian Littrell", "b-rok": "Brian Littrell"},
+    no: ["Justin Timberlake", "Lance Bass", "JC Chasez", "Joey Fatone", "Nick Lachey", "Aaron Carter", "Donnie Wahlberg"],
+  },
+  "monopoly-colors": {
+    ok: {"brown": "Brown", "purple": "Brown", "dark purple": "Brown", "light blue": "Light blue", "sky blue": "Light blue", "baby blue": "Light blue", "pink": "Pink", "magenta": "Pink", "orange": "Orange", "red": "Red", "yellow": "Yellow", "green": "Green", "dark blue": "Dark blue", "blue": "Dark blue", "navy": "Dark blue", "navy blue": "Dark blue", "royal blue": "Dark blue", "oragne": "Orange"},
+    no: ["White", "Black", "Gray", "Gold", "Turquoise", "Silver", "Lime"],
+  },
+  "clue-suspects": {
+    ok: {"miss scarlet": "Miss Scarlet", "miss scarlett": "Miss Scarlet", "scarlet": "Miss Scarlet", "scarlett": "Miss Scarlet", "ms. scarlet": "Miss Scarlet", "mrs. scarlet": "Miss Scarlet", "colonel mustard": "Colonel Mustard", "mustard": "Colonel Mustard", "col. mustard": "Colonel Mustard", "coronel mustard": "Colonel Mustard", "mrs. white": "Mrs. White", "white": "Mrs. White", "ms. white": "Mrs. White", "miss white": "Mrs. White", "chef white": "Mrs. White", "mr. green": "Mr. Green", "green": "Mr. Green", "reverend green": "Mr. Green", "rev. green": "Mr. Green", "mister green": "Mr. Green", "mrs. peacock": "Mrs. Peacock", "peacock": "Mrs. Peacock", "ms. peacock": "Mrs. Peacock", "miss peacock": "Mrs. Peacock", "professor plum": "Professor Plum", "plum": "Professor Plum", "prof. plum": "Professor Plum", "mr. plum": "Professor Plum"},
+    no: ["Mr. Boddy", "Dr. Orchid", "Mr. Black", "Sherlock Holmes", "Miss Marple", "Wadsworth", "Mrs. Brown"],
+  },
+  "chess-pieces": {
+    ok: {"king": "King", "queen": "Queen", "rook": "Rook", "castle": "Rook", "rooks": "Rook", "bishop": "Bishop", "bishops": "Bishop", "knight": "Knight", "horse": "Knight", "knights": "Knight", "pawn": "Pawn", "pawns": "Pawn", "bisohp": "Bishop"},
+    no: ["Jester", "Jack", "Checker", "Prince", "Soldier", "Duke", "Ace"],
+  },
+  "catan-resources": {
+    ok: {"brick": "Brick", "bricks": "Brick", "clay": "Brick", "lumber": "Lumber", "wood": "Lumber", "timber": "Lumber", "logs": "Lumber", "wool": "Wool", "sheep": "Wool", "grain": "Grain", "wheat": "Grain", "ore": "Ore", "rock": "Ore", "stone": "Ore", "rocks": "Ore", "lumebr": "Lumber"},
+    no: ["Gold", "Water", "Fish", "Coal", "Desert", "Iron", "Cloth"],
+  },
+  "scrabble-single-tiles": {
+    ok: {"j": "J", "k": "K", "q": "Q", "x": "X", "z": "Z"},
+    no: ["V", "W", "Y", "H", "F", "B", "P", "C", "M"],
+  },
+  "six-nations-rugby": {
+    ok: {"england": "England", "france": "France", "ireland": "Ireland", "italy": "Italy", "scotland": "Scotland", "wales": "Wales", "engalnd": "England"},
+    no: ["New Zealand", "South Africa", "Australia", "Spain", "Argentina", "Georgia", "Northern Ireland", "Germany"],
+  },
+  "mens-gymnastics-events": {
+    ok: {"floor exercise": "Floor exercise", "floor": "Floor exercise", "floor routine": "Floor exercise", "floor exercises": "Floor exercise", "pommel horse": "Pommel horse", "pommel": "Pommel horse", "pommels": "Pommel horse", "horse": "Pommel horse", "still rings": "Still rings", "rings": "Still rings", "ring": "Still rings", "vault": "Vault", "vaulting": "Vault", "parallel bars": "Parallel bars", "p-bars": "Parallel bars", "horizontal bar": "Horizontal bar", "high bar": "Horizontal bar"},
+    no: ["Balance beam", "Uneven bars", "Trampoline", "Beam", "Pole vault", "Bars", "Ribbon", "Rope"],
+  },
+  "chicago-hot-dog": {
+    ok: {"yellow mustard": "Yellow mustard", "mustard": "Yellow mustard", "chopped onions": "Chopped onions", "onion": "Chopped onions", "onions": "Chopped onions", "white onion": "Chopped onions", "white onions": "Chopped onions", "diced onions": "Chopped onions", "sweet pickle relish": "Sweet pickle relish", "relish": "Sweet pickle relish", "green relish": "Sweet pickle relish", "neon green relish": "Sweet pickle relish", "sweet relish": "Sweet pickle relish", "neon relish": "Sweet pickle relish", "dill pickle spear": "Dill pickle spear", "pickle": "Dill pickle spear", "pickles": "Dill pickle spear", "dill pickle": "Dill pickle spear", "pickle spear": "Dill pickle spear", "tomato slices": "Tomato slices", "tomato": "Tomato slices", "tomatoes": "Tomato slices", "sport peppers": "Sport peppers", "peppers": "Sport peppers", "pepper": "Sport peppers", "sport pepper": "Sport peppers", "pickled peppers": "Sport peppers", "hot peppers": "Sport peppers", "celery salt": "Celery salt", "celery": "Celery salt"},
+    no: ["Ketchup", "Cheese", "Sauerkraut", "Chili", "Mayo", "Giardiniera", "Lettuce", "Bacon", "Salt"],
+  },
+  "bulls-title-years": {
+    ok: {"1991": "1991", "91": "1991", "1992": "1992", "92": "1992", "1993": "1993", "93": "1993", "1996": "1996", "96": "1996", "1997": "1997", "97": "1997", "1998": "1998", "98": "1998"},
+    no: ["1990", "1994", "1995", "1999", "2011", "1989", "95"],
+  },
+  "mm-colors": {
+    ok: {"red": "Red", "orange": "Orange", "yellow": "Yellow", "green": "Green", "blue": "Blue", "brown": "Brown", "oragne": "Orange"},
+    no: ["Purple", "Pink", "Tan", "White", "Black", "Gray", "Violet"],
+  },
+  "original-skittles": {
+    ok: {"strawberry": "Strawberry", "red": "Strawberry", "orange": "Orange", "lemon": "Lemon", "yellow": "Lemon", "lime": "Lime", "green": "Lime", "grape": "Grape", "purple": "Grape", "strwaberry": "Strawberry"},
+    no: ["Cherry", "Blue raspberry", "Watermelon", "Green apple", "Banana", "Tangerine", "Blueberry", "Pineapple"],
+  },
+  "magnificent-seven-stocks": {
+    ok: {"alphabet": "Alphabet", "google": "Alphabet", "googl": "Alphabet", "goog": "Alphabet", "amazon": "Amazon", "amzn": "Amazon", "apple": "Apple", "aapl": "Apple", "meta": "Meta", "facebook": "Meta", "meta platforms": "Meta", "fb": "Meta", "microsoft": "Microsoft", "msft": "Microsoft", "nvidia": "Nvidia", "nvda": "Nvidia", "tesla": "Tesla", "tsla": "Tesla", "alpahbet": "Alphabet"},
+    no: ["Netflix", "Intel", "Oracle", "Broadcom", "IBM", "AMD", "Samsung", "OpenAI"],
+  },
+  "facebook-reactions": {
+    ok: {"like": "Like", "thumbs up": "Like", "likes": "Like", "love": "Love", "heart": "Love", "loves": "Love", "care": "Care", "hug": "Care", "hugging": "Care", "caring": "Care", "haha": "Haha", "laugh": "Haha", "laughing": "Haha", "ha ha": "Haha", "funny": "Haha", "lol": "Haha", "wow": "Wow", "surprised": "Wow", "shocked": "Wow", "surprise": "Wow", "amazed": "Wow", "sad": "Sad", "cry": "Sad", "crying": "Sad", "tear": "Sad", "sadness": "Sad", "angry": "Angry", "mad": "Angry", "anger": "Angry"},
+    no: ["Dislike", "Thumbs down", "Fire", "Poop", "Clap", "Wink", "Yay", "Party"],
+  },
+  "deadly-sins": {
+    ok: {"pride": "Pride", "vanity": "Pride", "greed": "Greed", "avarice": "Greed", "lust": "Lust", "envy": "Envy", "jealousy": "Envy", "gluttony": "Gluttony", "gluttonous": "Gluttony", "wrath": "Wrath", "anger": "Wrath", "rage": "Wrath", "sloth": "Sloth", "laziness": "Sloth"},
+    no: ["Murder", "Theft", "Lying", "Adultery", "Hatred", "Blasphemy", "Cruelty", "Revenge"],
+  },
+  "twelve-days-birds": {
+    ok: {"partridge": "Partridge", "partridge in a pear tree": "Partridge", "partridges": "Partridge", "turtle doves": "Turtle doves", "turtle dove": "Turtle doves", "dove": "Turtle doves", "doves": "Turtle doves", "french hens": "French hens", "french hen": "French hens", "hen": "French hens", "hens": "French hens", "calling birds": "Calling birds", "calling bird": "Calling birds", "colly birds": "Calling birds", "collie birds": "Calling birds", "blackbirds": "Calling birds", "geese": "Geese", "goose": "Geese", "geese a-laying": "Geese", "geese laying": "Geese", "swans": "Swans", "swan": "Swans", "swans a-swimming": "Swans", "swans swimming": "Swans", "parrtidge": "Partridge"},
+    no: ["Turkey", "Golden rings", "Cardinal", "Robin", "Chicken", "Duck", "Maids a-milking", "Pigeon", "Birds"],
+  },
 };
 
 /**
@@ -1833,5 +2065,125 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
   "repeat-summer-olympic-cities": {
     ok: {"Athens": "Athens", "London": "London", "Los Angeles": "Los Angeles", "Paris": "Paris", "Tokyo": "Tokyo"},
     no: ["Rome", "Beijing", "Sydney", "Berlin", "Atlanta"],
+  },
+  "borders-austria": {
+    ok: {"Czechia": "Czechia", "Germany": "Germany", "Hungary": "Hungary", "Italy": "Italy", "Liechtenstein": "Liechtenstein", "Slovakia": "Slovakia", "Slovenia": "Slovenia", "Switzerland": "Switzerland"},
+    no: ["Poland", "Croatia", "France", "Romania"],
+  },
+  "borders-hungary": {
+    ok: {"Austria": "Austria", "Croatia": "Croatia", "Romania": "Romania", "Serbia": "Serbia", "Slovakia": "Slovakia", "Slovenia": "Slovenia", "Ukraine": "Ukraine"},
+    no: ["Czechia", "Poland", "Bulgaria", "Germany"],
+  },
+  "borders-ukraine": {
+    ok: {"Belarus": "Belarus", "Hungary": "Hungary", "Moldova": "Moldova", "Poland": "Poland", "Romania": "Romania", "Russia": "Russia", "Slovakia": "Slovakia"},
+    no: ["Bulgaria", "Lithuania", "Turkey", "Czechia"],
+  },
+  "borders-saudi-arabia": {
+    ok: {"Bahrain": "Bahrain", "Iraq": "Iraq", "Jordan": "Jordan", "Kuwait": "Kuwait", "Oman": "Oman", "Qatar": "Qatar", "United Arab Emirates": "United Arab Emirates", "Yemen": "Yemen"},
+    no: ["Iran", "Egypt", "Israel", "Syria"],
+  },
+  "borders-south-africa": {
+    ok: {"Botswana": "Botswana", "Eswatini": "Eswatini", "Lesotho": "Lesotho", "Mozambique": "Mozambique", "Namibia": "Namibia", "Zimbabwe": "Zimbabwe"},
+    no: ["Zambia", "Angola", "Malawi", "Madagascar"],
+  },
+  "borders-argentina": {
+    ok: {"Bolivia": "Bolivia", "Brazil": "Brazil", "Chile": "Chile", "Paraguay": "Paraguay", "Uruguay": "Uruguay"},
+    no: ["Peru", "Ecuador", "Colombia", "Venezuela"],
+  },
+  "caspian-sea-countries": {
+    ok: {"Azerbaijan": "Azerbaijan", "Iran": "Iran", "Kazakhstan": "Kazakhstan", "Russia": "Russia", "Turkmenistan": "Turkmenistan"},
+    no: ["Georgia", "Turkey", "Uzbekistan", "Armenia"],
+  },
+  "mekong-countries": {
+    ok: {"Cambodia": "Cambodia", "China": "China", "Laos": "Laos", "Myanmar": "Myanmar", "Thailand": "Thailand", "Vietnam": "Vietnam"},
+    no: ["India", "Malaysia", "Bangladesh", "Indonesia"],
+  },
+  "rhine-countries": {
+    ok: {"Austria": "Austria", "France": "France", "Germany": "Germany", "Liechtenstein": "Liechtenstein", "Netherlands": "Netherlands", "Switzerland": "Switzerland"},
+    no: ["Belgium", "Luxembourg", "Italy", "Poland"],
+  },
+  "adriatic-countries": {
+    ok: {"Albania": "Albania", "Bosnia and Herzegovina": "Bosnia and Herzegovina", "Croatia": "Croatia", "Italy": "Italy", "Montenegro": "Montenegro", "Slovenia": "Slovenia"},
+    no: ["Greece", "Serbia", "North Macedonia", "Austria"],
+  },
+  "andes-countries": {
+    ok: {"Argentina": "Argentina", "Bolivia": "Bolivia", "Chile": "Chile", "Colombia": "Colombia", "Ecuador": "Ecuador", "Peru": "Peru", "Venezuela": "Venezuela"},
+    no: ["Brazil", "Paraguay", "Uruguay", "Guyana"],
+  },
+  "equator-africa-countries": {
+    ok: {"Gabon": "Gabon", "DR Congo": "DR Congo", "Kenya": "Kenya", "Republic of the Congo": "Republic of the Congo", "São Tomé and Príncipe": "São Tomé and Príncipe", "Somalia": "Somalia", "Uganda": "Uganda"},
+    no: ["Equatorial Guinea", "Cameroon", "Tanzania", "Ethiopia", "Rwanda", "Brazil"],
+  },
+  "nordic-countries": {
+    ok: {"Denmark": "Denmark", "Finland": "Finland", "Iceland": "Iceland", "Norway": "Norway", "Sweden": "Sweden"},
+    no: ["Estonia", "Germany", "Netherlands", "Latvia"],
+  },
+  "borders-missouri": {
+    ok: {"Arkansas": "Arkansas", "Illinois": "Illinois", "Iowa": "Iowa", "Kansas": "Kansas", "Kentucky": "Kentucky", "Nebraska": "Nebraska", "Oklahoma": "Oklahoma", "Tennessee": "Tennessee"},
+    no: ["Indiana", "Texas", "Mississippi", "South Dakota"],
+  },
+  "borders-kentucky": {
+    ok: {"Illinois": "Illinois", "Indiana": "Indiana", "Missouri": "Missouri", "Ohio": "Ohio", "Tennessee": "Tennessee", "Virginia": "Virginia", "West Virginia": "West Virginia"},
+    no: ["North Carolina", "Arkansas", "Pennsylvania", "Georgia"],
+  },
+  "borders-pennsylvania": {
+    ok: {"Delaware": "Delaware", "Maryland": "Maryland", "New Jersey": "New Jersey", "New York": "New York", "Ohio": "Ohio", "West Virginia": "West Virginia"},
+    no: ["Virginia", "Connecticut", "Michigan", "Kentucky"],
+  },
+  "new-england-states": {
+    ok: {"Connecticut": "Connecticut", "Maine": "Maine", "Massachusetts": "Massachusetts", "New Hampshire": "New Hampshire", "Rhode Island": "Rhode Island", "Vermont": "Vermont"},
+    no: ["New York", "New Jersey", "Pennsylvania", "Delaware"],
+  },
+  "gulf-coast-states": {
+    ok: {"Alabama": "Alabama", "Florida": "Florida", "Louisiana": "Louisiana", "Mississippi": "Mississippi", "Texas": "Texas"},
+    no: ["Georgia", "South Carolina", "Arkansas", "Tennessee"],
+  },
+  "pacific-states": {
+    ok: {"Alaska": "Alaska", "California": "California", "Hawaii": "Hawaii", "Oregon": "Oregon", "Washington": "Washington"},
+    no: ["Nevada", "Idaho", "Arizona", "Utah"],
+  },
+  "no-sales-tax-states": {
+    ok: {"Alaska": "Alaska", "Delaware": "Delaware", "Montana": "Montana", "New Hampshire": "New Hampshire", "Oregon": "Oregon"},
+    no: ["Florida", "Texas", "Nevada", "Wyoming", "Washington", "Tennessee"],
+  },
+  "g7-countries": {
+    ok: {"Canada": "Canada", "France": "France", "Germany": "Germany", "Italy": "Italy", "Japan": "Japan", "United Kingdom": "United Kingdom", "United States": "United States"},
+    no: ["Russia", "China", "Spain", "Australia", "India"],
+  },
+  "yugoslavia-republics": {
+    ok: {"Bosnia and Herzegovina": "Bosnia and Herzegovina", "Croatia": "Croatia", "North Macedonia": "North Macedonia", "Montenegro": "Montenegro", "Serbia": "Serbia", "Slovenia": "Slovenia"},
+    no: ["Albania", "Bulgaria", "Slovakia", "Hungary", "Romania"],
+  },
+  "arctic-council-countries": {
+    ok: {"Canada": "Canada", "Denmark": "Denmark", "Finland": "Finland", "Iceland": "Iceland", "Norway": "Norway", "Russia": "Russia", "Sweden": "Sweden", "United States": "United States"},
+    no: ["United Kingdom", "China", "Estonia", "Japan", "Germany"],
+  },
+  "eu-founding-countries": {
+    ok: {"Belgium": "Belgium", "France": "France", "Germany": "Germany", "Italy": "Italy", "Luxembourg": "Luxembourg", "Netherlands": "Netherlands"},
+    no: ["United Kingdom", "Spain", "Denmark", "Austria", "Ireland"],
+  },
+  "vps-took-over": {
+    ok: {"John Tyler": "John Tyler", "Millard Fillmore": "Millard Fillmore", "Andrew Johnson": "Andrew Johnson", "Chester A. Arthur": "Chester A. Arthur", "Theodore Roosevelt": "Theodore Roosevelt", "Calvin Coolidge": "Calvin Coolidge", "Harry S. Truman": "Harry S. Truman", "Lyndon B. Johnson": "Lyndon B. Johnson"},
+    no: ["Gerald Ford", "Richard Nixon", "Joe Biden", "George H. W. Bush", "John Adams"],
+  },
+  "never-elected-presidents": {
+    ok: {"John Tyler": "John Tyler", "Millard Fillmore": "Millard Fillmore", "Andrew Johnson": "Andrew Johnson", "Chester A. Arthur": "Chester A. Arthur", "Gerald Ford": "Gerald Ford"},
+    no: ["Theodore Roosevelt", "Calvin Coolidge", "Harry S. Truman", "Lyndon B. Johnson", "Rutherford B. Hayes"],
+  },
+  "presidents-born-in-virginia": {
+    ok: {"George Washington": "George Washington", "Thomas Jefferson": "Thomas Jefferson", "James Madison": "James Madison", "James Monroe": "James Monroe", "William Henry Harrison": "William Henry Harrison", "John Tyler": "John Tyler", "Zachary Taylor": "Zachary Taylor", "Woodrow Wilson": "Woodrow Wilson"},
+    no: ["John Adams", "Andrew Jackson", "Abraham Lincoln", "James K. Polk"],
+  },
+  "presidents-born-in-ohio": {
+    ok: {"Ulysses S. Grant": "Ulysses S. Grant", "Rutherford B. Hayes": "Rutherford B. Hayes", "James A. Garfield": "James A. Garfield", "Benjamin Harrison": "Benjamin Harrison", "William McKinley": "William McKinley", "William Howard Taft": "William Howard Taft", "Warren G. Harding": "Warren G. Harding"},
+    no: ["William Henry Harrison", "Abraham Lincoln", "Herbert Hoover", "Harry S. Truman"],
+  },
+  "noble-gases": {
+    ok: {"Helium": "Helium", "Neon": "Neon", "Argon": "Argon", "Krypton": "Krypton", "Xenon": "Xenon", "Radon": "Radon", "Oganesson": "Oganesson"},
+    no: ["Hydrogen", "Nitrogen", "Oxygen", "Chlorine", "Fluorine"],
+  },
+  "california-mlb-teams": {
+    ok: {"Athletics": "Athletics", "Los Angeles Angels": "Los Angeles Angels", "Los Angeles Dodgers": "Los Angeles Dodgers", "San Diego Padres": "San Diego Padres", "San Francisco Giants": "San Francisco Giants"},
+    no: ["Seattle Mariners", "Arizona Diamondbacks", "Colorado Rockies", "Texas Rangers"],
   },
 };
