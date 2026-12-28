@@ -4,7 +4,7 @@ How the Worker (`worker/`) serves pages, keeps data and signs people in. Multipl
 
 ## Routing
 
-Any address that isn't a built file, like `/think-twice`, goes to the Worker, which serves the app's `index.html` (`servePage`), and the app shows the right page. It also lists the page's own code (from `page-files.json`, made by the build) and the API answers it asks for first, so the browser downloads them alongside the main code instead of a round or two after it (`worker/page-preloads.ts`; a new page or a change to what one asks for first goes there too). A missing file under `/assets/` gets a 404 instead, which browsers don't keep: built files are kept for a year, so a page there in its place would break the site for that browser. `/api/*` and the pages listed in `run_worker_first` reach the Worker first (for link previews).
+Any address that isn't a built file, like `/think-twice`, goes to the Worker, which serves the app's `index.html` (`servePage`), and the app shows the right page. It also lists the page's own code (from `page-files.json`, made by the build) and the API answers it asks for first, so the browser downloads them alongside the main code instead of a round or two after it (`worker/page-preloads.ts`; a new page or a change to what one asks for first goes there too). Safari doesn't get the API answers: it can't use them, and would ask twice. A missing file under `/assets/` gets a 404 instead, which browsers don't keep: built files are kept for a year, so a page there in its place would break the site for that browser. `/api/*` and the pages listed in `run_worker_first` reach the Worker first (for link previews).
 
 ## Link previews
 
