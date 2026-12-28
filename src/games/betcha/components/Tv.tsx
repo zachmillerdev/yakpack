@@ -135,7 +135,7 @@ function Category({ room, fo }: { room: RoomView; fo: Faceoff }) {
   return (
     <div>
       <h2 className={tv.title}>{fo.category.title}</h2>
-      <p className={tv.count}>{fo.category.total == null ? `Anything goes. ${judgeLine(room, fo)}` : `${fo.category.total} on the list`}</p>
+      <p className={tv.count}>{fo.category.total == null ? judgeLine(room, fo) : `${fo.category.total} on the list`}</p>
     </div>
   );
 }

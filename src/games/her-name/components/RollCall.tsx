@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
 import { getCategory, levelOf, promptLead } from "../categories";
-import { DAILY_ROUNDS, ROUND_SECONDS, TIERS } from "../settings";
+import { ROUND_SECONDS, TIERS } from "../settings";
 import { loadWomen, type Woman, type Women } from "../women";
 import { LEVEL_NAMES, fetchLeftovers, finishRollCall, startRollCall } from "../lib/dailyApi";
 import { introSeen, rememberIntro } from "../../../lib/daily/intro";
@@ -203,9 +203,6 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
           {/* The topic stays hidden until the clock starts, so nobody gets a head start thinking of names. */}
           <span className={styles.kicker}>Daily roll call</span>
           <h2 className={`${styles.prompt} ${styles.bigPrompt}`}>Ready?</h2>
-          <p className={ui.muted}>
-            {DAILY_ROUNDS} rounds, {ROUND_SECONDS / 60} minutes each. Name as many as you can.
-          </p>
         </section>
         <section className={ui.panel}>
           <span className={styles.kicker}>Points</span>
@@ -291,7 +288,6 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
           </div>
         </section>
         <div>
-          {named.length > 0 && <p className={styles.listHead}>Newest first</p>}
           <NamedList women={named.map((_, i) => named[named.length - 1 - i])} wide fresh renderBadge={(w) => <TierBadge woman={w} />} />
         </div>
       </div>
@@ -326,7 +322,6 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
               </span>
             ))}
           </div>
-          <p className={styles.note}>The best-known ones you didn't name</p>
         </section>
       )}
       {deepest && (

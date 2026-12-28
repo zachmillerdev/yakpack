@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { DAILY_CATEGORIES, DAILY_LIVES, DAILY_TIMER } from "../dailySettings";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../../../lib/daily/DailyPages.module.css";
 import { focusOnLoad } from "../../../lib/focusOnLoad";
@@ -34,10 +33,6 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           <li>It ends when every answer is found or the hearts run out.</li>
           <li>
             <strong>Race</strong>: everyone guesses at once, and the first to name an answer gets it.
-          </li>
-          <li>
-            <strong>Daily pie</strong>: the same {DAILY_CATEGORIES} categories for everyone, {DAILY_TIMER}s a guess, {DAILY_LIVES} hearts
-            each.
           </li>
         </ol>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus={focusOnLoad()} style={{ width: "100%" }}>

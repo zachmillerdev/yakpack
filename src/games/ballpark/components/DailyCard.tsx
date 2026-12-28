@@ -71,7 +71,7 @@ export default function DailyCard() {
             <p className={`${ui.muted} ${styles.meta}`}>
               {done && today
                 ? `Next lineup in ${countdown(today.nextAt - now)}`
-                : `${dailyQuestions(today?.day ?? "")} questions, ${DAILY_TIMER}s each. One try a day.`}
+                : `${dailyQuestions(today?.day ?? "")} questions, ${DAILY_TIMER}s each`}
             </p>
           </div>
 

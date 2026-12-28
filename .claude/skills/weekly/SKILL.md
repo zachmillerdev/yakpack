@@ -36,8 +36,8 @@ Think Twice's grading and anything else that calls Claude won't work there: the 
 
 ## 3. Old Slice numbers
 
-In `src/games/slice/categories.ts`, pick up to five categories whose numbers change (an "as of" note, a year in the
-title or `source`) and are the longest out of date. Get the new numbers from the source each one names. Search results
+In `src/games/slice/categories.ts`, pick up to five categories whose numbers change (an "as of" or a year in the
+`measure`, title or `source`) and are the longest out of date. Get the new numbers from the source each one names. Search results
 can help find a page, but aren't a source: if you can't open the page, leave the category and name it in the summary.
 
 - One pull request, titled `fix(slice): …`, with each source's link in the description. Update the "as of" too.

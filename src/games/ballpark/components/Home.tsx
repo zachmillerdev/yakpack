@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import DailyCard from "./DailyCard";
 import { newRoom } from "../../../lib/rooms/newRoom";
 import RecentGames from "../../../lib/ui/RecentGames";
-import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
+import { CODE_PATTERN, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
 import { loadName, saveName } from "../lib/storage";
 import { codeIn } from "../../../lib/rooms/protocol";
 import { loadLeftRoom } from "../../../lib/rooms/tickets";
@@ -59,7 +59,6 @@ export default function Home({ message, onEnterRoom }: Props) {
       </div>
       <section className={`${ui.panel} ${styles.play}`}>
         <h2 className={ui.panelTitle}>Play with friends</h2>
-        <p className={ui.muted}>Play alone, or invite up to {MAX_PLAYERS - 1} friends.</p>
         <div className={ui.stack}>
           <div>
             <label className={ui.label} htmlFor="player-name">

@@ -163,7 +163,6 @@ function Race({ room, fo, you, send, pending, notice, ending }: Ctx & { notice: 
       )}
       {judging && waiting > 0 && !ending && (
         <div className={styles.tray}>
-          <p className={styles.trayHead}>Rule now, or wait for the end</p>
           <ul className={styles.judgeRows}>
             {order
               .filter((i) => fo.marks[i] === null)

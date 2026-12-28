@@ -224,9 +224,7 @@ export function Turns({
               </div>
               {!myTurn && race && (
                 <div className={`${styles.turnLayer} ${styles.waitLayer}`}>
-                  <p className={styles.outBox}>
-                    {inGame ? "You're out for this category. Watch the others race." : "Watch the others race."}
-                  </p>
+                  <p className={styles.outBox}>{inGame ? "You're out." : "Watch the others race."}</p>
                 </div>
               )}
               {!myTurn && !race && (
@@ -311,6 +309,7 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
           return (
             <li
               key={p.id}
+              aria-current={turn || undefined}
               className={`${styles.player} ${turn ? styles.current : ""} ${p.connected ? "" : styles.away} ${lives === 0 ? styles.outPlayer : ""}`}
             >
               {dot(p)}
@@ -319,7 +318,6 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
                 {p.id === you && <span className={`${styles.tag} ${styles.youTag}`}>You</span>}
                 {!p.connected && <span className={styles.tag}>Away</span>}
               </span>
-              <span className={styles.status}>{turn ? "Guessing" : ""}</span>
               <Hearts left={lives} total={room.settings.lives} />
               <span className={styles.roundPts}>{pts ? `+${pts}` : ""}</span>
               <span className={`${styles.total} ${ui.digits}`}>{p.score}</span>

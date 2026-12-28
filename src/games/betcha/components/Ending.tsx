@@ -193,7 +193,7 @@ export function Result({ room, fo, you, isHost, send, pending }: Ctx) {
               {!next ? "See final standings" : `Next: ${nameOf(room, next.a)} vs ${nameOf(room, next.b)}`}
             </BusyButton>
           ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to go on…</span>
+            <span className={ui.muted}>Waiting for {host?.name ?? "the host"}…</span>
           )}
         </div>
       </section>

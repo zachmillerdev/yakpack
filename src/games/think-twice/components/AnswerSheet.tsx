@@ -19,19 +19,14 @@ const SPOKEN: Record<Status, string> = {
   shown: "answer revealed",
 };
 
-/** The grid of numbered squares at the bottom, with the tally and the reset link. */
+/** The grid of numbered squares at the bottom, with the reset link. */
 export default function AnswerSheet({ puzzles, progress, current, matches, onOpen, onReset }: Props) {
   const [confirming, setConfirming] = useState(false);
-  const results = Object.values(progress);
-  const count = (s: Status) => results.filter((r) => r.status === s).length;
 
   return (
     <section>
       <h4 className={styles.heading}>
-        <span>
-          Answer sheet · {count("right")} correct · {count("partial")} partly correct · {count("wrong")} incorrect · {count("shown")}{" "}
-          revealed · {puzzles.length - results.length} open
-        </span>
+        <span>Answer sheet</span>
         {confirming ? (
           <span className={styles.confirm}>
             Erase all answers?{" "}

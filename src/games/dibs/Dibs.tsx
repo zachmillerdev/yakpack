@@ -10,7 +10,6 @@ import DailyCard from "./components/DailyCard";
 import FriendsCard from "../../lib/rooms/FriendsCard";
 import StatsCard from "./components/StatsCard";
 import Room from "./components/Room";
-import { MAX_PLAYERS } from "./settings";
 import styles from "./Dibs.module.css";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 
@@ -71,7 +70,6 @@ export default function Dibs() {
             <FriendsCard
               game="dibs"
               titleClass={styles.cardTitle}
-              about={`Call dibs on words before anyone else. Up to ${MAX_PLAYERS} players.`}
               key={screen.message ?? "home"}
 
               message={screen.message}
@@ -114,7 +112,7 @@ export function DibsShell({
                 Dib<span>s</span>
               </h1>
             )}
-            <p className={styles.tagline}>How many words can you find? Call dibs before your friends do.</p>
+            <p className={styles.tagline}>Call dibs on words before your friends do.</p>
           </header>
         )}
         {children}

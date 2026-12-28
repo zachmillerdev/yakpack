@@ -137,7 +137,7 @@ export default function DailyCard() {
                     : "\u00a0"
                   : play
                     ? "The clock's still running."
-                    : `${DAILY_SECONDS / 60} minutes. Ready?`}
+                    : `${DAILY_SECONDS / 60} minutes`}
               </span>
             </div>
           </div>

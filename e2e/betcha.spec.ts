@@ -85,7 +85,7 @@ test("two players bid, call Prove it! and name them, through to the final standi
     await nameThem(namer, fo.category.id, faceoff + 1);
     // Enough named: it ends there, and they score their bid.
     for (const page of [ann, bob]) await expect(page.getByText("Proved it", { exact: true })).toBeVisible({ timeout: 10_000 });
-    await expect(bob.getByText("Waiting for Ann to go on…")).toBeVisible();
+    await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
     await ann.getByRole("button", { name: faceoff === 0 ? /^Next: / : "See final standings" }).click();
   }
 

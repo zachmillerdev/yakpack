@@ -81,7 +81,7 @@ test("two players play a room from the lobby to the final points", async ({ brow
     const shown = bob.getByRole("list").getByText(mine.name, { exact: true });
     if (bob.viewportSize()!.width > 520) await expect(shown).toBeVisible();
     else await expect(shown).toBeHidden();
-    await expect(bob.getByText("Waiting for Ann to go on…")).toBeVisible();
+    await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
     await ann.getByRole("button", { name: round < 5 ? "Next round" : "See the winner" }).click();
   }
 

@@ -295,7 +295,6 @@ function TvBoard({ room }: { room: RoomView }) {
     })
     .sort((a, b) => b.player.score - a.player.score || b.points - a.points || a.player.name.localeCompare(b.player.name));
   const host = room.players.find((p) => p.isHost);
-  const last = room.index + 1 >= room.count;
   return (
     <div className={tv.var}>
       <p className={tv.small}>
@@ -348,9 +347,7 @@ function TvBoard({ room }: { room: RoomView }) {
           })}
         </tbody>
       </table>
-      <p className={tv.foot}>
-        Waiting for {host?.name ?? "the host"} to {last ? "show the final standings" : "start the next round"}
-      </p>
+      <p className={tv.foot}>Waiting for {host?.name ?? "the host"}…</p>
     </div>
   );
 }

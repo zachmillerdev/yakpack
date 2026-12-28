@@ -26,6 +26,11 @@
   display: none;
 }
 
+/* No games yet: the room next to it is empty, so it goes across. */
+.homePlay:has(+ .homeRecent:empty) {
+  grid-column: 1 / -1;
+}
+
 /* A panel title in sentence case, like "Daily pie #6" (the shared style is capitals). */
 .plainTitle.plainTitle,
 .homeRecent h2 {
@@ -260,27 +265,18 @@
 }
 
 .mode {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
   padding: 10px 12px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
   background: var(--field);
   color: var(--chalk);
   font: inherit;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
 }
 
 .mode strong {
   font: 600 1.05rem var(--f-display);
-}
-
-.mode span {
-  font-size: 0.85rem;
-  color: var(--muted);
 }
 
 .mode[aria-pressed="true"] {
@@ -400,15 +396,6 @@
   font: 500 0.75rem var(--f-body);
   color: var(--muted);
   vertical-align: 1px;
-}
-
-.status {
-  font: 500 0.8rem var(--f-body);
-  color: var(--muted);
-}
-
-.current .status {
-  color: var(--amber);
 }
 
 .roundPts {
@@ -721,12 +708,8 @@
   opacity: 0.5;
 }
 
-/* Phones: the highlighted row already shows who's guessing, so drop the word (and "You") to make room for the hearts. */
+/* Phones: less space between things, and no "You", to make room for the hearts. */
 @media (max-width: 480px) {
-  .status {
-    display: none;
-  }
-
   .player {
     gap: 6px;
   }

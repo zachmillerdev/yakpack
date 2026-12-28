@@ -229,7 +229,7 @@ function TvReveal({ room }: { room: RoomView }) {
         </div>
         <div className={tv.middle}>
           <AnswerList answers={category.answers} remaining={0} players={room.players} revealed tv />
-          <p className={`${ui.muted} ${tv.waiting}`}>Waiting for {host?.name ?? "the host"} to continue…</p>
+          <p className={`${ui.muted} ${tv.waiting}`}>Waiting for {host?.name ?? "the host"}…</p>
         </div>
         <Scores room={room} players={ranked(room)} ranked />
       </div>

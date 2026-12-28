@@ -8,8 +8,6 @@ import styles from "./FriendsCard.module.css";
 
 interface Props {
   game: RoomGameSlug;
-  /** One line on how it's played with friends. */
-  about: string;
   /** The game's own card-heading style. */
   titleClass: string;
   /** Why you're back here (the room was full, say). */
@@ -19,7 +17,7 @@ interface Props {
 
 /** A game's Play with friends card: your name, then create a room or join one with its code. (Slice and Ballpark lay theirs
  * out differently: their Home.tsx.) */
-export default function FriendsCard({ game, about, titleClass, message, onEnterRoom }: Props) {
+export default function FriendsCard({ game, titleClass, message, onEnterRoom }: Props) {
   const [name, setName] = useState(loadName);
   // The room you just left mid-game, ready to rejoin with one tap on Join.
   const [code, setCode] = useState(() => loadLeftRoom(`${game}:left`));
@@ -60,7 +58,6 @@ export default function FriendsCard({ game, about, titleClass, message, onEnterR
   return (
     <section className={ui.panel}>
       <h2 className={titleClass}>Play with friends</h2>
-      <p className={ui.muted}>{about}</p>
       <div className={styles.stack}>
         <div>
           <label className={ui.label} htmlFor={`${game}-name`}>

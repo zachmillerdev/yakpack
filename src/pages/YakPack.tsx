@@ -114,7 +114,8 @@ export default function YakPack() {
       </main>
 
       <footer className={styles.footer}>
-        Made with a fair amount of yak shaving · <a href="https://zachmiller.dev">zachmiller.dev</a> · <Link to="/privacy">Privacy</Link>
+        Made with a fair amount of yak shaving · <a href="https://zachmiller.dev">zachmiller.dev</a> · <Link to="/privacy">Privacy</Link> ·{" "}
+        <Link to="/credits">Credits</Link>
       </footer>
     </div>
   );
@@ -163,17 +164,16 @@ function GameCard({ game }: { game: Game }) {
             </li>
           ))}
         </ul>
-        <div className={styles.cardFoot}>
-          {progress && (
+        {progress && (
+          <div className={styles.cardFoot}>
             <span className={styles.progress}>
               <span className={styles.bar} aria-hidden="true">
                 <span style={{ width: `${(progress.done / progress.total) * 100}%` }} />
               </span>
               {progress.done}/{progress.total} solved
             </span>
-          )}
-          <span className={styles.play}>Play →</span>
-        </div>
+          </div>
+        )}
       </div>
     </Link>
   );

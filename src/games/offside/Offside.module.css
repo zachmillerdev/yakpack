@@ -639,6 +639,10 @@
 .homeGrid > :first-child {
   grid-column: 1 / -1;
 }
+/* No games yet: the room next to it is empty, so it goes across. */
+.homeGrid > :nth-child(2):last-child {
+  grid-column: 1 / -1;
+}
 @media (max-width: 720px) {
   .homeGrid {
     grid-template-columns: 1fr;

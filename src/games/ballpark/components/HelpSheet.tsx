@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { DAILY_QUESTIONS, DAILY_TIMER } from "../dailySettings";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../../../lib/daily/DailyPages.module.css";
 import { focusOnLoad } from "../../../lib/focusOnLoad";
@@ -26,15 +25,11 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
         </div>
         <ol>
           <li>
-            Every answer is a number. The closer your guess, the more points, up to <strong>100</strong>. Half or double the answer scores
-            about 50.
+            Every answer is a number. The closer your guess, the more points, up to <strong>100</strong>.
           </li>
           <li>
             Each guess is an at-bat: spot on is a <strong>home run</strong>, 90+ a triple, 50+ a double, any points a single, none a{" "}
             <strong>strikeout</strong>.
-          </li>
-          <li>
-            The <strong>Daily lineup</strong>: the same {DAILY_QUESTIONS} questions for everyone, {DAILY_TIMER}s each, once a day.
           </li>
         </ol>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus={focusOnLoad()} style={{ width: "100%" }}>

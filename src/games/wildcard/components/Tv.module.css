@@ -191,12 +191,9 @@
 }
 
 .thinking {
-  justify-content: center;
   background: transparent;
   border: 2px dashed rgba(255, 255, 255, 0.5);
   box-shadow: none;
-  color: var(--mint);
-  font-weight: 700;
 }
 
 /* The reveal's cards: bigger, in one row. */

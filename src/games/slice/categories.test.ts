@@ -273,4 +273,11 @@ describe("retired categories and earlier answers", () => {
     }
     expect(categoryAsPlayed("planets", Date.parse("2026-11-20T00:00:00Z"))!.answers.at(-1)!.label).toBe("Mercury");
   });
+
+  it("doesn't put today's date on a past game's answers", () => {
+    const before = (id: string) => categoryAsPlayed(id, Date.parse("2026-11-20T00:00:00Z"))!.measure;
+    expect(getCategory("nba-career-points")!.measure).toMatch(/, as of .*20\d\d$/);
+    expect(before("nba-career-points")).toBe("Career points");
+    expect(EARLIER.map((e) => before(e.id)).filter((m) => /\b20\d\d\b/.test(m))).toEqual([]);
+  });
 });

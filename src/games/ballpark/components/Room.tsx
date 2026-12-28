@@ -225,7 +225,7 @@ function ActionBar({ children }: { children: ReactNode }) {
   return <div className={ui.actionBar}>{children}</div>;
 }
 
-/** "3 of 5 locked in · Waiting on Bob, Dee", over a bar with a piece per player that fills in their colour. */
+/** "Waiting on Bob, Dee", over a bar with a piece per player that fills in their colour. */
 function LockedIn({ players }: { players: RoomView["players"] }) {
   const here = players.filter((p) => p.connected);
   const waiting = here.filter((p) => !p.answered).map((p) => p.name);
@@ -234,15 +234,7 @@ function LockedIn({ players }: { players: RoomView["players"] }) {
   const names = waiting.length <= 2 ? waiting.join(", ") : `${waiting.slice(0, 2).join(", ")} +${waiting.length - 2}`;
   return (
     <div className={styles.lockedIn}>
-      <p className={styles.lockedInHead}>
-        <span>
-          <b>
-            {here.length - waiting.length} of {here.length}
-          </b>{" "}
-          locked in
-        </span>
-        <span className={styles.lockedInNames}>Waiting on {names}</span>
-      </p>
+      <p className={styles.lockedInHead}>Waiting on {names}</p>
       <div className={styles.lockedInBar} aria-hidden="true">
         {here.map((p) => (
           <i key={p.id} style={p.answered ? { background: PLAYER_COLORS[p.color % PLAYER_COLORS.length] } : undefined} />
@@ -351,7 +343,7 @@ function RevealPhase({ room, you, isHost, send, pending }: PhaseProps & { pendin
           isHost ? (
             <span className={ui.desktopAction}>{nextButton(true)}</span>
           ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to continue…</span>
+            <span className={ui.muted}>Waiting for {host?.name ?? "the host"}…</span>
           )
         }
       />

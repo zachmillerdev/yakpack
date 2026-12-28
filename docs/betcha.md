@@ -22,7 +22,7 @@ after a 3-2-1 (`startsAt`), for the room's 1, 2 or 3 minutes. A listed category 
 
 An open category ("Pizza toppings") takes anything, with "I'm done" once there are enough; it ends by itself once enough are on our list (below), and skips the judging when time's up with nothing to judge or enough sure. The count is only answers sure to count: ours show green with a ✓, and ones we'll need the judge for show gold with a "?", as do their pips, with "1 for Ann to check" ("Ann judges · 1 to check" on the TV).
 
-The judge can rule on those as they're named, in a "Rule now" box: ✓ counts (and can end it early), ✗ turns the chip red and struck through, tells the one naming, and doesn't count towards "I'm done". Changes wait for the judging, which then has only what's left (and is skipped when nothing is).
+The judge can rule on those as they're named: ✓ counts (and can end it early), ✗ turns the chip red and struck through, tells the one naming, and doesn't count towards "I'm done". Changes wait for the judging, which then has only what's left (and is skipped when nothing is).
 
 ## 5. Judging
 

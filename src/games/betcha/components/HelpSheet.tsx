@@ -40,7 +40,7 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
             Sitting out? Bet on it: +{BET_POINTS} if you're right, −{BET_POINTS} if not.
           </li>
         </ol>
-        <p className={styles.credit}>2 to {MAX_PLAYERS} players. Everyone faces everyone once a round.</p>
+        <p className={styles.credit}>2 to {MAX_PLAYERS} players.</p>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus={focusOnLoad()} style={{ width: "100%" }}>
           Got it
         </button>

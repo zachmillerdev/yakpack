@@ -51,7 +51,7 @@ export function Reveal({
             <span className={ui.digits}>{room.round + 1}</span>
             <span className={styles.wideOnly}> of </span>
             <span className={styles.narrowOnly}>/</span>
-            {room.totalRounds} · Done
+            {room.totalRounds}
           </span>
         </div>
         <div className={`${styles.over} ${nobody === 0 ? styles.overAll : ""}`} role="status">
@@ -62,7 +62,7 @@ export function Reveal({
                 ? "You're out of hearts."
                 : room.order.some((id) => (room.lives[id] ?? 0) > 0)
                   ? "Time's up."
-                  : "Everyone's out of lives."}
+                  : "Everyone's out of hearts."}
             </p>
           )}
         </div>
@@ -92,7 +92,7 @@ export function Reveal({
           {isHost ? (
             <span className={ui.desktopAction}>{nextButton}</span>
           ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to continue…</span>
+            <span className={ui.muted}>Waiting for {host?.name ?? "the host"}…</span>
           )}
         </div>
       </section>

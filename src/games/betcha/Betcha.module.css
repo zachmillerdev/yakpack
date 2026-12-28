@@ -681,12 +681,6 @@
   border-radius: 14px;
   background: #fff8e8;
 }
-.trayHead {
-  margin: 0 0 0 2px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #8a5a00;
-}
 @keyframes chipIn {
   from {
     transform: scale(0.4);

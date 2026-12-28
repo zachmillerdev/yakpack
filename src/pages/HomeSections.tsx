@@ -77,7 +77,6 @@ export function TodaysPuzzles() {
           )}
         </div>
       </div>
-      <p className={styles.todaySub}>New every day, same for everyone.</p>
       {/* Phones only: how many are done, over a row of icons you swipe through. */}
       <div className={styles.todayProgress} aria-hidden="true">
         <span>
@@ -176,7 +175,6 @@ export function PlayWithFriends() {
     <section className={styles.friends} aria-labelledby="friends-title">
       <h2 id="friends-title">Play with friends</h2>
       <form className={styles.hostRow} onSubmit={create} aria-label="Host a game">
-        <p>Start a room, then pick the game together.</p>
         <button className={styles.createRoom} type="submit" disabled={creating}>
           {creating ? "Creating…" : "Create a room"}
         </button>

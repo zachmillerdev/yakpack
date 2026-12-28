@@ -232,9 +232,7 @@ function DailyScore({ r, isToday, info, badge }: { r: Finished; isToday: boolean
       {/* A curve of one score says nothing, so the first player just gets the note. */}
       {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(max, r.counts)} />}
       <p className={styles.curveNote}>
-        {top == null
-          ? `You're the first to play this ${info.noun}. Check back later to see how you compare.`
-          : `Top ${top}% of ${players.toLocaleString()} players${isToday ? " so far" : ""}.`}
+        {top == null ? "First to play." : `Top ${top}% of ${players.toLocaleString()} players${isToday ? " so far" : ""}.`}
       </p>
     </div>
   );
@@ -329,11 +327,7 @@ function DailyResultsView({
                     {isOpen && (
                       <div className={styles.catOpen}>
                         {itemTop != null && <DailyCurve counts={c.counts} score={c.score} max={itemMax} height={96} />}
-                        <p className={styles.curveNote}>
-                          You scored {c.score}
-                          {info.itemMax == null ? " points" : ` of ${info.itemMax}`}
-                          {itemTop != null ? `: Top ${itemTop}% on this ${info.itemWord}` : ""}.
-                        </p>
+                        {itemTop == null && <p className={styles.curveNote}>First to play.</p>}
                       </div>
                     )}
                   </li>
