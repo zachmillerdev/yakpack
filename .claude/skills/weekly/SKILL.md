@@ -1,6 +1,6 @@
 ---
 name: weekly
-description: The weekly run on Yak Pack, on its own - play every game at both widths, update old Slice numbers and packages, add missing tests, open pull requests, and send Zach a summary of the week. Use for the scheduled weekly run, or when Zach types /weekly.
+description: The weekly run on Yak Pack, on its own - play every game at both widths, try to break one other part of the site, fix failing and unreliable tests, check some facts, update old Slice numbers and packages, add missing tests, open pull requests, and send Zach a summary of the week. Use for the scheduled weekly run, or when Zach types /weekly.
 ---
 
 # Weekly run
@@ -34,7 +34,55 @@ and empty answers, very long names, going back, reloading halfway, a second tab.
 
 Think Twice's grading and anything else that calls Claude won't work there: the key is a stand-in. That's not a bug.
 
-## 3. Old Slice numbers
+## 3. Try to break one other part
+
+On the same copy of the site, the one whose turn it is:
+
+```bash
+echo $(( $(date -u +%s) / 604800 % 4 ))
+```
+
+- **0, accounts:** the account menu, signed out and in (`e2e/accounts.mjs` has made-up accounts), signing out, deleting an
+  account, sign-in failing. Never go to Google's own page.
+- **1, getting into a room:** the home page, creating and joining, bad codes and links, a full or finished room, going back,
+  the same player in two tabs.
+- **2, the TV:** `/tv` at 1920 × 1080, linking it to a room, a game played on it, the room moving to another game, the TV
+  reloading.
+- **3, afterwards:** history, results and past dailies pages, with no games, one, and enough for several pages; share
+  buttons; a link to something that isn't there.
+
+Every time, try it on a slow connection too, and with the connection dropping halfway or the server answering with an error
+(`page.route` and `context.setOffline`). Pressing twice, going back and reloading find the most. Stop after about 30
+minutes. Fix or report what you find as in step 2.
+
+## 4. The weekly tests
+
+GitHub ran the end-to-end tests early this morning in Safari's engine (`safari`), and five times over in Chrome with no
+second tries (`repeat`):
+
+```bash
+RUN=$(gh api "$R/actions/workflows/weekly-tests.yml/runs?per_page=1" --jq '.workflow_runs[0].id')
+gh api "$R/actions/runs/$RUN/jobs" --jq '.jobs[] | [.id, .name, .conclusion] | @tsv'
+gh api "$R/check-runs/<a failed job's id>/annotations" --jq '.[] | [.path, .start_line, .title, .message] | @tsv'
+```
+
+If it's over 2 days old, or hasn't finished, say so in the summary and carry on.
+
+- **`safari`:** Safari can't run here, so find the cause in the code. Fix the site if it's sure, or the test if only the test is
+  wrong. If you're not sure, open an issue. The pull request says it's untested in Safari.
+- **`repeat`:** a test that failed in some of the five is unreliable. Fix the one that failed most: find what it doesn't wait for,
+  or what it leaves to chance. Never just add time or tries. If the game itself is what's unreliable, fix that. Then run it 20 times:
+  `npx playwright test <file> -g "<name>" --repeat-each=20`.
+
+## 5. A few facts
+
+`node scripts/pick-facts.mjs` prints this week's 15: Ballpark answers, and what categories some animals and women are in.
+Check each against its source, or a better one. For animals and women, look for a category that's plainly wrong or
+missing, not every one. A wrong one is a pull request with the source's link; the lists in `data/` are built, so fix what
+builds them (`scripts/wildcard/`, `scripts/her-name/`). If you can't open a source, skip the fact, and say how many you
+skipped in the summary.
+
+## 6. Old Slice numbers
 
 In `src/games/slice/categories.ts`, pick up to five categories whose numbers change (an "as of" or a year in the
 `measure`, title or `source`) and are the longest out of date. Get the new numbers from the source each one names. Search results
@@ -44,7 +92,7 @@ can help find a page, but aren't a source: if you can't open the page, leave the
 - CLAUDE.md's "Slice categories" rules still hold. If an update breaks one (now lopsided, a new tie), leave it for Zach.
 - If who's in the top 8 changes, update `categories.expectations.ts` to match.
 
-## 4. Packages
+## 7. Packages
 
 Development tools, to versions at least a week old, so a bad release has time to be caught:
 
@@ -59,13 +107,18 @@ fails with the new versions, leave out the package that causes it and say so. Up
 (`dependencies`, and `@anthropic-ai/sdk`, which the Worker uses) and major updates are Zach's call: name the ones worth doing in the summary. The exception is a security
 warning in what the site ships: open a pull request for that on its own.
 
-## 5. Missing tests
+## 8. Page sizes
+
+`node scripts/page-sizes.mjs` lists what grew a lot in a week. If something did by accident (a big library or picture, code
+loaded before it's needed), fix it. If it came with something new, a line in the summary.
+
+## 9. Missing tests
 
 Last, tests for one piece of code that matters (scoring, saving a
 game, rooms, matching answers) and has none. They have to check what the code should do, and fail if it breaks: break it
 to see that, then put it back. If a test shows a bug, that's a fix, not a test.
 
-## 6. The summary
+## 10. The summary
 
 The final message is all Zach reads. Under 15 lines:
 

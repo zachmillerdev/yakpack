@@ -21,6 +21,7 @@ The rules and data, in `src/`:
 - `lib/daily/daily.test.ts`: days in Chicago time, picking a day's items (no repeats, no group twice), Top % and the curve.
 - Wildcard (`games/wildcard/data.test.ts`): the real animal list (the ways people type an animal, what mustn't count, tiers and suits).
 - Slice's `middleCut.test.ts`: shortening long names.
+- `scripts/pick-facts.test.mjs`: every fact gets a turn. `scripts/page-sizes.test.mjs`: what counts as grown.
 - `lib/rooms/clock.test.ts`: the server's clock.
 - `lib/errors.test.ts`: what a crash report says, and what isn't reported. `scripts/errors.test.mjs`: grouping errors from the logs, and finding one kind of crash.
 - `worker/upcoming.test.ts`: the coming dailies, and which days it has. `scripts/upcoming.test.mjs`: loading them into a local copy.
@@ -42,6 +43,8 @@ The Worker, in `worker/`, with a local D1 database with every migration applied 
 ## End-to-end tests
 
 `npm run e2e` runs the end-to-end tests (Playwright, in `e2e/`): a real browser plays the built site the way a player would, against the real Worker, with its Durable Objects and a database. Each test runs twice, at desktop width and on a phone (`projects` in `playwright.config.ts`). The first time, install the browser with `npx playwright install chromium`.
+
+`SAFARI=1 npm run e2e` runs them in Safari's engine instead (`npx playwright install webkit`), over https, since Safari drops the site's cookies on a plain `http://localhost`. GitHub does this once a week, and the usual tests five times over ([automation.md](automation.md#scheduled-runs)).
 
 `e2e/serve.mjs` builds the app, makes a fresh local database in `.wrangler/e2e` (wiped each run, so it never touches the one `npm run dev:worker` uses), applies every migration and runs `wrangler dev` on port 8791, with stand-in keys for Claude and Google. Daily days are picked on the spot when first opened. Rooms and new guests are rate-limited per IP, so every test and test player sends its own made-up `cf-connecting-ip`: specs import `test` from `e2e/helpers.ts`, not from Playwright.
 

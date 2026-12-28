@@ -3,28 +3,36 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 8791;
+/** In Safari's engine instead of Chrome: once a week (.github/workflows/weekly-tests.yml). Not Safari itself, but close. */
+const SAFARI = !!process.env.SAFARI;
+// Safari drops the site's cookies on a plain http://localhost (they're Secure), so it gets https, with a made-up certificate.
+const SITE = `${SAFARI ? "https" : "http"}://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Safari's engine starts and loads slower here.
+  expect: { timeout: SAFARI ? 15_000 : 5_000 },
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: SITE,
+    ignoreHTTPSErrors: SAFARI,
     trace: "retain-on-failure",
     // A Chrome that's already there, where Playwright can't download its own (Claude's cloud).
-    launchOptions: { executablePath: process.env.E2E_CHROME },
+    launchOptions: { executablePath: SAFARI ? undefined : process.env.E2E_CHROME },
   },
   // Every test runs at both widths.
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "phone", use: { ...devices["Pixel 7"] } },
+    { name: "desktop", use: { ...devices[SAFARI ? "Desktop Safari" : "Desktop Chrome"] } },
+    { name: "phone", use: { ...devices[SAFARI ? "iPhone 15" : "Pixel 7"] } },
   ],
   webServer: {
     command: "node e2e/serve.mjs",
-    env: { PORT: String(PORT) },
-    url: `http://localhost:${PORT}`,
+    env: { PORT: String(PORT), PROTOCOL: SAFARI ? "https" : "http" },
+    url: SITE,
+    ignoreHTTPSErrors: SAFARI,
     timeout: 180_000,
     // Never reuse a server already running: it could be one with your own data.
     reuseExistingServer: false,

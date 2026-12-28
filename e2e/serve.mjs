@@ -41,6 +41,8 @@ const dev = spawn(
     "dev",
     "--port",
     port,
+    "--local-protocol",
+    process.env.PROTOCOL ?? "http",
     "--inspector-port",
     "9233",
     "--persist-to",
