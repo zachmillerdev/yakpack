@@ -1,6 +1,6 @@
 import styles from "../Wildcard.module.css";
 
-/** The round's category on a cream card: the round number (in a room), the category, its note, and the time left. */
+/** The round's category on a cream card: the round number (in a room), what to name, its note, and the time left. */
 export function CategoryCard({
   title,
   note,

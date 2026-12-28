@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
-import { getCategory, noteOf } from "../categories";
+import { getCategory, noteOf, promptOf } from "../categories";
 import { useRoomScreen } from "../lib/useRoom";
 import { useNow } from "../lib/guess";
 import { useReveal } from "../lib/reveal";
@@ -139,7 +139,7 @@ function TvRound({ room }: { room: RoomView }) {
     <div className={tv.round}>
       <div className={tv.roundHead}>
         <div>
-          <h2 className={tv.title}>{category?.title ?? "A new category"}</h2>
+          <h2 className={tv.title}>{category ? promptOf(category) : "A new category"}</h2>
           {note && <p className={tv.note}>{note}</p>}
         </div>
       </div>
