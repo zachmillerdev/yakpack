@@ -29,6 +29,7 @@ export function Lobby({
     <>
       <GameSwitch
         current="hivemind"
+        players={room.players.length}
         isHost={isHost}
         titleClass={`${styles.kicker} ${styles.cardKicker}`}
         name={

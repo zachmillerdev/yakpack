@@ -4,10 +4,14 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { FROM_HOME, useFromHome } from "../daily/useBackToDaily";
 import { ROOM_GAMES } from "../../games/list";
+import { MAX_PLAYERS as BETCHA_MAX } from "../../games/betcha/settings";
 import { LOGOS } from "./logos";
 import type { MovedMessage, SwitchGame } from "./switch";
 import ui from "../ui/ui.module.css";
 import styles from "./GameSwitch.module.css";
+
+/** Games that take fewer players than a room can have. */
+const TAKES: Partial<Record<SwitchGame, number>> = { betcha: BETCHA_MAX };
 
 /**
  * The lobby's Game bar, at the top: the game being played, for everyone. The host also gets Change, which opens a
@@ -17,6 +21,7 @@ import styles from "./GameSwitch.module.css";
  */
 export function GameSwitch({
   current,
+  players,
   isHost,
   titleClass,
   name,
@@ -24,6 +29,8 @@ export function GameSwitch({
   onSwitch,
 }: {
   current: SwitchGame;
+  /** How many are in the room, to say if a game's too small for them. */
+  players: number;
   isHost: boolean;
   titleClass: string;
   name?: ReactNode;
@@ -76,6 +83,7 @@ export function GameSwitch({
             <ul className={styles.tiles}>
               {ROOM_GAMES.map((g) => {
                 const playing = g.slug === current;
+                const takes = TAKES[g.slug];
                 return (
                   <li key={g.slug}>
                     <button
@@ -91,7 +99,15 @@ export function GameSwitch({
                           {LOGOS[g.slug]}
                         </span>
                         <span className={ui.srOnly}>{g.name}</span>
-                        {playing ? <small>Playing</small> : next === g.slug ? <small>Switching…</small> : null}
+                        {playing ? (
+                          <small>Playing</small>
+                        ) : next === g.slug ? (
+                          <small>Switching…</small>
+                        ) : takes && players > takes ? (
+                          <small className={styles.small}>
+                            Only {takes} can play, you have {players}
+                          </small>
+                        ) : null}
                       </span>
                     </button>
                   </li>

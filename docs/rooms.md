@@ -70,7 +70,7 @@ A room can be shown on a big screen everyone can see, by making it there, at `/t
 
 ## Switching games
 
-The lobby's Game bar (`src/lib/rooms/GameSwitch.tsx`) shows everyone the game. The host's Change moves the whole room to any other game with rooms, only from the lobby, and points don't carry over.
+The lobby's Game bar (`src/lib/rooms/GameSwitch.tsx`) shows everyone the game. The host's Change moves the whole room to any other game with rooms, only from the lobby, and points don't carry over. A game that takes fewer than are in the room (Betcha's 4) says so on its tile, but the host can still pick it.
 
 The room opens one for the other game, with the same code if it's free there (a room that's moved away frees its code, so switching back keeps it), and with its host as host even if someone else gets there first (`worker/room-codes.ts`). If the game takes fewer players (Betcha's 4), the host is kept a place for 30 seconds, and whoever else doesn't fit is told it's full. Then it sends everyone, TVs included, a `moved` message, and they open the new room under the same name. Anyone who connects to the old room later is sent on too.
 
