@@ -13,6 +13,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // More than Playwright's usual half of the cores: the room tests mostly wait. (Safari's engine is slower: the usual.)
+  workers: SAFARI ? undefined : 4,
   // Safari's engine is slower here, and much slower on GitHub.
   timeout: SAFARI ? 90_000 : 30_000,
   expect: { timeout: SAFARI ? 15_000 : 5_000 },
@@ -20,7 +22,8 @@ export default defineConfig({
   use: {
     baseURL: SITE,
     ignoreHTTPSErrors: SAFARI,
-    trace: "retain-on-failure",
+    // Not on every test: recording slows them all down, enough for some to fail with 4 workers.
+    trace: "on-first-retry",
     // A Chrome that's already there, where Playwright can't download its own (Claude's cloud).
     launchOptions: { executablePath: SAFARI ? undefined : process.env.E2E_CHROME },
   },

@@ -277,8 +277,21 @@ test("a double tap on a bet doesn't leave the room", async ({ browser }) => {
   await bettor.waitForTimeout(500);
   expect(room()!.players).toHaveLength(3);
 
-  // Tapped once it's still, it leaves.
-  await bettor.waitForTimeout(500);
+  // Tapped once it's still, it leaves. (It moves again when the 3-2-1 ends and the naming starts.)
+  await expect.poll(() => Date.now() > (room()?.faceoff?.startsAt ?? Infinity)).toBe(true);
+  await leave.evaluate(
+    (el) =>
+      new Promise<void>((done) => {
+        const top = () => el.getBoundingClientRect().top + scrollY;
+        let [y, since] = [top(), performance.now()];
+        const look = setInterval(() => {
+          if (top() !== y) [y, since] = [top(), performance.now()];
+          if (performance.now() - since < 900) return;
+          clearInterval(look);
+          done();
+        }, 20);
+      }),
+  );
   await leave.click();
   await expect.poll(() => room()!.players.length).toBe(2);
 });
