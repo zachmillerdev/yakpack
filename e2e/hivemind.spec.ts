@@ -129,6 +129,11 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await allReady(ann, bob);
   await answer(ann, "Owl", 10);
   await answer(bob, "Bat", 1);
+  // A tap meant for the last screen (a double tap on Lock in, say) doesn't rule on anyone.
+  const no = ann.getByRole("button", { name: "Ann doesn't score" });
+  await no.dispatchEvent("click");
+  await expect(no).toBeEnabled();
+  await expect(no).toHaveAttribute("aria-pressed", "false");
   await done(ann);
   await expect(score(ann, "Ann")).toHaveText(/10$/);
   await expect(bob.getByText("+1", { exact: true }).first()).toBeVisible();
@@ -136,7 +141,8 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await answer(ann, "Owl", 9);
   await answer(bob, "owls", 2);
   await expect(ann.getByRole("button", { name: "Ann doesn't score" })).toHaveAttribute("aria-pressed", "true");
-  await ann.getByRole("button", { name: "Ann scores" }).click();
+  await ann.getByRole("button", { name: "Ann scores" }).dblclick();
   await done(ann);
   await expect(score(bob, "Ann")).toHaveText(/19$/);
+  await expect(ann.getByText("That didn't go through.")).toBeHidden(); // The second tap had nothing to change.
 });
