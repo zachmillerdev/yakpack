@@ -11,7 +11,7 @@ Everyone sees a category ("A pizza topping") and locks in one answer and one bet
 - **Matching** pays your bet if someone else gave the same answer, times how many of you gave it: a 5 when 3 said it is 15. **Unique** pays it if nobody else did. Otherwise you score nothing: a bet is never taken away from your score.
 - A round without an answer uses up the lowest bet you have left, so everyone always has one bet for each round to come. Someone who joins late has used their lowest for each round they missed.
 - What's typed when time runs out is sent by itself (`SEND_EARLY_MS`), on your lowest bet if you hadn't picked one.
-- It ends when everyone here has locked in, or at the deadline.
+- It ends when everyone here has locked in, or at the deadline. Someone who's just dropped out is waited for ([rooms.md](rooms.md)).
 
 ## Which answers are the same
 
