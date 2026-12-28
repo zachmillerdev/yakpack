@@ -2,6 +2,7 @@
 // rulings at the reveal, and someone who joins late. Rooms only (no Daily).
 import { expect, type Locator, type Page } from "@playwright/test";
 import { allReady, choose, newPlayer, test } from "./helpers";
+import { checkLayout } from "./layout";
 
 async function answer(page: Page, text: string, bet: number) {
   await page.getByRole("textbox", { name: "Your answer" }).fill(text);
@@ -36,10 +37,12 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await bob.getByLabel("Your name").fill("Bob");
   await bob.getByLabel("Join with a code").fill(new URL(ann.url()).searchParams.get("room")!);
   await bob.getByRole("button", { name: "Join" }).click();
+  for (const page of [ann, bob]) await checkLayout(page, "Lobby");
   await allReady(ann, bob);
 
   // Round 1: the same answer, typed two ways. Bob's stays hidden until both are in.
   await expect(ann.getByText("Round 1 of 5 · Matching")).toBeVisible();
+  for (const page of [ann, bob]) await checkLayout(page, "Round");
   await bob.getByRole("textbox", { name: "Your answer" }).fill("the Dogs!");
   await bob.getByRole("button", { name: "Lock in" }).click();
   await expect(bob.getByText("Now pick your bet.")).toBeVisible();
@@ -51,12 +54,14 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await expect(bob.getByText("+6")).toBeVisible();
   await expect(bob.getByText("+10")).toBeVisible();
   await expect(bob.getByText("Ann is matching answers")).toBeVisible();
+  for (const page of [ann, bob]) await checkLayout(page, "Matching");
   await expect(bob.getByRole("button", { name: /^dog/i })).toBeHidden(); // Only the host has tiles.
 
   // The standings: the points go up, and Bob goes first.
   await done(ann);
   await expect(score(bob, "Ann")).toHaveText(/^2Ann\+66$/);
   await expect(score(bob, "Bob")).toHaveText(/^1Bob \(you\)\+1010$/);
+  for (const page of [ann, bob]) await checkLayout(page, "Standings");
 
   // Cy joins, and has used up the lowest bet for the round they missed.
   const cy = await newPlayer(browser);
@@ -120,6 +125,7 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await ann.getByRole("button", { name: "Final scores" }).click();
   // Ann (3 + 5 + 2) × 2 + 1 × 3; Bob 5 × 2 + 1 × 3; Cy (4 + 3) × 2 + 2 × 3.
   await expect(bob.getByRole("heading", { name: "Ann wins! 🎉" })).toBeVisible();
+  for (const page of [ann, bob, cy]) await checkLayout(page, "Final");
   await expect(score(cy, "Ann")).toContainText(/4 of 5 right.*23$/);
   await expect(score(cy, "Bob")).toContainText(/2 of 5 right.*13$/);
   await expect(score(cy, "Cy")).toContainText(/3 of 5 right.*20$/);
@@ -146,6 +152,7 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await no.dispatchEvent("click");
   await expect(no).toBeEnabled();
   await expect(no).toHaveAttribute("aria-pressed", "false");
+  for (const page of [ann, bob]) await checkLayout(page, "Unique");
   // Cy joins at the reveal, and hasn't missed anything.
   const cy = await newPlayer(browser);
   await cy.goto(ann.url());

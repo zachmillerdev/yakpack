@@ -2,6 +2,7 @@
 // Daily lineup played to its results.
 import { expect, type Page } from "@playwright/test";
 import { allReady, choose, leaveRoom, newPlayer, pickFromList, startDaily, test, translatePage } from "./helpers";
+import { checkLayout } from "./layout";
 
 /**
  * Answers the question on screen: a country (or other pick) from the list, or a number. Questions are random, so if
@@ -51,14 +52,18 @@ test("two players play a room from the lobby to the final score", async ({ brows
 
   await choose(ann.getByRole("group", { name: "Number of questions" }).getByRole("button", { name: "5", exact: true }));
   await choose(ann.getByRole("button", { name: "Unlimited" }));
+  for (const page of [ann, bob]) await checkLayout(page, "Lobby");
   await allReady(ann, bob);
   for (let round = 1; round <= 5; round++) {
     for (const page of [ann, bob]) await expect(page.getByText(`Question ${round} of 5`)).toBeVisible();
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Round");
     await answer(ann);
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Locked in");
     await answer(bob);
     // Both answered, so the answer's revealed, and only the host moves on.
     for (const page of [ann, bob]) await expect(page.getByRole("table")).toContainText(/Ann \(you\)|Bob \(you\)/);
     await expect(bob.getByRole("button", { name: "Next question" })).toHaveCount(0);
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
     if (round < 5) await ann.getByRole("button", { name: "Next question" }).first().click();
     else
       await ann
@@ -68,6 +73,7 @@ test("two players play a room from the lobby to the final score", async ({ brows
   }
 
   for (const page of [ann, bob]) await expect(page.getByRole("heading", { name: /wins!|You win!|tie!/ })).toBeVisible();
+  for (const page of [ann, bob]) await checkLayout(page, "Final");
   // Another game needs everyone too: Ann waits for Bob, who has no settings to change.
   await expect(bob.getByRole("button", { name: "Change settings" })).toHaveCount(0);
   await ann.getByRole("button", { name: "Play again" }).click();

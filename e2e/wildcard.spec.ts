@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import file from "../src/games/wildcard/data/animals.json" with { type: "json" };
 import { parseAnimals, type AnimalsFile } from "../src/games/wildcard/animals";
 import { allReady, choose, leaveRoom, newPlayer, startDaily, test } from "./helpers";
+import { checkLayout } from "./layout";
 
 /** The animal list, as the browser loads it (imported here: it's too big for the browser's response cache). */
 const animals = parseAnimals(file as unknown as AnimalsFile);
@@ -69,18 +70,23 @@ test("two players play a room from the lobby to the final points", async ({ brow
   await expect(ann.getByText("Players (2/8)")).toBeVisible();
 
   await choose(ann.getByRole("button", { name: "Unlimited" }));
+  for (const page of [ann, bob]) await checkLayout(page, "Lobby");
   await allReady(ann, bob);
 
   for (let round = 1; round <= 5; round++) {
     for (const page of [ann, bob]) await expect(page.getByText(`Round ${round} of 5`).first()).toBeVisible();
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Round");
     const category = categories[round - 1];
     const mine = answerFor(category);
     await guess(ann, mine.name);
     // Locked in, and hidden: Bob sees only that Ann has answered.
     await expect(ann.getByText("Locked in", { exact: true })).toBeVisible();
     await expect(bob.getByText("1 of 2 locked in")).toBeVisible();
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Locked in");
     await guess(bob, answerFor(category, 1).name);
     // The reveal, then each player opens the standings, with everyone's answers; only the host moves on.
+    for (const page of [ann, bob]) await expect(page.getByRole("button", { name: "See standings" })).toBeVisible();
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
     for (const page of [ann, bob]) await page.getByRole("button", { name: "See standings" }).click();
     for (const page of [ann, bob]) await expect(page.getByText("Standings", { exact: true })).toBeVisible();
     // (Answers show in the standings on wider screens only: a phone has no room.)
@@ -88,11 +94,13 @@ test("two players play a room from the lobby to the final points", async ({ brow
     if (bob.viewportSize()!.width > 520) await expect(shown).toBeVisible();
     else await expect(shown).toBeHidden();
     await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Standings");
     await ann.getByRole("button", { name: round < 5 ? "Next round" : "See the winner" }).click();
   }
 
   for (const page of [ann, bob]) await expect(page.getByText("Final points")).toBeVisible();
   await expect(ann.getByText("Best answers")).toBeVisible();
+  for (const page of [ann, bob]) await checkLayout(page, "Final");
   await expect(ann.getByRole("button", { name: "Play again" })).toBeVisible();
   await ann.getByRole("link", { name: "Every round and answer →" }).click();
   await expect(ann).toHaveURL(/\/wildcard\/results\//);

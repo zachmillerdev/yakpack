@@ -74,6 +74,10 @@ Rooms' countdowns (the 3-2-1s, and Betcha's intro) last half a second here, and 
 
 Four run at a time (`workers`; fewer in Safari's engine). Traces aren't recorded normally, since that slows every test down: to look into a failure, run that test again with `npm run e2e -- e2e/<file> --trace on`, then `npx playwright show-trace test-results/<test>/trace.zip` steps through it. In GitHub Actions, the `e2e` job runs them, tries a failed test once more with a trace, and keeps the report and traces for 7 days if it fails again.
 
+`checkLayout` (`e2e/layout.ts`) looks over a screen for what's easy to miss by eye: buttons side by side of different heights, rows out of line, and text that's cut off or runs off the screen. Each room game's test calls it on its main screens, so a new game's test should too. It can't tell whether a screen looks good, so still look at it full size.
+
+`scripts/css-classes.test.mjs` (`npm test`) fails when a component names a CSS class that doesn't exist, which is otherwise silent.
+
 ## Testing on a TV
 
 TV browsers are old. An LG C1 (2021, webOS 6) says it's `Chrome/87.0.3945.79`: Chromium 79's build number, with some newer parts, and it lays pages out like Chromium 87. So newer CSS and JavaScript (like `aspect-ratio`, `color-mix`, `:has()` and `dvh`) don't work there; `build.cssTarget` in `vite.config.ts` includes Chrome 87 so the build keeps the CSS fallbacks it needs (like `100vh` before `100dvh`). Its emoji are black and white, and Google's Noto Color Emoji needs Chrome 98, so it can't help. `scripts/tv/browser.mjs` runs Chromium 87 itself, telling the site it's an LG TV and sized like one (1920 × 1080), so the TV's screens can be checked against the site running locally (`npm run preview`, at http://yakpack.localhost:8787):

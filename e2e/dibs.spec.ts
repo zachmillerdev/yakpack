@@ -4,6 +4,7 @@
 import { expect, type Page } from "@playwright/test";
 import type { PublicGrid } from "../src/games/dibs/protocol";
 import { allReady, choose, newPlayer, startDaily, test } from "./helpers";
+import { checkLayout } from "./layout";
 
 /** Types a word on the keyboard and sends it. */
 async function send(page: Page, word: string) {
@@ -46,10 +47,12 @@ test("two players race for words in a room, and see the standings", async ({ bro
   await expect(ann.getByText("Players (2/8)")).toBeVisible();
 
   await choose(ann.getByRole("button", { name: "1 min" }));
+  for (const page of [ann, bob]) await checkLayout(page, "Lobby");
   await allReady(ann, bob);
   const grid = await annGrid;
   // After the 3-2-1 countdown, the grid.
   for (const page of [ann, bob]) await expect(page.getByRole("grid")).toBeVisible();
+  for (const page of [ann, bob]) await checkLayout(page, "Round");
 
   const [first, second] = plainWords(grid);
   await send(ann, first);
@@ -64,10 +67,13 @@ test("two players race for words in a room, and see the standings", async ({ bro
   await expect(ann.getByRole("status")).toContainText("The best word!");
 
   // When the clock runs out, the reveal; the host skips it for everyone.
-  await ann.getByRole("button", { name: "Skip" }).click({ timeout: 20_000 });
+  await expect(ann.getByRole("button", { name: "Skip" })).toBeVisible({ timeout: 20_000 });
+  for (const page of [ann, bob]) await checkLayout(page, "Reveal");
+  await ann.getByRole("button", { name: "Skip" }).click();
   await expect(ann.getByRole("heading", { name: "You win! 🎉" })).toBeVisible();
   await expect(bob.getByRole("heading", { name: "Ann wins! 🎉" })).toBeVisible();
   await expect(ann.getByText(/You found the best word/)).toBeVisible();
+  for (const page of [ann, bob]) await checkLayout(page, "Final");
   await expect(ann.getByRole("button", { name: "Play again" })).toBeVisible();
 });
 

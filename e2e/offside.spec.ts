@@ -3,6 +3,7 @@
 // suggestions; whether a pick fits the rule is left to the unit tests.
 import { expect, type Page } from "@playwright/test";
 import { allReady, choose, newPlayer, pickFromList, test } from "./helpers";
+import { checkLayout } from "./layout";
 
 /** Picks a player from the suggestions (the `nth`, so picks differ) and sends it. */
 async function pick(page: Page, nth = 0) {
@@ -31,22 +32,27 @@ test("two players play a room from the lobby to the final standings", async ({ b
 
   await choose(ann.getByRole("group", { name: "Rounds" }).getByRole("button", { name: "3", exact: true }));
   await choose(ann.getByRole("button", { name: "Unlimited" }));
+  for (const page of [ann, bob]) await checkLayout(page, "Lobby");
   await allReady(ann, bob);
 
   for (let round = 1; round <= 3; round++) {
     for (const page of [ann, bob]) await expect(page.getByText(`Round ${round} of 3`)).toBeVisible();
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Round");
     await pick(ann);
     await expect(ann.getByText(/^Your pick:/)).toBeVisible();
     // Picks stay hidden until everyone's in: Bob sees only that Ann has picked.
     await expect(bob.getByText("Ann ✓")).toBeVisible();
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Picked");
     await pick(bob, 1);
     // The reveal: everyone's pick and the best answer; only the host moves on.
     for (const page of [ann, bob]) await expect(page.getByText("Best answer")).toBeVisible();
     await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
     await ann.getByRole("button", { name: round < 3 ? "Next round" : "See final standings" }).click();
   }
 
   for (const page of [ann, bob]) await expect(page.getByRole("heading", { name: /wins! 🎉|You win! 🎉|tie|Full time!/ })).toBeVisible();
+  for (const page of [ann, bob]) await checkLayout(page, "Final");
   await expect(ann.getByRole("button", { name: "Play again" })).toBeVisible();
   await ann.getByRole("link", { name: "Every round and pick →" }).click();
   await expect(ann).toHaveURL(/\/offside\/results\//);

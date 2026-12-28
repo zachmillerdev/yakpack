@@ -2,6 +2,7 @@
 // and a Daily pie played to its results.
 import { expect, type Page } from "@playwright/test";
 import { allReady, choose, newPlayer, pickFromList, startDaily, test } from "./helpers";
+import { checkLayout } from "./layout";
 
 let tries = 0;
 /**
@@ -72,14 +73,17 @@ test("two players take turns through a room's game to the final results", async 
 
   // One heart each, so a category ends after a few guesses.
   await choose(ann.getByRole("group", { name: "Hearts per category" }).getByRole("button", { name: "1", exact: true }));
+  for (const page of [ann, bob]) await checkLayout(page, "Lobby");
   await allReady(ann, bob);
 
   for (let round = 1; round <= 5; round++) {
     for (const page of [ann, bob]) await expect(page.getByLabel(`Category ${round} of 5`)).toBeVisible({ timeout: 10_000 });
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Round");
     await playCategory([ann, bob], ann);
     // Everyone sees the whole pie; only the host moves on.
     await expect(bob.getByLabel(`Category ${round} of 5, done`)).toBeVisible();
     await expect(bob.getByRole("button", { name: /Next category|See final results/ })).toHaveCount(0);
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
     await ann
       .getByRole("button", { name: round < 5 ? "Next category" : "See final results" })
       .first()
@@ -87,6 +91,7 @@ test("two players take turns through a room's game to the final results", async 
   }
 
   for (const page of [ann, bob]) await expect(page.getByRole("heading", { name: /won!|wins!|tie|Game over/ })).toBeVisible();
+  for (const page of [ann, bob]) await checkLayout(page, "Final");
   await expect(ann.getByRole("button", { name: "Play again" })).toBeVisible();
 });
 
