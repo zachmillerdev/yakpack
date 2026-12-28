@@ -14,6 +14,7 @@ import SoundToggle from "../../../lib/ui/SoundToggle";
 import { MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
+import HelpSheet from "./HelpSheet";
 import { Lobby } from "./Lobby";
 import { Over } from "./Standings";
 import { Reveal } from "./Reveal";
@@ -42,6 +43,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   // A new screen opens at the top, and so does locking in your answer.
   useScrollToTopOn(room ? `${room.phase}:${room.index}:${!!room.mine}` : null);
   useHivemindSounds(room, you);
+  const [help, setHelp] = useState(false);
   const inRoom = !!room;
   useEffect(() => {
     if (inRoom) forgetLeftRoom("hivemind:left");
@@ -77,7 +79,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
         <MovedNote by={movedBy} game="hivemind" />
       )}
-      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} />}
+      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} onHelp={() => setHelp(true)} />}
       {room.phase === "round" && <Round key={room.index} room={room} you={you} send={send} />}
       {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "scores" && <Scores key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
@@ -92,10 +94,20 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
           </span>
         )}
         <span className={styles.footBtns}>
+          <button
+            className={`${ui.btn} ${ui.iconBtn}`}
+            type="button"
+            aria-label="How to play"
+            title="How to play"
+            onClick={() => setHelp(true)}
+          >
+            ?
+          </button>
           <SoundToggle />
           <LeaveRoom className={`${ui.btn} ${ui.small}`} onLeave={exit} />
         </span>
       </div>
+      {help && <HelpSheet onClose={() => setHelp(false)} />}
     </div>
   );
 }

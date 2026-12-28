@@ -6,7 +6,7 @@ Rooms only, 2 to 8 players. The host picks the mode, 5, 10 or 15 rounds, and 30,
 
 ## A round
 
-Everyone sees a category ("A pizza topping") and locks in one answer and one bet, which can't be changed. Bets are 1 to the number of rounds, and each can be used once a game.
+Everyone sees a category ("A pizza topping") and locks in one answer and one bet, which can't be changed. Bets are 1 to the number of rounds, and each can be used once a game: only the ones you have left are shown.
 
 - **Matching** pays your bet if someone else gave the same answer, times how many of you gave it: a 5 when 3 said it is 15. **Unique** pays it if nobody else did. Otherwise you score nothing: a bet is never taken away from your score.
 - A round without an answer uses up the lowest bet you have left, so everyone always has one bet for each round to come. Someone who joins late has used their lowest for each round they missed.
@@ -15,16 +15,18 @@ Everyone sees a category ("A pizza topping") and locks in one answer and one bet
 
 ## Which answers are the same
 
-`sameAnswer` ignores capitals, accents, spaces, punctuation, plurals and "a", "the" or "my" at the start, and forgives one typo in answers of 6 letters or more, but not in the first letter ("carrot" and "parrot") or between two short "-ing" words ("baking" and "biking"). It knows nothing about meaning: "soda" and "pop" are different, until the host says they're the same.
+`sameAnswer` (`same.ts`) ignores capitals, accents, spaces, punctuation, plurals, "and", "-ing" ("sleep" and "sleeping") and words like "the" and "your". It forgives one typo in answers of 6 letters or more, but not in the first letter ("carrot" and "parrot"), and not between words in `NOT_TYPOS` or two short "-ing" words ("baking" and "biking").
+
+`SAME` lists things with two names ("TV" and "television", "couch" and "sofa"). It's short on purpose: "soda" and "pop" are different, until the host says they're the same.
 
 ## The reveal
 
 Matches are found first (`groupAnswers`), and the host has the final say (`ruleOn`):
 
-- **Matching:** each answer is a tile with who gave it and their bets (`Match.tsx`). The host drags one onto another to match them ("Pop" onto "Soda"), and back out to undo it. Tapping one and then the other does the same. Everyone in a match scores, times all of them. A typo that was matched can be dragged out too, but the exact same answer always stays together.
+- **Matching:** each answer is a tile with who gave it and their bets (`Match.tsx`). The host drags one onto another to match them ("Pop" onto "Soda"), and back out to undo it. On a phone you hold it first, so a swipe still scrolls. Tapping one and then the other does the same. Everyone in a match scores, times all of them. Whatever was matched can be dragged out too, a typo or a plural ("glass" and "Glasses"); only answers typed the same always stay together. One dropped on "Doesn't count" scores nothing, however many gave it.
 - **Unique:** everyone's answer has a ✓ or ✗, like Betcha's judging.
 
-Nothing is checked against a list. Scores are always worked out from every round's answers, so a change shows in them straight away. Changes can only be made until the host taps Done.
+Nothing is checked against a list. Scores are always worked out from every round's answers, so a change shows in them straight away. An answer that scores nothing says why. If the host drops out, everyone's told, and someone else gets the controls after 20 seconds. Changes can only be made until the host taps Done.
 
 ## The standings
 

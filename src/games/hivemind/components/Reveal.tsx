@@ -34,7 +34,7 @@ export function Reveal({ room, you, isHost, send, pending }: Props) {
           <ul className={styles.groups}>
             {groups.map((g, i) => (
               <li key={g.id} className={`${styles.group} ${g.times ? styles.scored : ""}`} style={{ animationDelay: `${i * 0.12}s` }}>
-                <GroupText group={g} />
+                <GroupText group={g} mode={room.settings.mode} />
                 <span className={styles.givers}>
                   <Givers group={g} you={you} />
                 </span>
@@ -42,7 +42,12 @@ export function Reveal({ room, you, isHost, send, pending }: Props) {
             ))}
           </ul>
         ) : matching ? (
-          <Match groups={groups} you={you} onMatch={(home, group) => send({ type: "match", home, group })} />
+          <Match
+            groups={groups}
+            you={you}
+            onMatch={(home, group) => send({ type: "match", home, group })}
+            onCount={(home, counts) => send({ type: "count", home, counts })}
+          />
         ) : (
           <Judge groups={groups} you={you} onRule={(playerId, scores) => send({ type: "rule", playerId, scores })} />
         )}
@@ -63,7 +68,7 @@ function Judge({ groups, you, onRule }: { groups: Group[]; you: string; onRule: 
   const settled = useSettled();
   return (
     <>
-      {players.length > 0 && <p className={styles.goal}>Who was the only one to say it?</p>}
+      {players.length > 0 && <p className={styles.goal}>Give ✗ to answers that mean the same.</p>}
       <ul className={styles.judge}>
         {players.map((p) => (
           <li key={p.id} className={p.times ? styles.scored : ""}>

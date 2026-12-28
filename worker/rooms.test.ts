@@ -180,6 +180,25 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     expect(back.host()).toBe("Ann");
   });
 
+  test.skipIf(game !== "hivemind")("mid-game, a dropped host's controls are handed over after 20 seconds", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    await start(code, ann, bob);
+    ann.close();
+    await expect.poll(() => bob.room!.players.find((p: Message) => p.name === "Ann")?.connected).toBe(false);
+    for (const [away, host] of [
+      [15_000, "Ann"],
+      [21_000, "Bob"],
+    ] as const) {
+      await edit(code, (room) => {
+        room.players[0]!.awayAt = Date.now() - away;
+      });
+      await runDurableObjectAlarm(stub(code));
+      await expect.poll(() => bob.host()).toBe(host);
+    }
+  });
+
   test("a dropped player's name alone gets their spot only once they've been gone a while", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");

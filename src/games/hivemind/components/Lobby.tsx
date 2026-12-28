@@ -17,12 +17,14 @@ export function Lobby({
   isHost,
   send,
   pending,
+  onHelp,
 }: {
   room: RoomView;
   you: string;
   isHost: boolean;
   send: Send;
   pending: Pending;
+  onHelp: () => void;
 }) {
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   return (
@@ -122,7 +124,13 @@ export function Lobby({
             </div>
           </div>
         </div>
-        <p className={ui.muted}>{MODE_GOALS[room.settings.mode]} Bet on how sure you are.</p>
+        <p className={ui.muted}>
+          {MODE_GOALS[room.settings.mode]} Bet on how sure you are, using each bet once.
+          {room.settings.mode === "match" && " Matches multiply it."}{" "}
+          <button className={styles.howTo} type="button" onClick={onHelp}>
+            How to play
+          </button>
+        </p>
         <ReadyBar className={styles.startRow} room={room} you={you} send={send} />
       </section>
     </>

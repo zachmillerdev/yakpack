@@ -136,6 +136,18 @@
 .nextBar {
   --line: #c99a2e;
 }
+/* How to play, at the end of a line. */
+.howTo {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
 .code {
   font: 500 1rem var(--f-mono);
   letter-spacing: 0.15em;
@@ -310,15 +322,8 @@
   line-height: 0;
   cursor: pointer;
 }
-.bet:hover:not(:disabled) .hex:not(.hexOn) {
+.bet:hover .hex:not(.hexOn) {
   background: var(--honey);
-}
-.bet:disabled {
-  opacity: 0.32;
-  cursor: default;
-}
-.bet:disabled .hex {
-  text-decoration: line-through;
 }
 .locked {
   margin-top: 14px;
@@ -445,6 +450,25 @@
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 4px 24px;
 }
+/* The host said it doesn't count. */
+.out {
+  opacity: 0.65;
+}
+.out .saidText {
+  text-decoration: line-through;
+}
+/* What a bet comes to, matched. */
+.pays {
+  min-width: 1.9em;
+  color: #8a5a00;
+  font: 600 0.95rem var(--f-display);
+  text-align: right;
+}
+.whyNot {
+  margin-left: 6px;
+  color: var(--muted);
+  font: 500 0.88rem var(--f-body);
+}
 /* On the corner, so the answers have the whole width. */
 .tile > .times {
   position: absolute;
@@ -468,8 +492,8 @@
   font: 500 0.92rem var(--f-body);
   text-align: left;
   cursor: grab;
-  /* A finger on a tile drags it. The page still scrolls from anywhere else, and while dragging near an edge. */
-  touch-action: none;
+  /* A finger that's held a tile drags it (Match.tsx). One that hasn't scrolls the page. */
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -516,14 +540,14 @@
 .said.held {
   position: relative;
 }
-.alone {
+.place {
   display: flex;
   flex: 1 1 140px;
   max-width: 280px;
   border: 2.5px dashed #a87a17;
   border-radius: 16px;
 }
-.alone button {
+.place button {
   flex: 1;
   min-height: 64px;
   border: 0;

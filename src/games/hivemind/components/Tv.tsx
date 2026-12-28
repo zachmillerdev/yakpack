@@ -17,7 +17,7 @@ import tv from "./Tv.module.css";
 import { ReadyMark, ReadyScore, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import { Climb } from "./Climb";
-import { Dot, Givers, GroupText, groupsOf, list, missedBy, rightLine } from "./roomParts";
+import { Dot, Givers, GroupText, groupsOf, list, missedBy, rightLine, waitingFor } from "./roomParts";
 
 interface Props {
   code: string;
@@ -69,6 +69,7 @@ export default function HivemindTv({ code, onExit, onMoved }: Props) {
           <div key={room.index} className={`${tv.center} ${tv.climb}`}>
             <h2 className={tv.title}>Standings</h2>
             <Climb room={room} you={null} />
+            {!room.players.find((p) => p.isHost)?.connected && <p className={tv.foot}>{waitingFor(room)}</p>}
           </div>
         )}
         {room.phase === "over" && <TvFinal room={room} />}
@@ -134,7 +135,7 @@ function TvReveal({ room }: { room: RoomView }) {
       <ul className={`${tv.groups} ${groups.length > 4 ? tv.many : ""}`}>
         {groups.map((g, i) => (
           <li key={g.id} className={g.times ? tv.scored : ""} style={{ animationDelay: `${0.2 + i * 0.25}s` }}>
-            <GroupText group={g} />
+            <GroupText group={g} mode={room.settings.mode} />
             <span className={styles.givers}>
               <Givers group={g} />
             </span>
@@ -142,6 +143,7 @@ function TvReveal({ room }: { room: RoomView }) {
         ))}
       </ul>
       {missed.length > 0 && groups.length > 0 && <p className={tv.foot}>No answer from {list(missed.map((p) => p.name))}</p>}
+      <p className={tv.foot}>{waitingFor(room)}</p>
     </div>
   );
 }
