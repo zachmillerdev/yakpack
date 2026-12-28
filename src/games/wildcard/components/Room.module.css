@@ -233,11 +233,6 @@ button.ghost.ghost[class] {
   font: 900 1.9rem / 1.1 var(--f-display);
 }
 
-.lockedNote {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
 /* Everyone's cards: four to a row on a phone. */
 .table {
   display: grid;
@@ -402,13 +397,9 @@ button.ghost.ghost[class] {
 }
 
 .thinking {
-  justify-content: center;
   background: transparent;
   border: 2px dashed rgba(255, 255, 255, 0.5);
   box-shadow: none;
-  color: var(--mint);
-  font-size: 0.75rem;
-  font-weight: 700;
 }
 
 /* A card flipping over. */

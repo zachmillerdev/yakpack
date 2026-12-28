@@ -91,9 +91,14 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "over" && <Over room={room} you={you} send={send} />}
       <div className={styles.roomFooter}>
-        <span>
-          Room <span className={styles.code}>{room.code}</span>
-        </span>
+        {room.phase === "lobby" ? (
+          // The lobby shows the code big at the top already.
+          <span />
+        ) : (
+          <span>
+            Room <span className={styles.code}>{room.code}</span>
+          </span>
+        )}
         <LeaveRoom className={`${ui.btn} ${ui.small}`} onLeave={exit} />
       </div>
     </div>
@@ -183,7 +188,6 @@ function Lobby({ room, you, isHost, send, pending }: { room: RoomView; you: stri
             </div>
           </div>
         </div>
-        <p className={ui.muted}>Everyone picks one player a round. The best answer scores 100.</p>
         <ReadyBar className={styles.startRow} room={room} you={you} send={send} />
       </section>
     </>
@@ -320,7 +324,7 @@ function Reveal({ room, you, isHost, send, pending }: { room: RoomView; you: str
       {last ? "See final standings" : "Next round"}
     </BusyButton>
   ) : (
-    <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to go on…</span>
+    <span className={ui.muted}>Waiting for {host?.name ?? "the host"}…</span>
   );
   // With a TV, the reveal's there (a VAR check, then the scoreboard): phones leave it to the TV.
   if (room.screens > 0)

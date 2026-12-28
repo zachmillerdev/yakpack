@@ -29,5 +29,5 @@ test("answers a puzzle, takes a hint, gives up on the next, and carries on after
   // Progress is kept in the browser: a reload goes on to the next puzzle.
   await page.reload();
   await expect(page.getByRole("heading", { name: third.title })).toBeVisible();
-  await expect(page.getByText(/Answer sheet · 1 correct/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Question 1: .*, correct$/ })).toBeVisible();
 });

@@ -10,7 +10,6 @@ import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import daily from "../../lib/daily/DailyPages.module.css";
-import { MAX_PLAYERS } from "./settings";
 import styles from "./Betcha.module.css";
 
 type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
@@ -56,7 +55,6 @@ export default function Betcha() {
         <FriendsCard
           game="betcha"
           titleClass={styles.cardTitle}
-          about={`Bid on how many you can name, then prove it. 2 to ${MAX_PLAYERS} players.`}
           key={screen.message ?? "home"}
           message={screen.message}
           onEnterRoom={enterRoom}

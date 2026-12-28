@@ -129,9 +129,8 @@ export function Lobby({
         </div>
         <p className={styles.note}>
           {room.settings.mode === "share"
-            ? "Everyone scores the words they find. Words only you find score double."
-            : "The first to find a word gets it."}{" "}
-          Each game gets a surprise theme. Theme words score double.
+            ? "Everyone's words count. Theme words, and words only you find, score double."
+            : "First to find a word gets it. Theme words score double."}
         </p>
         <ReadyBar className={styles.startRow} room={room} you={you} send={send} />
       </section>

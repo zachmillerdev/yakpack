@@ -82,10 +82,10 @@ export function Lobby({
           <div className={styles.modes} role="group" aria-label="Mode">
             {(
               [
-                ["turns", "Take turns", "One at a time."],
-                ["race", "Race", "All at once."],
+                ["turns", "Take turns"],
+                ["race", "Race"],
               ] as const
-            ).map(([mode, title, line]) => (
+            ).map(([mode, title]) => (
               <button
                 key={mode}
                 type="button"
@@ -95,7 +95,6 @@ export function Lobby({
                 onClick={() => setSettings({ mode })}
               >
                 <strong>{title}</strong>
-                <span>{line}</span>
               </button>
             ))}
           </div>

@@ -104,7 +104,7 @@ test("a locked-in guess shows before the room answers", async ({ browser }) => {
   } else await box.fill("12");
   await ann.getByRole("button", { name: "Lock it in" }).click();
   await expect(ann.getByText("Locked in:")).toBeVisible({ timeout: 500 });
-  await expect(ann.getByText("1 of 2 locked in")).toBeVisible();
+  await expect(ann.getByText(/^Waiting on /)).toBeVisible();
   room.release();
   await expect(ann.getByText("Locked in:")).toBeVisible();
 });

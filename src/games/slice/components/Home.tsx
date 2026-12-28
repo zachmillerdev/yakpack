@@ -4,7 +4,7 @@ import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
 import { newRoom } from "../../../lib/rooms/newRoom";
 import RecentGames from "../../../lib/ui/RecentGames";
 import TodaysPie from "./TodaysPie";
-import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, cleanName } from "../protocol";
+import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "../protocol";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Slice.module.css";
 
@@ -57,7 +57,6 @@ export default function Home({ message, onEnterRoom }: Props) {
       <TodaysPie className={styles.homeDaily} />
       <section className={`${ui.panel} ${styles.homePlay}`}>
         <h2 className={`${ui.panelTitle} ${styles.plainTitle}`}>Play with friends</h2>
-        <p className={ui.muted}>Play alone, or invite up to {MAX_PLAYERS - 1} friends.</p>
         <div className={styles.ways}>
           <div className={ui.stack}>
             <div>

@@ -37,7 +37,7 @@ export const GAME_LIST = [
   {
     slug: "dibs",
     name: "Dibs",
-    tagline: "How many words can you find? Call dibs before your friends do.",
+    tagline: "Call dibs on words before your friends do.",
     modes: ["daily", "friends"],
     daily: true,
     rooms: true,
@@ -69,7 +69,7 @@ export const GAME_LIST = [
   {
     slug: "offside",
     name: "Offside",
-    tagline: "Pick players from Europe's top leagues since 2012–13 that rack up the biggest number, without going offside.",
+    tagline: "Pick the biggest numbers since 2012–13 without going offside.",
     modes: ["daily", "friends"],
     daily: true,
     rooms: true,
@@ -77,7 +77,7 @@ export const GAME_LIST = [
   {
     slug: "think-twice",
     name: "Think Twice",
-    tagline: "Classic brain teasers. Explain your reasoning and get it graded.",
+    tagline: "Brain teasers, graded.",
     modes: ["solo"],
     daily: false,
     rooms: false,

@@ -74,9 +74,9 @@ export function CategoryTitle({
   return (
     <div>
       <h2 className={`${styles.category} ${small ? styles.categorySmall : ""}`}>{fo.category.title}</h2>
-      <p className={styles.count}>
-        {fo.category.total == null ? `Anything goes.${noJudge ? "" : ` ${judgeLine(room, fo, you)}`}` : `${fo.category.total} on the list`}
-      </p>
+      {!(fo.category.total == null && noJudge) && (
+        <p className={styles.count}>{fo.category.total == null ? judgeLine(room, fo, you) : `${fo.category.total} on the list`}</p>
+      )}
     </div>
   );
 }

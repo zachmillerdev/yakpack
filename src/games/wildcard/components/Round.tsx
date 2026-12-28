@@ -67,7 +67,7 @@ export function Round({
       <div className={`${styles.stage} ${styles.stageStrip}`}>
         <CategoryCard
           strip
-          kicker={`Round ${room.index + 1} of ${room.count} · Name an animal`}
+          kicker={`Round ${room.index + 1} of ${room.count}`}
           title={category?.title}
           note={lockedIn ? null : note}
           left={left}
@@ -78,7 +78,6 @@ export function Round({
             <div className={r.locked}>
               <span className={r.lockedKicker}>Locked in</span>
               <b className={r.lockedName}>{lockedIn}</b>
-              <span className={r.lockedNote}>Hidden until the round ends</span>
             </div>
           ) : timeUp ? (
             <div className={r.locked}>
@@ -140,7 +139,7 @@ export function Round({
                   {p.answered ? (
                     <PlayingCard state="faceDown" name="✓" foot="" className={r.check} />
                   ) : (
-                    <div className={`${styles.card} ${r.thinking}`}>Thinking…</div>
+                    <div className={`${styles.card} ${r.thinking}`} />
                   )}
                 </Seat>
               ))}

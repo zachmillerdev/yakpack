@@ -42,7 +42,7 @@ test("two players play a room from the lobby to the final standings", async ({ b
     await pick(bob, 1);
     // The reveal: everyone's pick and the best answer; only the host moves on.
     for (const page of [ann, bob]) await expect(page.getByText("Best answer")).toBeVisible();
-    await expect(bob.getByText("Waiting for Ann to go on…")).toBeVisible();
+    await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
     await ann.getByRole("button", { name: round < 3 ? "Next round" : "See final standings" }).click();
   }
 

@@ -101,27 +101,17 @@
   }
 }
 
-/* "3 of 5 locked in · Waiting on Bob, Dee", under your locked-in guess, over a piece of bar per player. */
+/* "Waiting on Bob, Dee", under your locked-in guess, over a piece of bar per player. */
 .lockedIn {
   margin-top: 14px;
 }
 .lockedInHead {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 6px;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.lockedInHead b {
-  color: var(--chalk);
-  font-weight: 600;
-}
-.lockedInNames {
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 .lockedInBar {
   display: flex;

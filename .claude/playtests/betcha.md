@@ -7,7 +7,7 @@ Rooms only, 2 to 4 players. What the playtester starts from; add what each run l
 - A TV with far more answers than fit: it went blank once (#51).
 - Long names in a face-off on a narrow phone (#15).
 - Leaving at each step (bidding, betting, naming, judging, result), as the one naming, the caller, the judge and the host.
-- Judging while they're still naming ("Rule now"), at the same moment as "I'm done" or the time running out.
+- Judging while they're still naming, at the same moment as "I'm done" or the time running out.
 - A bid and a "Prove it!" at the same moment, and at the very end of the 10 seconds.
 - Scores after each face-off: the bid to whoever won it, and ±2 for each bet.
 - Leaving when a later face-off is yours: the TV's "Up next" and the host's Next button said "undefined" and "Someone".

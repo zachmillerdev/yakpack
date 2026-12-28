@@ -171,9 +171,14 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
           <Over room={room} you={you} send={send} onAllWords={() => showWords(true)} />
         ))}
       <div className={styles.roomFooter}>
-        <span>
-          Room <span className={styles.code}>{room.code}</span>
-        </span>
+        {room.phase === "lobby" ? (
+          // The lobby shows the code big at the top already.
+          <span />
+        ) : (
+          <span>
+            Room <span className={styles.code}>{room.code}</span>
+          </span>
+        )}
         <SoundToggle />
         <LeaveRoom className={`${ui.btn} ${styles.leave}`} onLeave={exit} />
       </div>

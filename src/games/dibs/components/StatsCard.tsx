@@ -27,7 +27,7 @@ export default function StatsCard({ className = "" }: { className?: string }) {
   return (
     <section className={`${ui.panel} ${className}`} aria-busy={!stats}>
       <h2 className={styles.cardTitle}>Your games</h2>
-      <p className={ui.muted}>{stats && !stats.played ? "Play with friends to start your record." : "Played with friends"}</p>
+      <p className={ui.muted}>Played with friends</p>
       <dl className={styles.statTiles}>
         {tiles.map(([label, n, extra]) => (
           <div key={label} className={`${styles.stat} ${extra ?? ""}`}>

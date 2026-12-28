@@ -143,7 +143,6 @@ export default function NameThemAll() {
           <div>
             <div className={styles.listTop}>
               <span className={styles.kicker}>Your list</span>
-              <span className={ui.muted}>newest first</span>
             </div>
             <div className={styles.chips}>
               <button type="button" className={styles.chip} aria-pressed={filter === null} onClick={() => pick(null)}>

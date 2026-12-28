@@ -26,6 +26,15 @@
   display: none;
 }
 
+/* No games yet: the room next to it is empty, so it goes across. */
+.play:has(+ .recent:empty) {
+  grid-column: 1 / -1;
+}
+
+.play > h2 {
+  margin-bottom: 12px;
+}
+
 @media (max-width: 680px) {
   .grid {
     grid-template-columns: 1fr;

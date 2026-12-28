@@ -66,7 +66,6 @@ test("plays today's Daily roll call to its results", async ({ page }) => {
     await expect(status).toContainText(`${outsider} isn't on the list.`);
     await name(page, "Qwzx Qwzx");
     await expect(status).toContainText("No one on our list goes by");
-    await expect(page.getByText("Newest first")).toBeVisible();
     for (const n of [first, second]) await expect(page.getByRole("listitem").filter({ hasText: n })).toBeVisible();
 
     await page.getByRole("button", { name: "Give up" }).click();

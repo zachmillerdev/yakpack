@@ -62,8 +62,9 @@ Do all the picks before reporting. For each one:
 4. **Write it** at the end of `DATA` in `src/games/slice/categories.ts`: `id`, `title`, `topic` (from `TOPICS`),
    `measure`, `list` for a pick list (country ids are ISO 3166 alpha-3, states are postal codes), `people` for
    people, `noShortcuts` when a lone last name could mean someone else, `answers` biggest first with `aliases`
-   (nicknames, short forms, other spellings, roman and arabic numerals), a one-sentence `note` that names no answer,
-   and `source`.
+   (nicknames, short forms, other spellings, roman and arabic numerals), a `note` only if it changes which answers count
+   (a few words, naming no answer: "City limits.", "Voice roles count."), and `source`. Dates go in `measure`
+   ("Copies sold, as of December 2026"), shown under the finished pie, unless they change the answer.
 5. **Write the tests** in `src/games/slice/categories.expectations.ts`: free typing in `EXPECTATIONS` (lowercase
    guesses that must count, including typos and short forms; and real near-misses and too-vague names that must
    not), pick lists in `PICK_EXPECTATIONS` (at least 3 wrong picks, like the answers just below the top 8). If a

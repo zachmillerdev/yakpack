@@ -13,7 +13,6 @@ import daily from "../../lib/daily/DailyPages.module.css";
 import DailyCard from "./components/DailyCard";
 import HelpSheet from "./components/HelpSheet";
 import { Flag } from "./components/Flag";
-import { MAX_PLAYERS } from "./settings";
 import styles from "./Offside.module.css";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 
@@ -67,9 +66,7 @@ export default function Offside() {
           <FriendsCard
             game="offside"
             titleClass={styles.cardTitle}
-            about={`Pick a player each round. Up to ${MAX_PLAYERS} players.`}
             key={screen.message ?? "home"}
-
             message={screen.message}
             onEnterRoom={enterRoom}
           />
@@ -111,9 +108,7 @@ export function OffsideShell({
               <Flag className={styles.logo} />
               <div>
                 <h1 className={styles.title}>Offside</h1>
-                <p className={styles.tagline}>
-                  Pick players from Europe's top leagues since 2012–13 that rack up the biggest number, without going offside.
-                </p>
+                <p className={styles.tagline}>Pick the biggest numbers since 2012–13 without going offside.</p>
               </div>
             </div>
           </header>

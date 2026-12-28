@@ -157,7 +157,7 @@ function TvRound({ room }: { room: RoomView }) {
             {p.answered ? (
               <PlayingCard state="faceDown" name="✓" foot="" className={tv.check} />
             ) : (
-              <div className={`${styles.card} ${tv.thinking}`}>Thinking…</div>
+              <div className={`${styles.card} ${tv.thinking}`} />
             )}
             <span className={tv.seatName}>
               {dot(p)}

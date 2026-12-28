@@ -183,7 +183,7 @@ export default function PuzzleSheet({ puzzle, number, previous, graderOff, onRec
             id="answer"
             className={styles.field}
             rows={4}
-            placeholder="Give your answer and explain how you got there. A few sentences is plenty."
+            placeholder="Your answer, and why"
             value={input}
             disabled={phase === "grading"}
             onChange={(e) => {

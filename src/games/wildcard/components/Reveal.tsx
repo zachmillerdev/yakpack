@@ -107,7 +107,7 @@ export function Reveal({
           {last ? "See the winner" : "Next round"}
         </BusyButton>
       ) : (
-        <p className={r.waiting}>Waiting for {host?.name ?? "the host"} to go on…</p>
+        <p className={r.waiting}>Waiting for {host?.name ?? "the host"}…</p>
       )}
     </>
   );

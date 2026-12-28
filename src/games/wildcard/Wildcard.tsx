@@ -10,7 +10,7 @@ import Room from "./components/Room";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
-import { DAILY_ROUNDS, ROUND_SECONDS, TIERS, MAX_PLAYERS } from "./settings";
+import { TIERS } from "./settings";
 import DailyCard from "./components/DailyCard";
 import ui from "../../lib/ui/ui.module.css";
 import sheet from "../../lib/daily/DailyPages.module.css";
@@ -74,7 +74,6 @@ export default function Wildcard() {
           <FriendsCard
             game="wildcard"
             titleClass={styles.cardTitle}
-            about={`Everyone names an animal each round. Up to ${MAX_PLAYERS} players.`}
             key={screen.message ?? "home"}
             message={screen.message}
             onEnterRoom={enterRoom}
@@ -130,15 +129,7 @@ function HelpSheet({ onClose }: { onClose: () => void }) {
             .
           </li>
           <li>A guess that's not an animal or doesn't fit costs nothing. Keep trying until time runs out.</li>
-          <li>
-            <b>Daily hand</b>: the same {DAILY_ROUNDS} categories for everyone, {ROUND_SECONDS} seconds each.
-          </li>
         </ol>
-        {/* BirdLife's maps and AVONET are credited as their licenses ask. */}
-        <p className={styles.credits}>
-          Animals and fame from Wikipedia, Wikidata and Google Books. Where animals live: GBIF, and for birds BirdLife International and
-          Handbook of the Birds of the World (2019) range maps, via AVONET (Tobias et al. 2022).
-        </p>
         <button className={`${ui.btn} ${ui.primary} ${styles.full}`} type="button" onClick={onClose} autoFocus={focusOnLoad()}>
           Got it
         </button>
