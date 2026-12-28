@@ -163,6 +163,8 @@ test("Ballpark: every answer of the Daily lineup", async ({ page }) => {
       const best = options.reduce((a, b) => (off(b) < off(a) ? b : a));
       total += scoreGuess(value(best.id, q.answer)!, q.answer, q.unit, q.spread);
       await page.getByRole("combobox").fill(best.name);
+      // On a phone, the open list covers the button.
+      await page.getByRole("combobox").press("Escape");
     } else {
       total += 100;
       await page.getByLabel("Your guess").fill(String(q.answer));
