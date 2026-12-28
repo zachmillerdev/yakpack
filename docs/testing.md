@@ -23,7 +23,7 @@ The rules and data, in `src/`:
 - Slice's `middleCut.test.ts`: shortening long names.
 - `lib/rooms/clock.test.ts`: the server's clock.
 - `lib/errors.test.ts`: what a crash report says, and what isn't reported. `scripts/errors.test.mjs`: grouping errors from the logs, and finding one kind of crash.
-- `worker/upcoming.test.ts`: the coming dailies, and which days it has. `scripts/upcoming.test.mjs`: loading them into a local copy.
+- `worker/upcoming.test.ts`: the coming dailies, and which days it has. `scripts/upcoming.test.mjs`: loading them into a local copy. `scripts/week-problems.test.mjs`: finding what's wrong with a week of them.
 
 - `games/list.test.ts`: the list of games against `wrangler.toml`, the routes, icons and files, so a new game can't be half added.
 
@@ -60,6 +60,7 @@ These test the screens, the rooms (real WebSockets between players) and the Work
 - `account.spec.ts`: signed in, the home page's account menu: signing out, and deleting the account (it asks first), and what it says when either fails, or signing in does. Tests can't go through Google, so `serve.mjs` puts made-up accounts, already signed in, in its database (`accounts.mjs`).
 - `home.spec.ts`: the main buttons the live check looks for (`scripts/home-buttons.mjs`), today's dailies in the page itself, Sign in for someone new (who isn't made a guest just by looking), each file asked for once, old addresses, and crash reports.
 - `slow.spec.ts`: rooms on a slow connection. With the room's answers held back, each game's settings and ready button, a Ballpark guess and a Betcha bid still show at once; and something the room refuses is taken back, with a message.
+- `dailies.spec.ts`: every game's Daily with right answers, checking that they count and that the total is the same everywhere. `npm run dailies` runs only this, on the live site's dailies for tomorrow, and keeps screenshots and notes ([automation.md](automation.md#tomorrows-dailies)).
 - `helpers.ts`: a new player (their own browser session and IP), picking from a list, starting today's Daily, and choosing a lobby setting.
 
 On a failure, `npx playwright show-trace test-results/<test>/trace.zip` steps through it. In GitHub Actions, the `e2e` job runs them and keeps the report and traces of failures for 7 days.

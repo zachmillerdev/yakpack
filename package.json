@@ -16,7 +16,8 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "tv": "node scripts/tv/browser.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "dailies": "UPCOMING=1 playwright test dailies"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",
