@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import type { GameResult, WildcardFriendsResult } from "../../../lib/apiTypes";
+import { noGame } from "../../../lib/noGame";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { TIERS, tierOfPoints } from "../settings";
 import { CODE_PATTERN } from "../protocol";
@@ -19,7 +20,7 @@ export default function Results() {
   useDocumentTitle("Results · Wildcard", "/icons/wildcard.svg");
   const { id = "" } = useParams();
   const [game, setGame] = useState<WildcardFriendsResult | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/games/${id}`, { credentials: "same-origin" })
@@ -27,9 +28,9 @@ export default function Results() {
       .then((g) => {
         if (cancelled) return;
         if (g.gameType === "wildcard" && g.mode === "friends") setGame(g);
-        else setFailed(true);
+        else throw new Error("404");
       })
-      .catch(() => !cancelled && setFailed(true));
+      .catch((err: unknown) => !cancelled && setFailed(noGame(err)));
     return () => {
       cancelled = true;
     };
@@ -43,7 +44,7 @@ export default function Results() {
     return (
       <WildcardShell back={back}>
         <section className={ui.panel}>
-          <p className={ui.muted}>{failed ? "Couldn't find that game." : "Loading…"}</p>
+          <p className={ui.muted}>{failed ?? "Loading…"}</p>
         </section>
       </WildcardShell>
     );

@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { useBackToDaily } from "../../../lib/daily/useBackToDaily";
 import type { DibsGameResult } from "../../../lib/apiTypes";
 import { longDate } from "../../../lib/daily/daily";
+import { noGame } from "../../../lib/noGame";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { getTheme } from "../themes";
 import { fetchGame } from "../lib/api";
@@ -22,9 +23,9 @@ export default function Results() {
   useDocumentTitle("Results · Dibs", "/icons/dibs.svg");
   const { id = "" } = useParams();
   const [game, setGame] = useState<DibsGameResult | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
-    fetchGame(id).then(setGame, () => setFailed(true));
+    fetchGame(id).then(setGame, (err: unknown) => setFailed(noGame(err)));
   }, [id]);
 
   const back = useBackToDaily("dibs", { to: "/dibs", label: "Dibs" });
@@ -33,7 +34,7 @@ export default function Results() {
     return (
       <DibsShell back={back}>
         <section className={ui.panel}>
-          <p className={failed ? ui.error : ui.muted}>{failed ? "Couldn't find that game." : "Loading…"}</p>
+          <p className={failed ? ui.error : ui.muted}>{failed ?? "Loading…"}</p>
         </section>
       </DibsShell>
     );
