@@ -17,6 +17,7 @@ function predict(room: RoomView, msg: ClientMessage, you: string): RoomView {
       if (room.phase !== "round" || msg.index !== room.index || room.mine) return room;
       return { ...room, mine: { text: msg.text, bet: msg.bet }, players: answered(room.players, you) };
     case "match":
+    case "count":
     case "rule": {
       if (room.phase !== "reveal") return room;
       const ruled = ruleOn(room.answers, msg, room.settings.mode);

@@ -21,5 +21,5 @@ Rooms only, 2 to 8 players. What the playtester starts from; add what each run l
 
 ## Tips
 
-- `e2e/hivemind.spec.ts` plays a whole game. A bet's button is "Bet 5", or "5, used" once it's gone.
+- `e2e/hivemind.spec.ts` plays a whole game. A bet's button is "Bet 5", and it's gone once it's used.
 - Set 5 rounds and 30 seconds in the lobby for short games.

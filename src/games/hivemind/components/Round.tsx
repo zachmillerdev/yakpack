@@ -104,14 +104,14 @@ export function Round({ room, you, send }: { room: RoomView; you: string; send: 
               {note ?? "Your bet: how sure are you?"}
             </p>
             <div className={styles.bets} role="group" aria-label="Your bet">
-              {Array.from({ length: room.count }, (_, i) => i + 1).map((n) => (
+              {/* Only the ones you have left, so a phone's keyboard covers fewer. */}
+              {bets.map((n) => (
                 <button
                   key={n}
                   type="button"
                   className={styles.bet}
                   aria-pressed={bet === n}
-                  aria-label={bets.includes(n) ? `Bet ${n}` : `${n}, used`}
-                  disabled={!bets.includes(n)}
+                  aria-label={`Bet ${n}`}
                   // Keeps the focus in the box, so a phone's keyboard stays open.
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {

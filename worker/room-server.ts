@@ -156,6 +156,10 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   protected onJoined(_player: P): void {}
   /** Someone has come back. `wasEmpty`: nobody was here. */
   protected onBack(_player: P, _wasEmpty: boolean): void {}
+  /** How long a host who drops out keeps the controls. */
+  protected hostGraceMs(): number {
+    return HOST_GRACE_MS;
+  }
   /** Someone's connection dropped (they may only be refreshing). */
   protected onAway(_player: P): void {}
   /** Someone left mid-game (their spot's kept, `left`), or was removed from the room altogether. */
@@ -468,7 +472,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   }
 
   // ── The ready check: a game starts once everyone here has said they're ready ──
-  private betweenGames(): boolean {
+  protected betweenGames(): boolean {
     return !this.room!.daily && BETWEEN_GAMES.includes(this.room!.phase);
   }
 
@@ -607,7 +611,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     if (!room) return;
     await this.ctx.storage.put("room", room);
     const host = room.players.find((p) => p.id === room.hostId);
-    const hostGone = host && !host.connected && host.awayAt ? host.awayAt + HOST_GRACE_MS : 0;
+    const hostGone = host && !host.connected && host.awayAt ? host.awayAt + this.hostGraceMs() : 0;
     const times = [
       ...this.deadlines(),
       ...this.readyDeadlines(),
@@ -649,13 +653,13 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   }
 
   /**
-   * The host, unless they've left or been away more than HOST_GRACE_MS: then the longest-standing connected player.
+   * The host, unless they've left or been away more than hostGraceMs: then the longest-standing connected player.
    * A host who was only away gets their controls back when they return.
    */
   protected effectiveHostId(): string | null {
     const room = this.room!;
     const host = room.players.find((p) => p.id === room.hostId);
-    if (host && !host.left && (host.connected || Date.now() - (host.awayAt ?? 0) < HOST_GRACE_MS)) return host.id;
+    if (host && !host.left && (host.connected || Date.now() - (host.awayAt ?? 0) < this.hostGraceMs())) return host.id;
     const stand = this.active().sort((a, b) => a.joinedAt - b.joinedAt)[0];
     return stand?.id ?? host?.id ?? null;
   }

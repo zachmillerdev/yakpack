@@ -50,7 +50,7 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await expect(bob.getByText("×2")).toBeVisible();
   await expect(bob.getByText("+6")).toBeVisible();
   await expect(bob.getByText("+10")).toBeVisible();
-  await expect(bob.getByText("Waiting for Ann")).toBeVisible();
+  await expect(bob.getByText("Ann is matching answers")).toBeVisible();
   await expect(bob.getByRole("button", { name: /^dog/i })).toBeHidden(); // Only the host has tiles.
 
   // The standings: the points go up, and Bob goes first.
@@ -67,8 +67,9 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await ann.getByRole("button", { name: "Next round" }).click();
 
   // Round 2: two ways to say it, which only the host can know.
-  await expect(cy.getByRole("button", { name: "1, used" })).toBeDisabled();
-  await expect(ann.getByRole("button", { name: "3, used" })).toBeDisabled();
+  const bets = (page: Page) => page.getByRole("group", { name: "Your bet" }).getByRole("button");
+  await expect(bets(cy)).toHaveText(["2", "3", "4", "5"]);
+  await expect(bets(ann)).toHaveText(["1", "2", "4", "5"]);
   await answer(ann, "Soda", 4);
   await answer(bob, "Pop", 2);
   await answer(cy, "Milk", 5);
@@ -86,6 +87,14 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await tile("Milk").click();
   await ann.getByRole("button", { name: "On its own" }).click();
   await expect(bob.getByText("+10")).toBeHidden();
+  await expect(bob.getByText("No match")).toHaveCount(3);
+  // One that's nonsense, and back.
+  await tile("Milk").click();
+  await ann.getByRole("button", { name: "Doesn't count" }).click();
+  await expect(bob.getByText("Doesn't count")).toBeVisible();
+  await tile("Milk").click();
+  await ann.getByRole("button", { name: "Counts" }).click();
+  await expect(bob.getByText("Doesn't count")).toBeHidden();
   await done(ann);
   await expect(bob.getByText("Nobody scored.")).toBeVisible();
   await expect(score(bob, "Bob")).toHaveText(/10$/);
@@ -126,6 +135,9 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
   await choose(ann.getByRole("button", { name: "Unique" }));
   await bob.goto(ann.url());
+  // Bob came straight in from the link, so the rules are here too.
+  await bob.getByRole("button", { name: "How to play" }).first().click();
+  await bob.getByRole("button", { name: "Got it" }).click();
   await allReady(ann, bob);
   await answer(ann, "Owl", 10);
   await answer(bob, "Bat", 1);
@@ -176,4 +188,41 @@ test("a long match keeps its ×2 in the standings, which are read out in order",
   expect(times.x + times.width).toBeLessThanOrEqual(rows.x + rows.width + 1);
   // Bob passed Ann, on the screen and in the page.
   await expect(ann.getByRole("listitem").first()).toContainText("14");
+});
+
+test("on a phone, a swipe scrolls the answers and a hold drags one", async ({ browser }) => {
+  const ann = await newPlayer(browser, { viewport: { width: 375, height: 300 }, hasTouch: true, isMobile: true });
+  const bob = await newPlayer(browser);
+  await ann.goto("/hivemind");
+  await ann.getByLabel("Your name").fill("Ann");
+  await ann.getByRole("button", { name: "Create a room" }).click();
+  await expect(ann).toHaveURL(/room=/);
+  await bob.goto(ann.url());
+  await allReady(ann, bob);
+  await answer(ann, "Glass", 3);
+  await answer(bob, "Glasses", 5);
+  const glass = ann.getByRole("button", { name: /^Glass(?!es)/ });
+  await expect(glass).toHaveAttribute("aria-disabled", "false");
+
+  const cdp = await ann.context().newCDPSession(ann);
+  const touch = (type: string, x: number, y: number) =>
+    cdp.send("Input.dispatchTouchEvent", { type: type as "touchStart", touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  /** A finger on the tile, held for `hold` ms, then moved up or down by `by`. */
+  const swipe = async (hold: number, by: number) => {
+    await glass.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const box = (await glass.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await touch("touchStart", x, y);
+    await ann.waitForTimeout(hold);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", x, y + (by * i) / 8);
+    await touch("touchEnd", x, y + by);
+  };
+  const scrolled = () => ann.evaluate(() => window.scrollY);
+  const start = await scrolled();
+  await swipe(0, -100);
+  await expect.poll(scrolled).toBeGreaterThan(start);
+  await expect(bob.getByText("×2")).toBeVisible();
+  // Held, then dragged off the match: the answers only look the same.
+  await swipe(400, -130);
+  await expect(bob.getByText("No match")).toHaveCount(2);
 });

@@ -27,6 +27,9 @@ interface Room extends RoomState<RoomPlayer> {
   deadline: number | null;
 }
 
+/** How long a host who drops out mid-game keeps the controls. */
+const GAME_HOST_GRACE_MS = 20 * 1000;
+
 export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
   protected readonly game = GAME;
   protected readonly maxPlayers = MAX_PLAYERS;
@@ -72,9 +75,11 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
         break;
       }
       case "match":
+      case "count":
       case "rule": {
         if (!isHost || room.phase !== "reveal") return false;
         if (msg.type === "rule" && typeof msg.scores !== "boolean") return false;
+        if (msg.type === "count" && typeof msg.counts !== "boolean") return false;
         const before = room.rounds[room.index]!;
         const after = ruleOn(before, msg, room.settings.mode);
         if (after === before) return false;
@@ -114,6 +119,11 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
   protected removePlayer(player: RoomPlayer): void {
     if (this.room!.phase === "lobby") super.removePlayer(player);
     else this.markLeft(player);
+  }
+
+  /** Mid-game, everyone's waiting on the host's taps. */
+  protected hostGraceMs(): number {
+    return this.betweenGames() ? super.hostGraceMs() : GAME_HOST_GRACE_MS;
   }
 
   /** Someone left: they might have been the last one the others were waiting for. */

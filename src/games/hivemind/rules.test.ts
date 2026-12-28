@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES } from "./categories";
-import { type Answer, betsLeft, groupAnswers, newAnswer, pointsOf, type Ruling, ruleOn, sameAnswer } from "./rules";
+import { type Answer, betsLeft, groupAnswers, newAnswer, pointsOf, type Ruling, ruleOn } from "./rules";
+import { sameAnswer } from "./same";
 import { type Mode, ROUND_COUNTS } from "./settings";
 
 const round = (mode: Mode, ...texts: string[]) =>
@@ -37,6 +38,19 @@ describe("the same answer", () => {
     ["🍕", "🍕"],
     ["receipts", "reciepts"],
     ["toilet", "toliet"],
+    ["mac n cheese", "mac & cheese"],
+    ["M&Ms", "M&M"],
+    ["sleep", "sleeping"],
+    ["go to sleep", "sleeping"],
+    ["swimming", "swim"],
+    ["brush your teeth", "Brushing my teeth"],
+    ["nail biting", "biting your nails"],
+    ["TV", "television"],
+    ["the fridge", "refrigerator"],
+    ["doughnuts", "donut"],
+    ["rainy", "rain"],
+    ["Connect 4", "connect four"],
+    ["cofee", "coffee"],
     ["cookiedough", "cookie dough"],
     ["die hard", "Diehard"],
     ["knives", "a knife"],
@@ -63,6 +77,12 @@ describe("the same answer", () => {
     ["❤️", "☀️"],
     ["a", "b"],
     ["baking", "biking"],
+    ["butter", "batter"],
+    ["ring", "earring"],
+    ["ear", "earring"],
+    ["new car", "new cat"],
+    ["garage", "garbage"],
+    ["ham", "ham and cheese"],
     ["parking", "packing"],
     ["パン", "バン"],
     ["Mr", "Mrs"],
@@ -120,6 +140,23 @@ describe("the host's rulings", () => {
     const answers = round("match", "broccoli", "brocolli", "Broccoli");
     expect(points(answers)).toEqual([3, 6, 9]);
     expect(points(ruled("match", answers, match("p1", null)))).toEqual([2, 0, 6]);
+  });
+  it("splits answers that only look the same", () => {
+    const answers = round("match", "glass", "Glasses");
+    expect(points(answers)).toEqual([2, 4]);
+    expect(points(ruled("match", answers, match("p1", null)))).toEqual([0, 0]);
+  });
+  it("can say an answer doesn't count, however many gave it", () => {
+    const count = (home: string, counts: boolean): Ruling => ({ type: "count", home, counts });
+    const answers = round("match", "asdf", "Asdf", "Dog", "dog");
+    const without = ruled("match", answers, count("p0", false));
+    expect(points(without)).toEqual([0, 0, 6, 8]);
+    expect(ruleOn(without, count("p0", false), "match")).toBe(without);
+    expect(ruled("match", without, count("p0", true))).toEqual(answers);
+    // Matched with one that counts, it does too, whichever was dragged.
+    expect(points(ruled("match", without, match("p0", "p2")))).toEqual([4, 8, 12, 16]);
+    expect(points(ruled("match", without, match("p2", "p0")))).toEqual([4, 8, 12, 16]);
+    expect(ruleOn(round("unique", "Dog"), count("p0", false), "unique")[0]!.times).toBe(1);
   });
   it("says who scores in Unique", () => {
     const answers = round("unique", "Soda", "Pop", "Milk", "milk");

@@ -1,5 +1,5 @@
 // Shared by the end-to-end tests.
-import { expect, test as base, type Browser, type Locator, type Page } from "@playwright/test";
+import { expect, test as base, type Browser, type BrowserContextOptions, type Locator, type Page } from "@playwright/test";
 
 let visitors = 0;
 /**
@@ -18,8 +18,8 @@ export const test = base.extend({
 });
 
 /** A new player: their own browser session, as if on their own device. */
-export async function newPlayer(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({ ...test.info().project.use, extraHTTPHeaders: ownAddress() });
+export async function newPlayer(browser: Browser, options?: BrowserContextOptions): Promise<Page> {
+  const context = await browser.newContext({ ...test.info().project.use, ...options, extraHTTPHeaders: ownAddress() });
   return context.newPage();
 }
 
