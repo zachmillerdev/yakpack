@@ -1,6 +1,6 @@
 // Before the game: the players, the settings, and moving to another game.
 import type { RoomView, Settings } from "../protocol";
-import { MAX_PLAYERS, MIN_PLAYERS, NAME_MINUTES, ROUND_COUNTS } from "../settings";
+import { MAX_PLAYERS, NAME_MINUTES, ROUND_COUNTS } from "../settings";
 import { GameSwitch } from "../../../lib/rooms/GameSwitch";
 import YourName, { RemovePlayer } from "../../../lib/rooms/YourName";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
@@ -112,7 +112,7 @@ export function Lobby({
           </div>
         </div>
         <p className={ui.muted}>Everyone faces everyone once a round.</p>
-        <ReadyBar className={styles.startRow} room={room} you={you} send={send} min={MIN_PLAYERS} />
+        <ReadyBar className={styles.startRow} room={room} you={you} send={send} />
       </section>
     </>
   );

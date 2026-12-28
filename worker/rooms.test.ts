@@ -415,7 +415,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     await expect.poll(() => ann.room?.phase).not.toBe("lobby");
   });
 
-  test("being ready doesn't start a game alone when everyone else leaves", async () => {
+  test("nobody can start a game alone", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");
     const bob = await join(game, code, "Bob");
@@ -424,12 +424,20 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     bob.send({ type: "leave" });
     await expect.poll(() => ann.names()).toEqual(["Ann"]);
     expect(ann.room).toMatchObject({ phase: "lobby", ready: { ready: [], startsAt: null } });
-    // Saying so when you're already alone does, straight away. (Betcha needs two.)
-    ready(ann);
-    if (game === "betcha") {
-      await expect.poll(() => names(ann, ann.room?.ready.ready)).toEqual(["Ann"]);
-      expect(ann.room!.phase).toBe("lobby");
-    } else await expect.poll(() => ann.room?.phase).not.toBe("lobby");
+    // Nor by saying so when you're already alone, in the lobby or after a game.
+    const over = game === "slice" || game === "ballpark" ? "finished" : "over";
+    for (const phase of [over, "lobby"]) {
+      await edit(code, (room) => {
+        room.phase = phase;
+      });
+      const heard = ann.messages.length;
+      ready(ann);
+      await expect.poll(() => ann.messages.length).toBeGreaterThan(heard);
+      expect(ann.room).toMatchObject({ phase, ready: { ready: [], startsAt: null } });
+    }
+    // With someone else there, it starts.
+    const cy = await join(game, code, "Cy");
+    await start(code, ann, cy);
   });
 
   test("anyone can join mid-game", async () => {

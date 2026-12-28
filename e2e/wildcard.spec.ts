@@ -3,7 +3,7 @@
 import { expect, type Page } from "@playwright/test";
 import file from "../src/games/wildcard/data/animals.json" with { type: "json" };
 import { parseAnimals, type AnimalsFile } from "../src/games/wildcard/animals";
-import { allReady, choose, newPlayer, startDaily, test } from "./helpers";
+import { allReady, choose, leaveRoom, newPlayer, startDaily, test } from "./helpers";
 
 /** The animal list, as the browser loads it (imported here: it's too big for the browser's response cache). */
 const animals = parseAnimals(file as unknown as AnimalsFile);
@@ -99,14 +99,18 @@ test("two players play a room from the lobby to the final points", async ({ brow
   await expect(ann.getByText("Bob").first()).toBeVisible();
 });
 
-test("a room of one skips the standings", async ({ browser }) => {
+test("once everyone else has left, the standings are skipped", async ({ browser }) => {
   const ann = await newPlayer(browser);
   const categories = watchCategories(ann);
   await ann.goto("/wildcard");
   await ann.getByLabel("Your name").fill("Ann");
   await ann.getByRole("button", { name: "Create a room" }).click();
-  await ann.getByRole("button", { name: "Start game" }).click();
+  await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
+  const bob = await newPlayer(browser);
+  await bob.goto(ann.url());
+  await allReady(ann, bob);
   await expect(ann.getByText("Round 1 of 5").first()).toBeVisible();
+  await leaveRoom(bob);
   // Nobody else to wait for: no table of who's locked in.
   await expect(ann.getByText("0 of 1 locked in")).toHaveCount(0);
   await guess(ann, answerFor(categories[0]).name);

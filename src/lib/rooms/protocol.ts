@@ -20,6 +20,9 @@ export function cleanName(raw: string): string {
   return raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX_LENGTH).trimEnd();
 }
 
+/** How many players a game with friends needs to start. */
+export const MIN_PLAYERS = 2;
+
 /** Why you couldn't join or were removed ("finished": a Daily you've already played). */
 export type RoomJoinError = "no_room" | "room_full" | "kicked" | "finished";
 

@@ -1,6 +1,5 @@
 // The scores, and the end of the game.
 import type { RoomView } from "../protocol";
-import { MIN_PLAYERS } from "../settings";
 import { statsLine } from "../lib/text";
 import { ReadyBar, ReadyScore } from "../../../lib/rooms/Ready";
 import ui from "../../../lib/ui/ui.module.css";
@@ -46,7 +45,7 @@ export function Over({ room, you, send }: { room: RoomView; you: string; send: S
         <h2 className={`${styles.category} ${styles.winner}`}>
           {!top || top.score <= 0 ? "Game over!" : tie ? "It's a tie! 🎉" : `${top.id === you ? "You win" : `${top.name} wins`}! 🎉`}
         </h2>
-        <ReadyBar className={styles.startRow} center room={room} you={you} send={send} again min={MIN_PLAYERS} />
+        <ReadyBar className={styles.startRow} center room={room} you={you} send={send} again />
       </section>
       <Standings room={room} you={you} />
     </>

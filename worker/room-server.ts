@@ -13,7 +13,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { RoomGameSlug } from "../src/games/list";
 import { PING, PONG } from "../src/lib/rooms/heartbeat";
 import { defaultName, isDefaultName } from "../src/lib/rooms/names";
-import { cleanName, type ReadyCheck, type RoomJoinError, type SharedMessage } from "../src/lib/rooms/protocol";
+import { cleanName, MIN_PLAYERS, type ReadyCheck, type RoomJoinError, type SharedMessage } from "../src/lib/rooms/protocol";
 import type { MovedMessage } from "../src/lib/rooms/switch";
 import type { Env } from "./env";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
@@ -129,8 +129,6 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   protected readonly deletedOnceAllLeave: boolean = false;
   /** Whether the game opens with a 3-2-1 of its own, so there's none once everyone's ready. */
   protected readonly ownCountdown: boolean = false;
-  /** How many players a game needs. */
-  protected readonly minPlayers: number = 1;
 
   protected abstract newRoom(base: NewRoom): R;
   protected abstract newPlayer(base: RoomPlayer & { color: number }): P;
@@ -386,7 +384,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
         if (!this.betweenGames()) return false;
         const others = (room.ready ?? []).filter((id) => id !== player.id);
         room.ready = msg.ready ? [...others, player.id] : others;
-        this.checkReady(!!msg.ready);
+        this.checkReady();
         return true;
       }
       case "kick": {
@@ -490,20 +488,17 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
 
   /**
    * Start the game if everyone's ready, after a 3-2-1; or stop the 3-2-1 if they no longer are (someone joined, say).
-   * `tapped`: someone's just said they're ready, rather than come or gone.
    */
-  private checkReady(tapped = false): void {
+  private checkReady(): void {
     const room = this.room!;
     if (!this.betweenGames()) return;
-    const here = this.active().length;
-    // Everyone else has gone. Being ready to play with them isn't asking to play alone.
-    if (here < 2 && !tapped) return this.clearReady();
-    if (this.notReady().length || here < this.minPlayers) {
+    if (this.notReady().length) {
       room.startingAt = null;
       return;
     }
-    // (Nobody to count down with when you're alone.)
-    if (here > 1 && !this.ownCountdown && !isDue(room.startingAt)) {
+    // Nobody plays alone. Once everyone else has gone, whoever's left says they're ready again when someone joins.
+    if (this.active().length < MIN_PLAYERS) return this.clearReady();
+    if (!this.ownCountdown && !isDue(room.startingAt)) {
       room.startingAt ??= Date.now() + this.countdown(READY_COUNTDOWN_MS);
       return;
     }
