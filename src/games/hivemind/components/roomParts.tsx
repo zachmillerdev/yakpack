@@ -26,8 +26,8 @@ export interface Group {
   id: string;
   /** What's shown for the group: its first answer as typed. */
   text: string;
-  /** `text` only when they wrote it another way. */
-  players: { id: string; name: string; color: number; bet: number; times: number; text: string | null }[];
+  /** `out`: the host ruled them out. `text` only when they wrote it another way. */
+  players: { id: string; name: string; color: number; bet: number; times: number; out: boolean; text: string | null }[];
   /** What it multiplies bets by: 0 if nobody scored with it. */
   times: number;
   /** The host joined different answers in it. */
@@ -40,7 +40,7 @@ export function groupsOf(room: RoomView): Group[] {
   for (const a of room.answers) {
     const group = groups.get(a.group) ?? { id: a.group, text: a.text, players: [], times: 0, joined: isJoined(room.answers, a.group) };
     const text = answerKey(a.text) === answerKey(group.text) ? null : a.text;
-    group.players.push({ id: a.playerId, name: a.name, color: a.color, bet: a.bet, times: a.times, text });
+    group.players.push({ id: a.playerId, name: a.name, color: a.color, bet: a.bet, times: a.times, out: a.ruling === false, text });
     group.times = Math.max(group.times, a.times);
     groups.set(a.group, group);
   }

@@ -23,7 +23,7 @@ Each player has a ✓ or ✗, set from the matches (`groupAnswers`), and the hos
 
 - **✗** rules someone out. They're no match for anyone, so the others' multiplier drops, and someone left with no match gets a ✗ too. A ✓ puts it back.
 - **Same as…** (Matching only) joins an answer to another one ("Soda" and "Pop"): everyone in both scores, times all of them. "Split up" takes it back.
-- **✓** for someone who matched nobody asks who they matched, or counts them anyway for just their bet.
+- **✓** for someone who matched nobody asks who they matched. It's off when there's nobody they could match: in Matching, nobody scores alone.
 
 Nothing is checked against a list, so whether an answer fits the category is the host's call too, in both modes. Scores are always worked out from every round's answers, so a ruling shows in them straight away. Rulings can only be changed until the host moves on.
 

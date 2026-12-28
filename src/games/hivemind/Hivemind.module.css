@@ -426,6 +426,7 @@
 }
 /* Which answer it's the same as. */
 .same {
+  scroll-margin-bottom: 100px; /* The Next bar on phones. */
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -507,6 +508,10 @@
   color: #a08c63;
   font: 800 1.05rem var(--f-body);
   cursor: pointer;
+}
+.rule:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 .rule.yes {
   border-color: #2b8a3e;

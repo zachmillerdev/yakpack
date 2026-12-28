@@ -88,12 +88,12 @@ describe("the host's rulings", () => {
     expect(points(none)).toEqual([0, 0, 0]);
     expect(ruled("match", none, rule("p2", true), rule("p1", true))).toEqual(three);
   });
-  it("counts someone who matched nobody, for just their bet", () => {
-    const answers = round("match", "Soda", "Pop");
-    const counted = ruled("match", answers, rule("p1", true));
-    expect(points(counted)).toEqual([0, 2]);
-    expect(ruled("match", counted, rule("p1", false))).toEqual(answers);
-    expect(points(ruled("match", counted, join("p0", "p1")))).toEqual([2, 4]);
+  it("can't score someone who matched nobody in Matching", () => {
+    const answers = round("match", "Soda", "Pop", "pop");
+    expect(ruled("match", answers, rule("p0", true))).toBe(answers);
+    const out = ruled("match", answers, rule("p1", false));
+    expect(ruled("match", out, rule("p2", true))).toBe(out);
+    expect(ruled("match", out, rule("p1", true))).toEqual(answers);
   });
   it("keeps someone who's ruled out, out when their answer's joined", () => {
     const answers = ruled("match", round("match", "Pop", "pop", "Soda"), rule("p1", false));

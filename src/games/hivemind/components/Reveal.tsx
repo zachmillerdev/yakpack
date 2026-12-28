@@ -93,6 +93,9 @@ export function Reveal({ room, you, isHost, send, pending }: Props) {
   );
 }
 
+/** Scrolls the choices clear of the Next bar when they open. */
+const showAll = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
+
 interface HostGroupProps {
   group: Group;
   others: Group[];
@@ -103,17 +106,20 @@ interface HostGroupProps {
 
 /**
  * One answer as the host sees it: a ✓ and ✗ for each player, and in Matching, "Same as…" to join it to another answer. A ✓
- * for someone who matched nobody asks the same, as who they matched decides what they score.
+ * for someone who matched nobody asks the same, and it's off if there's nobody left they could match.
  */
 function HostGroup({ group: g, others, matching, you, send }: HostGroupProps) {
   const [asking, setAsking] = useState(false);
-  const alone = g.players.length === 1 ? g.players[0]! : null;
+  const alone = g.players.length === 1;
   const canJoin = matching && others.length > 0;
   const rule = (playerId: string, scores: boolean) => {
-    const ask = scores && canJoin && alone !== null && !alone.times;
+    const ask = scores && canJoin && alone && !g.times;
     setAsking(ask);
     if (!ask) send({ type: "rule", playerId, scores });
   };
+  /** A ✓ would do something: they score already, they'd match someone in the group, or there's another answer to join. */
+  const canScore = (p: Group["players"][number]) =>
+    !matching || p.times > 0 || (alone ? canJoin : g.players.some((o) => o !== p && !o.out));
   return (
     <>
       <div className={styles.groupHead}>
@@ -146,6 +152,7 @@ function HostGroup({ group: g, others, matching, you, send }: HostGroupProps) {
                   className={`${styles.rule} ${p.times > 0 !== scores ? "" : scores ? styles.yes : styles.no}`}
                   aria-label={`${p.name} ${scores ? "scores" : "doesn't score"}`}
                   aria-pressed={p.times > 0 === scores}
+                  disabled={scores && !canScore(p)}
                   onClick={() => rule(p.id, scores)}
                 >
                   {scores ? "✓" : "✗"}
@@ -156,24 +163,13 @@ function HostGroup({ group: g, others, matching, you, send }: HostGroupProps) {
         ))}
       </ul>
       {asking && canJoin && (
-        <div className={styles.same} role="group" aria-label={`${g.text} is the same as`}>
+        <div ref={showAll} className={styles.same} role="group" aria-label={`${g.text} is the same as`}>
           <p>Same as…</p>
           {others.map((o) => (
             <button key={o.id} type="button" onClick={() => send({ type: "join", group: g.id, to: o.id })}>
               {o.text}
             </button>
           ))}
-          {alone && !alone.times && (
-            <button
-              type="button"
-              onClick={() => {
-                setAsking(false);
-                send({ type: "rule", playerId: alone.id, scores: true });
-              }}
-            >
-              No match, count it anyway
-            </button>
-          )}
           <button type="button" className={styles.link} onClick={() => setAsking(false)}>
             Cancel
           </button>

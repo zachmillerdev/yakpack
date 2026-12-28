@@ -115,18 +115,20 @@ export function ruleOn(answers: Answer[], ruling: Ruling, mode: Mode): Answer[] 
     if (!answers.some((a) => a.playerId === playerId) || says(answers)) return answers;
     // Back to what the groups say if that's enough, so a mark that's taken back leaves nothing behind.
     const plain = as(null);
-    return says(plain) ? plain : as(scores);
+    if (says(plain)) return plain;
+    // In Matching, nobody scores without a match.
+    return mode === "match" && scores ? answers : as(scores);
   }
+  if (mode === "unique") return answers;
   if (ruling.type === "join") {
     const { group, to } = ruling;
     if (group === to || !has(group) || !has(to)) return answers;
-    // Someone counted on their own has a match now. Someone ruled out stays out.
-    const joined = answers.map((a) => (a.group === group || a.group === to ? { ...a, group: to, ruling: a.ruling && null } : a));
+    const joined = answers.map((a) => (a.group === group || a.group === to ? { ...a, group: to } : a));
     return scored(joined, mode);
   }
   if (!isJoined(answers, ruling.group)) return answers;
   return scored(
-    answers.map((a) => (a.group === ruling.group ? { ...a, group: a.home, ruling: a.ruling && null } : a)),
+    answers.map((a) => (a.group === ruling.group ? { ...a, group: a.home } : a)),
     mode,
   );
 }
