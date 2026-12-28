@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import type { OffsideFriendsResult, OffsideGameResult } from "../../../lib/apiTypes";
+import { noGame } from "../../../lib/noGame";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { questionTitle, ruleText } from "../data";
 import { bestLine, pickIsOffside, pickSummary } from "../components/Parts";
@@ -19,7 +20,7 @@ export default function Results() {
   useDocumentTitle("Results · Offside", "/icons/offside.svg");
   const { id = "" } = useParams();
   const [game, setGame] = useState<OffsideFriendsResult | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/games/${id}`, { credentials: "same-origin" })
@@ -29,9 +30,9 @@ export default function Results() {
       .then((g) => {
         if (cancelled) return;
         if (g.gameType === "offside" && g.mode === "friends") setGame(g);
-        else setFailed(true);
+        else throw new Error("404");
       })
-      .catch(() => !cancelled && setFailed(true));
+      .catch((err: unknown) => !cancelled && setFailed(noGame(err)));
     return () => {
       cancelled = true;
     };
@@ -45,7 +46,7 @@ export default function Results() {
     return (
       <OffsideShell back={back}>
         <section className={ui.panel}>
-          <p className={ui.muted}>Couldn't find that game.</p>
+          <p className={ui.muted}>{failed}</p>
         </section>
       </OffsideShell>
     );

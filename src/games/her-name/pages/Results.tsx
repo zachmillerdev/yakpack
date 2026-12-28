@@ -4,6 +4,7 @@ import type { DailyResults, HerNameGameResult } from "../../../lib/apiTypes";
 import { longDate, topPercent } from "../../../lib/daily/daily";
 import TopPill from "../../../lib/daily/TopPill";
 import { useFromState } from "../../../lib/daily/useBackToDaily";
+import { noGame } from "../../../lib/noGame";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { levelOf } from "../categories";
 import { LEVEL_NAMES, fetchGame, fetchResults, rollCallName } from "../lib/dailyApi";
@@ -42,7 +43,7 @@ export default function Results() {
   const { id = "" } = useParams();
   const [game, setGame] = useState<HerNameGameResult | null>(null);
   const [women, setWomen] = useState<Women | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   // Which rounds you've closed: all open at first.
   const [closed, setClosed] = useState<Set<number>>(() => new Set());
   const day = useDayCounts(game?.day);
@@ -55,7 +56,7 @@ export default function Results() {
         setGame(g);
         setWomen(w);
       },
-      () => !cancelled && setFailed(true),
+      (err: unknown) => !cancelled && setFailed(noGame(err, "roll call")),
     );
     return () => {
       cancelled = true;
@@ -71,7 +72,7 @@ export default function Results() {
     return (
       <HerNameShell back={back}>
         <section className={ui.panel}>
-          <p className={ui.muted}>Couldn't find that roll call.</p>
+          <p className={ui.muted}>{failed ?? "Couldn't find that roll call."}</p>
         </section>
       </HerNameShell>
     );

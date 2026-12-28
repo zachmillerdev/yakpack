@@ -46,7 +46,7 @@ export const { fetchToday, fetchLeftovers, fetchResults, shareResults } = dailyA
 
 export async function fetchGame(id: string): Promise<HerNameGameResult> {
   const res = await fetch(`/api/games/${id}`, { credentials: "same-origin" });
-  if (!res.ok) throw new Error(`Couldn't load the game (${res.status})`);
+  if (!res.ok) throw new Error(String(res.status));
   return (await res.json()) as HerNameGameResult;
 }
 
