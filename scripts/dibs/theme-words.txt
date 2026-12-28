@@ -4,6 +4,9 @@
 
 - music: punks
 
+# A slice of bacon, not a rash.
+- health: rasher
+
 # Kept: played in a Daily already (11-18), and it fits (rowing).
 + ocean: rows
 
