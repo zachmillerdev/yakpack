@@ -15,6 +15,12 @@ async function guess(page: Page, typed: string) {
   await page.getByRole("button", { name: "Lock in" }).click();
 }
 
+/** Starts today's Daily hand, and waits for its first round: only dealt once the animal list, 11 MB, is in and read. */
+async function startHand(page: Page) {
+  await startDaily(page, "wildcard");
+  await expect(page.getByText("Round 1 of 5")).toBeVisible({ timeout: 30_000 });
+}
+
 /** The best-known animal in a category whose name, typed, counts for it, with its points. */
 function answerFor(category: string, skip = 0): { name: string; points: number } {
   const fits = animals.topIn(category, 50).filter((a) => {
@@ -110,7 +116,7 @@ test("a room of one skips the standings", async ({ browser }) => {
 
 test("plays today's Daily hand to its results", async ({ page }) => {
   const started = page.waitForResponse((r) => /\/api\/wildcard\/daily\/[\d-]+\/start$/.test(r.url()));
-  await startDaily(page, "wildcard");
+  await startHand(page);
   const { categories } = (await (await started).json()) as { categories: string[] };
   expect(categories).toHaveLength(5);
 
@@ -159,10 +165,9 @@ test("plays today's Daily hand to its results", async ({ page }) => {
 });
 
 test("a reload mid-round carries on where it was", async ({ page }) => {
-  await startDaily(page, "wildcard");
-  await expect(page.getByText("Round 1 of 5")).toBeVisible();
+  await startHand(page);
   await page.reload();
-  await expect(page.getByText("Round 1 of 5")).toBeVisible();
+  await expect(page.getByText("Round 1 of 5")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("textbox", { name: /^An animal/ })).toBeVisible();
 });
 
@@ -173,7 +178,7 @@ test("a long animal name stays in one piece on its card", async ({ page }) => {
     const body = (await res.json()) as { categories: string[] };
     await route.fulfill({ response: res, json: { ...body, categories: ["grassland-bird", ...body.categories.slice(1)] } });
   });
-  await startDaily(page, "wildcard");
+  await startHand(page);
   await guess(page, "secretary bird");
 
   const name = page.getByText("Secretarybird", { exact: true }).first();
