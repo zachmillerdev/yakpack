@@ -1,5 +1,5 @@
 // Hivemind on a TV (the /tv page): the room, big, for everyone to watch. The category and who's locked in, then everyone's
-// answers with the same ones together. The host decides who scores and moves on from their phone, and the TV follows.
+// answers with the same ones together. The host matches answers and moves on from their phone, and the TV follows.
 import { useEffect } from "react";
 import type { MovedMessage } from "../../../lib/rooms/switch";
 import type { RoomView } from "../protocol";
@@ -16,7 +16,7 @@ import styles from "../Hivemind.module.css";
 import tv from "./Tv.module.css";
 import { ReadyMark, ReadyScore, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
-import { Dot, Giver, GroupText, groupsOf, list, missedBy, rightLine } from "./roomParts";
+import { Dot, Givers, GroupText, groupsOf, list, missedBy, rightLine } from "./roomParts";
 
 interface Props {
   code: string;
@@ -130,9 +130,7 @@ function TvReveal({ room }: { room: RoomView }) {
           <li key={g.id} className={g.times ? tv.scored : ""} style={{ animationDelay: `${0.2 + i * 0.25}s` }}>
             <GroupText group={g} />
             <span className={styles.givers}>
-              {g.players.map((p) => (
-                <Giver key={p.id} player={p} />
-              ))}
+              <Givers group={g} />
             </span>
           </li>
         ))}

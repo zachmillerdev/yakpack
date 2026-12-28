@@ -2,8 +2,8 @@
 // in their groups.
 import type { CSSProperties, ReactNode } from "react";
 import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
-import { answerKey, isJoined } from "../rules";
 import type { useRoom } from "../lib/useRoom";
+import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
 
 export type Send = ReturnType<typeof useRoom>["send"];
@@ -22,29 +22,57 @@ export function Hex({ children, className = "" }: { children: ReactNode; classNa
 
 export const rightLine = (room: RoomView, p: PublicPlayer) => `${p.right} of ${room.count} right`;
 
-export interface Group {
+export interface Player {
   id: string;
-  /** What's shown for the group: its first answer as typed. */
-  text: string;
-  /** `out`: the host ruled them out. `text` only when they wrote it another way. */
-  players: { id: string; name: string; color: number; bet: number; times: number; out: boolean; text: string | null }[];
-  /** What it multiplies bets by: 0 if nobody scored with it. */
+  name: string;
+  color: number;
+  bet: number;
   times: number;
-  /** The host joined different answers in it. */
-  joined: boolean;
+  text: string;
 }
 
-/** The revealed answers in their groups, in the order they came in. Only joining and splitting moves anything. */
+/** Answers that are matched, as one. */
+export interface Group {
+  id: string;
+  /** What's shown for the group: the answer the others were matched with, as typed. */
+  text: string;
+  /** What it multiplies bets by: 0 if nobody scored with it. */
+  times: number;
+  /** The different answers in it, that one first, with who gave each. */
+  answers: { home: string; text: string; players: Player[] }[];
+}
+
+/** The revealed answers in their groups, in the order they came in. */
 export function groupsOf(room: RoomView): Group[] {
-  const groups = new Map<string, Group>();
+  const homes = new Map<string, Group["answers"][number] & { group: string }>();
   for (const a of room.answers) {
-    const group = groups.get(a.group) ?? { id: a.group, text: a.text, players: [], times: 0, joined: isJoined(room.answers, a.group) };
-    const text = answerKey(a.text) === answerKey(group.text) ? null : a.text;
-    group.players.push({ id: a.playerId, name: a.name, color: a.color, bet: a.bet, times: a.times, out: a.ruling === false, text });
-    group.times = Math.max(group.times, a.times);
-    groups.set(a.group, group);
+    const answer = homes.get(a.home) ?? { home: a.home, group: a.group, text: a.text, players: [] };
+    answer.players.push({ id: a.playerId, name: a.name, color: a.color, bet: a.bet, times: a.times, text: a.text });
+    homes.set(a.home, answer);
   }
-  return [...groups.values()];
+  const all = [...homes.values()];
+  return all
+    .filter((a) => a.group === a.home)
+    .map((first) => {
+      const answers = [first, ...all.filter((a) => a.group === first.home && a !== first)];
+      return { id: first.home, text: first.text, answers, times: Math.max(...answers.flatMap((a) => a.players.map((p) => p.times))) };
+    });
+}
+
+/** Everyone in a group, with what they wrote if it's another answer than the group's. */
+export function Givers({ group: g, you }: { group: Group; you?: string }) {
+  return g.answers.flatMap((a) =>
+    a.players.map((p) => (
+      <span key={p.id} className={styles.giver}>
+        <Dot player={p} />
+        <span className={styles.giverName}>
+          {p.id === you ? "You" : p.name}
+          {a !== g.answers[0] && <small> “{p.text}”</small>}
+        </span>
+        <Hex className={p.times ? styles.hexWon : styles.hexLost}>{p.times ? `+${p.bet * p.times}` : p.bet}</Hex>
+      </span>
+    )),
+  );
 }
 
 /** An answer, and what it multiplied the bets by. */
@@ -54,19 +82,17 @@ export const GroupText = ({ group: g }: { group: Group }) => (
   </span>
 );
 
-/** Someone who gave an answer: what they scored in gold, or the bet they lost. */
-export function Giver({ player: p, you }: { player: Group["players"][number]; you?: string }) {
-  return (
-    <span className={styles.giver}>
-      <Dot player={p} />
-      <span className={styles.giverName}>
-        {p.id === you ? "You" : p.name}
-        {p.text && <small> “{p.text}”</small>}
-      </span>
-      <Hex className={p.times ? styles.hexWon : styles.hexLost}>{p.times ? `+${p.bet * p.times}` : p.bet}</Hex>
-    </span>
-  );
-}
+/** Who gave an answer and what they bet on it: gold if it scores. */
+export const Bet = ({ player: p, you }: { player: Player; you: string }) => (
+  <span className={styles.giver}>
+    <Dot player={p} />
+    <span className={styles.giverName}>{p.id === you ? "You" : p.name}</span>
+    <Hex className={p.times ? styles.hexWon : styles.hexLost}>
+      <span className={ui.srOnly}>bet </span>
+      {p.bet}
+    </Hex>
+  </span>
+);
 
 /** The players still here who didn't answer. */
 export const missedBy = (room: RoomView) => room.players.filter((p) => !room.answers.some((a) => a.playerId === p.id));

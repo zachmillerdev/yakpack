@@ -19,13 +19,12 @@ Everyone sees a category ("A pizza topping") and locks in one answer and one bet
 
 ## The reveal
 
-Each player has a ✓ or ✗, set from the matches (`groupAnswers`), and the host has the final say on all of it (`ruleOn`):
+Matches are found first (`groupAnswers`), and the host has the final say (`ruleOn`):
 
-- **✗** rules someone out. They're no match for anyone, so the others' multiplier drops, and someone left with no match gets a ✗ too. A ✓ puts it back.
-- **Same as…** (Matching only) joins an answer to another one ("Soda" and "Pop"): everyone in both scores, times all of them. "Split up" takes it back.
-- **✓** for someone who matched nobody asks who they matched. It's off when there's nobody they could match: in Matching, nobody scores alone.
+- **Matching:** each answer is a tile with who gave it and their bets (`Match.tsx`). The host drags one onto another to match them ("Pop" onto "Soda"), and back out to undo it. Tapping one and then the other does the same. Everyone in a match scores, times all of them. A typo that was matched can be dragged out too, but the exact same answer always stays together.
+- **Unique:** everyone's answer has a ✓ or ✗, like Betcha's judging.
 
-Nothing is checked against a list, so whether an answer fits the category is the host's call too, in both modes. Scores are always worked out from every round's answers, so a ruling shows in them straight away. Rulings can only be changed until the host moves on.
+Nothing is checked against a list. Scores are always worked out from every round's answers, so a change shows in them straight away. Changes can only be made until the host moves on.
 
 A TV shows the same, and phones show everything too, so one isn't needed. Games aren't saved.
 

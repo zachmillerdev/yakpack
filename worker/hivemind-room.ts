@@ -4,7 +4,7 @@
 // The rules (src/games/hivemind/rules.ts): a category a round ("A pizza topping"). Everyone locks in an answer and a bet
 // from 1 to the number of rounds, each used once a game. Once everyone's in, or time's up, the answers show with the same
 // ones grouped. Matching pays the bet for an answer someone else gave, times how many gave it; Unique, for one nobody else did. The host has the
-// final say on each player's. Scores are always worked out from every round's answers, so a ruling changes them there and then.
+// final say: which answers match, or in Unique, who scores. Scores are always worked out from every round's answers, so a ruling changes them there and then.
 import { shuffle } from "../src/lib/shuffle";
 import { CATEGORIES } from "../src/games/hivemind/categories";
 import type { ClientMessage, Phase, RoomView, Settings } from "../src/games/hivemind/protocol";
@@ -69,9 +69,8 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
         this.revealIfAllIn();
         break;
       }
-      case "rule":
-      case "join":
-      case "split": {
+      case "match":
+      case "rule": {
         if (!isHost || room.phase !== "reveal") return false;
         if (msg.type === "rule" && typeof msg.scores !== "boolean") return false;
         const before = room.rounds[room.index]!;

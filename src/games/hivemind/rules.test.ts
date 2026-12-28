@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES } from "./categories";
-import { type Answer, betsLeft, groupAnswers, isJoined, newAnswer, pointsOf, type Ruling, ruleOn, sameAnswer } from "./rules";
+import { type Answer, betsLeft, groupAnswers, newAnswer, pointsOf, type Ruling, ruleOn, sameAnswer } from "./rules";
 import { type Mode, ROUND_COUNTS } from "./settings";
 
 const round = (mode: Mode, ...texts: string[]) =>
@@ -12,7 +12,7 @@ const points = (answers: Answer[]) => answers.map((a) => pointsOf(answers, a.pla
 /** The points after each ruling in turn. */
 const ruled = (mode: Mode, answers: Answer[], ...rulings: Ruling[]) => rulings.reduce((all, r) => ruleOn(all, r, mode), answers);
 const rule = (playerId: string, scores: boolean): Ruling => ({ type: "rule", playerId, scores });
-const join = (group: string, to: string): Ruling => ({ type: "join", group, to });
+const match = (home: string, group: string | null): Ruling => ({ type: "match", home, group });
 
 describe("the same answer", () => {
   it.each([
@@ -66,47 +66,39 @@ describe("scoring", () => {
 });
 
 describe("the host's rulings", () => {
-  it("joins two answers that are the same, and splits them again", () => {
+  it("matches an answer with another, and takes it out again", () => {
     const answers = round("match", "Soda", "Pop", "pop", "Milk");
     expect(points(answers)).toEqual([0, 4, 6, 0]);
-    const joined = ruled("match", answers, join("p0", "p1"));
-    expect(points(joined)).toEqual([3, 6, 9, 0]);
-    expect(isJoined(joined, "p1")).toBe(true);
-    expect(ruled("match", joined, { type: "split", group: "p1" })).toEqual(answers);
+    const matched = ruled("match", answers, match("p1", "p0"));
+    expect(points(matched)).toEqual([3, 6, 9, 0]);
+    expect(ruled("match", matched, match("p1", null))).toEqual(answers);
   });
-  it("joins groups of more than one, and joined ones to others", () => {
-    const answers = round("match", "Soda", "soda", "Pop", "pop", "Coke");
-    const joined = ruled("match", answers, join("p0", "p2"), join("p2", "p4"));
-    expect(points(joined)).toEqual([5, 10, 15, 20, 25]);
-    expect(ruled("match", joined, { type: "split", group: "p4" })).toEqual(answers);
+  it("takes out the answer a group's named after", () => {
+    const three = ruled("match", round("match", "Soda", "Pop", "Coke"), match("p1", "p0"), match("p2", "p0"));
+    expect(points(three)).toEqual([3, 6, 9]);
+    const two = ruled("match", three, match("p0", null));
+    expect(points(two)).toEqual([0, 4, 6]);
+    expect(points(ruled("match", two, match("p0", "p1")))).toEqual([3, 6, 9]);
   });
-  it("rules someone out: they aren't a match for the others", () => {
-    const three = round("match", "Bat", "bats", "bat");
-    const two = ruled("match", three, rule("p1", false));
-    expect(points(two)).toEqual([2, 0, 6]);
-    const none = ruled("match", two, rule("p2", false));
-    expect(points(none)).toEqual([0, 0, 0]);
-    expect(ruled("match", none, rule("p2", true), rule("p1", true))).toEqual(three);
+  it("moves an answer straight from one group to another", () => {
+    const answers = ruled("match", round("match", "Soda", "Pop", "Milk", "milk"), match("p0", "p1"), match("p0", "p2"));
+    expect(points(answers)).toEqual([3, 0, 9, 12]);
   });
-  it("can't score someone who matched nobody in Matching", () => {
-    const answers = round("match", "Soda", "Pop", "pop");
-    expect(ruled("match", answers, rule("p0", true))).toBe(answers);
-    const out = ruled("match", answers, rule("p1", false));
-    expect(ruled("match", out, rule("p2", true))).toBe(out);
-    expect(ruled("match", out, rule("p1", true))).toEqual(answers);
+  it("can take out a typo that was matched, but not split the same answer", () => {
+    const answers = round("match", "broccoli", "brocolli", "Broccoli");
+    expect(points(answers)).toEqual([3, 6, 9]);
+    expect(points(ruled("match", answers, match("p1", null)))).toEqual([2, 0, 6]);
   });
-  it("keeps someone who's ruled out, out when their answer's joined", () => {
-    const answers = ruled("match", round("match", "Pop", "pop", "Soda"), rule("p1", false));
-    expect(points(ruled("match", answers, join("p2", "p0")))).toEqual([2, 0, 6]);
-  });
-  it("has the final say in Unique too", () => {
+  it("says who scores in Unique", () => {
     const answers = round("unique", "Soda", "Pop", "Milk", "milk");
     expect(points(ruled("unique", answers, rule("p0", false), rule("p1", false), rule("p3", true)))).toEqual([0, 0, 0, 4]);
   });
-  it("changes nothing when it's already so, or for a player or group that isn't there", () => {
-    const answers = round("match", "Soda", "Pop");
-    for (const r of [rule("p0", false), rule("p7", true), join("p0", "p0"), join("p0", "p7"), { type: "split", group: "p0" } as const])
-      expect(ruleOn(answers, r, "match")).toBe(answers);
+  it("changes nothing when it's already so, for an answer or player that isn't there, or in the other mode", () => {
+    const same = round("match", "Soda", "Pop");
+    for (const r of [match("p0", "p0"), match("p0", null), match("p0", "p7"), match("p7", "p0"), rule("p0", true)])
+      expect(ruleOn(same, r, "match")).toBe(same);
+    const unique = round("unique", "Soda", "Pop");
+    for (const r of [rule("p0", true), rule("p7", true), match("p0", "p1")]) expect(ruleOn(unique, r, "unique")).toBe(unique);
   });
 });
 

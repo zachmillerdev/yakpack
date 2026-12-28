@@ -402,54 +402,112 @@
   font-size: 0.8em;
   font-weight: 600;
 }
-.groupHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 14px;
-  width: 100%;
+/* The host's tiles, straight on the honey. */
+.table {
+  --muted: #6b4d12;
 }
-.groupHead > :first-child {
-  flex: 1;
-  min-width: 0;
-}
-.link.link {
-  min-height: 36px;
+.tiles {
+  --hex: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
   padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: 600 0.88rem var(--f-body);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+  list-style: none;
 }
-/* Which answer it's the same as. */
-.same {
-  scroll-margin-bottom: 100px; /* The Next bar on phones. */
+.tile {
+  position: relative;
   display: flex;
+  min-width: 0;
+  border-radius: 16px;
+  background: #fffaf0;
+  box-shadow: 0 3px 0 #d9a62f;
+  outline: 3px solid transparent;
+  animation: rise 0.3s ease-out both;
+}
+.joined {
+  grid-column: span 2;
   flex-wrap: wrap;
   gap: 8px;
-  width: 100%;
-  margin-top: 4px;
-  padding-top: 8px;
-  border-top: 1.5px solid var(--line);
+  padding: 10px 62px 10px 10px;
 }
-.same p {
-  width: 100%;
-  margin: 0;
-  font-weight: 600;
+.tile > .times {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font: 600 1.05rem/1.2 var(--f-display);
+  pointer-events: none;
 }
-.same button {
-  max-width: 100%;
-  min-height: 42px;
-  padding: 6px 14px;
-  border: 1.5px solid var(--chalk);
-  border-radius: 999px;
-  background: #fff;
+.said {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--chalk);
+  font: 500 0.92rem var(--f-body);
+  text-align: left;
+  cursor: grab;
+  /* A finger on a tile drags it. The page still scrolls from anywhere else, and while dragging near an edge. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.joined .said {
+  flex: 0 1 auto;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: #ffe9ae;
+}
+.saidText {
+  font: 600 1.2rem/1.15 var(--f-display);
+  overflow-wrap: anywhere;
+}
+.tile:not(.joined) > .times + .said .saidText {
+  padding-right: 42px;
+}
+.saidBy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.picked,
+.over {
+  outline: 3px solid var(--chalk);
+}
+.open {
+  outline: 3px dashed #a87a17;
+}
+.held {
+  z-index: 5;
+  rotate: -3deg;
+  box-shadow: 0 12px 22px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+}
+/* Above the tiles after it, which each stack on their own. */
+.tile:has(> .held) {
+  z-index: 5;
+}
+.said.held {
+  position: relative;
+}
+.alone {
+  display: flex;
+  border: 2.5px dashed #a87a17;
+  border-radius: 16px;
+}
+.alone button {
+  flex: 1;
+  min-height: 64px;
+  border: 0;
+  background: none;
   color: var(--chalk);
   font: 600 0.95rem var(--f-body);
-  overflow-wrap: anywhere;
   cursor: pointer;
 }
 .givers {
@@ -476,22 +534,40 @@
   font-weight: 500;
   color: var(--muted);
 }
-/* The host's ✓ and ✗ for each player. */
-.rulings {
-  --hex: 32px;
+/* Unique, for the host: a ✓ and ✗ for each player. */
+.judge {
+  --hex: 28px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.rulings li {
+.judge li {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  padding: 7px 8px 7px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.judge li.scored {
+  border-color: var(--honey);
+  background: #fff6db;
+}
+.judgeText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-width: 0;
+}
+.judgeText b {
+  font: 600 1.15rem/1.2 var(--f-display);
+  overflow-wrap: anywhere;
 }
 .pair {
   display: flex;
@@ -508,10 +584,6 @@
   color: #a08c63;
   font: 800 1.05rem var(--f-body);
   cursor: pointer;
-}
-.rule:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 .rule.yes {
   border-color: #2b8a3e;

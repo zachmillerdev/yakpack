@@ -6,11 +6,11 @@ export interface Answer {
   playerId: string;
   text: string;
   bet: number;
-  /** The group's name: the id of a player in it. The host can join two groups. */
-  group: string;
-  /** The group it was put in at first, to go back to. */
+  /** Its exact answer: the id of the first to give it. These always stay together. */
   home: string;
-  /** The host's ruling, when it isn't what the groups say. */
+  /** The answers it's matched with: the `home` of one of them. */
+  group: string;
+  /** Unique only: the host's ✓ or ✗, when it isn't what the groups say. */
   ruling: boolean | null;
   /** What their bet's multiplied by: 0 if it doesn't score, and in Matching how many said it. */
   times: number;
@@ -69,72 +69,56 @@ export const newAnswer = (playerId: string, text: string, bet: number): Answer =
   times: 0,
 });
 
-/** The round's answers, with the same ones grouped and scored. */
+/** The round's answers, with the same ones matched and scored. */
 export function groupAnswers(answers: Answer[], mode: Mode): Answer[] {
   const out: Answer[] = [];
   for (const a of answers) {
-    // An exact match first, so a typo's never preferred to it.
-    const same = out.find((o) => answerKey(o.text) === answerKey(a.text)) ?? out.find((o) => sameAnswer(o.text, a.text));
-    const group = same?.group ?? a.playerId;
-    out.push({ ...a, group, home: group });
+    const exact = out.find((o) => answerKey(o.text) === answerKey(a.text));
+    const close = exact ?? out.find((o) => sameAnswer(o.text, a.text));
+    out.push({ ...a, home: exact?.home ?? a.playerId, group: close?.group ?? a.playerId });
   }
   return scored(out, mode);
 }
 
-/**
- * Who scores, and how much: in Matching, whoever said the same as someone else, times how many said it; in Unique, whoever
- * didn't. Someone the host ruled out isn't a match for anyone.
- */
+/** In Matching, a match pays the bet times how many said it. In Unique, being the only one pays the bet, unless the host says otherwise. */
 function scored(answers: Answer[], mode: Mode): Answer[] {
-  const scores = (a: Answer) => {
-    if (a.ruling !== null) return a.ruling;
-    const others = answers.filter((o) => o.group === a.group && o !== a);
-    return mode === "unique" ? !others.length : others.some((o) => o.ruling !== false);
-  };
   return answers.map((a) => {
-    const times = !scores(a) ? 0 : mode === "unique" ? 1 : answers.filter((o) => o.group === a.group && scores(o)).length;
-    return { ...a, times };
+    const said = answers.filter((o) => o.group === a.group).length;
+    return { ...a, times: mode === "match" ? (said > 1 ? said : 0) : Number(a.ruling ?? said === 1) };
   });
 }
 
-/** What the host can do at the reveal: say whether a player scores, that two groups are the same answer, or that they aren't after all. */
+/** What the host can do at the reveal. */
 export type Ruling =
-  { type: "rule"; playerId: string; scores: boolean } | { type: "join"; group: string; to: string } | { type: "split"; group: string };
+  /** Matching: put an answer (its `home`) with another group, or on its own (null). */
+  | { type: "match"; home: string; group: string | null }
+  /** Unique: whether a player scores. */
+  | { type: "rule"; playerId: string; scores: boolean };
 
 /** The answers with a ruling of the host's. The same list if it changes nothing. */
 export function ruleOn(answers: Answer[], ruling: Ruling, mode: Mode): Answer[] {
-  const has = (group: string) => answers.some((a) => a.group === group);
   if (ruling.type === "rule") {
     const { playerId, scores } = ruling;
-    const as = (value: boolean | null) =>
-      scored(
-        answers.map((a) => (a.playerId === playerId ? { ...a, ruling: value } : a)),
-        mode,
-      );
-    const says = (list: Answer[]) => list.some((a) => a.playerId === playerId && a.times > 0 === scores);
-    if (!answers.some((a) => a.playerId === playerId) || says(answers)) return answers;
-    // Back to what the groups say if that's enough, so a mark that's taken back leaves nothing behind.
-    const plain = as(null);
-    if (says(plain)) return plain;
-    // In Matching, nobody scores without a match.
-    return mode === "match" && scores ? answers : as(scores);
+    if (mode !== "unique" || !answers.some((a) => a.playerId === playerId && a.times > 0 !== scores)) return answers;
+    return scored(
+      answers.map((a) => (a.playerId === playerId ? { ...a, ruling: scores } : a)),
+      mode,
+    );
   }
-  if (mode === "unique") return answers;
-  if (ruling.type === "join") {
-    const { group, to } = ruling;
-    if (group === to || !has(group) || !has(to)) return answers;
-    const joined = answers.map((a) => (a.group === group || a.group === to ? { ...a, group: to } : a));
-    return scored(joined, mode);
-  }
-  if (!isJoined(answers, ruling.group)) return answers;
+  const { home, group } = ruling;
+  const from = answers.find((a) => a.home === home)?.group;
+  const rest = answers.filter((a) => a.group === from && a.home !== home);
+  if (mode !== "match" || !from || group === from || (group === null ? !rest.length : !answers.some((a) => a.group === group)))
+    return answers;
   return scored(
-    answers.map((a) => (a.group === ruling.group ? { ...a, group: a.home } : a)),
+    answers.map((a) => {
+      if (a.home === home) return { ...a, group: group ?? home };
+      // The group it leaves can't keep its name.
+      return a.group === from && from === home ? { ...a, group: rest[0]!.home } : a;
+    }),
     mode,
   );
 }
-
-/** The host joined other answers to this group. */
-export const isJoined = (answers: Answer[], group: string) => answers.some((a) => a.group === group && a.home !== group);
 
 /** What a player's answer to a round scored: their bet, times how many said it, or nothing. */
 export function pointsOf(answers: Answer[], playerId: string): number {
