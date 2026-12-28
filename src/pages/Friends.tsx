@@ -138,7 +138,7 @@ function Everyone({ lists }: { lists: Lists }) {
       )}
       {nobody ? (
         <p className={styles.nobody}>
-          No friends yet. In a room, tap <AddFriendIcon /> next to someone's name.
+          No friends yet. In a room, tap <AddFriendIcon /> next to someone's name to add them as a friend.
         </p>
       ) : (
         <section className={styles.card}>
