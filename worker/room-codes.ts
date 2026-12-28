@@ -14,6 +14,7 @@ export function switchRooms(env: Env, game: SwitchGame): DurableObjectNamespace 
     offside: env.OFFSIDE_ROOMS,
     wildcard: env.WILDCARD_ROOMS,
     betcha: env.BETCHA_ROOMS,
+    hivemind: env.HIVEMIND_ROOMS,
   }[game];
 }
 

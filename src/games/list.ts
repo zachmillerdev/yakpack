@@ -51,6 +51,14 @@ export const GAME_LIST = [
     rooms: true,
   },
   {
+    slug: "hivemind",
+    name: "Hivemind",
+    tagline: "Think alike, or think alone.",
+    modes: ["friends"],
+    daily: false,
+    rooms: true,
+  },
+  {
     slug: "wildcard",
     name: "Wildcard",
     tagline: "Name the rarest animal you can.",

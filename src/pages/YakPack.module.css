@@ -1294,6 +1294,65 @@
   transform: rotate(7deg) translateY(-3px);
 }
 
+/* Hivemind's card: a matched answer with its bets in honeycomb cells, and one nobody else said. */
+.hive {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 132px;
+  padding: 14px 12px;
+  background: #ffd154;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  color: #33230f;
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+}
+
+.hiveCat {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hiveAnswers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hiveAnswers > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 2px solid #eedcae;
+  border-radius: 11px;
+  background: #fffaf0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hiveAnswers b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 28px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: #eee6d5;
+  font-size: 0.72rem;
+}
+
+.hiveAnswers > .hiveMatch {
+  border-color: #33230f;
+}
+
+.hiveAnswers > .hiveMatch b {
+  background: #ffc221;
+}
+
 /* Betcha's card: a bidding war on its cream paper, a bid ticket outbid by a bigger one and "Prove it!". */
 .betcha {
   display: flex;

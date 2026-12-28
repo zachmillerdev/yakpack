@@ -369,6 +369,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
       ballpark: { rounds: 5 },
       dibs: { size: 6 },
       betcha: { rounds: 2 },
+      hivemind: { rounds: 5 },
       wildcard: { rounds: 10 },
       offside: { questions: 3 },
     }[game as string];

@@ -151,6 +151,7 @@
 /* The wide titles, a size smaller so they fit the card. */
 .ballpark .cardTitle,
 .betcha .cardTitle,
+.hivemind .cardTitle,
 .wildcard .cardTitle,
 .offside .cardTitle {
   font-size: 1.6rem;
@@ -246,6 +247,19 @@
   color: #e5403b;
 }
 
+.hivemind {
+  background: #ffd154;
+  color: #5c4720;
+}
+.hivemind .cardTitle {
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-weight: 700;
+  color: #33230f;
+}
+.hivemind .cardTitle span {
+  color: #b45309;
+}
+
 .wildcard {
   background: radial-gradient(400px 200px at 50% 0, #138060 0, #0f6b4f 60%, #0b5a42 100%);
   color: #d7f2e6;
@@ -265,6 +279,13 @@
   position: absolute;
   top: 12px;
   right: 12px;
+}
+/* Smaller, clear of the logo. */
+.twoRows .deco {
+  top: 7px;
+  right: 7px;
+  scale: 0.62;
+  transform-origin: top right;
 }
 
 .score {
@@ -365,6 +386,20 @@
     sans-serif;
   color: #7a5600;
   transform: rotate(-8deg);
+}
+
+.hexBet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 38px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: #33230f;
+  font:
+    600 1rem "Fredoka",
+    sans-serif;
+  color: #fff;
 }
 
 .refCard {

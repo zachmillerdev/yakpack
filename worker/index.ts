@@ -49,6 +49,7 @@ export { SliceRoom } from "./slice-room";
 export { DibsRoom } from "./dibs-room";
 export { OffsideRoom } from "./offside-room";
 export { BetchaRoom } from "./betcha-room";
+export { HivemindRoom } from "./hivemind-room";
 export { WildcardRoom } from "./wildcard-room";
 
 /**
