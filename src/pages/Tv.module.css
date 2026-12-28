@@ -280,6 +280,13 @@
   top: 12px;
   right: 12px;
 }
+/* Smaller, clear of the logo. */
+.twoRows .deco {
+  top: 7px;
+  right: 7px;
+  scale: 0.62;
+  transform-origin: top right;
+}
 
 .score {
   padding: 4px 9px;
