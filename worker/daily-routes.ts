@@ -21,6 +21,7 @@ import { WILDCARD_DAILY } from "./wildcard-daily";
 import { ensureFeatured } from "./her-name-featured";
 import { DIBS_DAILY } from "./dibs-daily";
 import { OFFSIDE_DAILY } from "./offside-daily";
+import { addBots } from "./bots";
 import type { Env } from "./env";
 import { json } from "./http";
 import { switchRooms } from "./room-codes";
@@ -97,11 +98,15 @@ export async function dailyRoutes(request: Request, env: Env, pathname: string):
   return room.fetch(new Request(url, { method: "GET", headers }));
 }
 
-/** The nightly run: picks each game's daily for today and the next week, and Her name's Woman of the day for each. */
+/** The nightly run: picks each game's daily for today and the next week, Her name's Woman of the
+ * day for each, and the bots everyone's compared with (bots.ts). */
 export function pickComingDays(env: Env, ctx: ExecutionContext): void {
-  for (const { daily } of Object.values(DAILIES)) {
+  const all = Object.values(DAILIES).map(({ daily }) => {
     const picked = ensureDays(env, daily, dailyDay(), DAYS_AHEAD + 1);
     // Her name: then each of those days' Woman of the day (her-name-featured.ts).
     ctx.waitUntil(daily === HER_NAME_DAILY ? picked.then(() => ensureFeatured(env, addDays(dailyDay(), DAYS_AHEAD))) : picked);
-  }
+    return picked;
+  });
+  // Even if one game couldn't be picked.
+  ctx.waitUntil(Promise.allSettled(all).then(() => addBots(env)));
 }

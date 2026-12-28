@@ -36,6 +36,7 @@ The Worker, in `worker/`, with a local D1 database with every migration applied 
 - `rooms.test.ts`: every shared room rule, on every game's real Durable Object: joining, names and colours, coming back, who's the host, removing and leaving, TVs, moving to another game, and deleting an empty room. A new game with rooms is tested as soon as it's in `GAME_LIST`.
 - `daily.test.ts`: picking days (numbering, no repeats within 21 days, Ballpark's kinds, the Daily pie's families).
 - `daily-saves.test.ts`: saving a Dibs, Offside, Wildcard or Her name Daily: the points, what's turned away, and that a day counts once.
+- `bots.test.ts`: the dailies' made-up players: their scores are like real ones, and they count as players.
 - `page-preloads.test.ts`: what a page tells each browser to download early.
 - `errors.test.ts`: what's logged when a page crashes, and what's turned away.
 - `crash.test.ts`: starting Claude on a new kind of crash: once each, the daily limit, no GitHub token, GitHub failing, and nothing a visitor sent in the issue.
