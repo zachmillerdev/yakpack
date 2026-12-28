@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { loadLeftRoom, loadName, saveName } from "./tickets";
+import { newRoom } from "./newRoom";
 import type { RoomGameSlug } from "../../games/list";
 import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "./protocol";
 import ui from "../ui/ui.module.css";
@@ -37,10 +38,7 @@ export default function FriendsCard({ game, about, titleClass, message, onEnterR
     setCreating(true);
     setError(null);
     try {
-      const res = await fetch(`/api/${game}/rooms`, { method: "POST" });
-      if (res.status === 429) throw new Error("You've created several rooms in the last minute. Wait a moment and try again.");
-      if (!res.ok) throw new Error("Couldn't create a room right now. Try again in a moment.");
-      const { code: newCode } = (await res.json()) as { code: string };
+      const newCode = await newRoom(game);
       onEnterRoom(newCode, n);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't create a room right now.");

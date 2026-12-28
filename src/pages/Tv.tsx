@@ -7,6 +7,7 @@ import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useArrowKeys } from "../lib/useArrowKeys";
 import { ROOM_GAMES, type RoomGameSlug } from "../games/list";
 import { LOGOS } from "../lib/rooms/logos";
+import { newRoom } from "../lib/rooms/newRoom";
 import { isSwitchGame, type MovedMessage } from "../lib/rooms/switch";
 import { WIDTH, useFit } from "../lib/rooms/tv/TvStage";
 import SliceTv from "../games/slice/components/Tv";
@@ -129,10 +130,7 @@ export default function Tv() {
     setCreating(game);
     setView({ kind: "form" });
     try {
-      const res = await fetch(`/api/${game}/rooms`, { method: "POST" });
-      if (res.status === 429) throw new Error("You've created several rooms in the last minute. Wait a moment and try again.");
-      if (!res.ok) throw new Error("Couldn't create a room right now. Try again in a moment.");
-      const { code } = (await res.json()) as { code: string };
+      const code = await newRoom(game);
       setView({ kind: "show", code, game });
       setLast(ROOM_GAMES.findIndex((g) => g.slug === game));
     } catch (err) {

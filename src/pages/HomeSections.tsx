@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router";
 import { DAILY_GAMES } from "../games/list";
 import type { DailyOverview } from "../lib/apiTypes";
+import { newRoom } from "../lib/rooms/newRoom";
 import { fetchDailyOverview } from "../lib/daily/api";
 import { dailyDay } from "../lib/daily/daily";
 import { pageData, usedPageData } from "../lib/pageData";
@@ -131,10 +132,7 @@ export function PlayWithFriends() {
     setCreateError(null);
     try {
       await ensureSession();
-      const res = await fetch("/api/slice/rooms", { method: "POST", credentials: "same-origin" });
-      if (res.status === 429) throw new Error("You've created several rooms in the last minute. Wait a moment and try again.");
-      if (!res.ok) throw new Error("Couldn't create a room right now. Try again in a moment.");
-      const { code: newCode } = (await res.json()) as { code: string };
+      const newCode = await newRoom("slice");
       void navigate(`/slice?room=${newCode}`, { state: FROM_HOME });
     } catch (err) {
       setCreateError(err instanceof Error ? err.message : "Couldn't create a room right now.");

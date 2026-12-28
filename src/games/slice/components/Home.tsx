@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
+import { newRoom } from "../../../lib/rooms/newRoom";
 import RecentGames from "../../../lib/ui/RecentGames";
 import TodaysPie from "./TodaysPie";
 import { CODE_PATTERN, MAX_PLAYERS, NAME_MAX_LENGTH, cleanName } from "../protocol";
@@ -31,10 +32,7 @@ export default function Home({ message, onEnterRoom }: Props) {
     setCreating(true);
     setError(null);
     try {
-      const res = await fetch("/api/slice/rooms", { method: "POST" });
-      if (res.status === 429) throw new Error("You've created several rooms in the last minute. Wait a moment and try again.");
-      if (!res.ok) throw new Error("Couldn't create a room right now. Try again in a moment.");
-      const { code: newCode } = (await res.json()) as { code: string };
+      const newCode = await newRoom("slice");
       onEnterRoom(newCode, n);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't create a room right now.");
