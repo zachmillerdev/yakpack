@@ -35,6 +35,21 @@ test("today's dailies show with the page, and come fresh within the app", async 
   expect(asked).toBe(1);
 });
 
+test("Create a room works again after going back before the room's page loads", async ({ page }) => {
+  await page.goto("/");
+  let load = () => {};
+  const loading = new Promise<void>((resolve) => (load = resolve));
+  await page.route("**/assets/Slice-*.js", async (route) => {
+    await loading;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Create a room" }).click();
+  await expect(page).toHaveURL(/room=/);
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Create a room" })).toBeEnabled();
+  load();
+});
+
 test("someone new can sign in, and just looking makes no guest", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/api/auth/google?return=%2F");
