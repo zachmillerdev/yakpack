@@ -642,6 +642,16 @@
   border: 1.5px dashed #d99a1c;
   background: #fdf0d2;
 }
+/* On its way to be checked. Only after a moment, so it doesn't flicker on a good connection. */
+.chipIn.chipChecking {
+  opacity: 0.6;
+  animation: chipChecking 0.1s 0.15s both;
+}
+@keyframes chipChecking {
+  from {
+    opacity: 0;
+  }
+}
 /* Sure to count (on the list, or ruled right), and ruled out by the judge. */
 .chipYes {
   border-color: #9fdcc4;

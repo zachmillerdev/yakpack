@@ -8,6 +8,7 @@ import { serverNow } from "../../../lib/rooms/clock";
 import { statsChanged } from "../lib/api";
 import { play } from "../../../lib/sound";
 import Reconnecting from "../../../lib/ui/Reconnecting";
+import Failed from "../../../lib/rooms/Failed";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
@@ -52,7 +53,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
     },
     [showToast],
   );
-  const { room, you, status, error, send, leave, playHere, moved } = useRoom(code, name, onClaimed);
+  const { room, you, status, error, pending, failed, send, leave, playHere, moved } = useRoom(code, name, onClaimed);
   // As the name you have now (you may have changed it in the lobby, or been given one).
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   // "Ann switched to Dibs", until the first game starts.
@@ -150,12 +151,13 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
     : {};
   return (
     <div className={`${styles.roomColumn} ${round ? styles.playScreen : ""}`}>
+      <Failed failed={failed} />
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
       {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
         <MovedNote by={movedBy} game="dibs" />
       )}
-      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {round && <Round room={round} you={you} send={send} toast={toast} showToast={showToast} />}
       {room.phase === "over" &&
         !round &&

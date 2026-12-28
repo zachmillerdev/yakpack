@@ -1,6 +1,6 @@
 // The browser side of a multiplayer room: one WebSocket to the room's server, kept alive through the drops
 // phones are prone to. Shared by every game with rooms (Ballpark, Slice).
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bookmarkCookie, type SavedMessage } from "../dbBookmark";
 import { ensureLatestVersion } from "../version";
 import { ensureSession } from "../session";
@@ -19,11 +19,14 @@ export type ServerMessage<View, Err> =
   | { type: "error"; error: Err }
   /** `miss`: an answer of yours that didn't count (a phone plays a sound for it). */
   | { type: "notice"; message: string; miss?: boolean }
+  /** What happened to a message of yours, by its number: done, or refused. Comes after the state it led to. */
+  | { type: "done"; seq: number; ok: boolean }
   /** The room saved the game: the database bookmark to read from from now on (worker/db.ts). */
   | SavedMessage
   | MovedMessage;
 
 export interface RoomConnection<View, Client, Err> {
+  /** The latest from the room, with what you've just done already in it (predict.ts). */
   room: View | null;
   you: string | null;
   status: ConnectionStatus;
@@ -31,8 +34,10 @@ export interface RoomConnection<View, Client, Err> {
   error: Err | null;
   /** The latest message the server sent just to you (like "Already taken"), with when it arrived. */
   notice: { message: string; at: number; miss?: boolean } | null;
-  /** Something you sent hasn't been confirmed by the server yet (usually for a split second). */
-  sending: boolean;
+  /** What you've sent that the room hasn't answered yet, oldest first. For buttons that have to wait (see isPending). */
+  pending: Client[];
+  /** The last thing you did that didn't go through, to tell you (Failed.tsx). */
+  failed: { message: string; at: number } | null;
   send: (msg: Client) => void;
   leave: () => void;
   /** After being replaced by another tab: take the room back to this one. */
@@ -41,7 +46,7 @@ export interface RoomConnection<View, Client, Err> {
   moved: MovedMessage | null;
 }
 
-export interface RoomSocketOptions<View> {
+export interface RoomSocketOptions<View, Client> {
   code: string;
   name: string;
   /** The WebSocket address, like /api/ballpark/rooms/KQTR/ws. */
@@ -52,6 +57,8 @@ export interface RoomSocketOptions<View> {
    * room is still on the screen it was sent from, so a late tap can't skip ahead or answer the wrong question.
    */
   screenKey: (room: View) => string;
+  /** What a message will do to the room, to show it straight away (predict.ts). */
+  predict?: (room: View, msg: Client, you: string) => View;
   /** Any other message the game's server sends (Dibs' "claimed"). */
   onMessage?: (msg: { type: string }) => void;
   /** Connect as a TV showing the room (see /tv), not as a player: no name, and nothing to reconnect as. */
@@ -75,15 +82,27 @@ const CONFIRM_MS = 4_000;
 /** The close code a room server uses when the same player connects again (another tab): this one has been replaced. */
 const REPLACED = 4001;
 /** Said when something sent while disconnected can't be delivered, because the room has moved on. */
-const LOST_NOTICE = "Lost connection, so that didn't go through.";
+const LOST = "Lost connection, so that didn't go through.";
+/** Said when the room refused something. */
+const REFUSED = "That didn't go through. Try again.";
+/** Said when an answer got there after its question was over. */
+const TOO_LATE = "Too late, that didn't count.";
+/** The messages that TOO_LATE is for. A tap on Next that comes late has got what it wanted. */
+const ANSWERS = new Set(["guess", "answer", "claim", "bid", "bet"]);
+/** The room has a message (its pong's back) but hasn't said how it went: stop waiting after this long. */
+const NO_ANSWER_MS = 5_000;
 
 interface Queued<C> {
+  /** Its number, which the room's answer to it has. */
+  n: number;
   msg: C;
   /** The screen it was sent from (see `screenKey`): it only goes through if the room is still on that screen. */
   screen: string | undefined;
   at: number;
   /** Sent over a connection that then died: the server may have had it after all, so losing it isn't reported. */
   maybeDelivered?: boolean;
+  /** The screen showed it straight away. */
+  predicted?: boolean;
 }
 
 interface InFlight<C> extends Queued<C> {
@@ -100,11 +119,14 @@ interface InFlight<C> extends Queued<C> {
  *   if no answer comes back (a connection can look open when it's actually dead),
  * - keeps trying for as long as the page is open (backing off to every 10 seconds),
  * - holds on to anything you send while disconnected and sends it once reconnected, so a tap isn't lost,
+ * - shows what you did at once, and takes it back and says so if the room refuses it (`predict`, `failed`),
  * - follows everything it sends with a ping, and if the pong doesn't come back soon, reconnects and sends it again
  *   (a connection can die without saying so, and anything sent into it is lost).
  */
-export function useRoomSocket<View, Client, Err extends string>(options: RoomSocketOptions<View>): RoomConnection<View, Client, Err> {
-  const { code, name, path, tickets, screenKey, screen = false } = options;
+export function useRoomSocket<View, Client extends { type: string }, Err extends string>(
+  options: RoomSocketOptions<View, Client>,
+): RoomConnection<View, Client, Err> {
+  const { code, name, path, tickets, screenKey, predict, screen = false } = options;
   const onMessage = useRef(options.onMessage);
   onMessage.current = options.onMessage;
   const [room, setRoom] = useState<View | null>(null);
@@ -116,9 +138,14 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
   const socket = useRef<WebSocket | null>(null);
   const stopped = useRef(false);
   const latest = useRef<View | null>(null);
+  const me = useRef("");
+  // Everything the room hasn't answered yet, sent or not.
+  const unanswered = useRef<Queued<Client>[]>([]);
+  const [waiting, setWaiting] = useState<Queued<Client>[]>([]);
+  const [failed, setFailed] = useState<{ message: string; at: number } | null>(null);
+  const lastN = useRef(0);
   const queue = useRef<Queued<Client>[]>([]);
   const inFlight = useRef<InFlight<Client>[]>([]);
-  const [sending, setSending] = useState(false);
   const sendNow = useRef<((msg: Client) => void) | null>(null);
   const takeBack = useRef<(() => void) | null>(null);
 
@@ -135,7 +162,31 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     // tabs would keep knocking each other off.
     let replaced = false;
 
-    const syncSending = () => setSending(inFlight.current.length + queue.current.length > 0);
+    const setUnanswered = (items: Queued<Client>[]) => {
+      unanswered.current = items;
+      setWaiting(items);
+    };
+    const answeredFor = (n: number) => setUnanswered(unanswered.current.filter((q) => q.n !== n));
+    const fail = (message: string) => setFailed({ message, at: Date.now() });
+
+    /** The room said no to something: say so, unless there's nothing to say. */
+    const refused = (item: Queued<Client>) => {
+      const now = latest.current;
+      // (The room had it before the connection dropped: this was it arriving a second time.)
+      if (!now || stopped.current || item.maybeDelivered || item.msg.type === "seen") return;
+      // The room (or the game) has said why.
+      if (told) return;
+      if (screenKey(now) !== item.screen) {
+        if (ANSWERS.has(item.msg.type)) fail(TOO_LATE);
+        return;
+      }
+      // Already how it was meant to be: someone else did it first.
+      const after = predict?.(now, item.msg, me.current);
+      if (item.predicted && after === now) return;
+      fail(REFUSED);
+    };
+    // The room has said something just to you since its last answer: it's about the message it's about to answer.
+    let told = false;
 
     const ping = (ws: WebSocket) => {
       ws.send(PING);
@@ -144,10 +195,9 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
 
     /** Send a message, then a ping, and wait for the pong to confirm it arrived. */
     const deliver = (ws: WebSocket, item: Queued<Client>) => {
-      ws.send(JSON.stringify(item.msg));
+      ws.send(JSON.stringify({ ...item.msg, seq: item.n }));
       ping(ws);
       inFlight.current = [...inFlight.current, { ...item, ping: pings }];
-      syncSending();
       if (!confirmTimer) confirmTimer = setTimeout(unconfirmed, CONFIRM_MS);
     };
 
@@ -161,9 +211,9 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     const requeue = () => {
       clearTimeout(confirmTimer);
       confirmTimer = undefined;
-      const lost = inFlight.current.map(({ msg, screen, at }) => ({ msg, screen, at, maybeDelivered: true }));
+      const lost = inFlight.current.map(({ n, msg, screen, at, predicted }) => ({ n, msg, screen, at, predicted, maybeDelivered: true }));
       inFlight.current = [];
-      queue.current = [...lost, ...queue.current].slice(-5);
+      queue.current = [...lost, ...queue.current];
     };
 
     takeBack.current = () => {
@@ -177,15 +227,23 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     sendNow.current = (msg) => {
       if (replaced) return; // the other tab has the room
       const r = latest.current;
-      const item = { msg, screen: r ? screenKey(r) : undefined, at: Date.now() };
+      // The screen as you see it, with what you've just done.
+      const shown = r && withPending(r, unanswered.current, me.current, screenKey, predict);
+      const item: Queued<Client> = {
+        n: ++lastN.current,
+        msg,
+        screen: shown ? screenKey(shown) : undefined,
+        at: Date.now(),
+        predicted: !!shown && !!predict && predict(shown, msg, me.current) !== shown,
+      };
+      setUnanswered([...unanswered.current, item]);
       const ws = socket.current;
       if (ws?.readyState === WebSocket.OPEN) {
         deliver(ws, item);
         return;
       }
       // Not connected right now: keep it, and send it once we're back (see flush).
-      queue.current = [...queue.current, item].slice(-5);
-      syncSending();
+      queue.current = [...queue.current, item];
     };
 
     const connect = () => {
@@ -198,6 +256,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       socket.current = ws;
       pings = 0;
       pongs = 0;
+      let fresh = true;
 
       ws.onopen = () => {
         attempt = 0;
@@ -218,20 +277,33 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
         }
         if (msg.type === "welcome") {
           tickets.save(code, { name: ticket?.name ?? name, token: msg.token });
+          me.current = msg.playerId;
           setYou(msg.playerId);
         } else if (msg.type === "state") {
           if (typeof msg.now === "number") syncClock(msg.now);
           latest.current = msg.room;
+          me.current = msg.you;
           setRoom(msg.room);
           setYou(msg.you);
           setStatus("open");
+          // The first since reconnecting has everything the room did before the drop: its answers to those are lost.
+          if (fresh) {
+            fresh = false;
+            setUnanswered(unanswered.current.filter((u) => queue.current.some((q) => q.n === u.n)));
+          }
           flush(ws, msg.room);
         } else if (msg.type === "error") {
           stopped.current = true;
           tickets.forget(code);
           setError(msg.error);
           setStatus("closed");
+        } else if (msg.type === "done") {
+          const item = unanswered.current.find((q) => q.n === msg.seq);
+          answeredFor(msg.seq);
+          if (item && !msg.ok) refused(item);
+          told = false;
         } else if (msg.type === "notice") {
+          told = true;
           setNotice({ message: msg.message, at: Date.now(), miss: msg.miss });
         } else if (msg.type === "saved") {
           // So the pages opened next (like the results) read a database copy that already has the game.
@@ -243,6 +315,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
           setMoved(msg);
           setStatus("closed");
         } else {
+          told = true;
           onMessage.current?.(msg);
         }
       };
@@ -258,7 +331,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
           replaced = true;
           socket.current = null;
           queue.current = [];
-          syncSending();
+          setUnanswered([]);
           setStatus("replaced");
           return;
         }
@@ -272,26 +345,34 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     /** Messages up to the latest pong have arrived. */
     const confirm = () => {
       if (!inFlight.current.length) return;
+      for (const { n, ping: sent } of inFlight.current) {
+        if (sent <= pongs) setTimeout(() => !stopped.current && unanswered.current.some((q) => q.n === n) && answeredFor(n), NO_ANSWER_MS);
+      }
       inFlight.current = inFlight.current.filter((m) => m.ping > pongs);
       if (!inFlight.current.length) {
         clearTimeout(confirmTimer);
         confirmTimer = undefined;
       }
-      syncSending();
     };
 
     /** Send what was tapped while offline, if the room is still on the same screen. Say so if it can't be. */
     const flush = (ws: WebSocket, current: View) => {
-      const waiting = queue.current;
-      if (!waiting.length) return;
+      const queued = queue.current;
+      if (!queued.length) return;
       queue.current = [];
       let lost = false;
-      for (const q of waiting) {
-        if (q.screen === screenKey(current) && Date.now() - q.at < QUEUE_MAX_AGE_MS) deliver(ws, q);
-        else if (!q.maybeDelivered) lost = true;
+      let shown = current;
+      for (const q of queued) {
+        if (q.screen === screenKey(shown) && Date.now() - q.at < QUEUE_MAX_AGE_MS) {
+          deliver(ws, q);
+          // The next one may be from the screen this one leads to.
+          if (predict) shown = predict(shown, q.msg, me.current);
+        } else {
+          answeredFor(q.n);
+          if (!q.maybeDelivered) lost = true;
+        }
       }
-      syncSending();
-      if (lost) setNotice({ message: LOST_NOTICE, at: Date.now() });
+      if (lost) fail(LOST);
     };
 
     /** Drop the current connection (it may be dead without knowing it) and start a fresh one now. */
@@ -348,7 +429,7 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
       socket.current?.close();
       socket.current = null;
     };
-    // path, tickets, screenKey and screen never change for a game, so they are left out here.
+    // path, tickets, screenKey, predict and screen never change for a game, so they are left out here.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [code, name]);
 
@@ -358,7 +439,8 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
     stopped.current = true;
     queue.current = [];
     inFlight.current = [];
-    setSending(false);
+    unanswered.current = [];
+    setWaiting([]);
     const ws = socket.current;
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "leave" }));
     tickets.forget(code);
@@ -369,7 +451,28 @@ export function useRoomSocket<View, Client, Err extends string>(options: RoomSoc
 
   const playHere = useCallback(() => takeBack.current?.(), []);
 
-  return { room, you, status, error, notice, sending, send, leave, playHere, moved };
+  // What you've done but the room hasn't answered, on top of what it last said.
+  const shown = useMemo(
+    () => room && withPending(room, waiting, you ?? "", screenKey, predict),
+    // screenKey and predict never change for a game.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    [room, waiting, you],
+  );
+  const pending = useMemo(() => waiting.map((q) => q.msg), [waiting]);
+
+  return { room: shown, you, status, error, notice, pending, failed, send, leave, playHere, moved };
+}
+
+/** The room with everything in `items` done to it, each only if it's still on the screen it was sent from. */
+function withPending<View, Client>(
+  room: View,
+  items: Queued<Client>[],
+  you: string,
+  screenKey: (room: View) => string,
+  predict?: (room: View, msg: Client, you: string) => View,
+): View {
+  if (!predict) return room;
+  return items.reduce((shown, q) => (q.screen === screenKey(shown) ? predict(shown, q.msg, you) : shown), room);
 }
 
 /** The time on the room server's clock (see clock.ts), updated a few times a second while `active`. For countdowns. */

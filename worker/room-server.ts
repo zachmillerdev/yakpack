@@ -345,18 +345,28 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     }
     const player = room.players.find((p) => p.id === id);
     if (!player || !msg) return;
+    const ok = await this.handle(msg, player, ws);
+    // After everyone's been told, so the player's screen has the change (or not) by the time it hears how it went.
+    const seq = (msg as { seq?: unknown }).seq;
+    if (typeof seq === "number") this.tell(ws, { type: "done", seq, ok });
+  }
+
+  /** Act on a player's message, and tell everyone. False if it changed nothing (not allowed, too late). */
+  private async handle(msg: M | SharedMessage, player: P, ws: WebSocket): Promise<boolean> {
+    const room = this.room!;
     const isHost = this.effectiveHostId() === player.id;
     const setUp = () => JSON.stringify([room.phase, room.settings]);
     const before = setUp();
     const changed = isShared(msg)
       ? await this.onSharedMessage(msg, player, isHost, ws)
       : await this.onMessage(msg as GameMessage<M>, { player, isHost, ws });
-    if (!changed) return;
+    if (!changed) return false;
     // Another game than the one they said they were ready for: the settings changed, or it's back to the lobby.
     if (setUp() !== before) this.clearReady();
     await this.settle();
     await this.save();
     this.broadcast();
+    return true;
   }
 
   private async onSharedMessage(msg: SharedMessage, player: P, isHost: boolean, ws: WebSocket): Promise<boolean> {

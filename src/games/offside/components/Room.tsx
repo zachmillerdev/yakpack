@@ -8,6 +8,9 @@ import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
+import Failed from "../../../lib/rooms/Failed";
+import { isPending } from "../../../lib/rooms/predict";
+import BusyButton from "../../../lib/ui/BusyButton";
 import OptionPicker from "../../../lib/ui/OptionPicker";
 import { varMs } from "../lib/var";
 import { RuleBar, bestLine, pickIsOffside, pickSummary, ruleTitle } from "./Parts";
@@ -27,6 +30,7 @@ const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
 };
 
 type Send = ReturnType<typeof useRoom>["send"];
+type Pending = ReturnType<typeof useRoom>["pending"];
 
 interface Props {
   code: string;
@@ -39,7 +43,7 @@ interface Props {
 
 /** A room with friends: the lobby, then a question at a time (everyone picks a player), its reveal, and the standings. */
 export default function Room({ code, name, onExit, movedBy }: Props) {
-  const { room, you, status, error, send, leave, playHere, moved } = useRoom(code, name);
+  const { room, you, status, error, pending, failed, send, leave, playHere, moved } = useRoom(code, name);
   // As the name you have now (you may have changed it in the lobby, or been given one).
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   // "Ann switched to {game}", until the first game starts.
@@ -76,14 +80,15 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
 
   return (
     <div className={styles.play}>
+      <Failed failed={failed} />
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
       {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
         <MovedNote by={movedBy} game="offside" />
       )}
-      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "question" && <Question key={room.index} room={room} you={you} send={send} />}
-      {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "over" && <Over room={room} you={you} send={send} />}
       <div className={styles.roomFooter}>
         <span>
@@ -97,7 +102,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
 
 // ── Lobby ─────────────────────────────────────────────────────────────────
 
-function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+function Lobby({ room, you, isHost, send, pending }: { room: RoomView; you: string; isHost: boolean; send: Send; pending: Pending }) {
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   return (
     <>
@@ -105,6 +110,7 @@ function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHos
         current="offside"
         isHost={isHost}
         titleClass={`${styles.kicker} ${styles.cardKicker}`}
+        switching={pending}
         onSwitch={(game) => send({ type: "switchGame", game })}
       />
       <section className={ui.panel}>
@@ -303,16 +309,16 @@ function useTvDone(room: RoomView): boolean {
   return !tv || room.revealDone || late;
 }
 
-function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+function Reveal({ room, you, isHost, send, pending }: { room: RoomView; you: string; isHost: boolean; send: Send; pending: Pending }) {
   const q = room.question!;
   const last = room.index + 1 >= room.count;
   const host = room.players.find((p) => p.isHost);
   // With a TV, Next round waits for its VAR check, so the host can't cut it short.
   const tvDone = useTvDone(room);
   const next = isHost ? (
-    <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={!tvDone} onClick={() => send({ type: "next" })}>
+    <BusyButton type="button" busy={isPending(pending, "next")} disabled={!tvDone} onClick={() => send({ type: "next" })}>
       {last ? "See final standings" : "Next round"}
-    </button>
+    </BusyButton>
   ) : (
     <span className={ui.muted}>Waiting for {host?.name ?? "the host"} to go on…</span>
   );

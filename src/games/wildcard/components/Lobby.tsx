@@ -10,13 +10,31 @@ import RoomCode from "../../../lib/rooms/RoomCode";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Wildcard.module.css";
 import r from "./Room.module.css";
-import { Dot, type Send } from "./roomParts";
+import { Dot, type Pending, type Send } from "./roomParts";
 
-export function Lobby({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+export function Lobby({
+  room,
+  you,
+  isHost,
+  send,
+  pending,
+}: {
+  room: RoomView;
+  you: string;
+  isHost: boolean;
+  send: Send;
+  pending: Pending;
+}) {
   const set = (s: Partial<Settings>) => send({ type: "settings", settings: s });
   return (
     <>
-      <GameSwitch current="wildcard" isHost={isHost} titleClass={styles.kicker} onSwitch={(game) => send({ type: "switchGame", game })} />
+      <GameSwitch
+        current="wildcard"
+        isHost={isHost}
+        titleClass={styles.kicker}
+        switching={pending}
+        onSwitch={(game) => send({ type: "switchGame", game })}
+      />
       <section className={ui.panel}>
         <RoomCode code={room.code} slug="wildcard" gameName="Wildcard" labelClass={ui.label} codeClass={r.bigCode} />
         <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />

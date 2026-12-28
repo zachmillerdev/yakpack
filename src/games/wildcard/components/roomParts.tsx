@@ -6,6 +6,7 @@ import { useRoom } from "../lib/useRoom";
 import r from "./Room.module.css";
 
 export type Send = ReturnType<typeof useRoom>["send"];
+export type Pending = ReturnType<typeof useRoom>["pending"];
 
 export const Dot = ({ player }: { player?: PublicPlayer }) => (
   <i className={r.dot} style={{ background: PLAYER_COLORS[(player?.color ?? 0) % PLAYER_COLORS.length] }} aria-hidden="true" />

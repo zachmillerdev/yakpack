@@ -10,6 +10,7 @@ import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
+import Failed from "../../../lib/rooms/Failed";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import { play } from "../../../lib/sound";
 import { MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
@@ -37,7 +38,7 @@ interface Props {
 
 /** A room with friends: the lobby, then a category a round (everyone names an animal), its reveal, and the standings. */
 export default function Room({ code, name, onExit, movedBy }: Props) {
-  const { room, you, status, error, send, leave, playHere, moved } = useRoom(code, name);
+  const { room, you, status, error, pending, failed, send, leave, playHere, moved } = useRoom(code, name);
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
@@ -55,12 +56,12 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   }, [playing]);
   // The animal list, fetched while the lobby's open, so the first round can judge answers straight away.
   const [animals, setAnimals] = useState<Animals | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [noAnimals, setNoAnimals] = useState(false);
   useEffect(() => {
     let cancelled = false;
     loadAnimals().then(
       (a) => !cancelled && setAnimals(a),
-      () => !cancelled && setFailed(true),
+      () => !cancelled && setNoAnimals(true),
     );
     return () => {
       cancelled = true;
@@ -97,19 +98,20 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
 
   return (
     <>
+      <Failed failed={failed} />
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
       {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
         <MovedNote by={movedBy} game="wildcard" />
       )}
-      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {/* A round and its reveal: one column down the middle on desktop, like the Daily hand. */}
       {(room.phase === "round" || room.phase === "reveal") && (
         <div className={r.play}>
           {room.phase === "round" ? (
-            <Round key={room.index} room={room} you={you} send={send} animals={animals} failed={failed} />
+            <Round key={room.index} room={room} you={you} send={send} animals={animals} failed={noAnimals} />
           ) : (
-            <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} />
+            <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />
           )}
         </div>
       )}

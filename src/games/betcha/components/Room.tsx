@@ -9,6 +9,7 @@ import LeaveRoom from "../../../lib/rooms/LeaveRoom";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
+import Failed from "../../../lib/rooms/Failed";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import { MovedNote, useFollowMove } from "../../../lib/rooms/GameSwitch";
 import ui from "../../../lib/ui/ui.module.css";
@@ -35,7 +36,7 @@ interface Props {
 
 /** A Betcha room: the lobby, then face-off after face-off (intro, bidding, bets, naming them, the result), then the standings. */
 export default function Room({ code, name, onExit, movedBy }: Props) {
-  const { room, you, status, error, notice, send, sending, leave, playHere, moved } = useRoom(code, name);
+  const { room, you, status, error, notice, pending, failed, send, leave, playHere, moved } = useRoom(code, name);
   useFollowMove(moved, room?.players.find((p) => p.id === you)?.name ?? name);
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
@@ -72,16 +73,17 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
     onExit();
   };
   const fo = room.faceoff;
-  const ctx = fo ? { room, fo, you, isHost, send, sending } : null;
+  const ctx = fo ? { room, fo, you, isHost, send, pending } : null;
 
   return (
     <div className={styles.play}>
+      <Failed failed={failed} />
       {status === "reconnecting" && <Reconnecting onLeave={exit} />}
       {status === "replaced" && <Reconnecting onLeave={exit} onPlayHere={playHere} />}
       {room.phase === "lobby" && showMoved && movedBy && movedBy !== room.players.find((p) => p.id === you)?.name && (
         <MovedNote by={movedBy} game="betcha" />
       )}
-      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} />}
+      {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {/* Each step slides in (keyed, so it plays again for each face-off's step). */}
       {ctx && room.phase !== "lobby" && room.phase !== "over" && (
         <div key={`${fo!.index}:${ending ? "naming" : stepOf(room.phase)}`} className={styles.step}>

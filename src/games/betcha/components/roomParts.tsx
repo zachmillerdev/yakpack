@@ -6,6 +6,7 @@ import { useNow, useRoom } from "../lib/useRoom";
 import styles from "../Betcha.module.css";
 
 export type Send = ReturnType<typeof useRoom>["send"];
+export type Pending = ReturnType<typeof useRoom>["pending"];
 export type Notice = ReturnType<typeof useRoom>["notice"];
 
 export interface Ctx {
@@ -14,8 +15,8 @@ export interface Ctx {
   you: string;
   isHost: boolean;
   send: Send;
-  /** Waiting on the server for something just sent (a bid, a bet). */
-  sending: boolean;
+  /** What you've sent that the room hasn't answered yet. */
+  pending: Pending;
 }
 
 export const colorOf = (p: PublicPlayer | undefined) => PLAYER_COLORS[p?.color ?? 0];

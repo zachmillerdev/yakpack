@@ -202,7 +202,7 @@ export function PlayWithFriends() {
             }}
           />
           <button type="submit" disabled={joining}>
-            Join
+            {joining ? "Joining…" : "Join"}
           </button>
         </div>
         {error && (

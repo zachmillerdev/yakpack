@@ -18,6 +18,13 @@ Pitfalls:
 
 The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection through phone drops, `tickets.ts` keeps the reconnect secrets, and `protocol.ts` has the messages and limits every game shares.
 
+### Taps show at once
+
+- What you tap shows straight away, before the room has answered. Each game's `predict` (in its `lib/useRoom.ts`, on top of `predictShared` in `predict.ts`) says what a message will do, and `useRoomSocket` shows that on top of the room's latest state until the answer comes.
+- Each message has a number (`seq`; Betcha's bids already use `n`), and the room answers it with `done` after telling everyone: `ok: false` if it changed nothing. Then the screen goes back to how it was, and `Failed.tsx` says so at the top (unless the room sent its own message saying why).
+- Only predict what the browser can be sure of. Whether a guess is right, or what comes next, waits for the room: those buttons show a spinner while their message is in `pending` (`isPending`).
+- A new button that sends a message needs one or the other. A predicted message done twice must do nothing the second time.
+
 ## Players and the host
 
 - Anyone with the code can join mid-game, in every game, and play the round that's on (in Betcha, bet on it) from 0 points. Rooms are full at the game's `MAX_PLAYERS`.

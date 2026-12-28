@@ -6,6 +6,7 @@ import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Slice.module.css";
 
 export type Send = ReturnType<typeof useRoom>["send"];
+export type Pending = ReturnType<typeof useRoom>["pending"];
 
 /** Phones only: the screen's main button, kept at the bottom of the screen (see ui.module.css .actionBar). */
 export function ActionBar({ children }: { children: ReactNode }) {

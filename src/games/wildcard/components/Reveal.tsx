@@ -3,13 +3,15 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import type { RoomView } from "../protocol";
 import { tierOfPoints } from "../settings";
 import { FAST, revealMs, useReveal } from "../lib/reveal";
+import { isPending } from "../../../lib/rooms/predict";
+import BusyButton from "../../../lib/ui/BusyButton";
 import { TvIcon } from "../../../lib/rooms/tv/TvCard";
 import PlayingCard from "./PlayingCard";
 import ui from "../../../lib/ui/ui.module.css";
 import r from "./Room.module.css";
 import { focusOnLoad } from "../../../lib/focusOnLoad";
 import { Standings } from "./Standings";
-import { RoundHead, Seat, type Send, seats, stillMotion } from "./roomParts";
+import { RoundHead, Seat, type Pending, type Send, seats, stillMotion } from "./roomParts";
 
 /** How long the host waits past the TV's reveal for it to say it's done, before the standings come on anyway. */
 const TV_LATE_MS = 5_000;
@@ -27,7 +29,19 @@ function useTvDone(room: RoomView): boolean {
   return !tv || room.revealDone || room.revealSkipped || late;
 }
 
-export function Reveal({ room, you, isHost, send }: { room: RoomView; you: string; isHost: boolean; send: Send }) {
+export function Reveal({
+  room,
+  you,
+  isHost,
+  send,
+  pending,
+}: {
+  room: RoomView;
+  you: string;
+  isHost: boolean;
+  send: Send;
+  pending: Pending;
+}) {
   const tv = room.screens > 0;
   const tvDone = useTvDone(room);
   // Without a TV, each phone plays the reveal (and its sounds); with one, phones wait for it.
@@ -54,14 +68,15 @@ export function Reveal({ room, you, isHost, send }: { room: RoomView; you: strin
             <CardTable room={room} you={you} flipped={reveal.flipped} latest={reveal.latest} />
             {reveal.allFlipped &&
               (solo && isHost ? (
-                <button
+                <BusyButton
                   className={`${ui.btn} ${ui.primary} ${r.wide}`}
                   type="button"
+                  busy={isPending(pending, "next")}
                   onClick={() => send({ type: "next" })}
                   autoFocus={focusOnLoad()}
                 >
                   {last ? "See the winner" : "Next round"}
-                </button>
+                </BusyButton>
               ) : (
                 <button
                   className={`${ui.btn} ${ui.primary} ${r.wide}`}
@@ -82,14 +97,15 @@ export function Reveal({ room, you, isHost, send }: { room: RoomView; you: strin
       <RoundHead room={room} />
       <Standings room={room} you={you} title="Standings" answers />
       {isHost ? (
-        <button
+        <BusyButton
           className={`${ui.btn} ${ui.primary} ${r.wide}`}
           type="button"
+          busy={isPending(pending, "next")}
           onClick={() => send({ type: "next" })}
           autoFocus={focusOnLoad()}
         >
           {last ? "See the winner" : "Next round"}
-        </button>
+        </BusyButton>
       ) : (
         <p className={r.waiting}>Waiting for {host?.name ?? "the host"} to go on…</p>
       )}

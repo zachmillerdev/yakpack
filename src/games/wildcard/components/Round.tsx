@@ -46,7 +46,7 @@ export function Round({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!animals || answered || mine || !typed.trim()) return;
+    if (!animals || answered || !typed.trim()) return;
     const g = animals.judge(typed, categoryId);
     if (g.result !== "counted") {
       setMiss(missText(g));
@@ -60,7 +60,7 @@ export function Round({
 
   const players = room.players.filter((p) => p.connected || p.answered);
   const inCount = players.filter((p) => p.answered).length;
-  const lockedIn = mine ?? (answered ? "Your answer" : null);
+  const lockedIn = answered ? (mine ?? "Your answer") : null;
 
   return (
     <>

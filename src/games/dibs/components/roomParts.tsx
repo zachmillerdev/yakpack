@@ -4,6 +4,7 @@ import { useRoom } from "../lib/useRoom";
 import styles from "../Dibs.module.css";
 
 export type Send = ReturnType<typeof useRoom>["send"];
+export type Pending = ReturnType<typeof useRoom>["pending"];
 
 export const dot = (p: PublicPlayer | undefined) => (
   <span className={styles.dot} style={{ background: p ? PLAYER_COLORS[p.color % PLAYER_COLORS.length] : undefined }} aria-hidden="true" />

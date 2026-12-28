@@ -1,8 +1,7 @@
 // The players sitting out bet on whether the one naming will make it.
-import { type CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
 import type { Faceoff, RoomView } from "../protocol";
 import { BET_POINTS, BET_SECONDS } from "../settings";
-import BusyButton from "../../../lib/ui/BusyButton";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Betcha.module.css";
 import { CategoryTitle, Clock, colorOf, type Ctx, nameOf, player, Ticket, VsBar } from "./roomParts";
@@ -16,13 +15,8 @@ export function ProveBanner({ room, fo }: { room: RoomView; fo: Faceoff }) {
   );
 }
 
-export function Betting({ room, fo, you, send, sending }: Ctx) {
-  // Which bet was pressed, so only it shows a spinner while the server answers.
-  const [pressed, setPressed] = useState<boolean | null | undefined>(undefined);
-  const bet = (makes: boolean | null) => {
-    setPressed(makes);
-    send({ type: "bet", makes });
-  };
+export function Betting({ room, fo, you, send }: Ctx) {
+  const bet = (makes: boolean | null) => send({ type: "bet", makes });
   const namer = nameOf(room, fo.namer);
   const bid = fo.bid!.n;
   const mine = fo.bets.find((b) => b.playerId === you);
@@ -40,24 +34,19 @@ export function Betting({ room, fo, you, send, sending }: Ctx) {
             Will {namer} name {bid}?
           </h3>
           <div className={styles.two}>
-            <BusyButton className={`${ui.btn} ${styles.grape}`} type="button" busy={sending && pressed === true} onClick={() => bet(true)}>
+            <button className={`${ui.btn} ${styles.grape}`} type="button" onClick={() => bet(true)}>
               Betcha {namer} does
-            </BusyButton>
-            <BusyButton
-              className={`${ui.btn} ${styles.grape}`}
-              type="button"
-              busy={sending && pressed === false}
-              onClick={() => bet(false)}
-            >
+            </button>
+            <button className={`${ui.btn} ${styles.grape}`} type="button" onClick={() => bet(false)}>
               Betcha {namer} doesn't
-            </BusyButton>
+            </button>
           </div>
           <p className={styles.small}>
             Right +{BET_POINTS} · wrong −{BET_POINTS}
           </p>
-          <BusyButton className={`${ui.btn} ${styles.wide}`} type="button" busy={sending && pressed === null} onClick={() => bet(null)}>
+          <button className={`${ui.btn} ${styles.wide}`} type="button" onClick={() => bet(null)}>
             No bet
-          </BusyButton>
+          </button>
         </div>
       )}
       {mine && <YourBet room={room} fo={fo} you={you} />}

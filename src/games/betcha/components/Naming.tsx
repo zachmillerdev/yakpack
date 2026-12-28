@@ -6,17 +6,19 @@ import { judgeLine } from "../lib/text";
 import { useNow } from "../lib/useRoom";
 import { useGoSound } from "../lib/useSounds";
 import { useKeepTopAboveKeyboard } from "../../../lib/viewport";
+import { isPending } from "../../../lib/rooms/predict";
+import BusyButton from "../../../lib/ui/BusyButton";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Betcha.module.css";
 import { Clock, colorOf, type Ctx, Dot, mmss, nameOf, type Notice, player } from "./roomParts";
 import { ProveBanner, YourBet } from "./Betting";
 
-export function Naming({ room, fo, you, isHost, send, sending, notice, ending }: Ctx & { notice: Notice; ending: string | null }) {
+export function Naming({ room, fo, you, isHost, send, pending, notice, ending }: Ctx & { notice: Notice; ending: string | null }) {
   const now = useNow(true);
   const started = !!ending || (fo.startsAt != null && now >= fo.startsAt);
   useGoSound(started, room.screens === 0);
   if (!started) return <Countdown room={room} fo={fo} left={Math.ceil(((fo.startsAt ?? now) - now) / 1000)} />;
-  return <Race room={room} fo={fo} you={you} send={send} sending={sending} notice={notice} isHost={isHost} ending={ending} />;
+  return <Race room={room} fo={fo} you={you} send={send} pending={pending} notice={notice} isHost={isHost} ending={ending} />;
 }
 
 /** The 3-2-1: whoever's naming them, and how many, with each number pulsing in. */
@@ -42,7 +44,7 @@ function Countdown({ room, fo, left }: { room: RoomView; fo: Faceoff; left: numb
  * The race to name them. As it ends (`ending`: "Got 'em!", "Time's up!"), it stays up for a moment, stopped, with the
  * last answer in and the words stamped over it, so everyone sees how it finished.
  */
-function Race({ room, fo, you, send, notice, ending }: Ctx & { notice: Notice; ending: string | null }) {
+function Race({ room, fo, you, send, pending, notice, ending }: Ctx & { notice: Notice; ending: string | null }) {
   const namer = player(room, fo.namer);
   const mine = fo.namer === you;
   const bid = fo.bid!.n;
@@ -69,6 +71,8 @@ function Race({ room, fo, you, send, notice, ending }: Ctx & { notice: Notice; e
     setText("");
     input.current?.focus();
   };
+  // What you've named that the room hasn't checked yet, newest first like the rest.
+  const checking = pending.reduce<string[]>((names, m) => (m.type === "answer" ? [m.text, ...names] : names), []);
   // Once it's over, the clock stops where it was (the deadline is gone by then).
   const [kept, setKept] = useState(fo.deadline);
   if (!ending && kept !== fo.deadline) setKept(fo.deadline);
@@ -184,8 +188,13 @@ function Race({ room, fo, you, send, notice, ending }: Ctx & { notice: Notice; e
           </ul>
         </div>
       )}
-      {fo.named.length > 0 && (
+      {(fo.named.length > 0 || checking.length > 0) && (
         <div className={styles.chips}>
+          {checking.map((name, i) => (
+            <span key={`checking-${i}`} className={`${styles.chipIn} ${styles.chipChecking}`}>
+              {name}…
+            </span>
+          ))}
           {order.map((i) => {
             const mark = fo.marks[i];
             return (
@@ -210,9 +219,14 @@ function Race({ room, fo, you, send, notice, ending }: Ctx & { notice: Notice; e
         </div>
       )}
       {mine && open && !ending && fo.named.length - ruledOut >= bid && (
-        <button className={`${ui.btn} ${ui.primary} ${styles.wide} ${styles.slideUp}`} type="button" onClick={() => send({ type: "done" })}>
+        <BusyButton
+          className={`${ui.btn} ${ui.primary} ${styles.wide} ${styles.slideUp}`}
+          type="button"
+          busy={isPending(pending, "done")}
+          onClick={() => send({ type: "done" })}
+        >
           I'm done
-        </button>
+        </BusyButton>
       )}
       <YourBet room={room} fo={fo} you={you} />
     </section>

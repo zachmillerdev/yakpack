@@ -47,7 +47,7 @@ export async function allReady(...players: Page[]) {
   }
 }
 
-/** Taps a lobby setting and waits until the room has it (it shows as picked once the room says so). */
+/** Taps a lobby setting. It shows as picked at once, on its way to the room (what this player does next gets there after it). */
 export async function choose(setting: Locator) {
   await setting.click();
   await expect(setting).toHaveAttribute("aria-pressed", "true");
