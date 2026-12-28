@@ -33,26 +33,34 @@ being down), rerun it once: `gh api -X POST "$R/actions/runs/<id>/rerun-failed-j
 
 ## 3. Play tomorrow's dailies
 
-Dailies are picked a week ahead, so tomorrow's can be fixed before anyone plays them. Get a copy of the site whose
-dailies for today are the live site's for tomorrow, and play there, never on the live site:
+Dailies are picked a week ahead, so tomorrow's can be fixed before anyone plays them. After `npm ci`:
 
 ```bash
-npm ci
-UPCOMING=1 PORT=8791 node e2e/serve.mjs   # in the background; ready when http://localhost:8791 answers
+node scripts/check-week.mjs   # every game has a daily for today and the next six days, and nothing came back too soon
+npm run dailies               # plays all six of tomorrow's to their results, at both widths, on a copy of the site
 ```
 
-If it says it couldn't get them, say so in the final message and skip this step. Stop it before running `npm run e2e`.
+If `npm run dailies` couldn't get them, say so in the final message and skip the rest of this step. It gives every right
+answer, and fails if one doesn't count, the total isn't the sum of its rounds, the results page or share text disagrees
+with it, or a page crashes or scrolls sideways. If a test fails because the game was changed on purpose, fix the test
+(`e2e/dailies.spec.ts`). Don't write your own scripts for what it does.
 
-Play all six (Slice, Ballpark, Dibs, Wildcard, Her name, Offside) to their results, at a phone's width and a desktop's,
-with throwaway Playwright scripts kept outside the repo's tracked files (Chrome is at `$E2E_CHROME`; the specs in `e2e/`
-show how each is played, and what the server sends has the answers). For each:
+Each game's folder in `.wrangler/dailies/` has `notes.md` (the same at both widths: read the phone's) and every screen on a
+few sheets. What's left is judgment:
 
-- **The answers:** every right answer counts, and so do the ways people really type them (short names, nicknames, a typo,
-  no accents). Wrong ones that are close don't. In Wildcard and Her name, try well-known names that fit the round.
-- **The facts:** the question makes sense, its answer is right as far as you know, and the note gives nothing away. If one
-  looks wrong or out of date, check its source before you change it. If you can't open the source, open an issue.
-- **The score:** the total is the sum of its parts, and the results page and share text agree with it.
-- **The look:** take a screenshot of each screen and look at it. Long titles and names fit, nothing is cut off or covered.
+- **The facts:** read the notes. Each question makes sense, its answer is right as far as you know, and Slice's note gives
+  nothing away. If one looks wrong or out of date, check its source before you change it. If you can't open the source,
+  open an issue.
+- **The answers:** try the ways people really type them (short names, nicknames, a typo, no accents), which should count, and
+  close ones that shouldn't. In Wildcard and Her name, try well-known names that fit the round. All of a round's at once:
+
+  ```bash
+  node scripts/try-guesses.mjs slice spotify-beyonce "crazy in luv" "single ladys" "bad romance"   # or wildcard, her-name
+  ```
+
+- **The look:** look at every `sheet-*.png`. Long titles and names fit, nothing is cut off or covered. Open a screen's own
+  picture only when something on a sheet looks off. (A phone's button bar sticks to the bottom of the screen, so in these
+  full-length pictures it can land partway down, over the text. That's fine.)
 
 A picked day can't be changed, only the content and code it uses. So fix the question, category, word list or code, and
 keep its `id`. If a fix needs Zach, start the pull request's description and the final message with "Merge before

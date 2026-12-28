@@ -51,4 +51,6 @@ To start Claude on something else from the Worker, call `openClaudeIssue` (`work
 
 ### Tomorrow's dailies
 
-`UPCOMING=1 PORT=8791 node e2e/serve.mjs` runs a local copy of the site whose dailies for today are the live site's for tomorrow (`UPCOMING=2026-12-28` for another day in the coming week). It gets them from `GET /api/upcoming` (`worker/upcoming.ts`), which anyone can open: seeing a daily early is fine.
+`npm run dailies` plays all six to their results at both widths, with right answers (`e2e/dailies.spec.ts`, part of the usual end-to-end tests too, so it can't fall behind the games). In `.wrangler/dailies/` it leaves each game's questions, answers and sources (`notes.md`), a screenshot of every screen, and all of them on a few sheets. `node scripts/check-week.mjs` checks today's and the next six days': every game has one, everything in it exists, and nothing came back too soon. `node scripts/try-guesses.mjs slice <category id> "a guess" …` says what counts, in Slice, Wildcard and Her name.
+
+`UPCOMING=1 PORT=8791 node e2e/serve.mjs` runs a local copy of the site whose dailies for today are the live site's for tomorrow (`UPCOMING=2026-12-28` for another day in the coming week). It gets them from `GET /api/upcoming` (`worker/upcoming.ts`), which has the coming week and the 21 days before today, and which anyone can open: seeing a daily early is fine.

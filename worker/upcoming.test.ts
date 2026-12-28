@@ -5,7 +5,7 @@ import { DAYS_AHEAD, ensureDays } from "./daily";
 import { SLICE_DAILY } from "./slice-daily";
 import { call } from "./test/helpers";
 import type { Upcoming } from "./upcoming";
-import { addDays, dailyDay } from "../src/lib/daily/daily";
+import { REPEAT_WINDOW_DAYS, addDays, dailyDay } from "../src/lib/daily/daily";
 
 const today = dailyDay();
 const tomorrow = addDays(today, 1);
@@ -42,6 +42,14 @@ it("gives Her name's Woman of the day too", async () => {
   expect(featured).not.toHaveProperty("day");
 });
 
-it("only has the days already picked", async () => {
-  for (const day of [addDays(today, -1), addDays(today, DAYS_AHEAD + 1), "tomorrow"]) expect((await ask(`?day=${day}`)).status).toBe(404);
+it("has the days before too, as far back as items can't repeat", async () => {
+  const day = addDays(today, -REPEAT_WINDOW_DAYS);
+  expect(((await (await ask(`?day=${day}`)).json()) as Upcoming).dailies).toEqual([]);
+  await ensureDays(env as never, SLICE_DAILY, day, 1);
+  expect(((await (await ask(`?day=${day}`)).json()) as Upcoming).dailies).toHaveLength(1);
+});
+
+it("has no other days", async () => {
+  for (const day of [addDays(today, -REPEAT_WINDOW_DAYS - 1), addDays(today, DAYS_AHEAD + 1), "tomorrow"])
+    expect((await ask(`?day=${day}`)).status).toBe(404);
 });
