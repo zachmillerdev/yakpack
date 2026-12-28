@@ -6,6 +6,7 @@ import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { PrayerFlags } from "./PrayerFlags";
 import Yak from "./Yak";
 import AccountButton from "./AccountButton";
+import FriendsStrip from "./FriendsStrip";
 import { PlayWithFriends, TodaysPuzzles } from "./HomeSections";
 import Pie from "../games/slice/components/Pie";
 import PlayingCard from "../games/wildcard/components/PlayingCard";
@@ -85,6 +86,7 @@ export default function YakPack() {
       </header>
 
       <main className={styles.main}>
+        <FriendsStrip />
         {/* Side by side on a computer (the dailies wider), one above the other on a phone. */}
         <div className={styles.top}>
           <TodaysPuzzles />

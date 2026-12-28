@@ -56,23 +56,3 @@ export function RoomRow({ room }: { room: FriendsRoom }) {
     </div>
   );
 }
-
-/** The home page's one line: the room your friends are in, or how many are playing if they're in a few. */
-export function FriendsLine({ rooms }: { rooms: FriendsRoom[] }) {
-  if (!rooms.length) return null;
-  if (rooms.length === 1) return <RoomRow room={rooms[0]!} />;
-  const people = rooms.flatMap((r) => r.friends);
-  return (
-    <div className={styles.row}>
-      <span className={styles.faces}>
-        {people.slice(0, 4).map((p) => (
-          <Avatar key={p.id} person={p} />
-        ))}
-      </span>
-      <span className={styles.text}>{people.length} friends playing</span>
-      <Link className={styles.go} to="/friends" aria-label="See friends playing">
-        See →
-      </Link>
-    </div>
-  );
-}

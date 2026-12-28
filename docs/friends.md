@@ -12,7 +12,7 @@ Each player's row ends with the same columns in every game (`src/lib/rooms/RowEn
 
 ## Joining a friend
 
-The home page (one line), the Friends page (`/friends`) and each game's Play with friends card (only that game) list the rooms friends are in, one row per room. They ask again every 15 seconds while they're in view, or every minute if you have no friends yet (`useFriends.ts`).
+The home page (a strip across the top that scrolls sideways, `FriendsStrip.tsx`), the Friends page (`/friends`) and each game's Play with friends card (only that game, and at most three) list the rooms friends are in, one entry per room. They ask again every 15 seconds while they're in view, or every minute if you have no friends yet (`useFriends.ts`).
 
 - Joining needs no OK from the host, like the room's code. Someone the host removed isn't offered that room, but can still use the code.
 - "Friends can join my games", on the Friends page, turns off being listed (`users.hide_playing`).

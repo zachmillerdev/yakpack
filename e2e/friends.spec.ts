@@ -85,7 +85,7 @@ test("removing a player asks first", async ({ browser }) => {
 test("joining a friend from the home page, and from their game's page", async ({ browser }) => {
   const { bob, url } = await friends(browser);
   await bob.goto("/");
-  await expect(bob.getByText(/In the lobby · \d of 8/)).toBeVisible();
+  await expect(bob.getByText(/Hivemind · \d of 8/)).toBeVisible();
   await checkLayout(bob, "Home, a friend playing");
   await bob.getByRole("link", { name: "Join Ann in Hivemind" }).click();
   await expect(bob).toHaveURL(url);
@@ -142,4 +142,43 @@ test("a Friends page that can't load says so, and tries again", async ({ page })
   await page.goto("/friends");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText(/^No friends yet/)).toBeVisible();
+});
+
+test("lots of friends playing: the home page and a game's page stay the same size", async ({ page, isMobile }) => {
+  const rooms = ["Dee", "Kai", "Zoe", "Leo", "Priya", "Omar"].map((name, i) => ({
+    game: "slice",
+    code: `ABC${"DEFGHJ"[i]}`,
+    friends: [{ id: `f_${name}`, name }],
+    lobby: true,
+    players: i === 5 ? 8 : 3,
+    max: 8,
+    full: i === 5,
+  }));
+  let playing: typeof rooms = [];
+  await page.route("**/api/friends", (route) =>
+    route.fulfill({ json: { friends: rooms.flatMap((r) => r.friends), requests: [], sent: [], playing, visible: true } }),
+  );
+  const today = page.getByRole("region", { name: "Today's puzzles" });
+  await page.goto("/");
+  await expect(today).toBeVisible();
+  const before = (await today.boundingBox())!.height;
+
+  playing = rooms;
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Join Dee in Slice" })).toBeVisible();
+  expect((await today.boundingBox())!.height).toBe(before);
+  await checkLayout(page, "Home, lots of friends");
+  const last = page.getByText("Omar", { exact: true });
+  await expect(last).not.toBeInViewport();
+  if (isMobile) await last.scrollIntoViewIfNeeded();
+  else await page.getByRole("button", { name: "More friends" }).click();
+  await expect(last).toBeInViewport();
+  await expect(page.getByRole("link", { name: /Omar/ })).toBeHidden();
+
+  await page.goto("/slice");
+  await expect(page.getByRole("button", { name: /^Join (Dee|Kai|Zoe)$/ })).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Join Leo" })).toBeHidden();
+  await checkLayout(page, "Game page, lots of friends");
+  await page.getByRole("link", { name: "See all 6" }).click();
+  await expect(page.getByRole("link", { name: "Join Leo in Slice" })).toBeVisible();
 });

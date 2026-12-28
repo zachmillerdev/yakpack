@@ -1,5 +1,5 @@
 // The top of Yak Pack's home page: Today's puzzles (every game's daily) and Play with friends (rooms, and the TV).
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { DAILY_GAMES } from "../games/list";
 import type { DailyOverview } from "../lib/apiTypes";
@@ -10,8 +10,7 @@ import { pageData, usedPageData } from "../lib/pageData";
 import { FROM_HOME } from "../lib/daily/useBackToDaily";
 import { ensureSession } from "../lib/session";
 import { CODE_PATTERN, codeIn } from "../lib/rooms/protocol";
-import { useFriends } from "../lib/friends/useFriends";
-import { FriendsLine } from "./FriendRows";
+import { useSideScroll } from "../lib/useSideScroll";
 import styles from "./YakPack.module.css";
 
 type Status = DailyOverview["games"][number]["status"];
@@ -34,27 +33,7 @@ export function TodaysPuzzles() {
   const status = (slug: string) => overview?.games.find((g) => g.game === slug)?.status;
   const streak = overview?.streak ?? 0;
   // The row scrolls sideways once the tiles don't all fit: the arrows show then, each side's only while there's more.
-  const grid = useRef<HTMLUListElement>(null);
-  const [more, setMore] = useState({ left: false, right: false });
-  const measure = useCallback(() => {
-    const el = grid.current;
-    if (!el) return;
-    const left = el.scrollLeft > 2;
-    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
-    setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
-  }, []);
-  useEffect(() => {
-    measure();
-    const el = grid.current;
-    if (!el) return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [measure]);
-  const scrollBy = (direction: number) => {
-    const el = grid.current;
-    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.8 });
-  };
+  const { list: grid, more, measure, scrollBy } = useSideScroll(DAILY_GAMES.length);
   const done = overview?.games.filter((g) => g.status === "finished").length ?? 0;
 
   return (
@@ -126,7 +105,6 @@ export function PlayWithFriends() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
-  const { friends } = useFriends();
 
   // Back before the room's page has loaded: this page never went away, so it's ready to make another.
   useEffect(() => {
@@ -187,7 +165,6 @@ export function PlayWithFriends() {
           </p>
         )}
       </form>
-      <FriendsLine rooms={friends?.playing ?? []} />
       <form className={styles.joinRow} onSubmit={join} aria-label="Join a game">
         <label htmlFor="home-room-code">Got a code?</label>
         <div>

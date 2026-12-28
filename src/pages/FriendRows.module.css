@@ -46,22 +46,6 @@ b.text {
   font: 700 1rem var(--f-display);
 }
 
-.faces {
-  display: flex;
-  flex: none;
-}
-
-.faces .avatar {
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--card);
-  font-size: 0.82rem;
-}
-
-.faces .avatar + .avatar {
-  margin-left: -9px;
-}
-
 .full {
   font-size: 0.92rem;
   color: var(--muted);

@@ -46,6 +46,15 @@
   cursor: pointer;
 }
 
+.all {
+  padding: 12px 0;
+  color: var(--amber);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.all:hover,
 .join:hover {
   text-decoration: underline;
 }
