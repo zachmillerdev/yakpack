@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { codeIn } from "../../../lib/rooms/protocol";
 import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
 import RecentGames from "../../../lib/ui/RecentGames";
 import TodaysPie from "./TodaysPie";
@@ -98,13 +99,12 @@ export default function Home({ message, onEnterRoom }: Props) {
               <input
                 id="room-code"
                 className={`${ui.input} ${ui.code} ${styles.full}`}
-                maxLength={4}
                 autoComplete="off"
                 autoCapitalize="characters"
                 placeholder="ABCD"
                 value={code}
                 onChange={(e) => {
-                  setCode(e.target.value.toUpperCase());
+                  setCode(codeIn(e.target.value));
                   setError(null);
                 }}
               />

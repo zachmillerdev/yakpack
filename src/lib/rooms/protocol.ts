@@ -8,6 +8,12 @@ export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ";
 export const CODE_LENGTH = 4;
 export const CODE_PATTERN = /^[A-HJKMNP-Z]{4}$/;
 
+/** The room code in what someone typed or pasted into a code box: "kqtr", " KQTR", or the whole invite link. */
+export function codeIn(text: string): string {
+  const invited = /[?&]room=([a-z]{4})(?![a-z])/i.exec(text)?.[1];
+  return (invited ?? text.replace(/\s/g, "").slice(0, CODE_LENGTH)).toUpperCase();
+}
+
 export const NAME_MAX_LENGTH = 8;
 
 export function cleanName(raw: string): string {

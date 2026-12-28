@@ -8,7 +8,7 @@ import { dailyDay } from "../lib/daily/daily";
 import { pageData, usedPageData } from "../lib/pageData";
 import { FROM_HOME } from "../lib/daily/useBackToDaily";
 import { ensureSession } from "../lib/session";
-import { CODE_PATTERN } from "../lib/rooms/protocol";
+import { CODE_PATTERN, codeIn } from "../lib/rooms/protocol";
 import styles from "./YakPack.module.css";
 
 type Status = DailyOverview["games"][number]["status"];
@@ -186,14 +186,13 @@ export function PlayWithFriends() {
         <div>
           <input
             id="home-room-code"
-            maxLength={4}
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
             placeholder="ABCD"
             value={code}
             onChange={(e) => {
-              setCode(e.target.value.toUpperCase());
+              setCode(codeIn(e.target.value));
               setError(null);
             }}
           />
