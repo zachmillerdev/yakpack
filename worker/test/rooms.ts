@@ -54,7 +54,8 @@ export async function connect(game: string, code: string, query: Record<string, 
   expect(res.status).toBe(101);
   const client = new Client(res.webSocket!);
   open.push(client);
-  await expect.poll(() => client.messages.length > 0).toBe(true);
+  // (Not just the welcome: the room itself comes in the next message, which can be a moment later.)
+  await expect.poll(() => client.messages.some((m) => m.type !== "welcome")).toBe(true);
   return client;
 }
 
