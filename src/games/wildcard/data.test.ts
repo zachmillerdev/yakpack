@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import file from "./data/animals.json";
 import { parseAnimals, type AnimalsFile } from "./animals";
-import { CATEGORIES, SLOTS, familyOf, getCategory, roomCategories, slotOf } from "./categories";
+import { CATEGORIES, SLOTS, familyOf, getCategory, roomCategories, slotOf, promptOf } from "./categories";
 import { TIERS } from "./settings";
 
 const animals = parseAnimals(file as unknown as AnimalsFile);
@@ -670,5 +670,24 @@ describe("a room's categories", () => {
     let colours = 0;
     for (let i = 0; i < 2000; i++) if (familyOfId(roomCategories(5, [])[3]) === "colour") colours++;
     expect(colours / 2000).toBeLessThan(0.1);
+  });
+});
+
+describe("what a round asks", () => {
+  it("says to name one animal, whatever the category", () => {
+    const ask = (id: string) => promptOf(getCategory(id)!);
+    expect(ask("songbird")).toBe("Name a songbird");
+    expect(ask("owl")).toBe("Name an owl");
+    expect(ask("tuna-mackerel")).toBe("Name a kind of tuna or mackerel");
+    expect(ask("arctic-bird")).toBe("Name an Arctic bird");
+    expect(ask("animal-of-ke")).toBe("Name an animal found in Kenya");
+    expect(ask("mammal-of-ke")).toBe("Name a mammal found in Kenya");
+    expect(ask("red-name")).toBe('Name an animal with "Red" in its name');
+    expect(ask("person-name")).toBe("Name an animal named after a person");
+    expect(ask("starts-b")).toBe("Name an animal that starts with B");
+    for (const c of CATEGORIES) expect(promptOf(c), c.id).toMatch(/^Name (a [^aeio]|an [aeioA])/);
+    // A name rule asks for an animal, not for a name.
+    for (const c of CATEGORIES.filter((c) => c.kind === "name" || c.kind === "letter"))
+      expect(promptOf(c), c.id).toMatch(/^Name an animal (with|that|named) /);
   });
 });

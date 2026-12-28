@@ -1,7 +1,7 @@
 // A round in a Wildcard room: everyone names an animal for the category.
 import { useState, type FormEvent } from "react";
 import type { RoomView } from "../protocol";
-import { getCategory, noteOf } from "../categories";
+import { getCategory, noteOf, promptOf } from "../categories";
 import type { Animals } from "../animals";
 import { missText, useNow } from "../lib/guess";
 import { useTicks } from "../../../lib/useTicks";
@@ -68,7 +68,7 @@ export function Round({
         <CategoryCard
           strip
           kicker={`Round ${room.index + 1} of ${room.count}`}
-          title={category?.title}
+          title={category && promptOf(category)}
           note={lockedIn ? null : note}
           left={left}
           seconds={room.settings.seconds}

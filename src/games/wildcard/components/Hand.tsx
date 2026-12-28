@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
-import { getCategory, noteOf } from "../categories";
+import { getCategory, noteOf, promptOf } from "../categories";
 import { loadAnimals, type Animals } from "../animals";
 import { missText, useNow } from "../lib/guess";
 import { rememberSeen } from "../lib/seen";
@@ -270,7 +270,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
 
       <div className={`${styles.stage} ${styles.stageStrip}`}>
         {!answered ? (
-          <CategoryCard strip title={category?.title} note={note} left={left} seconds={ROUND_SECONDS} />
+          <CategoryCard strip title={category && promptOf(category)} note={note} left={left} seconds={ROUND_SECONDS} />
         ) : answer ? (
           <div key={progress.round} ref={cardBox} className={styles.flipBox}>
             {answer.points >= MAX_ROUND_POINTS && (

@@ -34,6 +34,32 @@ export const getCategory = (id: string): Category | undefined => byId.get(id)?.c
 /** Its place in categories.json, which is how animals.json lists an animal's categories. */
 export const categoryIndex = (id: string): number => byId.get(id)?.index ?? -1;
 
+// Prompts that aren't just "Name a" and the title.
+const PROMPT_BY_ID: Record<string, string> = {
+  "colour-name": "with a color in its name",
+  "one-word-name": "with a one-word name",
+  "long-name": "with 3 or more words in its name",
+  "body-part-name": "with a body part in its name",
+  "place-name": "with a place in its name",
+  "short-name": "with a name of 4 letters or fewer",
+  "size-name": "with a size word in its name",
+  "habitat-name": "with a habitat in its name",
+  "myth-name": "with a monster or myth in its name",
+  "tool-name": "with a weapon or tool in its name",
+  "royal-name": "with royalty in its name",
+  "animal-in-name": "with another animal in its name",
+};
+
+/** What a round asks for: "Name a songbird", "Name an animal found in Kenya". Lists and results show the title. */
+export function promptOf({ id, title, kind }: Category): string {
+  if (PROMPT_BY_ID[id]) return `Name an animal ${PROMPT_BY_ID[id]}`;
+  if (kind === "letter") return `Name an animal that ${title.replace("Starts", "starts")}`;
+  if (title.endsWith(" in the name")) return `Name an animal with ${title.replace(/ in the name$/, " in its name")}`;
+  if (/^(Found in|Named after) /.test(title)) return `Name an animal ${title[0].toLowerCase()}${title.slice(1)}`;
+  const thing = title.startsWith("Arctic") ? title : title[0].toLowerCase() + title.slice(1);
+  return `Name ${/^[aeio]/i.test(thing) ? "an" : "a"} ${thing}`;
+}
+
 /** Shown under the title while it's played: what counts, when the title doesn't say. Never names an answer. */
 const NOTES: Partial<Record<CategoryKind, string>> = {};
 const NOTE_BY_ID: Record<string, string> = {
