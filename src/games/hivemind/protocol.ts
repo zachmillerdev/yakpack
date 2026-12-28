@@ -47,6 +47,8 @@ export interface RoomView {
   bets: number[];
   /** From the reveal to the next round: everyone's answers, with whose they are (someone who's left isn't in `players`). */
   answers: (Answer & { name: string; color: number })[];
+  /** At the reveal: who didn't answer (not someone who's only joined since). */
+  missed: string[];
   /** Between games: who's ready for the next one. */
   ready: ReadyCheck | null;
   /** How many TVs are showing the room (see /tv). */
