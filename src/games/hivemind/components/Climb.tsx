@@ -39,22 +39,25 @@ export function Climb({ room, you }: { room: RoomView; you: string | null }) {
 
   const players = room.players
     .map((p) => ({ ...p, before: p.score - pointsOf(room.answers, p.id) }))
-    .sort((a, b) => b.before - a.before)
+    .sort((a, b) => b.score - a.score || b.before - a.before)
     .map((p) => ({ ...p, now: p.before + at.settled(p.id) }));
-  // The rows stay where they are in the page, and slide to their place.
+  // The rows are in their final order in the page (as a screen reader has them), and slide there from where they were.
   const ranked = [...players].sort((a, b) => b.now - a.now);
 
   return (
     <>
-      <p className={styles.climbSaid}>
-        {on?.said ? (
-          <span key={at.step}>
-            {on.said} <b className={styles.times}>×{on.times}</b>
-          </span>
-        ) : (
-          !steps.length && <span>Nobody scored.</span>
-        )}
-      </p>
+      {/* (Unique goes up all at once, with nothing to say.) */}
+      {(!steps.length || steps[0]!.said) && (
+        <p className={styles.climbSaid}>
+          {on?.said ? (
+            <span key={at.step}>
+              <span className={styles.climbText}>{on.said}</span> <b className={styles.times}>×{on.times}</b>
+            </span>
+          ) : (
+            !steps.length && <span>Nobody scored.</span>
+          )}
+        </p>
+      )}
       <ol className={styles.climb}>
         {players.map((p, i) => {
           const gain = at.gain(p.id);

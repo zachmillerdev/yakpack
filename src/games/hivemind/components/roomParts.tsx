@@ -70,7 +70,9 @@ export function Givers({ group: g, you }: { group: Group; you?: string }) {
           {p.id === you ? "You" : p.name}
           {a !== g.answers[0] && <small> “{p.text}”</small>}
         </span>
-        <Hex className={p.times ? styles.hexWon : styles.hexLost}>{p.times ? `+${p.bet * p.times}` : p.bet}</Hex>
+        <Hex className={`${p.times ? styles.hexWon : styles.hexLost} ${p.bet * p.times > 99 ? styles.hexLong : ""}`}>
+          {p.times ? `+${p.bet * p.times}` : p.bet}
+        </Hex>
       </span>
     )),
   );
@@ -96,29 +98,35 @@ export const Bet = ({ player: p, you }: { player: Player; you: string }) => (
 );
 
 /** The players still here who didn't answer. */
-export const missedBy = (room: RoomView) => room.players.filter((p) => !room.answers.some((a) => a.playerId === p.id));
+export const missedBy = (room: RoomView) => room.players.filter((p) => room.missed.includes(p.id));
 
 /** "Ann", "Ann and Bob", "Ann, Bob and Cy". */
 export const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 
-/** The host's button ignores taps for this long, so a double tap can't skip a screen. */
-const NEXT_AFTER_MS = 900;
+/** The host's buttons ignore taps for this long, so a double tap on the last screen's can't do something on this one. */
+const SETTLE_MS = 900;
+
+/** Whether a screen's been open long enough for a tap to be meant for it. */
+export function useSettled(): boolean {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(true), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return settled;
+}
 
 /** At the bottom of a reveal and the standings: the host's button to move on, and who everyone else is waiting for. */
 export function NextBar(props: { room: RoomView; isHost: boolean; send: Send; pending: Pending; children: string }) {
   const { room, isHost, send, pending, children } = props;
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setReady(true), NEXT_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  const settled = useSettled();
   return (
     <div className={styles.nextBar}>
       {isHost ? (
         <button
           className={`${ui.btn} ${ui.primary}`}
           type="button"
-          disabled={!ready || isPending(pending, "next")}
+          disabled={!settled || isPending(pending, "next")}
           onClick={() => send({ type: "next" })}
         >
           {children}

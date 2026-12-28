@@ -130,6 +130,7 @@
   font-size: 1.25rem;
 }
 .climb p {
+  max-width: 100%;
   font-size: 1.6rem;
 }
 .climb ol li[class*="climbing"] {

@@ -133,6 +133,11 @@ function HelpSheet({ onClose }: { onClose: () => void }) {
         <button className={`${ui.btn} ${ui.primary} ${styles.full}`} type="button" onClick={onClose} autoFocus={focusOnLoad()}>
           Got it
         </button>
+        {/* BirdLife's maps and AVONET are credited as their licenses ask. */}
+        <p className={styles.credits}>
+          Animals and fame: Wikipedia, Wikidata and Google Books. Where animals live: GBIF, and for birds BirdLife International and
+          Handbook of the Birds of the World (2019) range maps, via AVONET (Tobias et al. 2022).
+        </p>
       </div>
     </div>
   );

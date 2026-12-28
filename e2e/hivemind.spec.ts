@@ -129,6 +129,21 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await allReady(ann, bob);
   await answer(ann, "Owl", 10);
   await answer(bob, "Bat", 1);
+  // A tap meant for the last screen (a double tap on Lock in, say) doesn't rule on anyone.
+  const no = ann.getByRole("button", { name: "Ann doesn't score" });
+  await no.dispatchEvent("click");
+  await expect(no).toBeEnabled();
+  await expect(no).toHaveAttribute("aria-pressed", "false");
+  // Cy joins at the reveal, and hasn't missed anything.
+  const cy = await newPlayer(browser);
+  await cy.goto(ann.url());
+  await expect(cy.getByText("Owl")).toBeVisible();
+  await expect(cy.getByText("No answer from")).toBeHidden();
+  // (Leave ignores taps for a moment after it moves.)
+  await expect(async () => {
+    await cy.getByRole("button", { name: "Leave room" }).click({ timeout: 1000 });
+    await expect(cy.getByRole("button", { name: "Create a room" })).toBeVisible({ timeout: 500 });
+  }).toPass();
   await done(ann);
   await expect(score(ann, "Ann")).toHaveText(/10$/);
   await expect(bob.getByText("+1", { exact: true }).first()).toBeVisible();
@@ -136,7 +151,29 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await answer(ann, "Owl", 9);
   await answer(bob, "owls", 2);
   await expect(ann.getByRole("button", { name: "Ann doesn't score" })).toHaveAttribute("aria-pressed", "true");
-  await ann.getByRole("button", { name: "Ann scores" }).click();
+  await ann.getByRole("button", { name: "Ann scores" }).dblclick();
   await done(ann);
   await expect(score(bob, "Ann")).toHaveText(/19$/);
+  await expect(ann.getByText("That didn't go through.")).toBeHidden(); // The second tap had nothing to change.
+});
+
+test("a long match keeps its ×2 in the standings, which are read out in order", async ({ browser }) => {
+  const ann = await newPlayer(browser);
+  const bob = await newPlayer(browser);
+  await ann.goto("/hivemind");
+  await ann.getByLabel("Your name").fill("Ann");
+  await ann.getByRole("button", { name: "Create a room" }).click();
+  await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
+  await bob.goto(ann.url());
+  await allReady(ann, bob);
+  await answer(ann, "The one with all the loops in it", 2);
+  await answer(bob, "A roller coaster that goes backwards", 7);
+  await ann.getByRole("button", { name: /^The one/ }).click();
+  await ann.getByRole("button", { name: /^A roller/ }).click();
+  await done(ann);
+  await expect(score(ann, "Ann")).toHaveText(/4$/);
+  const [times, rows] = [(await ann.getByText("×2").boundingBox())!, (await ann.getByRole("list").boundingBox())!];
+  expect(times.x + times.width).toBeLessThanOrEqual(rows.x + rows.width + 1);
+  // Bob passed Ann, on the screen and in the page.
+  await expect(ann.getByRole("listitem").first()).toContainText("14");
 });

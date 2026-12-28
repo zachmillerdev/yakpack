@@ -35,6 +35,18 @@ describe("the same answer", () => {
     ["pepperonis", "pepperoni"],
     ["menus", "menu"],
     ["🍕", "🍕"],
+    ["receipts", "reciepts"],
+    ["toilet", "toliet"],
+    ["cookiedough", "cookie dough"],
+    ["die hard", "Diehard"],
+    ["knives", "a knife"],
+    ["mice", "mouse"],
+    ["buses", "bus"],
+    ["TVs", "tv"],
+    ["movies", "movie"],
+    ["pies", "pie"],
+    ["swiming", "swimming"],
+    ["पानी", "पानी"],
   ])("%s = %s", (a, b) => {
     expect(sameAnswer(a, b)).toBe(true);
     expect(sameAnswer(b, a)).toBe(true);
@@ -48,13 +60,33 @@ describe("the same answer", () => {
     ["ham", "hamburger"],
     ["soda", "pop"],
     ["🍕", "🍔"],
+    ["❤️", "☀️"],
     ["a", "b"],
+    ["baking", "biking"],
+    ["parking", "packing"],
+    ["パン", "バン"],
+    ["Mr", "Mrs"],
+    ["gas", "ga"],
   ])("%s ≠ %s", (a, b) => {
     expect(sameAnswer(a, b)).toBe(false);
   });
 });
 
 describe("scoring", () => {
+  it("matches the same answers whichever comes first", () => {
+    // Each of the last two is a typo away from the first, but not from the other.
+    const [a, b, c] = ["lollipop", "lolipop", "lollypop"] as const;
+    for (const texts of [
+      [a, b, c],
+      [a, c, b],
+      [b, a, c],
+      [b, c, a],
+      [c, a, b],
+      [c, b, a],
+    ])
+      // prettier-ignore
+      expect(points(round("match", ...texts))).toEqual([3, 6, 9]);
+  });
   it("pays the bet times how many said it in Matching, and the bet for being alone in Unique", () => {
     expect(points(round("match", "Dog", "dogs", "Cat"))).toEqual([2, 4, 0]);
     expect(points(round("match", "Dog", "dogs", "the dog", "Cat"))).toEqual([3, 6, 9, 0]);

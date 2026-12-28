@@ -15,7 +15,7 @@ Everyone sees a category ("A pizza topping") and locks in one answer and one bet
 
 ## Which answers are the same
 
-`sameAnswer` ignores capitals, accents, spaces, punctuation, plurals and "a", "the" or "my" at the start, and forgives one typo in answers of 6 letters or more, but not in the first letter ("carrot" and "parrot"). It knows nothing about meaning: "soda" and "pop" are different, until the host says they're the same.
+`sameAnswer` ignores capitals, accents, spaces, punctuation, plurals and "a", "the" or "my" at the start, and forgives one typo in answers of 6 letters or more, but not in the first letter ("carrot" and "parrot") or between two short "-ing" words ("baking" and "biking"). It knows nothing about meaning: "soda" and "pop" are different, until the host says they're the same.
 
 ## The reveal
 

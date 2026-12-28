@@ -16,28 +16,47 @@ export interface Answer {
   times: number;
 }
 
+/** Plurals that don't just add an "s", or whose "es" isn't one ("canoes"). */
+const PLURALS: Record<string, string> = Object.fromEntries(
+  (
+    "knives:knife wives:wife lives:life leaves:leaf scarves:scarf shelves:shelf calves:calf halves:half loaves:loaf elves:elf " +
+    "wolves:wolf thieves:thief mice:mouse geese:goose teeth:tooth feet:foot children:child people:person men:man women:woman " +
+    "snowmen:snowman buses:bus octopuses:octopus walruses:walrus lenses:lens quizzes:quiz canoes:canoe axes:axe"
+  )
+    .split(" ")
+    .map((pair) => pair.split(":")),
+);
+
 /** One word, the same whether it's one or many: "berries" and "berry", "dishes" and "dish". */
 function singular(word: string): string {
+  if (Object.hasOwn(PLURALS, word)) return PLURALS[word]!;
   let w = word;
   if (/(ch|sh|x|ss|zz)es$/.test(w) || (w.endsWith("oes") && w.length > 5)) w = w.slice(0, -2);
-  else if (w.length > 3 && /[^s]s$/.test(w)) w = w.slice(0, -1);
-  return w.replace(/ie$/, "y");
+  // ("TVs" too: two consonants aren't a word that ends in "s".)
+  else if ((w.length > 3 && /[^s]s$/.test(w)) || (/^[^aeiouy\d]{2}s$/.test(w) && w !== "mrs")) w = w.slice(0, -1);
+  return w;
 }
 
-/** An answer as it's compared: no capitals, accents, punctuation, spaces, plurals or "a", "the" or "my" at the start. */
-export function answerKey(text: string): string {
+/** An answer's letters: no capitals, accents, punctuation, spaces, plurals or "a", "the" or "my" at the start. */
+function lettersOf(text: string): string {
   const plain = text
     .normalize("NFD")
-    .replace(/\p{M}/gu, "")
+    // Only from Latin letters: in Japanese or Hindi, a mark makes it another letter.
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC")
     .toLowerCase()
     .replace(/&/g, " and ")
-    .replace(/['’.]/g, "")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    // (And the hidden marks some emoji have.)
+    .replace(/['’.]|\ufe0f|\u20e3/gu, "")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim();
   const words = plain.replace(/^(a|an|the|my|your|some) (?=.)/, "").split(" ");
   // (An answer that's only an emoji has no letters: it's compared as it is.)
   return words.map(singular).join("") || text.trim();
 }
+
+/** An answer as it's compared: "berries" is "berry", wherever the spaces are ("cookiedough"). */
+const answerKey = (text: string): string => lettersOf(text).replace(/ie/g, "y");
 
 /** One letter added, missing, wrong, or two swapped. */
 function oneMistake(a: string, b: string): boolean {
@@ -52,10 +71,15 @@ function oneMistake(a: string, b: string): boolean {
 export function sameAnswer(a: string, b: string): boolean {
   const [x, y] = [answerKey(a), answerKey(b)];
   if (x === y) return true;
-  if (Math.min(x.length, y.length) < 6 || x[0] !== y[0] || /\d/.test(x + y)) return false;
+  const [l, m] = [lettersOf(a), lettersOf(b)];
+  if (Math.min(l.length, m.length) < 6 || x[0] !== y[0] || /\d/.test(x + y)) return false;
   // Doubled letters are the easiest to get wrong ("brocolli"), so they're as good as single.
   const [p, q] = [x, y].map((s) => s.replace(/(.)\1/gu, "$1")) as [string, string];
-  return oneMistake(x, y) || p === q;
+  if (p === q) return true;
+  // "Baking" and "biking", "parking" and "packing": one letter is the whole difference.
+  if (x.length < 9 && x.length === y.length && x.endsWith("ing") && y.endsWith("ing")) return false;
+  // As typed too: "reciept" has two letters swapped, which its key doesn't show.
+  return oneMistake(x, y) || oneMistake(l, m);
 }
 
 /** An answer as it's locked in, before the reveal. */
@@ -74,8 +98,11 @@ export function groupAnswers(answers: Answer[], mode: Mode): Answer[] {
   const out: Answer[] = [];
   for (const a of answers) {
     const exact = out.find((o) => answerKey(o.text) === answerKey(a.text));
-    const close = exact ?? out.find((o) => sameAnswer(o.text, a.text));
-    out.push({ ...a, home: exact?.home ?? a.playerId, group: close?.group ?? a.playerId });
+    // It can be the same as two that aren't quite the same as each other: then they're all together, whoever was first.
+    const same = new Set(out.filter((o) => sameAnswer(o.text, a.text)).map((o) => o.group));
+    const group = [...same][0] ?? a.playerId;
+    for (const o of out) if (same.has(o.group)) o.group = group;
+    out.push({ ...a, home: exact?.home ?? a.playerId, group });
   }
   return scored(out, mode);
 }

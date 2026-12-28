@@ -34,4 +34,4 @@ Places are 77 countries people can picture (`PLACES` in `scripts/wildcard/catego
 
 Run `node scripts/wildcard/build.mjs` (see its header: a few hours from an empty cache, mostly GBIF; minutes from a full one). It needs the AVONET and BirdLife download (`ELEDATA`). When new views bring in animals with no rating yet, `node scripts/wildcard/rate.mjs` says how many and what Claude would cost; with `--pay` it adds them to `known.json`, then build again. Then run the tests (`data.test.ts`). A category already in the game that falls below the bar after a rebuild stays, `retired`, so saved games and Daily lineups still work; it's never picked again.
 
-**Licences:** credit BirdLife and AVONET on the credits page (`/credits`, `src/pages/Credits.tsx`, linked from the home page), and keep the site free of ads and payments while it uses BirdLife's maps.
+**Licences:** credit BirdLife and AVONET at the bottom of How to play (the ? button, `HelpSheet` in `Wildcard.tsx`), and keep the site free of ads and payments while it uses BirdLife's maps.

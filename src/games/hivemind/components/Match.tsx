@@ -2,7 +2,7 @@
 // out to undo it. Tapping one and then the other does the same (and is how it works from a keyboard).
 import { type CSSProperties, type PointerEvent as Press, useEffect, useRef, useState } from "react";
 import styles from "../Hivemind.module.css";
-import { Bet, type Group } from "./roomParts";
+import { Bet, type Group, useSettled } from "./roomParts";
 
 /** A press that moves less than this is a tap. */
 const DRAG_PX = 6;
@@ -29,6 +29,7 @@ interface Drag {
 export function Match({ groups, you, onMatch }: Props) {
   const [picked, setPicked] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
+  const settled = useSettled();
   const stop = useRef<(() => void) | null>(null);
   /** The click that ends a drag isn't a tap. */
   const dragged = useRef(false);
@@ -110,7 +111,7 @@ export function Match({ groups, you, onMatch }: Props) {
   };
 
   const tap = (home: string) => {
-    if (dragged.current) return;
+    if (dragged.current || !settled) return;
     const own = groupOf(home);
     if (!picked || own === from) setPicked(picked === home ? null : home);
     else drop(picked, own!.id, false);
@@ -133,6 +134,7 @@ export function Match({ groups, you, onMatch }: Props) {
               className={[
                 styles.tile,
                 joined && styles.joined,
+                groups.length === 1 && g.times > 1 && styles.everyone,
                 !joined && drag?.home === g.id && styles.held,
                 !joined && picked === g.id && styles.picked,
                 target && drag?.over === g.id && styles.over,
@@ -147,6 +149,7 @@ export function Match({ groups, you, onMatch }: Props) {
                   key={a.home}
                   type="button"
                   aria-pressed={picked === a.home}
+                  aria-disabled={!settled}
                   className={[styles.said, joined && drag?.home === a.home && styles.held, joined && picked === a.home && styles.picked]
                     .filter(Boolean)
                     .join(" ")}

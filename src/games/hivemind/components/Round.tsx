@@ -99,7 +99,10 @@ export function Round({ room, you, send }: { room: RoomView; you: string; send: 
                 Lock in
               </button>
             </div>
-            <span className={`${ui.label} ${styles.betLabel}`}>Your bet: how sure are you?</span>
+            {/* Above the bets, where a phone's keyboard doesn't cover it. */}
+            <p className={`${ui.label} ${styles.betLabel} ${note ? styles.note : ""}`} role="status">
+              {note ?? "Your bet: how sure are you?"}
+            </p>
             <div className={styles.bets} role="group" aria-label="Your bet">
               {Array.from({ length: room.count }, (_, i) => i + 1).map((n) => (
                 <button
@@ -120,9 +123,6 @@ export function Round({ room, you, send }: { room: RoomView; you: string; send: 
                 </button>
               ))}
             </div>
-            <p className={styles.note} role="status">
-              {note}
-            </p>
           </form>
         )}
       </section>
