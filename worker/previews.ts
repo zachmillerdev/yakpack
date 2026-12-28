@@ -65,6 +65,12 @@ const GAMES: Record<GameSlug, Preview & { name: string }> = {
     description: "Betcha can't name that many. A face-off game for 2 to 4 players: bid, then prove it.",
     image: "/og/games.png?v=2",
   },
+  hivemind: {
+    name: "Hivemind",
+    title: "Hivemind",
+    description: "Say what your friends will say, or what nobody will, and bet on it. For 2 to 8 players.",
+    image: "/og/games.png?v=2",
+  },
   "think-twice": {
     name: "Think Twice",
     title: "Think Twice",

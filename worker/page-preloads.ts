@@ -61,6 +61,7 @@ export const PAGES: Page[] = [
     api: () => ["/api/wildcard/daily", "/api/me/games?type=wildcard"],
   },
   { path: /^\/betcha$/, code: () => "src/games/betcha/Betcha.tsx" },
+  { path: /^\/hivemind$/, code: () => "src/games/hivemind/Hivemind.tsx" },
   { path: /^\/think-twice$/, code: () => "src/games/think-twice/ThinkTwice.tsx" },
   { path: /^\/tv$/, code: () => "src/pages/Tv.tsx" },
   {

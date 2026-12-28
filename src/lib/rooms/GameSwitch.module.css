@@ -182,6 +182,19 @@
   color: #e5403b;
 }
 
+.hivemind {
+  background: #ffd154;
+  color: #5c4720;
+}
+.hivemind .logo {
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-weight: 700;
+  color: #33230f;
+}
+.hivemind .logo span {
+  color: #b45309;
+}
+
 .offside {
   background: repeating-linear-gradient(90deg, #eef6ea 0 20px, #e6f1e1 20px 40px);
   color: #5d7867;

@@ -16,6 +16,7 @@ import BallparkTv from "../games/ballpark/components/Tv";
 import OffsideTv from "../games/offside/components/Tv";
 import WildcardTv from "../games/wildcard/components/Tv";
 import BetchaTv from "../games/betcha/components/Tv";
+import HivemindTv from "../games/hivemind/components/Tv";
 import ui from "../lib/ui/ui.module.css";
 import sliceStyles from "../games/slice/Slice.module.css";
 import dibsStyles from "../games/dibs/Dibs.module.css";
@@ -23,6 +24,7 @@ import ballparkStyles from "../games/ballpark/Ballpark.module.css";
 import offsideStyles from "../games/offside/Offside.module.css";
 import wildcardStyles from "../games/wildcard/Wildcard.module.css";
 import betchaStyles from "../games/betcha/Betcha.module.css";
+import hivemindStyles from "../games/hivemind/Hivemind.module.css";
 import yak from "./YakPack.module.css";
 import { Mountains, PrayerFlags } from "./YakPack";
 import Yak from "./Yak";
@@ -34,6 +36,7 @@ const SCREENS: Record<RoomGameSlug, { Screen: typeof SliceTv; page: string }> = 
   ballpark: { Screen: BallparkTv, page: ballparkStyles.page },
   dibs: { Screen: DibsTv, page: dibsStyles.page },
   betcha: { Screen: BetchaTv, page: betchaStyles.page },
+  hivemind: { Screen: HivemindTv, page: hivemindStyles.page },
   wildcard: { Screen: WildcardTv, page: wildcardStyles.page },
   offside: { Screen: OffsideTv, page: offsideStyles.page },
 };
@@ -59,6 +62,7 @@ const CARDS: Record<RoomGameSlug, { tagline: string; deco: ReactNode }> = {
     tagline: "Bid on how many you can name. Then prove it.",
     deco: <span className={`${s.deco} ${s.betTicket}`}>9</span>,
   },
+  hivemind: { tagline: "Think alike, or think alone.", deco: <span className={`${s.deco} ${s.hexBet}`}>10</span> },
   wildcard: { tagline: "Name the rarest animal you can.", deco: <span className={`${s.deco} ${s.wildCard}`}>+100</span> },
   offside: {
     tagline: "Pick the biggest numbers without going offside.",

@@ -51,7 +51,7 @@ async function twoInRoom(ann: Page, bob: Page, game: string) {
   await expect(ann.getByText("0 of 2 ready")).toBeVisible();
 }
 
-for (const game of ["slice", "ballpark", "dibs", "offside", "betcha", "wildcard"]) {
+for (const game of ["slice", "ballpark", "dibs", "offside", "betcha", "hivemind", "wildcard"]) {
   test(`${game}: the lobby's buttons work before the room answers`, async ({ browser }) => {
     const ann = await newPlayer(browser);
     const bob = await newPlayer(browser);

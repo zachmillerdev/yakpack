@@ -307,6 +307,22 @@ function GamePreview({ slug }: { slug: string }) {
       </div>
     );
   }
+  if (slug === "hivemind") {
+    // Two players who thought alike, with their bets, and one who didn't.
+    return (
+      <div className={styles.hive} aria-hidden="true">
+        <span className={styles.hiveCat}>A pizza topping</span>
+        <div className={styles.hiveAnswers}>
+          <span className={styles.hiveMatch}>
+            Pepperoni <b>+9</b> <b>+4</b>
+          </span>
+          <span>
+            Pineapple <b>7</b>
+          </span>
+        </div>
+      </div>
+    );
+  }
   if (slug === "betcha") {
     // A bidding war: Bob's bid, Cy's higher one, and someone calling it.
     return (

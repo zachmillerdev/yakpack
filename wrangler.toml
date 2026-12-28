@@ -39,6 +39,8 @@ run_worker_first = [
   "/wildcard/*",
   "/betcha",
   "/betcha/*",
+  "/hivemind",
+  "/hivemind/*",
   "/think-twice",
   "/think-twice/*",
 ]
@@ -189,3 +191,12 @@ class_name = "WildcardRoom"
 [[migrations]]
 tag = "v6"
 new_sqlite_classes = ["WildcardRoom"]
+
+# Hivemind rooms: one Durable Object per room code.
+[[durable_objects.bindings]]
+name = "HIVEMIND_ROOMS"
+class_name = "HivemindRoom"
+
+[[migrations]]
+tag = "v7"
+new_sqlite_classes = ["HivemindRoom"]

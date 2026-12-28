@@ -1,0 +1,525 @@
+/* Hivemind's look: honey, with cream cards, dark-brown ink and bets as cells of a honeycomb. Fredoka for titles and
+   numbers. Like the other games, it reuses the shared parts (ui.module.css, the daily sheet), which read these names. */
+.page {
+  --night: #ffd154; /* honey */
+  --field: #fffaf0; /* cards */
+  --field-2: #fffaf0;
+  --line: #eedcae;
+  --chalk: #33230f; /* ink */
+  --muted: #6f5a36;
+  --amber: #33230f; /* buttons and highlights: ink */
+  --amber-soft: #ffe9ae;
+  --on-amber: #ffffff;
+  --good: #33230f; /* the timer */
+  --bad: #c92a2a;
+  --honey: #ffc221;
+  --comb: #ffedbd;
+
+  --f-display: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --f-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "DM Mono", ui-monospace, Menlo, monospace;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  color-scheme: light;
+  color: var(--chalk);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.5;
+  background: var(--night);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+}
+:global(html):has(.page) {
+  background: #ffd154;
+}
+.page a {
+  color: var(--chalk);
+}
+.page input {
+  background: #fff;
+}
+.page :focus-visible {
+  outline: 2px solid transparent;
+  box-shadow:
+    0 0 0 2px var(--field),
+    0 0 0 4px var(--chalk);
+}
+
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.wrap > section {
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────── */
+
+.top {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.back {
+  display: inline-block;
+  margin: -10px -12px 0;
+  padding: 10px 12px;
+  position: relative;
+  z-index: 1;
+  font: 500 0.85rem var(--f-body);
+  text-decoration: none;
+}
+.title {
+  margin: 0;
+  font: 700 clamp(2.6rem, 10vw, 3.4rem) / 1 var(--f-display);
+}
+.title span,
+.mind {
+  color: #b45309;
+}
+.tagline {
+  margin: 6px 0 0;
+}
+.compact .titleRow {
+  display: none;
+}
+.cardTitle {
+  margin: 4px 0 6px;
+  font: 600 1.5rem/1.15 var(--f-display);
+}
+.help ol {
+  padding-left: 1.2em;
+}
+.help li + li {
+  margin-top: 6px;
+}
+.credit {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ── Rooms ────────────────────────────────────────────────────────────── */
+
+.play {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+.roomFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  font-size: 0.9rem;
+}
+.footBtns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Straight on the honey, a card's pale outline can't be seen. */
+.roomFooter,
+.startRow,
+.nextBar {
+  --line: #c99a2e;
+}
+.code {
+  font: 500 1rem var(--f-mono);
+  letter-spacing: 0.15em;
+}
+.bigCode {
+  margin: 2px 0 6px;
+  font: 600 2.6rem/1 var(--f-display);
+  letter-spacing: 0.18em;
+}
+.kicker {
+  display: block;
+  font: 500 0.72rem var(--f-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cardKicker {
+  margin: 0 0 10px;
+}
+.roster {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.roster li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.roster li.you {
+  margin: 0 -10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+}
+.roster li:last-child {
+  border-bottom: 0;
+}
+.rosterName {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.away {
+  opacity: 0.55;
+}
+.tag {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--amber-soft);
+  color: var(--muted);
+  font: 700 0.7rem var(--f-body);
+}
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  margin-bottom: 12px;
+}
+.startRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+}
+.center {
+  text-align: center;
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+  display: inline-block;
+}
+
+/* A cell of the honeycomb, with a bet in it. */
+.hex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--hex, 40px);
+  height: calc(var(--hex, 40px) * 1.12);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--comb);
+  color: var(--chalk);
+  font: 600 calc(var(--hex, 40px) * 0.42) / 1 var(--f-display);
+}
+.hexOn {
+  background: var(--chalk);
+  color: #fff;
+}
+.hexWon {
+  background: var(--honey);
+}
+.hexLost {
+  background: #eee6d5;
+  color: var(--muted);
+}
+
+/* ── A round ──────────────────────────────────────────────────────────── */
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.seconds {
+  font: 600 1.1rem var(--f-display);
+  color: var(--chalk);
+}
+.low {
+  color: var(--bad);
+}
+.category {
+  margin: 14px 0 4px;
+  font: 600 clamp(1.5rem, 7vw, 1.9rem) / 1.15 var(--f-display);
+  overflow-wrap: anywhere;
+}
+.goal {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.answerRow {
+  display: flex;
+  gap: 8px;
+}
+.answerRow input {
+  flex: 1;
+  width: 0;
+}
+.answerRow button {
+  flex: none;
+}
+.betLabel {
+  margin-top: 16px;
+}
+.bets {
+  --hex: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.bet {
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+}
+.bet:hover:not(:disabled) .hex:not(.hexOn) {
+  background: var(--honey);
+}
+.bet:disabled {
+  opacity: 0.32;
+  text-decoration: line-through;
+  cursor: default;
+}
+.note {
+  min-height: 1.5em;
+  margin: 8px 0 -8px;
+  font-weight: 600;
+  color: var(--bad);
+}
+.locked {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+}
+.lockedAnswer {
+  --hex: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lockedAnswer b {
+  min-width: 0;
+  font: 600 1.4rem/1.2 var(--f-display);
+  overflow-wrap: anywhere;
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.who li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.5);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.who li.in {
+  background: var(--field);
+}
+
+/* ── The reveal ───────────────────────────────────────────────────────── */
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.groups > li {
+  animation: rise 0.35s ease-out both;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--chalk);
+  font: 500 1rem var(--f-body);
+  text-align: left;
+}
+button.group {
+  cursor: pointer;
+}
+.scored {
+  border-color: var(--honey);
+  background: #fff6db;
+}
+.picked {
+  border-color: var(--chalk);
+}
+.joinable {
+  border-style: dashed;
+  border-color: var(--muted);
+}
+.groupText {
+  font: 600 1.25rem/1.2 var(--f-display);
+  overflow-wrap: anywhere;
+}
+.ruledOut .groupText {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.givers {
+  --hex: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.giver {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.giver small {
+  font-weight: 500;
+  color: var(--muted);
+}
+.fixes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px 4px;
+}
+.fixes p {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.small {
+  padding: 9px 14px;
+}
+.missed,
+.hint {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.nextBar {
+  text-align: center;
+}
+.nextBar p {
+  margin: 0;
+  font-weight: 600;
+}
+.nextBar button {
+  min-width: 220px;
+}
+
+/* ── Scores ───────────────────────────────────────────────────────────── */
+
+.standings {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.standings li {
+  display: grid;
+  grid-template-columns: 22px 12px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  --score-width: 1.5em;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.standings li:last-child {
+  border-bottom: 0;
+}
+.standings small {
+  display: block;
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.place {
+  font: 500 0.85rem var(--f-mono);
+  color: var(--muted);
+}
+.pts {
+  font: 600 1.3rem var(--f-display);
+}
+.winner {
+  margin: 0;
+  font: 600 clamp(1.5rem, 7vw, 1.9rem) / 1.15 var(--f-display);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+
+/* A phone: Next stays at the bottom of the screen. */
+@media (max-width: 680px) {
+  .play section[class*="panel"] {
+    padding: 16px;
+  }
+  .nextBar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin: 0 -16px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(255, 209, 84, 0.94);
+    border-top: 1px solid #e8b52f;
+  }
+  .nextBar button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .groups > li {
+    animation: none;
+  }
+}

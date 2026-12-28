@@ -20,6 +20,11 @@ export const LOGOS: Record<RoomGameSlug, ReactNode> = {
       Bet<span>cha</span>
     </>
   ),
+  hivemind: (
+    <>
+      Hive<span>mind</span>
+    </>
+  ),
   wildcard: (
     <>
       Wild<span>card</span>

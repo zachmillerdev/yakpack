@@ -17,6 +17,7 @@ The rules and data, in `src/`:
 - Dibs (`games/dibs/`): `solver.test.ts`, finding words in a grid; `settings.test.ts`, points; `data.test.ts`, the word list and theme words (the build checks every grid's rules itself).
 - Offside (`games/offside/data.test.ts`): well-known players against their real numbers, the rounds and scoring.
 - Betcha (`games/betcha/categories.test.ts`): checking answers and the schedule of face-offs.
+- Hivemind (`games/hivemind/rules.test.ts`): which answers are the same, scoring, the host's fixes and the bets left; that the categories are all different.
 - Think Twice (`games/think-twice/puzzles.test.ts`): the home page's puzzle count.
 - `lib/daily/daily.test.ts`: days in Chicago time, picking a day's items (no repeats, no group twice), Top % and the curve.
 - Wildcard (`games/wildcard/data.test.ts`): the real animal list (the ways people type an animal, what mustn't count, tiers and suits).
@@ -59,6 +60,7 @@ These test the screens, the rooms (real WebSockets between players) and the Work
 - `her-name.spec.ts`: a Daily roll call through all 3 rounds (two women from the round's category, one already named, one from outside it, a made-up name, then Give up) to its results; and Name them all, whose list is still there after a reload. There are no rooms. Categories are random, so the tests read the list of women the browser downloads and name women from it.
 - `offside.spec.ts`: two players in a room through 3 rounds (Ann's pick hidden from Bob until both are in, then the reveal) to the final standings and its results page; and a Daily lineup of 5 picks to its results. Rounds are random, so players are picked from the list's suggestions; whether a pick fits the rule is left to the unit tests.
 - `betcha.spec.ts`: two players through a 2-round game (two face-offs): a bid and a "Prove it!", then a raise and the call, each time naming just enough (after an answer that isn't on the list, in a listed category), so it ends early as "Proved it", to the winner. Rooms only. Categories are random, so the test reads each face-off's category from the room's WebSocket and names answers from its list (or, in an open one, answers we know are right, so no judging).
+- `hivemind.spec.ts`: a 5-round game to the final standings: a match, the host joining, splitting and ruling out answers, bets used once, and a third player who joins late.
 - `results.spec.ts`: a results page tells a game that isn't there from one it couldn't load.
 - `think-twice.spec.ts`: a puzzle answered and graded (the test answers `/api/grade` itself, so Claude isn't called), a hint, giving up, and progress kept after a reload.
 - `sound.spec.ts`: Slice's music, listened to on its way to the speaker, plays on when the page is hidden on a computer, and stops and comes back on a phone.

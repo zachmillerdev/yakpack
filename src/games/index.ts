@@ -25,6 +25,7 @@ const PAGES: Record<GameSlug, GamePage> = {
   ballpark: { Component: lazyPage(() => import("./ballpark/Ballpark")) },
   dibs: { Component: lazyPage(() => import("./dibs/Dibs")) },
   betcha: { Component: lazyPage(() => import("./betcha/Betcha")) },
+  hivemind: { Component: lazyPage(() => import("./hivemind/Hivemind")) },
   wildcard: { Component: lazyPage(() => import("./wildcard/Wildcard")) },
   "her-name": { Component: lazyPage(() => import("./her-name/HerName")) },
   offside: { Component: lazyPage(() => import("./offside/Offside")) },
