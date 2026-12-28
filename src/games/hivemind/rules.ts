@@ -47,7 +47,7 @@ function lettersOf(text: string): string {
     .toLowerCase()
     .replace(/&/g, " and ")
     // (And the hidden marks some emoji have.)
-    .replace(/['’.\ufe0f\u20e3]/g, "")
+    .replace(/['’.]|\ufe0f|\u20e3/gu, "")
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim();
   const words = plain.replace(/^(a|an|the|my|your|some) (?=.)/, "").split(" ");
