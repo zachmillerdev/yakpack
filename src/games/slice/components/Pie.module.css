@@ -426,19 +426,19 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 8px;
-    padding: 3px 0 3px 56px;
+    padding: 2px 0 2px 56px;
     line-height: 1.22;
   }
 
   .fit .foundPts,
   .fit .foundRow .swatch {
     position: absolute;
-    top: 3px;
+    top: 2px;
     left: 0;
   }
 
   .fit .foundRow .swatch {
-    top: 5px;
+    top: 4px;
     left: 32px;
   }
 
