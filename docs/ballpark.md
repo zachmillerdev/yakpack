@@ -33,7 +33,7 @@ The country and president questions (and the old language ones) are answered by 
 
 ## Rooms
 
-- A question has no scoreboard, so it fits on the screen. Once you've locked in, you see who everyone's waiting on, and the standings after the reveal have everyone's guess and points.
+- A question has no scoreboard, so it fits on the screen. Once you've locked in, you see who everyone's waiting on, and the standings after the reveal have everyone's guess and points. The last question's are on the final standings.
 - A question ends when everyone has answered or when the timer runs out. With no time limit, the host can remove a player who's stopped answering.
 - After a game, once everyone's tapped Play again, the next one starts with the same settings; the host's Change settings goes back to the lobby.
 - **On a TV** (`components/Tv.tsx`): the TV shows each question big, its clock and who's locked in (never what they guessed), then the reveal as a stadium scoreboard: "? ? ?" for a moment (`LIGHT_UP_MS`), then the answer lights up over everyone's guess, hit, points and total, ranked by total, with why that's the answer and its source along the bottom (phones leave those out). Then the final standings. It plays the room's sounds (someone joining, a question starting, the answer lighting up, with a home run's fanfare if anyone hit one, the last 5 seconds' ticks while anyone's still to lock in, and the winner); phones play only their own (locking in, their at-bat, how they finished). No music. Phones show your at-bat, the answer and what you scored.

@@ -90,9 +90,10 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
       }
       case "next": {
         if (!isHost || (room.phase !== "reveal" && room.phase !== "scores")) return false;
-        if (room.phase === "reveal") room.phase = "scores";
-        else if (room.index + 1 < room.categories.length) this.ask(room.index + 1);
-        else room.phase = "over";
+        // The last round's points go up on the final standings.
+        if (room.index + 1 >= room.categories.length) room.phase = "over";
+        else if (room.phase === "reveal") room.phase = "scores";
+        else this.ask(room.index + 1);
         break;
       }
       case "lobby": {
@@ -213,7 +214,7 @@ export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
       mine: null,
       bets: [],
       answers:
-        room.phase === "reveal" || room.phase === "scores"
+        room.phase === "reveal" || room.phase === "scores" || room.phase === "over"
           ? answers.map((a) => ({ ...a, name: byId.get(a.playerId)?.name ?? "Someone", color: byId.get(a.playerId)?.color ?? 0 }))
           : [],
       missed: room.phase === "reveal" ? (room.missed ?? []) : [],

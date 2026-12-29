@@ -12,6 +12,7 @@ import SuitIcon from "./SuitIcon";
 import { CategoryCard } from "./RoundParts";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import RoomFooter from "../../../lib/rooms/RoomFooter";
+import BusyButton from "../../../lib/ui/BusyButton";
 import { useTicks } from "../../../lib/useTicks";
 import { keepAwake, play, prepare, type SoundName } from "../../../lib/sound";
 import ui from "../../../lib/ui/ui.module.css";
@@ -102,6 +103,8 @@ export default function Hand({ day, onExit, onFinished }: DailyRoomProps) {
   const [progress, setProgressState] = useState<Progress | null>(() => loadProgress(day));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<"failed" | "saved" | null>(null);
+  /** On the way to the results. */
+  const [leaving, setLeaving] = useState(false);
   const [typed, setTyped] = useState("");
   const [miss, setMiss] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
@@ -251,7 +254,9 @@ export default function Hand({ day, onExit, onFinished }: DailyRoomProps) {
       setSaving(null);
       return void save(progress, answers);
     }
-    setProgress(null);
+    // This screen stays until the results are here.
+    setLeaving(true);
+    saveProgress(day, null);
     onFinished();
   };
 
@@ -337,15 +342,16 @@ export default function Hand({ day, onExit, onFinished }: DailyRoomProps) {
           ) : (
             <>
               {last && saving === "failed" && <p className={ui.error}>Couldn't save your hand. Check your connection.</p>}
-              <button
+              <BusyButton
                 className={`${ui.btn} ${ui.primary} ${styles.full} ${styles.nextBtn}`}
                 type="button"
+                busy={leaving}
                 disabled={last && saving === null}
                 onClick={next}
                 autoFocus={focusOnLoad()}
               >
                 {!last ? "Next round" : saving === null ? "Saving…" : saving === "failed" ? "Try again" : "See your results"}
-              </button>
+              </BusyButton>
               <p className={`${styles.soFar} ${answer ? styles.afterFlip : ""}`}>
                 <span ref={totalBox} className={`${styles.total} ${answer && !jackpot ? styles.totalTick : ""}`}>
                   {!answer ? (

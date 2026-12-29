@@ -8,21 +8,28 @@
 .bar button {
   min-width: 220px;
 }
-/* A phone, either way up: it stays at the bottom of the screen. */
+/* A phone, either way up: it's always at the bottom of the screen, like the ready bar (Ready.module.css), so the
+   button's in the same place on every screen. (A parent that moves would hold it in place there instead.) */
 @media (max-width: 680px), (max-height: 480px) {
   .bar {
-    position: sticky;
+    position: fixed;
+    left: 0;
+    right: 0;
     bottom: 0;
     z-index: 20;
-    margin: 0 -16px;
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     background: var(--night); /* solid: what scrolls under it would show through its text and button */
     border-top: 1px solid var(--line);
+  }
+  /* Room at the end of the page, so the bar doesn't cover it. */
+  [class*="_page_"]:has(.bar) {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
   }
 }
 @media (max-width: 680px) {
   .bar button {
     width: 100%;
+    min-height: 46px;
   }
 }
 /* Over a game's scenery (lib/ui/Scenery.tsx), something solid behind "Waiting for…". */

@@ -1,19 +1,16 @@
-// A round's reveal in a Wildcard room: the cards flip, then the standings.
+// A round's reveal in a Wildcard room: the cards flip, each player's total under theirs, then the host moves on.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { RoomView } from "../protocol";
 import { tierOfPoints } from "../settings";
 import { FAST, revealMs, useReveal } from "../lib/reveal";
 import { isPending } from "../../../lib/rooms/predict";
-import BusyButton from "../../../lib/ui/BusyButton";
+import NextBar from "../../../lib/rooms/NextBar";
 import { TvIcon } from "../../../lib/rooms/tv/TvCard";
 import PlayingCard from "./PlayingCard";
-import ui from "../../../lib/ui/ui.module.css";
 import r from "./Room.module.css";
-import { focusOnLoad } from "../../../lib/focusOnLoad";
-import { Standings } from "./Standings";
 import { RoundHead, Seat, type Pending, type Send, seats, stillMotion } from "./roomParts";
 
-/** How long the host waits past the TV's reveal for it to say it's done, before the standings come on anyway. */
+/** How long the host waits past the TV's reveal for it to say it's done, before Next comes on anyway. */
 const TV_LATE_MS = 5_000;
 
 /** With a TV: false until the TV has finished its reveal (or should have, a while ago: it's gone, say). */
@@ -46,68 +43,24 @@ export function Reveal({
   const tvDone = useTvDone(room);
   // Without a TV, each phone plays the reveal (and its sounds); with one, phones wait for it.
   const reveal = useReveal(room, !tv);
-  // Without a TV, the cards stay up until you go on to the standings.
-  const [toStandings, setToStandings] = useState(false);
-  const done = tv ? tvDone : toStandings;
-  const host = room.players.find((p) => p.isHost);
   const last = room.index + 1 >= room.count;
-  // Playing alone, there's nobody to stand against: straight on to the next round.
-  const solo = room.players.length === 1;
-
-  if (!done)
-    return (
-      <>
-        <RoundHead room={room} />
-        {tv ? (
-          <p className={r.watchTv}>
-            <TvIcon />
-            Watch the TV
-          </p>
-        ) : (
-          <>
-            <CardTable room={room} you={you} flipped={reveal.flipped} latest={reveal.latest} />
-            {reveal.allFlipped &&
-              (solo && isHost ? (
-                <BusyButton
-                  className={`${ui.btn} ${ui.primary} ${r.wide}`}
-                  type="button"
-                  busy={isPending(pending, "next")}
-                  onClick={() => send({ type: "next" })}
-                  autoFocus={focusOnLoad()}
-                >
-                  {last ? "See the winner" : "Next round"}
-                </BusyButton>
-              ) : (
-                <button
-                  className={`${ui.btn} ${ui.primary} ${r.wide}`}
-                  type="button"
-                  onClick={() => setToStandings(true)}
-                  autoFocus={focusOnLoad()}
-                >
-                  See standings
-                </button>
-              ))}
-          </>
-        )}
-      </>
-    );
 
   return (
     <>
       <RoundHead room={room} />
-      <Standings room={room} you={you} title="Standings" answers />
-      {isHost ? (
-        <BusyButton
-          className={`${ui.btn} ${ui.primary} ${r.wide}`}
-          type="button"
-          busy={isPending(pending, "next")}
-          onClick={() => send({ type: "next" })}
-          autoFocus={focusOnLoad()}
-        >
-          {last ? "See the winner" : "Next round"}
-        </BusyButton>
+      {tv ? (
+        <p className={r.watchTv}>
+          <TvIcon />
+          Watch the TV
+        </p>
       ) : (
-        <p className={r.waiting}>Waiting for {host?.name ?? "the host"}…</p>
+        <CardTable room={room} you={you} flipped={reveal.flipped} latest={reveal.latest} />
+      )}
+      {/* Once every card's up, with its player's total under it. */}
+      {(tv ? tvDone : reveal.allFlipped) && (
+        <NextBar className={r.nextBar} room={room} isHost={isHost} busy={isPending(pending, "next")} onNext={() => send({ type: "next" })}>
+          {last ? "See the winner" : "Next round"}
+        </NextBar>
       )}
     </>
   );

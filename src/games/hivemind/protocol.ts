@@ -13,7 +13,7 @@ export interface Settings {
   seconds: (typeof ANSWER_SECONDS)[number];
 }
 
-/** lobby → round (everyone answers and bets) → reveal (the host has the final say on who scores) → scores (the points go up) → … → over (the standings). */
+/** lobby → round (everyone answers and bets) → reveal (the host has the final say on who scores) → scores (the points go up) → … → over (the last round's go up, on the final standings). */
 export type Phase = "lobby" | "round" | "reveal" | "scores" | "over";
 
 export interface PublicPlayer {
@@ -45,7 +45,7 @@ export interface RoomView {
   /** While answering: what you've locked in, and the bets you have left (this round's still among them). */
   mine: { text: string; bet: number } | null;
   bets: number[];
-  /** From the reveal to the next round: everyone's answers, with whose they are (someone who's left isn't in `players`). */
+  /** From the reveal to the next round (the last one's stay at the end): everyone's answers, with whose they are (someone who's left isn't in `players`). */
   answers: (Answer & { name: string; color: number })[];
   /** At the reveal: who didn't answer (not someone who's only joined since). */
   missed: string[];

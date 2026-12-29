@@ -282,7 +282,7 @@ test("Her name: ten women in each round of the Daily roll call", async ({ page }
     }
     await play.look(`round-${round + 1}-named`);
     await page.getByRole("button", { name: "Give up" }).click();
-    await expect(page.getByText("Time's up!")).toBeVisible();
+    await expect(page.getByText("Round over")).toBeVisible();
     await play.look(`round-${round + 1}-over`);
   }
   await page.getByRole("button", { name: "See your results" }).click();

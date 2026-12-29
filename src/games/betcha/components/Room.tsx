@@ -85,7 +85,10 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {/* Each step slides in (keyed, so it plays again for each face-off's step). */}
       {ctx && room.phase !== "lobby" && room.phase !== "over" && (
-        <div key={`${fo!.index}:${ending ? "naming" : stepOf(room.phase)}`} className={styles.step}>
+        <div
+          key={`${fo!.index}:${ending ? "naming" : stepOf(room.phase)}`}
+          className={`${styles.step} ${stepOf(room.phase) === "end" && !ending ? styles.stepStill : ""}`}
+        >
           {room.phase === "intro" && <Intro {...ctx} />}
           {room.phase === "bidding" && <Bidding {...ctx} />}
           {room.phase === "betting" && <Betting {...ctx} />}
@@ -95,7 +98,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
         </div>
       )}
       {room.phase === "over" && (
-        <div className={`${styles.step} ${styles.stepOver}`}>
+        <div className={`${styles.step} ${styles.stepStill}`}>
           <Over room={room} you={you} send={send} />
         </div>
       )}

@@ -234,6 +234,11 @@
   color: var(--muted);
 }
 
+/* At the end: who's ready for another game. */
+.readyCol {
+  width: 1.6em;
+}
+
 .outOf {
   font-size: 0.72rem;
   color: var(--muted);
@@ -246,7 +251,8 @@
 @media (max-width: 680px) {
   /* Phones: just the points, without "/500", and guesses without their unit (the answer above has it). */
   .outOf,
-  .unitWide {
+  .unitWide,
+  .wideOnly {
     display: none;
   }
 

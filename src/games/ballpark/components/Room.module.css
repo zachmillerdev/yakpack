@@ -75,6 +75,30 @@
   color: var(--amber);
 }
 
+/* On a phone, the medal's beside it, so 8 players' standings fit under it. */
+@media (max-width: 680px) {
+  .final {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+  }
+
+  .yourMedal {
+    display: flex;
+    margin: 0;
+  }
+
+  .yourMedal svg {
+    height: 48px;
+    width: auto;
+  }
+
+  .winner {
+    margin: 0;
+  }
+}
+
 /* "Waiting on Bob, Dee", under your locked-in guess, over a piece of bar per player. */
 .lockedIn {
   margin-top: 14px;

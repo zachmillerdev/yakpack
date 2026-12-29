@@ -32,7 +32,7 @@ The judge is the host, or when the host is naming, the first player sitting out,
 
 ## 6. Result
 
-"Time's up!" (or "Got 'em!") for a moment (`ENDING_MS`), then a "Proved it" or "All talk" stamp. Made it: they score their bid. Fell short: the caller scores it. Then the host's Next.
+"Time's up!" (or "Got 'em!") for a moment (`ENDING_MS`), then a "Proved it" or "All talk" stamp. Made it: they score their bid. Fell short: the caller scores it. Then the host's Next, at the bottom of a phone's screen.
 
 ## TVs, sound and leaving
 

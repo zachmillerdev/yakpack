@@ -64,18 +64,17 @@ test("two players play a room from the lobby to the final score", async ({ brows
     for (const page of [ann, bob]) await expect(page.getByText("Answer", { exact: true })).toBeVisible();
     await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
     if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
+    // The last question's standings are the final ones.
+    if (round === 5) break;
     await ann.getByRole("button", { name: "See standings" }).click();
     for (const page of [ann, bob]) await expect(page.getByRole("table")).toContainText("Bob");
     if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Standings");
-    if (round < 5) await ann.getByRole("button", { name: "Next question" }).click();
-    else
-      await ann
-        .getByRole("button", { name: /final|results|scores/i })
-        .first()
-        .click();
+    await ann.getByRole("button", { name: "Next question" }).click();
   }
+  await ann.getByRole("button", { name: "See final results" }).click();
 
   for (const page of [ann, bob]) await expect(page.getByRole("heading", { name: /wins!|You win!|tie!/ })).toBeVisible();
+  for (const page of [ann, bob]) await expect(page.getByRole("table")).toContainText("Last guess");
   for (const page of [ann, bob]) await checkLayout(page, "Final");
   // Another game needs everyone too: Ann waits for Bob, who has no settings to change.
   await expect(bob.getByRole("button", { name: "Change settings" })).toHaveCount(0);

@@ -2,6 +2,7 @@
 // the lists of players, and the 3-2-1 once everyone's ready. With too few players for the game, it's off.
 import type { ReactNode } from "react";
 import type { ReadyCheck } from "./protocol";
+import { useSettled } from "./NextBar";
 import { useTap } from "../useTap";
 import { useTicks } from "../useTicks";
 import { useNow } from "./useRoomSocket";
@@ -88,8 +89,10 @@ interface Props {
 export function ReadyBar({ room, you, send, again, className = "", center }: Props) {
   const check = room.ready;
   const ready = !!check?.ready.includes(you);
-  const tap = useTap(() => send({ type: "ready", ready: !ready }));
-  const settings = useTap(() => send({ type: "lobby" }));
+  // After a game it's where the last screen's button was: a double tap on that isn't for this one.
+  const settled = useSettled() || !again;
+  const tap = useTap(() => settled && send({ type: "ready", ready: !ready }));
+  const settings = useTap(() => settled && send({ type: "lobby" }));
   if (!check) return null;
   const count = countOf(check);
   const few = tooFew(check);
@@ -108,17 +111,17 @@ export function ReadyBar({ room, you, send, again, className = "", center }: Pro
         </p>
         <div className={styles.buttons}>
           {ready && !few ? (
-            <button className={`${ui.btn} ${styles.done}`} type="button" aria-pressed="true" {...tap}>
+            <button className={`${ui.btn} ${styles.done}`} type="button" aria-pressed="true" aria-disabled={!settled || undefined} {...tap}>
               <Mark ready />
               You're ready
             </button>
           ) : (
-            <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={few} {...tap}>
+            <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={few} aria-disabled={!settled || undefined} {...tap}>
               {again ? "Play again" : few ? "Start game" : "I'm ready"}
             </button>
           )}
           {again && isHost && (
-            <button className={ui.btn} type="button" {...settings}>
+            <button className={ui.btn} type="button" aria-disabled={!settled || undefined} {...settings}>
               Change settings
             </button>
           )}
