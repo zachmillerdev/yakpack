@@ -213,10 +213,10 @@ describe("friend requests", () => {
       return `${res.status} ${await res.text()}`;
     };
     expect(await ask(code)).toBe(await ask("ZZZZ"));
-    const answers = [];
-    for (let i = 0; i < 70; i++) answers.push((await ask("ZZZZ")).slice(0, 3));
-    expect(answers).toContain("429");
-    expect((await ask(code)).slice(0, 3)).toBe("429");
+    // 60 a minute, counted afresh as each minute of the clock starts: enough tries to run out even if one starts midway.
+    let stopped = false;
+    for (let i = 0; i < 130 && !stopped; i++) stopped = (await ask("ZZZZ")).startsWith("429") && (await ask(code)).startsWith("429");
+    expect(stopped).toBe(true);
   });
 
   test("everyone at one address has their own share of requests", async () => {
@@ -232,9 +232,10 @@ describe("friend requests", () => {
           env,
         )
       ).status;
-    const anns = [];
-    for (let i = 0; i < 35; i++) anns.push(await send(annUser));
-    expect(anns).toContain(429);
+    // 30 a minute each, and a new minute may start midway (as above).
+    let last = 0;
+    for (let i = 0; i < 70 && last !== 429; i++) last = await send(annUser);
+    expect(last).toBe(429);
     expect(await send(bobUser)).toBe(200);
   });
 
