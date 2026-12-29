@@ -286,6 +286,13 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Two long names side by side on a small phone. */
+@media (max-width: 400px) {
+  .who {
+    gap: 5px;
+    font-size: 0.88rem;
+  }
+}
 .whoRight {
   flex-direction: row-reverse;
 }
@@ -467,6 +474,7 @@
   border-radius: 18px;
   padding: 14px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long name wraps, instead of widening it past the card */
   gap: 10px;
 }
 .betCard h3 {
@@ -476,7 +484,7 @@
 }
 .two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .page .grape {
@@ -484,6 +492,7 @@
   border-color: var(--grape);
   color: #fff;
   box-shadow: 0 3px 0 #3d2a99;
+  padding-inline: 8px;
   white-space: normal;
   line-height: 1.2;
 }

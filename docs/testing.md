@@ -61,6 +61,7 @@ These test the screens, the rooms (real WebSockets between players) and the Work
 - `offside.spec.ts`: two players in a room through 3 rounds (Ann's pick hidden from Bob until both are in, then the reveal) to the final standings and its results page; and a Daily lineup of 5 picks to its results. Rounds are random, so players are picked from the list's suggestions; whether a pick fits the rule is left to the unit tests.
 - `betcha.spec.ts`: two players through a 2-round game (two face-offs): a bid and a "Prove it!", then a raise and the call, each time naming just enough (after an answer that isn't on the list, in a listed category), so it ends early as "Proved it", to the winner. Rooms only. Categories are random, so the test reads each face-off's category from the room's WebSocket and names answers from its list (or, in an open one, answers we know are right, so no judging).
 - `hivemind.spec.ts`: a 5-round game to the final standings: a match, the host's rulings, bets used once, and a third player who joins late.
+- `long-names.spec.ts`: full rooms of the longest names people have, on a small phone and a TV: nothing splits, sticks out or runs off the screen.
 - `results.spec.ts`: a results page tells a game that isn't there from one it couldn't load.
 - `think-twice.spec.ts`: a puzzle answered and graded (the test answers `/api/grade` itself, so Claude isn't called), a hint, giving up, and progress kept after a reload.
 - `sound.spec.ts`: Slice's music, listened to on its way to the speaker, plays on when the page is hidden on a computer, and stops and comes back on a phone.
@@ -75,7 +76,7 @@ Rooms' countdowns (the 3-2-1s, and Betcha's intro) last half a second here, and 
 
 Four run at a time (`workers`; fewer in Safari's engine). Traces aren't recorded normally, since that slows every test down: to look into a failure, run that test again with `npm run e2e -- e2e/<file> --trace on`, then `npx playwright show-trace test-results/<test>/trace.zip` steps through it. In GitHub Actions, the `e2e` job runs them, tries a failed test once more with a trace, and keeps the report and traces for 7 days if it fails again.
 
-`checkLayout` (`e2e/layout.ts`) looks over a screen for what's easy to miss by eye: buttons side by side of different heights, rows out of line, and text that's cut off or runs off the screen. Each room game's test calls it on its main screens, so a new game's test should too. It can't tell whether a screen looks good, so still look at it full size.
+`checkLayout` (`e2e/layout.ts`) looks over a screen for what's easy to miss by eye: buttons side by side of different heights, buttons sticking out of their box, rows out of line, words split over two lines, and text that's cut off or runs off the screen. Each room game's test calls it on its main screens, so a new game's test should too. It can't tell whether a screen looks good, so still look at it full size.
 
 `scripts/css-classes.test.mjs` (`npm test`) fails when a component names a CSS class that doesn't exist, which is otherwise silent.
 

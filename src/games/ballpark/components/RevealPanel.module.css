@@ -275,6 +275,17 @@
   .board td {
     font-size: 0.92rem;
   }
+
+  .short {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 400px) {
+  .board th,
+  .board td {
+    padding-inline: 3px;
+  }
 }
 
 .you td {

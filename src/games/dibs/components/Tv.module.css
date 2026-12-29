@@ -58,12 +58,12 @@
 .lobbyPlayers li {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 16px;
+  gap: 7px;
+  padding: 7px 12px; /* four of the longest names to a row */
   border: 1.5px solid var(--edge);
   border-radius: 999px;
   background: var(--field);
-  font: 600 1.25rem var(--f-body);
+  font: 600 1.15rem var(--f-body);
 }
 
 .tag {
@@ -130,19 +130,19 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
 }
 
 .counts li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
+  gap: 8px;
+  padding: 10px 14px;
   border: 1.5px solid var(--edge);
   border-radius: 999px;
   background: var(--field);
-  font: 600 1.3rem var(--f-body);
+  font: 600 1.2rem var(--f-body);
 }
 
 .counts b {

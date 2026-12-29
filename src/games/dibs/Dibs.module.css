@@ -399,6 +399,11 @@
 .away {
   opacity: 0.55;
 }
+@media (max-width: 400px) {
+  .player {
+    gap: 7px;
+  }
+}
 .playerName {
   flex: 1;
   min-width: 0;
@@ -542,6 +547,7 @@
 /* A theme word's message: gold, with the word in white. */
 .message.messageTheme {
   background: var(--gold);
+  color: var(--chalk);
 }
 .messageTheme .messageWord {
   background: #fff;

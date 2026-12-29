@@ -258,6 +258,11 @@
   font: 700 0.75rem var(--f-body);
 }
 
+/* The date beside it wraps instead of running under it. */
+.topicsChip + .rollCallHead .kicker {
+  padding-right: 72px;
+}
+
 .rollCallHead {
   display: flex;
   align-items: center;

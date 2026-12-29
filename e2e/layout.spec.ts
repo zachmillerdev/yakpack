@@ -17,6 +17,12 @@ for (const [name, html, says] of [
     /cut off at the top or bottom/,
   ],
   ["text wider than its button", button("Change settings", "width: 50px; white-space: nowrap"), /wider than its button/],
+  ["a word split over two lines", "<div style='width: 60px; overflow-wrap: anywhere'>Wwwwwwww</div>", /"Wwwwwwww" is split over two lines/],
+  [
+    "a button that sticks out",
+    `<div style="width: 80px; background: gold">${button("Betcha", "width: 100px")}</div>`,
+    /"Betcha" sticks out/,
+  ],
   ["a page that's too wide", "<div style='width: 3000px'>Wide</div>", /too wide/],
 ] as const)
   test(`notices ${name}`, async ({ page }) => {
