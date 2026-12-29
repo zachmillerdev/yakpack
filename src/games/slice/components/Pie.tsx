@@ -186,9 +186,10 @@ export function AnswerList({ answers, remaining, players, revealed, tv = false }
 
 /**
  * The answers found so far, while a category's being played: points first, so the points, colors and names all line
- * up on the left, then how many are still to find. The newest find is highlighted. The wrong guesses go under all
- * this (Room's MissChips). On wide screens the big pie sits
- * beside all this (Room); on phones a small pie sits in the top right corner and the answers wrap around it.
+ * up on the left, then how many are still to find. The newest find is first, where a phone's keyboard doesn't cover it,
+ * and highlighted (the pie still grows clockwise). The wrong guesses go under all this (Room's MissChips). On wide
+ * screens the big pie sits beside all this (Room); on phones a small pie sits in the top right corner and the answers
+ * wrap around it.
  */
 export function PlayAnswers({
   answers,
@@ -207,8 +208,8 @@ export function PlayAnswers({
       <div className={styles.smallPie} data-small-pie>
         <Pie answers={answers} remaining={remaining} players={players} small />
       </div>
-      <ol className={styles.found}>
-        {answers.map((a) => (
+      <ol className={styles.found} aria-label="Answers found">
+        {[...answers].reverse().map((a) => (
           <AnswerRow key={a.id} a={a} byId={byId} showBy={players.length > 1} newest={a.id === newest} cut />
         ))}
         {remaining > 0 && (
