@@ -3,6 +3,7 @@
 // so what's on screen is the same every time, and long.
 import { expect, type Browser, type Page } from "@playwright/test";
 import type { RoomView as BallparkRoom } from "../src/games/ballpark/protocol";
+import type { RoomView as DibsRoom } from "../src/games/dibs/protocol";
 import type { RoomView as HivemindRoom } from "../src/games/hivemind/protocol";
 import type { RoomView as OffsideRoom } from "../src/games/offside/protocol";
 import type { RoomView as SliceRoom } from "../src/games/slice/protocol";
@@ -179,4 +180,30 @@ test("Hivemind: matching answers, for the host and everyone else", async ({ brow
   };
   await fits(await open(browser, "hivemind", hivemind), "The host's tiles", "Done");
   await fits(await open(browser, "hivemind", hivemind, "p1"), "Everyone else's", "Samantha is matching answers");
+});
+
+test("Dibs: the final standings", async ({ browser }) => {
+  const letters = "CODEISBRBDERLEORYEUOUATFS";
+  const dibs: DibsRoom = {
+    ...shared,
+    phase: "over",
+    settings: { mode: "share", size: 5, seconds: 60 },
+    grid: { letters, size: 5, theme: "food", themeWords: ["beef"], words: ["beef", "blueberry"], hidden: "blueberry" },
+    claims: [{ word: "blueberry", by: "p0", also: ids.slice(1), points: 20, theme: true, hidden: true }],
+    startsAt: null,
+    hiddenBy: "p0",
+    missed: ["edible", "berry", "beer", "feta", "rye"].map((word) => ({ word, points: 8, theme: true })),
+    revealSkipped: true,
+    revealFast: false,
+    revealDone: false,
+    ready: { min: 2, ready: ids.slice(1, 4), waiting: [ids[0]!, ...ids.slice(4)], startsAt: null },
+  };
+  const page = await open(browser, "dibs", dibs);
+  await expect(page.getByRole("heading", { name: "You 🏆" })).toBeVisible();
+  // Everyone, and the button to play again, are in sight. A computer has room for the grid and the words too.
+  const phone = test.info().project.name === "phone";
+  await expect(page.getByRole("listitem").filter({ hasText: "Dominick" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Play again" })).toBeInViewport({ ratio: 1 });
+  if (!phone) await expect(page.getByRole("button", { name: "All words →" })).toBeInViewport({ ratio: 1 });
+  await checkLayout(page, "Final standings");
 });

@@ -1,0 +1,84 @@
+/* The end of a round in a room (Over.tsx): the standings, then the words nobody found, beside the grid. */
+.over {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+.title {
+  margin: 0 0 8px;
+  font: 800 1.7rem / 1.2 var(--f-display);
+}
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rows > li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.rows .mine {
+  background: var(--amber-soft);
+}
+.place {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.name {
+  min-width: 0;
+}
+.points {
+  font-weight: 800;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.ready {
+  margin-top: 14px;
+}
+.best {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.bestLabel {
+  margin-top: 10px;
+}
+.bestWord {
+  font: 800 1.4rem / 1.1 var(--f-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.finders {
+  font-weight: 600;
+  color: var(--muted);
+}
+.missed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* One column: the grid comes before the words nobody found. */
+@media (max-width: 720px) {
+  .over {
+    grid-template: none / minmax(0, 1fr);
+  }
+  .best {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}

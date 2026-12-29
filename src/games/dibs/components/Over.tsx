@@ -1,100 +1,87 @@
 // The end of a round in a Dibs room: who won, and all its words.
-import type { RoomView } from "../protocol";
+import type { PublicPlayer, RoomView } from "../protocol";
 import { HIDDEN_POINTS } from "../settings";
 import { getTheme } from "../themes";
 import Grid from "./Grid";
 import { findPath } from "../solver";
 import Words from "./Words";
-import { hiddenFinders, shareLine } from "../lib/finders";
+import { hiddenFinders, nameList, shareLine } from "../lib/finders";
 import { ReadyBar, ReadyScore } from "../../../lib/rooms/Ready";
 import WordLists from "./WordLists";
+import Medal from "../../../lib/ui/Medal";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Dibs.module.css";
+import o from "./Over.module.css";
 import { type Send, dot } from "./roomParts";
 
-const MEDALS = ["🥇", "🥈", "🥉"];
+/** "You 🏆", "Ann and Bob 🏆" in a tie. */
+function winnerLine(ranked: PublicPlayer[], you: string): string {
+  const top = ranked[0]?.score ?? 0;
+  if (!top) return "Nobody scored";
+  const winners = ranked.filter((p) => p.score === top);
+  return `${winners.length > 2 ? `${winners.length}-way tie` : nameList(winners.map((p) => (p.id === you ? "You" : p.name)))} 🏆`;
+}
 
 /**
- * The end of a round: a winner card (the theme, who won, the standings and what's next), then the grid with the hidden
- * word traced, and the best words nobody called dibs on.
+ * The end of a round: the standings, with what's next, beside the grid with the best word traced (under them on a
+ * phone), and the best theme words nobody found.
  */
 export function Over({ room, you, send, onAllWords }: { room: RoomView; you: string; send: Send; onAllWords: () => void }) {
   const grid = room.grid;
   const ranked = [...room.players].sort((a, b) => b.score - a.score);
-  const top = ranked[0];
-  const tie = ranked.length > 1 && ranked[1].score === top?.score;
   const finders = hiddenFinders(room, you);
   const theme = grid ? getTheme(grid.theme) : undefined;
   const share = room.settings.mode === "share";
-  let place = 0;
   return (
-    <div className={styles.column}>
-      <section className={`${ui.panel} ${styles.winnerCard}`}>
-        {grid && (
-          <span className={styles.themeBadge}>
-            <span aria-hidden="true">{theme?.emoji}</span> {theme?.title ?? grid.theme}
-          </span>
-        )}
-        <h2 className={styles.overTitle}>
-          {!top || top.score === 0 ? (
-            "Time!"
-          ) : tie ? (
-            <span className={styles.nowrap}>It's a tie! 🎉</span>
-          ) : (
-            <>
-              {top.id === you ? "You" : top.name} <span className={styles.nowrap}>{top.id === you ? "win" : "wins"}! 🎉</span>
-            </>
-          )}
-        </h2>
-        <ol className={`${styles.standings} ${styles.winnerList}`}>
-          {ranked.map((p, i) => {
-            if (i === 0 || p.score !== ranked[i - 1].score) place = i;
+    <div className={o.over}>
+      <section className={ui.panel}>
+        <h2 className={o.title}>{winnerLine(ranked, you)}</h2>
+        <ol className={o.rows}>
+          {ranked.map((p) => {
+            const place = 1 + ranked.filter((other) => other.score > p.score).length;
             return (
-              <li key={p.id} className={p.id === you ? styles.mine : ""}>
-                <span aria-hidden="true">{MEDALS[place] ?? dot(p)}</span>
-                <span>
-                  {p.name}
+              <li key={p.id} className={p.id === you ? o.mine : ""}>
+                <span className={o.place}>{place <= 3 && p.score > 0 ? <Medal place={place as 1 | 2 | 3} /> : place}</span>
+                {dot(p)}
+                <span className={o.name}>
+                  {p.id === you ? "You" : p.name}
                   {share && <small className={styles.standSub}>{shareLine(room, p.id)}</small>}
                 </span>
                 <ReadyScore check={room.ready} id={p.id}>
-                  <span className={styles.pts}>{p.score}</span>
+                  <span className={o.points}>{p.score}</span>
                 </ReadyScore>
               </li>
             );
           })}
         </ol>
-        <ReadyBar className={styles.winnerActions} center room={room} you={you} send={send} again />
+        <ReadyBar className={o.ready} room={room} you={you} send={send} again />
       </section>
-      <div className={styles.overGrid}>
-        {grid && (
-          <section className={ui.panel}>
-            <Grid
-              letters={grid.letters}
-              size={grid.size}
-              still
-              trace={{ word: grid.hidden, path: findPath(grid.letters, grid.hidden) ?? [] }}
-              className={styles.mini}
-            />
-            <p className={styles.hiddenCaption}>
-              ⭐ {finders ? `${finders} found the best word:` : "Nobody found the best word:"} <b>{grid.hidden}</b>
-              {finders && ` · +${HIDDEN_POINTS}`}
-            </p>
-          </section>
-        )}
-        <section className={ui.panel}>
-          {room.missed.length > 0 && (
-            <>
-              <span className={styles.kicker}>{share ? "Nobody found" : "Nobody called dibs on"}</span>
-              <div className={styles.missedChips}>
-                <Words words={room.missed} />
-              </div>
-            </>
-          )}
-          <button className={`${styles.textLink} ${styles.linkButton}`} type="button" onClick={onAllWords}>
-            All words →
-          </button>
+      {grid && (
+        <section className={`${ui.panel} ${o.best}`}>
+          <Grid
+            letters={grid.letters}
+            size={grid.size}
+            still
+            trace={{ word: grid.hidden, path: findPath(grid.letters, grid.hidden) ?? [] }}
+          />
+          <span className={`${styles.kicker} ${o.bestLabel}`}>Best word</span>
+          <b className={o.bestWord}>{grid.hidden}</b>
+          <span className={o.finders}>{finders ? `${finders} · +${HIDDEN_POINTS}` : "Nobody found it"}</span>
         </section>
-      </div>
+      )}
+      <section className={`${ui.panel} ${o.missed}`}>
+        {room.missed.length > 0 && (
+          <>
+            <span className={styles.kicker}>
+              <span aria-hidden="true">{theme?.emoji}</span> {theme?.title} words nobody found
+            </span>
+            <Words words={room.missed} />
+          </>
+        )}
+        <button className={`${styles.textLink} ${styles.linkButton}`} type="button" onClick={onAllWords}>
+          All words →
+        </button>
+      </section>
     </div>
   );
 }

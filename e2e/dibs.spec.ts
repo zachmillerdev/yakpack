@@ -70,9 +70,9 @@ test("two players race for words in a room, and see the standings", async ({ bro
   await expect(ann.getByRole("button", { name: "Skip" })).toBeVisible({ timeout: 20_000 });
   for (const page of [ann, bob]) await checkLayout(page, "Reveal");
   await ann.getByRole("button", { name: "Skip" }).click();
-  await expect(ann.getByRole("heading", { name: "You win! 🎉" })).toBeVisible();
-  await expect(bob.getByRole("heading", { name: "Ann wins! 🎉" })).toBeVisible();
-  await expect(ann.getByText(/You found the best word/)).toBeVisible();
+  await expect(ann.getByRole("heading", { name: "You 🏆" })).toBeVisible();
+  await expect(bob.getByRole("heading", { name: "Ann 🏆" })).toBeVisible();
+  await expect(ann.getByText("You · +20")).toBeVisible();
   for (const page of [ann, bob]) await checkLayout(page, "Final");
   await expect(ann.getByRole("button", { name: "Play again" })).toBeVisible();
 });
