@@ -16,7 +16,7 @@ No timer, 1 point each. Your list is the `her_name_named` table (one row per wom
 
 ## The scenery
 
-On a computer, a pink sky with clouds along the bottom is behind every page (`components/Sky.tsx`, in the shared `lib/ui/Scenery.tsx`; [adding-a-game.md](adding-a-game.md) has its rules).
+On a computer, low clouds, a shade pinker than the page, are behind every page (`components/Sky.tsx`, in the shared `lib/ui/Scenery.tsx`; [adding-a-game.md](adding-a-game.md) has its rules).
 
 ## Music
 

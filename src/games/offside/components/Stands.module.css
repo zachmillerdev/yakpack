@@ -1,3 +1,4 @@
+/* The page's own colour, without its stripes: they're a pitch seen from above. */
 .sky {
-  background: linear-gradient(#d3eaf0, #eef6ea 62%);
+  background: #eef6ea;
 }

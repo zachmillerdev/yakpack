@@ -44,7 +44,7 @@ Then the reveal: each pick, its numbers and its points out of 100 (against the b
 
 ## The scenery
 
-On a computer, the pitch from behind the goal is behind every page (`components/Stands.tsx`, in the shared `lib/ui/Scenery.tsx`; [adding-a-game.md](adding-a-game.md) has its rules). Phones have mowing stripes seen from above: the two never show together.
+On a computer, the pitch from behind the goal is behind every page, in pale shades of its green (`components/Stands.tsx`, in the shared `lib/ui/Scenery.tsx`; [adding-a-game.md](adding-a-game.md) has its rules). Phones have mowing stripes seen from above: the two never show together.
 
 ## On a TV
 

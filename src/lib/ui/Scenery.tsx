@@ -6,8 +6,8 @@ import styles from "./Scenery.module.css";
  * background and its ground along the bottom. It stays put as the page scrolls, and nothing in it can be tapped.
  *
  * The drawing's 1440 × 900 and fills the window from the bottom up. The cards cover the middle 860, so what matters most
- * is at the sides or in the bottom 250. The page around it needs `isolation: isolate` and `data-scenery`, which gives
- * text straight on the page (RoomFooter, NextBar) something solid behind it.
+ * is at the sides or in the bottom 200, in shades close to the page's own colour. The page around it needs `isolation:
+ * isolate` and `data-scenery`, which gives text straight on the page (RoomFooter, NextBar) something solid behind it.
  *
  * A window that isn't as wide for its height, like a tablet's, cuts off the sides: `left` and `right` are what stays by
  * its own edge there.
