@@ -75,7 +75,7 @@ export default function Answers() {
   }
 
   return (
-    <WildcardShell back={back} logo={false}>
+    <WildcardShell back={back} logo={false} jungle={false}>
       <h2 className={styles.answersTitle}>Answers</h2>
       {body ?? <AnswerLists r={finished!} game={game} animals={animals!} current={current} setCurrent={setCurrent} />}
     </WildcardShell>

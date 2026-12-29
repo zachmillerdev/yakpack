@@ -4,6 +4,7 @@ import { getCategory, noteOf, promptOf } from "../categories";
 import { loadAnimals, type Animals } from "../animals";
 import { missText, useNow } from "../lib/guess";
 import { rememberSeen } from "../lib/seen";
+import { wakeJungle } from "../lib/wake";
 import { MAX_ROUND_POINTS, ROUND_SECONDS, type TierIndex } from "../settings";
 import { finishHand, startHand, tierFromPoints, type SavedRound } from "../lib/dailyApi";
 import PlayingCard from "./PlayingCard";
@@ -56,10 +57,12 @@ const FACE_AT = 0.85;
 /** When a wildcard's +100 pops off the card to fly into the total (seconds). */
 const FLY_AT = 0.95;
 
-/** A card's notes as it turns face up: higher, longer runs for rarer animals; a fanfare for a wildcard. */
+/** A card's notes as it turns face up: higher, longer runs for rarer animals; a fanfare for a wildcard, which wakes the jungle too. */
 function playReveal(points: number) {
-  if (points >= MAX_ROUND_POINTS) play("hiddenWord", { delay: FACE_AT });
-  else play("word", { delay: FACE_AT, step: [10, 20, 35, 60].indexOf(points) + 2 });
+  if (points >= MAX_ROUND_POINTS) {
+    play("hiddenWord", { delay: FACE_AT });
+    setTimeout(wakeJungle, FACE_AT * 1000);
+  } else play("word", { delay: FACE_AT, step: [10, 20, 35, 60].indexOf(points) + 2 });
 }
 
 const pointsSoFar = (answers: (SavedRound | null)[]) => answers.reduce((sum, a) => sum + (a?.points ?? 0), 0);

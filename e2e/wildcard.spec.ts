@@ -206,6 +206,33 @@ test("a long animal name stays in one piece on its card", async ({ page }) => {
   await expect.poll(lines).toBe(1);
 });
 
+test("a wildcard wakes the jungle, but not with reduced motion", async ({ page }) => {
+  await page.route(/\/api\/wildcard\/daily\/[\d-]+\/start$/, async (route) => {
+    const res = await route.fetch();
+    const body = (await res.json()) as { categories: string[] };
+    await route.fulfill({ response: res, json: { ...body, categories: ["grassland-bird", "songbird", ...body.categories.slice(2)] } });
+  });
+  const wildcardIn = (category: string) =>
+    animals.answersIn(category)[4].find((a) => {
+      const g = animals.judge(a.name, category);
+      return g.result === "counted" && g.points === 100;
+    })!.name;
+  const jungle = page.locator("[data-jungle]");
+  await startHand(page);
+  await expect(jungle).toHaveAttribute("data-jungle", "asleep");
+  await guess(page, wildcardIn("grassland-bird"));
+  await expect(jungle).toHaveAttribute("data-jungle", "awake");
+  await expect(jungle).toHaveAttribute("data-jungle", "asleep");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Next round" }).click();
+  await guess(page, wildcardIn("songbird"));
+  await expect(page.getByRole("button", { name: "Next round" })).toBeVisible();
+  // Past when it would wake (FACE_AT in Hand.tsx).
+  await page.waitForTimeout(1200);
+  await expect(jungle).toHaveAttribute("data-jungle", "asleep");
+});
+
 test("the home screen fits a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/wildcard");

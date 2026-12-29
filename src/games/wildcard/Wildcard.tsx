@@ -11,6 +11,7 @@ import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 import { TIERS } from "./settings";
 import DailyCard from "./components/DailyCard";
+import Jungle from "./components/Jungle";
 import ui from "../../lib/ui/ui.module.css";
 import sheet from "../../lib/daily/DailyPages.module.css";
 import styles from "./Wildcard.module.css";
@@ -149,6 +150,7 @@ export function WildcardShell({
   back,
   header = true,
   logo = true,
+  jungle = true,
   onHelp,
 }: {
   children: ReactNode;
@@ -157,11 +159,14 @@ export function WildcardShell({
   header?: boolean;
   /** false: just the back link (the Daily hand's How it works). The title's left out under "← Wildcard" too. */
   logo?: boolean;
+  /** false: plain felt, for a page with long lists straight on it (the answers). */
+  jungle?: boolean;
   onHelp?: () => void;
 }) {
   useFixScrollAfterKeyboard();
   return (
     <div className={styles.page}>
+      {jungle && <Jungle />}
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${styles.headWrap} ${banner ? "" : styles.compact}`}>

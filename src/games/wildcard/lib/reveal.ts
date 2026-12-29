@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Answer, RoomView } from "../protocol";
 import { MAX_ROUND_POINTS } from "../settings";
 import { play } from "../../../lib/sound";
+import { wakeJungle } from "./wake";
 
 export interface FlipStep {
   playerIds: string[];
@@ -45,7 +46,7 @@ export function revealMs(answers: Answer[]): number {
 /**
  * Plays the reveal: which players' cards have flipped, the one just flipped, and whether it's over. It follows the
  * host's Faster (read at every wait) and Skip. Worked out once when the reveal starts, so later room updates (someone
- * reconnecting) don't restart it. `sounds`: play a sound per card (the screen playing the room's sounds).
+ * reconnecting) don't restart it. `sounds`: play a sound per card, and wake the jungle for a wildcard (the screen showing the cards).
  */
 export function useReveal(room: RoomView, sounds: boolean): { flipped: Set<string>; latest: string[]; allFlipped: boolean; done: boolean } {
   const [steps] = useState(() => revealSteps(room.answers));
@@ -70,8 +71,10 @@ export function useReveal(room: RoomView, sounds: boolean): { flipped: Set<strin
         setAt(i + 1);
         if (sound.current) {
           if (step.animal == null) play("notWord");
-          else if (step.points >= MAX_ROUND_POINTS) play("hiddenWord");
-          else play("word", { step: [10, 20, 35, 60].indexOf(step.points) + 2 });
+          else if (step.points >= MAX_ROUND_POINTS) {
+            play("hiddenWord");
+            wakeJungle();
+          } else play("word", { step: [10, 20, 35, 60].indexOf(step.points) + 2 });
         }
         await wait(stepMs(step));
       }
