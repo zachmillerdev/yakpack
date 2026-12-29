@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { DAILY_GAMES } from "../games/list";
 import type { DailyOverview } from "../lib/apiTypes";
-import { newRoom } from "../lib/rooms/newRoom";
+import { newRoom, useReadyRoom } from "../lib/rooms/newRoom";
 import { fetchDailyOverview } from "../lib/daily/api";
 import { dailyDay } from "../lib/daily/daily";
 import { pageData, usedPageData } from "../lib/pageData";
@@ -101,6 +101,7 @@ export function TodaysPuzzles() {
 export function PlayWithFriends() {
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
+  useReadyRoom("slice");
   const [createError, setCreateError] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -118,7 +119,6 @@ export function PlayWithFriends() {
     setCreating(true);
     setCreateError(null);
     try {
-      await ensureSession();
       const newCode = await newRoom("slice");
       void navigate(`/slice?room=${newCode}`, { state: FROM_HOME });
     } catch (err) {

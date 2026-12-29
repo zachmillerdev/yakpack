@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { ROOM_GAMES } from "../src/games/list";
 import { switchRooms } from "./room-codes";
 import type { RoomPlayer, RoomState } from "./room-server";
-import { newGuest } from "./test/helpers";
+import { call, newGuest } from "./test/helpers";
 import { connect, join, newRoom, type Client, type Message } from "./test/rooms";
 
 describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
@@ -47,6 +47,21 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     expect(ann.you).not.toBe(bob.you);
     const colors = bob.room!.players.map((p: Message) => p.color);
     expect(new Set(colors).size).toBe(2);
+  });
+
+  test("a code got ready isn't a room yet, and is the next room's unless someone's taken it", async () => {
+    const post = async (path: string) =>
+      ((await (await call(`/api/${game}/rooms${path}`, { method: "POST" })).json()) as { code: string }).code;
+    const code = await post("/ready");
+    expect(code).toMatch(/^[A-Z]{4}$/);
+    expect((await stub(code).fetch("https://room/open")).status).toBe(404);
+    expect(await post(`?code=${code}`)).toBe(code);
+    const ann = await join(game, code, "Ann");
+    expect(ann.host()).toBe("Ann");
+    // Taken now: a different one, and Ann's room is left alone.
+    expect(await post(`?code=${code}`)).not.toBe(code);
+    expect(await post("?code=nonsense")).toMatch(/^[A-Z]{4}$/);
+    expect(ann.closed).toBeNull();
   });
 
   test("a code with no room says so", async () => {

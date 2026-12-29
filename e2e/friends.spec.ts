@@ -261,12 +261,19 @@ test("lots of friends playing: the home page and a game's page stay the same siz
   const today = page.getByRole("region", { name: "Today's puzzles" });
   await page.goto("/");
   await expect(today).toBeVisible();
-  const before = (await today.boundingBox())!.height;
+  // (Its height changes a little as the fonts load.)
+  const height = async () => {
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    return (await today.boundingBox())!.height;
+  };
+  const before = await height();
 
   playing = rooms;
   await page.reload();
   await expect(page.getByRole("link", { name: "Join Dee in Slice" })).toBeVisible();
-  expect((await today.boundingBox())!.height).toBe(before);
+  await expect.poll(height).toBe(before);
   await checkLayout(page, "Home, lots of friends");
   const last = page.getByText("Omar", { exact: true });
   await expect(last).not.toBeInViewport();

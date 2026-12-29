@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { loadLeftRoom, loadName, saveName } from "./tickets";
-import { newRoom } from "./newRoom";
+import { newRoom, useReadyRoom } from "./newRoom";
 import JoinRoom from "./JoinRoom";
 import type { RoomGameSlug } from "../../games/list";
 import { CODE_PATTERN, NAME_MAX_LENGTH, cleanName } from "./protocol";
@@ -24,6 +24,7 @@ export default function FriendsCard({ game, titleClass, message, onEnterRoom }: 
   const [code, setCode] = useState(() => loadLeftRoom(`${game}:left`));
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
+  useReadyRoom(game);
 
   // No name is fine: the room gives you one ("Shy Yak"), which you can change in the lobby.
   const needName = (): string => {

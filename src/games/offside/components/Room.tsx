@@ -112,6 +112,7 @@ function Lobby({ room, you, isHost, send, pending }: { room: RoomView; you: stri
     <>
       <GameSwitch
         current="offside"
+        code={room.code}
         players={room.players.length}
         isHost={isHost}
         titleClass={`${styles.kicker} ${styles.cardKicker}`}

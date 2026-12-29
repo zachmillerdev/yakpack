@@ -43,6 +43,20 @@ export async function openRoom(
   return null;
 }
 
+/**
+ * A code that isn't in use, got ready for a room that may be about to be made with it. The first use of a code is slow
+ * (most of a second), as Cloudflare checks the whole world for it: this is that first use. It doesn't make the room, so
+ * someone else could still take it (openRoom then picks another).
+ */
+export async function readyCode(rooms: DurableObjectNamespace): Promise<string | null> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const code = randomCode();
+    const res = await rooms.get(rooms.idFromName(code)).fetch("https://room/open");
+    if (res.status === 404) return code;
+  }
+  return null;
+}
+
 /** A room's answer to GET …/open: 204 if there's a room with friends here to join, else 404 (none, a daily, or moved). */
 export function openResponse(room: { movedTo?: unknown; daily?: unknown } | null): Response {
   return new Response(null, { status: room && !room.movedTo && !room.daily ? 204 : 404 });
