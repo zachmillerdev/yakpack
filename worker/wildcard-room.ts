@@ -10,7 +10,6 @@ import type { Answer, BestAnswer, ClientMessage, Phase, RoomView, Settings } fro
 import { ANSWER_POINTS, ANSWER_SECONDS, GAME, isSuit, MAX_PLAYERS, ROUND_COUNTS } from "../src/games/wildcard/settings";
 import { CATEGORIES, getCategory, roomCategories } from "../src/games/wildcard/categories";
 import { saveGameSummary } from "./history";
-import { announceSaved } from "./db";
 import { isDue, type From, type GameMessage, onePerUser, RoomServer, type NewRoom, type RoomPlayer, type RoomState } from "./room-server";
 
 interface Player extends RoomPlayer {
@@ -69,7 +68,7 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
     return base;
   }
 
-  protected async onMessage(msg: GameMessage<ClientMessage>, { player, isHost }: From<Player>) {
+  protected onMessage(msg: GameMessage<ClientMessage>, { player, isHost }: From<Player>) {
     const room = this.room!;
     switch (msg.type) {
       case "settings": {
@@ -85,7 +84,7 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
         if (!Array.isArray(msg.ids)) return false;
         player.seen = msg.ids.filter((id): id is string => typeof id === "string" && !!getCategory(id)).slice(-SEEN_MAX);
         // (Nothing anyone sees changes.)
-        await this.save();
+        this.ctx.waitUntil(this.save());
         return false;
       }
       case "answer": {
@@ -102,7 +101,7 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
       case "next": {
         if (!isHost || room.phase !== "reveal") return false;
         if (room.index + 1 < room.categories.length) this.ask(room.index + 1);
-        else await this.endGame();
+        else this.endGame();
         break;
       }
       case "skipReveal": {
@@ -192,7 +191,7 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
     for (const p of room.players) p.score += room.answers[p.id]?.points ?? 0;
   }
 
-  private async endGame(): Promise<void> {
+  private endGame(): void {
     const room = this.room!;
     room.phase = "over";
     room.deadline = null;
@@ -202,26 +201,22 @@ export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
     if (saved.length < 2) return;
     // Each round's answers, by the player's name (that's how the results page shows them).
     const names = new Map(room.players.map((p) => [p.id, p.name]));
-    try {
-      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
-        saveGameSummary(env, {
-          gameType: GAME,
-          settings: {
-            mode: "friends",
-            seconds: room.settings.seconds,
-            rounds: room.categories.map((category, i) => ({
-              category,
-              answers: Object.fromEntries(Object.entries(room.history[i] ?? {}).map(([pid, a]) => [names.get(pid) ?? "Someone", a])),
-            })),
-          },
-          startedAt: room.startedAt ?? Date.now(),
-          finishedAt: Date.now(),
-          players: saved.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
-        }),
-      );
-    } catch (err) {
-      console.error("Couldn't save a Wildcard game", err);
-    }
+    this.saveFinished((env) =>
+      saveGameSummary(env, {
+        gameType: GAME,
+        settings: {
+          mode: "friends",
+          seconds: room.settings.seconds,
+          rounds: room.categories.map((category, i) => ({
+            category,
+            answers: Object.fromEntries(Object.entries(room.history[i] ?? {}).map(([pid, a]) => [names.get(pid) ?? "Someone", a])),
+          })),
+        },
+        startedAt: room.startedAt ?? Date.now(),
+        finishedAt: Date.now(),
+        players: saved.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
+      }),
+    );
   }
 
   protected view(gone?: WebSocket): RoomView {

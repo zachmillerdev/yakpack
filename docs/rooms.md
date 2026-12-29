@@ -12,11 +12,18 @@ Pitfalls:
 
 - Rooms hibernate, so an idle one costs nothing. Only what's in `this.room` survives: a field kept on the class is forgotten.
 - Rooms that are open during a deploy carry on with the state they have. A new field must be optional, and an old one can't change its meaning.
-- `onMessage` returns false when nothing changed. Returning true saves the room and sends it to everyone.
+- `onMessage` returns false when nothing changed. Returning true sends the room to everyone and saves it.
 - A game's class name is in `wrangler.toml`. To rename one, add a migration there; never edit an old one.
 - Rooms are rate-limited per IP (`ROOM_LIMITER`).
 
 The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection through phone drops, `tickets.ts` keeps the reconnect secrets, and `protocol.ts` has the messages and limits every game shares.
+
+### Keeping it quick
+
+- **Tell everyone first, then save.** Cloudflare holds back what a room sends until what it had already written is safely stored, about 20 ms. So `broadcast` comes before `save`, everywhere.
+- **Nobody waits for the database.** A finished game is saved with `saveFinished`: the final scores show at once, and the saved game's id (for the link to its results) comes in a later update. `onMessage`, `onWake` and `settle` can't be async, so nothing slow can creep in.
+- **Dead connections are noticed fast.** A phone's connection often dies without saying so, and the game is frozen until that's noticed. The browser checks every 8 seconds, on every tap and on coming back to the page, and gives up on an answer after 2 seconds on a quick connection, longer on a slow one (`patience.ts`). Then it reconnects and sends again whatever didn't get there.
+- Making a room, or switching games, takes about a second: Cloudflare checks the whole world the first time a code is used.
 
 ### Taps show at once
 

@@ -1,5 +1,5 @@
 // A TV's connection to a room (see /tv). A TV that's switched off doesn't close its connection, so the room can't count
-// on hearing it go: it also watches the TV's pings (useRoomSocket sends one every 25 seconds) and lets it go once
+// on hearing it go: it also watches the TV's pings (useRoomSocket sends one every few seconds) and lets it go once
 // they stop.
 
 /** The tag on a TV's connection, where a player's connection has their id. */

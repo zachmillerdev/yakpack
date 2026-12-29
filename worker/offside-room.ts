@@ -21,7 +21,6 @@ import {
   type Question,
 } from "../src/games/offside/data";
 import { saveGameSummary } from "./history";
-import { announceSaved } from "./db";
 import { isDue, type From, type GameMessage, onePerUser, RoomServer, type NewRoom, type RoomPlayer, type RoomState } from "./room-server";
 
 type Player = RoomPlayer;
@@ -68,7 +67,7 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
     return base;
   }
 
-  protected async onMessage(msg: GameMessage<ClientMessage>, { player, isHost }: From<Player>) {
+  protected onMessage(msg: GameMessage<ClientMessage>, { player, isHost }: From<Player>) {
     const room = this.room!;
     switch (msg.type) {
       case "settings": {
@@ -93,7 +92,7 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
       case "next": {
         if (!isHost || room.phase !== "reveal") return false;
         if (room.index + 1 < room.questions.length) this.ask(room.index + 1);
-        else await this.endGame();
+        else this.endGame();
         break;
       }
       case "lobby": {
@@ -183,7 +182,7 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
     }
   }
 
-  private async endGame(): Promise<void> {
+  private endGame(): void {
     const room = this.room!;
     room.phase = "over";
     room.deadline = null;
@@ -193,26 +192,22 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
     if (saved.length < 2) return;
     // Each question's picks, by the player's name (that's how the results page shows them).
     const names = new Map(room.players.map((p) => [p.id, p.name]));
-    try {
-      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
-        saveGameSummary(env, {
-          gameType: GAME,
-          settings: {
-            mode: "friends",
-            seconds: room.settings.seconds,
-            questions: room.questions.map((id, i) => ({
-              id,
-              picks: Object.fromEntries(Object.entries(room.history[i] ?? {}).map(([pid, pick]) => [names.get(pid) ?? "Someone", pick])),
-            })),
-          },
-          startedAt: room.startedAt ?? Date.now(),
-          finishedAt: Date.now(),
-          players: saved.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
-        }),
-      );
-    } catch (err) {
-      console.error("Couldn't save an Offside game", err);
-    }
+    this.saveFinished((env) =>
+      saveGameSummary(env, {
+        gameType: GAME,
+        settings: {
+          mode: "friends",
+          seconds: room.settings.seconds,
+          questions: room.questions.map((id, i) => ({
+            id,
+            picks: Object.fromEntries(Object.entries(room.history[i] ?? {}).map(([pid, pick]) => [names.get(pid) ?? "Someone", pick])),
+          })),
+        },
+        startedAt: room.startedAt ?? Date.now(),
+        finishedAt: Date.now(),
+        players: saved.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
+      }),
+    );
   }
 
   protected view(gone?: WebSocket): RoomView {

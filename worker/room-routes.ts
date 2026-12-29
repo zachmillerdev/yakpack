@@ -36,14 +36,15 @@ export async function roomRoutes(request: Request, env: Env, pathname: string): 
   if (join) {
     const code = join[2].toUpperCase();
     if (!CODE_PATTERN.test(code)) return json({ error: "no_room" }, 404);
-    if (await overLimit(env.LOOKUP_LIMITER, request, "join:")) return json({ error: "rate_limited" }, 429);
+    // (Together, so joining, and coming back after a drop, is quicker.)
+    const [tooMany, user] = await Promise.all([overLimit(env.LOOKUP_LIMITER, request, "join:"), currentUser(request, env)]);
+    if (tooMany) return json({ error: "rate_limited" }, 429);
     const rooms = switchRooms(env, join[1] as RoomGameSlug);
     const room = rooms.get(rooms.idFromName(code));
     // Tell the room who this is, so it can save their games to their history. The header is set here, never
     // passed through from the browser, so nobody can claim to be someone else.
     const headers = new Headers(request.headers);
     headers.delete(USER_HEADER);
-    const user = await currentUser(request, env);
     if (user) headers.set(USER_HEADER, user.id);
     return room.fetch(new Request(request, { headers }));
   }

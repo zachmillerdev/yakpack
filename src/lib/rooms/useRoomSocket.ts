@@ -8,6 +8,7 @@ import { ensureLatestVersion } from "../version";
 import { ensureSession } from "../session";
 import { serverNow, syncClock } from "./clock";
 import { PING, PONG } from "./heartbeat";
+import { Patience, retryDelay } from "./patience";
 import type { MovedMessage } from "./switch";
 import type { TicketStore } from "./tickets";
 
@@ -70,19 +71,17 @@ export interface RoomSocketOptions<View, Client> {
 }
 
 /**
- * How often to check the connection is alive, and how long to wait for the answer. Cloudflare closes a WebSocket
- * that's been silent for 100 seconds, so the ping also keeps an idle connection open, including in a background
- * tab (where browsers may slow timers to about once a minute, still often enough).
+ * How often to check the connection is alive: often while you're looking, as someone only watching has no other way to
+ * notice it's dead. (The room sleeps through pings.) Cloudflare closes a WebSocket that's been silent for 100 seconds, so
+ * the ping also keeps an idle connection open, including in a background tab (where browsers may slow timers to about
+ * once a minute, still often enough).
  */
-const HEARTBEAT_MS = 25_000;
-const PONG_TIMEOUT_MS = 10_000;
+const HEARTBEAT_MS = 8_000;
+const HIDDEN_HEARTBEAT_MS = 24_000;
+/** How long a new connection has to hear from the room, before trying another. */
+const CONNECT_MS = 10_000;
 /** A tap made while offline is sent once we're back, unless it's older than this. */
 const QUEUE_MAX_AGE_MS = 15_000;
-/**
- * How long the server has to confirm a message before the connection counts as dead. Each message is followed by a
- * ping: the pong comes back after the server has read the message, so it confirms the message arrived.
- */
-const CONFIRM_MS = 4_000;
 /** The close code a room server uses when the same player connects again (another tab): this one has been replaced. */
 const REPLACED = 4001;
 /** Said when something sent while disconnected can't be delivered, because the room has moved on. */
@@ -120,12 +119,12 @@ interface InFlight<C> extends Queued<C> {
  * Phones drop connections a lot (screen locks, app switches, Wi-Fi to cellular), so this:
  * - reconnects automatically, and right away when the page comes back into view,
  * - pings the server now and then, even in a background tab, so an idle connection isn't closed, and reconnects
- *   if no answer comes back (a connection can look open when it's actually dead),
+ *   if no answer comes back in a few seconds (a connection can look open when it's actually dead: see patience.ts),
  * - keeps trying for as long as the page is open (backing off to every 10 seconds),
  * - holds on to anything you send while disconnected and sends it once reconnected, so a tap isn't lost,
  * - shows what you did at once, and takes it back and says so if the room refuses it (`predict`, `failed`),
  * - follows everything it sends with a ping, and if the pong doesn't come back soon, reconnects and sends it again
- *   (a connection can die without saying so, and anything sent into it is lost).
+ *   (the pong comes back after the server has read the message, so it confirms it arrived).
  */
 export function useRoomSocket<View, Client extends { type: string }, Err extends string>(
   options: RoomSocketOptions<View, Client>,
@@ -159,9 +158,14 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
     let retry: ReturnType<typeof setTimeout> | undefined;
     let pongTimer: ReturnType<typeof setTimeout> | undefined;
     let confirmTimer: ReturnType<typeof setTimeout> | undefined;
+    let connectTimer: ReturnType<typeof setTimeout> | undefined;
     // Pings sent and pongs received on the current connection. Pongs come back in order.
     let pings = 0;
     let pongs = 0;
+    /** When each ping that hasn't been answered was sent. */
+    let sentAt: number[] = [];
+    let lastPing = 0;
+    const patience = new Patience();
     // Another tab took over (the server allows one connection per player): wait, rather than take it back, or the two
     // tabs would keep knocking each other off.
     let replaced = false;
@@ -195,6 +199,8 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
     const ping = (ws: WebSocket) => {
       ws.send(PING);
       pings += 1;
+      lastPing = Date.now();
+      sentAt.push(lastPing);
     };
 
     /** Send a message, then a ping, and wait for the pong to confirm it arrived. */
@@ -202,13 +208,18 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
       ws.send(JSON.stringify({ ...item.msg, seq: item.n }));
       ping(ws);
       inFlight.current = [...inFlight.current, { ...item, ping: pings }];
-      if (!confirmTimer) confirmTimer = setTimeout(unconfirmed, CONFIRM_MS);
+      if (!confirmTimer) confirmTimer = setTimeout(unconfirmed, patience.ms());
     };
 
     /** No pong in time: the connection is dead. Keep what wasn't confirmed, to send again once reconnected. */
     const unconfirmed = () => {
       confirmTimer = undefined;
-      if (inFlight.current.length) reconnectNow();
+      if (inFlight.current.length) dead();
+    };
+
+    const stopPongTimer = () => {
+      clearTimeout(pongTimer);
+      pongTimer = undefined;
     };
 
     /** The connection is gone: what was sent but not confirmed goes back in the queue (it may not have arrived). */
@@ -252,7 +263,7 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
 
     const connect = () => {
       clearTimeout(retry);
-      clearTimeout(pongTimer);
+      stopPongTimer();
       const ticket = tickets.load(code);
       const params = new URLSearchParams(screen ? { screen: "1" } : { name: ticket?.name ?? name, token: ticket?.token ?? "" });
       const scheme = location.protocol === "https:" ? "wss" : "ws";
@@ -260,16 +271,20 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
       socket.current = ws;
       pings = 0;
       pongs = 0;
+      sentAt = [];
       let fresh = true;
+      // (A connection made while the network's changing can hang for a minute or more.)
+      clearTimeout(connectTimer);
+      connectTimer = setTimeout(reconnectNow, CONNECT_MS);
 
-      ws.onopen = () => {
-        attempt = 0;
-      };
       ws.onmessage = (event) => {
         // Any message at all means the connection is alive.
-        clearTimeout(pongTimer);
+        stopPongTimer();
+        clearTimeout(connectTimer);
         if (event.data === PONG) {
           pongs += 1;
+          const sent = sentAt.shift();
+          if (sent && !document.hidden) patience.heard(Date.now() - sent);
           confirm();
           return;
         }
@@ -293,6 +308,8 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
           // The first since reconnecting has everything the room did before the drop: its answers to those are lost.
           if (fresh) {
             fresh = false;
+            attempt = 0;
+            ping(ws); // To know from the start how quick this connection is (patience.ts).
             setUnanswered(unanswered.current.filter((u) => queue.current.some((q) => q.n === u.n)));
           }
           flush(ws, msg.room);
@@ -327,7 +344,8 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
       };
       ws.onclose = (event) => {
         if (socket.current !== ws) return;
-        clearTimeout(pongTimer);
+        stopPongTimer();
+        clearTimeout(connectTimer);
         requeue();
         if (stopped.current) {
           setStatus("closed");
@@ -343,8 +361,7 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
         }
         // Lost connection (sleep, network blip, deploy): try again with backoff, for as long as the page is open.
         setStatus("reconnecting");
-        attempt += 1;
-        retry = setTimeout(connect, Math.min(1000 * 2 ** (attempt - 1), 10000));
+        retry = setTimeout(connect, retryDelay(attempt++));
       };
     };
 
@@ -393,6 +410,12 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
       connect();
     };
 
+    /** No answer in time: this connection is taken for dead. */
+    const dead = () => {
+      patience.gaveUp();
+      reconnectNow();
+    };
+
     /**
      * Ask the server for a "pong". No answer in time means the connection is dead. In a background tab the ping
      * still goes out (it keeps the connection from idling out), but a late answer there isn't treated as dead:
@@ -407,13 +430,20 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
       }
       if (ws.readyState !== WebSocket.OPEN) return; // still connecting
       ping(ws);
-      clearTimeout(pongTimer);
-      if (!document.hidden) pongTimer = setTimeout(reconnectNow, PONG_TIMEOUT_MS);
+      // (One that's already waiting carries on, or checking often would keep putting it off.)
+      if (!document.hidden) pongTimer ??= setTimeout(dead, patience.ms());
     };
 
-    const heartbeat = setInterval(check, HEARTBEAT_MS);
+    const heartbeat = setInterval(() => {
+      // (Not connected: the next try is already on its way.)
+      if (socket.current?.readyState !== WebSocket.OPEN) return;
+      if (!document.hidden || Date.now() - lastPing >= HIDDEN_HEARTBEAT_MS - HEARTBEAT_MS / 2) check();
+    }, HEARTBEAT_MS);
     // Coming back to the tab or app, or back online: check straight away instead of waiting.
-    const onVisible = () => !document.hidden && check();
+    const onVisible = () => {
+      stopPongTimer();
+      if (!document.hidden) check();
+    };
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", check);
 
@@ -427,6 +457,7 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
       clearTimeout(retry);
       clearTimeout(pongTimer);
       clearTimeout(confirmTimer);
+      clearTimeout(connectTimer);
       sendNow.current = null;
       takeBack.current = null;
       clearInterval(heartbeat);

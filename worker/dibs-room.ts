@@ -18,7 +18,6 @@ import {
 import { COUNTDOWN_SECONDS, GAME, MAX_PLAYERS, MODES, RARE_TIMES, ROUND_SECONDS, SIZES } from "../src/games/dibs/settings";
 import { saveGameSummary } from "./history";
 import { bestMissed, gridById, publicGrid, randomGrid, wordPoints } from "./dibs-data";
-import { announceSaved } from "./db";
 import { isDue, type From, type GameMessage, onePerUser, RoomServer, type NewRoom, type RoomPlayer, type RoomState } from "./room-server";
 
 type Player = RoomPlayer;
@@ -134,8 +133,8 @@ export class DibsRoom extends RoomServer<Player, Room, ClientMessage> {
   }
 
   /** The clock ran out. */
-  protected async onWake(): Promise<void> {
-    if (this.room!.phase === "playing" && isDue(this.room!.deadline)) await this.endRound();
+  protected onWake(): void {
+    if (this.room!.phase === "playing" && isDue(this.room!.deadline)) this.endRound();
   }
 
   /** Dibs or Share (a room from before Share was added is Dibs). */
@@ -165,7 +164,7 @@ export class DibsRoom extends RoomServer<Player, Room, ClientMessage> {
     room.deadline = room.startedAt + (Number(this.env.DIBS_ROUND_SECONDS) || room.settings.seconds) * 1000;
   }
 
-  private async endRound(): Promise<void> {
+  private endRound(): void {
     const room = this.room!;
     room.phase = "over";
     room.deadline = null;
@@ -184,26 +183,22 @@ export class DibsRoom extends RoomServer<Player, Room, ClientMessage> {
     const saved = onePerUser(players);
     // A game played alone isn't kept: it isn't in anyone's recent games or stats.
     if (!grid || saved.length < 2) return;
-    try {
-      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
-        saveGameSummary(env, {
-          gameType: GAME,
-          // Only what the stats need (with the players' scores and places): the words stay in the room, for its
-          // "All words", until the next round.
-          settings: {
-            mode: "friends",
-            size: room.settings.size,
-            seconds: room.settings.seconds,
-            ...(this.mode() === "share" && { share: true }),
-          },
-          startedAt: room.startedAt ?? Date.now(),
-          finishedAt: Date.now(),
-          players: saved.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
-        }),
-      );
-    } catch (err) {
-      console.error("Couldn't save a Dibs game", err);
-    }
+    this.saveFinished((env) =>
+      saveGameSummary(env, {
+        gameType: GAME,
+        // Only what the stats need (with the players' scores and places): the words stay in the room, for its
+        // "All words", until the next round.
+        settings: {
+          mode: "friends",
+          size: room.settings.size,
+          seconds: room.settings.seconds,
+          ...(this.mode() === "share" && { share: true }),
+        },
+        startedAt: room.startedAt ?? Date.now(),
+        finishedAt: Date.now(),
+        players: saved.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
+      }),
+    );
   }
 
   protected view(gone?: WebSocket): RoomView {

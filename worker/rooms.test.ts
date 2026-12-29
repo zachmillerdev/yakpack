@@ -80,6 +80,98 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     expect(answer(bob, 2)).toEqual({ type: "done", seq: 2, ok: false });
   });
 
+  test("everyone's told before the room is saved, which would hold the message back", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    const order: string[] = [];
+    await runInDurableObject(stub(code), (server, { storage }) => {
+      const room = server as unknown as { tell: (ws: WebSocket, message: { type: string }) => void };
+      const [tell, put] = [room.tell.bind(room), storage.put.bind(storage) as (...args: unknown[]) => Promise<void>];
+      room.tell = (ws, message) => {
+        order.push(message.type);
+        tell(ws, message);
+      };
+      storage.put = ((...args: unknown[]) => {
+        order.push(`save ${String(args[0])}`);
+        return put(...args);
+      }) as typeof storage.put;
+    });
+    ann.send({ type: "rename", name: "Anna", seq: 1 });
+    await expect.poll(() => bob.names()).toEqual(["Anna", "Bob"]);
+    await expect.poll(() => order).toEqual(["state", "state", "done", "save room"]);
+  });
+
+  /** The games whose finished games are saved: how to be at the very end of one, and what ends it. */
+  const nearlyOver = (
+    {
+      ballpark: (room) => {
+        room.phase = "reveal";
+        room.round = room.questionIds.length - 1;
+        room.history = [{ questionId: "x", prompt: "How many?", unit: "", answer: 1, results: [] }];
+      },
+      slice: (room) => {
+        room.phase = "turns";
+        room.startsAt = null;
+        room.round = room.categoryIds.length - 1;
+        room.foundBy = room.foundBy.map(() => room.players[0].id);
+        room.lives = Object.fromEntries(room.players.map((p: Message) => [p.id, 0]));
+        room.deadline = Date.now() - 1;
+      },
+      dibs: (room) => (room.deadline = Date.now() - 1),
+      offside: (room) => Object.assign(room, { phase: "reveal", index: room.questions.length - 1 }),
+      wildcard: (room) => Object.assign(room, { phase: "reveal", index: room.categories.length - 1 }),
+    } as Record<string, (room: Message) => void>
+  )[game as string];
+
+  test.skipIf(!nearlyOver)("the end of a game shows without waiting for the database, then has its saved id", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann", (await newGuest()).cookie);
+    const bob = await join(game, code, "Bob", (await newGuest()).cookie);
+    await start(code, ann, bob);
+    // A database that takes as long as we like.
+    const database = { answers: false, saves: 0 };
+    await runInDurableObject(stub(code), (server) => {
+      const room = server as unknown as { env: { DB: D1Database } };
+      const db = room.env.DB;
+      const slow = {
+        prepare: (sql: string) => db.prepare(sql),
+        batch: (all: D1PreparedStatement[]) => db.batch(all),
+        withSession: (from: string) => {
+          const session = db.withSession(from);
+          return {
+            prepare: (sql: string) => session.prepare(sql),
+            getBookmark: () => session.getBookmark(),
+            batch: async (all: D1PreparedStatement[]) => {
+              database.saves++;
+              while (!database.answers) await scheduler.wait(5);
+              return session.batch(all);
+            },
+          };
+        },
+      };
+      room.env = { ...room.env, DB: slow as unknown as D1Database };
+    });
+    await edit(code, nearlyOver!);
+    if (game === "slice" || game === "dibs") await runDurableObjectAlarm(stub(code));
+    else ann.send({ type: "next" });
+    const over = { ballpark: "finished", slice: "reveal" }[game as string] ?? "over";
+    await expect.poll(() => bob.room!.phase).toBe(over);
+    await expect.poll(() => database.saves).toBe(1);
+    // The room carries on meanwhile, and doesn't save it twice.
+    if (game === "slice") {
+      ann.send({ type: "next" });
+      await expect.poll(() => bob.room!.phase).toBe("finished");
+    }
+    ready(bob);
+    await expect.poll(() => names(ann, ann.room?.ready?.ready)).toEqual(["Bob"]);
+    expect(ann.room!.gameId).toBeNull();
+    database.answers = true;
+    await expect.poll(() => ann.room!.gameId).toMatch(/^g_/);
+    expect(ann.messages.some((m) => m.type === "saved")).toBe(true);
+    expect(database.saves).toBe(1);
+  });
+
   test("a full room turns people away", async () => {
     const code = await newRoom(game);
     const max = game === "betcha" ? 4 : 8;

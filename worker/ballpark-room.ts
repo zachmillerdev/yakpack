@@ -20,7 +20,6 @@ import {
 import { saveBallparkGame } from "./history";
 import { finishPlayStatements, startPlay, startPlayStatement } from "./daily";
 import { DAILY_GAME, DAILY_TIMER, dailyQuestions } from "../src/games/ballpark/dailySettings";
-import { announceSaved } from "./db";
 import {
   isDue,
   type From,
@@ -82,7 +81,7 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
     return base;
   }
 
-  protected async onMessage(msg: GameMessage<ClientMessage>, { player, isHost }: From<Player>) {
+  protected onMessage(msg: GameMessage<ClientMessage>, { player, isHost }: From<Player>) {
     const room = this.room!;
     switch (msg.type) {
       case "settings":
@@ -123,7 +122,7 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
         } else {
           room.phase = "finished";
           room.deadline = null;
-          await this.saveGame();
+          this.saveGame();
         }
         break;
 
@@ -257,89 +256,81 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
    * their user (from their session cookie). If the same browser joined twice, under two names, only the first
    * is saved, since a user can only appear once per game. A failed save is logged and doesn't stop the game.
    */
-  private async saveGame(): Promise<void> {
+  private saveGame(): void {
     const room = this.room!;
     if (room.gameId || !room.history?.length) return;
     const players = onePerUser(room.players);
     if (!players.length) return;
     if (room.daily) {
-      await this.saveDaily(players[0]);
+      this.saveDaily(players[0]);
       return;
     }
     // A game played alone isn't kept: it isn't in anyone's recent games or stats.
     if (players.length < 2) return;
     const userOf = new Map(players.map((p) => [p.id, p.userId!]));
     const history = room.history;
-    try {
-      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
-        saveBallparkGame(env, {
-          settings: room.settings,
-          startedAt: room.startedAt ?? Date.now(),
-          finishedAt: Date.now(),
-          players: players.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
-          questions: history.map((r) => ({
-            questionId: r.questionId,
-            prompt: r.prompt,
-            unit: r.unit,
-            answer: r.answer,
-            guesses: r.results
-              .filter((g) => userOf.has(g.playerId))
-              .map((g) => ({ userId: userOf.get(g.playerId)!, guess: g.guess, pick: g.pick, points: g.points })),
-          })),
-        }),
-      );
-    } catch (err) {
-      console.error("Couldn't save the game", err);
-    }
+    this.saveFinished((env) =>
+      saveBallparkGame(env, {
+        settings: room.settings,
+        startedAt: room.startedAt ?? Date.now(),
+        finishedAt: Date.now(),
+        players: players.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
+        questions: history.map((r) => ({
+          questionId: r.questionId,
+          prompt: r.prompt,
+          unit: r.unit,
+          answer: r.answer,
+          guesses: r.results
+            .filter((g) => userOf.has(g.playerId))
+            .map((g) => ({ userId: userOf.get(g.playerId)!, guess: g.guess, pick: g.pick, points: g.points })),
+        })),
+      }),
+    );
   }
 
   /**
    * Save a finished Daily: the game (for its answers page) and the play, with its score for each question and one
    * more player at each of those scores in the day's counts, all in one transaction.
    */
-  private async saveDaily(player: Player): Promise<void> {
+  private saveDaily(player: Player): void {
     const room = this.room!;
     const daily = room.daily!;
     const history = room.history ?? [];
     const scores = history.map((r) => r.results.find((g) => g.playerId === player.id)?.points ?? 0);
     const finishedAt = Date.now();
-    try {
-      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
-        saveBallparkGame(
-          env,
-          {
-            settings: { ...room.settings, mode: "daily", day: daily.day, number: daily.number },
-            startedAt: room.startedAt ?? finishedAt,
+    this.saveFinished((env) =>
+      saveBallparkGame(
+        env,
+        {
+          settings: { ...room.settings, mode: "daily", day: daily.day, number: daily.number },
+          startedAt: room.startedAt ?? finishedAt,
+          finishedAt,
+          players: [{ userId: player.userId!, name: player.name, score: player.score }],
+          questions: history.map((r) => ({
+            questionId: r.questionId,
+            prompt: r.prompt,
+            unit: r.unit,
+            answer: r.answer,
+            guesses: r.results
+              .filter((g) => g.playerId === player.id)
+              .map((g) => ({ userId: player.userId!, guess: g.guess, pick: g.pick, points: g.points })),
+          })),
+          keepDisplayNames: true,
+        },
+        (gameId) => [
+          startPlayStatement(env, DAILY_GAME, daily.day, player.userId!),
+          ...finishPlayStatements(env, {
+            game: DAILY_GAME,
+            day: daily.day,
+            userId: player.userId!,
+            total: player.score,
+            scores,
+            gameId,
             finishedAt,
-            players: [{ userId: player.userId!, name: player.name, score: player.score }],
-            questions: history.map((r) => ({
-              questionId: r.questionId,
-              prompt: r.prompt,
-              unit: r.unit,
-              answer: r.answer,
-              guesses: r.results
-                .filter((g) => g.playerId === player.id)
-                .map((g) => ({ userId: player.userId!, guess: g.guess, pick: g.pick, points: g.points })),
-            })),
-            keepDisplayNames: true,
-          },
-          (gameId) => [
-            startPlayStatement(env, DAILY_GAME, daily.day, player.userId!),
-            ...finishPlayStatements(env, {
-              game: DAILY_GAME,
-              day: daily.day,
-              userId: player.userId!,
-              total: player.score,
-              scores,
-              gameId,
-              finishedAt,
-            }),
-          ],
-        ),
-      );
-    } catch (err) {
-      console.error("Couldn't save a Daily", err);
-    }
+          }),
+        ],
+      ),
+    );
   }
 
   /** Each player also sees their own locked-in guess. */
