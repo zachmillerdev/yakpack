@@ -136,8 +136,8 @@ test("asking each other at the same moment: both see they're friends", async ({ 
   await expect(bob.getByRole("img", { name: "Ann is your friend" })).toBeVisible();
 });
 
-test("the smallest phones: long names, and answering a friend request, fit in every lobby", async ({ browser }) => {
-  for (const game of ["hivemind", "betcha", "wildcard", "dibs", "slice", "offside", "ballpark"]) {
+for (const game of ["hivemind", "betcha", "wildcard", "dibs", "slice", "offside", "ballpark"])
+  test(`the smallest phones: a long name, and answering a friend request, fit in ${game}'s lobby`, async ({ browser }) => {
     const { ann, bob } = await lobby(browser, game);
     await ann.setViewportSize({ width: 320, height: 640 });
     await bob.getByRole("button", { name: "Change your name" }).click();
@@ -147,8 +147,8 @@ test("the smallest phones: long names, and answering a friend request, fit in ev
     const got = ann.getByRole("button", { name: "WWWWWWWW sent you a friend request" });
     await got.click();
     const pop = (await ann.locator("[popover]").boundingBox())!;
-    expect(pop.x, `${game}'s pop-up`).toBeGreaterThanOrEqual(0);
-    expect(pop.x + pop.width, `${game}'s pop-up`).toBeLessThanOrEqual(320);
+    expect(pop.x, "pop-up").toBeGreaterThanOrEqual(0);
+    expect(pop.x + pop.width, "pop-up").toBeLessThanOrEqual(320);
     await ann.keyboard.press("Escape");
     // The name's text, not its box, stops before the icons.
     const gap = await got.evaluate((button) => {
@@ -157,10 +157,8 @@ test("the smallest phones: long names, and answering a friend request, fit in ev
       name.selectNodeContents(end.previousElementSibling!);
       return end.getBoundingClientRect().left - Math.max(...[...name.getClientRects()].map((r) => r.right));
     });
-    expect(gap, `${game}'s name and icons`).toBeGreaterThanOrEqual(0);
-    await Promise.all([ann.close(), bob.close()]);
-  }
-});
+    expect(gap, "name and icons").toBeGreaterThanOrEqual(0);
+  });
 
 test("removing a player asks first", async ({ browser }) => {
   const { ann, bob } = await lobby(browser);
