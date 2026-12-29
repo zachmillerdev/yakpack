@@ -31,12 +31,20 @@ const wildcardRules = (patch) => file("scripts/wildcard/categories.mjs", { patch
 const animalTest = file("src/games/wildcard/data.test.ts");
 const question = (patch) => file("src/games/ballpark/questions.ts", { patch });
 const questionTest = file("src/games/ballpark/questions.test.ts");
+const hivemind = (patch) => file("src/games/hivemind/categories.ts", { patch });
+const betcha = (patch) => file("src/games/betcha/categories.ts", { patch });
 const fact = { title: "fix(ballpark): correct Chicago's population", body: "From https://www.census.gov/chicago" };
 
 test("what can automerge", () => {
   /** @type {[string, any][]} */
   const cases = [
     ["tests", pr([unitTest, file("e2e/slice.spec.ts")])],
+    ["tests", pr([file("e2e/helpers.ts")], { title: "test: close each test's players" })],
+    ["tests", pr([file("e2e/layout.ts"), file("worker/test/rooms.ts"), unitTest])],
+    ["docs", pr([file(".claude/playtests/hivemind.md")])],
+    ["fix", pr([file("src/games/slice/components/Room.tsx"), file("e2e/slice.spec.ts"), file("e2e/layout.ts")])],
+    ["fix", pr([hivemind('-  "A smell",\n+  "A smell that makes you hungry",')], { title: "fix(hivemind): reword a category" })],
+    ["fix", pr([betcha('-  { id: "nfl", title: "NFL" },\n+  { id: "nfl", title: "NFL teams" },'), unitTest])],
     ["docs", pr([file("README.md")])],
     ["docs", pr([file("docs/slice.md")])],
     ["fix", pr([file("src/lib/data/countries.ts", { patch: "-  population: 7,\n+  population: 8," }), questionTest], fact)],
@@ -76,7 +84,12 @@ test("what needs Zach", () => {
       file("worker/errors.ts", { patch: "-export const MAX_CRASHES_A_DAY = 3;\n+export const MAX_CRASHES_A_DAY = 20;" }),
       unitTest,
     ]),
-    "a helper on its own": pr([file("e2e/helpers.ts")]),
+    "a helper that checks less": pr([file("e2e/layout.ts", { additions: 1, deletions: 9 })]),
+    "how the tests are run": pr([file("playwright.config.ts")]),
+    "a new Hivemind category": pr([hivemind('+  "A smell",'), unitTest]),
+    "a removed Hivemind category": pr([hivemind('-  "A smell",'), unitTest]),
+    "a new Betcha category": pr([betcha('+  { id: "nfl", title: "NFL teams" },'), unitTest]),
+    "how Claude playtests": pr([file(".claude/agents/playtester.md")]),
     "a helper that skips tests": pr([
       file("src/games/slice/components/Room.tsx"),
       file("e2e/slice.spec.ts"),
