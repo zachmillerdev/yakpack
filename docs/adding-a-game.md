@@ -14,7 +14,7 @@ After step 1, `npm run typecheck` and `npx vitest run src/games/list.test.ts` na
 6. **Its card:** an icon at `public/icons/<slug>.svg`, and a small picture in `GamePreview` in `src/pages/YakPack.tsx`.
 7. **Its guide:** `docs/<slug>.md`, linked from the README's table. Say what the code can't: the rules, why they're that way, where the data's from and how to rebuild it, and what goes wrong.
 8. **Tests:** the rules and data beside the code, and an e2e test that plays a whole game (`e2e/<slug>.spec.ts`), with `checkLayout` on each main screen.
-9. **Playtest it** before it launches: three `playtester` agents (`.claude/agents/`) at once on a local copy, one as each kind of player (first-timer, impatient, group), starting from a checklist in `.claude/playtests/<slug>.md`. Repeat each bug yourself before fixing it. Only for new games: it costs too much for the nightly or weekly run.
+9. **Playtest it** before it launches: the `bug-hunt` skill, starting from a checklist in `.claude/playtests/<slug>.md`. Not in the nightly or weekly run: it costs too much.
 
 A big built data file also goes in `.ignore` and `.prettierignore`.
 
