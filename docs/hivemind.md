@@ -2,7 +2,7 @@
 
 Rooms, TVs, switching games and names work the same in every game: [rooms.md](rooms.md).
 
-Rooms only, 2 to 8 players. The host picks the mode, 5, 10 or 15 rounds, and 30, 45 or 60 seconds a round. The room is `HivemindRoom` (`worker/hivemind-room.ts`), and the rules it shares with the browser are in `rules.ts`.
+Rooms only, 3 to 8 players: with 2, a round scores for both or for neither. (A game that's on carries on if only 2 are left.) The host picks the mode, 5, 10 or 15 rounds, and 30, 45 or 60 seconds a round. The room is `HivemindRoom` (`worker/hivemind-room.ts`), and the rules it shares with the browser are in `rules.ts`.
 
 ## A round
 

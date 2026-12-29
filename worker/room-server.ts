@@ -148,6 +148,8 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   protected readonly tvPhase: R["phase"] | null = null;
   /** Whether the room is deleted as soon as the last player leaves with Leave room, instead of after a while. */
   protected readonly deletedOnceAllLeave: boolean = false;
+  /** How many players the game needs to start. */
+  protected readonly minPlayers: number = MIN_PLAYERS;
   /** Whether the game opens with a 3-2-1 of its own, so there's none once everyone's ready. */
   protected readonly ownCountdown: boolean = false;
 
@@ -535,8 +537,8 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
       room.startingAt = null;
       return;
     }
-    // Nobody plays alone. Once everyone else has gone, whoever's left says they're ready again when someone joins.
-    if (this.active().length < MIN_PLAYERS) return this.clearReady();
+    // Too few to play (nobody plays alone). Whoever's left says they're ready again when someone joins.
+    if (this.active().length < this.minPlayers) return this.clearReady();
     if (!this.ownCountdown && !isDue(room.startingAt)) {
       room.startingAt ??= Date.now() + this.countdown(READY_COUNTDOWN_MS);
       return;
@@ -560,6 +562,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
         .filter((p) => room.ready?.includes(p.id))
         .map((p) => p.id),
       waiting: this.notReady().map((p) => p.id),
+      min: this.minPlayers,
       startsAt: room.startingAt ?? null,
     };
   }

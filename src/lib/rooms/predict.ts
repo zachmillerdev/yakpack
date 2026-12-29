@@ -19,7 +19,8 @@ interface SharedView {
 type Predictable = SharedMessage | { type: "settings"; settings: object } | { type: "lobby" } | { type: string };
 
 /** Someone changed the game that's about to start: everyone has to say they're ready again. */
-const nobodyReady = (room: SharedView): ReadyCheck => ({
+const nobodyReady = (room: SharedView, check: ReadyCheck): ReadyCheck => ({
+  ...check,
   ready: [],
   waiting: room.players.filter((p) => p.connected).map((p) => p.id),
   startsAt: null,
@@ -32,7 +33,7 @@ export function predictShared<View extends SharedView>(room: View, msg: Predicta
     case "settings": {
       const now = room.settings as Record<string, unknown>;
       if (Object.entries(m.settings).every(([key, value]) => now[key] === value)) return room;
-      return { ...room, settings: { ...room.settings, ...m.settings }, ready: room.ready && nobodyReady(room) };
+      return { ...room, settings: { ...room.settings, ...m.settings }, ready: room.ready && nobodyReady(room, room.ready) };
     }
     case "ready": {
       const check = room.ready;
@@ -42,7 +43,7 @@ export function predictShared<View extends SharedView>(room: View, msg: Predicta
         ...room,
         ready: m.ready
           ? { ...check, ready: [...check.ready, you], waiting: without(check.waiting) }
-          : { ready: without(check.ready), waiting: [...check.waiting, you], startsAt: null },
+          : { ...check, ready: without(check.ready), waiting: [...check.waiting, you], startsAt: null },
       };
     }
     case "rename":
@@ -60,7 +61,7 @@ export function predictShared<View extends SharedView>(room: View, msg: Predicta
     case "dropScreens":
       return room.screens ? { ...room, screens: 0 } : room;
     case "lobby":
-      return room.phase === "lobby" ? room : { ...room, phase: "lobby", ready: nobodyReady(room) };
+      return room.phase === "lobby" ? room : { ...room, phase: "lobby", ready: room.ready && nobodyReady(room, room.ready) };
     default:
       return room;
   }

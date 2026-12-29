@@ -9,7 +9,7 @@ import { shuffle } from "../src/lib/shuffle";
 import { CATEGORIES } from "../src/games/hivemind/categories";
 import type { ClientMessage, Phase, RoomView, Settings } from "../src/games/hivemind/protocol";
 import { type Answer, betsLeft, groupAnswers, newAnswer, pointsOf, ruleOn } from "../src/games/hivemind/rules";
-import { ANSWER_MAX_CHARS, ANSWER_SECONDS, GAME, MAX_PLAYERS, MODES, ROUND_COUNTS } from "../src/games/hivemind/settings";
+import { ANSWER_MAX_CHARS, ANSWER_SECONDS, GAME, MAX_PLAYERS, MIN_PLAYERS, MODES, ROUND_COUNTS } from "../src/games/hivemind/settings";
 import { isDue, type From, type GameMessage, RoomServer, type NewRoom, type RoomPlayer, type RoomState } from "./room-server";
 
 interface Room extends RoomState<RoomPlayer> {
@@ -33,6 +33,7 @@ const GAME_HOST_GRACE_MS = 20 * 1000;
 export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
   protected readonly game = GAME;
   protected readonly maxPlayers = MAX_PLAYERS;
+  protected readonly minPlayers = MIN_PLAYERS;
 
   protected newRoom(base: NewRoom): Room {
     return {
