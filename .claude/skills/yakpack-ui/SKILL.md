@@ -9,8 +9,7 @@ Read it before you draw, and check against it before you show. It adds to these,
 
 - **CLAUDE.md**, "How I like to work": short text, both widths, options before building, pictures in the pull request.
 - **[docs/rooms.md](../../../docs/rooms.md)**: what a lobby has, the host, ready checks, names, the TV.
-  **[docs/friends.md](../../../docs/friends.md)**, **[docs/sound.md](../../../docs/sound.md)**, and the game's own
-  guide.
+  **[docs/friends.md](../../../docs/friends.md)**, **[docs/sound.md](../../../docs/sound.md)**, and the game's guide.
 - **[docs/testing.md](../../../docs/testing.md)**: `checkLayout`, and testing on a TV.
 
 Paths are from `src/`. If one is gone, find what replaced it and fix the line here.
@@ -27,6 +26,9 @@ Paths are from `src/`. If one is gone, find what replaced it and fix the line he
 - **It should explain itself.** If it needs a hint to work, or a key to its colours or emoji, redraw it. _Hivemind's
   host used to tap answers and pick from a menu. Now they drag the same ones together
   (`games/hivemind/components/Match.tsx`)._
+- **During a game, everything fits on the screen without scrolling,** on a phone most of all. If it can't, split it into
+  separate screens, or take out what isn't needed right then. _Standings don't have to show all the time: Hivemind has
+  them on their own screen after each round (`games/hivemind/components/Climb.tsx`)._
 - **Draw it full.** Eight players, ten friends, the longest name, one more game next month. It shouldn't get noisy or
   need a new layout. _The home page's friends are one strip that scrolls sideways (`pages/FriendsStrip.tsx`)._
 - **Fix it everywhere.** Something wrong in one game is often wrong in the others. Check them all, and fix the shared
@@ -55,8 +57,7 @@ Paths are from `src/`. If one is gone, find what replaced it and fix the line he
   puts every word in one spot, whoever found it (`games/dibs/components/Reveal.tsx`)._
 - **Text reads clearly over any picture or background,** with something solid behind it if need be. _Hivemind's footer
   over the meadow (`docs/hivemind.md`)._
-- **Nothing important is below the fold,** and what matters most is on top. In a list that grows as you play, that's the
-  newest. If it's too much for one screen, make it two. _Hivemind's standings are their own screen after each round._
+- **What matters most is on top.** In a list that grows as you play, that's the newest.
 
 ### Buttons and taps
 
@@ -132,7 +133,7 @@ Not a sketch: the site's real fonts, colours and parts, from start to finish. Be
 
 1. Take full-size screenshots of every state above, at each width. Not thumbnails or one contact sheet.
 2. Open and look at **every one**. First as someone who's never seen the game: what do I tap, and what just happened?
-   Then for what's off: uneven gaps, things nearly lined up, text cut short.
+   Does playing on a phone need a scroll? Then for what's off: uneven gaps, things nearly lined up, cut-off text.
 3. Go through section 1, rule by rule. Tap through it too: every Back, and a double tap on every button that moves.
 4. Run `checkLayout` on it if it's a real page.
 5. Fix what fails, and take the pictures again.
