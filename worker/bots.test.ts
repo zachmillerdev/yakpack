@@ -1,5 +1,5 @@
-// The dailies' made-up players (bots.ts): their scores look like real players', and they count as
-// players everywhere.
+// The dailies' made-up players (bots.ts): their scores look like real players', only lower, and they
+// count as players everywhere.
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DAILY_GAMES } from "../src/games/list";
@@ -8,14 +8,14 @@ import { addDays, dailyDay } from "../src/lib/daily/daily";
 import { addBots, botPlays, countPlays, FEWEST_BOTS, MOST_BOTS, namedHer } from "./bots";
 import { call, newGuest } from "./test/helpers";
 
-/** Days each game's bots can play: the items, and the middle and spread of real totals on days like them. */
+/** Days each game's bots can play: the items, the range their middle total should be in, and a total none should pass. */
 const DAYS: [game: string, itemIds: string[], middle: [number, number], best: number][] = [
-  ["slice", ["populous-countries", "biggest-states", "spoken-languages", "olympic-golds", "visited-countries"], [180, 330], 500],
-  ["ballpark", ["iq:130", "iq:115", "iq:120", "iq:125", "iq:110"], [200, 400], 500],
-  ["dibs", ["5-weather-82"], [55, 130], 400],
-  ["wildcard", ["mammal", "bird", "fish", "reptile", "insect"], [130, 220], 500],
-  ["her-name", ["singers", "letter-m", "scientists"], [18, 42], 400],
-  ["offside", ["wins-only-defenders"], [200, 1700], 2500],
+  ["slice", ["populous-countries", "biggest-states", "spoken-languages", "olympic-golds", "visited-countries"], [170, 245], 500],
+  ["ballpark", ["iq:130", "iq:115", "iq:120", "iq:125", "iq:110"], [170, 250], 500],
+  ["dibs", ["5-weather-82"], [50, 85], 400],
+  ["wildcard", ["mammal", "bird", "fish", "reptile", "insect"], [100, 148], 500],
+  ["her-name", ["singers", "letter-m", "scientists"], [10, 23], 400],
+  ["offside", ["wins-only-defenders"], [500, 800], 2500],
 ];
 
 const total = (scores: number[]) => scores.reduce((sum, s) => sum + s, 0);
@@ -26,7 +26,7 @@ describe("bot scores", () => {
     expect(DAYS.map(([game]) => game).sort()).toEqual(DAILY_GAMES.map((g) => g.slug).sort());
   });
 
-  it.each(DAYS)("%s: about 100 whole scores, spread out around what real players get", (game, itemIds, [low, high], best) => {
+  it.each(DAYS)("%s: about 100 whole scores, spread out, and lower than real players get", (game, itemIds, [low, high], best) => {
     const middles = [];
     for (let i = 0; i < 10; i++) {
       const plays = botPlays(game, `day ${i}`, itemIds)!;
