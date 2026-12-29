@@ -293,6 +293,14 @@ export function filterLabel(f: Filter): string {
   }
 }
 
+/** A table cell (`ruleCell`) as it reads without the table's heading: "No" says what never happened ("never played for
+ * Chelsea"), and "—" goes, since the 0 beside it says enough. */
+export function filterSaid(f: Filter, cell: string): string {
+  if (cell === "—") return "";
+  if (cell !== "No") return cell;
+  return f.trait === "teammate" ? `never played with ${f.name}` : `never ${filterLabel(f).replace(/^P/, "p")}`;
+}
+
 /** The filter's icon, before its label: the nation's or league's flag, or one for the kind of filter. */
 export function filterIcon(f: Filter): string {
   if (f.trait === "nation") return nation(f.is!).flag ?? "🏳️";

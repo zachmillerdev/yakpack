@@ -2,16 +2,10 @@
 import type { ReactNode } from "react";
 import { PLAYER_COLORS, type PublicPlayer, type TurnLogEntry } from "../protocol";
 import { useRoom } from "../lib/useRoom";
-import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Slice.module.css";
 
 export type Send = ReturnType<typeof useRoom>["send"];
 export type Pending = ReturnType<typeof useRoom>["pending"];
-
-/** Phones only: the screen's main button, kept at the bottom of the screen (see ui.module.css .actionBar). */
-export function ActionBar({ children }: { children: ReactNode }) {
-  return <div className={ui.actionBar}>{children}</div>;
-}
 
 export const dot = (p: PublicPlayer | undefined) => (
   <span className={styles.dot} style={{ background: p ? PLAYER_COLORS[p.color % PLAYER_COLORS.length] : undefined }} aria-hidden="true" />

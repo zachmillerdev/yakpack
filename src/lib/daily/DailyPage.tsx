@@ -39,8 +39,6 @@ interface PageProps {
 export interface DailyRoomProps {
   day: string;
   onExit: () => void;
-  /** Where onExit goes, for a "← …" button: the game's name, or "Yak Pack" when the daily was opened from there. */
-  exitLabel: string;
   onFinished: () => void;
 }
 
@@ -164,7 +162,7 @@ export function DailyPage({ info, Shell, Room, Detail, Badge, Extra }: PageProps
   // Not played yet, or not finished: play (or carry on).
   return (
     <Shell header={false}>
-      <Room key={day} day={day} onExit={exit} exitLabel={back.label} onFinished={finished} />
+      <Room key={day} day={day} onExit={exit} onFinished={finished} />
     </Shell>
   );
 }
@@ -273,7 +271,7 @@ function DailyResultsView({
 
   return (
     <>
-      <div className={`${styles.resultsGrid} ${info.evenCards && open == null ? styles.even : ""}`}>
+      <div className={styles.resultsGrid}>
         <section className={`${ui.panel} ${styles.summary}`}>
           <DailyScore r={r} isToday={isToday} info={info} badge={Badge && <Badge r={r} />} />
           <div className={styles.buttons}>

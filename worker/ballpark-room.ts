@@ -116,7 +116,8 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
 
       case "next":
         if (!isHost || room.phase !== "reveal") return false;
-        if (room.round + 1 < room.questionIds.length) {
+        if (this.standingsStep() === "next") room.standings = true;
+        else if (room.round + 1 < room.questionIds.length) {
           room.round += 1;
           this.startQuestion();
         } else {
@@ -248,6 +249,7 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
       results,
     };
     room.phase = "reveal";
+    room.standings = false;
     room.deadline = null;
   }
 
@@ -366,6 +368,8 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
       yourGuess: null,
       yourPick: null,
       reveal: room.phase === "reveal" ? room.reveal : null,
+      // After the last question too: only there does everyone see what the others guessed.
+      standings: room.phase === "reveal" ? this.standingsStep(false, gone) : null,
       gameId: room.phase === "finished" ? (room.gameId ?? null) : null,
       daily: room.daily ? { day: room.daily.day, number: room.daily.number, saved: !!room.gameId } : null,
       ready: this.readyCheck(),

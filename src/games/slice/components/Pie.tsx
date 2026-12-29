@@ -134,7 +134,7 @@ function AnswerRow({
         ) : (
           <span className={styles.label}>{a.label}</span>
         )}
-        {a.valueText && <span className={styles.value}>{a.valueText}</span>}
+        {a.valueText && <span className={`${styles.value} ${a.valueText.length > 20 ? styles.longValue : ""}`}>{a.valueText}</span>}
       </span>
       {showBy && <span className={styles.by}>{finder?.name ?? ""}</span>}
     </li>
@@ -144,13 +144,14 @@ function AnswerRow({
 /**
  * The answers as a list, in the same order as the pie. Once the category's over (`revealed`), the ones nobody found
  * are grey. `tv`: one line per answer, so 8 fit the TV screen, with a blank row for each answer still hidden: no
- * finder names (the colours say who), and a value too long to fit is cut short.
+ * finder names (the colours say who), and a value too long to fit is cut short. `fit`: on a phone, close together, so 8
+ * long ones fit a screen.
  */
-export function AnswerList({ answers, remaining, players, revealed, tv = false }: Props & { tv?: boolean }) {
+export function AnswerList({ answers, remaining, players, revealed, tv = false, fit = false }: Props & { tv?: boolean; fit?: boolean }) {
   const byId = new Map(players.map((p) => [p.id, p]));
   if (!tv)
     return (
-      <ol className={styles.found}>
+      <ol className={`${styles.found} ${fit ? styles.fit : ""}`}>
         {answers.map((a) => (
           <AnswerRow key={a.id} a={a} byId={byId} showBy={players.length > 1} missed={revealed && !a.foundBy} />
         ))}

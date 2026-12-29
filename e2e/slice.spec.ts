@@ -41,7 +41,7 @@ async function guess(page: Page) {
 
 /** Plays the current category until it's over: whoever's turn it is guesses. */
 async function playCategory(pages: Page[], host: Page) {
-  const over = host.getByText(/^(Category over|Every slice found!)$/);
+  const over = host.getByText(/^(Time's up\.|Everyone's out of hearts\.|You're out of hearts\.|Every slice found!)$/);
   for (;;) {
     let turn: Page | undefined;
     await expect(async () => {
@@ -82,12 +82,14 @@ test("two players take turns through a room's game to the final results", async 
     await playCategory([ann, bob], ann);
     // Everyone sees the whole pie; only the host moves on.
     await expect(bob.getByLabel(`Category ${round} of 5, done`)).toBeVisible();
-    await expect(bob.getByRole("button", { name: /Next category|See final results/ })).toHaveCount(0);
+    await expect(bob.getByRole("button", { name: /See standings|Next category|See final results/ })).toHaveCount(0);
     if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
-    await ann
-      .getByRole("button", { name: round < 5 ? "Next category" : "See final results" })
-      .first()
-      .click();
+    if (round < 5) {
+      await ann.getByRole("button", { name: "See standings" }).click();
+      for (const page of [ann, bob]) await expect(page.getByRole("heading", { name: "Standings" })).toBeVisible();
+      if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Standings");
+    }
+    await ann.getByRole("button", { name: round < 5 ? "Next category" : "See final results" }).click();
   }
 
   for (const page of [ann, bob]) await expect(page.getByRole("heading", { name: /won!|wins!|tie|Game over/ })).toBeVisible();
@@ -134,7 +136,8 @@ test("on a narrow phone a category fits the screen, and the scoreboard after it 
 
   // Then everyone's points, with no name spilling out of its column or breaking onto a second line.
   await playCategory([ann, bob], ann);
-  await expect(ann.getByRole("heading", { name: "Scoreboard" })).toBeVisible();
+  await ann.getByRole("button", { name: "See standings" }).click();
+  await expect(ann.getByRole("heading", { name: "Standings" })).toBeVisible();
   for (const name of ["Samantha", "Jonathan"]) {
     const cell = ann.getByRole("listitem").getByText(name);
     await expect(cell).toBeVisible();

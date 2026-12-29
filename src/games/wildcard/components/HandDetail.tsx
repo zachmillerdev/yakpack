@@ -8,7 +8,7 @@ import styles from "../Wildcard.module.css";
 
 type Finished = Extract<DailyResults, { status: "finished" }>;
 
-/** On the results page, in place of the usual list: each round's card (small: its points, finish and suit), then the category and your animal. */
+/** On the results page, in place of the usual list: each round's card (small: its points, finish and suit), then the category with your animal under it. */
 export default function HandDetail({ r }: { r: Finished }) {
   const [game, setGame] = useState<WildcardGameResult | null>(null);
   useEffect(() => {
@@ -44,11 +44,13 @@ export default function HandDetail({ r }: { r: Finished }) {
                 {x.points}
               </i>
             )}
-            <span>{x.title}</span>
-            <b className={x.tier == null ? styles.none : ""}>
-              {x.tier != null ? (x.name ?? "…") : "No answer"}
-              <span className={ui.srOnly}>{`: ${x.points} points`}</span>
-            </b>
+            <div>
+              <span>{x.title}</span>
+              <b className={x.tier == null ? styles.none : ""}>
+                {x.tier != null ? (x.name ?? "…") : "No answer"}
+                <span className={ui.srOnly}>{`: ${x.points} points`}</span>
+              </b>
+            </div>
           </li>
         ))}
       </ul>

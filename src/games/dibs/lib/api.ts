@@ -18,7 +18,6 @@ export const DIBS_DAILY_INFO: DailyInfo = {
   noun: "daily",
   itemWord: "grid",
   past: { label: "Past dailies", path: "/dibs/past-dailies" },
-  evenCards: true,
   answersLabel: "All words",
   intro: [
     ["👆", `Drag across touching letters to make words of ${MIN_WORD} or more.`],

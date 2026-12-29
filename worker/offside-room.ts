@@ -4,7 +4,7 @@
 // The rules: a question at a time ("most goals, with at most 0 titles"). Everyone picks one footballer; the picks stay
 // hidden (only who has answered shows) until everyone has answered or time's up. Then the reveal: each pick, its
 // numbers and its points out of 100 (against the best possible answer, less 25% a title over the limit, say). The host
-// moves on to the next question, and after the last, the standings, which are saved.
+// moves on to the standings and the next question, and after the last, the standings, which are saved.
 import { shuffle } from "../src/lib/shuffle";
 import type { Answer, ClientMessage, Phase, RoomView, Settings } from "../src/games/offside/protocol";
 import { ANSWER_SECONDS, GAME, MAX_PLAYERS, QUESTION_COUNTS } from "../src/games/offside/settings";
@@ -91,7 +91,8 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
       }
       case "next": {
         if (!isHost || room.phase !== "reveal") return false;
-        if (room.index + 1 < room.questions.length) this.ask(room.index + 1);
+        if (this.standingsStep(this.isLast()) === "next") room.standings = true;
+        else if (room.index + 1 < room.questions.length) this.ask(room.index + 1);
         else this.endGame();
         break;
       }
@@ -158,6 +159,10 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
     this.ask(0);
   }
 
+  private isLast(): boolean {
+    return this.room!.index + 1 >= this.room!.questions.length;
+  }
+
   private ask(index: number): void {
     const room = this.room!;
     room.index = index;
@@ -174,6 +179,7 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
     room.phase = "reveal";
     room.deadline = null;
     room.revealDone = false;
+    room.standings = false;
     room.history[room.index] = { ...room.picks };
     if (!q) return;
     for (const p of room.players) {
@@ -256,6 +262,7 @@ export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
       gameId: room.phase === "over" ? (room.gameId ?? null) : null,
       ready: this.readyCheck(),
       screens: this.screens(gone).length,
+      standings: room.phase === "reveal" ? this.standingsStep(this.isLast(), gone) : null,
       revealDone: room.phase === "reveal" && !!room.revealDone,
     };
   }

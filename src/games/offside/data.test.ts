@@ -24,7 +24,7 @@ import {
   type Player,
 } from "./data";
 import CLUBS_JSON from "./data/clubs.json";
-import { FILTERS, filterIcon, filterLabel, fits, getFilter } from "./filters";
+import { FILTERS, filterIcon, filterSaid, filterLabel, fits, getFilter } from "./filters";
 import { answerPoints, count, pickBand, shortCount } from "./settings";
 
 /** A player by name (names are unique: two the same get their birth year after it). */
@@ -335,6 +335,15 @@ describe("labels", () => {
       ]),
     );
     expect(FILTERS.every((f) => filterIcon(f))).toBe(true);
+  });
+
+  it("says what a pick never did, where there's no column", () => {
+    const said = (filter: string, cell: string) => filterSaid(filterOf({ filter })!, cell);
+    expect(said("played-for-real-madrid-or-inter", "No")).toBe("never played for Real Madrid or Inter");
+    expect(said("played-under-guardiola", "No")).toBe("never played under Guardiola");
+    expect(said("played-with-messi", "No")).toBe("never played with Messi");
+    expect(said("played-with-messi", "PSG")).toBe("PSG");
+    expect(said("season-2014", "—")).toBe("");
   });
 
   it("shows what a pick is, in the filter's column", () => {

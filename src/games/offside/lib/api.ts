@@ -23,7 +23,6 @@ export const OFFSIDE_DAILY_INFO: DailyInfo = {
   noun: "lineup",
   itemWord: "round",
   past: { label: "Past lineups", path: "/offside/past-lineups" },
-  evenCards: false,
   // Just the number, with Top % beside it: the question's chips, just above, say what it counts ("league goals
   // in one season" after the number was a mouthful).
   bareScore: true,

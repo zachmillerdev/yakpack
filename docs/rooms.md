@@ -44,7 +44,7 @@ The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection 
 - When everyone's gone, the room waits 30 minutes for someone to come back. In Ballpark and Slice, it's deleted straight away if the last player used Leave room, unless a TV is showing it.
 - A game played alone in a room isn't saved. Betcha's and Hivemind's games never are.
 - The end of every player's row in a lobby (ready, friend, remove) is `RowEnd.tsx`: see [friends.md](friends.md).
-- The bottom of every game's room (the code, sound, Leave) is `RoomFooter.tsx`, which sets the buttons' size; a game only passes its colours. Its Leave room button (`LeaveRoom.tsx`) ignores taps for a moment after it moves: when the page gets shorter, it can land under a finger that's double-tapping something else.
+- The bottom of every game's room, and of a Daily while it's played (the code, sound, Leave), is `RoomFooter.tsx`, which sets the buttons' size; a game only passes its colours. Its Leave room button (`LeaveRoom.tsx`) ignores taps for a moment after it moves: when the page gets shorter, it can land under a finger that's double-tapping something else.
 
 ## The ready check
 
@@ -63,6 +63,14 @@ Every game with friends starts once everyone's said they're ready, the first in 
 Nobody has to pick a name to create or join a room, and an invite link goes straight into the lobby. Names are unique in a room, ignoring case. Without one, or with one that someone who's here already has, the room gives you a default ("Shy Yak", `src/lib/rooms/names.ts`).
 
 In the lobby, the pencil after your name (`YourName.tsx`) changes it, and stands out while you still have a default. A name you pick is remembered for your next room; a default isn't. Names can't change once a game starts.
+
+## After a round
+
+Each screen fits a small phone with 8 players and no scrolling, so a round's answers and the standings are two screens in Offside, Ballpark, Slice and Hivemind. The host takes everyone from one to the other: See standings, then Next.
+
+- In Offside, Ballpark and Slice it's one reveal in the room, with `standings` saying where it is (`standingsStep` in `room-server.ts`): `next` (they come next), `on`, or null when there are none. That's with a TV (it has them), playing alone, and after the last round in Offside and Slice, whose final screen is the standings. Ballpark has them after the last question too: that's where everyone's guesses are.
+- The button is `NextBar.tsx`, which stays at the bottom of a phone's screen and says "Waiting for Ann…" to everyone else. It ignores taps for a moment after a screen opens, so a double tap can't skip one.
+- In a list of players, the highlighted row is always yours.
 
 ## On a TV
 

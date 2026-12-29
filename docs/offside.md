@@ -40,7 +40,7 @@ The home card shows the lineup's name beside a small pitch (on a phone; a big on
 
 Rooms of up to 8 (`OffsideRoom`). The host picks 3, 5 or 10 rounds and 30, 45 or 60 seconds each, or unlimited (a round then waits for everyone). Everyone picks one player a round (the same player is fine); picks stay hidden, with a ✓ for who's answered, until everyone's in or time's up.
 
-Then the reveal: each pick, its numbers and its points out of 100 (against the best possible answer; 0 if offside), and the best answer. The host moves on; after the last round, the standings are saved, with each round's picks, for `/offside/results/:id`.
+Then the reveal: each pick, its numbers and its points out of 100 (against the best possible answer; 0 if offside), and the best answer. The host moves on to the standings, on a screen of their own ([rooms.md](rooms.md#after-a-round)), then the next round; after the last round, the standings are saved, with each round's picks, for `/offside/results/:id`.
 
 ## On a TV
 

@@ -1,6 +1,6 @@
 // Messages between a Ballpark player's browser and the room server, over a WebSocket.
 // Shared by both sides; keep it free of browser- or Worker-only code.
-import type { ReadyCheck, RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { ReadyCheck, RoomJoinError, SharedMessage, StandingsStep } from "../../lib/rooms/protocol";
 import type { MovedMessage } from "../../lib/rooms/switch";
 import type { Kind, Unit } from "./questions";
 import type { PickKind } from "./pickers";
@@ -81,6 +81,8 @@ export interface RoomView {
   gameId: string | null;
   /** Set for a Daily: which day, its number, and whether the finished game has been saved yet. */
   daily: { day: string; number: number; saved: boolean } | null;
+  /** At a reveal: whether the standings come next, or are showing (StandingsStep). */
+  standings: StandingsStep;
   /** Between games: who's ready for the next one. */
   ready: ReadyCheck | null;
   /** How many TVs are showing the room (see /tv): with one, it shows the reveal's scoreboard and plays the room's sounds. */

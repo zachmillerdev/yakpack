@@ -22,7 +22,7 @@ async function answer(page: Page) {
       // Locked in, or straight to the answer if everyone's in, or told the guess doesn't fit.
       const taken = page
         .getByText(/^Locked in:/)
-        .or(page.getByRole("table"))
+        .or(page.getByText("Answer", { exact: true }))
         .or(page.getByText("You guessed"));
       const refused = page.getByRole("alert");
       await expect(taken.or(refused).first()).toBeVisible();
@@ -61,10 +61,13 @@ test("two players play a room from the lobby to the final score", async ({ brows
     if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Locked in");
     await answer(bob);
     // Both answered, so the answer's revealed, and only the host moves on.
-    for (const page of [ann, bob]) await expect(page.getByRole("table")).toContainText(/Ann \(you\)|Bob \(you\)/);
-    await expect(bob.getByRole("button", { name: "Next question" })).toHaveCount(0);
+    for (const page of [ann, bob]) await expect(page.getByText("Answer", { exact: true })).toBeVisible();
+    await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
     if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
-    if (round < 5) await ann.getByRole("button", { name: "Next question" }).first().click();
+    await ann.getByRole("button", { name: "See standings" }).click();
+    for (const page of [ann, bob]) await expect(page.getByRole("table")).toContainText("Bob");
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Standings");
+    if (round < 5) await ann.getByRole("button", { name: "Next question" }).click();
     else
       await ann
         .getByRole("button", { name: /final|results|scores/i })

@@ -77,7 +77,7 @@ test("a game of Matching to the final standings, with the host's rulings", async
   // The standings: the points go up, and Bob goes first.
   await done(ann);
   await expect(score(bob, "Ann")).toHaveText(/^2Ann\+66$/);
-  await expect(score(bob, "Bob")).toHaveText(/^1Bob \(you\)\+1010$/);
+  await expect(score(bob, "Bob")).toHaveText(/^1Bob\+1010$/);
   for (const page of [ann, bob]) await checkLayout(page, "Standings");
   // The rank is only a number (it once had the outline of the matching screen's drop zones).
   await expect(score(bob, "Bob").getByText("1", { exact: true })).toHaveCSS("border-top-width", "0px");

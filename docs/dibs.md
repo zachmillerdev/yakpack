@@ -26,7 +26,7 @@ In **Share**, everyone who finds a word scores it (a claim's `also` lists everyo
 
 When the clock runs out, a reveal (`Reveal.tsx`) traces every word on the grid again, lowest points first, in the color of whoever called dibs, adding to their score; every word gets the same time, 0.5 to 1.2 seconds (about 24 seconds in all, longer for very big games), the hidden word comes last. The host has Faster (once: the rest plays twice as fast, `speedReveal`) and Skip (to the end, `skipReveal`), for everyone, TV included. It plays once per round in a tab. Then: standings, who found the hidden word, and the 3 best theme words nobody claimed.
 
-"Play again" deals a new grid with a theme not used in the room's last 6 games. The home page's "Your games" card shows how many games with friends you've played and your 1st, 2nd and 3rd places (`GET /api/dibs/stats`; games you played alone don't count, and a tie counts as the shared place).
+"Play again" deals a new grid with a theme not used in the room's last 6 games. The home page's "Your games" card shows how many games with friends you've played and your 1st, 2nd and 3rd places (`GET /api/dibs/stats`; games you played alone don't count, and a tie counts as the shared place). It's hidden until you've played one.
 
 ## On a TV
 

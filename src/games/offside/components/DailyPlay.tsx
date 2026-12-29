@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
+import RoomFooter from "../../../lib/rooms/RoomFooter";
 import OptionPicker from "../../../lib/ui/OptionPicker";
 import { STATS_SINCE, getPlayer, offsidePicks as offsideOf, questionTitle, roundOptions, teamResult } from "../data";
 import { TEAM_SIZE } from "../settings";
@@ -14,7 +15,7 @@ import styles from "../Offside.module.css";
  * limit bar fills up. An offside pick (over the limit, or not fitting the filter) is struck through, with a toast saying
  * it scores nothing. After the 5th, the team is saved and the results take over.
  */
-export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyRoomProps) {
+export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
   const [game, setGame] = useState<{ question: ShownQuestion; number: number } | null>(null);
   const [failed, setFailed] = useState(false);
   const [picks, setPicks] = useState<string[]>(() =>
@@ -113,10 +114,9 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
   return (
     <div className={styles.play}>
       <div className={styles.playTop}>
-        <button className={ui.btn} type="button" onClick={onExit}>
-          ← {exitLabel}
-        </button>
-        <span className={styles.kicker}>{dailyName(game.number)}</span>
+        <span className={styles.kicker}>
+          Pick {Math.min(picks.length + 1, TEAM_SIZE)} of {TEAM_SIZE}
+        </span>
       </div>
       <div>
         <h2 className={styles.question}>{questionTitle(q)}</h2>
@@ -164,6 +164,14 @@ export default function DailyPlay({ day, onExit, exitLabel, onFinished }: DailyR
           </button>
         </div>
       )}
+      <RoomFooter
+        code={null}
+        label={dailyName(game.number)}
+        onLeave={onExit}
+        leaveLabel="Leave"
+        sound={false}
+        className={styles.roomFooter}
+      />
     </div>
   );
 }

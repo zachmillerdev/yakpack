@@ -311,33 +311,6 @@
   letter-spacing: 0.08em;
 }
 
-/* The main button on a screen (Next question). Desktop shows it in its panel; phones show it
-   in a bar that stays at the bottom of the screen (see ActionBar in Room.tsx). */
-.actionBar {
-  display: none;
-}
-
-@media (max-width: 680px) {
-  .actionBar {
-    display: block;
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
-    margin: 0 -16px;
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    background: var(--night); /* solid: what scrolls under it would show through its text and buttons */
-    border-top: 1px solid var(--line);
-  }
-
-  .actionBar .btn {
-    width: 100%;
-  }
-
-  .desktopAction {
-    display: none !important;
-  }
-}
-
 /* Reconnecting (Reconnecting.tsx): covers the page and blocks taps until the room's connection is back. */
 .reconnecting {
   position: fixed;

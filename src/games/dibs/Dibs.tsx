@@ -5,10 +5,13 @@ import { useArrivedByMove, useOpenedFrom } from "../../lib/rooms/GameSwitch";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import { CODE_PATTERN } from "./protocol";
+import { HIDDEN_POINTS, MIN_WORD } from "./settings";
 import DailyCard from "./components/DailyCard";
 import FriendsCard from "../../lib/rooms/FriendsCard";
 import StatsCard from "./components/StatsCard";
 import Room from "./components/Room";
+import HelpSheet from "../../lib/ui/HelpSheet";
+import daily from "../../lib/daily/DailyPages.module.css";
 import styles from "./Dibs.module.css";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 
@@ -98,14 +101,18 @@ export function DibsShell({
   logo?: boolean;
 }) {
   useFixScrollAfterKeyboard();
+  const [help, setHelp] = useState(false);
   return (
     <div className={styles.page}>
       <div className={styles.wrap}>
         {header && (
-          <header className={banner ? "" : styles.compact}>
+          <header className={`${styles.top} ${banner ? "" : styles.compact}`}>
             <Link className={styles.back} to={back?.to ?? "/"} state={back?.state}>
               ← {back?.label ?? "Yak Pack"}
             </Link>
+            <button className={daily.helpBtn} type="button" aria-label="How to play" title="How to play" onClick={() => setHelp(true)}>
+              ?
+            </button>
             {logo && (
               <h1 className={styles.title}>
                 Dib<span>s</span>
@@ -116,6 +123,22 @@ export function DibsShell({
         )}
         {children}
       </div>
+      {help && (
+        <HelpSheet onClose={() => setHelp(false)}>
+          <li>
+            Drag across touching letters to make words of <strong>{MIN_WORD} or more</strong>. Longer words score more.
+          </li>
+          <li>
+            Each grid has a theme. <strong>Theme words score double</strong>.
+          </li>
+          <li>
+            Each grid also has a best word, worth <strong>{HIDDEN_POINTS}</strong>.
+          </li>
+          <li>
+            <strong>With friends</strong>: the first to find a word gets it. In Share, everyone who finds it scores.
+          </li>
+        </HelpSheet>
+      )}
     </div>
   );
 }

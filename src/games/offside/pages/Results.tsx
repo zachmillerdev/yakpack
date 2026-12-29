@@ -65,12 +65,9 @@ export default function Results() {
         <span className={styles.kicker}>Final standings</span>
         <ol className={styles.standings}>
           {game.players.map((p) => (
-            <li key={p.name} className={p.place === 1 ? styles.first : ""}>
+            <li key={p.name} className={p.isYou ? styles.you : ""}>
               <span aria-hidden="true">{MEDALS[p.place - 1] ?? `${p.place}.`}</span>
-              <span>
-                {p.name}
-                {p.isYou && " (you)"}
-              </span>
+              <span>{p.name}</span>
               <span className={styles.pts}>{p.score}</span>
             </li>
           ))}

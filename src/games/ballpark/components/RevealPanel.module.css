@@ -106,7 +106,7 @@
   color: #cfe3d7;
 }
 
-/* Playing alone: your guess, the hit, this question's points and your total, on one line. */
+/* Your guess, the hit, this question's points and your total, on one line. */
 .oneLine {
   display: flex;
   align-items: center;
@@ -148,16 +148,9 @@
   color: var(--amber);
 }
 
-/*
-  Everyone's scores wait for your ball to land. Their space isn't kept: with 8 players that would be a big empty block
-  while the ball flies, so the page grows when they arrive instead.
-*/
+/* While the ball flies, its space is kept. */
 .pending {
-  display: none;
-}
-
-.results:not(.pending) {
-  animation: fadeIn 0.35s ease-out;
+  visibility: hidden;
 }
 
 @keyframes fadeIn {
@@ -194,9 +187,14 @@
   color: var(--night);
 }
 
+.boardTitle {
+  margin: 0;
+  font: 600 1.5rem var(--f-display);
+}
+
 .results {
   width: 100%;
-  margin: 18px 0 4px;
+  margin: 8px 0 0;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -223,15 +221,15 @@
   font-size: 1.1rem;
 }
 
-/* As the scoreboard: rank, player, guess, this round's points, total. */
-.board td.rank,
-.board th.rank {
+/* Rank, player, guess, this round's points, total. */
+.results td.rank,
+.results th.rank {
   width: 1.6em;
   padding-right: 0;
   text-align: right;
 }
 
-.board td.gain {
+.results td.gain {
   font: 500 0.9rem var(--f-mono);
   color: var(--muted);
 }
@@ -246,11 +244,9 @@
 }
 
 @media (max-width: 680px) {
-  /* Phones: just the points, without "/500", and guesses without their unit (the answer above has it). No "(you)"
-     either: your row is highlighted. */
+  /* Phones: just the points, without "/500", and guesses without their unit (the answer above has it). */
   .outOf,
-  .unitWide,
-  .youTag {
+  .unitWide {
     display: none;
   }
 
@@ -267,12 +263,12 @@
     text-overflow: ellipsis;
   }
 
-  .board th,
-  .board td {
+  .results th,
+  .results td {
     padding-inline: 5px;
   }
 
-  .board td {
+  .results td {
     font-size: 0.92rem;
   }
 
@@ -282,19 +278,14 @@
 }
 
 @media (max-width: 400px) {
-  .board th,
-  .board td {
+  .results th,
+  .results td {
     padding-inline: 3px;
   }
 }
 
 .you td {
   background: var(--amber-soft);
-}
-
-.youTag {
-  color: var(--muted);
-  font-size: 0.85em;
 }
 
 .why {
@@ -309,4 +300,49 @@
 .source {
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* A phone: all of it on one screen. */
+@media (max-width: 680px) {
+  .tight {
+    padding: 14px;
+  }
+
+  .tight .meta,
+  .tight .prompt,
+  .tight .atBat {
+    margin-bottom: 8px;
+  }
+
+  .tight .prompt {
+    line-height: 1.35;
+  }
+
+  /* The bottom of the field, where the ball lands. */
+  .tight .atBat {
+    display: flex;
+    align-items: flex-end;
+    height: 110px;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .tight .callText,
+  .tight .answerText {
+    font-size: 1.5rem;
+  }
+
+  .tight .answer {
+    padding: 6px 14px;
+  }
+
+  .tight .oneLine {
+    margin: 8px 0 0;
+    padding: 8px 14px;
+  }
+
+  .tight .why {
+    margin: 8px 0 0;
+    font-size: 0.92rem;
+  }
 }

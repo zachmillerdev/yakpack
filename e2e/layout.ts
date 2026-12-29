@@ -86,8 +86,17 @@ export function findProblems(): string[] {
     }
   }
 
-  // Text, wherever it is.
+  // On a computer every game's room is as wide, and a button is as wide as its words (one the page's width is a phone's).
   const wide = document.documentElement.clientWidth;
+  if (wide >= 1000) {
+    const footer = document.querySelector("[data-room-footer]")?.getBoundingClientRect();
+    if (footer && (footer.width < 820 || footer.width > 860)) problems.add(`the room is ${px(footer.width)} wide, not 860px`);
+    for (const { el } of controls)
+      if (el.matches("button") && getComputedStyle(el).textAlign === "center" && el.getBoundingClientRect().width > 480)
+        problems.add(`${say(el)} is ${px(el.getBoundingClientRect().width)} wide`);
+  }
+
+  // Text, wherever it is.
   if (document.documentElement.scrollWidth > wide + 1)
     problems.add(`the page is ${document.documentElement.scrollWidth - wide}px too wide`);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

@@ -45,9 +45,14 @@ test("two players play a room from the lobby to the final standings", async ({ b
     if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Picked");
     await pick(bob, 1);
     // The reveal: everyone's pick and the best answer; only the host moves on.
-    for (const page of [ann, bob]) await expect(page.getByText("Best answer")).toBeVisible();
+    for (const page of [ann, bob]) await expect(page.getByText(/^Best/)).toBeVisible();
     await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
     if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
+    if (round < 3) {
+      await ann.getByRole("button", { name: "See standings" }).click();
+      for (const page of [ann, bob]) await expect(page.getByRole("heading", { name: "Standings" })).toBeVisible();
+      if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Standings");
+    }
     await ann.getByRole("button", { name: round < 3 ? "Next round" : "See final standings" }).click();
   }
 

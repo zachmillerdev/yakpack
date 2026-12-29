@@ -417,3 +417,52 @@
     animation: none;
   }
 }
+
+/* A category that's over, on a phone: an answer, its number and who got it are on one line if they fit. */
+@media (max-width: 680px) {
+  .fit .foundRow {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    padding: 2px 0 2px 56px;
+    line-height: 1.22;
+  }
+
+  .fit .foundPts,
+  .fit .foundRow .swatch {
+    position: absolute;
+    top: 2px;
+    left: 0;
+  }
+
+  .fit .foundRow .swatch {
+    top: 4px;
+    left: 32px;
+  }
+
+  .fit .answer {
+    display: contents;
+  }
+
+  .fit .label {
+    font-size: 0.95rem;
+  }
+
+  .fit .foundRow .value,
+  .fit .foundRow .by {
+    margin: 0;
+    font-size: 0.78rem;
+  }
+
+  .fit .foundRow .by {
+    margin-left: auto;
+  }
+
+  /* "$450.3 million (Salvator Mundi, 2017)": a line of its own, under the answer and who got it. */
+  .fit .longValue {
+    order: 1;
+    width: 100%;
+  }
+}
