@@ -68,7 +68,8 @@ export function Climb({ room, you }: { room: RoomView; you: string | null }) {
               style={{ transform: `translateY(${(ranked.indexOf(p) - i) * 100}%)` }}
             >
               <span className={styles.place}>{ranked.findIndex((o) => o.now === p.now) + 1}</span>
-              <Dot player={p} />
+              {/* A bee, as the rows change places. */}
+              <Dot player={p} bee={at.settled(p.id) > 0} />
               <span className={styles.climbName}>
                 {p.name}
                 {p.id === you && " (you)"}

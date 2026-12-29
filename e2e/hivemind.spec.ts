@@ -62,6 +62,10 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await answer(bob, "the Dogs!", 5);
   await expect(bob.getByText("Locked in", { exact: true })).toBeVisible();
   await expect(ann.getByText("the Dogs!")).toBeHidden();
+  // Bob's dot turns into a bee, on everyone's screen.
+  const dotOf = (name: string) => ann.getByRole("list", { name: "Locked in" }).getByRole("listitem").filter({ hasText: name });
+  await expect(dotOf("Bob").locator("svg")).toHaveCount(1);
+  await expect(dotOf("You").locator("svg")).toHaveCount(0);
   await answer(ann, "dog", 3);
   await expect(bob.getByText("×2")).toBeVisible();
   await expect(bob.getByText("+6")).toBeVisible();

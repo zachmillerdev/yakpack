@@ -9,11 +9,15 @@ import tv from "./tv.module.css";
 export const WIDTH = 960;
 export const HEIGHT = 540;
 
-/** The whole TV screen: `children` laid out at WIDTH × HEIGHT, scaled up (or down) to fill the window. */
-export function TvStage({ children }: { children: ReactNode }) {
+/**
+ * The whole TV screen: `children` laid out at WIDTH × HEIGHT, scaled up (or down) to fill the window. `backdrop` is behind them,
+ * and fills the window whatever its shape.
+ */
+export function TvStage({ children, backdrop }: { children: ReactNode; backdrop?: ReactNode }) {
   const zoom = useFit();
   return (
     <div className={tv.stage}>
+      {backdrop}
       <div className={tv.canvas} style={{ zoom, width: WIDTH, height: HEIGHT }}>
         {children}
       </div>

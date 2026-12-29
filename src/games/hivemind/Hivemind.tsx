@@ -5,6 +5,7 @@ import { CODE_PATTERN } from "./protocol";
 import FriendsCard from "../../lib/rooms/FriendsCard";
 import Room from "./components/Room";
 import HelpSheet from "./components/HelpSheet";
+import Meadow from "./components/Meadow";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useArrivedByMove, useOpenedFrom } from "../../lib/rooms/GameSwitch";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
@@ -70,6 +71,7 @@ function HivemindShell({ children, banner = false, header = true }: { children: 
   const [help, setHelp] = useState(false);
   return (
     <div className={styles.page}>
+      <Meadow />
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>

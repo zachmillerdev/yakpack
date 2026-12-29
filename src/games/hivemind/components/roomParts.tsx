@@ -7,14 +7,21 @@ import type { Mode } from "../settings";
 import { isPending } from "../../../lib/rooms/predict";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
+import { DotBee } from "./Bees";
+import bees from "./Bees.module.css";
 
 export type Send = ReturnType<typeof useRoom>["send"];
 export type Pending = ReturnType<typeof useRoom>["pending"];
 
 export const tint = (color: number) => ({ "--c": PLAYER_COLORS[color] }) as CSSProperties;
 
-export function Dot({ player }: { player: { color: number } }) {
-  return <span className={styles.dot} style={tint(player.color)} aria-hidden="true" />;
+/** `bee`: it turns into one for a second, from when this is first true. */
+export function Dot({ player, bee = false }: { player: { color: number }; bee?: boolean }) {
+  return (
+    <span className={`${styles.dot} ${bee ? bees.asBee : ""}`} style={tint(player.color)} aria-hidden="true">
+      {bee && <DotBee />}
+    </span>
+  );
 }
 
 /** A bet, in a cell of the honeycomb. */

@@ -27,6 +27,8 @@
   font-size: 16px;
   line-height: 1.5;
   background: var(--night);
+  /* The meadow (Meadow.tsx) is behind what's on the page, but in front of its colour. */
+  isolation: isolate;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-top: calc(20px + env(safe-area-inset-top, 0px));
@@ -120,6 +122,15 @@
 .roomFooter {
   padding-top: 6px;
   font-size: 0.9rem;
+}
+/* Solid, to be read over any of the meadow. */
+.roomFooter button {
+  background: var(--field);
+}
+.roomFooter > span:first-child:not(:empty) {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--field);
 }
 /* Straight on the honey, a card's pale outline can't be seen. */
 .roomFooter,
@@ -348,7 +359,8 @@
   gap: 7px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(255, 250, 240, 0.5);
+  /* Solid, so the meadow doesn't show through the name. */
+  background: #ffe7a6;
   font-size: 0.92rem;
   font-weight: 600;
 }
@@ -401,9 +413,15 @@
   font-size: 0.8em;
   font-weight: 600;
 }
-/* The host's tiles, straight on the honey. */
+/* The host's tiles, straight on the meadow. */
 .table {
   --muted: #6b4d12;
+}
+.table .missed {
+  width: fit-content;
+  padding: 3px 14px;
+  border-radius: 14px;
+  background: #ffe7a6;
 }
 .tiles {
   --hex: 28px;
@@ -772,7 +790,7 @@
     z-index: 20;
     margin: 0 -16px;
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    background: rgba(255, 209, 84, 0.94);
+    background: #ffd154;
     border-top: 1px solid #e8b52f;
   }
 }

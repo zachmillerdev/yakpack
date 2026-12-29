@@ -129,7 +129,7 @@ export function Round({ room, you, send }: { room: RoomView; you: string; send: 
       <ul className={styles.who} aria-label="Locked in">
         {here.map((p) => (
           <li key={p.id} className={p.answered ? styles.in : ""}>
-            <Dot player={p} />
+            <Dot player={p} bee={p.answered} />
             {p.id === you ? "You" : p.name}
             {p.answered && <span aria-label="locked in">✓</span>}
           </li>
