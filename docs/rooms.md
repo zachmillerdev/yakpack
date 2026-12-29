@@ -79,7 +79,7 @@ A room can be shown on a big screen everyone can see, by making it there, at `/t
 
 ## Switching games
 
-The lobby's Game bar (`src/lib/rooms/GameSwitch.tsx`) shows everyone the game. The host's Change switches the whole room to any other game with rooms, only from the lobby, and points don't carry over. They all take 8 players today; one that took fewer than are in the room (`TAKES`) would be turned off, and say why.
+The lobby's Game bar (`src/lib/rooms/GameSwitch.tsx`) shows everyone the game. The host's Change switches the whole room to any other game with rooms, only from the lobby, and points don't carry over. They all take 8 players.
 
 It stays the same room: the same code, players, colours, host and TVs, with the new game's lobby (`switchGame` in `worker/room.ts`, `takeOver` in `room-server.ts`). Every screen gets a `moved` message, goes to the new game's page, and connects to the room again as the same player, as every game shares one list of reconnect secrets (`roomTickets`). Anyone who connects from another game's page later, like an old invite, is sent to the right one.
 

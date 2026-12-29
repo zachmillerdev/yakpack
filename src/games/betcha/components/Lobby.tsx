@@ -32,7 +32,6 @@ export function Lobby({
     <>
       <GameSwitch
         current="betcha"
-        players={room.players.length}
         isHost={isHost}
         titleClass={`${styles.kicker} ${styles.cardKicker}`}
         name={
