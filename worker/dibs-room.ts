@@ -39,7 +39,7 @@ interface Room extends RoomState<Player> {
 }
 
 export class DibsRoom extends RoomServer<Player, Room, ClientMessage> {
-  protected readonly game = GAME;
+  readonly game = GAME;
   protected readonly maxPlayers = MAX_PLAYERS;
   protected readonly ownCountdown = true;
   protected readonly tvPhase = "over";

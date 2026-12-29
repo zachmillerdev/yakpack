@@ -1,13 +1,10 @@
 // Offside's room connection: the shared room socket (src/lib/rooms), with Offside's messages.
-import { ticketStore, type TicketStore } from "../../../lib/rooms/tickets";
+import { roomTickets, type TicketStore } from "../../../lib/rooms/tickets";
 import { answered, predictShared } from "../../../lib/rooms/predict";
 import { useRoomSocket, type RoomConnection } from "../../../lib/rooms/useRoomSocket";
 import type { ClientMessage, JoinError, RoomView } from "../protocol";
 
 export { useNow } from "../../../lib/rooms/useRoomSocket";
-
-/** The secrets that let this browser reconnect to Offside rooms as the same player. */
-export const tickets = ticketStore("offside:rooms");
 
 /** What you do shows at once (see predict.ts): your answer, and everything in the lobby. */
 function predict(room: RoomView, msg: ClientMessage, you: string): RoomView {
@@ -22,7 +19,7 @@ export function useRoom(code: string, name: string): RoomConnection<RoomView, Cl
     code,
     name,
     path: `/api/offside/rooms/${code}/ws`,
-    tickets,
+    tickets: roomTickets,
     screenKey: (room) => `${room.phase}:${room.index}`,
     predict,
   });

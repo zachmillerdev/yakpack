@@ -16,7 +16,7 @@ import { isDefaultName } from "../src/lib/rooms/names";
 import { CODE_PATTERN } from "../src/lib/rooms/protocol";
 import type { Env } from "./env";
 import { json, overLimit } from "./http";
-import { switchRooms } from "./room-codes";
+import { roomByCode } from "./room-codes";
 import type { RoomLook } from "./room-server";
 import { currentUser, newId, type User } from "./session";
 
@@ -59,7 +59,7 @@ export async function friendsRoutes(request: Request, env: Env, pathname: string
   }
   const body = reading ? {} : (((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>);
 
-  if (room) return inRoom(request, env, me, room[1] as RoomGameSlug, room[2]!, reading ? null : body);
+  if (room) return inRoom(request, env, me, room[2]!, reading ? null : body);
   if (visible) {
     if (typeof body.visible !== "boolean") return json({ error: "bad_request" }, 400);
     await env.DB.prepare("UPDATE users SET hide_playing = ? WHERE id = ?")
@@ -127,12 +127,11 @@ async function friendsRooms(
   rows: { game: RoomGameSlug; code: string; who: string }[],
   showing: Map<string, FriendEntry>,
 ): Promise<FriendsRoom[]> {
-  const keyOf = (r: { game: string; code: string }) => `${r.game}/${r.code}`;
-  const asked = [...new Map(rows.map((r) => [keyOf(r), { game: r.game, code: r.code }])).values()].slice(0, MAX_ROOMS);
+  const asked = [...new Set(rows.map((r) => r.code))].slice(0, MAX_ROOMS);
   if (!asked.length) return [];
   const looks = await Promise.all(
-    asked.map(({ game, code }) =>
-      lookAt(env, game, code).catch((err: unknown) => {
+    asked.map((code) =>
+      lookAt(env, code).catch((err: unknown) => {
         console.error("Couldn't ask a friend's room", err);
         return null;
       }),
@@ -145,20 +144,20 @@ async function friendsRooms(
   );
   const who = (id: string | undefined) => (id ? users.get(id) : undefined);
   const rooms = new Map(
-    asked.flatMap(({ game, code }, i): [string, { look: RoomLook; room: FriendsRoom }][] => {
+    asked.flatMap((code, i): [string, { look: RoomLook; room: FriendsRoom }][] => {
       const look = looks[i];
       // The host removed them: they can still come back with the code, but aren't invited to.
       if (!look || look.kicked.some((id) => who(id) === me)) return [];
       const seats = look.players.filter((p) => !p.left);
       const full = seats.length >= look.max && !seats.some((p) => who(p.userId) === me);
       return [
-        [keyOf({ game, code }), { look, room: { game, code, friends: [], lobby: look.lobby, players: seats.length, max: look.max, full } }],
+        [code, { look, room: { game: look.game, code, friends: [], lobby: look.lobby, players: seats.length, max: look.max, full } }],
       ];
     }),
   );
   const placed = new Set<string>();
   for (const row of rows) {
-    const there = rooms.get(keyOf(row));
+    const there = rooms.get(row.code);
     if (!there || placed.has(row.who) || !there.look.players.some((p) => p.here && who(p.userId) === row.who)) continue;
     placed.add(row.who);
     there.room.friends.push(showing.get(row.who)!);
@@ -166,14 +165,9 @@ async function friendsRooms(
   return [...rooms.values()].map((r) => r.room).filter((r) => r.friends.length);
 }
 
-const roomStub = (env: Env, game: RoomGameSlug, code: string) => {
-  const rooms = switchRooms(env, game);
-  return rooms.get(rooms.idFromName(code));
-};
-
 /** Who's in a room, or null if there isn't one to join there. */
-async function lookAt(env: Env, game: RoomGameSlug, code: string): Promise<RoomLook | null> {
-  const res = await roomStub(env, game, code).fetch("https://room/look");
+async function lookAt(env: Env, code: string): Promise<RoomLook | null> {
+  const res = await roomByCode(env, code).fetch("https://room/look");
   return res.ok ? ((await res.json()) as RoomLook) : null;
 }
 
@@ -250,15 +244,8 @@ async function send(env: Env, me: string, other: string): Promise<boolean> {
 // ── In a room ───────────────────────────────────────────────────────────────
 
 /** Everyone in your room as friends or not, after doing `body` (a RoomFriendAction for one player) if there is one. */
-async function inRoom(
-  request: Request,
-  env: Env,
-  me: User,
-  game: RoomGameSlug,
-  code: string,
-  body: Record<string, unknown> | null,
-): Promise<Response> {
-  const look = CODE_PATTERN.test(code) ? await lookAt(env, game, code) : null;
+async function inRoom(request: Request, env: Env, me: User, code: string, body: Record<string, unknown> | null): Promise<Response> {
+  const look = CODE_PATTERN.test(code) ? await lookAt(env, code) : null;
   const users = await whoIs(env, look?.players.map((p) => p.userId) ?? []);
   const players = (look?.players ?? []).flatMap((p) => {
     const user = p.userId ? users.get(p.userId) : undefined;
@@ -293,7 +280,7 @@ async function inRoom(
       const bookmark = "getBookmark" in env.DB ? env.DB.getBookmark() : null;
       const message: FriendsMessage = { type: "friends", bookmark };
       const to = players.filter((p) => p.user === target.user).map((p) => p.id);
-      await roomStub(env, game, code)
+      await roomByCode(env, code)
         .fetch("https://room/tell", { method: "POST", body: JSON.stringify({ to, message }) })
         .catch((err: unknown) => console.error("Couldn't tell a player about a friend request", err));
     }

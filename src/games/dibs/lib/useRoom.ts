@@ -1,13 +1,10 @@
 // Dibs' room connection: the shared room socket (src/lib/rooms), with Dibs' messages.
-import { ticketStore, type TicketStore } from "../../../lib/rooms/tickets";
+import { roomTickets, type TicketStore } from "../../../lib/rooms/tickets";
 import { predictShared } from "../../../lib/rooms/predict";
 import { useRoomSocket, type RoomConnection } from "../../../lib/rooms/useRoomSocket";
 import { type ClaimResult, type ClientMessage, findersOf, type JoinError, type RoomView } from "../protocol";
 
 export { useNow } from "../../../lib/rooms/useRoomSocket";
-
-/** The secrets that let this browser reconnect to Dibs rooms as the same player. */
-export const tickets = ticketStore("dibs:rooms");
 
 /** What you do shows at once (see predict.ts): your words, the reveal's controls, and everything in the lobby. */
 function predict(room: RoomView, msg: ClientMessage, you: string): RoomView {
@@ -44,7 +41,7 @@ export function useRoom(
     code,
     name,
     path: `/api/dibs/rooms/${code}/ws`,
-    tickets,
+    tickets: roomTickets,
     screenKey: (room) => `${room.phase}:${room.grid?.letters ?? ""}`,
     predict,
     onMessage: (msg) => {

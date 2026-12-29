@@ -33,7 +33,6 @@ export function Lobby({
     <>
       <GameSwitch
         current="wildcard"
-        code={room.code}
         players={room.players.length}
         isHost={isHost}
         titleClass={styles.kicker}

@@ -60,7 +60,7 @@ interface Room extends RoomState<Player> {
 }
 
 export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
-  protected readonly game = "ballpark";
+  readonly game = "ballpark";
   protected readonly maxPlayers = MAX_PLAYERS;
   protected readonly deletedOnceAllLeave = true;
 
@@ -175,7 +175,7 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
     if (!this.room) {
       if (!day || !questionIds.length || !questionIds.every((id) => resolveQuestion(id))) return { error: "no_room" };
       this.room = {
-        ...this.newRoom({ code: "DAY", createdAt: Date.now(), hostId: null, players: [], emptySince: null }),
+        ...this.newRoom(this.base("DAY", null)),
         settings: { rounds: questionIds.length === 10 ? 10 : 5, timer: DAILY_TIMER },
         questionIds,
         daily: { day, number: Number(url.searchParams.get("number")) || 0, userId },

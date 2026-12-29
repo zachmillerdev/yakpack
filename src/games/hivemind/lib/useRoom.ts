@@ -1,14 +1,11 @@
 // Hivemind's room connection: the shared room socket (src/lib/rooms), with Hivemind's messages.
-import { ticketStore, type TicketStore } from "../../../lib/rooms/tickets";
+import { roomTickets, type TicketStore } from "../../../lib/rooms/tickets";
 import { answered, predictShared } from "../../../lib/rooms/predict";
 import { useRoomSocket, type RoomConnection } from "../../../lib/rooms/useRoomSocket";
 import type { ClientMessage, JoinError, RoomView } from "../protocol";
 import { pointsOf, ruleOn } from "../rules";
 
 export { useNow } from "../../../lib/rooms/useRoomSocket";
-
-/** The secrets that let this browser reconnect to Hivemind rooms as the same player. */
-export const tickets = ticketStore("hivemind:rooms");
 
 /** What you do shows at once (see predict.ts): your answer, the host's rulings, and everything in the lobby. */
 function predict(room: RoomView, msg: ClientMessage, you: string): RoomView {
@@ -40,7 +37,7 @@ export function useRoom(code: string, name: string): RoomConnection<RoomView, Cl
     code,
     name,
     path: `/api/hivemind/rooms/${code}/ws`,
-    tickets,
+    tickets: roomTickets,
     screenKey: (room) => `${room.phase}:${room.index}`,
     predict,
   });

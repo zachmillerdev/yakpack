@@ -4,7 +4,7 @@ How playing with friends works in every game with rooms (`rooms: true` in `src/g
 
 ## The server
 
-`POST /api/<game>/rooms` makes a room and returns a 4-letter code. Each code maps to one instance of the game's Durable Object, which holds the room's state and every player's WebSocket (`/api/<game>/rooms/<code>/ws`).
+`POST /api/<game>/rooms` makes a room and returns a 4-letter code. Each code maps to one instance of `Room` (`worker/room.ts`), the one Durable Object for every game, which holds the room's state and every player's WebSocket (`/api/<game>/rooms/<code>/ws`). It hands everything to the game that's on. A Daily played in a room is an instance too, one per person and day.
 
 `worker/room-server.ts` (`RoomServer`) does everything the games have in common. `worker/<game>-room.ts` extends it with the game's settings, messages, clock and what everyone sees. **Fix something shared in `room-server.ts`, not in one game**; `worker/rooms.test.ts` runs the same tests on every game.
 
@@ -13,7 +13,8 @@ Pitfalls:
 - Rooms hibernate, so an idle one costs nothing. Only what's in `this.room` survives: a field kept on the class is forgotten.
 - Rooms that are open during a deploy carry on with the state they have. A new field must be optional, and an old one can't change its meaning.
 - `onMessage` returns false when nothing changed. Returning true sends the room to everyone and saves it.
-- A game's class name is in `wrangler.toml`. To rename one, add a migration there; never edit an old one.
+- The games' classes aren't Durable Objects themselves: only `Room` is in `wrangler.toml`. Each game had its own until December 2026.
+- What two games' rooms need to tell apart goes by `room.game`.
 - Rooms are rate-limited per IP (`ROOM_LIMITER`).
 
 The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection through phone drops, `tickets.ts` keeps the reconnect secrets, and `protocol.ts` has the messages and limits every game shares.
@@ -23,7 +24,7 @@ The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection 
 - **Tell everyone first, then save.** Cloudflare holds back what a room sends until what it had already written is safely stored, about 20 ms. So `broadcast` comes before `save`, everywhere.
 - **Nobody waits for the database.** A finished game is saved with `saveFinished`: the final scores show at once, and the saved game's id (for the link to its results) comes in a later update. `onMessage`, `onWake` and `settle` can't be async, so nothing slow can creep in.
 - **Dead connections are noticed fast.** A phone's connection often dies without saying so, and the game is frozen until that's noticed. The browser checks every 8 seconds, on every tap and on coming back to the page, and gives up on an answer after 2 seconds on a quick connection, longer on a slow one (`patience.ts`). Then it reconnects and sends again whatever didn't get there.
-- **Codes are got ready early.** The first use of a code takes most of a second, as Cloudflare checks the whole world for it. So a page with a button that makes a room gets a code ready as it opens (`useReadyRoom`; the TV's page, as each game is picked), and the host opening the Game bar's sheet does the same for the room's code in the other games (`readySwitch`). That makes no room: the code can still be taken, and then the room gets another. A new button that makes a room needs one too.
+- **Codes are got ready early.** The first use of a code takes most of a second, as Cloudflare checks the whole world for it. So a page with a button that makes a room gets a code ready as it opens (`useReadyRoom`). Any game can use it. That makes no room: the code can still be taken, and then the room gets another. A new button that makes a room needs one too.
 
 ### Taps show at once
 
@@ -68,7 +69,7 @@ In the lobby, the pencil after your name (`YourName.tsx`) changes it, and stands
 A room can be shown on a big screen everyone can see, by making it there, at `/tv` (`src/pages/Tv.tsx`). Each game's screens are its `components/Tv.tsx`, and the parts they share are in `src/lib/rooms/tv/`. Dailies can't be shown on a TV.
 
 - **Making a room:** the remote's left and right on Create room switch games (`data-keep-arrows`, which `useArrowKeys` leaves alone). Nobody's in the new room yet, and the first to join becomes the host. On a phone the games are listed instead.
-- A TV always makes its own room: there's no showing one made on a phone. The code isn't in the address. The tab remembers it (`sessionStorage`), so a reload shows the same room again, or the game it's moved to.
+- A TV always makes its own room: there's no showing one made on a phone. The code isn't in the address. The tab remembers it (`sessionStorage`), so a reload shows the same room again, or the game it's switched to.
 - **It isn't a player:** it connects with `?screen=1`, gets every update with an empty `you`, and can only say its reveal is over (`revealDone`).
 - **The lobby** shows a QR code of the invite link (`src/lib/QrCode.tsx`) and the room's code. A small QR code stays in the header during the game, so people can join late.
 - **Layout:** drawn at 960 × 540 and scaled to fill the screen, so it looks the same on any TV. TV browsers are old: see [testing.md](testing.md#testing-on-a-tv).
@@ -78,11 +79,11 @@ A room can be shown on a big screen everyone can see, by making it there, at `/t
 
 ## Switching games
 
-The lobby's Game bar (`src/lib/rooms/GameSwitch.tsx`) shows everyone the game. The host's Change moves the whole room to any other game with rooms, only from the lobby, and points don't carry over. A game that takes fewer than are in the room (Betcha's 4) says so on its tile, but the host can still pick it.
+The lobby's Game bar (`src/lib/rooms/GameSwitch.tsx`) shows everyone the game. The host's Change switches the whole room to any other game with rooms, only from the lobby, and points don't carry over. A game that takes fewer than are in the room (Betcha's 4) is turned off, and says why.
 
-The room opens one for the other game, with the same code if it's free there (a room that's moved away frees its code, so switching back keeps it), and with its host as host even if someone else gets there first (`worker/room-codes.ts`). If the game takes fewer players (Betcha's 4), the host is kept a place for 30 seconds, and whoever else doesn't fit is told it's full. Then it sends everyone, TVs included, a `moved` message, and they open the new room under the same name. Anyone who connects to the old room later is sent on too.
+It stays the same room: the same code, players, colours, host and TVs, with the new game's lobby (`switchGame` in `worker/room.ts`, `takeOver` in `room-server.ts`). Every screen gets a `moved` message, goes to the new game's page, and connects to the room again as the same player, as every game shares one list of reconnect secrets (`roomTickets`). Anyone who connects from another game's page later, like an old invite, is sent to the right one.
 
 ## From the home page
 
 - **Host a game** opens a Slice room, and the host picks the game from there. A room made or joined on the home page goes back there on Leave room, even after a game switch: the link carries `FROM_HOME` (`useOpenedFromHome` and `useFollowMove` in `GameSwitch.tsx`). Being refused (room full, and so on) shows on the game's page.
-- **Join with a code:** a code is only one game's, so the home page asks every game's rooms which has an open one (`GET /api/rooms/:code`, `findRoom` in `worker/room-codes.ts`), then opens `/<game>?room=CODE`. A room that's moved leaves only a pointer, so only one game answers.
+- **Join with a code:** the home page asks which game the code's room is on (`GET /api/rooms/:code`, `findRoom` in `worker/room-codes.ts`), then opens `/<game>?room=CODE`.

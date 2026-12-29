@@ -44,7 +44,7 @@ const SEEN_MAX = 120;
 const NAME_MAX = 120;
 
 export class WildcardRoom extends RoomServer<Player, Room, ClientMessage> {
-  protected readonly game = GAME;
+  readonly game = GAME;
   protected readonly maxPlayers = MAX_PLAYERS;
   protected readonly tvPhase = "reveal";
 

@@ -24,7 +24,7 @@ export default function FriendsCard({ game, titleClass, message, onEnterRoom }: 
   const [code, setCode] = useState(() => loadLeftRoom(`${game}:left`));
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
-  useReadyRoom(game);
+  useReadyRoom();
 
   // No name is fine: the room gives you one ("Shy Yak"), which you can change in the lobby.
   const needName = (): string => {

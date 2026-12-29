@@ -2,10 +2,10 @@
 // /api/* and the pages' link previews:
 //   POST /api/grade                       Think Twice: grades an answer with the Claude API (grade.ts)
 //   POST /api/:game/rooms                 Creates a room and returns its code (room-routes.ts)
-//   POST /api/:game/rooms/ready           Gets a code ready for a room about to be made, so making it is quick
-//   GET  /api/:game/rooms/:code/ws        Joins a room (WebSocket), handled by the game's Durable Object
+//   GET  /api/:game/rooms/:code/ws        Joins a room (WebSocket), handled by its Durable Object (room.ts)
 //   GET  /api/daily                       Today's daily in every game, whether you've played each, and your streak
 //   GET  /api/upcoming                    The coming dailies, for the nightly run (upcoming.ts)
+//   POST /api/rooms/ready                 Gets a code ready for a room about to be made, so making it is quick
 //   GET  /api/rooms/:code                 Which game has an open room with this code: {game} (the home page's Join box)
 //   GET  /api/:game/daily                 Today's daily, your play of it, and your streak (daily-routes.ts)
 //   GET  /api/:game/daily/leftovers       Every earlier daily, newest first, with your plays
@@ -50,13 +50,7 @@ import { wildcardRoutes } from "./wildcard";
 import { dibsRoutes } from "./dibs";
 import { offsideRoutes } from "./offside";
 
-export { BallparkRoom } from "./ballpark-room";
-export { SliceRoom } from "./slice-room";
-export { DibsRoom } from "./dibs-room";
-export { OffsideRoom } from "./offside-room";
-export { BetchaRoom } from "./betcha-room";
-export { HivemindRoom } from "./hivemind-room";
-export { WildcardRoom } from "./wildcard-room";
+export { Room } from "./room";
 
 /**
  * GET /api/me: who you are, or null without a session (it makes no one). POST /api/me: the same, making you a guest

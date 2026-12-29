@@ -25,13 +25,8 @@ export interface Env {
   VOTE_LIMITER?: RateLimit;
   FRIENDS_LIMITER?: RateLimit;
   FRIENDS_HOUSE_LIMITER?: RateLimit;
-  BALLPARK_ROOMS: DurableObjectNamespace;
-  SLICE_ROOMS: DurableObjectNamespace;
-  DIBS_ROOMS: DurableObjectNamespace;
-  OFFSIDE_ROOMS: DurableObjectNamespace;
-  WILDCARD_ROOMS: DurableObjectNamespace;
-  BETCHA_ROOMS: DurableObjectNamespace;
-  HIVEMIND_ROOMS: DurableObjectNamespace;
+  /** Every room, whatever the game (room.ts). */
+  ROOMS: DurableObjectNamespace;
   /** The built React app (dist/), for serving its pages with their link previews (see previews.ts). */
   ASSETS: Fetcher;
   /**

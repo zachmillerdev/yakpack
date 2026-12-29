@@ -47,7 +47,7 @@ export interface RoomConnection<View, Client, Err> {
   leave: () => void;
   /** After being replaced by another tab: take the room back to this one. */
   playHere: () => void;
-  /** The host moved the room to another game: where to (the connection stays closed). */
+  /** The room's on another game: which (the connection stays closed). */
   moved: MovedMessage | null;
 }
 
@@ -332,9 +332,8 @@ export function useRoomSocket<View, Client extends { type: string }, Err extends
         } else if (msg.type === "friends") {
           friendsMessage(msg);
         } else if (msg.type === "moved") {
-          // This room's done: everyone goes to the other game's room.
+          // The room's on another game: everyone goes to that game's page, and joins again there as the same player.
           stopped.current = true;
-          tickets.forget(code);
           setMoved(msg);
           setStatus("closed");
         } else {

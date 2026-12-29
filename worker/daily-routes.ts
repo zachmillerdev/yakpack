@@ -24,7 +24,7 @@ import { OFFSIDE_DAILY } from "./offside-daily";
 import { addBots } from "./bots";
 import type { Env } from "./env";
 import { json } from "./http";
-import { switchRooms } from "./room-codes";
+import { GAME_HEADER } from "./room-codes";
 import { USER_HEADER, currentUser } from "./session";
 
 /** Today's daily in every game, in Yak Pack's order, for its home page (GET /api/daily, and in the page itself). */
@@ -93,8 +93,8 @@ export async function dailyRoutes(request: Request, env: Env, pathname: string):
   url.searchParams.set("name", user.displayName || "You");
   const headers = new Headers(request.headers);
   headers.set(USER_HEADER, user.id);
-  const ns = switchRooms(env, inRoom);
-  const room = ns.get(ns.idFromName(`daily:${day}:${user.id}`));
+  headers.set(GAME_HEADER, inRoom);
+  const room = env.ROOMS.get(env.ROOMS.idFromName(`daily:${inRoom}:${day}:${user.id}`));
   return room.fetch(new Request(url, { method: "GET", headers }));
 }
 

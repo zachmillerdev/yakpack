@@ -37,5 +37,5 @@ test.each(DAILY_GAMES.map((g) => g.slug))("%s has a Daily page and a page of pas
 test.each(ROOM_GAMES.map((g) => g.slug))("%s has a room server and a TV screen", (slug) => {
   expect(has(`worker/${slug}-room.ts`)).toBe(true);
   expect(has(`src/games/${slug}/components/Tv.tsx`)).toBe(true);
-  expect(read("wrangler.toml")).toContain(`name = "${slug.toUpperCase()}_ROOMS"`);
+  expect(read("worker/room.ts")).toContain(`from "./${slug}-room"`);
 });

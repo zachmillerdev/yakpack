@@ -2,12 +2,11 @@ import { useCallback, useState, type ReactNode } from "react";
 import HelpSheet from "./components/HelpSheet";
 import daily from "../../lib/daily/DailyPages.module.css";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { loadName } from "../../lib/rooms/tickets";
+import { loadName, roomTickets } from "../../lib/rooms/tickets";
 import { useArrivedByMove, useOpenedFrom } from "../../lib/rooms/GameSwitch";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import { CODE_PATTERN } from "./protocol";
-import { tickets } from "./lib/useRoom";
 import Home from "./components/Home";
 import Room from "./components/Room";
 import styles from "./Slice.module.css";
@@ -33,7 +32,7 @@ export default function Slice() {
     // Already in this room (reconnecting), or invited: go straight in.
     // (Arriving from a room that switched to this game: as the same name, saying who switched.)
     if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
-    const name = tickets.load(linkedCode)?.name ?? loadName();
+    const name = roomTickets.load(linkedCode)?.name ?? loadName();
     // With no name yet, the room gives you one ("Shy Yak"), to change in the lobby.
     return { kind: "room", code: linkedCode, name };
   });

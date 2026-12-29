@@ -1,22 +1,20 @@
 // What every game's room does the same way: joining, coming back, names, the host, removing players, the ready check, TVs and
-// switching games (room-server.ts). Each test runs on every game with rooms. What a game does once it's started is in e2e/.
+// switching games (room-server.ts, room.ts). Each test runs on every game with rooms. What a game does once it's started is in e2e/.
 import { env, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { describe, expect, test } from "vitest";
 import { ROOM_GAMES } from "../src/games/list";
-import { switchRooms } from "./room-codes";
+import type { Room } from "./room";
+import { roomByCode } from "./room-codes";
 import type { RoomPlayer, RoomState } from "./room-server";
 import { call, newGuest } from "./test/helpers";
 import { connect, join, newRoom, type Client, type Message } from "./test/rooms";
 
 describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
-  const stub = (code: string) => {
-    const rooms = switchRooms(env, game);
-    return rooms.get(rooms.idFromName(code));
-  };
+  const stub = (code: string) => roomByCode(env, code);
 
   /** Change what the room has saved: to move a clock on, say. */
   const edit = (code: string, change: (room: RoomState<RoomPlayer>) => void) =>
-    runInDurableObject(stub(code), (server: unknown) => change((server as { room: RoomState<RoomPlayer> }).room));
+    runInDurableObject(stub(code), (server) => change((server as unknown as Room).game!.room!));
 
   const names = (client: Client, ids: string[] = []) => ids.map((id) => client.room!.players.find((p: Message) => p.id === id).name).sort();
   const ready = (client: Client) => client.send({ type: "ready", ready: true });
@@ -56,17 +54,17 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
   });
 
   test("a code got ready isn't a room yet, and is the next room's unless someone's taken it", async () => {
-    const post = async (path: string) =>
-      ((await (await call(`/api/${game}/rooms${path}`, { method: "POST" })).json()) as { code: string }).code;
-    const code = await post("/ready");
+    const post = async (path: string) => ((await (await call(path, { method: "POST" })).json()) as { code: string }).code;
+    const make = (query: string) => post(`/api/${game}/rooms${query}`);
+    const code = await post("/api/rooms/ready");
     expect(code).toMatch(/^[A-Z]{4}$/);
     expect((await stub(code).fetch("https://room/open")).status).toBe(404);
-    expect(await post(`?code=${code}`)).toBe(code);
+    expect(await make(`?code=${code}`)).toBe(code);
     const ann = await join(game, code, "Ann");
     expect(ann.host()).toBe("Ann");
     // Taken now: a different one, and Ann's room is left alone.
-    expect(await post(`?code=${code}`)).not.toBe(code);
-    expect(await post("?code=nonsense")).toMatch(/^[A-Z]{4}$/);
+    expect(await make(`?code=${code}`)).not.toBe(code);
+    expect(await make("?code=nonsense")).toMatch(/^[A-Z]{4}$/);
     expect(ann.closed).toBeNull();
   });
 
@@ -107,7 +105,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     const bob = await join(game, code, "Bob");
     const order: string[] = [];
     await runInDurableObject(stub(code), (server, { storage }) => {
-      const room = server as unknown as { tell: (ws: WebSocket, message: { type: string }) => void };
+      const room = (server as unknown as Room).game as unknown as { tell: (ws: WebSocket, message: { type: string }) => void };
       const [tell, put] = [room.tell.bind(room), storage.put.bind(storage) as (...args: unknown[]) => Promise<void>];
       room.tell = (ws, message) => {
         order.push(message.type);
@@ -153,7 +151,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     // A database that takes as long as we like.
     const database = { answers: false, saves: 0 };
     await runInDurableObject(stub(code), (server) => {
-      const room = server as unknown as { env: { DB: D1Database } };
+      const room = (server as unknown as Room).game as unknown as { env: { DB: D1Database } };
       const db = room.env.DB;
       const slow = {
         prepare: (sql: string) => db.prepare(sql),
@@ -315,7 +313,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     const tv = await connect(game, code, { screen: "1" });
     await longAgo();
     await runDurableObjectAlarm(stub(code));
-    expect((await stub(code).fetch("https://room/open")).status).toBe(204);
+    expect((await stub(code).fetch("https://room/open")).status).toBe(200);
     tv.close();
     await expect
       .poll(async () => {
@@ -326,31 +324,92 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
       .toBe(404);
   });
 
-  test("the host moves everyone to another game, and stays the host there", async () => {
-    const to = game === "slice" ? "dibs" : "slice";
+  const other = game === "slice" ? "dibs" : "slice";
+
+  test("the host switches games: the same room, with everyone still in it", async () => {
     const code = await newRoom(game);
+    const tv = await connect(game, code, { screen: "1" });
     const ann = await join(game, code, "Ann");
     const bob = await join(game, code, "Bob");
-    ann.send({ type: "switchGame", game: to });
-    await expect.poll(() => bob.messages.at(-1)).toMatchObject({ type: "moved", game: to, by: "Ann" });
-    const { code: next } = bob.messages.at(-1)!;
-    const bobThere = await join(to, next, "Bob");
-    await join(to, next, "Ann");
-    await expect.poll(() => bobThere.host()).toBe("Ann");
-    // Anyone late is sent there too.
-    const late = await join(game, code, "Cy");
-    expect(late.messages[0]).toMatchObject({ type: "moved", game: to });
+    bob.send({ type: "switchGame", game: other }); // (Only the host can.)
+    bob.send({ type: "ready", ready: true });
+    await expect.poll(() => names(ann, ann.room?.ready.ready)).toEqual(["Bob"]);
+    const colors = ann.room!.players.map((p: Message) => p.color);
+
+    ann.send({ type: "switchGame", game: other });
+    const moved = { type: "moved", game: other, code, by: "Ann" };
+    for (const client of [ann, bob, tv]) {
+      await expect.poll(() => client.messages.at(-1)).toEqual(moved);
+      await expect.poll(() => client.closed?.code).toBe(4003);
+    }
+    expect(await (await call(`/api/rooms/${code}`)).json()).toEqual({ game: other, code });
+
+    // Everyone's who they were, whoever gets there first, and nobody's ready for the new game yet.
+    const bobThere = await connect(other, code, { name: "Bob", token: bob.token });
+    const annThere = await connect(other, code, { name: "Ann", token: ann.token });
+    expect([annThere.you, bobThere.you]).toEqual([ann.you, bob.you]);
+    expect(annThere.names()).toEqual(["Ann", "Bob"]);
+    expect(annThere.host()).toBe("Ann");
+    expect(annThere.room!.players.map((p: Message) => p.color)).toEqual(colors);
+    expect(annThere.room).toMatchObject({ phase: "lobby", ready: { ready: [], startsAt: null } });
+
+    // Anyone on the old game's page is sent to the new one's.
+    const late = await connect(game, code, { name: "Cy" });
+    expect(late.messages[0]).toEqual(moved);
+    // (Slice and Dibs have a 3-2-1 of their own, so they start at once.)
+    for (const there of [annThere, bobThere]) ready(there);
+    await expect.poll(() => bobThere.room?.phase).not.toBe("lobby");
   });
 
-  test.skipIf(game === "betcha")("a host who moves everyone to a smaller game gets a place there, even if they're last", async () => {
+  test("switching away and back keeps the room, after a game too", async () => {
+    const code = await newRoom(game);
+    let ann = await join(game, code, "Ann");
+    let bob = await join(game, code, "Bob");
+    await start(code, ann, bob);
+    await edit(code, (room) => {
+      room.phase = game === "slice" || game === "ballpark" ? "finished" : "over";
+      room.players[0]!.score = 7;
+    });
+    ann.send({ type: "lobby" });
+    await expect.poll(() => ann.room?.phase).toBe("lobby");
+    for (const to of [other, game]) {
+      ann.send({ type: "switchGame", game: to });
+      await expect.poll(() => bob.closed?.code).toBe(4003);
+      const { token: annToken } = ann;
+      ann = await connect(to, code, { name: "Ann", token: annToken });
+      bob = await connect(to, code, { name: "Bob", token: bob.token });
+      expect(ann.names()).toEqual(["Ann", "Bob"]);
+      expect(ann.host()).toBe("Ann");
+      expect(ann.room!.players.every((p: Message) => !p.score)).toBe(true);
+    }
+    await start(code, ann, bob);
+  });
+
+  test("a switched room is the same after it's slept", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");
+    ann.send({ type: "switchGame", game: other });
+    await expect.poll(() => ann.closed?.code).toBe(4003);
+    // What a room waking up reads.
+    await expect
+      .poll(() => runInDurableObject(stub(code), (_, { storage }) => storage.get<RoomState<RoomPlayer>>("room")))
+      .toMatchObject({ game: other, code, players: [{ name: "Ann", token: ann.token }] });
+  });
+
+  test.skipIf(game === "betcha")("can't switch to a game that takes fewer players than are here", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const others: Client[] = [];
+    for (const name of ["Bob", "Cy", "Di", "Eve"]) others.push(await join(game, code, name));
+    ann.send({ type: "switchGame", game: "betcha", seq: 1 });
+    await expect.poll(() => ann.messages.at(-1)).toEqual({ type: "done", seq: 1, ok: false });
+    others.at(-1)!.send({ type: "leave" });
+    await expect.poll(() => ann.names().length).toBe(4);
     ann.send({ type: "switchGame", game: "betcha" });
-    await expect.poll(() => ann.messages.at(-1)?.type).toBe("moved");
-    const { code: next } = ann.messages.at(-1)!;
-    for (const name of ["Bob", "Cy", "Di"]) expect((await join("betcha", next, name)).names()).toContain(name);
-    expect((await join("betcha", next, "Eve")).messages[0]).toMatchObject({ type: "error", error: "room_full" });
-    expect((await join("betcha", next, "Ann")).host()).toBe("Ann");
+    await expect.poll(() => ann.messages.at(-1)).toMatchObject({ type: "moved", game: "betcha" });
+    const there = await connect("betcha", code, { name: "Ann", token: ann.token });
+    expect(there.names()).toEqual(["Ann", "Bob", "Cy", "Di"]);
+    expect(new Set(there.room!.players.map((p: Message) => p.color)).size).toBe(4);
   });
 
   test("starting, then leaving mid-game, keeps your spot for when you come back", async () => {

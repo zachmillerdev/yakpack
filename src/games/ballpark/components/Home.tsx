@@ -4,8 +4,7 @@ import { newRoom, useReadyRoom } from "../../../lib/rooms/newRoom";
 import JoinRoom from "../../../lib/rooms/JoinRoom";
 import RecentGames from "../../../lib/ui/RecentGames";
 import { CODE_PATTERN, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
-import { loadName, saveName } from "../lib/storage";
-import { loadLeftRoom } from "../../../lib/rooms/tickets";
+import { loadLeftRoom, loadName, saveName } from "../../../lib/rooms/tickets";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "./Home.module.css";
 
@@ -20,7 +19,7 @@ export default function Home({ message, onEnterRoom }: Props) {
   const [code, setCode] = useState(() => loadLeftRoom("ballpark:left"));
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
-  useReadyRoom("ballpark");
+  useReadyRoom();
 
   // No name is fine: the room gives you one ("Shy Yak"), which you can change in the lobby.
   const needName = (): string => {
