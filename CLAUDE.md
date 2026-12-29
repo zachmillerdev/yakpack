@@ -6,6 +6,7 @@ The README has the project's layout and lists the guides in `docs/`: one per gam
 
 - When I ask for thoughts, ideas, "should we", or "show me", give options (with screenshots or mockups for UI) and wait for me to pick. Don't implement until I say so.
 - Mobile matters as much as desktop. Check both widths for UI changes.
+- Before any mockup or UI change, use the `yakpack-ui` skill: my taste, and what to check before showing me.
 - A pull request that changes how something looks shows it in its description: before and after screenshots, at each width that changes (`scripts/pr-images.mjs`; `docs/automation.md`).
 - Keep text in the UI short. Avoid clutter.
 - Only commit or push when I ask (scheduled runs: see "Working on your own"). Merging to `main` deploys the site.
