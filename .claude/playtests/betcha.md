@@ -1,6 +1,6 @@
 # Playtesting Betcha
 
-Rooms only, 2 to 4 players. What the playtester starts from; add what each run learns.
+Rooms only, 2 to 8 players (two face-offs each a round with 5 or more). What the playtester starts from; add what each run learns.
 
 ## Retry
 

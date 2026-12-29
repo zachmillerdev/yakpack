@@ -193,7 +193,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
 
   test("a full room turns people away", async () => {
     const code = await newRoom(game);
-    const max = game === "betcha" ? 4 : 8;
+    const max = 8;
     for (let i = 0; i < max; i++) await join(game, code, `P${i}`);
     const late = await join(game, code, "Late");
     expect(late.messages[0]).toMatchObject({ type: "error", error: "room_full" });
@@ -396,20 +396,34 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
       .toMatchObject({ game: other, code, players: [{ name: "Ann", token: ann.token }] });
   });
 
-  test.skipIf(game === "betcha")("can't switch to a game that takes fewer players than are here", async () => {
+  test("a full room can switch to any game, everyone in their own colour", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");
-    const others: Client[] = [];
-    for (const name of ["Bob", "Cy", "Di", "Eve"]) others.push(await join(game, code, name));
-    ann.send({ type: "switchGame", game: "betcha", seq: 1 });
-    await expect.poll(() => ann.messages.at(-1)).toEqual({ type: "done", seq: 1, ok: false });
-    others.at(-1)!.send({ type: "leave" });
-    await expect.poll(() => ann.names().length).toBe(4);
-    ann.send({ type: "switchGame", game: "betcha" });
-    await expect.poll(() => ann.messages.at(-1)).toMatchObject({ type: "moved", game: "betcha" });
-    const there = await connect("betcha", code, { name: "Ann", token: ann.token });
-    expect(there.names()).toEqual(["Ann", "Bob", "Cy", "Di"]);
-    expect(new Set(there.room!.players.map((p: Message) => p.color)).size).toBe(4);
+    for (let i = 2; i <= 8; i++) await join(game, code, `P${i}`);
+    const other = game === "betcha" ? "slice" : "betcha";
+    ann.send({ type: "switchGame", game: other });
+    await expect.poll(() => ann.messages.at(-1)).toMatchObject({ type: "moved", game: other });
+    const there = await connect(other, code, { name: "Ann", token: ann.token });
+    expect(there.names()).toHaveLength(8);
+    expect(new Set(there.room!.players.map((p: Message) => p.color)).size).toBe(8);
+  });
+
+  test.runIf(game === "betcha")("a 5th player joining makes Betcha two each a round, with a category for each face-off", async () => {
+    const code = await newRoom(game);
+    const four = [];
+    for (const name of ["Ann", "Bob", "Cy", "Di"]) four.push(await join(game, code, name));
+    four[0]!.send({ type: "settings", settings: { rounds: 3 } });
+    await start(code, ...four);
+    expect(four[0]!.room!.faceoff.count).toBe(18);
+    const eve = await join(game, code, "Eve");
+    // This round's 6 and one more, then 5 a round: fewer than there were.
+    expect(eve.room!.faceoff.count).toBe(17);
+    expect(eve.room!.schedule.filter((f: Message) => f.a === eve.you || f.b === eve.you)).toHaveLength(6);
+    await edit(code, (room) => {
+      const { categories } = room as unknown as { categories: string[] };
+      expect(new Set(categories).size).toBe(17);
+      expect(categories).toHaveLength(17);
+    });
   });
 
   test("starting, then leaving mid-game, keeps your spot for when you come back", async () => {
@@ -647,7 +661,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
   test("everyone here has their own colour, however many have come and gone", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");
-    const max = game === "betcha" ? 4 : 8;
+    const max = 8;
     // Everyone else has left mid-game, so their spots are kept, colours and all.
     await edit(code, (room) => {
       for (let color = 1; color < max; color++)

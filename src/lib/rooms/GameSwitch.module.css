@@ -225,17 +225,6 @@
   color: inherit;
 }
 
-/* Too small for everyone here. */
-.tile .small {
-  color: #b3261e;
-}
-
-/* Takes fewer players than are here: faded, but for the reason. */
-.off img,
-.off .logo {
-  opacity: 0.45;
-}
-
 /* The game being played: a ring in this room's colour. */
 .current {
   border-color: var(--amber);

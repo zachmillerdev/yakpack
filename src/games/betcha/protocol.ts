@@ -130,8 +130,8 @@ export type ClientMessage =
   /** From a TV only: it has played the result. */
   | { type: "revealDone" };
 
-/** Up to 4 players' colours: cherry, blue, mint and gold. Index = PublicPlayer.color. */
-export const PLAYER_COLORS = ["#e5403b", "#2f7fd8", "#12a37a", "#c98a00"];
+/** The players' colours: cherry, blue, mint, gold, plum, pink, brown and slate. Index = PublicPlayer.color. */
+export const PLAYER_COLORS = ["#e5403b", "#2f7fd8", "#12a37a", "#c98a00", "#8a3fc4", "#e0559b", "#8a5a3c", "#4b5d73"];
 
 export type JoinError = Exclude<RoomJoinError, "finished">;
 

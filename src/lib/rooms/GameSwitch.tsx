@@ -4,25 +4,20 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { FROM_FRIENDS, FROM_HOME, useFromState } from "../daily/useBackToDaily";
 import { ROOM_GAMES } from "../../games/list";
-import { MAX_PLAYERS as BETCHA_MAX } from "../../games/betcha/settings";
 import { LOGOS } from "./logos";
 import type { MovedMessage, SwitchGame } from "./switch";
 import ui from "../ui/ui.module.css";
 import styles from "./GameSwitch.module.css";
 
-/** Games that take fewer players than a room can have. */
-const TAKES: Partial<Record<SwitchGame, number>> = { betcha: BETCHA_MAX };
-
 /**
  * The lobby's Game bar, at the top: the game being played, for everyone. The host also gets Change, which opens a sheet
- * with a tile for each game (the current one marked "Playing", and one that takes fewer players turned off); picking another
+ * with a tile for each game (the current one marked "Playing"); picking another
  * switches the whole room to it. It's one line however many games there are. `titleClass`: the game's own panel-heading
  * style, for the sheet's title. `name`: the game's name as its logo writes it (its colours), for the bar; its plain name
  * otherwise.
  */
 export function GameSwitch({
   current,
-  players,
   isHost,
   titleClass,
   name,
@@ -30,8 +25,6 @@ export function GameSwitch({
   onSwitch,
 }: {
   current: SwitchGame;
-  /** How many are in the room, to say if a game's too small for them. */
-  players: number;
   isHost: boolean;
   titleClass: string;
   name?: ReactNode;
@@ -84,15 +77,13 @@ export function GameSwitch({
             <ul className={styles.tiles}>
               {ROOM_GAMES.map((g) => {
                 const playing = g.slug === current;
-                const takes = TAKES[g.slug];
-                const tooMany = !!takes && players > takes;
                 return (
                   <li key={g.slug}>
                     <button
                       type="button"
-                      className={`${styles.tile} ${styles[g.slug]} ${playing ? styles.current : tooMany ? styles.off : ""}`}
+                      className={`${styles.tile} ${styles[g.slug]} ${playing ? styles.current : ""}`}
                       aria-pressed={playing}
-                      disabled={playing || tooMany || next != null}
+                      disabled={playing || next != null}
                       onClick={() => onSwitch(g.slug)}
                     >
                       <img src={`/icons/${g.slug}.svg`} alt="" />
@@ -101,15 +92,7 @@ export function GameSwitch({
                           {LOGOS[g.slug]}
                         </span>
                         <span className={ui.srOnly}>{g.name}</span>
-                        {playing ? (
-                          <small>Playing</small>
-                        ) : next === g.slug ? (
-                          <small>Switching…</small>
-                        ) : tooMany ? (
-                          <small className={styles.small}>
-                            Only {takes} can play, you have {players}
-                          </small>
-                        ) : null}
+                        {playing ? <small>Playing</small> : next === g.slug ? <small>Switching…</small> : null}
                       </span>
                     </button>
                   </li>

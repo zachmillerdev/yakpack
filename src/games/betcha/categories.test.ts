@@ -102,6 +102,75 @@ describe("Betcha schedule", () => {
     expect(four.slice(0, 2).join("")).toHaveLength(new Set(four.slice(0, 2).join("")).size);
   });
 
+  /** How many times each player is in these face-offs, and bids first in them. */
+  const counts = (games: { a: string; b: string }[], ids: string[]) =>
+    ids.map((id) => [games.filter((g) => g.a === id || g.b === id).length, games.filter((g) => g.a === id).length]);
+  /** Face-offs with a player from the one before. */
+  const inARow = (games: { a: string; b: string }[]) =>
+    games.filter((g, i) => i > 0 && [games[i - 1]!.a, games[i - 1]!.b].some((id) => id === g.a || id === g.b));
+  const EIGHT = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+  it("has each of 5 or more players face two others a round, bidding first once", () => {
+    for (const [n, met] of [
+      [5, 4],
+      [6, 5],
+      [7, 6],
+      [8, 6],
+    ] as const) {
+      const ids = EIGHT.slice(0, n);
+      const games = scheduleFor(ids, 3);
+      expect(games).toHaveLength(perRound(n) * 3);
+      expect(perRound(n)).toBe(n);
+      for (const round of [0, 1, 2])
+        expect(
+          counts(
+            games.filter((g) => g.round === round),
+            ids,
+          ),
+        ).toEqual(ids.map(() => [2, 1]));
+      expect(games.map((g) => g.round)).toEqual(games.map((g) => g.round).sort());
+      // New opponents each round, while there are any.
+      for (const id of ids) expect(new Set(games.flatMap((g) => (g.a === id ? g.b : g.b === id ? g.a : [])))).toHaveProperty("size", met);
+      // A pair who meet again swap who bids first.
+      expect(new Set(games.map((g) => g.a + g.b)).size).toBe(games.length);
+      expect(inARow(games)).toEqual([]);
+    }
+  });
+
+  it("has someone who makes it 5 or more face two others a round, without giving anyone else more", () => {
+    for (let n = 4; n < 8; n++)
+      for (const rounds of [1, 2, 3])
+        for (let on = 0; on < scheduleFor(EIGHT.slice(0, n), rounds).length; on++) {
+          const ids = EIGHT.slice(0, n);
+          const before = scheduleFor(ids, rounds);
+          const after = withNewcomer(before, on, "new", ids, rounds);
+          expect(after.slice(0, on + 1)).toEqual(before.slice(0, on + 1));
+          expect(after.some((g) => g.a === g.b)).toBe(false);
+          expect(after.map((g) => g.round)).toEqual(after.map((g) => g.round).sort());
+          const { round } = before[on]!;
+          for (let r = round; r < rounds; r++) {
+            const now = after.filter((g) => g.round === r);
+            expect(counts(now, ["new"])).toEqual([[2, 1]]);
+            const lastOne = before[on + 1]?.round !== round;
+            if (r > round) expect(counts(now, ids)).toEqual(ids.map(() => [2, 1]));
+            else if (!lastOne)
+              expect(counts(now, ids)).toEqual(
+                counts(
+                  before.filter((g) => g.round === r),
+                  ids,
+                ),
+              );
+          }
+        }
+  });
+
+  it("doesn't pair someone who joins with a player who's left", () => {
+    const games = withNewcomer(scheduleFor(EIGHT.slice(0, 6), 2), 0, "new", ["a", "b", "c", "d", "e"], 2);
+    expect(games.filter((g) => g.a === "new" || g.b === "new")).toHaveLength(4);
+    expect(games.filter((g) => [g.a, g.b].includes("f") && [g.a, g.b].includes("new"))).toEqual([]);
+    expect(games.filter((g) => g.round === 1 && [g.a, g.b].includes("f"))).toEqual([]);
+  });
+
   it("skips face-offs with someone who's left", () => {
     const games = scheduleFor(["a", "b", "c"], 1); // a-b, c-a, b-c
     const here = (...ids: string[]) => ids.map((id) => ({ id }));
