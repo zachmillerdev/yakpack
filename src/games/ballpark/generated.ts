@@ -1,6 +1,7 @@
 // Questions generated fresh for each game, so they never repeat exactly:
 // - Picking from a list: "Name a country whose population is closest to X million", "Who was the Xth
-//   president?", "What language has closest to X million native speakers?" (see pickers.ts)
+//   president?" (see pickers.ts)
+// - "How many native speakers does Italian have?", for one of the well-known languages (languages.ts)
 // - "What is the top speed of a cheetah?", for one of 100 animals (animals.ts)
 // - "In what year did … come out?", for one of 100 movies and songs (releases.ts)
 // - Formula questions with random numbers: bell curves and the scale of the solar system (formulas.ts)
@@ -8,7 +9,7 @@
 import { ANIMALS } from "./animals";
 import { COUNTRIES, POPULATION_SOURCE } from "../../lib/data/countries";
 import { FORMULA_TEMPLATES } from "./formulas";
-import { LANGUAGES, LANGUAGES_SOURCE } from "./languages";
+import { ASKED_LANGUAGES, LANGUAGES, LANGUAGES_SOURCE } from "./languages";
 import { LATEST_PRESIDENT, PRESIDENTS, PRESIDENTS_SOURCE } from "../../lib/data/presidents";
 import { ordinal } from "../../lib/ordinal";
 import { PICKERS } from "./pickers";
@@ -96,6 +97,32 @@ const PRESIDENT: BaseTemplate = {
   },
 };
 
+const SPEAKERS: BaseTemplate = {
+  prefix: "speakers:",
+  random: (rand) => choose(rand, ASKED_LANGUAGES).id,
+  build: (param, id) => {
+    const l = ASKED_LANGUAGES.find((l) => l.id === param);
+    if (!l) return undefined;
+    const show = (millions: number) => formatValue(millions * 1e6, "count");
+    const closest = ASKED_LANGUAGES.filter((o) => o !== l)
+      .sort((a, b) => Math.abs(Math.log(a.millions / l.millions)) - Math.abs(Math.log(b.millions / l.millions)))
+      .slice(0, 2)
+      .map((o) => `${o.name} (${show(o.millions)})`);
+    return {
+      id,
+      kind: "Everyday stats",
+      prompt: `How many native speakers does ${l.name} have?`,
+      unit: "count",
+      countLabel: "speakers",
+      answer: l.millions * 1e6,
+      answerText: `About ${show(l.millions)}`,
+      explanation: `That's people who grew up speaking it, as counted in 2019. Closest in size: ${closest.join(" and ")}.`,
+      source: LANGUAGES_SOURCE,
+    };
+  },
+};
+
+/** No longer asked (SPEAKERS replaced it), but still found by its id, for games already played and Dailies already picked. */
 const LANGUAGE: BaseTemplate = {
   prefix: "language:",
   // In millions. Above about 150 million there are only a few giant languages, so leave those out.
@@ -182,12 +209,15 @@ const RELEASE: BaseTemplate = {
   },
 };
 
-const BASE_TEMPLATES: BaseTemplate[] = [COUNTRY, PRESIDENT, LANGUAGE, ANIMAL, RELEASE, ...FORMULA_TEMPLATES];
+const BASE_TEMPLATES: BaseTemplate[] = [COUNTRY, PRESIDENT, SPEAKERS, ANIMAL, RELEASE, ...FORMULA_TEMPLATES];
 
 /** Each kind of generated question comes up as often as any one fixed question. */
 const SHARE = 1 / (QUESTIONS.length + BASE_TEMPLATES.length);
 
-/** Every kind of generated question. Exported for the tests and the daily. */
+/** Kinds that are never picked any more. */
+const RETIRED_TEMPLATES: BaseTemplate[] = [LANGUAGE];
+
+/** Every kind of generated question still picked. Exported for the tests and the daily. */
 export const TEMPLATES: Template[] = BASE_TEMPLATES.map((t) => ({ ...t, share: SHARE }));
 
 /**
@@ -217,6 +247,6 @@ export function pickQuestionIds(count: number, rand: () => number = Math.random)
 export function resolveQuestion(id: string): Question | undefined {
   const fixed = BY_ID.get(id);
   if (fixed) return fixed;
-  const t = TEMPLATES.find((t) => id.startsWith(t.prefix));
+  const t = [...TEMPLATES, ...RETIRED_TEMPLATES].find((t) => id.startsWith(t.prefix));
   return t?.build(id.slice(t.prefix.length), id);
 }
