@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
-import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
+import { useArrivedByMove, useOpenedFrom } from "../../lib/rooms/GameSwitch";
 import RecentGames from "../../lib/ui/RecentGames";
 import { CODE_PATTERN } from "./protocol";
 import { tickets } from "./lib/useRoom";
@@ -31,7 +31,7 @@ export default function Wildcard() {
   const linkedCode = (params.get("room") ?? "").toUpperCase();
   const arrived = useArrivedByMove();
   const navigate = useNavigate();
-  const fromHome = useOpenedFromHome();
+  const openedFrom = useOpenedFrom();
   const [screen, setScreen] = useState<Screen>(() => {
     if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
     if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
@@ -46,15 +46,15 @@ export default function Wildcard() {
   );
   const goHome = useCallback(
     (message?: string) => {
-      // Leaving a room made or joined on Yak Pack's home page goes back there (problems still show here).
-      if (fromHome && !message) {
-        void navigate("/");
+      // Leaving a room made or joined on Yak Pack's home or Friends page goes back there (problems still show here).
+      if (openedFrom && !message) {
+        void navigate(openedFrom);
         return;
       }
       setParams({}, { replace: true });
       setScreen({ kind: "home", message });
     },
-    [setParams, fromHome, navigate],
+    [setParams, openedFrom, navigate],
   );
 
   if (screen.kind === "room")

@@ -3,7 +3,7 @@ import HelpSheet from "./components/HelpSheet";
 import daily from "../../lib/daily/DailyPages.module.css";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { loadName } from "../../lib/rooms/tickets";
-import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
+import { useArrivedByMove, useOpenedFrom } from "../../lib/rooms/GameSwitch";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import { CODE_PATTERN } from "./protocol";
@@ -26,7 +26,7 @@ export default function Slice() {
   const linkedCode = (params.get("room") ?? "").toUpperCase();
   const arrived = useArrivedByMove();
   const navigate = useNavigate();
-  const fromHome = useOpenedFromHome();
+  const openedFrom = useOpenedFrom();
 
   const [screen, setScreen] = useState<Screen>(() => {
     if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
@@ -48,15 +48,15 @@ export default function Slice() {
 
   const goHome = useCallback(
     (message?: string) => {
-      // Leaving a room made or joined on Yak Pack's home page goes back there (problems still show here).
-      if (fromHome && !message) {
-        void navigate("/");
+      // Leaving a room made or joined on Yak Pack's home or Friends page goes back there (problems still show here).
+      if (openedFrom && !message) {
+        void navigate(openedFrom);
         return;
       }
       setParams({}, { replace: true });
       setScreen({ kind: "home", message });
     },
-    [setParams, fromHome, navigate],
+    [setParams, openedFrom, navigate],
   );
 
   return (

@@ -3,9 +3,10 @@ import { env, runInDurableObject } from "cloudflare:test";
 import { describe, expect, test, vi } from "vitest";
 import { ROOM_GAMES, type RoomGameSlug } from "../src/games/list";
 import type { Friends, FriendState, RoomFriends } from "../src/lib/friends/types";
-import { mergeStatements } from "./auth";
-import { MAX_FRIENDS } from "./friends";
+import { MAX_FRIENDS, MAX_WAITING } from "./friends";
+import worker from "./index";
 import { switchRooms } from "./room-codes";
+import { deleteAccount, mergeStatements } from "./auth";
 import { call, getJson, newGuest } from "./test/helpers";
 import { join, newRoom, type Client } from "./test/rooms";
 
@@ -61,7 +62,8 @@ describe("friend requests", () => {
   test("nobody can accept a request for someone else, or their own", async () => {
     const { annUser, bobUser, code, bob } = await pair();
     await act(code, annUser, bob, "send");
-    expect((await act(code, annUser, bob, "accept"))[bob.you]).toBe("sent");
+    expect(await act(code, annUser, bob, "accept")).toEqual({ error: "too_late" });
+    expect(await stateOf(code, annUser, bob)).toBe("sent");
     const { id } = (await list(bobUser)).requests[0]!;
     for (const who of [annUser, await newGuest()]) await post(`/api/friends/${id}`, { action: "accept" }, who.cookie);
     expect((await list(annUser)).friends).toEqual([]);
@@ -136,7 +138,7 @@ describe("friend requests", () => {
   });
 
   test("there's a limit to how many you can have", async () => {
-    const { annUser, code, bob } = await pair();
+    const { annUser, bobUser, code, bob } = await pair();
     const now = Date.now();
     const others = Array.from({ length: MAX_FRIENDS }, (_, i) => `u_other${i}`);
     await env.DB.batch(
@@ -147,6 +149,92 @@ describe("friend requests", () => {
     );
     const res = await post(`/api/friends/room/hivemind/${code}`, { playerId: bob.you, action: "send" }, annUser.cookie);
     expect(res.status).toBe(409);
+    // Nor by accepting one.
+    await env.DB.prepare("UPDATE friendships SET status = 'friends' WHERE from_user = ?").bind(annUser.id).run();
+    await env.DB.prepare("INSERT INTO friendships VALUES ('f_bobs', ?, ?, 'sent', ?)").bind(bobUser.id, annUser.id, now).run();
+    expect((await post("/api/friends/f_bobs", { action: "accept" }, annUser.cookie)).status).toBe(400);
+    expect((await list(annUser)).friends.length).toBe(MAX_FRIENDS);
+  });
+
+  test("there's a limit to how many requests can wait for one person", async () => {
+    const { annUser, bobUser, code, ann, bob } = await pair();
+    const now = Date.now();
+    await env.DB.batch(
+      Array.from({ length: MAX_WAITING }, (_, i) => `u_pest${i}`).flatMap((id) => [
+        env.DB.prepare("INSERT INTO users (id, created_at, last_seen_at) VALUES (?, ?, ?)").bind(id, now, now),
+        env.DB.prepare("INSERT INTO friendships VALUES (?, ?, ?, 'sent', ?)").bind(`f_${id}`, id, bobUser.id, now),
+      ]),
+    );
+    expect(await act(code, annUser, bob, "send")).toEqual({ error: "too_many" });
+    // Bob can still ask.
+    expect((await act(code, bobUser, ann, "send"))[ann.you]).toBe("sent");
+  });
+
+  test("accepting a request that's been cancelled says it didn't work, and accepting twice is fine", async () => {
+    const { annUser, bobUser, code, bob } = await pair();
+    await act(code, annUser, bob, "send");
+    const first = (await list(bobUser)).requests[0]!.id;
+    await act(code, annUser, bob, "cancel");
+    expect((await post(`/api/friends/${first}`, { action: "accept" }, bobUser.cookie)).status).toBe(400);
+    await act(code, annUser, bob, "send");
+    const { id } = (await list(bobUser)).requests[0]!;
+    for (let i = 0; i < 2; i++) expect((await post(`/api/friends/${id}`, { action: "accept" }, bobUser.cookie)).status).toBe(200);
+  });
+
+  test("sending again after being declined looks like any new request", async () => {
+    const { annUser, bobUser, code, ann, bob } = await pair();
+    await act(code, annUser, bob, "send");
+    const { id } = (await list(annUser)).sent[0]!;
+    await act(code, bobUser, ann, "decline");
+    await act(code, annUser, bob, "cancel");
+    await act(code, annUser, bob, "send");
+    expect((await list(annUser)).sent[0]!.id).not.toBe(id);
+  });
+
+  test("a deleted account that's still in the room can't be asked, and stays emptied", async () => {
+    const { annUser, bobUser, code, bob } = await pair();
+    await env.DB.prepare("UPDATE users SET google_sub = 'bob' WHERE id = ?").bind(bobUser.id).run();
+    const request = new Request("https://yakpack.fun/api/auth/delete", { method: "POST", headers: { cookie: bobUser.cookie } });
+    expect((await deleteAccount(request, env)).status).toBe(200);
+    expect(await stateOf(code, annUser, bob)).toBeUndefined();
+    expect((await post(`/api/friends/room/hivemind/${code}`, { playerId: bob.you, action: "send" }, annUser.cookie)).status).toBe(400);
+    bob.send({ type: "rename", name: "Bobby" });
+    await expect.poll(() => bob.names()).toContain("Bobby");
+    await new Promise((r) => setTimeout(r, 200));
+    expect(await env.DB.prepare("SELECT display_name FROM users WHERE id = ?").bind(bobUser.id).first("display_name")).toBeNull();
+  });
+
+  test("trying codes doesn't tell which rooms there are, and only so many can be tried", async () => {
+    const { code } = await pair();
+    const { cookie } = await newGuest();
+    const ask = async (c: string) => {
+      const res = await call(`/api/friends/room/hivemind/${c}`, { cookie, headers: { "cf-connecting-ip": "203.0.113.50" } });
+      return `${res.status} ${await res.text()}`;
+    };
+    expect(await ask(code)).toBe(await ask("ZZZZ"));
+    const answers = [];
+    for (let i = 0; i < 70; i++) answers.push((await ask("ZZZZ")).slice(0, 3));
+    expect(answers).toContain("429");
+    expect((await ask(code)).slice(0, 3)).toBe("429");
+  });
+
+  test("everyone at one address has their own share of requests", async () => {
+    const { annUser, bobUser } = await pair();
+    const send = async (who: Guest) =>
+      (
+        await worker.fetch(
+          new Request("https://yakpack.fun/api/friends/visible", {
+            method: "POST",
+            headers: { cookie: who.cookie, "cf-connecting-ip": "203.0.113.51" },
+            body: JSON.stringify({ visible: true }),
+          }),
+          env,
+        )
+      ).status;
+    const anns = [];
+    for (let i = 0; i < 35; i++) anns.push(await send(annUser));
+    expect(anns).toContain(429);
+    expect(await send(bobUser)).toBe(200);
   });
 
   test("someone new has nobody, and makes no one", async () => {
@@ -236,11 +324,24 @@ describe("rooms your friends are in", () => {
     expect((await playing(annUser)).map((r) => r.code)).toEqual([second]);
   });
 
+  test("closing a second room leaves you in the first", async () => {
+    const { annUser, bobUser, code } = await friends();
+    const second = await newRoom("betcha");
+    const tab = await join("betcha", second, "Ann", annUser.cookie);
+    await expect.poll(async () => (await playing(bobUser)).map((r) => r.code)).toEqual([second]);
+    tab.send({ type: "leave" });
+    await expect.poll(async () => (await playing(bobUser)).map((r) => r.code)).toEqual([code]);
+  });
+
   test("someone the host removed isn't offered the room, even after it changes game", async () => {
     const { annUser, bobUser, code, ann, bob } = await friends();
     ann.send({ type: "kick", playerId: bob.you });
     await expect.poll(() => bob.closed).toBeTruthy();
     expect(await playing(bobUser)).toEqual([]);
+    // Nor once they've signed in.
+    const account = await newGuest();
+    await env.DB.batch(mergeStatements(env, bobUser.id, account.id));
+    expect(await playing(account)).toEqual([]);
     ann.send({ type: "switchGame", game: "dibs" });
     await expect.poll(() => ann.messages.some((m) => m.type === "moved")).toBe(true);
     await join("dibs", code, "Ann", annUser.cookie);
@@ -304,7 +405,9 @@ describe("rooms your friends are in", () => {
       expect((await call("/api/friends", { cookie: a.cookie })).status).toBe(500);
     } finally {
       quiet.mockRestore();
-      const sql = env.TEST_MIGRATIONS.find((m) => m.name.startsWith("0014"))!.queries.filter((q) => !q.includes("ALTER TABLE"));
+      const sql = env.TEST_MIGRATIONS.filter((m) => /^001[45]/.test(m.name)).flatMap((m) =>
+        m.queries.filter((q) => !q.includes("ALTER TABLE users")),
+      );
       await env.DB.batch(sql.map((q) => env.DB.prepare(q)));
     }
   });

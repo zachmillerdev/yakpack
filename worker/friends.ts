@@ -22,6 +22,8 @@ import { currentUser, newId, type User } from "./session";
 
 /** The most friends and unanswered requests one person can have. */
 export const MAX_FRIENDS = 200;
+/** The most unanswered requests waiting for one person: enough for any party, and few enough to clear if someone's a pest. */
+export const MAX_WAITING = 30;
 /** The most rooms asked about in one go (a Worker can only make so many requests). */
 const MAX_ROOMS = 20;
 /** A `playing` row this old was left behind by a room that never got to clear it. */
@@ -50,10 +52,14 @@ export async function friendsRoutes(request: Request, env: Env, pathname: string
 
   const me = await currentUser(request, env);
   if (!me) return reading && !room ? json(NOBODY) : json({ error: "no_session" }, 401);
-  if (!reading && (await overLimit(env.FRIENDS_LIMITER, request))) return json({ error: "rate_limited" }, 429);
+  // Each person's own, as a house full of players shares one address. That has a higher limit, or new guests get round it.
+  if (!reading) {
+    const mine = env.FRIENDS_LIMITER && !(await env.FRIENDS_LIMITER.limit({ key: me.id })).success;
+    if (mine || (await overLimit(env.FRIENDS_HOUSE_LIMITER, request))) return json({ error: "rate_limited" }, 429);
+  }
   const body = reading ? {} : (((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>);
 
-  if (room) return inRoom(env, me, room[1] as RoomGameSlug, room[2]!, reading ? null : body);
+  if (room) return inRoom(request, env, me, room[1] as RoomGameSlug, room[2]!, reading ? null : body);
   if (visible) {
     if (typeof body.visible !== "boolean") return json({ error: "bad_request" }, 400);
     await env.DB.prepare("UPDATE users SET hide_playing = ? WHERE id = ?")
@@ -82,7 +88,7 @@ async function myFriends(env: Env, me: User): Promise<Friends> {
     // Who each player is now: someone can sign in with a room open, which then still knows them as the guest they were.
     db
       .prepare(
-        `SELECT p.game, p.code, p.user_id, COALESCE(u.merged_into, u.id) AS who
+        `SELECT p.game, p.code, COALESCE(u.merged_into, u.id) AS who
            FROM playing p JOIN users u ON u.id = p.user_id
           WHERE COALESCE(u.merged_into, u.id) IN (
                   SELECT CASE WHEN from_user = ?1 THEN to_user ELSE from_user END
@@ -104,38 +110,60 @@ async function myFriends(env: Env, me: User): Promise<Friends> {
     else if (state === "got") lists.requests.push(person);
   }
 
-  const byRoom = new Map<string, { game: RoomGameSlug; code: string; friends: { userId: string; person: FriendEntry }[] }>();
-  for (const p of rooms!.results as { game: RoomGameSlug; code: string; user_id: string; who: string }[]) {
-    const person = showing.get(p.who);
-    if (!person) continue;
-    const key = `${p.game}/${p.code}`;
-    const there = byRoom.get(key) ?? { game: p.game, code: p.code, friends: [] };
-    there.friends.push({ userId: p.user_id, person });
-    byRoom.set(key, there);
-  }
-  const looked = await Promise.all([...byRoom.values()].slice(0, MAX_ROOMS).map((r) => friendsRoom(env, me.id, r)));
-  const playing = looked.filter((r) => r != null).sort((a, b) => Number(a.full) - Number(b.full) || Number(b.lobby) - Number(a.lobby));
+  const rows = (rooms!.results as { game: RoomGameSlug; code: string; who: string }[]).filter((p) => showing.has(p.who));
+  const playing = (await friendsRooms(env, me.id, rows, showing)).sort(
+    (a, b) => Number(a.full) - Number(b.full) || Number(b.lobby) - Number(a.lobby),
+  );
   return { ...lists, playing, visible: !(mine!.results[0] as { hidden: number } | undefined)?.hidden };
 }
 
-/** A room as `me` is shown it, once the room itself has said who's in it. Null if there's nothing to join. */
-async function friendsRoom(
+/**
+ * The rooms `me` can join, once each has said who's in it. `rows`: where `playing` has each friend, newest first. Someone
+ * in several rooms is only in the newest. `showing`: friends who can be seen, by user id.
+ */
+async function friendsRooms(
   env: Env,
   me: string,
-  { game, code, friends }: { game: RoomGameSlug; code: string; friends: { userId: string; person: FriendEntry }[] },
-): Promise<FriendsRoom | null> {
-  const look = await lookAt(env, game, code).catch((err: unknown) => {
-    console.error("Couldn't ask a friend's room", err);
-    return null;
-  });
-  // The host removed them: they can still come back with the code, but aren't invited to.
-  if (!look || look.kicked.includes(me)) return null;
-  const here = new Map<string, FriendEntry>();
-  for (const f of friends) if (look.players.some((p) => p.here && p.userId === f.userId)) here.set(f.person.id, f.person);
-  if (!here.size) return null;
-  const seats = look.players.filter((p) => !p.left);
-  const full = seats.length >= look.max && !seats.some((p) => p.userId === me);
-  return { game, code, friends: [...here.values()], lobby: look.lobby, players: seats.length, max: look.max, full };
+  rows: { game: RoomGameSlug; code: string; who: string }[],
+  showing: Map<string, FriendEntry>,
+): Promise<FriendsRoom[]> {
+  const keyOf = (r: { game: string; code: string }) => `${r.game}/${r.code}`;
+  const asked = [...new Map(rows.map((r) => [keyOf(r), { game: r.game, code: r.code }])).values()].slice(0, MAX_ROOMS);
+  if (!asked.length) return [];
+  const looks = await Promise.all(
+    asked.map(({ game, code }) =>
+      lookAt(env, game, code).catch((err: unknown) => {
+        console.error("Couldn't ask a friend's room", err);
+        return null;
+      }),
+    ),
+  );
+  // A room knows people as who they were when they joined.
+  const users = await whoIs(
+    env,
+    looks.flatMap((look) => (look ? [...look.players.map((p) => p.userId), ...look.kicked] : [])),
+  );
+  const who = (id: string | undefined) => (id ? users.get(id) : undefined);
+  const rooms = new Map(
+    asked.flatMap(({ game, code }, i): [string, { look: RoomLook; room: FriendsRoom }][] => {
+      const look = looks[i];
+      // The host removed them: they can still come back with the code, but aren't invited to.
+      if (!look || look.kicked.some((id) => who(id) === me)) return [];
+      const seats = look.players.filter((p) => !p.left);
+      const full = seats.length >= look.max && !seats.some((p) => who(p.userId) === me);
+      return [
+        [keyOf({ game, code }), { look, room: { game, code, friends: [], lobby: look.lobby, players: seats.length, max: look.max, full } }],
+      ];
+    }),
+  );
+  const placed = new Set<string>();
+  for (const row of rows) {
+    const there = rooms.get(keyOf(row));
+    if (!there || placed.has(row.who) || !there.look.players.some((p) => p.here && who(p.userId) === row.who)) continue;
+    placed.add(row.who);
+    there.room.friends.push(showing.get(row.who)!);
+  }
+  return [...rooms.values()].map((r) => r.room).filter((r) => r.friends.length);
 }
 
 const roomStub = (env: Env, game: RoomGameSlug, code: string) => {
@@ -165,9 +193,15 @@ async function act(env: Env, me: string, id: string, action: FriendAction): Prom
     await env.DB.batch(sql.map((s) => env.DB.prepare(s).bind(id, me)));
     return true;
   };
+  const accepted = async () => {
+    await run(`UPDATE friendships SET status = 'friends' WHERE id = ? AND to_user = ?2 AND status = 'sent' AND ${hasRoom("?2")}`);
+    // (Accepted in another tab is fine. Cancelled by now, or too many friends, isn't.)
+    const row = await env.DB.prepare("SELECT status FROM friendships WHERE id = ? AND to_user = ?").bind(id, me).first<Row>();
+    return row?.status === "friends";
+  };
   switch (action) {
     case "accept":
-      return run("UPDATE friendships SET status = 'friends' WHERE id = ? AND to_user = ? AND status = 'sent'");
+      return accepted();
     case "decline":
       return run("UPDATE friendships SET status = 'declined' WHERE id = ? AND to_user = ? AND status = 'sent'");
     case "cancel":
@@ -185,48 +219,57 @@ async function act(env: Env, me: string, id: string, action: FriendAction): Prom
 
 const PAIR = "min(from_user, to_user) = min(?1, ?2) AND max(from_user, to_user) = max(?1, ?2)";
 
-/** Ask someone to be friends. Someone who'd asked you already becomes one. False if you have too many. */
+/** SQL for whether someone can have another friend. */
+const hasRoom = (user: string) =>
+  `(SELECT COUNT(*) FROM friendships WHERE status = 'friends' AND (from_user = ${user} OR to_user = ${user})) < ${MAX_FRIENDS}`;
+
+/** Ask someone to be friends. Someone who'd asked you already becomes one. False if either of you has too many. */
 async function send(env: Env, me: string, other: string): Promise<boolean> {
   const db = env.DB;
-  const count = await db
-    .prepare("SELECT COUNT(*) AS n FROM friendships WHERE from_user = ?1 OR (to_user = ?1 AND status = 'friends')")
-    .bind(me)
-    .first<number>("n");
   const pair = (sql: string) => db.prepare(`${sql} AND ${PAIR}`).bind(me, other);
-  const room = (count ?? 0) < MAX_FRIENDS;
   await db.batch([
     // They'd asked: whether that's still waiting, or was declined earlier.
-    pair("UPDATE friendships SET status = 'friends' WHERE from_user = ?2 AND status IN ('sent', 'declined')"),
+    pair(`UPDATE friendships SET status = 'friends' WHERE from_user = ?2 AND status IN ('sent', 'declined') AND ${hasRoom("?1")}`),
     pair("UPDATE friendships SET from_user = ?1, to_user = ?2, status = 'sent' WHERE from_user = ?2 AND status = 'withdrawn'"),
-    pair("UPDATE friendships SET status = 'declined' WHERE from_user = ?1 AND status = 'withdrawn'"),
-    ...(room
-      ? [
-          db
-            .prepare("INSERT OR IGNORE INTO friendships (id, from_user, to_user, status, created_at) VALUES (?, ?, ?, 'sent', ?)")
-            .bind(newId("f"), me, other, Date.now()),
-        ]
-      : []),
+    // (With a new id, like any new request: the same one again would tell them it was declined.)
+    pair(
+      "UPDATE friendships SET id = 'f_' || lower(hex(randomblob(12))), status = 'declined' WHERE from_user = ?1 AND status = 'withdrawn'",
+    ),
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO friendships (id, from_user, to_user, status, created_at) SELECT ?3, ?1, ?2, 'sent', ?4
+          WHERE (SELECT COUNT(*) FROM friendships WHERE (from_user = ?1 AND status <> 'withdrawn') OR (to_user = ?1 AND status = 'friends')) < ${MAX_FRIENDS}
+            AND (SELECT COUNT(*) FROM friendships WHERE to_user = ?2 AND status = 'sent') < ${MAX_WAITING}`,
+      )
+      .bind(me, other, newId("f"), Date.now()),
   ]);
-  if (room) return true;
-  return stateFor(await pair("SELECT * FROM friendships WHERE 1").first<Row>(), me) !== "none";
+  const state = stateFor(await pair("SELECT * FROM friendships WHERE 1").first<Row>(), me);
+  return state === "sent" || state === "friends";
 }
 
 // ── In a room ───────────────────────────────────────────────────────────────
 
 /** Everyone in your room as friends or not, after doing `body` (a RoomFriendAction for one player) if there is one. */
-async function inRoom(env: Env, me: User, game: RoomGameSlug, code: string, body: Record<string, unknown> | null): Promise<Response> {
+async function inRoom(
+  request: Request,
+  env: Env,
+  me: User,
+  game: RoomGameSlug,
+  code: string,
+  body: Record<string, unknown> | null,
+): Promise<Response> {
   const look = CODE_PATTERN.test(code) ? await lookAt(env, game, code) : null;
-  if (!look) return json({ error: "no_room" }, 404);
-  const users = await whoIs(
-    env,
-    look.players.map((p) => p.userId),
-  );
-  const players = look.players.flatMap((p) => {
+  const users = await whoIs(env, look?.players.map((p) => p.userId) ?? []);
+  const players = (look?.players ?? []).flatMap((p) => {
     const user = p.userId ? users.get(p.userId) : undefined;
     return user ? [{ ...p, user }] : [];
   });
-  // Only someone who's in it can ask who else is.
-  if (!players.some((p) => p.user === me.id && !p.left)) return json({ error: "not_here" }, 403);
+  // Only someone who's in it can ask who else is. The same answer as for no room, and only so many: or trying codes would
+  // find rooms, past the limit on looking them up (room-routes.ts).
+  if (!players.some((p) => p.user === me.id && !p.left)) {
+    if (await overLimit(env.LOOKUP_LIMITER, request, "friends:")) return json({ error: "rate_limited" }, 429);
+    return json({ error: "not_here" }, 403);
+  }
   const others = players.filter((p) => p.user !== me.id);
 
   if (body) {
@@ -242,7 +285,8 @@ async function inRoom(env: Env, me: User, game: RoomGameSlug, code: string, body
     } else {
       const row = await env.DB.prepare(`SELECT * FROM friendships WHERE ${PAIR}`).bind(me.id, target.user).first<Row>();
       if (!["cancel", "accept", "decline"].includes(action)) return json({ error: "bad_request" }, 400);
-      if (row) await act(env, me.id, row.id, action);
+      const done = !!row && (await act(env, me.id, row.id, action));
+      if (action === "accept" && !done) return json({ error: "too_late" }, 409);
     }
     // They hear at once. (Not that they were declined.)
     if (action !== "decline") {
@@ -266,10 +310,13 @@ async function inRoom(env: Env, me: User, game: RoomGameSlug, code: string, body
   return json(states);
 }
 
-/** Who each user is now: a guest who's signed in since is their account. */
+/** SQL for a user who's still someone: not what's left of a deleted account (deleteAccount), which nobody can sign in to. */
+const EXISTS = "(google_sub IS NOT NULL OR merged_into IS NOT NULL OR EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = users.id))";
+
+/** Who each user is now: a guest who's signed in since is their account. Without anyone who's deleted theirs. */
 async function whoIs(env: Env, ids: (string | undefined)[]): Promise<Map<string, string>> {
   const { results } = await env.DB.prepare(
-    "SELECT id, COALESCE(merged_into, id) AS who FROM users WHERE id IN (SELECT value FROM json_each(?))",
+    `SELECT id, COALESCE(merged_into, id) AS who FROM users WHERE id IN (SELECT value FROM json_each(?)) AND ${EXISTS}`,
   )
     .bind(JSON.stringify(ids.filter(Boolean)))
     .all<{ id: string; who: string }>();
@@ -293,7 +340,7 @@ export async function savePlaying(env: Env, game: RoomGameSlug, code: string, be
     if (before[user] !== name && !isDefaultName(name))
       work.push(
         db
-          .prepare("UPDATE users SET display_name = ? WHERE id = (SELECT COALESCE(merged_into, id) FROM users WHERE id = ?)")
+          .prepare(`UPDATE users SET display_name = ? WHERE id = (SELECT COALESCE(merged_into, id) FROM users WHERE id = ?) AND ${EXISTS}`)
           .bind(name, user),
       );
   }

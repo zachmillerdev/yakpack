@@ -1,8 +1,8 @@
-// Friends as the home page and the Friends page list them.
+// People and rooms, as the Friends page lists them.
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ROOM_GAMES } from "../games/list";
-import { FROM_HOME } from "../lib/daily/useBackToDaily";
+import { FROM_FRIENDS } from "../lib/daily/useBackToDaily";
 import { Avatar } from "../lib/friends/Avatar";
 import { friendNames, roomStatus } from "../lib/friends/text";
 import type { FriendEntry, FriendsRoom } from "../lib/friends/types";
@@ -36,7 +36,7 @@ export function RoomRow({ room }: { room: FriendsRoom }) {
         <Link
           className={styles.go}
           to={`/${room.game}?room=${room.code}`}
-          state={FROM_HOME}
+          state={FROM_FRIENDS}
           aria-label={`Join ${friendNames(room)} in ${game}`}
         >
           Join →

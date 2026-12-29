@@ -5,6 +5,7 @@ import { AddFriendIcon, FriendIcon, RequestSentIcon } from "../friends/icons";
 import type { FriendState, RoomFriendAction } from "../friends/types";
 import type { LobbyFriends } from "../friends/useRoomFriends";
 import Confirm from "../ui/Confirm";
+import { SETTLE_MS } from "../useTapGuard";
 import ui from "../ui/ui.module.css";
 import type { ReadyCheck } from "./protocol";
 import { ReadyMark } from "./Ready";
@@ -74,15 +75,31 @@ const LABEL: Record<FriendState, (name: string) => string> = {
 function Friend({ name, state, act }: { name: string; state: FriendState; act: (action: RoomFriendAction) => Promise<boolean> }) {
   // Which pop-up is open: it closes when things change under it (they cancel their request, say).
   const [open, setOpen] = useState<FriendState | "failed" | null>(null);
+  const [was, setWas] = useState(state);
+  if (was !== state) {
+    setWas(state);
+    if (open !== "failed") setOpen(null);
+  }
   const button = useRef<HTMLButtonElement>(null);
+  const image = useRef<HTMLSpanElement>(null);
+  const askedAt = useRef(-SETTLE_MS);
+  // Accepting turns the button into a picture: the keyboard stays on it.
+  const keep = useRef(false);
+  useEffect(() => {
+    if (state === "friends" && keep.current) image.current?.focus();
+    keep.current = false;
+  }, [state]);
   const label = LABEL[state](name);
   if (state === "friends")
     return (
-      <span className={`${styles.icon} ${styles.friend}`} role="img" aria-label={label}>
+      <span ref={image} className={`${styles.icon} ${styles.friend}`} role="img" aria-label={label} tabIndex={-1}>
         <FriendIcon />
       </span>
     );
   const run = async (action: RoomFriendAction) => {
+    if (action === "send") askedAt.current = performance.now();
+    else button.current?.focus();
+    keep.current = action === "accept";
     setOpen(null);
     if (!(await act(action))) setOpen("failed");
   };
@@ -101,7 +118,12 @@ function Friend({ name, state, act }: { name: string; state: FriendState; act: (
         type="button"
         aria-label={label}
         aria-expanded={state === "none" ? undefined : open === state}
-        onClick={() => (state === "none" ? void run("send") : setOpen(open ? null : state))}
+        onClick={() => {
+          // (Not the second half of a double tap, which would open the pop-up to cancel.)
+          if (state === "sent" && performance.now() - askedAt.current < SETTLE_MS) return;
+          if (state === "none") void run("send");
+          else setOpen(open === state ? null : state);
+        }}
       >
         {state === "sent" ? <RequestSentIcon /> : <AddFriendIcon />}
       </button>
@@ -132,7 +154,7 @@ function Friend({ name, state, act }: { name: string; state: FriendState; act: (
   );
 }
 
-/** A small box under the button it's `at`. Goes on a tap elsewhere, Escape, or once the page moves under it. */
+/** A small box under the button it's `at`, wherever that moves. Goes on a tap elsewhere, Escape, or once the page scrolls or changes size. */
 function Popup({ at, onClose, children }: { at: RefObject<HTMLButtonElement | null>; onClose: () => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -145,10 +167,6 @@ function Popup({ at, onClose, children }: { at: RefObject<HTMLButtonElement | nu
     if (!el || !button) return;
     // Over everything, and not faded with the row of someone who's away. (Browsers without it draw it in place.)
     el.showPopover?.();
-    const r = button.getBoundingClientRect();
-    const below = r.bottom + 8 + el.offsetHeight < window.innerHeight;
-    el.style.top = `${below ? r.bottom + 8 : r.top - 8 - el.offsetHeight}px`;
-    el.style.right = `${document.documentElement.clientWidth - r.right}px`;
     const onDown = (e: PointerEvent) => {
       if (!el.contains(e.target as Node) && !button.contains(e.target as Node)) close.current();
     };
@@ -161,12 +179,24 @@ function Popup({ at, onClose, children }: { at: RefObject<HTMLButtonElement | nu
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
     return () => {
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, [at]);
+  // After every update: someone above may have left.
+  useEffect(() => {
+    const el = box.current;
+    const r = at.current?.getBoundingClientRect();
+    if (!el || !r) return;
+    const below = r.bottom + 8 + el.offsetHeight < window.innerHeight;
+    el.style.top = `${below ? r.bottom + 8 : r.top - 8 - el.offsetHeight}px`;
+    const { clientWidth } = document.documentElement;
+    el.style.right = `${Math.min(clientWidth - r.right, clientWidth - el.offsetWidth - 8)}px`;
+  });
   return (
     <div ref={box} className={styles.popup} popover="manual">
       {children}

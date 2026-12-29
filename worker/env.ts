@@ -24,6 +24,7 @@ export interface Env {
   LOOKUP_LIMITER?: RateLimit;
   VOTE_LIMITER?: RateLimit;
   FRIENDS_LIMITER?: RateLimit;
+  FRIENDS_HOUSE_LIMITER?: RateLimit;
   BALLPARK_ROOMS: DurableObjectNamespace;
   SLICE_ROOMS: DurableObjectNamespace;
   DIBS_ROOMS: DurableObjectNamespace;

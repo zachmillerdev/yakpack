@@ -12,6 +12,8 @@ export interface BackLink {
  * there rather than to the game's own page. It's passed on to the results page ("See answers") and back again.
  */
 export const FROM_HOME = { from: "/" } as const;
+/** The same, for a room joined from the Friends page. */
+export const FROM_FRIENDS = { from: "/friends" } as const;
 
 /**
  * Where this page was opened from, as link state to pass on to the next page (so it can come back the same way):
@@ -21,12 +23,6 @@ export function useFromState(): { from: string } | null {
   const state = useLocation().state as { from?: unknown } | null;
   const from = state?.from;
   return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? { from } : null;
-}
-
-/** Whether this page was opened from Yak Pack's home page (its link state has FROM_HOME). */
-export function useFromHome(): boolean {
-  const state = useLocation().state as { from?: unknown } | null;
-  return state?.from === FROM_HOME.from;
 }
 
 /**

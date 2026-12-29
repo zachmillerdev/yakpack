@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
-import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
+import { useArrivedByMove, useOpenedFrom } from "../../lib/rooms/GameSwitch";
 import { CODE_PATTERN } from "./protocol";
 import { loadName, loadTicket } from "./lib/storage";
 import Home from "./components/Home";
@@ -26,7 +26,7 @@ export default function Ballpark() {
   const linkedCode = (params.get("room") ?? "").toUpperCase();
   const arrived = useArrivedByMove();
   const navigate = useNavigate();
-  const fromHome = useOpenedFromHome();
+  const openedFrom = useOpenedFrom();
 
   const [screen, setScreen] = useState<Screen>(() => {
     if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
@@ -49,15 +49,15 @@ export default function Ballpark() {
 
   const goHome = useCallback(
     (message?: string) => {
-      // Leaving a room made or joined on Yak Pack's home page goes back there (problems still show here).
-      if (fromHome && !message) {
-        void navigate("/");
+      // Leaving a room made or joined on Yak Pack's home or Friends page goes back there (problems still show here).
+      if (openedFrom && !message) {
+        void navigate(openedFrom);
         return;
       }
       setParams({}, { replace: true });
       setScreen({ kind: "home", message });
     },
-    [setParams, fromHome, navigate],
+    [setParams, openedFrom, navigate],
   );
 
   return (

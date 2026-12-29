@@ -5,24 +5,35 @@ import { Faces } from "../lib/friends/Avatar";
 import { friendNames, shortNames } from "../lib/friends/text";
 import type { FriendsRoom } from "../lib/friends/types";
 import { useFriends } from "../lib/friends/useFriends";
+import { isTvBrowser } from "../lib/tvBrowser";
 import { useSideScroll } from "../lib/useSideScroll";
+import { useTapGuard } from "../lib/useTapGuard";
 import styles from "./FriendsStrip.module.css";
 import page from "./YakPack.module.css";
 
-/** Above everything else on the home page: a tile for each room friends are in, to join. Nothing when nobody's playing. */
+/**
+ * Above everything else on the home page: a tile for each room friends are in, to join. Nothing when nobody's playing, or
+ * on a TV, which shows rooms but doesn't play in them.
+ */
 export default function FriendsStrip() {
+  return isTvBrowser() ? null : <Playing />;
+}
+
+function Playing() {
   const rooms = useFriends().friends?.playing ?? [];
-  return rooms.length ? <Strip rooms={rooms} /> : null;
+  const guard = useTapGuard(rooms.map((r) => r.code).join());
+  return rooms.length ? <Strip rooms={rooms} guard={guard} /> : null;
 }
 
 /** One row however many rooms there are: it scrolls sideways. */
-function Strip({ rooms }: { rooms: FriendsRoom[] }) {
-  const { list, more, measure, scrollBy } = useSideScroll(rooms.length);
+function Strip({ rooms, guard }: { rooms: FriendsRoom[]; guard: ReturnType<typeof useTapGuard> }) {
+  const { list, more, measure, scrollBy } = useSideScroll();
   return (
     <section className={styles.strip} aria-label="Friends playing now">
       <ul
         ref={list}
         onScroll={measure}
+        onClickCapture={guard}
         className={`${styles.rooms} ${more.left ? styles.moreLeft : ""} ${more.right ? styles.moreRight : ""}`}
       >
         {rooms.map((room) => (

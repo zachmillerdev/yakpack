@@ -16,8 +16,16 @@ export function codeIn(text: string): string {
 
 export const NAME_MAX_LENGTH = 8;
 
+/** A name as rooms keep it. Empty if there'd be nothing to see. */
 export function cleanName(raw: string): string {
-  return raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX_LENGTH).trimEnd();
+  const name = raw
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, NAME_MAX_LENGTH)
+    // An emoji cut in half at the end.
+    .replace(/[\uD800-\uDBFF\u200D]+$/, "")
+    .trimEnd();
+  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(name) ? name : "";
 }
 
 /** How many players a game with friends needs to start. */

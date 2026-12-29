@@ -1,7 +1,9 @@
 import type { FormEvent } from "react";
 import type { RoomGameSlug } from "../../games/list";
 import GameFriends from "../friends/GameFriends";
+import { useFriends } from "../friends/useFriends";
 import ui from "../ui/ui.module.css";
+import { useTapGuard } from "../useTapGuard";
 import styles from "./JoinRoom.module.css";
 import { codeIn } from "./protocol";
 
@@ -18,8 +20,10 @@ interface Props {
 /** In every game's Play with friends card, under Create a room: one list of ways to join instead, friends' rooms and then a
  * room code. */
 export default function JoinRoom({ game, code, onCode, onSubmit, onJoinFriend }: Props) {
+  // A friend's room turning up moves every Join down, right as you tap one.
+  const guard = useTapGuard((useFriends().friends?.playing ?? []).flatMap((r) => (r.game === game ? [r.code] : [])).join());
   return (
-    <>
+    <div className={styles.ways} onClickCapture={guard}>
       <p className={ui.or} aria-hidden="true">
         or join
       </p>
@@ -38,6 +42,6 @@ export default function JoinRoom({ game, code, onCode, onSubmit, onJoinFriend }:
           Join
         </button>
       </form>
-    </>
+    </div>
   );
 }
