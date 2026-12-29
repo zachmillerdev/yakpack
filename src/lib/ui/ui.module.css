@@ -75,6 +75,37 @@
   gap: 14px;
 }
 
+/* Your name and Create a room, in every game's Play with friends card: side by side like the room code and Join under
+   them, one under the other on phones. */
+.createRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 10px;
+}
+
+/* (The label and the box, in the grid themselves, so the button's exactly as tall as the box.) */
+.createRow > div {
+  display: contents;
+}
+
+.createRow label {
+  grid-column: 1 / -1;
+}
+
+.createRow input {
+  width: 100%;
+}
+
+@media (max-width: 680px) {
+  .createRow {
+    grid-template-columns: 1fr;
+  }
+
+  .createRow button {
+    margin-top: 14px;
+  }
+}
+
 .btn {
   font: 600 0.95rem var(--f-body);
   padding: 11px 20px;

@@ -75,17 +75,6 @@
   color: var(--amber);
 }
 
-.final p {
-  margin: 0 0 18px;
-}
-
-/* During a question, phones skip the scoreboard to keep the page short. */
-@media (max-width: 680px) {
-  .desktopOnly {
-    display: none;
-  }
-}
-
 /* "Waiting on Bob, Dee", under your locked-in guess, over a piece of bar per player. */
 .lockedIn {
   margin-top: 14px;

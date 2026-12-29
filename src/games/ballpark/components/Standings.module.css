@@ -61,30 +61,8 @@
   vertical-align: 1px;
 }
 
-.answered {
-  font: 500 0.75rem var(--f-mono);
-  color: var(--good);
-}
-
-.waiting {
-  font: 500 0.75rem var(--f-mono);
-  color: var(--muted);
-}
-
 .score {
   font-size: 1.2rem;
   min-width: 3ch;
   text-align: right;
-}
-
-.outOf {
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-/* Phones: just the points, without "/500". */
-@media (max-width: 680px) {
-  .outOf {
-    display: none;
-  }
 }
