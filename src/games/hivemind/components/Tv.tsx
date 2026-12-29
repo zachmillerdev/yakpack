@@ -17,6 +17,7 @@ import tv from "./Tv.module.css";
 import { ReadyMark, ReadyScore, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
 import { Climb } from "./Climb";
+import Meadow from "./Meadow";
 import { Dot, Givers, GroupText, groupsOf, list, missedBy, rightLine, waitingFor } from "./roomParts";
 
 interface Props {
@@ -40,7 +41,7 @@ export default function HivemindTv({ code, onExit, onMoved }: Props) {
   return (
     <>
       {status === "reconnecting" && <Reconnecting onLeave={() => onExit()} />}
-      <TvStage>
+      <TvStage backdrop={<Meadow tv />}>
         <header className={tv.head}>
           <span className={tv.brand}>
             Hive<span>mind</span>
@@ -115,7 +116,7 @@ function TvRound({ room }: { room: RoomView }) {
           .filter((p) => p.connected || p.answered)
           .map((p) => (
             <li key={p.id} className={p.answered ? tv.in : tv.waiting}>
-              <Dot player={p} />
+              <Dot player={p} bee={p.answered} />
               {p.name}
               {p.answered && <span aria-label="locked in">✓</span>}
             </li>

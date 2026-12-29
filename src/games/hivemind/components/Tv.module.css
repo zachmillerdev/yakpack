@@ -21,9 +21,17 @@
 .away {
   opacity: 0.55;
 }
+/* With 8 players it's down where the flowers are, so it's on something solid. Not a category's goal, just under it. */
 .foot {
   margin: 0;
+  padding: 3px 16px;
+  border-radius: 999px;
+  background: #ffe7a6;
   font-size: 1.05rem;
+}
+.title + .foot {
+  padding: 0;
+  background: none;
 }
 .center {
   flex: 1;
@@ -67,8 +75,9 @@
   background: var(--field);
   font: 600 1.25rem var(--f-body);
 }
+/* Solid, so the meadow doesn't show through the name. */
 .chips li.waiting {
-  background: rgba(255, 250, 240, 0.5);
+  background: #ffe7a6;
 }
 .chips li.in {
   animation: pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
@@ -133,8 +142,11 @@
   max-width: 100%;
   font-size: 1.6rem;
 }
+.climb ol li {
+  background-color: #ffe7a6;
+}
 .climb ol li[class*="climbing"] {
-  background: var(--field);
+  background-color: var(--field);
 }
 
 .standings {

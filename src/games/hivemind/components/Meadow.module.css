@@ -1,0 +1,169 @@
+/* The meadow behind every Hivemind screen (Meadow.tsx). It fills the screen and stays put as the page scrolls. Everything's
+   sized in --u, a pixel on a phone. Only whole elements move, by transform, so old TVs can keep up. */
+.meadow {
+  --u: 1px;
+  --land: 150;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#ffd154, #ffe9ad);
+}
+@media (min-width: 681px) {
+  .meadow {
+    --u: 1.45px;
+    --land: 130;
+  }
+}
+/* As big as the rest of the TV's screen, which is laid out at 960 × 540 and scaled up. */
+.tv {
+  --u: min(calc(100vw / 960), calc(100vh / 540));
+  --land: 92;
+}
+
+.sun {
+  position: absolute;
+  top: 66%;
+  left: 80%;
+  width: calc(130 * var(--u));
+  height: calc(130 * var(--u));
+  margin: calc(-65 * var(--u)) 0 0 calc(-65 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff6d8 74%, rgb(255 243 201 / 0.55) 75%);
+  animation: glow 8s ease-in-out infinite alternate;
+}
+.cloud {
+  position: absolute;
+  width: calc(68 * var(--u));
+  overflow: visible;
+  opacity: 0.85;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.left {
+  top: 56%;
+  left: 5%;
+}
+.right {
+  display: none;
+  animation-direction: alternate-reverse;
+}
+.hill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: calc(var(--land) * var(--u));
+}
+.far {
+  fill: #f5c04a;
+}
+.mid {
+  fill: #d9c25a;
+}
+.near {
+  fill: #b9bd5a;
+}
+.hive {
+  position: absolute;
+  bottom: calc(var(--land) * 0.36 * var(--u));
+  left: 14%;
+  width: calc(46 * var(--u));
+  margin-left: calc(-23 * var(--u));
+}
+.flower {
+  position: absolute;
+  bottom: calc(var(--land) * (0.02 + 0.1 * var(--up)) * var(--u));
+  width: calc(23 * var(--size) * var(--u));
+  margin-left: calc(-11.5 * var(--size) * var(--u));
+}
+.sway {
+  display: block;
+  width: 100%;
+  max-width: none;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation: sway 4.5s ease-in-out var(--late) infinite alternate;
+}
+.wide,
+.onTv {
+  display: none;
+}
+.visitor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(21 * var(--u));
+  line-height: 0;
+}
+.visitorIn {
+  display: block;
+  opacity: 0;
+}
+
+@media (min-width: 681px) {
+  .meadow:not(.tv) .middle {
+    display: none;
+  }
+  .wide {
+    display: block;
+  }
+}
+.tv .wide,
+.tv .onTv {
+  display: block;
+}
+@media (min-width: 681px) {
+  .sun {
+    top: 36%;
+    left: 87%;
+  }
+  .left {
+    top: 24%;
+  }
+  .right {
+    display: block;
+    top: 12%;
+    left: 82%;
+    width: calc(50 * var(--u));
+  }
+  .hive {
+    left: 10%;
+  }
+}
+.tv .sun {
+  top: 40%;
+  left: 90%;
+  width: calc(120 * var(--u));
+  height: calc(120 * var(--u));
+}
+.tv .visitor {
+  width: calc(27 * var(--u));
+}
+
+@keyframes glow {
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(46px);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun,
+  .cloud,
+  .sway {
+    animation: none;
+  }
+}

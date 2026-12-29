@@ -34,6 +34,13 @@ After each reveal, everyone sees the standings with the round's points going up 
 
 A TV shows the same, and phones show everything too, so one isn't needed. Games aren't saved.
 
+## The meadow and the bees
+
+- The meadow (`Meadow.tsx`) is behind every screen, on phones and on a TV (`TvStage`'s `backdrop`). Every 30 seconds a bee comes out of the hive, sips from a flower and flies home, one at a time.
+- A player's dot turns into a bee for a second when their answer's in, and when their points move them on the standings (`Dot`'s `bee`).
+- Anything straight on the page, not on a card, needs a solid background, or it can't be read over the flowers: the footer, the names still to answer, and on a TV the standings' rows and the line at the bottom. A TV's screen reaches down to them with 8 players.
+- Only transforms and opacity are animated, as old TVs run this too. With less motion, the meadow's still and there are no bees.
+
 ## Categories
 
 `categories.ts`, a list of titles. A new one has to work in both modes: a few answers most people think of first (or nobody ever matches), and plenty of others that count (or nobody's ever alone). Start it with "A", "An" or "Something". A room asks each one once before repeating any.
