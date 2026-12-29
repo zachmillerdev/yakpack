@@ -34,7 +34,7 @@ export default function RoomFooter({
 }) {
   return (
     <div className={`${styles.footer} ${className}`} data-room-footer>
-      <span>
+      <span className={styles.label}>
         {label ??
           (code && (
             <>

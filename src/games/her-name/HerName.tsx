@@ -4,6 +4,7 @@ import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import RollCallCard from "./components/RollCallCard";
 import NameThemAllCard from "./components/NameThemAllCard";
+import Sky from "./components/Sky";
 import HelpSheet from "../../lib/ui/HelpSheet";
 import daily from "../../lib/daily/DailyPages.module.css";
 import styles from "./HerName.module.css";
@@ -42,7 +43,8 @@ export function HerNameShell({
   useFixScrollAfterKeyboard();
   const [help, setHelp] = useState(false);
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-scenery>
+      <Sky />
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>

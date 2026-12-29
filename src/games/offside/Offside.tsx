@@ -11,6 +11,7 @@ import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import daily from "../../lib/daily/DailyPages.module.css";
 import DailyCard from "./components/DailyCard";
 import HelpSheet from "./components/HelpSheet";
+import Stands from "./components/Stands";
 import { Flag } from "./components/Flag";
 import styles from "./Offside.module.css";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
@@ -93,7 +94,8 @@ export function OffsideShell({
   useFixScrollAfterKeyboard();
   const [help, setHelp] = useState(false);
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-scenery>
+      <Stands />
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>

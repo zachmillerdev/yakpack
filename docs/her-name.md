@@ -14,6 +14,10 @@ The list is sorted by her English Wikipedia article's views on a typical day las
 
 No timer, 1 point each. Your list is the `her_name_named` table (one row per woman), saved in batches as you type and moved to your account when you sign in.
 
+## The scenery
+
+On a computer, a pink sky with clouds along the bottom is behind every page (`components/Sky.tsx`, in the shared `lib/ui/Scenery.tsx`; [adding-a-game.md](adding-a-game.md) has its rules).
+
 ## Music
 
 Both modes play Barrio Bloom (see [sound.md](sound.md)), with the speaker button at the top.

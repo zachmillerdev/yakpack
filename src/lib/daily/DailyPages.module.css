@@ -454,3 +454,11 @@
   gap: 8px 14px;
   margin-top: 8px;
 }
+/* Over a game's scenery (lib/ui/Scenery.tsx), something solid behind the link under the cards. */
+@media (min-width: 681px) and (min-height: 481px) {
+  :global([data-scenery]) .foot .textLink {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--field);
+  }
+}

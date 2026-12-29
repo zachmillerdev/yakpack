@@ -25,6 +25,8 @@
   --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 
+  /* The scenery (Stands.tsx) is behind what's on the page, but in front of its colour. */
+  isolation: isolate;
   min-height: 100vh;
   min-height: 100dvh;
   color-scheme: light;
@@ -927,4 +929,11 @@
 .watchTv svg {
   width: 30px;
   height: 30px;
+}
+
+/* Over the stands (Stands.tsx), the Daily's empty places are solid. */
+@media (min-width: 681px) and (min-height: 481px) {
+  .empty {
+    background: var(--night);
+  }
 }

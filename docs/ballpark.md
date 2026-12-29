@@ -14,6 +14,10 @@ Scoring (`src/games/ballpark/scoring.ts`) is 100 for an exact answer, about 90 f
 
 When a question's answer is revealed, your guess plays out as an at-bat (`atBat.ts`, drawn by `AtBatField.tsx`). It's only for show; points are still the score. No guess in time, or a guess worth 0 points, is a strikeout (K); any other guess gets on base: a single for 1–49 points, a double for 50–89, a triple for 90–99, and a home run for 100, which lands in the bleachers behind the fence and stays there (with the "Home run!" celebration). Your ball flies first, to the crack of the bat, with your guess by the plate; the answer, the call ("Double!", over the field), how far off you were ("Too low by 38%") and your points wait until it lands. The field has no labels, and an empty one waits under the guess box while you answer. Everyone's guesses and points come next, on the standings ([rooms.md](rooms.md#after-a-round)), with each player's at-bat as a tag; there are none playing alone. With reduced motion turned on, it all shows at once.
 
+## The scenery
+
+On a computer, a clear night with the ballpark lit up across town is behind every page (`components/Town.tsx`, in the shared `lib/ui/Scenery.tsx`; [adding-a-game.md](adding-a-game.md) has its rules). There's no field in it: the at-bats are played on one, seen from the side.
+
 ## Generated questions
 
 Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each kind comes up as often as any one fixed question (with 513 fixed questions and 8 kinds, about 1 in 521 each), independently for every question, so a game can have none of a kind, or several:
