@@ -176,6 +176,15 @@ test("plays today's Daily hand to its results", async ({ page }) => {
 
   await page.goto("/wildcard");
   await expect(page.getByRole("link", { name: "See results" })).toBeVisible();
+  // Your hand in a fan: the next card covers the end of the middle card's points, not the other way round.
+  const points = page.locator('[class*="_held_"] > i:nth-child(3) [class*="_pts_"]');
+  await expect(points).toBeVisible();
+  const onTop = await points.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const card = document.elementFromPoint(box.right - 6, box.top + box.height / 2)?.closest("i");
+    return card ? [...card.parentElement!.children].indexOf(card) + 1 : 0;
+  });
+  expect(onTop).toBeGreaterThan(3);
 });
 
 test("a reload mid-round carries on where it was", async ({ page }) => {
