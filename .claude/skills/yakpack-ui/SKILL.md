@@ -55,14 +55,12 @@ Paths are from `src/`. If one is gone, find what replaced it and fix the line he
 - **Things that belong together look like one group,** not loose pieces of different sizes and styles.
 - **Nothing jumps.** Leave room for what comes later, and show the same thing in the same place each time. _Dibs' reveal
   puts every word in one spot, whoever found it (`games/dibs/components/Reveal.tsx`)._
-- **Text reads clearly over any picture or background,** with something solid behind it if need be. _Hivemind's footer
-  over the meadow (`docs/hivemind.md`)._
+- **Text reads clearly over any picture or background,** with something solid behind it if need be. _`docs/hivemind.md`_
 - **What matters most is on top.** In a list that grows as you play, that's the newest.
 
 ### Buttons and taps
 
-- **Plain and flat.** No thick bottom edges or shadows. One main button; the others are quieter.
-  _`lib/ui/ui.module.css`_
+- **Plain and flat.** No thick bottom edges or shadows. One main button; the others are quieter. _`lib/ui/ui.module.css`_
 - **Side by side, buttons match** in height and style. Icon buttons go with icon buttons.
 - **Keep risky buttons away from common ones.** _Join was beside Remove, so friends who are playing got their own card
   at the top (`pages/Friends.tsx`)._
@@ -88,8 +86,7 @@ Paths are from `src/`. If one is gone, find what replaced it and fix the line he
 
 - **The question, the clock and the box stay in view while typing.** Answers go under the box, never push it down.
   _`useKeepTopAboveKeyboard` in `lib/viewport.ts`_
-- **The keyboard stays open between answers,** and offers no contacts or autofill.
-  _`games/betcha/components/Naming.tsx`_
+- **The keyboard stays open between answers,** with no contacts or autofill. _`games/betcha/components/Naming.tsx`_
 - **A new screen starts at the top.** _`lib/rooms/useScrollToTopOn.ts`_
 - **Playing never sets off the phone:** no zooming, selecting text or swiping back by accident.
 
@@ -98,6 +95,9 @@ Paths are from `src/`. If one is gone, find what replaced it and fix the line he
 - **Buttons keep their natural width.** A button as wide as the page is for phones.
 - **Use the room there is:** columns with space between them, not a phone layout stretched out, squashed or lopsided.
 - **Every game's page frame is 860px wide:** home, playing and results. New games too, unless Zach says otherwise.
+- **Background and scenery are one place, seen from one angle.**
+- **Scenery is a few shades of the page's own colour, low along the bottom.** If you notice it before the game, it's too
+  much. _`games/slice/components/Windowsill.tsx`_
 
 ### TV
 
