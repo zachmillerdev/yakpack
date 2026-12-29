@@ -1,7 +1,7 @@
 // The ready check before every game with friends (room-server.ts decides when it starts): each player's button, the ticks in
-// the lists of players, and the 3-2-1 once everyone's ready. On your own there's nobody to play with, so it's off.
+// the lists of players, and the 3-2-1 once everyone's ready. With too few players for the game, it's off.
 import type { ReactNode } from "react";
-import { MIN_PLAYERS, type ReadyCheck } from "./protocol";
+import type { ReadyCheck } from "./protocol";
 import { useTap } from "../useTap";
 import { useTicks } from "../useTicks";
 import { useNow } from "./useRoomSocket";
@@ -14,10 +14,16 @@ interface Player {
   isHost: boolean;
 }
 
-/** Why a room of one can't start. */
-const ONE_MORE = "Waiting for 1 more player";
-
 const countOf = (check: ReadyCheck) => check.ready.length + check.waiting.length;
+
+/** Whether there are too few players here to start. */
+const tooFew = (check: ReadyCheck) => countOf(check) < check.min;
+
+/** Why too few can't start. */
+function moreNeeded(check: ReadyCheck): string {
+  const more = check.min - countOf(check);
+  return `Waiting for ${more} more player${more === 1 ? "" : "s"}`;
+}
 
 /** "Ann", "Ann and Bob", or how many, when it's a lot. */
 function whoIsLeft(check: ReadyCheck, players: Player[]): string {
@@ -40,10 +46,10 @@ function Mark({ ready }: { ready: boolean }) {
 
 /**
  * Whether a player's ready: a tick, or a dashed circle until then. Nothing for someone who's away, during a game, or when
- * you're on your own.
+ * there are too few to start.
  */
 export function ReadyMark({ check, id }: { check: ReadyCheck | null; id: string }) {
-  if (!check || countOf(check) < 2) return null;
+  if (!check || tooFew(check)) return null;
   const ready = check.ready.includes(id);
   if (!ready && !check.waiting.includes(id)) return null;
   return (
@@ -55,7 +61,7 @@ export function ReadyMark({ check, id }: { check: ReadyCheck | null; id: string 
 
 /** A player's score in the final standings, with their tick before it. */
 export function ReadyScore({ check, id, children }: { check: ReadyCheck | null; id: string; children: ReactNode }) {
-  if (!check || countOf(check) < 2) return children;
+  if (!check || tooFew(check)) return children;
   return (
     <span className={styles.score}>
       <ReadyMark check={check} id={id} />
@@ -86,14 +92,14 @@ export function ReadyBar({ room, you, send, again, className = "", center }: Pro
   const settings = useTap(() => send({ type: "lobby" }));
   if (!check) return null;
   const count = countOf(check);
-  const alone = count < MIN_PLAYERS;
+  const few = tooFew(check);
   const isHost = room.players.some((p) => p.id === you && p.isHost);
   return (
     <>
       <div className={`${styles.bar} ${center ? styles.center : ""} ${className}`}>
         <p className={styles.note} role="status">
-          {alone
-            ? ONE_MORE
+          {few
+            ? moreNeeded(check)
             : !check.waiting.length
               ? "Everyone's ready"
               : ready
@@ -101,14 +107,14 @@ export function ReadyBar({ room, you, send, again, className = "", center }: Pro
                 : `${check.ready.length} of ${count} ready`}
         </p>
         <div className={styles.buttons}>
-          {ready && !alone ? (
+          {ready && !few ? (
             <button className={`${ui.btn} ${styles.done}`} type="button" aria-pressed="true" {...tap}>
               <Mark ready />
               You're ready
             </button>
           ) : (
-            <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={alone} {...tap}>
-              {again ? "Play again" : alone ? "Start game" : "I'm ready"}
+            <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={few} {...tap}>
+              {again ? "Play again" : few ? "Start game" : "I'm ready"}
             </button>
           )}
           {again && isHost && (
@@ -147,8 +153,8 @@ export function TvReady({ room, className, children }: { room: Props["room"]; cl
       <p className={className}>
         {!count
           ? "Waiting for players"
-          : count < MIN_PLAYERS
-            ? ONE_MORE
+          : tooFew(check)
+            ? moreNeeded(check)
             : check.waiting.length
               ? `${check.ready.length} of ${count} ready · waiting for ${whoIsLeft(check, room.players)}`
               : "Everyone's ready"}

@@ -2,6 +2,8 @@
 
 /** Its address (/hivemind) and its name for rooms. */
 export const GAME = "hivemind";
+/** With 2, a round scores for both or for neither: nobody can be the odd one out. */
+export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 8;
 /** Match: score by saying what someone else says. Unique: by saying what nobody else does. */
 export const MODES = ["match", "unique"] as const;

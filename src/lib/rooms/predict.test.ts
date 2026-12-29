@@ -9,7 +9,7 @@ const room = {
     { id: "bob", name: "Bob", connected: true },
     { id: "cat", name: "Cat", connected: false },
   ],
-  ready: { ready: ["bob"], waiting: ["ann"], startsAt: null as number | null },
+  ready: { ready: ["bob"], waiting: ["ann"], min: 2, startsAt: null as number | null },
   screens: 1,
 };
 
@@ -17,12 +17,12 @@ describe("what a tap does, before the room answers", () => {
   it.each([
     [
       { type: "settings", settings: { timer: 60 } },
-      { settings: { rounds: 5, timer: 60 }, ready: { ready: [], waiting: ["ann", "bob"], startsAt: null } },
+      { settings: { rounds: 5, timer: 60 }, ready: { ready: [], waiting: ["ann", "bob"], min: 2, startsAt: null } },
     ],
-    [{ type: "ready", ready: true }, { ready: { ready: ["bob", "ann"], waiting: [], startsAt: null } }],
+    [{ type: "ready", ready: true }, { ready: { ready: ["bob", "ann"], waiting: [], min: 2, startsAt: null } }],
     [
       { type: "kick", playerId: "bob" },
-      { players: [room.players[0], room.players[2]], ready: { ready: [], waiting: ["ann"], startsAt: null } },
+      { players: [room.players[0], room.players[2]], ready: { ready: [], waiting: ["ann"], min: 2, startsAt: null } },
     ],
     [{ type: "rename", name: "Anna" }, { players: [{ id: "ann", name: "Anna", connected: true }, room.players[1], room.players[2]] }],
     [{ type: "dropScreens" }, { screens: 0 }],
@@ -34,8 +34,13 @@ describe("what a tap does, before the room answers", () => {
   });
 
   it("taking ready back stops the 3-2-1", () => {
-    const all = { ...room, ready: { ready: ["bob", "ann"], waiting: [], startsAt: 123 } };
-    expect(predictShared(all, { type: "ready", ready: false }, "ann").ready).toEqual({ ready: ["bob"], waiting: ["ann"], startsAt: null });
+    const all = { ...room, ready: { ready: ["bob", "ann"], waiting: [], min: 2, startsAt: 123 } };
+    expect(predictShared(all, { type: "ready", ready: false }, "ann").ready).toEqual({
+      ready: ["bob"],
+      waiting: ["ann"],
+      min: 2,
+      startsAt: null,
+    });
   });
 
   it("goes back to the lobby after a game, and leaves the rest to the room", () => {

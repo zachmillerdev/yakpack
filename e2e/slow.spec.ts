@@ -40,15 +40,18 @@ async function slowRoom(page: Page) {
   };
 }
 
-async function twoInRoom(ann: Page, bob: Page, game: string) {
+/** Ann's room, with everyone else in it: just enough to start. */
+async function inRoom(game: string, ann: Page, ...others: Page[]) {
   await ann.goto(`/${game}`);
   await ann.getByRole("button", { name: "Create a room" }).click();
   await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
   // Nobody can start alone.
-  await expect(ann.getByText("Waiting for 1 more player")).toBeVisible();
+  await expect(
+    ann.getByText(others.length === 1 ? "Waiting for 1 more player" : `Waiting for ${others.length} more players`),
+  ).toBeVisible();
   await expect(ann.getByRole("button", { name: "Start game" })).toBeDisabled();
-  await bob.goto(ann.url());
-  await expect(ann.getByText("0 of 2 ready")).toBeVisible();
+  for (const other of others) await other.goto(ann.url());
+  await expect(ann.getByText(`0 of ${others.length + 1} ready`)).toBeVisible();
 }
 
 for (const game of ["slice", "ballpark", "dibs", "offside", "betcha", "hivemind", "wildcard"]) {
@@ -56,7 +59,8 @@ for (const game of ["slice", "ballpark", "dibs", "offside", "betcha", "hivemind"
     const ann = await newPlayer(browser);
     const bob = await newPlayer(browser);
     const room = await slowRoom(ann);
-    await twoInRoom(ann, bob, game);
+    const others = game === "hivemind" ? [bob, await newPlayer(browser)] : [bob]; // Hivemind needs three.
+    await inRoom(game, ann, ...others);
 
     room.hold();
     // A setting: the last one of the first group.
@@ -67,7 +71,7 @@ for (const game of ["slice", "ballpark", "dibs", "offside", "betcha", "hivemind"
     await ann.getByRole("button", { name: "I'm ready" }).click();
     await expect(ann.getByRole("button", { name: "You're ready" })).toBeVisible({ timeout: 500 });
     // The room heard, and once its answers come nothing changes.
-    await expect(bob.getByText("1 of 2 ready")).toBeVisible();
+    await expect(bob.getByText(`1 of ${others.length + 1} ready`)).toBeVisible();
     room.release();
     await expect(setting).toHaveAttribute("aria-pressed", "true");
     await expect(ann.getByRole("button", { name: "You're ready" })).toBeVisible();
@@ -79,7 +83,7 @@ test("something the room refuses is taken back, and you're told", async ({ brows
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);
   const room = await slowRoom(ann);
-  await twoInRoom(ann, bob, "wildcard");
+  await inRoom("wildcard", ann, bob);
 
   room.hold();
   room.refuseAll();
@@ -95,7 +99,7 @@ test("a locked-in guess shows before the room answers", async ({ browser }) => {
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);
   const room = await slowRoom(ann);
-  await twoInRoom(ann, bob, "ballpark");
+  await inRoom("ballpark", ann, bob);
   for (const page of [ann, bob]) await page.getByRole("button", { name: "I'm ready" }).click();
   const box = ann.getByLabel("Your guess").or(ann.getByRole("combobox"));
   await expect(box).toBeVisible({ timeout: 10_000 });
@@ -116,7 +120,7 @@ test("a bid passes the turn before the room answers, and the other player hears 
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);
   const rooms = [await slowRoom(ann), await slowRoom(bob)];
-  await twoInRoom(ann, bob, "betcha");
+  await inRoom("betcha", ann, bob);
   for (const page of [ann, bob]) await page.getByRole("button", { name: "I'm ready" }).click();
   // Whoever's first to bid.
   const bid = (page: Page) => page.getByRole("button", { name: "Betcha I can name 1", exact: true });
@@ -159,7 +163,7 @@ test("a connection that dies is noticed within seconds, whether you tap somethin
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);
   const connections = [await dyingRoom(ann), await dyingRoom(bob)];
-  await twoInRoom(ann, bob, "ballpark");
+  await inRoom("ballpark", ann, bob);
 
   // Ann's tap still gets there.
   connections[0]!.die();

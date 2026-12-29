@@ -1,7 +1,7 @@
 // Hivemind, played in a real browser against the real Worker: a game of 5 rounds to the final standings, with the host's
 // rulings at the reveal, and someone who joins late. Rooms only (no Daily).
-import { expect, type Locator, type Page } from "@playwright/test";
-import { allReady, choose, newPlayer, test } from "./helpers";
+import { type Browser, expect, type Locator, type Page } from "@playwright/test";
+import { allReady, choose, leaveRoom, newPlayer, test } from "./helpers";
 import { checkLayout } from "./layout";
 
 async function answer(page: Page, text: string, bet: number) {
@@ -16,6 +16,15 @@ async function drag(page: Page, from: Locator, to: Locator) {
   await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 });
   await page.mouse.up();
+}
+
+/** It takes three to start, so Di joins too, and leaves once it has: the others carry on. */
+async function startAsTwo(browser: Browser, ann: Page, bob: Page) {
+  const di = await newPlayer(browser);
+  await di.goto(ann.url());
+  await allReady(ann, bob, di);
+  await expect(di.getByRole("textbox", { name: "Your answer" })).toBeVisible();
+  await leaveRoom(di);
 }
 
 /** The host's finished matching: on to the standings. */
@@ -37,8 +46,12 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await bob.getByLabel("Your name").fill("Bob");
   await bob.getByLabel("Join with a code").fill(new URL(ann.url()).searchParams.get("room")!);
   await bob.getByRole("button", { name: "Join" }).click();
-  for (const page of [ann, bob]) await checkLayout(page, "Lobby");
-  await allReady(ann, bob);
+  for (const page of [ann, bob]) {
+    await checkLayout(page, "Lobby");
+    await expect(page.getByText("Waiting for 1 more player", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start game" })).toBeDisabled();
+  }
+  await startAsTwo(browser, ann, bob);
 
   // Round 1: the same answer, typed two ways. Bob's stays hidden until both are in.
   await expect(ann.getByText("Round 1 of 5 · Matching")).toBeVisible();
@@ -142,9 +155,9 @@ test("Unique scores what nobody else said", async ({ browser }) => {
   await choose(ann.getByRole("button", { name: "Unique" }));
   await bob.goto(ann.url());
   // Bob came straight in from the link, so the rules are here too.
-  await bob.getByRole("button", { name: "How to play" }).first().click();
+  await bob.getByRole("button", { name: "How to play" }).click();
   await bob.getByRole("button", { name: "Got it" }).click();
-  await allReady(ann, bob);
+  await startAsTwo(browser, ann, bob);
   await answer(ann, "Owl", 10);
   await answer(bob, "Bat", 1);
   // A tap meant for the last screen (a double tap on Lock in, say) doesn't rule on anyone.
@@ -184,7 +197,7 @@ test("a long match keeps its ×2 in the standings, which are read out in order",
   await ann.getByRole("button", { name: "Create a room" }).click();
   await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
   await bob.goto(ann.url());
-  await allReady(ann, bob);
+  await startAsTwo(browser, ann, bob);
   await answer(ann, "The one with all the loops in it", 2);
   await answer(bob, "A roller coaster that goes backwards", 7);
   await ann.getByRole("button", { name: /^The one/ }).click();
@@ -205,7 +218,7 @@ test("on a phone, a swipe scrolls the answers and a hold drags one", async ({ br
   await ann.getByRole("button", { name: "Create a room" }).click();
   await expect(ann).toHaveURL(/room=/);
   await bob.goto(ann.url());
-  await allReady(ann, bob);
+  await startAsTwo(browser, ann, bob);
   await answer(ann, "Glass", 3);
   await answer(bob, "Glasses", 5);
   const glass = ann.getByRole("button", { name: /^Glass(?!es)/ });

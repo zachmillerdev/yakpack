@@ -30,12 +30,18 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     });
     await runDurableObjectAlarm(stub(code));
   };
+  /** Players a game needs: with 2, Hivemind has someone else join (`extra`), who leaves once it's started. */
+  const min = game === "hivemind" ? 3 : 2;
+  const extra = async (code: string, here: number) => (here < min ? [await join(game, code, "Extra")] : []);
   /** Everyone's ready, and the game starts. */
   const start = async (code: string, ...players: Client[]) => {
-    for (const p of players) ready(p);
+    const others = await extra(code, players[0]!.room!.players.length);
+    for (const p of [...players, ...others]) ready(p);
     if (!ownCountdown) await expect.poll(() => players[0]!.room?.ready.startsAt).toBeTruthy();
     await finishCountdown(code);
     await expect.poll(() => players[0]!.room?.phase).not.toBe("lobby");
+    for (const p of others) p.send({ type: "leave" });
+    if (others.length) await expect.poll(() => players[0]!.names()).not.toContain("Extra");
   };
 
   test("the first to join is the host, and everyone sees everyone", async () => {
@@ -426,6 +432,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     await edit(code, (room) => {
       room.phase = over;
     });
+    for (const p of await extra(code, 2)) ready(p);
     ready(ann);
     ready(bob);
     if (!ownCountdown) await expect.poll(() => ann.room?.ready?.startsAt).toBeTruthy();
@@ -463,6 +470,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");
     const bob = await join(game, code, "Bob");
+    for (const p of await extra(code, 2)) ready(p);
     ready(ann);
     ready(bob);
     await expect.poll(() => ann.room?.ready.startsAt).toBeTruthy();
@@ -478,6 +486,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     const cy = await join(game, code, "Cy");
     ready(ann);
     ready(bob);
+    for (const p of await extra(code, 2)) ready(p);
     cy.close();
     const cyHere = () => ann.room?.players.find((p: Message) => p.name === "Cy")?.connected;
     await expect.poll(cyHere).toBe(false);
@@ -550,6 +559,19 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     // With someone else there, it starts.
     const cy = await join(game, code, "Cy");
     await start(code, ann, cy);
+  });
+
+  test.skipIf(game !== "hivemind")("two can't start a game that needs three", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    ready(ann);
+    await expect.poll(() => names(bob, bob.room?.ready.ready)).toEqual(["Ann"]);
+    ready(bob);
+    await expect.poll(() => names(ann, ann.room?.ready.ready)).toEqual([]);
+    expect(ann.room).toMatchObject({ phase: "lobby", ready: { min: 3, startsAt: null } });
+    const cy = await join(game, code, "Cy");
+    await start(code, ann, bob, cy);
   });
 
   test("anyone can join mid-game", async () => {

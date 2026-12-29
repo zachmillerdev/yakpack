@@ -83,13 +83,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "scores" && <Scores key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "over" && <Over room={room} you={you} send={send} />}
-      <RoomFooter
-        code={room.phase === "lobby" ? null : room.code}
-        onLeave={exit}
-        onHelp={() => setHelp(true)}
-        className={styles.roomFooter}
-        codeClass={styles.code}
-      />
+      <RoomFooter code={room.phase === "lobby" ? null : room.code} onLeave={exit} className={styles.roomFooter} codeClass={styles.code} />
       {help && <HelpSheet onClose={() => setHelp(false)} />}
     </div>
   );

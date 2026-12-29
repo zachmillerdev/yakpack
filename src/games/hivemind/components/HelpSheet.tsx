@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { MAX_PLAYERS } from "../settings";
+import { MAX_PLAYERS, MIN_PLAYERS } from "../settings";
 import ui from "../../../lib/ui/ui.module.css";
 import sheet from "../../../lib/daily/DailyPages.module.css";
 import styles from "../Hivemind.module.css";
@@ -43,7 +43,9 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           </li>
           <li>No answer in time uses up your lowest bet.</li>
         </ol>
-        <p className={styles.credit}>2 to {MAX_PLAYERS} players. Matches are found for you, and the host has the final say.</p>
+        <p className={styles.credit}>
+          {MIN_PLAYERS} to {MAX_PLAYERS} players. Matches are found for you, and the host has the final say.
+        </p>
         <button className={`${ui.btn} ${ui.primary}`} type="button" onClick={onClose} autoFocus={focusOnLoad()} style={{ width: "100%" }}>
           Got it
         </button>

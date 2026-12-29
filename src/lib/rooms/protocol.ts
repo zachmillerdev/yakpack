@@ -28,7 +28,7 @@ export function cleanName(raw: string): string {
   return /[\p{L}\p{N}\p{P}\p{S}]/u.test(name) ? name : "";
 }
 
-/** How many players a game with friends needs to start. */
+/** How many players a game with friends needs to start, unless it needs more (`minPlayers` in room-server.ts). */
 export const MIN_PLAYERS = 2;
 
 /** Why you couldn't join or were removed ("finished": a Daily you've already played). */
@@ -38,6 +38,8 @@ export type RoomJoinError = "no_room" | "room_full" | "kicked" | "finished";
 export interface ReadyCheck {
   ready: string[];
   waiting: string[];
+  /** How many players the game needs to start. */
+  min: number;
   /** Everyone's ready: when the 3-2-1 ends and the game starts. Null until then, and in games with a 3-2-1 of their own. */
   startsAt: number | null;
 }
