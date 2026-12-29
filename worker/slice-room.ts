@@ -212,7 +212,8 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
 
       case "next":
         if (!isHost || room.phase !== "reveal") return false;
-        if (room.round + 1 < room.categoryIds.length) {
+        if (this.standingsStep(this.isLast()) === "next") room.standings = true;
+        else if (room.round + 1 < room.categoryIds.length) {
           room.round += 1;
           // A race counts down to every category, so everyone starts together.
           this.startCategory(this.racing() ? COUNTDOWN_SECONDS : 0);
@@ -589,9 +590,14 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
     if (room.players.some((p) => p.connected)) room.skipAt = Date.now() + DISCONNECTED_TURN_GRACE_MS;
   }
 
+  private isLast(): boolean {
+    return this.room!.round + 1 >= this.room!.categoryIds.length;
+  }
+
   private endCategory(): void {
     const room = this.room!;
     room.phase = "reveal";
+    room.standings = false;
     room.turnIndex = -1;
     room.deadline = null;
     room.skipAt = null;
@@ -749,6 +755,7 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
       // Shown until the first guess in the replacement category.
       skipped: room.phase === "turns" && room.log.length === 0 ? (room.skipped ?? null) : null,
       canSkip: room.phase === "turns" && !room.daily && this.unusedCategoryId() != null,
+      standings: room.phase === "reveal" ? this.standingsStep(this.isLast(), gone) : null,
       gameId: room.phase === "finished" ? (room.gameId ?? null) : null,
       daily: room.daily ? { day: room.daily.day, number: room.daily.number, saved: !!room.gameId } : null,
       ready: this.readyCheck(),

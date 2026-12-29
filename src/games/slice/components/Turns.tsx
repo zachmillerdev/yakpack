@@ -1,5 +1,5 @@
 // A category in play: the pie, the guess box, whose turn it is.
-import { type FormEvent, useState } from "react";
+import { type CSSProperties, type FormEvent, useState } from "react";
 import { LISTS } from "../lists";
 import { compactText } from "../match";
 import type { PublicPlayer, RoomView } from "../protocol";
@@ -301,7 +301,7 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
         <h3 className={styles.panelLabel}>Scoreboard</h3>
         <span className={styles.panelLabel}>Points</span>
       </div>
-      <ol className={styles.players}>
+      <ol className={`${styles.players} ${styles.twoColumns}`} style={{ "--rows": Math.ceil(order.length / 2) } as CSSProperties}>
         {order.map((p) => {
           const turn = room.turn === p.id;
           const pts = room.roundPoints[p.id] ?? 0;
@@ -310,12 +310,12 @@ function TurnOrder({ room, you }: { room: RoomView; you: string }) {
             <li
               key={p.id}
               aria-current={turn || undefined}
-              className={`${styles.player} ${turn ? styles.current : ""} ${p.connected ? "" : styles.away} ${lives === 0 ? styles.outPlayer : ""}`}
+              className={`${styles.player} ${turn ? styles.current : ""} ${p.id === you ? styles.you : ""} ${p.connected ? "" : styles.away} ${lives === 0 ? styles.outPlayer : ""}`}
             >
               {dot(p)}
               <span className={styles.playerName}>
                 {p.name}
-                {p.id === you && <span className={`${styles.tag} ${styles.youTag}`}>You</span>}
+                {turn && <span className={`${styles.tag} ${styles.turnTag}`}>Guessing</span>}
                 {!p.connected && <span className={styles.tag}>Away</span>}
               </span>
               <Hearts left={lives} total={room.settings.lives} />

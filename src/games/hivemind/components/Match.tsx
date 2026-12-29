@@ -3,7 +3,8 @@
 // other does the same (and is how it works from a keyboard).
 import { type CSSProperties, type PointerEvent as Press, useEffect, useRef, useState } from "react";
 import styles from "../Hivemind.module.css";
-import { Bet, type Group, useSettled } from "./roomParts";
+import { Bet, type Group } from "./roomParts";
+import { useSettled } from "../../../lib/rooms/NextBar";
 
 /** A press that moves less than this is a tap. */
 const DRAG_PX = 6;
@@ -18,7 +19,7 @@ const OUT = "out";
 const BACK = "back";
 
 const HINT = window.matchMedia("(pointer: coarse)").matches
-  ? "Same answer? Hold one and drag it onto the other, or tap both."
+  ? "Same answer? Hold and drag it, or tap both."
   : "Same answer? Drag one onto the other, or click both.";
 
 interface Props {

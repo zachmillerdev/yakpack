@@ -23,7 +23,6 @@ export const HER_NAME_DAILY_INFO: DailyInfo = {
   noun: "roll call",
   itemWord: "round",
   past: { label: "Past roll calls", path: "/her-name/past-roll-calls" },
-  evenCards: true,
   answersLabel: "Round by round",
   itemsOnDesktopOnly: true,
   itemLabel: (id) => ({ text: LEVEL_NAMES[levelOf(id)], className: `level-${levelOf(id)}` }),

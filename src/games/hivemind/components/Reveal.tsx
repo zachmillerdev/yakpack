@@ -4,8 +4,9 @@ import type { RoomView } from "../protocol";
 import { MODE_NAMES } from "../settings";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
-import { Bet, Givers, type Group, GroupText, groupsOf, list, missedBy, NextBar, type Pending, type Send, useSettled } from "./roomParts";
+import { Bet, Givers, type Group, GroupText, groupsOf, Hex, list, missedBy, NextBar, type Pending, type Send, WatchTv } from "./roomParts";
 import { Match } from "./Match";
+import { useSettled } from "../../../lib/rooms/NextBar";
 
 interface Props {
   room: RoomView;
@@ -18,6 +19,7 @@ interface Props {
 export function Reveal({ room, you, isHost, send, pending }: Props) {
   const groups = groupsOf(room);
   const missed = missedBy(room);
+  const mine = groups.flatMap((g) => g.answers.flatMap((a) => a.players)).find((p) => p.id === you);
   const matching = room.settings.mode === "match";
 
   return (
@@ -30,7 +32,21 @@ export function Reveal({ room, you, isHost, send, pending }: Props) {
         </div>
         <h2 className={styles.category}>{room.category}</h2>
         {!groups.length && <p className={ui.muted}>Nobody answered.</p>}
-        {!isHost ? (
+        {!isHost && room.screens > 0 ? (
+          <>
+            <WatchTv />
+            {mine && (
+              <p className={styles.yours}>
+                You said “{mine.text}”
+                <Hex className={mine.times ? styles.hexWon : styles.hexLost}>
+                  <span className={ui.srOnly}>bet </span>
+                  {mine.bet}
+                </Hex>
+                {mine.times > 0 && <span className={styles.gain}>+{mine.bet * mine.times}</span>}
+              </p>
+            )}
+          </>
+        ) : !isHost ? (
           <ul className={styles.groups}>
             {groups.map((g, i) => (
               <li key={g.id} className={`${styles.group} ${g.times ? styles.scored : ""}`} style={{ animationDelay: `${i * 0.12}s` }}>

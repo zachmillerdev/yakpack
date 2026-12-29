@@ -118,6 +118,11 @@
   letter-spacing: 0.1em;
 }
 
+/* Holds the ? button, in its corner. */
+.top {
+  position: relative;
+}
+
 .wrap {
   max-width: 860px;
   margin: 0 auto;
@@ -1072,6 +1077,10 @@
   background: var(--gold-soft);
   border-radius: 10px;
 }
+.winnerList .mine {
+  background: var(--amber-soft);
+  border-radius: 10px;
+}
 .winnerActions {
   margin-top: 10px;
 }
@@ -1083,10 +1092,6 @@
 .hiddenCaption b {
   text-transform: uppercase;
   letter-spacing: 0.04em;
-}
-/* Two cards side by side at the same height. */
-.overGrid.even {
-  align-items: stretch;
 }
 .missedChips {
   margin: 8px 0 14px;

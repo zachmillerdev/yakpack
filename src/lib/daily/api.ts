@@ -24,11 +24,6 @@ export interface DailyInfo {
   /** The list of every day's daily: its title and address. */
   past: { label: string; path: string };
   /**
-   * On the results page, side by side: stretch the summary card to the height of the item list. Right for a short
-   * list (Slice's 5 categories); a long one would leave the summary mostly empty.
-   */
-  evenCards: boolean;
-  /**
    * On the results page, the total alone with Top % right beside it (Offside: the question's chips, just above, say
    * what it counts), in place of the total with its unit or max and Top % at the far side.
    */

@@ -16,7 +16,6 @@ export const SLICE_DAILY_INFO: DailyInfo = {
   noun: "pie",
   itemWord: "category",
   past: { label: "Old pies", path: "/slice/old-pies" },
-  evenCards: true,
   intro: [
     ["🥧", "Name the biggest answers in each category. Bigger slices score more."],
     ["⏱️", `${DAILY_TIMER} seconds a guess. A miss costs a heart, and you get ${DAILY_LIVES} a category.`],

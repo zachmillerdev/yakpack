@@ -16,12 +16,11 @@ export function Standings({ room, you, title }: { room: RoomView; you: string; t
         {ranked.map((p, i) => {
           if (i === 0 || p.score !== ranked[i - 1].score) place = i;
           return (
-            <li key={p.id} style={{ animationDelay: `${0.15 + i * 0.1}s` }}>
+            <li key={p.id} className={p.id === you ? styles.you : ""} style={{ animationDelay: `${0.15 + i * 0.1}s` }}>
               <span className={styles.place}>{place + 1}</span>
               <Dot player={p} />
               <span>
                 {p.name}
-                {p.id === you && " (you)"}
                 <small>{statsLine(p)}</small>
               </span>
               <ReadyScore check={room.ready} id={p.id}>

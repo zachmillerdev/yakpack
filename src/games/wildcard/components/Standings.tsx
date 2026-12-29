@@ -101,13 +101,14 @@ export function Standings({
               ref={(el) => {
                 rows.current[i] = el;
               }}
-              className={`${(racing ? m.before === 1 && from > 0 : m.after === 1 && p.score > 0) ? r.top : ""} ${p.id === you ? r.mine : ""} ${!final && phase === 2 && slots ? r.raced : ""} ${m.after < m.before ? r.climb : ""}`}
+              className={`${p.id === you ? r.mine : ""} ${!final && phase === 2 && slots ? r.raced : ""} ${m.after < m.before ? r.climb : ""}`}
               style={shift ? { transform: `translateY(${shift}px)` } : undefined}
             >
               <span className={r.place}>{racing ? m.before : m.after}</span>
               <span className={r.who}>
                 <Dot player={p} />
                 <span className={r.whoName}>{p.id === you ? "You" : p.name}</span>
+                {final && m.after === 1 && p.score > 0 && <span aria-hidden="true">🏆</span>}
                 <ReadyMark check={room.ready} id={p.id} />
               </span>
               {answers && (
@@ -183,8 +184,8 @@ export function Over({ room, you, send }: { room: RoomView; you: string; send: S
         <h2>{winnerLine(room, you)}</h2>
       </section>
       <Standings room={room} you={you} title="Final points" final />
-      <BestAnswers room={room} you={you} />
       <ReadyBar center room={room} you={you} send={send} again />
+      <BestAnswers room={room} you={you} />
       {room.gameId && (
         <Link className={r.results} to={`/wildcard/results/${room.gameId}`} state={{ room: room.code }}>
           Every round and answer →

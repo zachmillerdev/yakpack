@@ -11,7 +11,14 @@
 // worker/rooms.test.ts checks all of this on every game.
 import type { RoomGameSlug } from "../src/games/list";
 import { defaultName, isDefaultName } from "../src/lib/rooms/names";
-import { cleanName, MIN_PLAYERS, type ReadyCheck, type RoomJoinError, type SharedMessage } from "../src/lib/rooms/protocol";
+import {
+  cleanName,
+  MIN_PLAYERS,
+  type ReadyCheck,
+  type RoomJoinError,
+  type SharedMessage,
+  type StandingsStep,
+} from "../src/lib/rooms/protocol";
 import { isSwitchGame, type MovedMessage } from "../src/lib/rooms/switch";
 import type { Env } from "./env";
 import type { Here } from "./friends";
@@ -57,6 +64,8 @@ export interface RoomState<P extends RoomPlayer> {
   gameId?: string | null;
   /** A TV has finished playing the reveal (see tvPhase). */
   revealDone?: boolean;
+  /** The host has gone on from a round's answers to the standings (see standingsStep). */
+  standings?: boolean;
   /**
    * Set for a Daily played in a room (Slice's and Ballpark's): one person's play of one day, kept until they finish (it's
    * never deleted before it's saved).
@@ -506,6 +515,17 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     room.ready = room.ready?.filter((r) => r !== id);
     this.onGone(id);
     this.checkReady();
+  }
+
+  /**
+   * Whether the standings come after this round's answers, or are on now. `last`: the round's the game's last, and the
+   * final scores come next, so there's no need. Nor is there with a TV (it has them; `gone` as for view), or for
+   * someone on their own.
+   */
+  protected standingsStep(last = false, gone?: WebSocket): StandingsStep {
+    const room = this.room!;
+    if (room.standings) return "on";
+    return last || room.daily || this.screens(gone).length > 0 || room.players.filter((p) => !p.left).length < 2 ? null : "next";
   }
 
   // ── The ready check: a game starts once everyone here has said they're ready ──

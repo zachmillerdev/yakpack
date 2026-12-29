@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { resolveQuestion } from "../generated";
 import { MAX_PLAYERS, PLAYER_COLORS, TIMER_OPTIONS, type JoinError, type RoomView, type Settings } from "../protocol";
 import { useNow, useRoom } from "../lib/useRoom";
@@ -13,9 +13,10 @@ import { RoundPicker } from "./Home";
 import Reconnecting from "../../../lib/ui/Reconnecting";
 import Failed from "../../../lib/rooms/Failed";
 import ui from "../../../lib/ui/ui.module.css";
-import { useTap } from "../../../lib/useTap";
 import RoomFooter from "../../../lib/rooms/RoomFooter";
 import { forgetLeftRoom, rememberLeftRoom } from "../../../lib/rooms/tickets";
+import NextBar from "../../../lib/rooms/NextBar";
+import RoundStandings from "./RoundStandings";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import { TvCard } from "../../../lib/rooms/tv/TvCard";
 import { useRoomFriends } from "../../../lib/friends/useRoomFriends";
@@ -53,7 +54,7 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
   useBallparkSounds(room, you);
-  useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
+  useScrollToTopOn(room ? `${room.phase}-${room.round}-${room.standings === "on"}` : null);
   // Back in a room, so the home screen no longer needs to offer the one you left.
   const inRoom = !!room;
   useEffect(() => {
@@ -210,15 +211,6 @@ function Lobby({ room, you, isHost, send, pending }: PhaseProps & { pending: Pen
   );
 }
 
-/**
- * Phones only: the screen's main button, pinned to the bottom of the screen while you scroll. It's a
- * direct child of the room's column, so `position: sticky` keeps it at the bottom for the whole page.
- * (Not `position: fixed`: on iPhones, fixed buttons can stop responding to taps after the keyboard closes.)
- */
-function ActionBar({ children }: { children: ReactNode }) {
-  return <div className={ui.actionBar}>{children}</div>;
-}
-
 /** "Waiting on Bob, Dee", over a bar with a piece per player that fills in their colour. */
 function LockedIn({ players }: { players: RoomView["players"] }) {
   const here = players.filter((p) => p.connected);
@@ -272,68 +264,56 @@ function QuestionPhase({ room, send }: Pick<PhaseProps, "room" | "send">) {
 function RevealPhase({ room, you, isHost, send, pending }: PhaseProps & { pending: Pending }) {
   const reveal = room.reveal!;
   const question = room.question!;
-  const q = resolveQuestion(question.id);
+  const countLabel = resolveQuestion(question.id)?.countLabel ?? question.countLabel;
   const last = room.round + 1 >= room.totalRounds;
-  const host = room.players.find((p) => p.isHost);
-  // After clicking, spin until the next question arrives (which replaces this whole view).
-  const moving = isPending(pending, "next");
-  const nextTap = useTap(() => {
-    if (moving) return;
-    send({ type: "next" });
+  const tv = room.screens > 0;
+  const standings = room.standings === "on" && !tv;
+  // Everyone in the room gets a row, so the table is the full scoreboard.
+  const rows = room.players.map((p) => {
+    const r = reveal.results.find((x) => x.playerId === p.id);
+    return { id: p.id, name: p.name, guess: r?.guess ?? null, pick: r?.pick, points: r?.points ?? 0, total: p.score, isYou: p.id === you };
   });
-  // Shown in the answer panel on desktop, and in the bottom bar on phones.
-  const nextButton = (autoFocus: boolean) => (
-    <button
-      className={`${ui.btn} ${ui.primary} ${ui.busyBtn}`}
-      type="button"
-      autoFocus={autoFocus}
-      disabled={moving}
-      aria-busy={moving}
-      {...nextTap}
-    >
-      {moving && <span className={ui.spinner} aria-hidden="true" />}
-      {/* In its own element: a translated page moves bare text, and the spinner couldn't go in before it. */}
-      <span>{last ? (room.daily ? "See your results" : "See final results") : "Next question"}</span>
-    </button>
-  );
+  const mine = rows.find((r) => r.isYou);
 
   return (
     <>
-      <RevealPanel
-        prompt={question.prompt}
-        unit={question.unit}
-        countLabel={q?.countLabel ?? question.countLabel}
-        answer={reveal.answer}
-        answerText={reveal.answerText}
-        explanation={reveal.explanation}
-        source={reveal.source}
-        pickKind={question.pick}
-        round={room.round}
-        totalRounds={room.totalRounds}
-        celebrate={reveal.results.some((r) => r.playerId === you && r.points === 100)}
-        outOf={(room.round + 1) * 100}
-        rows={room.players.map((p) => {
-          // Everyone in the room gets a row, so the table is the full scoreboard.
-          const r = reveal.results.find((x) => x.playerId === p.id);
-          return {
-            id: p.id,
-            name: p.name,
-            guess: r?.guess ?? null,
-            pick: r?.pick,
-            points: r?.points ?? 0,
-            total: p.score,
-            isYou: p.id === you,
-          };
-        })}
-        actions={
-          isHost ? (
-            <span className={ui.desktopAction}>{nextButton(true)}</span>
-          ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"}…</span>
-          )
-        }
-      />
-      {isHost && <ActionBar>{nextButton(false)}</ActionBar>}
+      {standings ? (
+        <RoundStandings
+          rows={rows}
+          unit={question.unit}
+          countLabel={countLabel}
+          pickKind={question.pick}
+          round={room.round}
+          totalRounds={room.totalRounds}
+        />
+      ) : (
+        mine && (
+          <RevealPanel
+            prompt={question.prompt}
+            unit={question.unit}
+            countLabel={countLabel}
+            answer={reveal.answer}
+            answerText={reveal.answerText}
+            explanation={reveal.explanation}
+            source={reveal.source}
+            pickKind={question.pick}
+            round={room.round}
+            totalRounds={room.totalRounds}
+            celebrate={mine.points === 100}
+            you={mine}
+            why={!tv}
+          />
+        )
+      )}
+      <NextBar key={String(standings)} room={room} isHost={isHost} busy={isPending(pending, "next")} onNext={() => send({ type: "next" })}>
+        {room.standings === "next" && !tv
+          ? "See standings"
+          : last
+            ? room.daily
+              ? "See your results"
+              : "See final results"
+            : "Next question"}
+      </NextBar>
     </>
   );
 }

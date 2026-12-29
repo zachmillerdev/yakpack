@@ -26,7 +26,6 @@ type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string;
  */
 export default function Wildcard() {
   useDocumentTitle("Wildcard · Yak Pack", "/icons/wildcard.svg");
-  const [help, setHelp] = useState(false);
   const [params, setParams] = useSearchParams();
   const linkedCode = (params.get("room") ?? "").toUpperCase();
   const arrived = useArrivedByMove();
@@ -64,7 +63,7 @@ export default function Wildcard() {
       </WildcardShell>
     );
   return (
-    <WildcardShell banner onHelp={() => setHelp(true)}>
+    <WildcardShell banner>
       {/* Two columns on desktop: the Daily hand and your games on the left, play with friends on the right. */}
       <div className={styles.home}>
         <div className={styles.homeDaily}>
@@ -83,7 +82,6 @@ export default function Wildcard() {
           <RecentGames gameType="wildcard" />
         </div>
       </div>
-      {help && <HelpSheet onClose={() => setHelp(false)} />}
     </WildcardShell>
   );
 }
@@ -151,7 +149,6 @@ export function WildcardShell({
   header = true,
   logo = true,
   jungle = true,
-  onHelp,
 }: {
   children: ReactNode;
   banner?: boolean;
@@ -161,9 +158,9 @@ export function WildcardShell({
   logo?: boolean;
   /** false: plain felt, for a page with long lists straight on it (the answers). */
   jungle?: boolean;
-  onHelp?: () => void;
 }) {
   useFixScrollAfterKeyboard();
+  const [help, setHelp] = useState(false);
   return (
     <div className={styles.page}>
       {jungle && <Jungle />}
@@ -176,15 +173,14 @@ export function WildcardShell({
             {/* Not under a "← Wildcard" back link: once is enough. */}
             {logo && back?.label !== "Wildcard" && <h1 className={styles.title}>Wildcard</h1>}
             {banner && <p className={styles.tagline}>Name animals. The rarer, the better.</p>}
-            {onHelp && (
-              <button className={styles.helpBtn} type="button" onClick={onHelp} aria-label="How to play">
-                ?
-              </button>
-            )}
+            <button className={styles.helpBtn} type="button" onClick={() => setHelp(true)} aria-label="How to play" title="How to play">
+              ?
+            </button>
           </header>
         )}
         {children}
       </div>
+      {help && <HelpSheet onClose={() => setHelp(false)} />}
     </div>
   );
 }

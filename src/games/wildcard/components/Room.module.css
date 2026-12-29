@@ -181,21 +181,7 @@ button.ghost.ghost[class] {
 @media (min-width: 720px) {
   .play {
     width: 100%;
-    max-width: 560px;
-    margin: 0 auto;
   }
-  /* The standings are a table of names and answers: they take the page's full width. */
-  .play:has(.withAnswers) {
-    max-width: none;
-  }
-
-  /* The room bar under a round lines up with it. */
-  .play:not(:has(.withAnswers)) + .footer {
-    width: 100%;
-    max-width: 560px;
-    margin-inline: auto;
-  }
-
   .play .count {
     text-align: center;
   }
@@ -485,8 +471,11 @@ button.ghost.ghost[class] {
   overflow-wrap: break-word;
   hyphens: manual;
 }
-/* On a phone: no room for the answers or the place change. */
+/* On a phone: no room for the answers or the place change, and 8 rows fit. */
 @media (max-width: 520px) {
+  .standings {
+    gap: 5px;
+  }
   .withAnswers {
     grid-template-columns: 1.4em minmax(0, 1fr) 3em 3em;
     column-gap: 6px;
@@ -494,7 +483,7 @@ button.ghost.ghost[class] {
   .withAnswers li {
     grid-template-columns: 1.4em minmax(0, 1fr) 3em 3em;
     column-gap: 6px;
-    padding: 10px;
+    padding: 5px 10px;
   }
   .withAnswers .answer,
   .withAnswers .move {
@@ -502,14 +491,10 @@ button.ghost.ghost[class] {
   }
 }
 
-.standings li.top {
-  border-color: var(--amber);
-  background: var(--amber-soft);
-}
-
 /* Your own row. */
 .standings li.mine {
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: var(--amber);
+  background: var(--amber-soft);
 }
 
 .place {
@@ -633,9 +618,11 @@ button.ghost.ghost[class] {
   font: 900 2.4rem / 1.1 var(--f-display);
 }
 
+/* Three cards, no bigger than a hand's on a wide screen. */
 .best {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 150px));
+  justify-content: center;
   gap: 10px;
   margin-top: 10px;
 }

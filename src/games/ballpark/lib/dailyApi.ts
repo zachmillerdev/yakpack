@@ -18,7 +18,6 @@ export const BALLPARK_DAILY_INFO: DailyInfo = {
   noun: "lineup",
   itemWord: "question",
   past: { label: "Past lineups", path: "/ballpark/past-lineups" },
-  evenCards: false,
   // Each question as its at-bat: "HR · 2B · K · 1B · 3B".
   shareItems: (scores) => scores.map((s) => atBat(0, s)).join(" · "),
   intro: [

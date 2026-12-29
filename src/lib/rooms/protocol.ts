@@ -44,6 +44,13 @@ export interface ReadyCheck {
   startsAt: number | null;
 }
 
+/**
+ * After a round's answers, the standings, on a screen of their own so each fits on a phone: "next" if the host's button
+ * goes on to them, "on" while they're showing, and null if there are none (a TV has them, say). The whole room moves
+ * together.
+ */
+export type StandingsStep = "next" | "on" | null;
+
 /** What a browser can ask of any game's room. */
 export type SharedMessage =
   /** Host only: remove someone. */

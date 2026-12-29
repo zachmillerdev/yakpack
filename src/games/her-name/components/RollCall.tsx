@@ -8,7 +8,7 @@ import { introSeen, rememberIntro } from "../../../lib/daily/intro";
 import { pickTagNames, saveTagNames } from "../lib/cardNames";
 import NamingBox, { NamedList, TierBadge, lifespan } from "./NamingBox";
 import { preloadMusic, startMusic, stopMusic } from "../../../lib/sound";
-import SoundToggle from "../../../lib/ui/SoundToggle";
+import RoomFooter from "../../../lib/rooms/RoomFooter";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
@@ -77,7 +77,7 @@ async function playedBefore(today: string): Promise<boolean> {
  * each a category; name as many women in it as you can, scoring by how well known each is. After each round, the
  * most famous ones you missed. Once the last round ends, it's saved, and the page shows your results.
  */
-export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRoomProps) {
+export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
   const [women, setWomen] = useState<Women | null>(null);
   const [progress, setProgressState] = useState<Progress | null>(() => loadProgress(day));
   const [error, setError] = useState<string | null>(null);
@@ -182,18 +182,13 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
   };
   const top = (
     <div className={styles.topBar}>
-      <button className={`${styles.back} ${styles.backBtn}`} type="button" onClick={onExit}>
-        ← {exitLabel}
-      </button>
-      <div className={styles.topTools}>
-        <span className={`${ui.muted} ${styles.roundInfo}`}>
-          <span className={`${styles.levelTag} ${styles[level]}`}>{LEVEL_NAMES[level]}</span> · Round {progress.round + 1} of{" "}
-          {progress.categories.length}
-        </span>
-        <SoundToggle className={styles.sound} />
-      </div>
+      <span className={`${ui.muted} ${styles.roundInfo}`}>
+        <span className={`${styles.levelTag} ${styles[level]}`}>{LEVEL_NAMES[level]}</span> · Round {progress.round + 1} of{" "}
+        {progress.categories.length}
+      </span>
     </div>
   );
+  const footer = <RoomFooter code={null} label="Daily roll call" onLeave={onExit} leaveLabel="Leave" />;
 
   if (phase === "intro")
     return (
@@ -219,7 +214,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
           <p className={styles.note}>Her full name or the name she's known by. Small typos are fine.</p>
         </section>
         <button
-          className={`${ui.btn} ${ui.primary}`}
+          className={`${ui.btn} ${ui.primary} ${styles.go}`}
           type="button"
           onClick={() => {
             rememberIntro("her-name");
@@ -228,6 +223,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
         >
           Start round {progress.round + 1}
         </button>
+        {footer}
       </div>
     );
 
@@ -290,6 +286,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
         <div>
           <NamedList women={named.map((_, i) => named[named.length - 1 - i])} wide fresh renderBadge={(w) => <TierBadge woman={w} />} />
         </div>
+        {footer}
       </div>
     );
   }
@@ -338,7 +335,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
         <>
           {saving === "failed" && <p className={ui.error}>Couldn't save your roll call. Check your connection.</p>}
           <button
-            className={`${ui.btn} ${ui.primary}`}
+            className={`${ui.btn} ${ui.primary} ${styles.go}`}
             type="button"
             disabled={saving === null}
             onClick={() => {
@@ -353,7 +350,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
         </>
       ) : (
         <button
-          className={`${ui.btn} ${ui.primary}`}
+          className={`${ui.btn} ${ui.primary} ${styles.go}`}
           type="button"
           // Straight into the next round: the intro (and its points guide) is only before the first.
           onClick={() => startRound(progress, progress.round + 1)}
@@ -361,6 +358,7 @@ export default function RollCall({ day, onExit, exitLabel, onFinished }: DailyRo
           Start round {progress.round + 2}
         </button>
       )}
+      {footer}
     </div>
   );
 }

@@ -201,6 +201,14 @@
   width: 100%;
   margin: 8px auto 0;
 }
+/* As wide as the page on a phone only. */
+@media (min-width: 681px) {
+  .intro > button {
+    justify-self: center;
+    align-self: center;
+    min-width: 220px;
+  }
+}
 
 .intro ul {
   display: grid;
@@ -243,19 +251,7 @@
   align-items: start;
 }
 
-/* Side by side (desktop), the two cards match heights while no item is open, for games that ask for it (evenCards);
-   the buttons sit at the bottom. */
-.resultsGrid.even {
-  align-items: stretch;
-}
-
-.summary {
-  display: flex;
-  flex-direction: column;
-}
-
 .summary .buttons {
-  margin-top: auto;
   padding-top: 16px;
 }
 

@@ -4,6 +4,7 @@
 import { expect, type Page, type Response } from "@playwright/test";
 import { normalizeName, type WomenFile } from "../src/games/her-name/women";
 import { startDaily, test } from "./helpers";
+import { checkLayout } from "./layout";
 
 interface List {
   /** Women's names, most read first, left out where an earlier woman has the same name (typing it means her). */
@@ -138,4 +139,13 @@ test("a very long wrong guess stays on the screen", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   // Still in the box, to fix.
   await expect(page.getByRole("textbox", { name: /^Name a woman/ })).toHaveValue("Q".repeat(200));
+});
+
+test("How to play opens from the ?", async ({ page }) => {
+  await page.goto("/her-name");
+  await page.getByRole("button", { name: "How to play" }).click();
+  await expect(page.getByRole("dialog", { name: "How to play" })).toBeVisible();
+  await checkLayout(page, "How to play");
+  await page.getByRole("button", { name: "Got it" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
 });

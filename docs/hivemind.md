@@ -32,7 +32,7 @@ Nothing is checked against a list. Scores are always worked out from every round
 
 After each reveal, everyone sees the standings with the round's points going up (`Climb.tsx`, timed in `climb.ts`). In Matching it's one match at a time, from the fewest people to the most, and the places change after each. In Unique it's everyone at once. The host can move on before it's finished.
 
-A TV shows the same, and phones show everything too, so one isn't needed. Games aren't saved.
+A TV shows the same. With one, phones say to watch it: at the reveal they show only your own answer and bet, and the host's still has the tiles. Without one, phones show everything. Games aren't saved.
 
 ## The meadow and the bees
 

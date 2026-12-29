@@ -1,6 +1,6 @@
 // Messages between a Slice player's browser and the room server, over a WebSocket.
 // Shared by both sides; keep it free of browser- or Worker-only code.
-import type { ReadyCheck, RoomJoinError, SharedMessage } from "../../lib/rooms/protocol";
+import type { ReadyCheck, RoomJoinError, SharedMessage, StandingsStep } from "../../lib/rooms/protocol";
 import type { MovedMessage } from "../../lib/rooms/switch";
 import type { ListKind } from "./lists";
 
@@ -132,6 +132,8 @@ export interface RoomView {
   gameId: string | null;
   /** A Daily pie (today's or an old one): which day, and whether the finished play has been saved yet. */
   daily: { day: string; number: number; saved: boolean } | null;
+  /** At a reveal: whether the standings come next, or are showing (StandingsStep). */
+  standings: StandingsStep;
   /** Between games: who's ready for the next one. */
   ready: ReadyCheck | null;
   /**

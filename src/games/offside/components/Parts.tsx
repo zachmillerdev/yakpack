@@ -14,7 +14,7 @@ import {
   type Ruled,
 } from "../data";
 import type { ShownPick } from "../protocol";
-import { filterIcon, filterLabel } from "../filters";
+import { filterIcon, filterLabel, filterSaid } from "../filters";
 import { STATS, count, shortCount } from "../settings";
 import styles from "../Offside.module.css";
 
@@ -95,10 +95,12 @@ export function pickIsOffside(pick: ShownPick, q: Shown): boolean {
   return !p || !pickFits(p, q);
 }
 
-/** A pick's numbers in a line: "184 goals · 2 titles", or with a filter "85 goals · 🇪🇸". */
+/** A pick's numbers in a line: "184 goals · 2 titles", or with a filter "85 goals · 🇪🇸". Someone who never did what
+ * the filter asks says so: "251 wins · never played for Chelsea". */
 export function pickSummary(pick: ShownPick, q: Shown): string {
   const p = getPlayer(pick.id);
-  const rule = filterOf(q) ? (p ? ruleCell(p, q) : "") : shortCount(pick.limited ?? 0, q.limited!);
+  const f = filterOf(q);
+  const rule = f ? (p ? filterSaid(f, ruleCell(p, q)) : "") : shortCount(pick.limited ?? 0, q.limited!);
   return `${shortCount(pick.most, q.most)}${rule ? ` · ${rule}` : ""}`;
 }
 

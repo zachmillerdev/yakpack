@@ -11,11 +11,12 @@ import PlayingCard from "./PlayingCard";
 import SuitIcon from "./SuitIcon";
 import { CategoryCard } from "./RoundParts";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
-import SoundToggle from "../../../lib/ui/SoundToggle";
+import RoomFooter from "../../../lib/rooms/RoomFooter";
 import { useTicks } from "../../../lib/useTicks";
 import { keepAwake, play, prepare, type SoundName } from "../../../lib/sound";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Wildcard.module.css";
+import room from "./Room.module.css";
 import { focusOnLoad } from "../../../lib/focusOnLoad";
 
 /** A day's play, kept in this browser so a reload (or leaving and coming back) carries on where you were. */
@@ -96,7 +97,7 @@ function CountUp({ from, to }: { from: number; to: number }) {
  * it is. A guess that doesn't count costs nothing. Once the last round ends, it's saved and the page shows your
  * results.
  */
-export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomProps) {
+export default function Hand({ day, onExit, onFinished }: DailyRoomProps) {
   const [animals, setAnimals] = useState<Animals | null>(null);
   const [progress, setProgressState] = useState<Progress | null>(() => loadProgress(day));
   const [error, setError] = useState<string | null>(null);
@@ -260,14 +261,8 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
   return (
     <div className={styles.wrap}>
       <div className={styles.bar}>
-        <button type="button" onClick={onExit}>
-          ← {exitLabel}
-        </button>
-        {/* (Not under a "← Wildcard" back link: once is enough.) */}
-        {exitLabel !== "Wildcard" && <span className={styles.logo}>Wildcard</span>}
-        <span className={styles.barRight}>
+        <span>
           Round {progress.round + 1} of {progress.categories.length}
-          <SoundToggle className={styles.sound} />
         </span>
       </div>
 
@@ -392,6 +387,7 @@ export default function Hand({ day, onExit, exitLabel, onFinished }: DailyRoomPr
           </div>
         </div>
       </div>
+      <RoomFooter code={null} label="Daily hand" onLeave={onExit} leaveLabel="Leave" className={room.footer} buttonClass={room.ghost} />
     </div>
   );
 }

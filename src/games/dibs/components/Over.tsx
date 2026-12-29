@@ -50,11 +50,10 @@ export function Over({ room, you, send, onAllWords }: { room: RoomView; you: str
           {ranked.map((p, i) => {
             if (i === 0 || p.score !== ranked[i - 1].score) place = i;
             return (
-              <li key={p.id} className={place === 0 && p.score > 0 ? styles.first : ""}>
+              <li key={p.id} className={p.id === you ? styles.mine : ""}>
                 <span aria-hidden="true">{MEDALS[place] ?? dot(p)}</span>
                 <span>
                   {p.name}
-                  {p.id === you && " (you)"}
                   {share && <small className={styles.standSub}>{shareLine(room, p.id)}</small>}
                 </span>
                 <ReadyScore check={room.ready} id={p.id}>
@@ -66,7 +65,7 @@ export function Over({ room, you, send, onAllWords }: { room: RoomView; you: str
         </ol>
         <ReadyBar className={styles.winnerActions} center room={room} you={you} send={send} again />
       </section>
-      <div className={`${styles.overGrid} ${styles.even}`}>
+      <div className={styles.overGrid}>
         {grid && (
           <section className={ui.panel}>
             <Grid

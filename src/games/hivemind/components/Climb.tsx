@@ -7,7 +7,7 @@ import { pointsOf } from "../rules";
 import { play } from "../../../lib/sound";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
-import { Dot, NextBar, type Pending, type Send } from "./roomParts";
+import { Dot, NextBar, WatchTv, type Pending, type Send } from "./roomParts";
 
 /** The time since this opened, until `end`. With less motion, it's at the end at once. */
 function useElapsed(end: number): number {
@@ -31,11 +31,9 @@ export function Climb({ room, you }: { room: RoomView; you: string | null }) {
   const at = climbAt(steps, useElapsed(climbMs(steps)));
   const on = steps[at.step];
 
-  // The room's sound, so it's on the TV when there is one.
-  const loud = !you || room.screens === 0;
   useEffect(() => {
-    if (at.step >= 0 && loud) play("right");
-  }, [at.step, loud]);
+    if (at.step >= 0) play("right");
+  }, [at.step]);
 
   const players = room.players
     .map((p) => ({ ...p, before: p.score - pointsOf(room.answers, p.id) }))
@@ -64,16 +62,13 @@ export function Climb({ room, you }: { room: RoomView; you: string | null }) {
           return (
             <li
               key={p.id}
-              className={on?.gains.has(p.id) ? styles.climbing : ""}
+              className={`${on?.gains.has(p.id) ? styles.climbing : ""} ${p.id === you ? styles.you : ""}`}
               style={{ transform: `translateY(${(ranked.indexOf(p) - i) * 100}%)` }}
             >
               <span className={styles.place}>{ranked.findIndex((o) => o.now === p.now) + 1}</span>
               {/* A bee, as the rows change places. */}
               <Dot player={p} bee={at.settled(p.id) > 0} />
-              <span className={styles.climbName}>
-                {p.name}
-                {p.id === you && " (you)"}
-              </span>
+              <span className={styles.climbName}>{p.name}</span>
               <span className={styles.gain}>{gain > 0 && `+${gain}`}</span>
               <span className={styles.pts}>{p.before + at.points(p.id)}</span>
             </li>
@@ -84,7 +79,7 @@ export function Climb({ room, you }: { room: RoomView; you: string | null }) {
   );
 }
 
-/** The standings after a round, on a phone or computer. */
+/** The standings after a round, on a phone or computer. With a TV, they go up there. */
 export function Scores({
   room,
   you,
@@ -107,7 +102,7 @@ export function Scores({
           </span>
         </div>
         <h2 className={styles.category}>Standings</h2>
-        <Climb room={room} you={you} />
+        {room.screens > 0 ? <WatchTv /> : <Climb room={room} you={you} />}
       </section>
       <NextBar room={room} isHost={isHost} send={send} pending={pending}>
         {room.index + 1 === room.count ? "Final scores" : "Next round"}

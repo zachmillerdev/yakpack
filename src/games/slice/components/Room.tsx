@@ -53,7 +53,7 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
   // every phone would play it at once; a TV plays its own).
   const alone = !!room && (!!room.daily || (room.players.length === 1 && !room.screens));
   useSliceMusic(room, count, alone && (room.phase === "turns" || room.phase === "reveal"));
-  useScrollToTopOn(room ? `${room.phase}-${room.round}` : null);
+  useScrollToTopOn(room ? `${room.phase}-${room.round}-${room.standings === "on"}` : null);
   // Back in a room, so the home screen no longer needs to offer the one you left.
   const inRoom = !!room;
   useEffect(() => {

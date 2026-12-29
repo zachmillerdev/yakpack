@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
-import type { Answer, JoinError, RoomView, Settings, ShownPick } from "../protocol";
+import type { JoinError, RoomView, Settings, ShownPick, ShownQuestion } from "../protocol";
 import { ANSWER_SECONDS, MAX_PLAYERS, QUESTION_COUNTS } from "../settings";
 import { STATS_SINCE, getPlayer, questionTitle, roundOptions } from "../data";
 import { useNow, useRoom } from "../lib/useRoom";
@@ -10,7 +10,6 @@ import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
 import Reconnecting from "../../../lib/ui/Reconnecting";
 import Failed from "../../../lib/rooms/Failed";
 import { isPending } from "../../../lib/rooms/predict";
-import BusyButton from "../../../lib/ui/BusyButton";
 import OptionPicker from "../../../lib/ui/OptionPicker";
 import { varMs } from "../lib/var";
 import { RuleBar, bestLine, pickIsOffside, pickSummary, ruleTitle } from "./Parts";
@@ -23,6 +22,7 @@ import { TvCard, TvIcon } from "../../../lib/rooms/tv/TvCard";
 import styles from "../Offside.module.css";
 import { ReadyBar, ReadyScore } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
+import NextBar from "../../../lib/rooms/NextBar";
 import RoomCode from "../../../lib/rooms/RoomCode";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -51,7 +51,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   // "Ann switched to {game}", until the first game starts.
   const [showMoved, setShowMoved] = useState(!!movedBy);
   if (showMoved && room && room.phase !== "lobby") setShowMoved(false);
-  useScrollToTopOn(room ? `${room.phase}:${room.index}` : null);
+  useScrollToTopOn(room ? `${room.phase}:${room.index}:${room.standings === "on"}` : null);
   const inRoom = !!room;
   useEffect(() => {
     if (inRoom) forgetLeftRoom("offside:left");
@@ -279,26 +279,65 @@ function Question({ room, you, send }: { room: RoomView; you: string; send: Send
 
 // ── The reveal ────────────────────────────────────────────────────────────
 
-function AnswerRow({ answer, room, you }: { answer: Answer; room: RoomView; you: string }) {
+/** An offside pick's numbers, or with a filter only what put it offside ("never Spanish"). */
+const whyOver = (pick: ShownPick, q: ShownQuestion) => pickSummary(pick, q).replace(/^.* · (?=never )/, "");
+
+/** Everyone's picks, best first, each with its points. */
+function Picks({ room, you }: { room: RoomView; you: string }) {
   const q = room.question!;
-  const who = room.players.find((p) => p.id === answer.playerId);
-  const over = !!answer.pick && pickIsOffside(answer.pick, q);
   return (
-    <li className={`${styles.answer} ${over ? styles.answerOver : ""}`}>
-      <span className={styles.answerWho}>
-        {answer.playerId === you ? "You" : (who?.name ?? "Someone")}
-        {over && <span className={styles.offsideTag}>🚩 Offside</span>}
-      </span>
-      <span className={styles.answerPts}>{answer.points}</span>
-      <span className={styles.answerPick}>{answer.pick ? answer.pick.name : "No answer"}</span>
-      {answer.pick && <PickStats pick={answer.pick} room={room} />}
-    </li>
+    <ul className={`${styles.board} ${styles.picksBoard}`}>
+      {room.answers.map((a) => {
+        const over = !!a.pick && pickIsOffside(a.pick, q);
+        return (
+          <li key={a.playerId} className={a.playerId === you ? styles.you : ""}>
+            <span className={styles.boardWho}>
+              <b>
+                {room.players.find((p) => p.id === a.playerId)?.name ?? "Someone"}
+                {over && (
+                  <span role="img" aria-label="Offside">
+                    {" "}
+                    🚩
+                  </span>
+                )}
+              </b>
+              <small>
+                {a.pick ? (
+                  <>
+                    <span>{a.pick.name}</span>&nbsp;· {over ? whyOver(a.pick, q) : pickSummary(a.pick, q)}
+                  </>
+                ) : (
+                  "No answer"
+                )}
+              </small>
+            </span>
+            <span className={`${styles.boardGain} ${a.points ? "" : styles.noGain}`}>+{a.points}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-function PickStats({ pick, room }: { pick: ShownPick; room: RoomView }) {
-  const q = room.question!;
-  return <span className={styles.answerStats}>{pickSummary(pick, q)}</span>;
+/** After a round: everyone's total, and what the round added. */
+function RoundStandings({ room, you }: { room: RoomView; you: string }) {
+  const gains = new Map(room.answers.map((a) => [a.playerId, a.points]));
+  const ranked = [...room.players].sort((a, b) => b.score - a.score);
+  return (
+    <ol className={styles.board}>
+      {ranked.map((p) => {
+        const gain = gains.get(p.id) ?? 0;
+        return (
+          <li key={p.id} className={p.id === you ? styles.you : ""}>
+            <span className={styles.boardPlace}>{1 + ranked.filter((o) => o.score > p.score).length}</span>
+            <b>{p.name}</b>
+            <span className={`${styles.boardGain} ${gain ? "" : styles.noGain}`}>+{gain}</span>
+            <span className={styles.pts}>{p.score}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 /** How long the host waits past the TV's VAR check for it to say it's done, before Next round comes on anyway. */
@@ -320,51 +359,53 @@ function useTvDone(room: RoomView): boolean {
 function Reveal({ room, you, isHost, send, pending }: { room: RoomView; you: string; isHost: boolean; send: Send; pending: Pending }) {
   const q = room.question!;
   const last = room.index + 1 >= room.count;
-  const host = room.players.find((p) => p.isHost);
   // With a TV, Next round waits for its VAR check, so the host can't cut it short.
   const tvDone = useTvDone(room);
-  const next = isHost ? (
-    <BusyButton type="button" busy={isPending(pending, "next")} disabled={!tvDone} onClick={() => send({ type: "next" })}>
-      {last ? "See final standings" : "Next round"}
-    </BusyButton>
-  ) : (
-    <span className={ui.muted}>Waiting for {host?.name ?? "the host"}…</span>
-  );
-  // With a TV, the reveal's there (a VAR check, then the scoreboard): phones leave it to the TV.
-  if (room.screens > 0)
-    return (
-      <section className={ui.panel}>
-        <QuestionHead room={room} />
-        <p className={styles.watchTv}>
-          <TvIcon />
-          Watch the TV
-        </p>
-        {isHost && <div className={`${styles.startRow} ${styles.centerRow}`}>{next}</div>}
-      </section>
-    );
+  const tv = room.screens > 0;
+  const standings = room.standings === "on" && !tv;
   return (
     <>
       <section className={ui.panel}>
-        <QuestionHead room={room} />
-        <div style={{ marginTop: 10 }}>
-          <div className={styles.limit}>
-            <span className={styles.limitTitle}>{ruleTitle(q)}</span>
-          </div>
-        </div>
-        <ul className={styles.answers}>
-          {room.answers.map((a) => (
-            <AnswerRow key={a.playerId} answer={a} room={room} you={you} />
-          ))}
-        </ul>
-        {room.best && (
-          <div className={styles.fyi} style={{ marginTop: 12 }}>
-            <span className={styles.kicker}>Best answer</span>
-            <p className={styles.fyiTeam}>{bestLine(room.best, q)}</p>
-          </div>
+        {tv ? (
+          // The reveal's there (a VAR check, then the scoreboard): phones leave it to the TV.
+          <>
+            <QuestionHead room={room} />
+            <p className={styles.watchTv}>
+              <TvIcon />
+              Watch the TV
+            </p>
+          </>
+        ) : standings ? (
+          <>
+            <span className={styles.kicker}>
+              After round {room.index + 1} of {room.count}
+            </span>
+            <h2 className={styles.question}>Standings</h2>
+            <RoundStandings room={room} you={you} />
+          </>
+        ) : (
+          <>
+            <QuestionHead room={room} />
+            <p className={styles.ruleLine}>{ruleTitle(q)}</p>
+            <Picks room={room} you={you} />
+            {room.best && (
+              <p className={styles.bestLine}>
+                <b>Best</b> {bestLine(room.best, q)}
+              </p>
+            )}
+          </>
         )}
-        <div className={styles.startRow}>{next}</div>
       </section>
-      <Standings room={room} you={you} title="Standings" />
+      <NextBar
+        key={String(standings)}
+        room={room}
+        isHost={isHost}
+        busy={isPending(pending, "next")}
+        disabled={!tvDone}
+        onNext={() => send({ type: "next" })}
+      >
+        {room.standings === "next" && !tv ? "See standings" : last ? "See final standings" : "Next round"}
+      </NextBar>
     </>
   );
 }
@@ -373,22 +414,18 @@ function Reveal({ room, you, isHost, send, pending }: { room: RoomView; you: str
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
-function Standings({ room, you, title }: { room: RoomView; you: string; title?: string }) {
+function Standings({ room, you }: { room: RoomView; you: string }) {
   const ranked = [...room.players].sort((a, b) => b.score - a.score);
   let place = 0;
   return (
     <section className={ui.panel}>
-      {title && <span className={styles.kicker}>{title}</span>}
       <ol className={styles.standings}>
         {ranked.map((p, i) => {
           if (i === 0 || p.score !== ranked[i - 1].score) place = i;
           return (
-            <li key={p.id} className={place === 0 && p.score > 0 ? styles.first : ""}>
+            <li key={p.id} className={p.id === you ? styles.you : ""}>
               <span aria-hidden="true">{MEDALS[place] ?? `${place + 1}.`}</span>
-              <span>
-                {p.name}
-                {p.id === you && " (you)"}
-              </span>
+              <span>{p.name}</span>
               <ReadyScore check={room.ready} id={p.id}>
                 <span className={styles.pts}>{p.score}</span>
               </ReadyScore>

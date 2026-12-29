@@ -55,8 +55,7 @@
 .page a[class*="btn"][class*="primary"] {
   background: var(--amber);
   color: #fff;
-  border-color: var(--pitch-dark);
-  box-shadow: 0 3px 0 var(--pitch-dark);
+  border-color: var(--amber);
 }
 .page a {
   color: var(--amber);
@@ -301,7 +300,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 560px;
+  max-width: 860px;
   width: 100%;
   margin: 0 auto;
 }
@@ -586,18 +585,6 @@
   white-space: normal;
   text-align: right;
 }
-.offsideTag {
-  flex: none;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: var(--bad);
-  color: #fff;
-  font: 700 0.75rem var(--f-display);
-  padding: 1px 8px;
-  border-radius: 999px;
-}
 .fyi {
   background: #f7faf5;
   border: 1px dashed #bcd6b2;
@@ -816,17 +803,109 @@
   grid-template-columns: 30px 1fr auto;
   align-items: center;
   gap: 8px;
-  padding: 8px 0;
+  padding: 8px 10px;
   border-bottom: 1px solid #eef3ec;
 }
 .standings li:last-child {
   border-bottom: 0;
 }
-.standings .first {
-  font-weight: 700;
+.standings .you,
+.board .you {
+  border-radius: 10px;
+  background: var(--amber-soft);
 }
 .pts {
   font: 800 1.15rem var(--f-display);
+}
+
+/* After a round: everyone's picks, then the standings. Eight players fit on a small phone. */
+.board {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.board li {
+  display: grid;
+  grid-template-columns: 1.2em minmax(0, 1fr) auto 2.6em;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-bottom: 1px solid #eef3ec;
+}
+.board li:last-child {
+  border-bottom: 0;
+}
+.picksBoard li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.board b {
+  font-weight: 600;
+}
+.board .pts {
+  text-align: right;
+}
+.boardPlace {
+  color: var(--muted);
+  font: 700 0.95rem var(--f-display);
+}
+.boardWho {
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.25;
+}
+/* Without the room, it's the name that's cut short: the numbers are what scored. */
+.boardWho small {
+  display: flex;
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.boardWho small > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.boardGain {
+  color: var(--amber);
+  font: 700 1rem var(--f-display);
+}
+.noGain {
+  color: var(--bad);
+}
+.ruleLine {
+  margin: 6px 0 0;
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: var(--ref-soft);
+  color: var(--ref-ink);
+  font: 700 0.95rem var(--f-display);
+}
+.bestLine {
+  margin: 8px 10px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (min-width: 681px) {
+  .board li {
+    grid-template-columns: 1.4em minmax(0, 1fr) 3em 3.4em;
+    padding-block: 9px;
+  }
+  .picksBoard li {
+    grid-template-columns: minmax(0, 1fr) 3em;
+  }
+  .boardGain {
+    text-align: right;
+  }
+  /* Names in one column, picks in the next. */
+  .boardWho {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .boardWho small {
+    font-size: 0.9rem;
+  }
 }
 
 /* A link on its own under a card (like "Past dailies →"). */
@@ -848,7 +927,4 @@
 .watchTv svg {
   width: 30px;
   height: 30px;
-}
-.centerRow {
-  justify-content: center;
 }

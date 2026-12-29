@@ -725,22 +725,18 @@ button.chip[aria-pressed="true"] {
   width: 100%;
 }
 
+/* Start round, See your results: as wide as the page on a phone only. */
+@media (min-width: 720px) {
+  .go {
+    align-self: center;
+  }
+}
+
 .topBar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 0.85rem;
-}
-
-/* The back link's padding (a bigger tap target) is taken back on every side, so it sits level with the right side. */
-.topBar .back {
-  margin: -10px -12px;
-}
-
-.topTools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 /* "Easy · Round 1 of 3", in the back link's small capitals. */
@@ -754,12 +750,6 @@ button.chip[aria-pressed="true"] {
 .sound {
   flex: none;
   min-height: 34px;
-}
-
-.backBtn {
-  background: none;
-  border: 0;
-  cursor: pointer;
 }
 
 .bigPrompt {

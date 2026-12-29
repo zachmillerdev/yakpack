@@ -796,18 +796,6 @@
   font-size: 0.875rem;
   font-weight: 600;
 }
-.bar button {
-  background: none;
-  border: 0;
-  padding: 6px 0;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.logo {
-  font: 900 1.3rem / 1 var(--f-display);
-  color: #fff;
-}
 .stage {
   display: grid;
   gap: 22px;
@@ -911,7 +899,6 @@
     grid-template-columns: 1fr;
     gap: 18px;
     width: 100%;
-    max-width: 560px;
     margin-top: 8px;
   }
   .catCard.catStrip {
@@ -1362,7 +1349,7 @@
 }
 .rounds li {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
   padding: 10px 0;
@@ -1418,13 +1405,12 @@
   box-shadow: none;
   color: var(--mint);
 }
-.rounds li > span {
+.rounds li span {
   color: var(--muted);
 }
-.rounds li > b {
-  max-width: 48vw;
+.rounds li b {
+  display: block;
   font-weight: 700;
-  text-align: right;
 }
 .rounds .none {
   color: var(--muted);
@@ -1455,19 +1441,6 @@
     justify-self: center;
     width: 280px;
   }
-}
-/* The round's bar: "Round 2 of 5" and the sound button. */
-.barRight {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-button.sound.sound {
-  padding: 6px;
-  background: transparent;
-  border: 1px solid var(--line);
-  box-shadow: none;
-  color: var(--chalk);
 }
 /* ── A Daily hand's answers (pages/Answers.tsx) ── */
 .answersTitle {

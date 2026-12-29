@@ -127,6 +127,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
       ballpark: (room) => {
         room.phase = "reveal";
         room.round = room.questionIds.length - 1;
+        room.standings = true;
         room.history = [{ questionId: "x", prompt: "How many?", unit: "", answer: 1, results: [] }];
       },
       slice: (room) => {
@@ -189,6 +190,55 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     await expect.poll(() => ann.room!.gameId).toMatch(/^g_/);
     expect(ann.messages.some((m) => m.type === "saved")).toBe(true);
     expect(database.saves).toBe(1);
+  });
+
+  /** The games whose answers and standings are two screens: how to be at the end of the first round. */
+  const roundOver = (
+    {
+      ballpark: (room) => {
+        room.history = [{ questionId: "x", prompt: "How many?", unit: "", answer: 1, results: [] }];
+      },
+      slice: (room) => Object.assign(room, { startsAt: null, deadline: null }),
+      offside: () => {},
+    } as Record<string, (room: Message) => void>
+  )[game as string];
+
+  test.skipIf(!roundOver)("the host takes everyone from a round's answers to the standings, then on", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    await start(code, ann, bob);
+    await edit(code, (room) => {
+      room.phase = "reveal";
+      roundOver!(room);
+    });
+    ann.send({ type: "next" });
+    for (const client of [ann, bob]) await expect.poll(() => client.room!.standings).toBe("on");
+    expect(bob.room!.phase).toBe("reveal");
+    ann.send({ type: "next" });
+    await expect.poll(() => bob.room!.phase).not.toBe("reveal");
+    expect(bob.room!.standings).toBeNull();
+  });
+
+  test.skipIf(!roundOver)("a TV has the standings, so phones skip them, until it goes", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    await start(code, ann, bob);
+    await edit(code, (room) => {
+      room.phase = "reveal";
+      roundOver!(room);
+    });
+    const tv = await connect(game, code, { screen: "1" });
+    await expect.poll(() => bob.room!.screens).toBe(1);
+    expect(bob.room!.standings).toBeNull();
+    tv.close();
+    await expect.poll(() => bob.room!.screens).toBe(0);
+    expect(bob.room!.standings).toBe("next");
+    await connect(game, code, { screen: "1" });
+    await expect.poll(() => bob.room!.standings).toBeNull();
+    ann.send({ type: "next" });
+    await expect.poll(() => bob.room!.phase).not.toBe("reveal");
   });
 
   test("a full room turns people away", async () => {

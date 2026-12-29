@@ -112,3 +112,16 @@ test("says it can't find a Dibs game at another game's id", async ({ page }) => 
   await expect(page.getByText("Couldn't find that game.")).toBeVisible();
   expect(crashes).toEqual([]);
 });
+
+test("How to play opens from the ?, and a first visit has no record of games yet", async ({ page }) => {
+  const stats = page.waitForResponse((r) => r.url().endsWith("/api/dibs/stats"));
+  await page.goto("/dibs");
+  await (await stats).finished();
+  await expect(page.getByRole("button", { name: "Create a room" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your games" })).toBeHidden();
+  await page.getByRole("button", { name: "How to play" }).click();
+  await expect(page.getByRole("dialog", { name: "How to play" })).toBeVisible();
+  await checkLayout(page, "How to play");
+  await page.getByRole("button", { name: "Got it" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+});

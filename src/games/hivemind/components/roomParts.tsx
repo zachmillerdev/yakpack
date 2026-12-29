@@ -1,10 +1,12 @@
 // Pieces a Hivemind room's screens share, on phones and on a TV: a player's dot, a bet's hexagon, and the revealed answers
 // in their groups.
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { PLAYER_COLORS, type PublicPlayer, type RoomView } from "../protocol";
 import type { useRoom } from "../lib/useRoom";
 import type { Mode } from "../settings";
 import { isPending } from "../../../lib/rooms/predict";
+import SharedNextBar from "../../../lib/rooms/NextBar";
+import { TvIcon } from "../../../lib/rooms/tv/TvCard";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
 import { DotBee } from "./Bees";
@@ -100,7 +102,7 @@ function whyNot(g: Group, mode: Mode): string {
 export const GroupText = ({ group: g, mode }: { group: Group; mode: Mode }) => (
   <span className={styles.groupText}>
     {g.text} {g.times > 1 && <b className={styles.times}>×{g.times}</b>}
-    {!g.times && <small className={styles.whyNot}>{whyNot(g, mode)}</small>}
+    {!g.times && <small className={`${styles.whyNot} ${mode === "match" && !g.out ? styles.noMatch : ""}`}>{whyNot(g, mode)}</small>}
   </span>
 );
 
@@ -109,11 +111,13 @@ export const Bet = ({ player: p, you }: { player: Player; you: string }) => (
   <span className={styles.giver}>
     <Dot player={p} />
     <span className={styles.giverName}>{p.id === you ? "You" : p.name}</span>
-    <Hex className={p.times ? styles.hexWon : styles.hexLost}>
-      <span className={ui.srOnly}>bet </span>
-      {p.bet}
-    </Hex>
-    {p.times > 1 && <span className={styles.pays}>+{p.bet * p.times}</span>}
+    <span className={styles.bet}>
+      <Hex className={p.times ? styles.hexWon : styles.hexLost}>
+        <span className={ui.srOnly}>bet </span>
+        {p.bet}
+      </Hex>
+      {p.times > 1 && <span className={styles.pays}>+{p.bet * p.times}</span>}
+    </span>
   </span>
 );
 
@@ -132,37 +136,34 @@ export function waitingFor(room: RoomView): string {
   return `${host.name} is ${room.settings.mode === "match" ? "matching" : "checking"} answers`;
 }
 
-/** The host's buttons ignore taps for this long, so a double tap on the last screen's can't do something on this one. */
-const SETTLE_MS = 900;
-
-/** Whether a screen's been open long enough for a tap to be meant for it. */
-export function useSettled(): boolean {
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(true), SETTLE_MS);
-    return () => clearTimeout(timer);
-  }, []);
-  return settled;
-}
+/** With a TV: what's on it, in a phone's place for it. */
+export const WatchTv = () => (
+  <p className={styles.watchTv}>
+    <TvIcon />
+    Watch the TV
+  </p>
+);
 
 /** At the bottom of a reveal and the standings: the host's button to move on, and who everyone else is waiting for. */
-export function NextBar(props: { room: RoomView; isHost: boolean; send: Send; pending: Pending; children: string }) {
-  const { room, isHost, send, pending, children } = props;
-  const settled = useSettled();
+export function NextBar({ room, isHost, send, pending, children }: BarProps) {
   return (
-    <div className={styles.nextBar}>
-      {isHost ? (
-        <button
-          className={`${ui.btn} ${ui.primary}`}
-          type="button"
-          disabled={!settled || isPending(pending, "next")}
-          onClick={() => send({ type: "next" })}
-        >
-          {children}
-        </button>
-      ) : (
-        <p>{waitingFor(room)}</p>
-      )}
-    </div>
+    <SharedNextBar
+      className={styles.nextBar}
+      room={room}
+      isHost={isHost}
+      busy={isPending(pending, "next")}
+      onNext={() => send({ type: "next" })}
+      waiting={waitingFor(room)}
+    >
+      {children}
+    </SharedNextBar>
   );
+}
+
+interface BarProps {
+  room: RoomView;
+  isHost: boolean;
+  send: Send;
+  pending: Pending;
+  children: string;
 }

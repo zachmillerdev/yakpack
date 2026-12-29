@@ -14,6 +14,7 @@ export default function BusyButton({
   disabled = false,
   autoFocus,
   keepFocus = false,
+  settling = false,
   children,
 }: {
   busy?: boolean;
@@ -26,6 +27,8 @@ export default function BusyButton({
   autoFocus?: boolean;
   /** Leave the focus where it is (the text box, so a phone's keyboard stays open for the next guess). */
   keepFocus?: boolean;
+  /** Not taking taps just yet (NextBar.tsx): it looks and focuses as usual. */
+  settling?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -35,6 +38,7 @@ export default function BusyButton({
       disabled={busy || disabled}
       autoFocus={autoFocus}
       aria-busy={busy || undefined}
+      aria-disabled={settling || undefined}
       onClick={onClick}
       onPointerUp={onPointerUp}
       onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}

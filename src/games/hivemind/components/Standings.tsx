@@ -14,12 +14,11 @@ function Standings({ room, you }: { room: RoomView; you: string }) {
         {ranked.map((p, i) => {
           if (i === 0 || p.score !== ranked[i - 1].score) place = i;
           return (
-            <li key={p.id}>
+            <li key={p.id} className={p.id === you ? styles.you : ""}>
               <span className={styles.place}>{place + 1}</span>
               <Dot player={p} />
               <span>
                 {p.name}
-                {p.id === you && " (you)"}
                 <small>{rightLine(room, p)}</small>
               </span>
               <ReadyScore check={room.ready} id={p.id}>

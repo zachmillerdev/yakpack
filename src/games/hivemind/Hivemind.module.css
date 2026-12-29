@@ -58,7 +58,7 @@
   gap: 18px;
 }
 .wrap > section {
-  max-width: 560px;
+  max-width: 860px;
   width: 100%;
   margin: 0 auto;
 }
@@ -68,7 +68,7 @@
 .top {
   position: relative;
   width: 100%;
-  max-width: 560px;
+  max-width: 860px;
   margin: 0 auto;
 }
 .back {
@@ -115,7 +115,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 560px;
+  max-width: 860px;
   width: 100%;
   margin: 0 auto;
 }
@@ -370,9 +370,10 @@
 
 /* ── The reveal ───────────────────────────────────────────────────────── */
 
+/* Two across, so 8 players' answers fit. */
 .groups {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 12px 0 0;
   padding: 0;
@@ -386,6 +387,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
+  min-width: 0;
   width: 100%;
   padding: 10px 14px;
   border: 2px solid var(--line);
@@ -424,10 +426,10 @@
   background: #ffe7a6;
 }
 .tiles {
-  --hex: 28px;
+  --hex: 24px;
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 12px;
+  gap: 10px;
   margin: 0;
   padding: 6px 0 0;
   list-style: none;
@@ -447,8 +449,8 @@
 }
 .joined {
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px;
+  gap: 6px;
+  padding: 6px;
 }
 /* The only tile, with everyone in it: the whole width, with the names side by side where they fit. */
 .everyone {
@@ -468,7 +470,7 @@
 }
 /* What a bet comes to, matched. */
 .pays {
-  min-width: 1.9em;
+  min-width: 1.4em;
   color: #8a5a00;
   font: 600 0.95rem var(--f-display);
   text-align: right;
@@ -491,9 +493,9 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
-  padding: 11px 12px;
+  padding: 7px 8px;
   border: 0;
   border-radius: 16px;
   background: none;
@@ -509,12 +511,11 @@
 }
 .joined .said {
   flex: 1 1 120px;
-  padding: 8px 11px;
   border-radius: 12px;
   background: #ffe9ae;
 }
 .saidText {
-  font: 600 1.2rem/1.15 var(--f-display);
+  font: 600 1.1rem/1.15 var(--f-display);
   overflow-wrap: anywhere;
 }
 .tile > .times + .said .saidText {
@@ -528,6 +529,13 @@
 /* The bets line up on the right. On a narrow tile, a name keeps to one line, with its bet under it. */
 .saidBy .giver {
   flex-wrap: wrap;
+  gap: 2px 5px;
+}
+.saidBy .bet {
+  display: inline-flex;
+  margin-left: auto;
+  align-items: center;
+  gap: 4px;
 }
 .saidBy .giver .giverName {
   flex: 1 0 min-content;
@@ -592,6 +600,29 @@
 .giver small {
   font-weight: 500;
   color: var(--muted);
+}
+/* With a TV: it has the answers, and the phone keeps yours. */
+.watchTv {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 22px 0;
+  font: 600 1.3rem var(--f-display);
+}
+.watchTv svg {
+  width: 30px;
+  height: 30px;
+}
+.yours {
+  --hex: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  margin: 0;
+  font-weight: 600;
 }
 /* Unique, for the host: a ✓ and ✗ for each player. */
 .judge {
@@ -659,15 +690,9 @@
   font-size: 0.9rem;
   color: var(--muted);
 }
-.nextBar {
-  text-align: center;
-}
 .nextBar p {
-  margin: 0;
+  color: inherit;
   font-weight: 600;
-}
-.nextBar button {
-  min-width: 220px;
 }
 
 /* ── Scores ───────────────────────────────────────────────────────────── */
@@ -683,9 +708,13 @@
   align-items: center;
   gap: 8px;
   --score-width: 1.5em;
-  padding: 8px 0;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--line);
   font-weight: 600;
+}
+.standings li.you {
+  border-radius: 10px;
+  background: var(--amber-soft);
 }
 .standings li:last-child {
   border-bottom: 0;
@@ -750,7 +779,12 @@
 }
 .climb li.climbing {
   z-index: 1;
-  background: #ffe39a;
+  background: #fff4d3;
+}
+/* Yours, lit or not: ringed, so it isn't taken for one that's climbing. */
+.climb li.you {
+  background: var(--amber-soft);
+  box-shadow: inset 0 0 0 2px var(--honey);
 }
 .climbName {
   overflow: hidden;
@@ -778,24 +812,57 @@
   }
 }
 
+/* Everyone's answers, two across, so 8 players' fit on a phone. */
 @media (max-width: 680px) {
+  .play .category {
+    margin-top: 8px;
+    font-size: 1.45rem;
+  }
+  .goal {
+    margin-bottom: 6px;
+    font-size: 0.88rem;
+  }
+  .group {
+    min-width: 0;
+    gap: 3px;
+    padding: 7px;
+  }
+  .groupText {
+    font-size: 1.08rem;
+  }
+  /* No room: the grey bet says so (and this, to a screen reader). */
+  .noMatch {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    white-space: nowrap;
+  }
+  .group .givers {
+    --hex: 24px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+    width: 100%;
+  }
+  .group .giver {
+    gap: 5px;
+  }
+  .group .giverName {
+    flex: 1;
+    overflow: hidden;
+    font-size: 0.88rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .play section[class*="panel"] {
     padding: 16px;
   }
-  .nextBar button {
-    width: 100%;
-  }
 }
-/* A phone, either way up: Next stays at the bottom of the screen. */
+/* A phone, either way up: on the meadow, the bar at the bottom needs an edge of its own. */
 @media (max-width: 680px), (max-height: 480px) {
   .nextBar {
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
-    margin: 0 -16px;
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    background: #ffd154;
-    border-top: 1px solid #e8b52f;
+    border-top-color: #e8b52f;
   }
 }
 @media (prefers-reduced-motion: reduce) {
