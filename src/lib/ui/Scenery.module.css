@@ -1,0 +1,19 @@
+.scenery {
+  display: none;
+}
+/* Not on a phone, either way up: the cards take all of its screen. */
+@media (min-width: 681px) and (min-height: 481px) {
+  .scenery {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .scenery svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}

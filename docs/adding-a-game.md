@@ -18,6 +18,14 @@ After step 1, `npm run typecheck` and `npx vitest run src/games/list.test.ts` na
 
 A big built data file also goes in `.ignore` and `.prettierignore`.
 
+## Scenery
+
+A drawing behind a game's pages, so a computer's screen isn't mostly empty: `lib/ui/Scenery.tsx`, with `data-scenery` on the page (Offside, Ballpark and Her name; Wildcard's jungle and Hivemind's meadow came first, and are on phones and TVs too).
+
+- It's one place, seen from one side: the page's background is its sky or wall, and the drawing is what's in front. Offside's stripes were a pitch from above, which clashed with one seen from the stands.
+- The cards cover the middle, so what matters is at the sides or along the bottom.
+- Text straight on the page needs something solid behind it. `checkLayout` looks for that, and `e2e/scenery.spec.ts` tries each game's pages in a short window.
+
 ## With a Daily
 
 Set `daily: true`. How dailies work: [dailies.md](dailies.md).

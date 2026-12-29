@@ -7,6 +7,7 @@ import { loadName, roomTickets } from "../../lib/rooms/tickets";
 import Home from "./components/Home";
 import Room from "./components/Room";
 import HelpSheet from "./components/HelpSheet";
+import Town from "./components/Town";
 import daily from "../../lib/daily/DailyPages.module.css";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import styles from "./Ballpark.module.css";
@@ -82,7 +83,8 @@ export function BallparkShell({ children, back = { to: "/", label: "Yak Pack" },
   useFixScrollAfterKeyboard();
   const [help, setHelp] = useState(false);
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-scenery>
+      <Town />
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>

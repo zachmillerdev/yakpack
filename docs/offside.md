@@ -42,6 +42,10 @@ Rooms of up to 8 (`OffsideRoom`). The host picks 3, 5 or 10 rounds and 30, 45 or
 
 Then the reveal: each pick, its numbers and its points out of 100 (against the best possible answer; 0 if offside), and the best answer. The host moves on to the standings, on a screen of their own ([rooms.md](rooms.md#after-a-round)), then the next round; after the last round, the standings are saved, with each round's picks, for `/offside/results/:id`.
 
+## The scenery
+
+On a computer, the pitch from behind the goal is behind every page (`components/Stands.tsx`, in the shared `lib/ui/Scenery.tsx`; [adding-a-game.md](adding-a-game.md) has its rules). Phones have mowing stripes seen from above: the two never show together.
+
 ## On a TV
 
 The TV (`components/Tv.tsx`) shows each round big, its rule in referee yellow, its clock and who's picked (never who), then the reveal as a VAR check (`lib/var.ts`): each pick in turn, lowest points first, "Checking…" for a second and then the call ("✓ Onside · +82", "🚩 Offside · +0" or "No pick"), then the best answer, then a scoreboard of everyone's pick, its numbers and points, ranked by total. Then the final standings.

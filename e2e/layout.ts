@@ -99,6 +99,14 @@ export function findProblems(): string[] {
   // Text, wherever it is.
   if (document.documentElement.scrollWidth > wide + 1)
     problems.add(`the page is ${document.documentElement.scrollWidth - wide}px too wide`);
+  // Over a game's scenery (lib/ui/Scenery.tsx), text near the bottom has something solid behind it.
+  const page = document.querySelector("[data-scenery]");
+  const ground = page?.querySelector(":scope > [aria-hidden] > svg")?.checkVisibility() ? innerHeight * 0.6 : Infinity;
+  const solid = (el: Element) => {
+    const s = getComputedStyle(el);
+    const alpha = /^rgba\(.*, ([\d.]+)\)$/.exec(s.backgroundColor)?.[1] ?? "1";
+    return s.backgroundImage !== "none" || Number(alpha) > 0.85;
+  };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const el = walker.currentNode.parentElement;
@@ -116,6 +124,8 @@ export function findProblems(): string[] {
       if (lines.some((line) => line.top > lines[0]!.top + line.height / 2)) problems.add(`"${word[0]}" is split over two lines`);
     }
     const around = [el, ...ancestors(el)];
+    if (r.top > ground && r.bottom < innerHeight && !around.slice(0, around.indexOf(page!)).some(solid))
+      problems.add(`${say(el)} is straight on the scenery`);
     // Something you scroll sideways shows the rest, and "…" says there's more.
     const styles = around.map((p) => ({ p, s: getComputedStyle(p) }));
     if (styles.some(({ s }) => /auto|scroll/.test(s.overflowX) || s.textOverflow === "ellipsis")) continue;

@@ -24,3 +24,17 @@
 .footer.footer .buttons .icon {
   padding: 0;
 }
+/* Over a game's scenery (lib/ui/Scenery.tsx), something solid behind each, to be read. */
+@media (min-width: 681px) and (min-height: 481px) {
+  :global([data-scenery]) .footer {
+    border-top-color: transparent;
+  }
+  :global([data-scenery]) .label:not(:empty) {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--field);
+  }
+  :global([data-scenery]) .buttons button {
+    background: var(--field);
+  }
+}

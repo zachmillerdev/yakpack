@@ -77,7 +77,7 @@ Rooms' countdowns (the 3-2-1s, and Betcha's intro) last half a second here, and 
 
 Four run at a time (`workers`; fewer in Safari's engine). Traces aren't recorded normally, since that slows every test down: to look into a failure, run that test again with `npm run e2e -- e2e/<file> --trace on`, then `npx playwright show-trace test-results/<test>/trace.zip` steps through it. In GitHub Actions, the `e2e` job runs them, tries a failed test once more with a trace, and keeps the report and traces for 7 days if it fails again.
 
-`checkLayout` (`e2e/layout.ts`) looks over a screen for what's easy to miss by eye: buttons side by side of different heights, buttons sticking out of their box, rows out of line, words split over two lines, text that's cut off or runs off the screen, and on a computer, a room that isn't 860px wide or a button as wide as the page. Each room game's test calls it on its main screens, so a new game's test should too. It can't tell whether a screen looks good, so still look at it full size.
+`checkLayout` (`e2e/layout.ts`) looks over a screen for what's easy to miss by eye: buttons side by side of different heights, buttons sticking out of their box, rows out of line, words split over two lines, text that's cut off or runs off the screen, and on a computer, a room that isn't 860px wide, a button as wide as the page, or text straight on a game's scenery. Each room game's test calls it on its main screens, so a new game's test should too. It can't tell whether a screen looks good, so still look at it full size.
 
 `scripts/css-classes.test.mjs` (`npm test`) fails when a component names a CSS class that doesn't exist, which is otherwise silent.
 
