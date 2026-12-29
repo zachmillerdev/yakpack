@@ -229,11 +229,13 @@ function DailyScore({ r, isToday, info, badge }: { r: Finished; isToday: boolean
           <TopPill top={top} big />
         </div>
       )}
-      {/* A curve of one score says nothing, so the first player just gets the note. */}
+      {/* A curve of one score says nothing, so the first player just gets the pill. */}
       {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(max, r.counts)} />}
-      <p className={styles.curveNote}>
-        {top == null ? "First to play." : `Top ${top}% of ${players.toLocaleString()} players${isToday ? " so far" : ""}.`}
-      </p>
+      {top != null && (
+        <p className={styles.curveNote}>
+          Top {top}% of {players.toLocaleString()} players{isToday ? " so far" : ""}.
+        </p>
+      )}
     </div>
   );
 }

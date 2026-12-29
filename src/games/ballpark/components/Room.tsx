@@ -105,7 +105,7 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
         <MovedNote by={movedBy} game="ballpark" />
       )}
       {room.phase === "lobby" && <Lobby room={room} you={you} isHost={isHost} send={send} pending={pending} />}
-      {room.phase === "question" && <QuestionPhase room={room} you={you} send={send} />}
+      {room.phase === "question" && <QuestionPhase room={room} send={send} />}
       {room.phase === "reveal" && <RevealPhase room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "finished" &&
         (room.daily ? (
@@ -238,7 +238,7 @@ function LockedIn({ players }: { players: RoomView["players"] }) {
   );
 }
 
-function QuestionPhase({ room, you, send }: Omit<PhaseProps, "isHost">) {
+function QuestionPhase({ room, send }: Pick<PhaseProps, "room" | "send">) {
   const question = room.question!;
   const now = useNow(room.deadline != null);
   const secondsLeft = room.deadline ? Math.max(0, Math.ceil((room.deadline - now) / 1000)) : null;
@@ -246,34 +246,26 @@ function QuestionPhase({ room, you, send }: Omit<PhaseProps, "isHost">) {
   useTicks(secondsLeft, (room.yourGuess ?? room.yourPick) == null && secondsLeft != null && secondsLeft <= lowSeconds);
 
   return (
-    <>
-      <QuestionCard
-        key={`${room.round}-${question.id}`}
-        question={question}
-        round={room.round}
-        totalRounds={room.totalRounds}
-        lockedGuess={room.yourGuess}
-        lockedPick={room.yourPick}
-        onGuess={(value) => send({ type: "guess", value })}
-        onPick={(pick) => send({ type: "guess", pick })}
-        timer={room.deadline && room.settings.timer ? { deadline: room.deadline, totalSeconds: room.settings.timer } : null}
-        aside={
-          secondsLeft != null && (
-            <span className={`${styles.timer} ${secondsLeft <= lowSeconds ? styles.timerLow : ""}`}>
-              <span className={ui.digits}>{secondsLeft}</span>s left
-            </span>
-          )
-        }
-      >
-        {room.yourGuess != null && <LockedIn players={room.players} />}
-      </QuestionCard>
-      {/* A Daily is played alone, so it has no scoreboard. */}
-      {!room.daily && (
-        <div className={styles.desktopOnly}>
-          <Standings players={room.players} you={you} showAnswered outOf={room.round * 100} />
-        </div>
-      )}
-    </>
+    <QuestionCard
+      key={`${room.round}-${question.id}`}
+      question={question}
+      round={room.round}
+      totalRounds={room.totalRounds}
+      lockedGuess={room.yourGuess}
+      lockedPick={room.yourPick}
+      onGuess={(value) => send({ type: "guess", value })}
+      onPick={(pick) => send({ type: "guess", pick })}
+      timer={room.deadline && room.settings.timer ? { deadline: room.deadline, totalSeconds: room.settings.timer } : null}
+      aside={
+        secondsLeft != null && (
+          <span className={`${styles.timer} ${secondsLeft <= lowSeconds ? styles.timerLow : ""}`}>
+            <span className={ui.digits}>{secondsLeft}</span>s left
+          </span>
+        )
+      }
+    >
+      {room.yourGuess != null && <LockedIn players={room.players} />}
+    </QuestionCard>
   );
 }
 
@@ -356,7 +348,6 @@ function Final({ room, you, send }: PhaseProps) {
   return (
     <>
       <section className={`${ui.panel} ${styles.final}`}>
-        <span className={ui.label}>Final score</span>
         {yourPlace && (
           <div className={styles.yourMedal}>
             <Medal place={yourPlace} size={64} />
@@ -365,11 +356,6 @@ function Final({ room, you, send }: PhaseProps) {
         <h2 className={styles.winner}>
           {winners.length > 1 ? "It's a tie!" : winners[0]?.id === you ? "You win!" : `${winners[0]?.name} wins!`}
         </h2>
-        <p className={ui.muted}>
-          {/* "You win!" already says who, so just the score; otherwise the winners' names too. */}
-          {winners.length === 1 && winners[0]?.id === you ? "" : `${winners.map((w) => w.name).join(" & ")} with `}
-          <span className={ui.digits}>{top}</span> points.
-        </p>
         <ReadyBar className={styles.startRow} room={room} you={you} send={send} again />
       </section>
       <Standings players={room.players} you={you} title="Final standings" medals ready={room.ready} />

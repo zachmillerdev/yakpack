@@ -11,9 +11,9 @@ export const MAX_LINES = { "slice-data": 300, fix: 400 };
 export const MAX_UNTESTED = 10;
 
 const isTest = (path) => /^(src|worker)\/.*\.test\.ts$/.test(path) || /^e2e\/[^/]+\.spec\.ts$/.test(path);
-/** What the end-to-end tests share. A fix can change it, but it isn't a test. */
-export const isTestHelper = (path) => path === "e2e/helpers.ts";
-const isDoc = (path) => path === "README.md" || /^docs\/[^/]+\.md$/.test(path);
+/** What the tests share. A fix can change it, but it isn't a test. */
+export const isTestHelper = (path) => /^e2e\/(helpers|layout)\.ts$|^worker\/test\/[^/]+\.ts$/.test(path);
+const isDoc = (path) => path === "README.md" || /^docs\/[^/]+\.md$|^\.claude\/playtests\/[^/]+\.md$/.test(path);
 const SLICE_DATA = ["categories.ts", "categories.expectations.ts", "retired.ts"].map((f) => `src/games/slice/${f}`);
 const DEPS = ["package.json", "package-lock.json"];
 
@@ -25,7 +25,7 @@ const NEEDS_ZACH = [
   [/^migrations\//, "changes the database"],
   [/^wrangler\.toml$|^public\/_headers$/, "changes how the site is served"],
   [/^(\.github|scripts\/automerge)\/|^scripts\/smoke\.mjs$/, "changes the checks themselves"],
-  [/^(CLAUDE\.md$|\.claude\/)/, "changes Claude's instructions"],
+  [/^(CLAUDE\.md$|\.claude\/(?!playtests\/[^/]+\.md$))/, "changes Claude's instructions"],
   [
     /^worker\/(auth|session|db|env|http)\.ts$|^src\/lib\/session\.ts$|^src\/pages\/(AccountButton|Privacy)\.tsx$/,
     "touches sign-in, accounts or security",
@@ -53,6 +53,9 @@ const isContent = (path) =>
   path === "src/games/her-name/categories.ts" ||
   BUILT_DATA.test(path);
 
+/** Categories with no facts to look up: a fix can reword one, not add or remove any. */
+const isPartyCategories = (path) => /^src\/games\/(hivemind|betcha)\/categories\.ts$/.test(path);
+
 const isStyle = (path) => /^src\/.*\.css$/.test(path);
 
 /** Whether a description shows the change: a screenshot from before and one from after (scripts/pr-images.mjs). */
@@ -79,12 +82,16 @@ const idsOn = (lines) =>
 /** Code a bug fix can change. Other game data needs Zach. */
 const isFixable = (path) =>
   isContent(path) ||
+  isPartyCategories(path) ||
   isStyle(path) ||
   isTestHelper(path) ||
   (/^(src|worker)\/.*\.tsx?$/.test(path) &&
     !SLICE_DATA.includes(path) &&
     !/\/(data|test|puzzles)\//.test(path) &&
     !/\/(questions|categories|lists|animals|countries|languages|presidents|releases|themes)\.ts$/.test(path));
+
+/** How many categories written as a line of plain text (Hivemind's) are on these lines. */
+const textsOn = (lines) => lines.filter((l) => /^\s*"[^"]+",$/.test(l)).length;
 
 const changedLines = (patch, sign) =>
   (patch ?? "")
@@ -99,7 +106,13 @@ const isSmallCorrection = (main, lines) =>
   lines <= MAX_UNTESTED &&
   main.every((f) => {
     const edits = [...changedLines(f.patch, "+"), ...changedLines(f.patch, "-")];
-    return f.filename.startsWith("src/") && isContent(f.filename) && !BUILT_DATA.test(f.filename) && !!f.patch && !edits.some(isCode);
+    return (
+      f.filename.startsWith("src/") &&
+      (isContent(f.filename) || isPartyCategories(f.filename)) &&
+      !BUILT_DATA.test(f.filename) &&
+      !!f.patch &&
+      !edits.some(isCode)
+    );
   });
 
 /** "1.2.3", "^1.2.3" or "~1.2.3" to its parts. Null for anything else (tags, git addresses, prereleases). */
@@ -216,7 +229,7 @@ export function classify({ title, body, branch, files, deps }) {
     )
       reasons.add(`changes a limit on spending (${f.filename})`);
     if (isTest(f.filename) || isTestHelper(f.filename)) {
-      if (isTest(f.filename) && f.deletions > f.additions) reasons.add(`removes tests (${f.filename})`);
+      if (f.deletions > f.additions) reasons.add(`removes tests (${f.filename})`);
       if (!f.patch) reasons.add(`too big to read (${f.filename})`);
       if (changedLines(f.patch, "+").some((l) => /\.(skip|fixme|todo|only|fails?)\b/.test(l))) reasons.add(`skips tests (${f.filename})`);
     }
@@ -227,7 +240,8 @@ export function classify({ title, body, branch, files, deps }) {
   const lines = main.reduce((n, f) => n + f.additions + f.deletions, 0);
   const only = (paths) => main.every((f) => paths.includes(f.filename));
 
-  if (!main.length) return { category: files.some((f) => isTest(f.filename)) ? "tests" : "docs", reasons: [] };
+  if (main.every((f) => isTestHelper(f.filename)))
+    return { category: files.some((f) => isTest(f.filename) || isTestHelper(f.filename)) ? "tests" : "docs", reasons: [] };
 
   if (only(DEPS)) {
     const problem = deps ? depsProblem(deps.before, deps.after) : "has package files that couldn't be read";
@@ -257,6 +271,11 @@ export function classify({ title, body, branch, files, deps }) {
     reasons.add("changes how something looks, with no before and after screenshots in its description");
   const content = main.filter((f) => isContent(f.filename));
   if (content.length && !hasSource(body)) reasons.add("changes a game's content, with no source link in its description");
+  for (const f of main.filter((f) => isPartyCategories(f.filename))) {
+    const [added, removed] = [changedLines(f.patch, "+"), changedLines(f.patch, "-")];
+    if (!f.patch) reasons.add(`too big to read (${f.filename})`);
+    if (idsOn(added) !== idsOn(removed) || textsOn(added) !== textsOn(removed)) reasons.add(`adds or removes a category (${f.filename})`);
+  }
   for (const f of content) {
     const built = BUILT_DATA.exec(f.filename);
     if (built) {

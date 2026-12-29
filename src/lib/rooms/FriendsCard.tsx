@@ -61,29 +61,31 @@ export default function FriendsCard({ game, titleClass, message, onEnterRoom }: 
     <section className={ui.panel}>
       <h2 className={titleClass}>Play with friends</h2>
       <div className={styles.stack}>
-        <div>
-          <label className={ui.label} htmlFor={`${game}-name`}>
-            Your name
-          </label>
-          <input
-            id={`${game}-name`}
-            className={`${ui.input} ${styles.full}`}
-            maxLength={NAME_MAX_LENGTH}
-            autoComplete="nickname"
-            placeholder="e.g. Alex"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              setError(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !creating) void create();
-            }}
-          />
+        <div className={ui.createRow}>
+          <div>
+            <label className={ui.label} htmlFor={`${game}-name`}>
+              Your name
+            </label>
+            <input
+              id={`${game}-name`}
+              className={ui.input}
+              maxLength={NAME_MAX_LENGTH}
+              autoComplete="nickname"
+              placeholder="e.g. Alex"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !creating) void create();
+              }}
+            />
+          </div>
+          <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={creating} onClick={create}>
+            {creating ? "Creating…" : "Create a room"}
+          </button>
         </div>
-        <button className={`${ui.btn} ${ui.primary} ${styles.full}`} type="button" disabled={creating} onClick={create}>
-          {creating ? "Creating…" : "Create a room"}
-        </button>
         <JoinRoom
           game={game}
           code={code}

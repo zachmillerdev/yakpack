@@ -110,7 +110,7 @@ test("plays today's Daily pie to its results", async ({ page }) => {
   await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
 });
 
-test("the scoreboard fits 8-letter names on one line on a narrow phone", async ({ browser }) => {
+test("on a narrow phone a category fits the screen, and the scoreboard after it fits 8-letter names", async ({ browser }) => {
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);
   for (const page of [ann, bob]) await page.setViewportSize({ width: 320, height: 700 });
@@ -124,14 +124,20 @@ test("the scoreboard fits 8-letter names on one line on a narrow phone", async (
   await bob.getByLabel("Join with a code").fill(new URL(ann.url()).searchParams.get("room")!);
   await bob.getByRole("button", { name: "Join" }).click();
   await expect(ann.getByRole("heading", { name: "Players (2/8)" })).toBeVisible();
+  await choose(ann.getByRole("group", { name: "Hearts per category" }).getByRole("button", { name: "1", exact: true }));
   await allReady(ann, bob);
 
-  // The lobby lists the names too: wait for it to go, so it's the scoreboard that's measured.
-  await expect(ann.getByRole("heading", { name: "Players (2/8)" })).toBeHidden();
-  // Neither spilling out of its column (under the hearts) nor breaking onto a second line.
+  // While it's played: no scoreboard, and nothing to scroll to.
+  await expect(ann.getByText(/answers to find/)).toBeVisible({ timeout: 10_000 });
+  await expect(ann.getByRole("heading", { name: "Scoreboard" })).toBeHidden();
+  expect(await ann.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+
+  // Then everyone's points, with no name spilling out of its column or breaking onto a second line.
+  await playCategory([ann, bob], ann);
+  await expect(ann.getByRole("heading", { name: "Scoreboard" })).toBeVisible();
   for (const name of ["Samantha", "Jonathan"]) {
     const cell = ann.getByRole("listitem").getByText(name);
-    await expect(cell).toBeVisible({ timeout: 10_000 });
+    await expect(cell).toBeVisible();
     expect(await cell.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
     expect(
       await cell.evaluate((el) => {
@@ -141,5 +147,4 @@ test("the scoreboard fits 8-letter names on one line on a narrow phone", async (
       }),
     ).toBe(1);
   }
-  await expect(ann.getByRole("listitem").getByText("You", { exact: true })).toBeHidden();
 });

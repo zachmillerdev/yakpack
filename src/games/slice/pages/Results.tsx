@@ -129,7 +129,8 @@ export default function Results() {
                 <span className={styles.dot} style={{ background: colorOf(p.name) }} aria-hidden="true" />
                 <span className={pages.gameMain}>
                   {p.name}
-                  {p.isYou && <span className={pages.tag}>You</span>}
+                  {/* (Signed out, your name in a Daily is "You".) */}
+                  {p.isYou && p.name !== "You" && <span className={pages.tag}>You</span>}
                 </span>
                 <span className={`${ui.digits} ${pages.gameScore}`}>
                   {p.score}
