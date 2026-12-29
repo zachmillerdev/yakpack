@@ -24,6 +24,14 @@ Each phone judges its own guesses (the animal list is only in the browser) and s
 
 The reveal flips the cards, no answers first, then lowest points up, the same animal together; then See standings shows everyone's answers and the standings. If everyone else has left, the reveal goes straight on to the next round, with no table of who's in. On a TV (`/tv`), the TV plays the reveal and phones wait for it. Finished games with two or more players are saved; `/wildcard/results/:id` shows every round's answers.
 
+## The jungle
+
+- It's behind every screen (`components/Jungle.tsx`), on phones and on a TV (`TvStage`'s `backdrop`): leaves along the bottom, fireflies, and eyes that blink in the dark. Not on a Daily's answers, which are long lists straight on the felt.
+- Only ever eyes: an animal you could name would be an answer.
+- When a wildcard turns face up, on the screen showing the cards, the leaves rustle and every eye opens (`wakeJungle` in `lib/wake.ts`, beside the fanfare).
+- Text straight on the felt near the bottom needs a solid background, to be read over it: the room's code and buttons, "Waiting for…", and the line at the bottom of a TV.
+- Only transforms and opacity are animated, as old TVs run this too. With reduced motion it's still, and doesn't wake.
+
 ## Categories
 
 There are 351, in `data/categories.json`: groups, places, traits, conservation status, name rules, letters, prehistoric, breeds and mixes.

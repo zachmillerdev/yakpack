@@ -1,0 +1,208 @@
+/* The jungle behind every Wildcard screen (Jungle.tsx). It fills the screen and stays put as the page scrolls. Everything's
+   sized in --u, a pixel on a phone. Only whole elements move, by transform and opacity, so old TVs can keep up. */
+.jungle {
+  --u: 1px;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (min-width: 681px) {
+  .jungle {
+    --u: 1.45px;
+  }
+}
+/* As big as the rest of the TV's screen, which is laid out at 960 × 540 and scaled up; a little lower, as it's full. */
+.tv {
+  --u: calc(0.78 * min(calc(100vw / 960), calc(100vh / 540)));
+}
+
+.thicket {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: calc(104 * var(--u));
+}
+.leaf,
+.eyes {
+  position: absolute;
+  bottom: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  margin-left: calc(var(--w) * -0.5 * var(--u));
+}
+.leaf {
+  transform: rotate(var(--turn, 0deg));
+  transform-origin: 50% 100%;
+}
+.leaf svg,
+.eyes svg {
+  display: block;
+  width: 100%;
+  max-width: none;
+  overflow: visible;
+}
+.wide {
+  display: none;
+}
+@media (min-width: 681px) {
+  .wide {
+    display: block;
+  }
+  .phone {
+    display: none;
+  }
+}
+
+.rustle,
+.pop,
+.lids {
+  position: relative;
+  display: block;
+}
+.rustle {
+  transform-origin: 50% 100%;
+}
+.sway {
+  transform-origin: 50% 100%;
+  animation: sway 5s ease-in-out var(--late) infinite alternate;
+}
+.pop {
+  transition: transform 0.5s ease-in-out;
+}
+.lids {
+  animation: blink 7s var(--late) infinite;
+}
+.lids.shy {
+  animation: peek 13s var(--late) infinite;
+}
+.eyes .look {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: look 9s ease-in-out var(--late) infinite;
+}
+.firefly {
+  position: absolute;
+  bottom: calc(var(--y) * var(--u));
+  width: calc(4 * var(--u));
+  height: calc(4 * var(--u));
+  border-radius: 50%;
+  background: #ffe88a;
+  box-shadow: 0 0 calc(7 * var(--u)) calc(2 * var(--u)) rgba(255, 232, 138, 0.35);
+  animation: firefly 9s ease-in-out var(--late) infinite;
+}
+
+/* A wildcard's face up: every eye opens wide and looks up at the cards. */
+.awake .rustle {
+  animation: rustle 1.3s ease-in-out;
+}
+.awake .pop {
+  transform: scale(1.36);
+  transition: transform 0.35s cubic-bezier(0.3, 2.4, 0.5, 1);
+}
+.awake .lids,
+.awake .lids.shy {
+  animation: none;
+}
+.awake .eyes .look {
+  animation: none;
+  transform: translateY(-13%);
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+@keyframes rustle {
+  12%,
+  44% {
+    transform: rotate(5deg);
+  }
+  28%,
+  60% {
+    transform: rotate(-4deg);
+  }
+  80% {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes blink {
+  0%,
+  46%,
+  50%,
+  93%,
+  97% {
+    transform: none;
+  }
+  48%,
+  95% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes peek {
+  0%,
+  34%,
+  96%,
+  100% {
+    transform: scaleY(0);
+  }
+  37%,
+  64%,
+  68%,
+  93% {
+    transform: scaleY(1);
+  }
+  66% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes look {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  46%,
+  60% {
+    transform: translateX(-6%);
+  }
+  66%,
+  82% {
+    transform: translateX(6%);
+  }
+}
+@keyframes firefly {
+  0%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  25% {
+    opacity: 0.9;
+    transform: translate(14px, -16px);
+  }
+  50% {
+    opacity: 0.15;
+    transform: translate(4px, -30px);
+  }
+  75% {
+    opacity: 0.9;
+    transform: translate(-14px, -18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sway,
+  .lids,
+  .lids.shy,
+  .eyes .look,
+  .firefly {
+    animation: none;
+  }
+}

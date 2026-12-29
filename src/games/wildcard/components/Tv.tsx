@@ -15,6 +15,7 @@ import Reconnecting from "../../../lib/ui/Reconnecting";
 import SoundToggle from "../../../lib/ui/SoundToggle";
 import { ReadyMark, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
+import Jungle from "./Jungle";
 import PlayingCard from "./PlayingCard";
 import TimerBar from "../../../lib/ui/TimerBar";
 import { CardTable } from "./Reveal";
@@ -57,7 +58,7 @@ export default function WildcardTv({ code, onExit, onMoved }: Props) {
   return (
     <>
       {status === "reconnecting" && <Reconnecting onLeave={() => onExit()} />}
-      <TvStage>
+      <TvStage backdrop={<Jungle tv />}>
         <header className={tv.head}>
           <span className={tv.brand}>Wildcard</span>
           <span className={tv.headRight}>

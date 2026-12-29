@@ -20,7 +20,7 @@ The rules and data, in `src/`:
 - Hivemind (`games/hivemind/rules.test.ts`): which answers are the same, scoring, the host's rulings and the bets left; that the categories are all different. `lib/flight.test.ts`: the way the meadow's bee flies.
 - Think Twice (`games/think-twice/puzzles.test.ts`): the home page's puzzle count.
 - `lib/daily/daily.test.ts`: days in Chicago time, picking a day's items (no repeats, no group twice), Top % and the curve.
-- Wildcard (`games/wildcard/data.test.ts`): the real animal list (the ways people type an animal, what mustn't count, tiers and suits).
+- Wildcard (`games/wildcard/data.test.ts`): the real animal list (the ways people type an animal, what mustn't count, tiers and suits). `lib/wake.test.ts`: waking the jungle.
 - Slice's `middleCut.test.ts`: shortening long names.
 - `scripts/pick-facts.test.mjs`: every fact gets a turn. `scripts/page-sizes.test.mjs`: what counts as grown.
 - `lib/rooms/clock.test.ts`: the server's clock.

@@ -113,15 +113,22 @@
   font-weight: 600;
 }
 
+/* Solid, like the buttons beside it, to be read over the jungle. */
+.footer > span:first-child:not(:empty) {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--field);
+}
+
 .code {
   font-weight: 700;
   letter-spacing: 0.12em;
   color: #fff;
 }
 
-/* A button on the felt: see-through, with a light edge. */
+/* A button on the felt, with a light edge. */
 button.ghost.ghost[class] {
-  background: transparent;
+  background: var(--field);
   border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow: none;
   color: #fff;
@@ -137,7 +144,11 @@ button.ghost.ghost[class] {
 }
 
 .waiting {
-  margin: 0;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: var(--field);
   text-align: center;
   color: var(--mint);
   font-weight: 600;
