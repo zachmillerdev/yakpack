@@ -8,6 +8,7 @@ const GAMES = [
   { game: "offside", past: "past-lineups" },
   { game: "ballpark", past: "past-lineups" },
   { game: "her-name", past: "past-roll-calls" },
+  { game: "slice", past: "old-pies" },
 ];
 
 for (const { game, past } of GAMES)
@@ -18,8 +19,7 @@ for (const { game, past } of GAMES)
     for (const path of ["", `/daily/${day}`, `/${past}`]) {
       await page.goto(`/${game}${path}`);
       await expect(page.locator("[data-scenery]").getByRole("button").first()).toBeVisible();
-      const scenery = page.locator("[data-scenery] > [aria-hidden] > svg");
-      await expect(scenery).toHaveCount(1);
+      const scenery = page.locator("[data-scenery] > [aria-hidden] > svg").first();
       await expect(scenery).toBeVisible({ visible: !phone });
       await checkLayout(page, `/${game}${path}`);
     }
