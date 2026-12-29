@@ -5,6 +5,10 @@ passed over or dropped, with the date.
 
 ## Removed by Zach: never suggest again
 
+- Weight of the average new car; length of the average American commute (2026-12-29).
+- Pick-a-language questions ("What language has closest to X million native speakers?"): replaced by "How many native
+  speakers does X have?" (2026-12-29).
+
 - "What percent of X comes from country Y" questions (cobalt from Congo, vanilla from Madagascar, emissions from
   China): removed 2026-11-28 (China's retired, cobalt deleted before it shipped).
 - Word counts of books and documents (the King James Bible, all of Harry Potter, the US Constitution): a total
@@ -45,3 +49,24 @@ passed over or dropped, with the date.
 ## Passed over twice: never suggest again
 
 ## Passed over once: allowed, marked "(passed before)"
+
+Most of this round was too obscure: Zach wants ones where a player can plausibly get it, or get close (2026-12-29).
+
+- Nature: weight of a cloud; heat of a lightning bolt; longest lightning flash; lightning flashes a second; biggest
+  hailstone; legs on the leggiest millipede; weight of a newborn panda; flowers per pound of honey; godwit's nonstop
+  flight; giant squid's eye; acres of the Oregon fungus; chickens alive; how long sharks have existed (2026-12-29).
+- Skewed: share of mammals that are wild, and of life that's plants, by weight; Canadians within 100 miles of the US
+  border; email that's spam (2026-12-29).
+- Space: sunrises a day on the space station; its height; pounds of Moon rock; height of Olympus Mons (2026-12-29).
+- Conversion: horsepower of a horse; weight and height of $1 million in $100 bills; Smoots in the Harvard Bridge; size
+  of a cube of all the gold mined (2026-12-29).
+- History: death of John Tyler's last grandson; last Civil War pension; speed of the molasses flood; Titanic lifeboats;
+  years to finish the Tower of Pisa; founding of Kongo Gumi; years Coke cost a nickel; Blockbuster stores (2026-12-29).
+- Cost: the duct-taped banana; the Nike swoosh; the Apex Stegosaurus; Dorothy's ruby slippers (2026-12-29).
+- Sports: the 54-year marathon; the 149-0 soccer match; longest boxing match; tennis balls at Wimbledon (2026-12-29).
+- Video games: Desert Bus; odds of a shiny Pokémon; Flappy Bird's daily earnings (2026-12-29).
+- Everyday: White House bathrooms; ways to join six LEGO bricks; blocks in the Great Pyramid; the Eiffel Tower's summer
+  growth; licks to the center of a Tootsie Pop (2026-12-29).
+- Second list of that round: width of a football field; price of a Big Mac in 1967, of Disneyland's opening day and of
+  the first iPod; height of the average NBA player; share of US homes owned by who lives there; share of US households
+  that are one person; share of the world that speaks English (2026-12-29).

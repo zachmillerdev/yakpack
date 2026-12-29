@@ -16,16 +16,16 @@ When a question's answer is revealed, your guess plays out as an at-bat (`atBat.
 
 ## Generated questions
 
-Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each kind comes up as often as any one fixed question (with 477 fixed questions and 8 kinds, about 1 in 485 each), independently for every question, so a game can have none of a kind, or several:
+Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each kind comes up as often as any one fixed question (with 513 fixed questions and 8 kinds, about 1 in 521 each), independently for every question, so a game can have none of a kind, or several:
 
 - "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `src/lib/data/countries.ts`, from the World Bank's 2025 estimates.
 - "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `src/lib/data/presidents.ts`; add each new president there.
-- "What language has closest to X million native speakers?" Only languages with more than 10 million native speakers, in `languages.ts` (Ethnologue's figures, which count some varieties separately, like Egyptian and Moroccan Arabic).
+- "How many native speakers does Italian have?", for one of the well-known languages in `languages.ts` (`ASKED_LANGUAGES`; Ethnologue's figures). It replaced "What language has closest to X million native speakers?", which is never picked now but still works in games already played and Dailies already scheduled.
 - "What is the top speed of a cheetah, in miles per hour?", for one of the 100 animals in `animals.ts`. Each animal names its source.
 - "In what year did … come out?", for one of the 100 movies and songs in `releases.ts`.
 - Formula questions (`formulas.ts`): IQ and height percentages (from the bell curve), and how far each planet would be if the Sun were a basketball. Their numbers are picked at random, and the answers are calculated.
 
-The country, president and language questions are answered by picking from a list with suggestions (`pickers.ts`; the matching is `src/lib/pick.ts` and the box `src/lib/ui/OptionPicker.tsx`, which Slice and Offside use too). The pick is turned into a number (a population, or a president's place in order) and scored like a typed guess.
+The country and president questions (and the old language ones) are answered by picking from a list with suggestions (`pickers.ts`; the matching is `src/lib/pick.ts` and the box `src/lib/ui/OptionPicker.tsx`, which Slice and Offside use too). The pick is turned into a number (a population, or a president's place in order) and scored like a typed guess.
 
 ## Rooms
 

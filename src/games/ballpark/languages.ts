@@ -1,5 +1,5 @@
-// Languages with more than 10 million native (first-language) speakers, for
-// "What language has closest to X million native speakers?" questions.
+// Languages with more than 10 million native (first-language) speakers, for "How many native speakers does X have?"
+// questions (and the older "What language has closest to X million native speakers?", in games already played).
 // Figures are Ethnologue's (22nd edition, 2019), which counts some regional varieties separately
 // (Egyptian and Moroccan Arabic, Mandarin and Cantonese, and so on).
 
@@ -115,3 +115,46 @@ export const LANGUAGES: Language[] = list.map(([name, millions, aliases]) => ({
   aliases: aliases ?? [],
   millions,
 }));
+
+/**
+ * The languages asked about in "How many native speakers does X have?", by the name in the question: ones most
+ * players have heard of. Leaves out those Ethnologue splits up (Arabic, Persian, Punjabi, Kurdish), where one part's
+ * number isn't what a player would guess at.
+ */
+export const ASKED_LANGUAGES: { id: string; name: string; millions: number }[] = [
+  "Mandarin",
+  "Spanish",
+  "English",
+  "Hindi",
+  "Bengali",
+  "Portuguese",
+  "Russian",
+  "Japanese",
+  "French",
+  "Korean",
+  "German",
+  "Vietnamese",
+  "Tamil",
+  "Cantonese",
+  "Urdu",
+  "Turkish",
+  "Italian",
+  "Indonesian",
+  "Polish",
+  "Ukrainian",
+  "Romanian",
+  "Tagalog",
+  "Dutch",
+  "Thai",
+  "Swahili",
+  "Nepali",
+  "Somali",
+  "Greek",
+  "Hungarian",
+  "Zulu",
+  "Czech",
+].map((name) => {
+  const l = LANGUAGES.find((l) => l.name === name || l.aliases.includes(name) || l.name.startsWith(`${name} (`));
+  if (!l) throw new Error(`No language called ${name}`);
+  return { id: name.toLowerCase(), name, millions: l.millions };
+});

@@ -132,6 +132,21 @@ describe("resolveQuestion", () => {
   });
 });
 
+describe("native speakers", () => {
+  it("asks for a number, not a pick", () => {
+    const q = resolveQuestion("speakers:italian")!;
+    expect(q.prompt).toBe("How many native speakers does Italian have?");
+    expect(q.answer).toBe(65e6);
+    expect(q.pick).toBeUndefined();
+    expect(resolveQuestion("speakers:klingon")).toBeUndefined();
+  });
+
+  it("replaced the pick-a-language question, which old games and Dailies can still find", () => {
+    expect(TEMPLATES.map((t) => t.prefix)).not.toContain("language:");
+    expect(resolveQuestion("language:15")).toMatchObject({ pick: "language", answer: 15e6 });
+  });
+});
+
 describe("template helpers", () => {
   it("round percentages to whole numbers in the middle and one decimal near the ends", () => {
     expect(roundPercent(47.4)).toBe(47);
