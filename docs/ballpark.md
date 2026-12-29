@@ -20,7 +20,7 @@ On a computer, the ballpark across town at night, low and dim, is behind every p
 
 ## Generated questions
 
-Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each kind comes up as often as any one fixed question (with 513 fixed questions and 8 kinds, about 1 in 521 each), independently for every question, so a game can have none of a kind, or several:
+Some questions are generated fresh for each game, with random numbers (`generated.ts`). Each kind comes up as often as any one fixed question (with 561 fixed questions and 8 kinds, about 1 in 569 each), independently for every question, so a game can have none of a kind, or several:
 
 - "Name a country whose population is closest to X million". X comes from a real country's population rounded to a nice number, so there's always a good answer. The populations are in `src/lib/data/countries.ts`, from the World Bank's 2025 estimates.
 - "Who was the Xth president of the United States?" Picking a president 3 places away scores 50. The list is in `src/lib/data/presidents.ts`; add each new president there.
