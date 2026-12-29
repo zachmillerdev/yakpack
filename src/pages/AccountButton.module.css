@@ -9,6 +9,17 @@
   align-items: flex-end;
 }
 
+/* The smallest phones: off the end of "Yak Pack". */
+@media (max-width: 345px) {
+  .row.row {
+    gap: 6px;
+  }
+
+  .signIn.signIn {
+    padding-inline: 10px;
+  }
+}
+
 /* The friends icon beside it, as tall as it is. */
 .row {
   display: flex;

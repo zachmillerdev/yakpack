@@ -7,7 +7,7 @@ import FriendsCard from "../../lib/rooms/FriendsCard";
 import Room from "./components/Room";
 import HelpSheet from "./components/HelpSheet";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
-import { useArrivedByMove, useOpenedFromHome } from "../../lib/rooms/GameSwitch";
+import { useArrivedByMove, useOpenedFrom } from "../../lib/rooms/GameSwitch";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import daily from "../../lib/daily/DailyPages.module.css";
 import styles from "./Hivemind.module.css";
@@ -24,7 +24,7 @@ export default function Hivemind() {
   const linkedCode = (params.get("room") ?? "").toUpperCase();
   const arrived = useArrivedByMove();
   const navigate = useNavigate();
-  const fromHome = useOpenedFromHome();
+  const openedFrom = useOpenedFrom();
   const [screen, setScreen] = useState<Screen>(() => {
     if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
     if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
@@ -39,14 +39,14 @@ export default function Hivemind() {
   );
   const goHome = useCallback(
     (message?: string) => {
-      if (fromHome && !message) {
-        void navigate("/");
+      if (openedFrom && !message) {
+        void navigate(openedFrom);
         return;
       }
       setParams({}, { replace: true });
       setScreen({ kind: "home", message });
     },
-    [setParams, fromHome, navigate],
+    [setParams, openedFrom, navigate],
   );
 
   return (

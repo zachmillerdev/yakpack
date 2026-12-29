@@ -2,7 +2,7 @@
 // game's room, and the note there saying who switched.
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { FROM_HOME, useFromHome } from "../daily/useBackToDaily";
+import { FROM_FRIENDS, FROM_HOME, useFromState } from "../daily/useBackToDaily";
 import { ROOM_GAMES } from "../../games/list";
 import { MAX_PLAYERS as BETCHA_MAX } from "../../games/betcha/settings";
 import { LOGOS } from "./logos";
@@ -121,7 +121,7 @@ export function GameSwitch({
   );
 }
 
-/** How a page is opened after a move: who you are, and who switched (and FROM_HOME's `from`, if the room was). */
+/** How a page is opened after a move: who you are, and who switched (and where the room was opened from, useOpenedFrom). */
 interface MoveState {
   name: string;
   movedBy: string;
@@ -131,22 +131,22 @@ interface MoveState {
 /** Once the room's moved to another game, go to that game's room, as the same name. */
 export function useFollowMove(moved: MovedMessage | null, name: string): void {
   const navigate = useNavigate();
-  const fromHome = useOpenedFromHome();
+  const from = useOpenedFrom();
   useEffect(() => {
     if (!moved) return;
-    // A room opened from Yak Pack's home page still leaves to it after a switch.
-    const state: MoveState = { name, movedBy: moved.by, ...(fromHome ? FROM_HOME : {}) };
+    // A room opened from Yak Pack's home or Friends page still leaves to it after a switch.
+    const state: MoveState = { name, movedBy: moved.by, ...(from ? { from } : {}) };
     void navigate(`/${moved.game}?room=${moved.code}`, { replace: true, state });
-  }, [moved, name, navigate, fromHome]);
+  }, [moved, name, navigate, from]);
 }
 
 /**
- * Whether this game's page was opened from Yak Pack's home page (Create a room or Join there, with FROM_HOME), so
+ * The page this game's was opened from to make or join a room, if that's Yak Pack's home page or the Friends page, so
  * leaving the room goes back there. Read once: entering and leaving a room change the address and lose the state.
  */
-export function useOpenedFromHome(): boolean {
-  const fromHome = useFromHome();
-  const [opened] = useState(fromHome);
+export function useOpenedFrom(): string | null {
+  const from = useFromState()?.from;
+  const [opened] = useState(from === FROM_HOME.from || from === FROM_FRIENDS.from ? from : null);
   return opened;
 }
 

@@ -131,13 +131,22 @@ namespace_id = "1007"
   limit = 60
   period = 60
 
-# Each visitor can send, answer or cancel at most 30 friend requests per minute.
+# Each person can send, answer or cancel at most 30 friend requests per minute, and everyone at one address 200: a full
+# room at one party, all adding each other, is 56.
 [[ratelimits]]
 name = "FRIENDS_LIMITER"
 namespace_id = "1008"
 
   [ratelimits.simple]
   limit = 30
+  period = 60
+
+[[ratelimits]]
+name = "FRIENDS_HOUSE_LIMITER"
+namespace_id = "1009"
+
+  [ratelimits.simple]
+  limit = 200
   period = 60
 
 # The site's database (Cloudflare D1, which is SQLite). Tables are created by the files in migrations/.

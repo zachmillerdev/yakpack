@@ -33,7 +33,7 @@ export function TodaysPuzzles() {
   const status = (slug: string) => overview?.games.find((g) => g.game === slug)?.status;
   const streak = overview?.streak ?? 0;
   // The row scrolls sideways once the tiles don't all fit: the arrows show then, each side's only while there's more.
-  const { list: grid, more, measure, scrollBy } = useSideScroll(DAILY_GAMES.length);
+  const { list: grid, more, measure, scrollBy } = useSideScroll();
   const done = overview?.games.filter((g) => g.status === "finished").length ?? 0;
 
   return (

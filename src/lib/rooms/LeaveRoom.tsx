@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { SETTLE_MS } from "../useTapGuard";
 
-/** How long Leave ignores taps after it moves: longer than the gap in a double tap. */
-const SETTLE_MS = 600;
 const LOOK_EVERY_MS = 100;
 /** Smaller moves can't bring it under a finger that was on something else. */
 const MOVED_PX = 8;

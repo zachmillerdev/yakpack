@@ -27,13 +27,15 @@ export function friendsMessage({ bookmark }: FriendsMessage) {
   heard.dispatchEvent(new Event("change"));
 }
 
-/** Calls `listener` then, and when the page comes back into view. Returns how to stop. */
+/** Calls `listener` then, and when the page comes back into view or online. Returns how to stop. */
 export function onFriendsChange(listener: () => void): () => void {
   const onVisible = () => document.visibilityState === "visible" && listener();
   heard.addEventListener("change", listener);
   document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("online", listener);
   return () => {
     heard.removeEventListener("change", listener);
     document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("online", listener);
   };
 }

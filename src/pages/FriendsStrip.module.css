@@ -17,8 +17,14 @@
   display: flex;
   gap: 10px;
   overflow-x: auto;
-  scroll-behavior: smooth;
+  scroll-padding-inline: 50px;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rooms {
+    scroll-behavior: smooth;
+  }
 }
 
 .rooms::-webkit-scrollbar {

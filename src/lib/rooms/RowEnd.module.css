@@ -6,6 +6,13 @@
   margin-left: auto;
 }
 
+/* The name before it, however long, wraps instead of running under it. */
+:has(+ .end),
+:has(+ .end) > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Out of the way while you're typing your name (YourName.tsx). */
 :is(form, :has(> form)) + .end {
   display: none;
@@ -58,6 +65,10 @@
   opacity: 1;
 }
 
+.friend:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .friend {
   color: var(--friend, #12805f);
 }
@@ -92,7 +103,7 @@
   inset: auto;
   z-index: 40;
   box-sizing: border-box;
-  width: 250px;
+  width: min(16.5em, 100vw - 16px);
   margin: 0;
   padding: 12px;
   border: 1px solid var(--line);
@@ -110,6 +121,7 @@
 
 .popup div {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
 }

@@ -1,3 +1,8 @@
+/* Laid out by the card it's in. */
+.ways {
+  display: contents;
+}
+
 /* The room code, last of the ways to join (JoinRoom.tsx). */
 .join {
   display: flex;
