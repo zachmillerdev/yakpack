@@ -140,6 +140,11 @@ test("Slice: every answer of the Daily pie", async ({ page }) => {
       await box.press("Enter");
       const found = () => room?.category?.answers.filter((a) => a.foundBy).length;
       await expect.poll(found, { message: `"${answer.label}" counts in ${id}` }).toBe(n + 1);
+      // The newest answer goes on top, where a phone's keyboard doesn't cover it.
+      if (n === 1) {
+        const rows = page.getByRole("list", { name: "Answers found" }).getByRole("listitem");
+        await expect(rows.first()).toContainText(answer.label);
+      }
     }
     const next = page.getByRole("button", { name: round < 4 ? "Next category" : "See your results" }).first();
     await expect(next).toBeVisible();
