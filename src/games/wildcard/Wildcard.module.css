@@ -380,6 +380,10 @@
   text-align: left;
   font-size: 23cqi;
 }
+/* +100 is a digit longer: small enough to show whole beside the next card. */
+.held .card.heldCard.t4 .pts {
+  font-size: 19cqi;
+}
 .held .card.heldCard .ans {
   margin: 4cqi 7cqi 0;
   text-align: left;
@@ -552,6 +556,7 @@
 .card.t4 {
   position: relative;
   overflow: hidden;
+  isolation: isolate; /* one layer, so in a fan nothing on it shows over the card in front */
 }
 .card .pts,
 .card .ans,
