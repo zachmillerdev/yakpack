@@ -529,7 +529,8 @@
   flex: 1;
   min-height: 0;
   margin: 5cqi 6cqi 0;
-  font: 800 max(min(12.5cqi, 140cqi / var(--long)), 0.6rem) / 1.12 var(--f-display);
+  /* On a small card, 0.6rem unless its longest word needs less to stay whole. */
+  font: 800 max(min(max(12.5cqi, 0.6rem), 140cqi / var(--long)), 0.4rem) / 1.12 var(--f-display);
   overflow-wrap: break-word;
   hyphens: manual;
 }

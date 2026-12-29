@@ -13,6 +13,12 @@
   overflow-wrap: anywhere;
 }
 
+/* (Not "Away".) */
+:has(+ .end) [class*="tag"] {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
 /* Out of the way while you're typing your name (YourName.tsx). */
 :is(form, :has(> form)) + .end {
   display: none;
@@ -49,6 +55,18 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* A small phone: room for your name, the crown and the pencil on one line. */
+@media (max-width: 400px) {
+  .end {
+    gap: 4px;
+  }
+
+  .cell,
+  .icon.icon.icon {
+    width: 32px;
+  }
 }
 
 .remove {

@@ -62,6 +62,16 @@ export function findProblems(): string[] {
         problems.add(`${say(left.el)} and ${say(right.el)} are side by side, but ${px(Math.abs(a.r.top - b.r.top))} out of line`);
     }
 
+  // A button wider than the card it's in. (One in a row that scrolls sideways, or placed by hand, can be past its edge.)
+  for (const { el } of controls) {
+    const above = ancestors(el);
+    const card = above.find((p) => p !== document.body && drawn(p));
+    if (!card || getComputedStyle(el).position === "absolute") continue;
+    if (above.slice(0, above.indexOf(card) + 1).some((p) => /auto|scroll/.test(getComputedStyle(p).overflowX))) continue;
+    const [r, c] = [el.getBoundingClientRect(), card.getBoundingClientRect()];
+    if (r.right > c.right + 1 || r.left < c.left - 1) problems.add(`${say(el)} sticks out of its box`);
+  }
+
   // A list's rows, one under another.
   for (const list of document.querySelectorAll("ul, ol")) {
     const rows = [...list.children]
@@ -88,6 +98,14 @@ export function findProblems(): string[] {
     range.selectNodeContents(walker.currentNode);
     const r = range.getBoundingClientRect();
     if (!r.width) continue;
+    // A word split over two lines ("Samanth" / "a").
+    for (const word of walker.currentNode.nodeValue.matchAll(/[\p{L}\p{N}]+/gu)) {
+      const letters = document.createRange();
+      letters.setStart(walker.currentNode, word.index);
+      letters.setEnd(walker.currentNode, word.index + word[0].length);
+      const lines = [...letters.getClientRects()].filter((line) => line.width);
+      if (lines.some((line) => line.top > lines[0]!.top + line.height / 2)) problems.add(`"${word[0]}" is split over two lines`);
+    }
     const around = [el, ...ancestors(el)];
     // Something you scroll sideways shows the rest, and "…" says there's more.
     const styles = around.map((p) => ({ p, s: getComputedStyle(p) }));

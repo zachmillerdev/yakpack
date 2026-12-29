@@ -271,11 +271,12 @@ button.ghost.ghost[class] {
 .seatName {
   display: flex;
   align-items: center;
-  gap: 5px;
-  max-width: 100%;
+  gap: 4px;
+  /* A little wider than the card, into the gap between two, so a long name fits. */
+  max-width: calc(100% + 8px);
   color: #fff;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .seatName > span {

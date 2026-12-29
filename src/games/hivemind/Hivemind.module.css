@@ -525,9 +525,13 @@
   flex-direction: column;
   gap: 4px;
 }
-/* The bets line up on the right. */
-.saidBy .giverName {
-  flex: 1;
+/* The bets line up on the right. On a narrow tile, a name keeps to one line, with its bet under it. */
+.saidBy .giver {
+  flex-wrap: wrap;
+}
+.saidBy .giver .giverName {
+  flex: 1 0 min-content;
+  overflow-wrap: normal;
 }
 .picked,
 .over {
@@ -549,14 +553,14 @@
 .said.held {
   position: relative;
 }
-.place {
+.dropZone {
   display: flex;
   flex: 1 1 140px;
   max-width: 280px;
   border: 2.5px dashed #a87a17;
   border-radius: 16px;
 }
-.place button {
+.dropZone button {
   flex: 1;
   min-height: 64px;
   border: 0;

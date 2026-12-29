@@ -170,10 +170,12 @@
 .seatName {
   display: flex;
   align-items: center;
-  gap: 6px;
-  max-width: 100%;
+  gap: 5px;
+  /* A little wider than the card, into the gap between two, so a long name fits. */
+  max-width: calc(100% + 14px);
   color: #fff;
   font-weight: 700;
+  font-size: 0.88rem;
 }
 
 .seatName > span:last-child {

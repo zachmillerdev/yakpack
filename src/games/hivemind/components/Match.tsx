@@ -213,7 +213,7 @@ export function Match({ groups, you, onMatch, onCount }: Props) {
           );
         })}
         {places.map(([id, label]) => (
-          <li key={id} data-group={id} className={`${styles.place} ${drag?.over === id ? styles.over : ""}`}>
+          <li key={id} data-group={id} className={`${styles.dropZone} ${drag?.over === id ? styles.over : ""}`}>
             <button type="button" onClick={() => picked && drop(picked, id, true)}>
               {label}
             </button>

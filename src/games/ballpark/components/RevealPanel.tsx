@@ -206,16 +206,31 @@ export function describeGuess(r: { guess: number | null; pick?: string }, unit: 
 
 /**
  * A guess in the results table. A unit written after the number ("1,852 meters", "3.4 million people") is left off on
- * phones, where it would wrap: the answer above already says it.
+ * phones, where it would wrap: the answer above already says it. And "1.23 million" is "1.23M" there.
  */
 function GuessCell({ r, unit, countLabel, pickKind }: { r: RevealRow; unit: Unit; countLabel?: string; pickKind?: PickKind }) {
   const full = describeGuess(r, unit, countLabel, pickKind);
   const bare = r.guess == null || r.pick ? null : formatValue(r.guess, "count");
-  if (!bare || !full.startsWith(`${bare} `) || unit === "times") return <>{full}</>;
+  if (!bare || !full.startsWith(`${bare} `) || unit === "times") return <Short text={full} />;
   return (
     <>
-      {bare}
+      <Short text={bare} />
       <span className={styles.unitWide}>{full.slice(bare.length)}</span>
+    </>
+  );
+}
+
+function Short({ text }: { text: string }) {
+  const [, before, size, after] = /^(.*\d) (million|billion|trillion)\b(.*)$/.exec(text) ?? [];
+  if (!size) return <>{text}</>;
+  return (
+    <>
+      <span className={styles.unitWide}>{text}</span>
+      <span className={`${styles.narrowOnly} ${styles.short}`}>
+        {before}
+        {size[0]!.toUpperCase()}
+        {after}
+      </span>
     </>
   );
 }
