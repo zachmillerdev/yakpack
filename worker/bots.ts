@@ -106,17 +106,12 @@ function dibs(ids: string[], random: Random): Play | null {
     .filter((w) => w !== grid.hidden)
     .map((w) => ({ points: wordPoints(grid, w), ease: (theme.has(w) ? 5 : 1) * 0.55 ** (w.length - MIN_WORD) }));
   return (skill) => {
-    const left = [...words];
-    let score = random() < 0.05 + 0.3 * skill ? wordPoints(grid, grid.hidden) : 0;
+    const score = random() < 0.05 + 0.3 * skill ? wordPoints(grid, grid.hidden) : 0;
     const finds = Math.round((19 + 45 * skill) * Math.exp(normal(random) * 0.15));
-    for (let i = 0; i < finds && left.length; i++) {
-      const at = weighted(
-        left.map((w) => w.ease),
-        random,
-      );
-      score += left.splice(at, 1)[0].points;
-    }
-    return [score];
+    // When they'd spot each word, sooner the easier it is: the first ones are what they find. The same odds as drawing
+    // them one by one by ease, but in one pass: Cloudflare stops a nightly run that takes too much processing time.
+    const spotted = words.map(({ points, ease }) => ({ points, at: -Math.log(1 - random()) / ease })).sort((x, y) => x.at - y.at);
+    return [spotted.slice(0, finds).reduce((sum, w) => sum + w.points, score)];
   };
 }
 

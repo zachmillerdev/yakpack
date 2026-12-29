@@ -85,8 +85,11 @@ export function isPath(path: number[], size: number): boolean {
 /** A path for `word` in the grid (cell indexes), or null if it can't be traced. */
 export function findPath(letters: string, word: string): number[] | null {
   const grid = letters.toLowerCase();
-  const size = sideOf(grid);
-  const near = neighbours(size);
+  return trace(grid, neighbours(sideOf(grid)), word);
+}
+
+/** findPath, with the grid in lower case and its neighbours already worked out. */
+function trace(grid: string, near: number[][], word: string): number[] | null {
   const used = Array.from({ length: grid.length }, () => false);
   const path: number[] = [];
   const go = (cell: number, i: number): boolean => {
@@ -105,23 +108,20 @@ export function findPath(letters: string, word: string): number[] | null {
 
 /**
  * Every word from `words` that can be traced in the grid, without building a letter tree (lighter on memory than
- * `solve`, for the Worker): skip any word needing letters the grid doesn't have, then trace the rest.
+ * `solve`, for the Worker): skip any word with two letters in a row that aren't neighbours anywhere in the grid, which
+ * is nearly all of them, then trace the rest.
  */
 export function findWords(letters: string, words: readonly string[], minLength = 3): string[] {
   const grid = letters.toLowerCase();
-  const have = new Map<string, number>();
-  for (const ch of grid) have.set(ch, (have.get(ch) ?? 0) + 1);
+  const near = neighbours(sideOf(grid));
+  // Which letters are next to which: 1 at (one's character code * 128 + the other's).
+  const pairs = new Uint8Array(128 * 128);
+  near.forEach((cells, i) => cells.forEach((n) => (pairs[grid.charCodeAt(i) * 128 + grid.charCodeAt(n)] = 1)));
   const out: string[] = [];
-  const need = new Map<string, number>();
   outer: for (const word of words) {
     if (word.length < minLength || word.length > grid.length) continue;
-    need.clear();
-    for (const ch of word) {
-      const n = (need.get(ch) ?? 0) + 1;
-      if (n > (have.get(ch) ?? 0)) continue outer;
-      need.set(ch, n);
-    }
-    if (findPath(grid, word)) out.push(word);
+    for (let i = 1; i < word.length; i++) if (!pairs[word.charCodeAt(i - 1) * 128 + word.charCodeAt(i)]) continue outer;
+    if (trace(grid, near, word)) out.push(word);
   }
   return out;
 }
