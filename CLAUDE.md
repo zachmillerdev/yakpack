@@ -9,7 +9,12 @@ The README has the project's layout and lists the guides in `docs/`: one per gam
 - Before any mockup or UI change, use the `yakpack-ui` skill: my taste, and what to check before showing me.
 - A pull request that changes how something looks shows it in its description: before and after screenshots, at each width that changes (`scripts/pr-images.mjs`; `docs/automation.md`).
 - Keep text in the UI short. Avoid clutter.
-- Only commit or push when I ask (scheduled runs: see "Working on your own"). Merging to `main` deploys the site.
+- **Ship clear requests without asking.** When I've said exactly what to change, picked an option, or asked you to fix something and your check shows it's fixed: commit to a `claude/` branch, open the pull request, turn on automerge ([how](docs/automation.md#automerge)), check the live site a couple of minutes after it deploys, then tell me. Merging to `main` deploys the site. A question or an idea isn't a request. (Scheduled runs: see "Working on your own".)
+- **Ask first**, or open the pull request and leave the merge to me, for: a new feature or look I haven't picked, game rules, adding or removing categories or questions I haven't seen, database migrations, sign-in or privacy, deleting data, your own instructions (this file, `.claude/`), and the checks or automerge rules. If you're not sure, ask.
+- Ask before running anything likely to cost over $1, like a build script that calls Claude: say how many calls, which model and about how much. Under $1, go ahead and tell me the cost.
+- What I ask for together goes in as one commit: one pull request, not several, unless the parts have nothing to do with each other.
+- Before a new game or a big feature goes live, run the `bug-hunt` skill. Don't wait for me to ask.
+- Say so when only a real phone or TV can confirm something. A made-up phone in a browser isn't one.
 - Keep commit messages very concise: one short line, no body, in Conventional Commits style: `type(scope): summary`, like `feat(ballpark): show reveals as at-bats`. Types: `feat`, `fix`, `test`, `docs`, `refactor`, `style`, `perf`, `chore`. Scope is the game or area (`ballpark`, `slice`, `think-twice`, `daily`, `worker`), left off for site-wide changes.
 - Database migrations: I run `npm run db:migrate:remote` myself before pushing code that needs them. Say so when a change adds one.
 

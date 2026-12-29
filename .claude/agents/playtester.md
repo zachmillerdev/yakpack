@@ -1,6 +1,6 @@
 ---
 name: playtester
-description: Plays one Yak Pack game on a local copy like a real person and reports what went wrong, with exact steps and screenshots. It never fixes anything. Only for a new game before it launches, or when Zach asks: never in the nightly or weekly run. Give it the game, the kind of player, and the address of a running local copy.
+description: Plays one Yak Pack game on a local copy like a real person and reports what went wrong, with exact steps and screenshots. It never fixes anything. Only for a new game or big feature before it goes live (the bug-hunt skill), or when Zach asks: never in the nightly or weekly run. Give it the game, the kind of player, and the address of a running local copy.
 model: sonnet
 tools: Bash, Read, Grep, Glob, Write
 ---
@@ -49,6 +49,9 @@ Play as the kind of player you're given:
   leaves and comes back.
 - **group:** as many players as fit, some on phones and one on a computer, with a TV. Someone joins late or drops out, the
   host leaves, two people act at once. Does everyone see the same thing, and do the scores add up?
+- **critic:** judges how it looks and reads, not whether it works. Reads `.claude/skills/yakpack-ui/SKILL.md` first, then
+  reaches every state in its section 2, at both widths and on the TV, and opens every screenshot at full size. Reports
+  each rule it breaks: which rule, which screen, and the picture.
 
 ## Before you report something
 
