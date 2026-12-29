@@ -18,6 +18,7 @@ import type { MovedMessage } from "../src/lib/rooms/switch";
 import type { Env } from "./env";
 import { savePlaying, type Here } from "./friends";
 import { moveRoom, movedResponse, openResponse } from "./room-codes";
+import { announceSaved } from "./db";
 import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 import { USER_HEADER } from "./session";
 
@@ -50,6 +51,8 @@ export interface RoomState<P extends RoomPlayer> {
   players: P[];
   /** When the last player disconnected; the room is deleted after it's been empty for a while. */
   emptySince: number | null;
+  /** When the game that's on (or the last one) started. */
+  startedAt?: number;
   /** The saved game's id, once it's saved. */
   gameId?: string | null;
   /** A TV has finished playing the reveal (see tvPhase). */
@@ -133,6 +136,8 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   protected room: R | null = null;
   /** Who the database has as playing here (listPlayers), as saved under "here". */
   private here: Here = {};
+  /** The finished games being saved now, by when they started (saveFinished). */
+  private saving = new Set<number | undefined>();
   /** The last of listPlayers' writes, so each waits for the one before. */
   private listing: Promise<void> = Promise.resolve();
 
@@ -154,13 +159,13 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
    * One of the game's own messages, from `player`. Return false when nothing changed (not allowed, too late), so the room
    * isn't saved and sent to everyone again.
    */
-  protected abstract onMessage(msg: GameMessage<M>, from: From<P>): Promise<boolean> | boolean;
+  protected abstract onMessage(msg: GameMessage<M>, from: From<P>): boolean;
   /** What everyone sees, or with `viewFor`, each player. `gone`: a TV's connection that's just closed. */
   protected abstract view(gone?: WebSocket): object;
   /** When the room should next wake for the game: its deadlines. */
   protected abstract deadlines(): (number | null | undefined)[];
   /** The room woke up: act on whichever of the game's deadlines are due (isDue). */
-  protected abstract onWake(): Promise<void> | void;
+  protected abstract onWake(): void;
 
   // ── What a game can add ──────────────────────────────────────────────────
   /** For a game where players see different things (Ballpark's own guess). A TV's `playerId` is empty. */
@@ -180,8 +185,8 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   protected onAway(_player: P): void {}
   /** Someone left mid-game (their spot's kept, `left`), or was removed from the room altogether. */
   protected onGone(_id: string): void {}
-  /** Before every save after a message or a deadline: save the game if it's just ended, say. */
-  protected async settle(): Promise<void> {}
+  /** After every message or deadline that changed something: save the game if it's just ended, say (saveFinished). */
+  protected settle(): void {}
   /** Joining a Daily played in a room (only the Worker can ask: see daily-routes.ts). */
   protected async joinDaily(_url: URL, _name: string, _userId?: string): Promise<Joined<P>> {
     return { error: "no_room" };
@@ -255,8 +260,8 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     for (const ws of this.ctx.getWebSockets(player.id)) ws.close(4001, "replaced");
     this.ctx.acceptWebSocket(server, [player.id]);
     server.send(JSON.stringify({ type: "welcome", playerId: player.id, token: player.token }));
-    await this.save();
     this.broadcast();
+    await this.save();
     return answer;
   }
 
@@ -370,8 +375,8 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     if (id === SCREEN) {
       if (msg?.type !== "revealDone" || !this.tvPhase || room.phase !== this.tvPhase || room.revealDone) return;
       room.revealDone = true;
-      await this.save();
       this.broadcast();
+      await this.save();
       return;
     }
     const player = room.players.find((p) => p.id === id);
@@ -380,9 +385,11 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     // After everyone's been told, so the player's screen has the change (or not) by the time it hears how it went.
     const seq = (msg as { seq?: unknown }).seq;
     if (typeof seq === "number") this.tell(ws, { type: "done", seq, ok });
+    // Last: see save.
+    if (ok) await this.save();
   }
 
-  /** Act on a player's message, and tell everyone. False if it changed nothing (not allowed, too late). */
+  /** Act on a player's message, and tell everyone (it's still to be saved). False if it changed nothing (not allowed, too late). */
   private async handle(msg: M | SharedMessage, player: P, ws: WebSocket): Promise<boolean> {
     const room = this.room!;
     const isHost = this.effectiveHostId() === player.id;
@@ -390,12 +397,11 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     const before = setUp();
     const changed = isShared(msg)
       ? await this.onSharedMessage(msg, player, isHost, ws)
-      : await this.onMessage(msg as GameMessage<M>, { player, isHost, ws });
+      : this.onMessage(msg as GameMessage<M>, { player, isHost, ws });
     if (!changed) return false;
     // Another game than the one they said they were ready for: the settings changed, or it's back to the lobby.
     if (setUp() !== before) this.clearReady();
-    await this.settle();
-    await this.save();
+    this.settle();
     this.broadcast();
     return true;
   }
@@ -455,7 +461,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
       // A Daily waits for you.
       this.pauseDaily(player);
       this.onLeaveDaily(player);
-      await this.settle();
+      this.settle();
       await this.save();
       ws.close(1000, "left");
       return false;
@@ -467,7 +473,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     // The last one out: there's nothing to come back to, so delete the room now instead of letting it expire. (A dropped
     // connection still keeps the room for a while, in case they're only refreshing. So does a TV.)
     if (this.deletedOnceAllLeave && !room.players.some((p) => p.connected) && !this.screens().length) {
-      await this.settle();
+      this.settle();
       await this.destroy();
       return false;
     }
@@ -589,8 +595,8 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     if (!room.players.some((p) => p.connected)) room.emptySince = Date.now();
     this.onAway(player);
     this.checkReady();
-    await this.save();
     this.broadcast();
+    await this.save();
   }
 
   /** A Daily's player is gone. The clock they were on keeps running (see the game's onWake), then the game waits for them. */
@@ -611,11 +617,11 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
       await this.destroy();
       return;
     }
-    await this.onWake();
+    this.onWake();
     this.checkReady();
-    await this.settle();
-    await this.save();
+    this.settle();
     this.broadcast();
+    await this.save();
   }
 
   /** When an empty room is deleted. A Daily only once it's saved (its results then come from the database). */
@@ -634,11 +640,15 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     await this.ctx.storage.deleteAll();
   }
 
-  /** Save the room, and set when it next wakes. */
+  /**
+   * Save the room, and set when it next wakes. After telling everyone, never before: Cloudflare holds back what a room
+   * sends until everything it had already written is safely stored, which would add about 20 ms to every tap. (Nor does
+   * the next message wait for this one: `allowUnconfirmed`. A crash in those few milliseconds would lose one tap.)
+   */
   protected async save(): Promise<void> {
     const room = this.room;
     if (!room) return;
-    await this.ctx.storage.put("room", room);
+    await this.ctx.storage.put("room", room, { allowUnconfirmed: true });
     const host = room.players.find((p) => p.id === room.hostId);
     const hostGone = host && !host.connected && host.awayAt ? host.awayAt + this.hostGraceMs() : 0;
     const times = [
@@ -648,10 +658,37 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
       this.deleteAt(),
       this.screens().length ? nextScreenCheck() : null,
     ].filter((t): t is number => !!t);
-    if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
-    else await this.ctx.storage.deleteAlarm();
+    if (times.length) await this.ctx.storage.setAlarm(Math.min(...times), { allowUnconfirmed: true });
+    else await this.ctx.storage.deleteAlarm({ allowUnconfirmed: true });
     // Nobody waits for it.
     this.ctx.waitUntil(this.listPlayers(room.code, this.playersHere()));
+  }
+
+  /**
+   * Save the game that's just finished to the database, with nobody waiting for it: everyone sees the final scores at
+   * once, then hears the saved game's id. `save` has to read the room before it first waits, as the next game may start
+   * meanwhile. If it fails, that's logged, and the game carries on.
+   */
+  protected saveFinished(save: (env: Env) => Promise<string>): void {
+    const room = this.room!;
+    const { startedAt } = room;
+    if (this.saving.has(startedAt)) return;
+    this.saving.add(startedAt);
+    const work = async () => {
+      try {
+        const gameId = await announceSaved(this.env, this.ctx.getWebSockets(), save);
+        // The room's been deleted, or is on another game.
+        if (this.room !== room || room.startedAt !== startedAt) return;
+        room.gameId = gameId;
+        this.broadcast();
+        await this.save();
+      } catch (err) {
+        console.error(`Couldn't save a ${this.game} game`, err);
+      } finally {
+        this.saving.delete(startedAt);
+      }
+    };
+    this.ctx.waitUntil(work());
   }
 
   // ── For friends (friends.ts) ─────────────────────────────────────────────

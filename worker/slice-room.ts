@@ -33,7 +33,6 @@ import {
 import { saveGameSummary } from "./history";
 import { finishPlayStatements, startPlay, startPlayStatement } from "./daily";
 import { DAILY_CATEGORIES, DAILY_GAME, DAILY_LIVES, DAILY_TIMER } from "../src/games/slice/dailySettings";
-import { announceSaved } from "./db";
 import {
   isDue,
   type From,
@@ -129,7 +128,7 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
     return base;
   }
 
-  protected async onMessage(msg: GameMessage<ClientMessage>, { player, isHost, ws }: From<Player>) {
+  protected onMessage(msg: GameMessage<ClientMessage>, { player, isHost, ws }: From<Player>) {
     const room = this.room!;
     switch (msg.type) {
       case "settings":
@@ -219,7 +218,7 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
           this.startCategory(this.racing() ? COUNTDOWN_SECONDS : 0);
         } else {
           room.phase = "finished";
-          await this.saveGame();
+          this.saveGame();
         }
         break;
 
@@ -396,7 +395,7 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
     room.round = DAILY_CATEGORIES - 1;
     this.clearCategory();
     room.phase = "finished";
-    await this.saveGame();
+    this.saveGame();
     await this.save();
   }
 
@@ -603,53 +602,49 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
    * Once the last category ends, the game's over: save it right away, rather than waiting for the host to tap
    * "See final results" (they might never). Saving twice is harmless: saveGame does nothing once there's a gameId.
    */
-  protected async settle(): Promise<void> {
+  protected settle(): void {
     const room = this.room;
-    if (room?.phase === "reveal" && room.round + 1 >= room.categoryIds.length && !room.gameId) await this.saveGame();
+    if (room?.phase === "reveal" && room.round + 1 >= room.categoryIds.length && !room.gameId) this.saveGame();
   }
 
   /** Save the finished game, so it shows up in each player's history. A failed save doesn't stop the game. */
-  private async saveGame(): Promise<void> {
+  private saveGame(): void {
     const room = this.room!;
     if (room.gameId || !room.history.length) return;
     const players = onePerUser(room.players);
     if (!players.length) return;
     const nameOf = new Map(room.players.map((p) => [p.id, p.name]));
     if (room.daily) {
-      await this.saveDaily(players[0]);
+      this.saveDaily(players[0]);
       return;
     }
     // A game played alone isn't kept: it isn't in anyone's recent games or stats.
     if (players.length < 2) return;
-    try {
-      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
-        saveGameSummary(env, {
-          gameType: "slice",
-          // The settings, plus what happened in each category, so a results page can be built later.
-          settings: {
-            ...room.settings,
-            categories: room.history.map((c) => ({
-              id: c.categoryId,
-              foundBy: c.foundBy.map((id) => (id ? (nameOf.get(id) ?? null) : null)),
-              answers: savedAnswers(c.categoryId),
-            })),
-            colors: Object.fromEntries(room.players.map((p) => [p.name, p.color])),
-          },
-          startedAt: room.startedAt ?? Date.now(),
-          finishedAt: Date.now(),
-          players: players.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
-        }),
-      );
-    } catch (err) {
-      console.error("Couldn't save the game", err);
-    }
+    this.saveFinished((env) =>
+      saveGameSummary(env, {
+        gameType: "slice",
+        // The settings, plus what happened in each category, so a results page can be built later.
+        settings: {
+          ...room.settings,
+          categories: room.history.map((c) => ({
+            id: c.categoryId,
+            foundBy: c.foundBy.map((id) => (id ? (nameOf.get(id) ?? null) : null)),
+            answers: savedAnswers(c.categoryId),
+          })),
+          colors: Object.fromEntries(room.players.map((p) => [p.name, p.color])),
+        },
+        startedAt: room.startedAt ?? Date.now(),
+        finishedAt: Date.now(),
+        players: players.map((p) => ({ userId: p.userId, name: p.name, score: p.score })),
+      }),
+    );
   }
 
   /**
    * Save a finished daily pie: the game (for the all-pies answers page) and the play, with its points in each category
    * and one more player at each of those scores in the day's counts, all in one transaction.
    */
-  private async saveDaily(player: Player): Promise<void> {
+  private saveDaily(player: Player): void {
     const room = this.room!;
     const daily = room.daily!;
     const history = room.history.slice(0, DAILY_CATEGORIES);
@@ -658,46 +653,42 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
       return c.foundBy.reduce((sum, by, i) => sum + (by === player.id ? (answers[i]?.points ?? 0) : 0), 0);
     });
     const finishedAt = Date.now();
-    try {
-      room.gameId = await announceSaved(this.env, this.ctx.getWebSockets(), (env) =>
-        saveGameSummary(
-          env,
-          {
-            gameType: "slice",
-            settings: {
-              ...room.settings,
-              mode: "daily",
-              day: daily.day,
-              number: daily.number,
-              categories: history.map((c) => ({
-                id: c.categoryId,
-                foundBy: c.foundBy.map((id) => (id ? player.name : null)),
-                answers: savedAnswers(c.categoryId),
-              })),
-              colors: { [player.name]: player.color },
-            },
-            startedAt: room.startedAt ?? finishedAt,
-            finishedAt,
-            players: [{ userId: player.userId!, name: player.name, score: player.score }],
-            keepDisplayNames: true,
+    this.saveFinished((env) =>
+      saveGameSummary(
+        env,
+        {
+          gameType: "slice",
+          settings: {
+            ...room.settings,
+            mode: "daily",
+            day: daily.day,
+            number: daily.number,
+            categories: history.map((c) => ({
+              id: c.categoryId,
+              foundBy: c.foundBy.map((id) => (id ? player.name : null)),
+              answers: savedAnswers(c.categoryId),
+            })),
+            colors: { [player.name]: player.color },
           },
-          (gameId) => [
-            startPlayStatement(env, DAILY_GAME, daily.day, player.userId!),
-            ...finishPlayStatements(env, {
-              game: DAILY_GAME,
-              day: daily.day,
-              userId: player.userId!,
-              total: player.score,
-              scores,
-              gameId,
-              finishedAt,
-            }),
-          ],
-        ),
-      );
-    } catch (err) {
-      console.error("Couldn't save a daily pie", err);
-    }
+          startedAt: room.startedAt ?? finishedAt,
+          finishedAt,
+          players: [{ userId: player.userId!, name: player.name, score: player.score }],
+          keepDisplayNames: true,
+        },
+        (gameId) => [
+          startPlayStatement(env, DAILY_GAME, daily.day, player.userId!),
+          ...finishPlayStatements(env, {
+            game: DAILY_GAME,
+            day: daily.day,
+            userId: player.userId!,
+            total: player.score,
+            scores,
+            gameId,
+            finishedAt,
+          }),
+        ],
+      ),
+    );
   }
 
   /**

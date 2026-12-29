@@ -132,3 +132,43 @@ test("a bid passes the turn before the room answers, and the other player hears 
   await expect(bid(bidder)).toBeHidden();
   await expect(bidder.getByRole("alert")).toBeHidden();
 });
+
+/** Connections that can die without saying so, as a phone's do: nothing gets through either way, but they still look open. */
+async function dyingRoom(page: Page) {
+  let made = 0;
+  let dead = 0;
+  await page.routeWebSocket(/\/api\/\w[\w-]*\/rooms\//, (ws) => {
+    const server = ws.connectToServer();
+    const n = ++made;
+    ws.onMessage((m) => {
+      if (n > dead) server.send(m);
+    });
+    server.onMessage((m) => {
+      if (n > dead) ws.send(m);
+    });
+  });
+  return {
+    /** The one that's open now. The next works. */
+    die: () => {
+      dead = made;
+    },
+  };
+}
+
+test("a connection that dies is noticed within seconds, whether you tap something or only watch", async ({ browser }) => {
+  const ann = await newPlayer(browser);
+  const bob = await newPlayer(browser);
+  const connections = [await dyingRoom(ann), await dyingRoom(bob)];
+  await twoInRoom(ann, bob, "ballpark");
+
+  // Ann's tap still gets there.
+  connections[0]!.die();
+  await ann.getByRole("button", { name: "I'm ready" }).click();
+  await expect(bob.getByText("1 of 2 ready")).toBeVisible({ timeout: 3500 });
+  await expect(ann.getByRole("alert")).toBeHidden();
+
+  // Bob isn't touching anything, and still hears what Ann does.
+  connections[1]!.die();
+  await ann.getByRole("button", { name: "You're ready" }).click();
+  await expect(bob.getByText("0 of 2 ready")).toBeVisible({ timeout: 15_000 });
+});
