@@ -1,11 +1,8 @@
 // Wildcard's room connection: the shared room socket (src/lib/rooms), with Wildcard's messages.
-import { ticketStore, type TicketStore } from "../../../lib/rooms/tickets";
+import { roomTickets, type TicketStore } from "../../../lib/rooms/tickets";
 import { answered, predictShared } from "../../../lib/rooms/predict";
 import { useRoomSocket, type RoomConnection } from "../../../lib/rooms/useRoomSocket";
 import type { ClientMessage, JoinError, RoomView } from "../protocol";
-
-/** The secrets that let this browser reconnect to Wildcard rooms as the same player. */
-export const tickets = ticketStore("wildcard:rooms");
 
 /** What you do shows at once (see predict.ts): your answer, and everything in the lobby. */
 function predict(room: RoomView, msg: ClientMessage, you: string): RoomView {
@@ -20,7 +17,7 @@ export function useRoom(code: string, name: string): RoomConnection<RoomView, Cl
     code,
     name,
     path: `/api/wildcard/rooms/${code}/ws`,
-    tickets,
+    tickets: roomTickets,
     screenKey: (room) => `${room.phase}:${room.index}`,
     predict,
   });

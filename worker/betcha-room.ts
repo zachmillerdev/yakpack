@@ -70,7 +70,7 @@ interface Room extends RoomState<Player> {
 const TIMED: Phase[] = ["intro", "bidding", "betting", "naming", "judging"];
 
 export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
-  protected readonly game = "betcha";
+  readonly game = "betcha";
   protected readonly maxPlayers = MAX_PLAYERS;
   protected readonly tvPhase = "result";
 

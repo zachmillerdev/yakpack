@@ -2,8 +2,7 @@
 import { answered, predictShared } from "../../../lib/rooms/predict";
 import { useRoomSocket, type RoomConnection } from "../../../lib/rooms/useRoomSocket";
 import type { ClientMessage, JoinError, RoomView } from "../protocol";
-import { tickets } from "./storage";
-import type { TicketStore } from "../../../lib/rooms/tickets";
+import { roomTickets, type TicketStore } from "../../../lib/rooms/tickets";
 
 export { useNow, type ConnectionStatus } from "../../../lib/rooms/useRoomSocket";
 
@@ -25,7 +24,7 @@ export function useRoom(code: string, name: string, daily?: string): RoomConnect
     code: daily ? `day:${daily}` : code,
     name,
     path: daily ? `/api/ballpark/daily/${daily}/ws` : `/api/ballpark/rooms/${code}/ws`,
-    tickets,
+    tickets: roomTickets,
     screenKey: (room) => `${room.phase}:${room.round}`,
     predict,
   });

@@ -1,12 +1,11 @@
-// Switching a room to another game (switch.ts): the host's Game card in the lobby, following a move to the other
-// game's room, and the note there saying who switched.
+// Switching a room to another game (switch.ts): the host's Game card in the lobby, going to the other
+// game's page, and the note there saying who switched.
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { FROM_FRIENDS, FROM_HOME, useFromState } from "../daily/useBackToDaily";
 import { ROOM_GAMES } from "../../games/list";
 import { MAX_PLAYERS as BETCHA_MAX } from "../../games/betcha/settings";
 import { LOGOS } from "./logos";
-import { readySwitch } from "./newRoom";
 import type { MovedMessage, SwitchGame } from "./switch";
 import ui from "../ui/ui.module.css";
 import styles from "./GameSwitch.module.css";
@@ -15,14 +14,14 @@ import styles from "./GameSwitch.module.css";
 const TAKES: Partial<Record<SwitchGame, number>> = { betcha: BETCHA_MAX };
 
 /**
- * The lobby's Game bar, at the top: the game being played, for everyone. The host also gets Change, which opens a
- * sheet with a tile for each game (the current one marked "Playing"); picking another moves the whole room there. It's
- * one line however many games there are. `titleClass`: the game's own panel-heading style, for the sheet's title. `name`: the game's name as its logo
- * writes it (its colours), for the bar; its plain name otherwise.
+ * The lobby's Game bar, at the top: the game being played, for everyone. The host also gets Change, which opens a sheet
+ * with a tile for each game (the current one marked "Playing", and one that takes fewer players turned off); picking another
+ * switches the whole room to it. It's one line however many games there are. `titleClass`: the game's own panel-heading
+ * style, for the sheet's title. `name`: the game's name as its logo writes it (its colours), for the bar; its plain name
+ * otherwise.
  */
 export function GameSwitch({
   current,
-  code,
   players,
   isHost,
   titleClass,
@@ -31,8 +30,6 @@ export function GameSwitch({
   onSwitch,
 }: {
   current: SwitchGame;
-  /** The room's code. */
-  code: string;
   /** How many are in the room, to say if a game's too small for them. */
   players: number;
   isHost: boolean;
@@ -45,10 +42,6 @@ export function GameSwitch({
   const [open, setOpen] = useState(false);
   const next = switching.find((m) => m.type === "switchGame")?.game;
   const game = ROOM_GAMES.find((g) => g.slug === current)!;
-  const pick = () => {
-    readySwitch(code);
-    setOpen(true);
-  };
 
   useEffect(() => {
     if (!open) return;
@@ -66,7 +59,7 @@ export function GameSwitch({
           <strong>{name ?? game.name}</strong>
         </p>
         {isHost && (
-          <button className={ui.btn} type="button" aria-haspopup="dialog" onClick={pick}>
+          <button className={ui.btn} type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
             Change
           </button>
         )}
@@ -92,13 +85,14 @@ export function GameSwitch({
               {ROOM_GAMES.map((g) => {
                 const playing = g.slug === current;
                 const takes = TAKES[g.slug];
+                const tooMany = !!takes && players > takes;
                 return (
                   <li key={g.slug}>
                     <button
                       type="button"
-                      className={`${styles.tile} ${styles[g.slug]} ${playing ? styles.current : ""}`}
+                      className={`${styles.tile} ${styles[g.slug]} ${playing ? styles.current : tooMany ? styles.off : ""}`}
                       aria-pressed={playing}
-                      disabled={playing || next != null}
+                      disabled={playing || tooMany || next != null}
                       onClick={() => onSwitch(g.slug)}
                     >
                       <img src={`/icons/${g.slug}.svg`} alt="" />
@@ -111,7 +105,7 @@ export function GameSwitch({
                           <small>Playing</small>
                         ) : next === g.slug ? (
                           <small>Switching…</small>
-                        ) : takes && players > takes ? (
+                        ) : tooMany ? (
                           <small className={styles.small}>
                             Only {takes} can play, you have {players}
                           </small>
@@ -136,7 +130,7 @@ interface MoveState {
   from?: string;
 }
 
-/** Once the room's moved to another game, go to that game's room, as the same name. */
+/** Once the room's on another game, go to that game's page, as the same player. */
 export function useFollowMove(moved: MovedMessage | null, name: string): void {
   const navigate = useNavigate();
   const from = useOpenedFrom();

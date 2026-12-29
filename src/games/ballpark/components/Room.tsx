@@ -155,7 +155,6 @@ function Lobby({ room, you, isHost, send, pending }: PhaseProps & { pending: Pen
     <>
       <GameSwitch
         current="ballpark"
-        code={room.code}
         players={room.players.length}
         isHost={isHost}
         titleClass={ui.label}

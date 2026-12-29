@@ -20,7 +20,7 @@ export default function Home({ message, onEnterRoom }: Props) {
   const [code, setCode] = useState(() => loadLeftRoom("slice:left"));
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
-  useReadyRoom("slice");
+  useReadyRoom();
 
   // No name is fine: the room gives you one ("Shy Yak"), which you can change in the lobby.
   const needName = (): string => {

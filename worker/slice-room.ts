@@ -97,7 +97,7 @@ const savedAnswers = (categoryId: string) =>
   getCategory(categoryId)?.answers.map(({ id, label, valueText, points }) => ({ id, label, valueText, points })) ?? [];
 
 export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
-  protected readonly game = "slice";
+  readonly game = "slice";
   protected readonly maxPlayers = MAX_PLAYERS;
   protected readonly ownCountdown = true;
   protected readonly deletedOnceAllLeave = true;
@@ -409,7 +409,7 @@ export class SliceRoom extends RoomServer<Player, Room, ClientMessage> {
     if (!this.room) {
       if (!day || !categoryIds.length) return { error: "no_room" };
       this.room = {
-        ...this.newRoom({ code: "PIE", createdAt: Date.now(), hostId: null, players: [], emptySince: null }),
+        ...this.newRoom(this.base("PIE", null)),
         settings: { rounds: DAILY_CATEGORIES, timer: DAILY_TIMER, lives: DAILY_LIVES, mode: "turns", raceTimer: DEFAULT_RACE_TIMER },
         categoryIds,
         daily: { day, number: Number(url.searchParams.get("number")) || 0, userId },

@@ -5,7 +5,8 @@ import { ROOM_GAMES, type RoomGameSlug } from "../src/games/list";
 import type { Friends, FriendState, RoomFriends } from "../src/lib/friends/types";
 import { MAX_FRIENDS, MAX_WAITING } from "./friends";
 import worker from "./index";
-import { switchRooms } from "./room-codes";
+import type { Room } from "./room";
+import { roomByCode } from "./room-codes";
 import { deleteAccount, mergeStatements } from "./auth";
 import { call, getJson, newGuest } from "./test/helpers";
 import { join, newRoom, type Client } from "./test/rooms";
@@ -289,10 +290,9 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("friends in a %s room", (game: Room
     await expect.poll(() => playing(annUser)).toEqual([]);
 
     // The most a room takes: whoever's in it doesn't count as shut out.
-    const rooms = switchRooms(env, game);
     const other = await friends(game);
-    await runInDurableObject(rooms.get(rooms.idFromName(other.code)), (server: unknown) => {
-      Object.defineProperty(server, "maxPlayers", { value: 2 });
+    await runInDurableObject(roomByCode(env, other.code), (server) => {
+      Object.defineProperty((server as unknown as Room).game, "maxPlayers", { value: 2 });
     });
     await expect.poll(async () => (await playing(other.annUser))[0]?.full).toBe(false);
     other.ann.send({ type: "leave" });

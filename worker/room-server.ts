@@ -1,23 +1,21 @@
-// What every game's room does the same way. Each room code maps to one instance of a game's Durable Object (BallparkRoom,
-// SliceRoom…), which extends this and adds its own rules: its settings, its messages, its clock and what everyone sees.
-// This looks after the rest: opening, joining and coming back, names and colours, who's the host, renaming, removing and
-// leaving, the ready check before each game, TVs, moving to another game, and deleting a room nobody's in.
+// What every game's room does the same way. Each game's own class (SliceRoom, BallparkRoom…) extends this and adds its
+// rules: its settings, its messages, its clock and what everyone sees. This looks after the rest: joining and coming back,
+// names and colours, who's the host, renaming, removing and leaving, the ready check before each game, TVs, and deleting a
+// room nobody's in. The Durable Object they all run in, which switches between them, is room.ts.
 //
-// Rooms use WebSocket hibernation: state is saved to storage and reloaded when the room wakes, so an idle room costs
-// nothing. So everything that matters is in `room` (saved as it is under "room"): a field kept only on the class is
-// forgotten when the room sleeps. Rooms already open when a new version goes live carry on with the state they have, so a
-// new field has to be optional, and an old one can't change its meaning.
+// An idle room sleeps: its state is saved to storage, and reloaded when it wakes. So everything that matters is in `room`
+// (saved as it is under "room"): a field kept only on the class is forgotten when the room sleeps. Rooms already open when
+// a new version goes live carry on with the state they have, so a new field has to be optional, and an old one can't
+// change its meaning.
 //
 // worker/rooms.test.ts checks all of this on every game.
-import { DurableObject } from "cloudflare:workers";
 import type { RoomGameSlug } from "../src/games/list";
-import { PING, PONG } from "../src/lib/rooms/heartbeat";
 import { defaultName, isDefaultName } from "../src/lib/rooms/names";
 import { cleanName, MIN_PLAYERS, type ReadyCheck, type RoomJoinError, type SharedMessage } from "../src/lib/rooms/protocol";
-import type { MovedMessage } from "../src/lib/rooms/switch";
+import { isSwitchGame, type MovedMessage } from "../src/lib/rooms/switch";
 import type { Env } from "./env";
-import { savePlaying, type Here } from "./friends";
-import { moveRoom, movedResponse, openResponse } from "./room-codes";
+import type { Here } from "./friends";
+import { movedResponse, refuse, sendMoved } from "./room-codes";
 import { announceSaved } from "./db";
 import { acceptScreen, dropSilentScreens, nextScreenCheck, SCREEN } from "./screens";
 import { USER_HEADER } from "./session";
@@ -43,6 +41,8 @@ export interface RoomPlayer {
 
 /** The state every room has. Games add their own fields. */
 export interface RoomState<P extends RoomPlayer> {
+  /** The game that's on. */
+  game: RoomGameSlug;
   code: string;
   createdAt: number;
   phase: string;
@@ -62,10 +62,8 @@ export interface RoomState<P extends RoomPlayer> {
    * never deleted before it's saved).
    */
   daily?: { day: string; number: number; userId: string };
-  /** Set when the room opens to switch from another game: the name of that room's host, who's host here too. */
-  reservedHost?: string | null;
-  /** Once the host has moved the room to another game: where it went. Anyone connecting is sent there. */
-  movedTo?: MovedMessage | null;
+  /** Who switched the room to this game from another, if anyone has. */
+  switchedBy?: string;
   /** Between games: the players who've said they're ready for the next one. */
   ready?: string[];
   /** Everyone's ready: when the countdown ends and the game starts. */
@@ -78,6 +76,7 @@ export interface RoomState<P extends RoomPlayer> {
 
 /** What a room says about itself to the Worker (friends.ts). Never sent to a browser: it has user ids. */
 export interface RoomLook {
+  game: RoomGameSlug;
   lobby: boolean;
   max: number;
   /** `here`: connected right now. */
@@ -86,7 +85,7 @@ export interface RoomLook {
 }
 
 /** What a new room starts with; the game adds the rest (newRoom). */
-export type NewRoom = Pick<RoomState<never>, "code" | "createdAt" | "hostId" | "players" | "emptySince" | "reservedHost">;
+export type NewRoom = Pick<RoomState<never>, "game" | "code" | "createdAt" | "hostId" | "players" | "emptySince">;
 
 /** A message that's the game's own, not one every room understands. */
 export type GameMessage<M> = Exclude<M, SharedMessage>;
@@ -131,18 +130,20 @@ export function onePerUser<P extends RoomPlayer>(players: P[]): (P & { userId: s
   return players.filter((p): p is P & { userId: string } => !!p.userId && !seen.has(p.userId) && !!seen.add(p.userId));
 }
 
+/** What the Durable Object does for the game that's on (room.ts). */
+interface Host {
+  switchGame(to: RoomGameSlug, by: string): Promise<boolean>;
+  listPlayers(game: RoomGameSlug, code: string, now: Here): Promise<void>;
+}
+
 /** `P`, `R`, `M`: the game's player, room state and browser messages. */
-export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M extends { type: string }> extends DurableObject<Env> {
-  protected room: R | null = null;
-  /** Who the database has as playing here (listPlayers), as saved under "here". */
-  private here: Here = {};
+export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M extends { type: string }> {
+  room: R | null = null;
   /** The finished games being saved now, by when they started (saveFinished). */
   private saving = new Set<number | undefined>();
-  /** The last of listPlayers' writes, so each waits for the one before. */
-  private listing: Promise<void> = Promise.resolve();
 
   // ── What each game fills in ──────────────────────────────────────────────
-  protected abstract readonly game: RoomGameSlug;
+  abstract readonly game: RoomGameSlug;
   protected abstract readonly maxPlayers: number;
   /** The phase whose reveal a TV plays, telling the room once it's done (`revealDone`). Null if the room needn't know. */
   protected readonly tvPhase: R["phase"] | null = null;
@@ -196,22 +197,52 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   /** Leave room, in a Daily (after pauseDaily). */
   protected onLeaveDaily(_player: P): void {}
 
-  constructor(ctx: DurableObjectState, env: Env) {
-    super(ctx, env);
-    // Browsers ping now and then to check their connection. Cloudflare answers by itself, without waking the room (or
-    // billing for it).
-    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
-    ctx.blockConcurrencyWhile(async () => {
-      this.room = (await ctx.storage.get<R>("room")) ?? null;
-      this.here = (await ctx.storage.get<Here>("here")) ?? {};
-    });
+  constructor(
+    protected readonly ctx: DurableObjectState,
+    protected readonly env: Env,
+    private readonly host: Host,
+  ) {}
+
+  /** What a new room, or a Daily's, starts with. */
+  protected base(code: string, emptySince: number | null = Date.now()): NewRoom {
+    return { game: this.game, code, createdAt: Date.now(), hostId: null, players: [], emptySince };
+  }
+
+  // ── Switching from another game ──────────────────────────────────────────
+  /** The host has switched here from another game: take on its room, in this game's lobby. False if there are too many. */
+  takeOver(from: RoomServer<RoomPlayer, RoomState<RoomPlayer>, { type: string }>, by: string): boolean {
+    const old = from.room!;
+    const staying = old.players.filter((p) => !p.left);
+    if (staying.length > this.maxPlayers) return false;
+    const { code, createdAt, hostId, emptySince, kicked } = old;
+    this.room = { ...this.newRoom({ ...this.base(code, emptySince), createdAt, hostId }), kicked, switchedBy: by };
+    // Their own colours, unless this game has fewer. (The rest of what the last game kept about them goes.)
+    for (const { id, name, token, joinedAt, connected, awayAt, userId, color } of staying) {
+      const theirs = color != null && color < this.maxPlayers && !this.room.players.some((p) => p.color === color);
+      const player = { id, name, token, joinedAt, connected, awayAt, userId, score: 0, color: theirs ? color : this.freeColor() };
+      this.room.players.push(this.newPlayer(player));
+    }
+    // Whatever the last game still has going (saving a finished game, say) leaves this one alone.
+    from.room = null;
+    return true;
+  }
+
+  /** After taking over: send every screen to this game's page, where it connects to this same room again. */
+  async sendEveryoneHere(): Promise<void> {
+    const moved = this.moved();
+    for (const ws of this.ctx.getWebSockets()) sendMoved(ws, moved);
+    await this.save();
+  }
+
+  private moved(): MovedMessage {
+    const { game, code, switchedBy } = this.room!;
+    return { type: "moved", game, code, by: switchedBy ?? "" };
   }
 
   // ── HTTP: open the room, or upgrade to a WebSocket to join it ─────────────
-  async fetch(request: Request): Promise<Response> {
+  /** `page`: the game whose page this is from. */
+  async fetch(request: Request, page?: RoomGameSlug): Promise<Response> {
     const url = new URL(request.url);
-    // Is there a room here to join? (The home page's Join box asks every game's rooms: findRoom in room-codes.ts.)
-    if (url.pathname === "/open") return openResponse(this.room);
     // For friends (friends.ts): who's here, and passing on a message to some of them.
     if (url.pathname === "/look") return this.look();
     if (url.pathname === "/tell") {
@@ -219,33 +250,22 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
       for (const id of to) for (const ws of this.ctx.getWebSockets(id)) this.tell(ws, message);
       return new Response("ok");
     }
-    if (url.pathname.endsWith("/init") && request.method === "POST") {
-      // (A room that's moved to another game is free again: switching back keeps the code.)
-      if (this.room && !this.room.movedTo) return new Response("taken", { status: 409 });
-      this.room = this.newRoom({
-        code: url.searchParams.get("code") ?? "",
-        reservedHost: url.searchParams.get("host"),
-        createdAt: Date.now(),
-        hostId: null,
-        players: [],
-        emptySince: Date.now(),
-      });
-      const kicked = (await request.json().catch(() => [])) as string[];
-      if (kicked.length) this.room.kicked = kicked;
+    if (url.pathname === "/init") {
+      this.room = this.newRoom(this.base(url.searchParams.get("code") ?? ""));
       await this.save();
       return new Response("ok");
     }
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("Expected a WebSocket", { status: 426 });
-    // The host moved the room to another game: send whoever this is there.
-    if (this.room?.movedTo) return movedResponse(this.room.movedTo);
+    const daily = url.pathname === "/daily";
+    // The room's on another game (the host switched while they were away, or it's an old invite): send them there.
+    if (!daily && page !== this.game) return movedResponse(this.moved());
 
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     const answer = new Response(null, { status: 101, webSocket: client });
-    const daily = url.pathname.endsWith("/daily");
     // A TV showing the room (see /tv): not a player, it just gets every update. Not a Daily: that's one person's own game.
     if (url.searchParams.get("screen") === "1" && !daily) {
-      if (!this.room || this.room.daily) return this.refuse(server, "no_room", answer);
+      if (!this.room || this.room.daily) return refuse("no_room");
       acceptScreen(this.ctx, server);
       // Everyone hears about it: phones leave the reveal and the room's sounds to the TV.
       this.broadcast();
@@ -256,7 +276,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     const name = cleanName(url.searchParams.get("name") ?? "");
     const userId = request.headers.get(USER_HEADER) ?? undefined;
     const joined = daily ? await this.joinDaily(url, name, userId) : this.join(name, url.searchParams.get("token") ?? "", userId);
-    if ("error" in joined) return this.refuse(server, joined.error, answer);
+    if ("error" in joined) return refuse(joined.error);
     const { player } = joined;
     // A reconnect replaces the player's old connection.
     for (const ws of this.ctx.getWebSockets(player.id)) ws.close(4001, "replaced");
@@ -264,14 +284,6 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     server.send(JSON.stringify({ type: "welcome", playerId: player.id, token: player.token }));
     this.broadcast();
     await this.save();
-    return answer;
-  }
-
-  /** Accept, explain, and close: a browser can't read the reason from a refused WebSocket handshake. */
-  private refuse(server: WebSocket, error: RoomJoinError, answer: Response): Response {
-    server.accept();
-    server.send(JSON.stringify({ type: "error", error }));
-    server.close(4000, error);
     return answer;
   }
 
@@ -322,16 +334,9 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     // Someone here already has that name: a default one instead, to change in the lobby.
     if (sameName) name = newName();
     // Players who left mid-game don't take up a place.
-    // In a room switched from another game, that room's host is host here too, even if someone else got here first. They're
-    // kept a place for a while, if this game takes fewer players.
-    const isReserved = !!room.reservedHost && name.toLowerCase() === room.reservedHost.toLowerCase();
-    const kept = room.reservedHost && !isReserved && Date.now() - room.createdAt < SEAT_HELD_MS ? 1 : 0;
-    if (room.players.filter((p) => !p.left).length + kept >= this.maxPlayers) return { error: "room_full" };
+    if (room.players.filter((p) => !p.left).length >= this.maxPlayers) return { error: "room_full" };
     const player = this.addPlayer(name, userId);
-    if (isReserved) {
-      room.hostId = player.id;
-      room.reservedHost = null;
-    } else room.hostId ??= player.id;
+    room.hostId ??= player.id;
     room.emptySince = null;
     this.onJoined(player);
     this.checkReady();
@@ -442,12 +447,9 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
         return true;
       case "switchGame": {
         if (!isHost || room.phase !== "lobby") return false;
-        const from = { game: this.game, code: room.code, host: player.name, kicked: room.kicked };
-        const moved = await moveRoom(this.env, this.ctx, from, msg.game);
-        if (!moved) return false;
-        room.movedTo = moved;
-        await this.save();
-        return false; // Everyone's been sent there.
+        if (!isSwitchGame(msg.game) || msg.game === this.game) return false;
+        await this.host.switchGame(msg.game, player.name);
+        return false; // (If it worked, everyone's been sent there, and this game has nothing left to save.)
       }
     }
   }
@@ -568,15 +570,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   }
 
   // ── Dropped connections, deadlines and cleanup ───────────────────────────
-  async webSocketClose(ws: WebSocket): Promise<void> {
-    await this.handleDisconnect(ws);
-  }
-
-  async webSocketError(ws: WebSocket): Promise<void> {
-    await this.handleDisconnect(ws);
-  }
-
-  private async handleDisconnect(ws: WebSocket): Promise<void> {
+  async disconnected(ws: WebSocket): Promise<void> {
     const id = this.ctx.getTags(ws)[0];
     if (id === SCREEN) {
       this.broadcast(ws);
@@ -638,7 +632,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   protected async destroy(): Promise<void> {
     const code = this.room?.code;
     this.room = null;
-    if (code) await this.listPlayers(code, {});
+    if (code) await this.host.listPlayers(this.game, code, {});
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
   }
@@ -664,7 +658,7 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     if (times.length) await this.ctx.storage.setAlarm(Math.min(...times), { allowUnconfirmed: true });
     else await this.ctx.storage.deleteAlarm({ allowUnconfirmed: true });
     // Nobody waits for it.
-    this.ctx.waitUntil(this.listPlayers(room.code, this.playersHere()));
+    this.ctx.waitUntil(this.host.listPlayers(this.game, room.code, this.playersHere()));
   }
 
   /**
@@ -697,8 +691,9 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
   // ── For friends (friends.ts) ─────────────────────────────────────────────
   private look(): Response {
     const room = this.room;
-    if (!room || room.movedTo || room.daily) return new Response(null, { status: 404 });
+    if (!room || room.daily) return new Response(null, { status: 404 });
     const look: RoomLook = {
+      game: this.game,
       lobby: room.phase === "lobby",
       max: this.maxPlayers,
       players: room.players.map((p) => ({ id: p.id, name: p.name, userId: p.userId, here: p.connected, left: !!p.left })),
@@ -707,30 +702,11 @@ export abstract class RoomServer<P extends RoomPlayer, R extends RoomState<P>, M
     return Response.json(look);
   }
 
-  /** The users whose friends can join them here. Nobody in a Daily, or once the room's moved to another game. */
+  /** The users whose friends can join them here. Nobody in a Daily. */
   private playersHere(): Here {
     const room = this.room!;
-    if (room.daily || room.movedTo) return {};
+    if (room.daily) return {};
     return Object.fromEntries(onePerUser(this.active()).map((p) => [p.userId, p.name]));
-  }
-
-  /** Keep the database's list of who's playing where in step with who's here. A game never stops for it. */
-  private listPlayers(code: string, now: Here): Promise<void> {
-    this.listing = this.listing.then(async () => {
-      const before = this.here;
-      const users = Object.keys(now);
-      if (users.length === Object.keys(before).length && users.every((u) => before[u] === now[u])) return;
-      try {
-        await savePlaying(this.env, this.game, code, before, now);
-        this.here = now;
-        // (Not once the room's been deleted, which this may come after.)
-        if (this.room) await this.ctx.storage.put("here", now);
-      } catch (err) {
-        // The next change tries again.
-        console.error("Couldn't save who's playing", err);
-      }
-    });
-    return this.listing;
   }
 
   // ── Who's here, and telling them ─────────────────────────────────────────

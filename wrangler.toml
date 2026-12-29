@@ -156,65 +156,41 @@ database_name = "games-db"
 database_id = "7acd6885-1a71-4186-8d2b-31958bd1cb82"
 migrations_dir = "migrations"
 
-# Ballpark multiplayer rooms: one Durable Object per room code.
+# Every room, whatever the game: one Durable Object per room code, and per person's play of a Daily (worker/room.ts).
 [[durable_objects.bindings]]
-name = "BALLPARK_ROOMS"
-class_name = "BallparkRoom"
+name = "ROOMS"
+class_name = "Room"
 
+# Until December 2026, each game had its own. Never edit a migration that's run.
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["BallparkRoom"]
-
-# Slice rooms: one Durable Object per room code.
-[[durable_objects.bindings]]
-name = "SLICE_ROOMS"
-class_name = "SliceRoom"
 
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["SliceRoom"]
 
-# Dibs rooms (vs friends): one Durable Object per room code.
-[[durable_objects.bindings]]
-name = "DIBS_ROOMS"
-class_name = "DibsRoom"
-
 [[migrations]]
 tag = "v3"
 new_sqlite_classes = ["DibsRoom"]
-
-# Offside rooms (with friends): one Durable Object per room code.
-[[durable_objects.bindings]]
-name = "OFFSIDE_ROOMS"
-class_name = "OffsideRoom"
 
 [[migrations]]
 tag = "v4"
 new_sqlite_classes = ["OffsideRoom"]
 
-# Betcha rooms: one Durable Object per room code.
-[[durable_objects.bindings]]
-name = "BETCHA_ROOMS"
-class_name = "BetchaRoom"
-
 [[migrations]]
 tag = "v5"
 new_sqlite_classes = ["BetchaRoom"]
-
-# Wildcard rooms (with friends): one Durable Object per room code.
-[[durable_objects.bindings]]
-name = "WILDCARD_ROOMS"
-class_name = "WildcardRoom"
 
 [[migrations]]
 tag = "v6"
 new_sqlite_classes = ["WildcardRoom"]
 
-# Hivemind rooms: one Durable Object per room code.
-[[durable_objects.bindings]]
-name = "HIVEMIND_ROOMS"
-class_name = "HivemindRoom"
-
 [[migrations]]
 tag = "v7"
 new_sqlite_classes = ["HivemindRoom"]
+
+[[migrations]]
+tag = "v8"
+new_sqlite_classes = ["Room"]
+deleted_classes = ["BallparkRoom", "SliceRoom", "DibsRoom", "OffsideRoom", "BetchaRoom", "WildcardRoom", "HivemindRoom"]

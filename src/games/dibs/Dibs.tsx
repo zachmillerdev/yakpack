@@ -1,11 +1,10 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { loadName } from "../../lib/rooms/tickets";
+import { loadName, roomTickets } from "../../lib/rooms/tickets";
 import { useArrivedByMove, useOpenedFrom } from "../../lib/rooms/GameSwitch";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import { CODE_PATTERN } from "./protocol";
-import { tickets } from "./lib/useRoom";
 import DailyCard from "./components/DailyCard";
 import FriendsCard from "../../lib/rooms/FriendsCard";
 import StatsCard from "./components/StatsCard";
@@ -32,7 +31,7 @@ export default function Dibs() {
     if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
     // (Arriving from a room that switched to this game: as the same name, saying who switched.)
     if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
-    const name = tickets.load(linkedCode)?.name ?? loadName();
+    const name = roomTickets.load(linkedCode)?.name ?? loadName();
     // With no name yet, the room gives you one ("Shy Yak"), to change in the lobby.
     return { kind: "room", code: linkedCode, name };
   });

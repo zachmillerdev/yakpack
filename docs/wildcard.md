@@ -16,7 +16,7 @@ Its results' See answers (`pages/Answers.tsx`, `/wildcard/daily/:day/answers`) l
 
 ## With friends
 
-A room of up to 8 (`worker/wildcard-room.ts`, a Durable Object like the other games' rooms). The host picks 5, 10 or 15 rounds and 30, 45 or 60 seconds (or no limit). Categories follow the Daily's five slots in turn, the ones the players have seen least recently first (`roomCategories`): this room's, plus what each phone has played lately anywhere, which it keeps (`lib/seen.ts`) and sends on joining.
+A room of up to 8 (`worker/wildcard-room.ts`). The host picks 5, 10 or 15 rounds and 30, 45 or 60 seconds (or no limit). Categories follow the Daily's five slots in turn, the ones the players have seen least recently first (`roomCategories`): this room's, plus what each phone has played lately anywhere, which it keeps (`lib/seen.ts`) and sends on joining.
 
 Alike categories are one pick, then one of them: the letters, the colour words, and four kinds of place (`familyOf`). The Daily has a colour word once a week at most.
 

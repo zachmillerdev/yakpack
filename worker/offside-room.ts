@@ -44,7 +44,7 @@ interface Room extends RoomState<Player> {
 const question = (id: string): Question | undefined => FRIENDS_QUESTIONS.find((q) => q.id === id);
 
 export class OffsideRoom extends RoomServer<Player, Room, ClientMessage> {
-  protected readonly game = GAME;
+  readonly game = GAME;
   protected readonly maxPlayers = MAX_PLAYERS;
   protected readonly tvPhase = "reveal";
 

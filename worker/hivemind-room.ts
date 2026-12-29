@@ -31,7 +31,7 @@ interface Room extends RoomState<RoomPlayer> {
 const GAME_HOST_GRACE_MS = 20 * 1000;
 
 export class HivemindRoom extends RoomServer<RoomPlayer, Room, ClientMessage> {
-  protected readonly game = GAME;
+  readonly game = GAME;
   protected readonly maxPlayers = MAX_PLAYERS;
   protected readonly minPlayers = MIN_PLAYERS;
 

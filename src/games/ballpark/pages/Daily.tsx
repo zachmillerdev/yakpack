@@ -1,7 +1,7 @@
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { DailyPage, type DailyRoomProps } from "../../../lib/daily/DailyPage";
 import { BALLPARK_DAILY_INFO } from "../lib/dailyApi";
-import { loadName } from "../lib/storage";
+import { loadName } from "../../../lib/rooms/tickets";
 import Room from "../components/Room";
 import { BallparkShell } from "../Ballpark";
 

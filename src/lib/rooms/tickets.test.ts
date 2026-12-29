@@ -29,9 +29,9 @@ describe("tickets", () => {
     expect(store.load("BBBB")).toEqual(ticket("2"));
   });
 
-  it("keeps the five latest rooms", () => {
+  it("keeps the eight latest rooms", () => {
     const store = ticketStore("a:rooms");
-    const codes = ["AAAA", "BBBB", "CCCC", "DDDD", "EEEE", "FFFF"];
+    const codes = ["AAAA", "BBBB", "CCCC", "DDDD", "EEEE", "FFFF", "GGGG", "HHHH", "IIII"];
     for (const code of codes) store.save(code, ticket(code));
     expect(codes.filter((code) => store.load(code))).toEqual(codes.slice(1));
   });

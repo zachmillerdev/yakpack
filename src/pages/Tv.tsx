@@ -7,7 +7,7 @@ import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useArrowKeys } from "../lib/useArrowKeys";
 import { ROOM_GAMES, type RoomGameSlug } from "../games/list";
 import { LOGOS } from "../lib/rooms/logos";
-import { newRoom, readyRoom } from "../lib/rooms/newRoom";
+import { newRoom, useReadyRoom } from "../lib/rooms/newRoom";
 import { isSwitchGame, type MovedMessage } from "../lib/rooms/switch";
 import { WIDTH, useFit } from "../lib/rooms/tv/TvStage";
 import SliceTv from "../games/slice/components/Tv";
@@ -106,6 +106,7 @@ function saveShowing(view: View): void {
 
 export default function Tv() {
   useDocumentTitle("Yak Pack TV");
+  useReadyRoom();
   // On a TV, the page scaled up to fill the screen, as a room's screen is (laid out at 960 × 540).
   const fit = useFit();
   const narrow = window.innerWidth < NARROW;
@@ -183,7 +184,6 @@ export default function Tv() {
       aria-describedby="tv-create"
       aria-busy={creating === game.slug || undefined}
       onClick={() => void create(game.slug)}
-      onFocus={() => readyRoom(game.slug)}
       onMouseEnter={narrow ? undefined : (e) => e.currentTarget.focus({ preventScroll: true })}
       data-arrow-start={at === last || undefined}
     >

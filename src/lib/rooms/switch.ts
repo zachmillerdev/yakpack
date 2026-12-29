@@ -1,5 +1,5 @@
-// Switching a room to another game: the host picks a game in the lobby, and the room's server opens a room for it
-// (with the same code if it's free there) and moves everyone, phones and TVs, over (worker/room-codes.ts).
+// Switching a room to another game: the host picks a game in the lobby, and the same room, with everyone in it, is on that
+// game from then on (worker/room.ts). Every screen, phones and TVs, goes to the new game's page.
 import { ROOM_GAMES, type RoomGameSlug } from "../../games/list";
 
 /** A game a room can move to: any with rooms (each has a TV screen too, see /tv). */
@@ -9,7 +9,7 @@ export function isSwitchGame(game: unknown): game is SwitchGame {
   return ROOM_GAMES.some((g) => g.slug === game);
 }
 
-/** Sent to everyone in a room once the host has moved it to another game: go to that game's room, with this code. */
+/** Sent to everyone once the host has switched the room's game, and to anyone on another game's page than the room's: go to this one. */
 export interface MovedMessage {
   type: "moved";
   game: SwitchGame;

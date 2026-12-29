@@ -101,7 +101,7 @@ export function TodaysPuzzles() {
 export function PlayWithFriends() {
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
-  useReadyRoom("slice");
+  useReadyRoom();
   const [createError, setCreateError] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);

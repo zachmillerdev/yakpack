@@ -42,6 +42,7 @@ Read the one for what you're changing:
 | `src/lib/data/`         | Lists more than one game uses: countries, presidents.                                                                 |
 | `src/lib/`              | Other small helpers. `apiTypes.ts` has the shapes of the API's answers, `pick.ts` the pick lists' matching.           |
 | `worker/index.ts`       | The server's routes, listed at the top. Rooms' are in `room-routes.ts`, dailies' in `daily-routes.ts`.                |
+| `worker/room.ts`        | The one Durable Object behind every room, whatever the game.                                                          |
 | `worker/room-server.ts` | What every game's room does the same. Each game's own rules are in `worker/<game>-room.ts`.                           |
 | `worker/daily.ts`       | What every Daily does the same. Each game's picking is in `worker/<game>-daily.ts`.                                   |
 | `worker/history.ts`     | Saving finished games, and reading them back.                                                                         |

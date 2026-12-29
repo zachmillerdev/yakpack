@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useArrivedByMove, useOpenedFrom } from "../../lib/rooms/GameSwitch";
 import { CODE_PATTERN } from "./protocol";
-import { loadName, loadTicket } from "./lib/storage";
+import { loadName, roomTickets } from "../../lib/rooms/tickets";
 import Home from "./components/Home";
 import Room from "./components/Room";
 import HelpSheet from "./components/HelpSheet";
@@ -34,7 +34,7 @@ export default function Ballpark() {
     if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
     // Already in this room (a refresh, or reopening the tab), or invited with a name saved from an earlier game:
     // go straight in.
-    const name = loadTicket(linkedCode)?.name ?? loadName();
+    const name = roomTickets.load(linkedCode)?.name ?? loadName();
     // With no name yet, the room gives you one ("Shy Yak"), to change in the lobby.
     return { kind: "room", code: linkedCode, name };
   });

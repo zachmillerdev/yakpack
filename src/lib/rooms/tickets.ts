@@ -1,4 +1,4 @@
-// The secret that lets a browser reconnect to a room as the same player, kept per game in localStorage.
+// The secret that lets a browser reconnect to a room as the same player, kept in localStorage.
 // Storage can be blocked, so every access is guarded.
 
 import { cleanName } from "./protocol";
@@ -31,14 +31,14 @@ function write(key: string, value: unknown): void {
   }
 }
 
-/** Tickets for one game's rooms, stored under `key` (like "ballpark:rooms"). */
+/** Tickets stored under `key`. */
 export function ticketStore(key: string): TicketStore {
   return {
     load: (code) => read<Record<string, RoomTicket>>(key, {})[code] ?? null,
     save: (code, ticket) => {
       const all = read<Record<string, RoomTicket>>(key, {});
       // Keep only a handful of recent rooms.
-      const recent = Object.fromEntries(Object.entries(all).slice(-4));
+      const recent = Object.fromEntries(Object.entries(all).slice(-7));
       write(key, { ...recent, [code]: ticket });
     },
     forget: (code) => {
@@ -48,6 +48,9 @@ export function ticketStore(key: string): TicketStore {
     },
   };
 }
+
+/** Every game's, so a player is still themselves when the room switches games. */
+export const roomTickets = ticketStore("rooms");
 
 /**
  * The room you last left in the middle of a game, under `key` (like "slice:left"), so the home screen can fill in
