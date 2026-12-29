@@ -6,6 +6,7 @@ import { FROM_FRIENDS, FROM_HOME, useFromState } from "../daily/useBackToDaily";
 import { ROOM_GAMES } from "../../games/list";
 import { MAX_PLAYERS as BETCHA_MAX } from "../../games/betcha/settings";
 import { LOGOS } from "./logos";
+import { readySwitch } from "./newRoom";
 import type { MovedMessage, SwitchGame } from "./switch";
 import ui from "../ui/ui.module.css";
 import styles from "./GameSwitch.module.css";
@@ -21,6 +22,7 @@ const TAKES: Partial<Record<SwitchGame, number>> = { betcha: BETCHA_MAX };
  */
 export function GameSwitch({
   current,
+  code,
   players,
   isHost,
   titleClass,
@@ -29,6 +31,8 @@ export function GameSwitch({
   onSwitch,
 }: {
   current: SwitchGame;
+  /** The room's code. */
+  code: string;
   /** How many are in the room, to say if a game's too small for them. */
   players: number;
   isHost: boolean;
@@ -41,6 +45,10 @@ export function GameSwitch({
   const [open, setOpen] = useState(false);
   const next = switching.find((m) => m.type === "switchGame")?.game;
   const game = ROOM_GAMES.find((g) => g.slug === current)!;
+  const pick = () => {
+    readySwitch(code);
+    setOpen(true);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -58,7 +66,7 @@ export function GameSwitch({
           <strong>{name ?? game.name}</strong>
         </p>
         {isHost && (
-          <button className={ui.btn} type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <button className={ui.btn} type="button" aria-haspopup="dialog" onClick={pick}>
             Change
           </button>
         )}

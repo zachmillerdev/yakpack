@@ -4,17 +4,19 @@ import { ROOM_GAMES, slugPattern, type RoomGameSlug } from "../src/games/list";
 import { CODE_PATTERN } from "../src/lib/rooms/protocol";
 import type { Env } from "./env";
 import { json, overLimit } from "./http";
-import { findRoom, openRoom, switchRooms } from "./room-codes";
+import { findRoom, openRoom, readyCode, switchRooms } from "./room-codes";
 import { USER_HEADER, currentUser } from "./session";
 
 const NEW_ROOM_PATH = new RegExp(`^/api/${slugPattern(ROOM_GAMES)}/rooms$`);
+const READY_PATH = new RegExp(`^/api/${slugPattern(ROOM_GAMES)}/rooms/ready$`);
 const JOIN_ROOM_PATH = new RegExp(`^/api/${slugPattern(ROOM_GAMES)}/rooms/([A-Za-z]+)/ws$`);
 
-/** Create a room with a fresh code. Retries a few times in the unlikely case a code is already in use. */
+/** Create a room with a fresh code, or the one the browser got ready (`?code=`) if it's still free. Retries a few times in the unlikely case a code is already in use. */
 async function createRoom(request: Request, env: Env, rooms: DurableObjectNamespace): Promise<Response> {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (await overLimit(env.ROOM_LIMITER, request)) return json({ error: "rate_limited" }, 429);
-  const code = await openRoom(rooms);
+  const ready = new URL(request.url).searchParams.get("code") ?? "";
+  const code = await openRoom(rooms, CODE_PATTERN.test(ready) ? { code: ready } : {});
   return code ? json({ code }) : json({ error: "no_code_available" }, 503);
 }
 
@@ -31,6 +33,14 @@ export async function roomRoutes(request: Request, env: Env, pathname: string): 
 
   const create = pathname.match(NEW_ROOM_PATH);
   if (create) return createRoom(request, env, switchRooms(env, create[1] as RoomGameSlug));
+
+  const ready = pathname.match(READY_PATH);
+  if (ready) {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    if (await overLimit(env.LOOKUP_LIMITER, request, "ready:")) return json({ error: "rate_limited" }, 429);
+    const code = await readyCode(switchRooms(env, ready[1] as RoomGameSlug));
+    return code ? json({ code }) : json({ error: "no_code_available" }, 503);
+  }
 
   const join = pathname.match(JOIN_ROOM_PATH);
   if (join) {

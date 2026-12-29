@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import DailyCard from "./DailyCard";
-import { newRoom } from "../../../lib/rooms/newRoom";
+import { newRoom, useReadyRoom } from "../../../lib/rooms/newRoom";
 import JoinRoom from "../../../lib/rooms/JoinRoom";
 import RecentGames from "../../../lib/ui/RecentGames";
 import { CODE_PATTERN, NAME_MAX_LENGTH, ROUND_OPTIONS, cleanName, type RoundCount } from "../protocol";
@@ -20,6 +20,7 @@ export default function Home({ message, onEnterRoom }: Props) {
   const [code, setCode] = useState(() => loadLeftRoom("ballpark:left"));
   const [error, setError] = useState<string | null>(message ?? null);
   const [creating, setCreating] = useState(false);
+  useReadyRoom("ballpark");
 
   // No name is fine: the room gives you one ("Shy Yak"), which you can change in the lobby.
   const needName = (): string => {

@@ -32,6 +32,7 @@ export function Lobby({
     <>
       <GameSwitch
         current="slice"
+        code={room.code}
         players={room.players.length}
         isHost={isHost}
         titleClass={styles.playersTitle}

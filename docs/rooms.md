@@ -23,7 +23,7 @@ The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection 
 - **Tell everyone first, then save.** Cloudflare holds back what a room sends until what it had already written is safely stored, about 20 ms. So `broadcast` comes before `save`, everywhere.
 - **Nobody waits for the database.** A finished game is saved with `saveFinished`: the final scores show at once, and the saved game's id (for the link to its results) comes in a later update. `onMessage`, `onWake` and `settle` can't be async, so nothing slow can creep in.
 - **Dead connections are noticed fast.** A phone's connection often dies without saying so, and the game is frozen until that's noticed. The browser checks every 8 seconds, on every tap and on coming back to the page, and gives up on an answer after 2 seconds on a quick connection, longer on a slow one (`patience.ts`). Then it reconnects and sends again whatever didn't get there.
-- Making a room, or switching games, takes about a second: Cloudflare checks the whole world the first time a code is used.
+- **Codes are got ready early.** The first use of a code takes most of a second, as Cloudflare checks the whole world for it. So a page with a button that makes a room gets a code ready as it opens (`useReadyRoom`; the TV's page, as each game is picked), and the host opening the Game bar's sheet does the same for the room's code in the other games (`readySwitch`). That makes no room: the code can still be taken, and then the room gets another. A new button that makes a room needs one too.
 
 ### Taps show at once
 

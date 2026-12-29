@@ -2,6 +2,7 @@
 // /api/* and the pages' link previews:
 //   POST /api/grade                       Think Twice: grades an answer with the Claude API (grade.ts)
 //   POST /api/:game/rooms                 Creates a room and returns its code (room-routes.ts)
+//   POST /api/:game/rooms/ready           Gets a code ready for a room about to be made, so making it is quick
 //   GET  /api/:game/rooms/:code/ws        Joins a room (WebSocket), handled by the game's Durable Object
 //   GET  /api/daily                       Today's daily in every game, whether you've played each, and your streak
 //   GET  /api/upcoming                    The coming dailies, for the nightly run (upcoming.ts)
