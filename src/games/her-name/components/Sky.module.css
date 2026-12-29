@@ -1,3 +1,4 @@
+/* The page's own background. */
 .sky {
-  background: linear-gradient(#ffd6ec, #ffe9f4 45%, #f3e4ff);
+  background: linear-gradient(180deg, #ffe3f1 0, #fff2f8 360px, #fffafd 100%);
 }

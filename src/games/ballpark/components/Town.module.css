@@ -1,3 +1,4 @@
+/* The page's own background. */
 .night {
-  background: linear-gradient(#050f0b, #0d251c 85%);
+  background: radial-gradient(ellipse 90% 45% at 50% -10%, rgba(255, 244, 214, 0.12), transparent 70%), #07130e;
 }
