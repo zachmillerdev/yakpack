@@ -2,6 +2,7 @@
 // big (several MB), so the browser fetches it only when a round needs it (loadAnimals); the Worker never uses it.
 // What counts is in docs/wildcard-matching.md: any name for the animal (Wikipedia redirects,
 // Wikidata's English names, the Latin name), plurals, and small typos in names people type.
+import { inPieces } from "../../lib/inPieces";
 import { categoryIndex, getCategory } from "./categories";
 import { nameTest, type NameTest } from "./nameRules";
 import { SUITS, TIERS, fameOfViews, tierOf, type Suit, type TierIndex } from "./settings";
@@ -110,18 +111,38 @@ const isSpelling = (name: string, card: string) => distance(name, normalizeName(
 /** A typo's two closest animals at the same distance: the most read wins only if it's read this many times more. */
 const TYPO_LEAD = 10;
 
+/** How many animals or names to index between chances to stop. */
+const STEP = 200;
+
+/** Index the list all at once (the page does it in pieces: loadAnimals). */
 export function parseAnimals(file: AnimalsFile): Animals {
+  const work = indexAnimals(file);
+  for (;;) {
+    const step = work.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** Indexes the list, stopping often: at once, it froze a slow phone for a second. */
+function* indexAnimals(file: AnimalsFile): Generator<void, Animals> {
   const rows = file.animals;
   const shown = file.shown ?? {};
   const also = file.also ?? {};
-  const all: Animal[] = rows.map(([id, title, views, , , categories], index) => ({
-    index,
-    id,
-    name: shown[index] ?? displayName(title),
-    views,
-    fame: file.fame[index] ?? fameOfViews(views),
-    suit: suitOf(categories),
-  }));
+  const all: Animal[] = [];
+  const byId = new Map<number, Animal>();
+  for (const [index, [id, title, views, , , categories]] of rows.entries()) {
+    const animal = {
+      index,
+      id,
+      name: shown[index] ?? displayName(title),
+      views,
+      fame: file.fame[index] ?? fameOfViews(views),
+      suit: suitOf(categories),
+    };
+    all.push(animal);
+    byId.set(id, animal);
+    if (index % STEP === 0) yield;
+  }
   const notTitled = new Set(file.notTitled);
   const words = new Set(file.words ?? []);
   const blocked = new Set(file.blocked);
@@ -131,15 +152,18 @@ export function parseAnimals(file: AnimalsFile): Animals {
   // Every name → its animal. Names were made unique by the build; a title counts too, unless it's in notTitled.
   const exact = new Map<string, number>();
   const latin = new Map<string, number>();
-  rows.forEach(([, title, , names, latinNames], i) => {
+  for (const [i, [, title, , names, latinNames]] of rows.entries()) {
     const own = normalizeName(displayName(title));
     if (!notTitled.has(i) && !exact.has(own)) exact.set(own, i);
     for (const n of names) if (!exact.has(n)) exact.set(n, i);
     for (const n of latinNames) if (!latin.has(n)) latin.set(n, i);
-  });
+    if (i % STEP === 0) yield;
+  }
   // For typos: names of 5+ letters by length (Latin names never take typos).
   const byLength = new Map<number, [string, number][]>();
+  let done = 0;
   for (const [name, i] of exact) {
+    if (done++ % STEP === 0) yield;
     if (name.length < 5) continue;
     let bucket = byLength.get(name.length);
     if (!bucket) byLength.set(name.length, (bucket = []));
@@ -312,12 +336,12 @@ export function parseAnimals(file: AnimalsFile): Animals {
     return match && match !== "unsure" ? all[match.i] : null;
   };
 
-  return { built: file.built, all, byId: new Map(all.map((a) => [a.id, a])), find, judge, answerFor, topIn, answersIn };
+  return { built: file.built, all, byId, find, judge, answerFor, topIn, answersIn };
 }
 
 let loading: Promise<Animals> | null = null;
 
-/** Fetch and index the list (once per page load; later calls share it). */
+/** Fetch and index the list, without holding up the page (once per page load; later calls share it). */
 export function loadAnimals(): Promise<Animals> {
   loading ??= import("./data/animals.json?url")
     .then(({ default: url }) => fetch(url))
@@ -325,7 +349,7 @@ export function loadAnimals(): Promise<Animals> {
       if (!res.ok) throw new Error(`Couldn't load the animals (${res.status})`);
       return res.json() as Promise<AnimalsFile>;
     })
-    .then(parseAnimals)
+    .then((file) => inPieces(indexAnimals(file)))
     .catch((err) => {
       loading = null; // Try again next time.
       throw err;
