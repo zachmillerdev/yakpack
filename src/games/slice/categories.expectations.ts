@@ -261,7 +261,7 @@ export const EXPECTATIONS: Record<string, Expectation> = {
     no: ["Stadium", "Wembley", "Camp Nou", "Rose Bowl", "Texas", "Alabama", "Field"],
   },
   "theme-parks": {
-    ok: { "magic kingdom": "Magic Kingdom", "disney world": "Magic Kingdom", disneyland: "Disneyland", "universal studios japan": "Universal Studios Japan", usj: "Universal Studios Japan", "universal japan": "Universal Studios Japan", "tokyo disneyland": "Tokyo Disneyland", "shanghai disneyland": "Shanghai Disneyland", chimelong: "Chimelong Ocean Kingdom", disneysea: "Tokyo DisneySea", "tokyo disneysea": "Tokyo DisneySea", "disney sea": "Tokyo DisneySea", epcot: "Epcot" },
+    ok: { "magic kingdom": "Magic Kingdom", "shanghai disney": "Shanghai Disneyland", "shanghai disney resort": "Shanghai Disneyland", "disney shanghai": "Shanghai Disneyland", "ocean kingdom": "Chimelong Ocean Kingdom", "california disneyland": "Disneyland", "disney world": "Magic Kingdom", disneyland: "Disneyland", "universal studios japan": "Universal Studios Japan", usj: "Universal Studios Japan", "universal japan": "Universal Studios Japan", "tokyo disneyland": "Tokyo Disneyland", "shanghai disneyland": "Shanghai Disneyland", chimelong: "Chimelong Ocean Kingdom", disneysea: "Tokyo DisneySea", "tokyo disneysea": "Tokyo DisneySea", "disney sea": "Tokyo DisneySea", epcot: "Epcot" },
     no: ["Disney", "Universal Studios", "Universal", "Tokyo Disney", "Disneyland Paris", "Animal Kingdom", "Six Flags", "Kingdom", "Universal Studios Florida"],
   },
   "visited-art-museums": {
