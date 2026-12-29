@@ -91,7 +91,7 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
     return { ...base, proved: 0, tried: 0, called: 0, bets: 0 };
   }
 
-  /** Joining mid-game: they can bet on this face-off, and face everyone in this round and the ones after it. */
+  /** Joining mid-game: they can bet on this face-off, then play in this round and the ones after it. */
   protected onJoined(player: Player): void {
     const room = this.room!;
     if (room.phase === "lobby" || room.phase === "over") return;
@@ -314,6 +314,8 @@ export class BetchaRoom extends RoomServer<Player, Room, ClientMessage> {
   /** A category for each face-off that hasn't one: those not played in this room yet first, in a random order. */
   private pickCategories(): void {
     const room = this.room!;
+    // (Someone joining can leave fewer face-offs than before: a 5th player makes it two each.)
+    room.categories.length = Math.min(room.categories.length, room.schedule.length);
     const ids = CATEGORIES.map((c) => c.id).filter((id) => !room.categories.includes(id));
     const fresh = shuffle(ids.filter((id) => !room.asked.includes(id)));
     const old = shuffle(ids.filter((id) => room.asked.includes(id)));

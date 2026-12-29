@@ -15,7 +15,7 @@ type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string;
 
 /**
  * Betcha: two players face off over a category, bidding how many they can name, until one says "Prove it!". Rooms
- * only (2 to 4 players). The address is /betcha, or /betcha?room=CODE while you're in a room.
+ * only (2 to 8 players). The address is /betcha, or /betcha?room=CODE while you're in a room.
  */
 export default function Betcha() {
   useDocumentTitle("Betcha · Yak Pack", "/icons/betcha.svg");

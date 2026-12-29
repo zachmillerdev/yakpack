@@ -52,7 +52,8 @@ export function Betting({ room, fo, you, send }: Ctx) {
       {mine && <YourBet room={room} fo={fo} you={you} />}
       {!betting && (
         <p className={styles.waiting}>
-          {watching.map((p) => p.name).join(" and ")} {watching.length > 1 ? "are" : "is"} betting…
+          {watching.length > 2 ? `${watching.length} players` : watching.map((p) => p.name).join(" and ")}{" "}
+          {watching.length > 1 ? "are" : "is"} betting…
         </p>
       )}
       <p className={styles.small}>

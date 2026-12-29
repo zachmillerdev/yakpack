@@ -5,11 +5,13 @@
 /** Its address (/betcha) and its name for rooms. */
 export const GAME = "betcha";
 
-/** A room holds 2 to 4 players: a face-off needs two, and with four, a round is already 6 face-offs. */
+/** A room holds 2 to 8 players: a face-off needs two. */
 export const MIN_PLAYERS = 2;
-export const MAX_PLAYERS = 4;
+export const MAX_PLAYERS = 8;
+/** With this many players, each faces two others a round. With fewer, everyone faces everyone. */
+export const TWO_EACH_FROM = 5;
 
-/** How many rounds a game is (a round: everyone faces everyone once), and the minutes to name them. */
+/** How many rounds a game is, and the minutes to name them. */
 export const ROUND_COUNTS = [1, 2, 3] as const;
 export const NAME_MINUTES = [1, 2, 3] as const;
 

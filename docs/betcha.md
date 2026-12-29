@@ -2,7 +2,7 @@
 
 Rooms, TVs, switching games and names work the same in every game: [rooms.md](rooms.md).
 
-Rooms only, 2 to 4 players (Start stays off with 1). A game is 1, 2 or 3 rounds, and a round is every pair facing off once (`schedule.ts`; the next round swaps who bids first). Each face-off, in `BetchaRoom` (`worker/betcha-room.ts`), which keeps every deadline:
+Rooms only, 2 to 8 players (Start stays off with 1). A game is 1, 2 or 3 rounds (`schedule.ts`). With 2 to 4 players, a round is every pair facing off once, and the next round swaps who bids first. With 5 or more (`TWO_EACH_FROM`) that's too many (28 with 8), so each player faces two others a round, bidding first against one of them: a round is as many face-offs as players. Later rounds bring new opponents (over 3 rounds everyone meets, except with 8, where each meets 6 of the other 7), and nobody plays two in a row. Each face-off, in `BetchaRoom` (`worker/betcha-room.ts`), which keeps every deadline:
 
 ## 1. Intro
 
@@ -38,4 +38,4 @@ The judge is the host, or when the host is naming, the first player sitting out,
 
 Phones show everything, so a TV isn't needed. A TV (`components/Tv.tsx`) shows the same steps big and tells the room once its result has played (`revealDone`); the host's Next waits for that, or for 5 seconds after it should have. The room's sounds play on the TV, or on every phone without one; your turn and your answers' sounds are always on your phone.
 
-Someone who joins mid-game sits the face-off that's on out, so they can bet on it, then faces everyone in that round and each one after it (`withNewcomer` in `schedule.ts`): the game gets longer. A face-off with a player who's left is skipped, and games aren't saved.
+Someone who joins mid-game sits the face-off that's on out, so they can bet on it, then plays in that round and each one after it (`withNewcomer` in `schedule.ts`). With up to 4 players they face everyone, so the game gets longer. Once that makes 5 or more, they face two others: in the round that's on they step in between a pair still to play (Ann vs Bob becomes Ann vs them and them vs Bob), and the rounds after it are drawn up again for everyone here. A face-off with a player who's left is skipped, and games aren't saved.

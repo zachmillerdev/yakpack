@@ -7,7 +7,7 @@ Yak Pack, a herd of games for curious minds, live at [yakpack.fun](https://yakpa
 | Slice: name the biggest slices of the pie                           | `/slice`       | Yes   | Up to 8 | [docs/slice.md](docs/slice.md)             |
 | Ballpark: guess the number, scored on how close you get             | `/ballpark`    | Yes   | Up to 8 | [docs/ballpark.md](docs/ballpark.md)       |
 | Dibs: find words in a letter grid                                   | `/dibs`        | Yes   | Up to 8 | [docs/dibs.md](docs/dibs.md)               |
-| Betcha: bid on how many you can name, then prove it                 | `/betcha`      | No    | 2 to 4  | [docs/betcha.md](docs/betcha.md)           |
+| Betcha: bid on how many you can name, then prove it                 | `/betcha`      | No    | 2 to 8  | [docs/betcha.md](docs/betcha.md)           |
 | Hivemind: say what your friends will say, and bet on it             | `/hivemind`    | No    | 3 to 8  | [docs/hivemind.md](docs/hivemind.md)       |
 | Wildcard: name an animal that fits; the less known, the more points | `/wildcard`    | Yes   | Up to 8 | [docs/wildcard.md](docs/wildcard.md)       |
 | Her name: how many women can you name?                              | `/her-name`    | Yes   | No      | [docs/her-name.md](docs/her-name.md)       |

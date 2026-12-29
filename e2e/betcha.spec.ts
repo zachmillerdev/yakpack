@@ -178,6 +178,47 @@ test("someone who joins mid-game bets on the face-off that's on, then plays", as
   await expect(phones[2]!.getByText(/^Face-off 2 of 3/)).toBeVisible();
 });
 
+test("five players face two others each in a round, and all fit on the TV", async ({ browser }) => {
+  const names = ["Ann", "Bob", "Cy", "Dana", "Eli"];
+  const tv = await newPlayer(browser);
+  await tv.setViewportSize({ width: 1280, height: 720 });
+  // The TV hears of 8 players at the end: the most there can be.
+  await tv.routeWebSocket(/\/api\/betcha\//, (ws) => {
+    ws.connectToServer().onMessage((message) => {
+      const msg = String(message).startsWith("{") ? JSON.parse(String(message)) : null;
+      if (msg?.type !== "state" || msg.room.phase === "lobby") return ws.send(message);
+      const { players } = msg.room;
+      for (let i = players.length; i < 8; i++) players.push({ ...players[0], id: `p${i}`, name: `P${i + 1}`, isHost: false, color: i });
+      msg.room.phase = "over";
+      ws.send(JSON.stringify(msg));
+    });
+  });
+  await tv.goto("/tv");
+  await tv.getByRole("button", { name: "Betcha" }).click();
+  const code = (await tv.getByText(/^[A-Z]{4}$/).textContent())!;
+  const phones: Page[] = [];
+  for (const name of names) {
+    const phone = await newPlayer(browser);
+    phones.push(phone);
+    await phone.goto("/betcha");
+    await phone.getByLabel("Your name").fill(name);
+    await phone.getByLabel("Join with a code").fill(code);
+    await phone.getByRole("button", { name: "Join" }).click();
+    await expect(phone.getByText(`Players (${phones.length}/8)`)).toBeVisible();
+  }
+  await expect(phones[0]!.getByText("Everyone faces two others a round.")).toBeVisible();
+  await allReady(...phones);
+  for (const phone of phones) await expect(phone.getByText(/^Face-off 1 of 5/)).toBeVisible({ timeout: 10_000 });
+
+  const rows = tv.getByRole("listitem");
+  await expect(rows).toHaveCount(8);
+  for (const row of await rows.all()) await expect(row).toBeInViewport({ ratio: 1 });
+  // Under the winner's name, not over it.
+  const title = (await tv.getByRole("heading").boundingBox())!;
+  expect((await rows.first().boundingBox())!.y).toBeGreaterThan(title.y + title.height);
+  expect(title.y).toBeGreaterThan(0);
+});
+
 test("long names in a face-off don't run into each other on a narrow phone", async ({ browser }) => {
   const ann = await newPlayer(browser);
   const bob = await newPlayer(browser);

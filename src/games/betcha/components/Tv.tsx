@@ -189,7 +189,7 @@ function TvBidding({ room, fo }: { room: RoomView; fo: Faceoff }) {
       </div>
       <Bar deadline={fo.deadline} seconds={BID_SECONDS} color={colorOf(who(room, fo.turn))} />
       <p className={tv.foot}>
-        {watchers.length > 0 && `${watchers.map((p) => p.name).join(" and ")}: get your bets ready`}
+        {watchers.length > 0 && `${watchers.length > 2 ? "Everyone else" : watchers.map((p) => p.name).join(" and ")}: get your bets ready`}
         {watchers.length > 0 && next && " · "}
         {next && `Up next: ${who(room, next.a)?.name} vs ${who(room, next.b)?.name}`}
       </p>
@@ -462,7 +462,10 @@ function TvFinal({ room }: { room: RoomView }) {
       <h2 className={`${tv.title} ${tv.winner}`}>
         {!top || top.score <= 0 ? "Game over!" : tie ? "It's a tie! 🎉" : `${top.name} wins! 🎉`}
       </h2>
-      <ol className={tv.standings}>
+      <ol
+        className={`${tv.standings} ${ranked.length > 4 ? tv.standingsWide : ""}`}
+        style={{ "--rows": Math.ceil(ranked.length / 2) } as CSSProperties}
+      >
         {ranked.map((p, i) => {
           if (i === 0 || p.score !== ranked[i - 1].score) place = i;
           return (
