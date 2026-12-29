@@ -1,4 +1,4 @@
-// The standings in a Wildcard room, after each round and at the end.
+// The standings in a Wildcard room: after each round on a TV, and at the end everywhere.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { RoomView } from "../protocol";

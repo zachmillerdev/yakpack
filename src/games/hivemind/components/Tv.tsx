@@ -14,11 +14,11 @@ import TimerBar from "../../../lib/ui/TimerBar";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Hivemind.module.css";
 import tv from "./Tv.module.css";
-import { ReadyMark, ReadyScore, TvReady } from "../../../lib/rooms/Ready";
+import { ReadyMark, TvReady } from "../../../lib/rooms/Ready";
 import HostCrown from "../../../lib/rooms/HostCrown";
-import { Climb } from "./Climb";
+import { Climb, useAfterReveal, useFinal } from "./Climb";
 import Meadow from "./Meadow";
-import { Dot, Givers, GroupText, groupsOf, list, missedBy, rightLine, waitingFor } from "./roomParts";
+import { Dot, Givers, GroupText, groupsOf, list, missedBy, waitingFor } from "./roomParts";
 
 interface Props {
   code: string;
@@ -29,6 +29,7 @@ interface Props {
 export default function HivemindTv({ code, onExit, onMoved }: Props) {
   const { room, status, error, moved } = useRoomScreen(code);
   useHivemindSounds(room, null);
+  const afterReveal = useAfterReveal(room);
   useEffect(() => {
     if (moved) onMoved(moved);
   }, [moved, onMoved]);
@@ -73,7 +74,7 @@ export default function HivemindTv({ code, onExit, onMoved }: Props) {
             {!room.players.find((p) => p.isHost)?.connected && <p className={tv.foot}>{waitingFor(room)}</p>}
           </div>
         )}
-        {room.phase === "over" && <TvFinal room={room} />}
+        {room.phase === "over" && <TvFinal room={room} climbs={afterReveal} />}
       </TvStage>
     </>
   );
@@ -149,32 +150,13 @@ function TvReveal({ room }: { room: RoomView }) {
   );
 }
 
-function TvFinal({ room }: { room: RoomView }) {
-  const ranked = [...room.players].sort((a, b) => b.score - a.score);
-  const top = ranked[0];
-  const tie = ranked.length > 1 && ranked[1]!.score === top?.score;
-  let place = 0;
+/** The last round's points go up, then who won. */
+function TvFinal({ room, climbs }: { room: RoomView; climbs: boolean }) {
+  const { title, rows } = useFinal(room, null, climbs);
   return (
-    <div className={tv.center}>
-      <h2 className={tv.title}>{!top || top.score <= 0 ? "Game over!" : tie ? "It's a tie! 🎉" : `${top.name} wins! 🎉`}</h2>
-      <ol className={`${tv.standings} ${ranked.length > 4 ? tv.two : ""}`}>
-        {ranked.map((p, i) => {
-          if (i === 0 || p.score !== ranked[i - 1]!.score) place = i;
-          return (
-            <li key={p.id} style={{ animationDelay: `${0.3 + i * 0.15}s` }}>
-              <span className={styles.place}>{place + 1}</span>
-              <Dot player={p} />
-              <span>
-                {p.name}
-                <small>{rightLine(room, p)}</small>
-              </span>
-              <ReadyScore check={room.ready} id={p.id}>
-                <b>{p.score}</b>
-              </ReadyScore>
-            </li>
-          );
-        })}
-      </ol>
+    <div className={`${tv.center} ${tv.climb}`}>
+      <h2 className={tv.title}>{title}</h2>
+      {rows}
       <TvReady room={room} className={tv.foot} />
     </div>
   );

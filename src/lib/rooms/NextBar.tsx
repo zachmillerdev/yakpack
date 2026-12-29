@@ -19,7 +19,7 @@ export function useSettled(): boolean {
 
 /**
  * Under a round's answers and its standings: the host's button to move on, and who everyone else is waiting for. On a
- * phone it stays at the bottom of the screen. Give each screen's its own `key`, so it settles again.
+ * phone it's always at the bottom of the screen. Give each screen's its own `key`, so it settles again.
  */
 export default function NextBar({
   room,

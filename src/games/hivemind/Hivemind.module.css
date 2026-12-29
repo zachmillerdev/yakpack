@@ -697,34 +697,6 @@
 
 /* ── Scores ───────────────────────────────────────────────────────────── */
 
-.standings {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-}
-.standings li {
-  display: grid;
-  grid-template-columns: 22px 12px 1fr auto;
-  align-items: center;
-  gap: 8px;
-  --score-width: 1.5em;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
-  font-weight: 600;
-}
-.standings li.you {
-  border-radius: 10px;
-  background: var(--amber-soft);
-}
-.standings li:last-child {
-  border-bottom: 0;
-}
-.standings small {
-  display: block;
-  font-weight: 500;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
 .place {
   font: 500 0.85rem var(--f-mono);
   color: var(--muted);
@@ -800,6 +772,28 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+/* The final standings: a tick by each score, and how many a player got right. */
+.climbFinal li {
+  --score-width: 1.6em;
+  grid-template-columns: 16px 12px minmax(0, 1fr) auto auto;
+  gap: 6px;
+}
+.climbFinal small {
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+/* A match, in the winner's place until the points are in. */
+.finalSaid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  animation: rise 0.35s ease-out both;
+}
+.finalSaid .times {
+  flex: none;
+}
 .winner {
   margin: 0;
   font: 600 clamp(1.5rem, 7vw, 1.9rem) / 1.15 var(--f-display);
@@ -868,7 +862,8 @@
 @media (prefers-reduced-motion: reduce) {
   .groups > li,
   .tile,
-  .climbSaid > span {
+  .climbSaid > span,
+  .finalSaid {
     animation: none;
   }
   .climb li {

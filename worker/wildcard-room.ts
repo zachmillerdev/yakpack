@@ -4,7 +4,7 @@
 // The rules: a category a round ("Bird of prey"), picked by the Daily's five slots in turn (roomCategories). Everyone
 // names one animal; each phone judges its own answers (the animal list is only in the browser) and sends the first that
 // counts, with its points. Answers stay hidden (only who has answered shows) until everyone's in or time's up. Then the
-// reveal: the cards flip, lowest points first, on every phone or on the TV, and the standings. The host moves on; after
+// reveal: the cards flip, lowest points first, on every phone or on the TV (which has standings too). The host moves on; after
 // the last round, the final standings, which are saved.
 import type { Answer, BestAnswer, ClientMessage, Phase, RoomView, Settings } from "../src/games/wildcard/protocol";
 import { ANSWER_POINTS, ANSWER_SECONDS, GAME, isSuit, MAX_PLAYERS, ROUND_COUNTS } from "../src/games/wildcard/settings";

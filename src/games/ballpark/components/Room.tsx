@@ -6,7 +6,7 @@ import { useBallparkSounds } from "../lib/useSounds";
 import { useTicks } from "../../../lib/useTicks";
 import QuestionCard from "./QuestionCard";
 import RevealPanel from "./RevealPanel";
-import Standings from "./Standings";
+import Players from "./Players";
 import Medal, { medalPlaces } from "../../../lib/ui/Medal";
 import { LOW_TIME_SHARE } from "../../../lib/ui/TimerBar";
 import { RoundPicker } from "./Home";
@@ -171,12 +171,10 @@ function Lobby({ room, you, isHost, send, pending }: PhaseProps & { pending: Pen
         {!room.daily && <TvCard screens={room.screens} isHost={isHost} onDrop={() => send({ type: "dropScreens" })} />}
       </section>
 
-      <Standings
+      <Players
         players={room.players}
         you={you}
         title={`Players (${room.players.length}/${MAX_PLAYERS})`}
-        lobby
-        ready={room.ready}
         rowEnd={{ you, isHost, ready: room.ready, friends, onRemove: (playerId) => send({ type: "kick", playerId }) }}
         onRename={room.daily ? undefined : (name) => send({ type: "rename", name })}
       />
@@ -261,18 +259,24 @@ function QuestionPhase({ room, send }: Pick<PhaseProps, "room" | "send">) {
   );
 }
 
+type Question = NonNullable<RoomView["question"]>;
+const countLabelOf = (question: Question) => resolveQuestion(question.id)?.countLabel ?? question.countLabel;
+
+/** Everyone in the room gets a row, so the table is the full scoreboard. */
+const rowsOf = (room: RoomView, you: string | null) =>
+  room.players.map((p) => {
+    const r = room.reveal?.results.find((x) => x.playerId === p.id);
+    return { id: p.id, name: p.name, guess: r?.guess ?? null, pick: r?.pick, points: r?.points ?? 0, total: p.score, isYou: p.id === you };
+  });
+
 function RevealPhase({ room, you, isHost, send, pending }: PhaseProps & { pending: Pending }) {
   const reveal = room.reveal!;
   const question = room.question!;
-  const countLabel = resolveQuestion(question.id)?.countLabel ?? question.countLabel;
+  const countLabel = countLabelOf(question);
   const last = room.round + 1 >= room.totalRounds;
   const tv = room.screens > 0;
   const standings = room.standings === "on" && !tv;
-  // Everyone in the room gets a row, so the table is the full scoreboard.
-  const rows = room.players.map((p) => {
-    const r = reveal.results.find((x) => x.playerId === p.id);
-    return { id: p.id, name: p.name, guess: r?.guess ?? null, pick: r?.pick, points: r?.points ?? 0, total: p.score, isYou: p.id === you };
-  });
+  const rows = rowsOf(room, you);
   const mine = rows.find((r) => r.isYou);
 
   return (
@@ -338,7 +342,19 @@ function Final({ room, you, send }: PhaseProps) {
         </h2>
         <ReadyBar className={styles.startRow} room={room} you={you} send={send} again />
       </section>
-      <Standings players={room.players} you={you} title="Final standings" medals ready={room.ready} />
+      {/* With the last question's guesses, which show nowhere else. */}
+      {room.question && (
+        <RoundStandings
+          rows={rowsOf(room, you)}
+          unit={room.question.unit}
+          countLabel={countLabelOf(room.question)}
+          pickKind={room.question.pick}
+          round={room.round}
+          totalRounds={room.totalRounds}
+          final
+          ready={room.ready}
+        />
+      )}
     </>
   );
 }

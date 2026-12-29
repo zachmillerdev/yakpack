@@ -134,24 +134,22 @@ button.ghost.ghost[class] {
   color: #fff;
 }
 
-.wide {
-  width: 100%;
-}
-
 .small {
   padding: 8px 14px;
   font-size: 0.9rem;
 }
 
-.waiting {
-  width: fit-content;
-  margin: 0 auto;
-  padding: 4px 16px;
-  border-radius: 999px;
-  background: var(--field);
-  text-align: center;
-  color: var(--mint);
-  font-weight: 600;
+/* On a computer, "Waiting for…" is straight on the felt: solid, to be read over the jungle. (A phone's bar is.) */
+@media (min-width: 681px) and (min-height: 481px) {
+  .nextBar p {
+    width: fit-content;
+    margin: 0 auto;
+    padding: 4px 16px;
+    border-radius: 999px;
+    background: var(--field);
+    color: var(--mint);
+    font-weight: 600;
+  }
 }
 
 .watchTv {
@@ -195,11 +193,6 @@ button.ghost.ghost[class] {
 
   .play .seat {
     width: 118px;
-  }
-
-  .play .wide {
-    width: 280px;
-    align-self: center;
   }
 }
 
@@ -471,23 +464,10 @@ button.ghost.ghost[class] {
   overflow-wrap: break-word;
   hyphens: manual;
 }
-/* On a phone: no room for the answers or the place change, and 8 rows fit. */
+/* On a phone, 8 rows fit. */
 @media (max-width: 520px) {
   .standings {
     gap: 5px;
-  }
-  .withAnswers {
-    grid-template-columns: 1.4em minmax(0, 1fr) 3em 3em;
-    column-gap: 6px;
-  }
-  .withAnswers li {
-    grid-template-columns: 1.4em minmax(0, 1fr) 3em 3em;
-    column-gap: 6px;
-    padding: 5px 10px;
-  }
-  .withAnswers .answer,
-  .withAnswers .move {
-    display: none;
   }
 }
 

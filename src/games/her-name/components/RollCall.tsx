@@ -9,6 +9,7 @@ import { pickTagNames, saveTagNames } from "../lib/cardNames";
 import NamingBox, { NamedList, TierBadge, lifespan } from "./NamingBox";
 import { preloadMusic, startMusic, stopMusic } from "../../../lib/sound";
 import RoomFooter from "../../../lib/rooms/RoomFooter";
+import BusyButton from "../../../lib/ui/BusyButton";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
@@ -19,6 +20,8 @@ interface Progress {
   phase: "intro" | "play" | "over";
   /** When the current round's time runs out. The clock keeps going if you leave. */
   endsAt: number | null;
+  /** The current round ended with Give up, not the clock. */
+  gaveUp?: boolean;
   /** Each round's women, by id, in the order named. */
   named: number[][];
 }
@@ -83,6 +86,8 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
   const [error, setError] = useState<string | null>(null);
   /** The last round's save: null while it's on its way. */
   const [saving, setSaving] = useState<"failed" | "saved" | null>(null);
+  /** On the way to the results. */
+  const [leaving, setLeaving] = useState(false);
   const setProgress = useCallback(
     (p: Progress | null) => {
       saveProgress(day, p);
@@ -118,7 +123,7 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
   }, [day, onFinished, setProgress]);
 
   const startRound = useCallback(
-    (p: Progress, round: number) => setProgress({ ...p, round, phase: "play", endsAt: Date.now() + ROUND_SECONDS * 1000 }),
+    (p: Progress, round: number) => setProgress({ ...p, round, phase: "play", endsAt: Date.now() + ROUND_SECONDS * 1000, gaveUp: false }),
     [setProgress],
   );
 
@@ -176,8 +181,10 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
   const named = womenOf(women, progress.named[progress.round]);
   const last = progress.round === progress.categories.length - 1;
   const level = levelOf(progress.categories[progress.round]);
+  // This screen stays until the results are here.
   const finish = () => {
-    setProgress(null);
+    setLeaving(true);
+    saveProgress(day, null);
     onFinished();
   };
   const top = (
@@ -250,7 +257,11 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
                   {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
                 </span>
                 {/* Out of names: end the round now instead of waiting out the clock. */}
-                <button className={styles.giveUp} type="button" onClick={() => setProgress({ ...progress, endsAt: Date.now() - 1000 })}>
+                <button
+                  className={styles.giveUp}
+                  type="button"
+                  onClick={() => setProgress({ ...progress, endsAt: Date.now() - 1000, gaveUp: true })}
+                >
                   Give up
                 </button>
               </div>
@@ -303,7 +314,7 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
     <div className={`${styles.wrap} ${styles.full}`}>
       {top}
       <section className={`${ui.panel} ${styles.center}`}>
-        <span className={styles.kicker}>Time's up!</span>
+        <span className={styles.kicker}>{progress.gaveUp ? "Round over" : "Time's up!"}</span>
         <p className={styles.bigScore}>{pointsOf(named)} points</p>
         <p className={ui.muted}>
           {named.length} named · {category?.title}
@@ -334,9 +345,10 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
       {last ? (
         <>
           {saving === "failed" && <p className={ui.error}>Couldn't save your roll call. Check your connection.</p>}
-          <button
+          <BusyButton
             className={`${ui.btn} ${ui.primary} ${styles.go}`}
             type="button"
+            busy={leaving}
             disabled={saving === null}
             onClick={() => {
               if (saving === "failed") {
@@ -346,7 +358,7 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
             }}
           >
             {saving === null ? "Saving…" : saving === "failed" ? "Try again" : "See your results"}
-          </button>
+          </BusyButton>
         </>
       ) : (
         <button

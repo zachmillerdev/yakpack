@@ -70,11 +70,23 @@ test("plays today's Daily roll call to its results", async ({ page }) => {
     for (const n of [first, second]) await expect(page.getByRole("listitem").filter({ hasText: n })).toBeVisible();
 
     await page.getByRole("button", { name: "Give up" }).click();
-    await expect(page.getByText("Time's up!")).toBeVisible();
+    await expect(page.getByText("Round over")).toBeVisible();
     await expect(page.getByText(/^2 named · /)).toBeVisible();
   }
 
+  // The round stays up until the results are here, however long they take.
+  let show = () => {};
+  const held = new Promise<void>((ok) => (show = ok));
+  await page.route(/\/api\/her-name\/daily\/[\d-]+\/results/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  const asked = page.waitForRequest(/\/api\/her-name\/daily\/[\d-]+\/results/);
   await page.getByRole("button", { name: "See your results" }).click();
+  await asked;
+  await expect(page.getByText("Round over")).toBeVisible();
+  await expect(page.getByRole("button", { name: "See your results" })).toBeDisabled();
+  show();
   // Desktop and phone play the same day, so whoever finishes second gets a Top %.
   await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
   await page.goto("/her-name");
@@ -101,7 +113,7 @@ test("a page older than one of the day's categories reloads, then saves the roun
   for (let round = 0; round < 2; round++) {
     if (round > 0) await page.getByRole("button", { name: "Start round 2" }).click();
     await page.getByRole("button", { name: "Give up" }).click();
-    await expect(page.getByText("Time's up!")).toBeVisible();
+    await expect(page.getByText("Round over")).toBeVisible();
   }
   expect((await finished).status()).toBe(200);
   expect(saves).toBe(2);

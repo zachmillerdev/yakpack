@@ -1,4 +1,4 @@
-// What a round ends with, for 8 players: the answers, then the standings, each whole on one screen with the host's button
+// What a round and a game end with, for 8 players: the answers, then the standings, each whole on one screen with the host's button
 // under it, on a small phone and a computer. The page is real, but the room is made up here (nothing reaches the server),
 // so what's on screen is the same every time, and long.
 import { expect, type Browser, type Page } from "@playwright/test";
@@ -24,8 +24,9 @@ const players = NAMES.map((name, i) => ({
 }));
 const shared = { code: "ABCD", players, deadline: null, gameId: null, ready: null, screens: 0 };
 
-/** A room at the end of a round, as one of its players (the host is the first). Next takes it to its standings. */
-async function open(browser: Browser, game: string, room: object, you = "p0") {
+/** A room at the end of a round, as one of its players (the host is the first). Each Next takes it to the next of `screens`. */
+async function open(browser: Browser, game: string, room: object, you = "p0", screens: object[] = [{ standings: "on" }]) {
+  const later = [...screens];
   const phone = test.info().project.name === "phone";
   const page = await newPlayer(browser, { viewport: phone ? { width: 375, height: 667 } : { width: 1280, height: 800 } });
   await page.routeWebSocket(/\/ws\?/, (ws) => {
@@ -33,7 +34,7 @@ async function open(browser: Browser, game: string, room: object, you = "p0") {
     ws.onMessage((data) => {
       if (data === "ping") return ws.send("pong");
       const message = JSON.parse(String(data)) as { type: string; seq?: number };
-      if (message.type === "next") tell({ type: "state", you, room: { ...room, standings: "on" } });
+      if (message.type === "next") tell({ type: "state", you, room: { ...room, ...later.shift() } });
       tell({ type: "done", seq: message.seq, ok: true });
     });
     tell({ type: "welcome", playerId: you, token: "token" });
@@ -55,6 +56,10 @@ async function fits(page: Page, screen: string, bar: string) {
   expect.soft(at.hidden, `${screen}: px of it out of sight`).toBeLessThanOrEqual(0);
   await checkLayout(page, screen);
 }
+
+/** The end of a game: whole on a phone, above the bar with Play again. (On a computer, that's under who won.) */
+const endFits = (page: Page, screen: string, bar: string) =>
+  test.info().project.name === "phone" ? fits(page, screen, bar) : checkLayout(page, screen);
 
 /** The answers, then the standings with everyone on them. */
 async function twoScreens(page: Page, next: string) {
@@ -160,7 +165,35 @@ test("Slice: a category's answers, then its standings", async ({ browser }) => {
   await fits(await open(browser, "slice", { ...slice, category: { ...slice.category, title, answers } }), "Long answers", "See standings");
 });
 
-test("Hivemind: matching answers, for the host and everyone else", async ({ browser }) => {
+/** Everyone's in the room for another game. */
+const over = { standings: null, ready: { min: 2, ready: ids.slice(1, 4), waiting: [ids[0]!, ...ids.slice(4)], startsAt: null } };
+
+test("Ballpark: the final standings, with the last question's guesses", async ({ browser }) => {
+  const page = await open(browser, "ballpark", { ...ballpark, ...over, phase: "finished", round: 4 });
+  await expect(page.getByRole("heading", { name: "You win!" })).toBeVisible();
+  for (const name of NAMES) await expect(page.getByRole("table").getByText(name, { exact: true })).toBeVisible();
+  await expect(page.getByRole("table").getByRole("img", { name: "Ready", exact: true })).toHaveCount(3);
+  await endFits(page, "Final", "3 of 8 ready");
+});
+
+test("on a phone, the button's in the same place on every screen", async ({ browser }) => {
+  test.skip(test.info().project.name !== "phone", "It's under the card on a computer.");
+  // Two players, so no screen's long enough to push it there.
+  const two = { players: players.slice(0, 2), reveal: { ...ballpark.reveal!, results: ballpark.reveal!.results.slice(0, 2) } };
+  const end = { ...over, phase: "finished", ready: { min: 2, ready: [], waiting: ids.slice(0, 2), startsAt: null } };
+  const page = await open(browser, "ballpark", { ...ballpark, ...two }, "p0", [{ standings: "on" }, end]);
+  const bottoms: number[] = [];
+  for (const name of ["See standings", "Next question", "Play again"]) {
+    const button = page.getByRole("button", { name });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    const box = (await button.boundingBox())!;
+    bottoms.push(Math.round(box.y + box.height));
+    if (name !== "Play again") await button.click();
+  }
+  expect(bottoms).toEqual([655, 655, 655]);
+});
+
+test("Hivemind: matching answers, for the host and everyone else, then the final scores", async ({ browser }) => {
   const said = ["Peanut butter", "Peanut butter", "Strawberries", "Jam", "Grape jelly", "Chocolate spread", "Honey", "Bananas"];
   const hivemind: HivemindRoom = {
     ...shared,
@@ -180,6 +213,15 @@ test("Hivemind: matching answers, for the host and everyone else", async ({ brow
   };
   await fits(await open(browser, "hivemind", hivemind), "The host's tiles", "Done");
   await fits(await open(browser, "hivemind", hivemind, "p1"), "Everyone else's", "Samantha is matching answers");
+  // The last round's points go up on the final scores, and nothing says who won until they have.
+  const end = await open(browser, "hivemind", { ...hivemind, index: 4 }, "p0", [{ ...over, phase: "over" }]);
+  await end.getByRole("button", { name: "Final scores" }).click();
+  await expect(end.getByRole("heading", { name: "Peanut butter ×2" })).toBeVisible();
+  await expect(end.getByText("You win")).toBeHidden();
+  await endFits(end, "Points going up", "3 of 8 ready");
+  await expect(end.getByRole("heading", { name: "You win! 🎉" })).toBeVisible();
+  await expect(end.getByRole("listitem").first()).toContainText("1 of 5 right");
+  await endFits(end, "Final scores", "3 of 8 ready");
 });
 
 test("Dibs: the final standings", async ({ browser }) => {

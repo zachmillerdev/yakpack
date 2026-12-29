@@ -1,4 +1,4 @@
-// Hivemind's sound effects. The room's (a round starting, the end of the game) play on the TV when there is one, or on
+// Hivemind's sound effects. (The points going up, and the winner, play theirs as they show: Climb.tsx.) The room's play on the TV when there is one, or on
 // every phone without one. Whether you scored is always on your phone.
 import { useEffect, useRef } from "react";
 import { play, prepare } from "../../../lib/sound";
@@ -14,7 +14,6 @@ export function useHivemindSounds(room: RoomView | null, you: string | null): vo
     if (!room || !was || (room.phase === was.phase && room.index === was.index)) return;
     const loud = !you || room.screens === 0;
     if (room.phase === "round" && loud) play("start");
-    else if (room.phase === "over" && loud) play("winner");
     else if (room.phase === "reveal") {
       if (!you) play("timesUp");
       else play(pointsOf(room.answers, you) ? "right" : "notWord");

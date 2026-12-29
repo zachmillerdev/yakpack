@@ -140,8 +140,11 @@ test("a game of Matching to the final standings, with the host's rulings", async
     await page.getByRole("textbox", { name: "Your answer" }).fill("Fish");
     await page.getByRole("button", { name: "Lock in" }).click();
   }
-  await done(ann);
+  // The last round's points go up on the final scores, and only then is there a winner.
   await ann.getByRole("button", { name: "Final scores" }).click();
+  await expect(bob.getByRole("heading", { name: "Final scores" })).toBeVisible();
+  await expect(bob.getByRole("heading", { name: "Fish ×3" })).toBeVisible();
+  await expect(score(bob, "Bob")).toHaveText(/\+3/);
   // Ann (3 + 5 + 2) × 2 + 1 × 3; Bob 5 × 2 + 1 × 3; Cy (4 + 3) × 2 + 2 × 3.
   await expect(bob.getByRole("heading", { name: "Ann wins! 🎉" })).toBeVisible();
   for (const page of [ann, bob, cy]) await checkLayout(page, "Final");
@@ -149,6 +152,9 @@ test("a game of Matching to the final standings, with the host's rulings", async
   await expect(score(cy, "Bob")).toContainText(/2 of 5 right.*13$/);
   await expect(score(cy, "Cy")).toContainText(/3 of 5 right.*20$/);
   await expect(ann.getByRole("button", { name: "Play again" })).toBeEnabled();
+  // Back after a reload: they've gone up already.
+  await cy.reload();
+  await expect(cy.getByRole("heading", { name: "Ann wins! 🎉" })).toBeVisible({ timeout: 2_000 });
 });
 
 test("Unique scores what nobody else said", async ({ browser }) => {

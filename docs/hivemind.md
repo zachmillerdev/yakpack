@@ -30,7 +30,7 @@ Nothing is checked against a list. Scores are always worked out from every round
 
 ## The standings
 
-After each reveal, everyone sees the standings with the round's points going up (`Climb.tsx`, timed in `climb.ts`). In Matching it's one match at a time, from the fewest people to the most, and the places change after each. In Unique it's everyone at once. The host can move on before it's finished.
+After each reveal but the last, everyone sees the standings with the round's points going up (`Climb.tsx`, timed in `climb.ts`). In Matching it's one match at a time, from the fewest people to the most, and the places change after each. In Unique it's everyone at once. The host can move on before it's finished. The last round's points go up on the final scores, with each match in the title's place, and only then does it say who won (after a reload, they've gone up already).
 
 A TV shows the same. With one, phones say to watch it: at the reveal they show only your own answer and bet, and the host's still has the tiles. Without one, phones show everything. Games aren't saved.
 

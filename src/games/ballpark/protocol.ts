@@ -76,6 +76,7 @@ export interface RoomView {
   yourGuess: number | null;
   /** Your locked-in pick, for pick questions. */
   yourPick: string | null;
+  /** The question's answer and everyone's guesses, once it's over. The last one's stays for the final standings. */
   reveal: Reveal | null;
   /** Once a finished game is saved: its id, for the results page at /games/ballpark/results/:id. */
   gameId: string | null;

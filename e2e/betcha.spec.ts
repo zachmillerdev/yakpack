@@ -92,6 +92,12 @@ test("two players bid, call Prove it! and name them, through to the final standi
     for (const page of [ann, bob]) await expect(page.getByText("Proved it", { exact: true })).toBeVisible({ timeout: 10_000 });
     await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
     if (faceoff === 0) for (const page of [ann, bob]) await checkLayout(page, "Result");
+    // On a phone, Next is at the bottom of the screen, however long the result.
+    const { width, height } = ann.viewportSize()!;
+    if (width < 680) {
+      const next = ann.getByRole("button", { name: /^Next: |See final standings/ });
+      await expect.poll(async () => next.boundingBox().then((b) => Math.round(b!.y + b!.height))).toBe(height - 12);
+    }
     await ann.getByRole("button", { name: faceoff === 0 ? /^Next: / : "See final standings" }).click();
   }
 

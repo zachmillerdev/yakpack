@@ -116,8 +116,8 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
 
       case "next":
         if (!isHost || room.phase !== "reveal") return false;
-        if (this.standingsStep() === "next") room.standings = true;
-        else if (room.round + 1 < room.questionIds.length) {
+        if (this.standingsStep(this.isLast()) === "next") room.standings = true;
+        else if (!this.isLast()) {
           room.round += 1;
           this.startQuestion();
         } else {
@@ -335,6 +335,10 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
     );
   }
 
+  private isLast(): boolean {
+    return this.room!.round + 1 >= this.room!.questionIds.length;
+  }
+
   /** Each player also sees their own locked-in guess. */
   protected viewFor(gone?: WebSocket) {
     const room = this.room!;
@@ -346,7 +350,9 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
   /** What everyone sees. Guesses stay hidden until the reveal. */
   protected view(gone?: WebSocket): RoomView {
     const room = this.room!;
-    const q = room.phase === "question" || room.phase === "reveal" ? resolveQuestion(room.questionIds[room.round]) : undefined;
+    // At the end, the last question's reveal stays: the final standings have everyone's guess.
+    const showing = !!room.reveal && (room.phase === "reveal" || room.phase === "finished");
+    const q = room.phase === "question" || showing ? resolveQuestion(room.questionIds[room.round]) : undefined;
     const hostId = this.effectiveHostId();
     return {
       code: room.code,
@@ -367,9 +373,8 @@ export class BallparkRoom extends RoomServer<Player, Room, ClientMessage> {
       deadline: room.phase === "question" ? room.deadline : null,
       yourGuess: null,
       yourPick: null,
-      reveal: room.phase === "reveal" ? room.reveal : null,
-      // After the last question too: only there does everyone see what the others guessed.
-      standings: room.phase === "reveal" ? this.standingsStep(false, gone) : null,
+      reveal: showing ? room.reveal : null,
+      standings: room.phase === "reveal" ? this.standingsStep(this.isLast(), gone) : null,
       gameId: room.phase === "finished" ? (room.gameId ?? null) : null,
       daily: room.daily ? { day: room.daily.day, number: room.daily.number, saved: !!room.gameId } : null,
       ready: this.readyCheck(),

@@ -125,7 +125,7 @@
 .groups li.scored {
   border-color: var(--chalk);
 }
-/* The standings after a round (Climb.tsx), big. */
+/* The standings after a round and at the end (Climb.tsx), big. */
 .climb {
   --row: 44px;
   gap: 8px;
@@ -138,6 +138,9 @@
   text-align: left;
   font-size: 1.25rem;
 }
+.climb ol small {
+  font-size: 1rem;
+}
 .climb p {
   max-width: 100%;
   font-size: 1.6rem;
@@ -147,39 +150,6 @@
 }
 .climb ol li[class*="climbing"] {
   background-color: var(--field);
-}
-
-.standings {
-  display: grid;
-  gap: 8px;
-  width: 560px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.two {
-  grid-template-columns: 1fr 1fr;
-  width: 860px;
-}
-.standings li {
-  display: grid;
-  grid-template-columns: 24px 14px 1fr auto;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 18px;
-  border-radius: 14px;
-  background: var(--field);
-  text-align: left;
-  font: 700 1.25rem var(--f-body);
-  animation: rise 0.4s ease-out both;
-}
-.standings small {
-  display: block;
-  font: 500 0.9rem var(--f-body);
-  color: var(--muted);
-}
-.standings b {
-  font: 700 1.8rem var(--f-display);
 }
 
 @keyframes rise {
@@ -195,7 +165,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .groups li,
-  .standings li,
   .chips li.in {
     animation: none;
   }

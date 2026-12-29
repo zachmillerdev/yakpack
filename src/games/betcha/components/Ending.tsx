@@ -6,6 +6,7 @@ import { nextFaceoff } from "../schedule";
 import { endingText, namedLine } from "../lib/text";
 import { useNow } from "../lib/useRoom";
 import { isPending } from "../../../lib/rooms/predict";
+import NextBar from "../../../lib/rooms/NextBar";
 import BusyButton from "../../../lib/ui/BusyButton";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../Betcha.module.css";
@@ -109,7 +110,6 @@ export function Result({ room, fo, you, isHost, send, pending }: Ctx) {
   const winner = player(room, r.winner);
   const bid = fo.bid!.n;
   const next = room.schedule[nextFaceoff(room.schedule, fo.index + 1, room.players)];
-  const host = room.players.find((p) => p.isHost);
   const watchers = room.players.filter((p) => p.id !== fo.a && p.id !== fo.b);
   const line = `${namer?.id === you ? "You" : namer?.name} ${namedLine(r.got, bid)}${r.made ? "" : `. ${winner?.id === you ? "You" : winner?.name} called it!`}`;
 
@@ -181,22 +181,10 @@ export function Result({ room, fo, you, isHost, send, pending }: Ctx) {
             </div>
           </div>
         )}
-        <div className={styles.startRow}>
-          {isHost ? (
-            <BusyButton
-              className={`${ui.btn} ${ui.primary} ${styles.wide}`}
-              type="button"
-              busy={isPending(pending, "next")}
-              disabled={!tvDone}
-              onClick={() => send({ type: "next" })}
-            >
-              {!next ? "See final standings" : `Next: ${nameOf(room, next.a)} vs ${nameOf(room, next.b)}`}
-            </BusyButton>
-          ) : (
-            <span className={ui.muted}>Waiting for {host?.name ?? "the host"}…</span>
-          )}
-        </div>
       </section>
+      <NextBar room={room} isHost={isHost} busy={isPending(pending, "next")} disabled={!tvDone} onNext={() => send({ type: "next" })}>
+        {!next ? "See final standings" : `Next: ${nameOf(room, next.a)} vs ${nameOf(room, next.b)}`}
+      </NextBar>
       <Standings room={room} you={you} title="Standings" />
     </>
   );

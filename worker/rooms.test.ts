@@ -220,6 +220,24 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
     expect(bob.room!.standings).toBeNull();
   });
 
+  test.skipIf(!roundOver)("after the last round, the final scores are the only standings", async () => {
+    const code = await newRoom(game);
+    const ann = await join(game, code, "Ann");
+    const bob = await join(game, code, "Bob");
+    await start(code, ann, bob);
+    await edit(code, (room) => {
+      room.phase = "reveal";
+      roundOver!(room);
+      // (Slice and Ballpark call it a round, Offside an index.)
+      const game = room as Message;
+      if ("round" in game) game.round = (game.questionIds ?? game.categoryIds).length - 1;
+      else game.index = game.questions.length - 1;
+    });
+    ann.send({ type: "next" });
+    await expect.poll(() => bob.room!.phase).toBe(game === "offside" ? "over" : "finished");
+    expect(bob.room!.standings).toBeNull();
+  });
+
   test.skipIf(!roundOver)("a TV has the standings, so phones skip them, until it goes", async () => {
     const code = await newRoom(game);
     const ann = await join(game, code, "Ann");

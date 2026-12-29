@@ -84,17 +84,11 @@ test("two players play a room from the lobby to the final points", async ({ brow
     await expect(bob.getByText("1 of 2 locked in")).toBeVisible();
     if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Locked in");
     await guess(bob, answerFor(category, 1).name);
-    // The reveal, then each player opens the standings, with everyone's answers; only the host moves on.
-    for (const page of [ann, bob]) await expect(page.getByRole("button", { name: "See standings" })).toBeVisible();
-    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
-    for (const page of [ann, bob]) await page.getByRole("button", { name: "See standings" }).click();
-    for (const page of [ann, bob]) await expect(page.getByText("Standings", { exact: true })).toBeVisible();
-    // (Answers show in the standings on wider screens only: a phone has no room.)
-    const shown = bob.getByRole("list").getByText(mine.name, { exact: true });
-    if (bob.viewportSize()!.width > 520) await expect(shown).toBeVisible();
-    else await expect(shown).toBeHidden();
+    // The reveal: everyone's card, then only the host moves on, straight to the next round.
     await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
-    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Standings");
+    await expect(bob.getByText(mine.name, { exact: true })).toBeVisible();
+    await expect(ann.getByRole("button", { name: round < 5 ? "Next round" : "See the winner" })).toBeVisible();
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
     await ann.getByRole("button", { name: round < 5 ? "Next round" : "See the winner" }).click();
   }
 
@@ -107,7 +101,7 @@ test("two players play a room from the lobby to the final points", async ({ brow
   await expect(ann.getByText("Bob").first()).toBeVisible();
 });
 
-test("once everyone else has left, the standings are skipped", async ({ browser }) => {
+test("carries on once everyone else has left", async ({ browser }) => {
   const ann = await newPlayer(browser);
   const categories = watchCategories(ann);
   await ann.goto("/wildcard");

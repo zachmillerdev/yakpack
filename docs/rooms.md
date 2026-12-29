@@ -68,8 +68,8 @@ In the lobby, the pencil after your name (`YourName.tsx`) changes it, and stands
 
 Each screen fits a small phone with 8 players and no scrolling, so a round's answers and the standings are two screens in Offside, Ballpark, Slice and Hivemind. The host takes everyone from one to the other: See standings, then Next.
 
-- In Offside, Ballpark and Slice it's one reveal in the room, with `standings` saying where it is (`standingsStep` in `room-server.ts`): `next` (they come next), `on`, or null when there are none. That's with a TV (it has them), playing alone, and after the last round in Offside and Slice, whose final screen is the standings. Ballpark has them after the last question too: that's where everyone's guesses are.
-- The button is `NextBar.tsx`, which stays at the bottom of a phone's screen and says "Waiting for Ann…" to everyone else. It ignores taps for a moment after a screen opens, so a double tap can't skip one.
+- In Offside, Ballpark and Slice it's one reveal in the room, with `standings` saying where it is (`standingsStep` in `room-server.ts`): `next` (they come next), `on`, or null when there are none. That's with a TV (it has them), playing alone, and after the last round, whose final screen is the standings (Ballpark's has everyone's last guess too). In Hivemind, the last round's points go up on the final screen. Wildcard has none, except on a TV: everyone's total is under their card.
+- The button is `NextBar.tsx` (Betcha's and Wildcard's too), which is always at the bottom of a phone's screen, where the ready button is, and says "Waiting for Ann…" to everyone else. It ignores taps for a moment after a screen opens, so a double tap can't skip one. So does Play again.
 - In a list of players, the highlighted row is always yours.
 
 ## On a TV

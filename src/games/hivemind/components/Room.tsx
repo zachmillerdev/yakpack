@@ -17,7 +17,7 @@ import HelpSheet from "./HelpSheet";
 import { Lobby } from "./Lobby";
 import { Over } from "./Standings";
 import { Reveal } from "./Reveal";
-import { Scores } from "./Climb";
+import { Scores, useAfterReveal } from "./Climb";
 import { Round } from "./Round";
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -42,6 +42,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   // A new screen opens at the top, and so does locking in your answer.
   useScrollToTopOn(room ? `${room.phase}:${room.index}:${!!room.mine}` : null);
   useHivemindSounds(room, you);
+  const afterReveal = useAfterReveal(room);
   const [help, setHelp] = useState(false);
   const inRoom = !!room;
   useEffect(() => {
@@ -82,7 +83,7 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
       {room.phase === "round" && <Round key={room.index} room={room} you={you} send={send} />}
       {room.phase === "reveal" && <Reveal key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
       {room.phase === "scores" && <Scores key={room.index} room={room} you={you} isHost={isHost} send={send} pending={pending} />}
-      {room.phase === "over" && <Over room={room} you={you} send={send} />}
+      {room.phase === "over" && <Over room={room} you={you} send={send} climbs={afterReveal} />}
       <RoomFooter code={room.phase === "lobby" ? null : room.code} onLeave={exit} className={styles.roomFooter} codeClass={styles.code} />
       {help && <HelpSheet onClose={() => setHelp(false)} />}
     </div>

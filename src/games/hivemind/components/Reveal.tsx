@@ -72,7 +72,7 @@ export function Reveal({ room, you, isHost, send, pending }: Props) {
         )}
       </section>
       <NextBar room={room} isHost={isHost} send={send} pending={pending}>
-        Done
+        {room.index + 1 === room.count ? "Final scores" : "Done"}
       </NextBar>
     </>
   );
