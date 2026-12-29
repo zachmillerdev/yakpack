@@ -1,25 +1,51 @@
 // Shared by the end-to-end tests.
-import { expect, test as base, type Browser, type BrowserContextOptions, type Locator, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Browser,
+  type BrowserContext,
+  type BrowserContextOptions,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 let visitors = 0;
 /**
- * A made-up IP address for each new visitor. The site limits new guests (20 a minute) and rooms (5 a minute) per IP, and
- * every test comes from this machine.
+ * What each new visitor's requests say:
+ * - a made-up IP address of their own. The site limits new guests (20 a minute) and rooms (5 a minute) per IP, and every
+ *   test comes from this machine.
+ * - to send nothing compressed. The server compresses a file again each time it's asked for, and Wildcard's animal list
+ *   (11 MB) takes it 3 seconds on a busy machine.
  */
-const ownAddress = () => {
+const visitorHeaders = () => {
   visitors++;
-  return { "cf-connecting-ip": `10.${base.info().parallelIndex}.${Math.floor(visitors / 250)}.${visitors % 250}` };
+  return {
+    "cf-connecting-ip": `10.${base.info().parallelIndex}.${Math.floor(visitors / 250)}.${visitors % 250}`,
+    "accept-encoding": "identity",
+  };
 };
 
-/** Playwright's `test`, with its `page` and `request` coming from their own address. Every spec uses this one. */
-export const test = base.extend({
+const players: BrowserContext[] = [];
+
+/** Playwright's `test`, with its `page` and `request` sending those headers. Every spec uses this one. */
+export const test = base.extend<{ closePlayers: void }>({
   // eslint-disable-next-line no-empty-pattern -- Playwright needs the braces.
-  extraHTTPHeaders: async ({}, provide) => provide(ownAddress()),
+  extraHTTPHeaders: async ({}, provide) => provide(visitorHeaders()),
+  // Playwright closes only its own `page`. Players left open would stay in their rooms, slowing every later test.
+  closePlayers: [
+    // eslint-disable-next-line no-empty-pattern -- Playwright needs the braces.
+    async ({}, provide) => {
+      await provide();
+      await Promise.all(players.splice(0).map((context) => context.close()));
+    },
+    { auto: true },
+  ],
 });
 
-/** A new player: their own browser session, as if on their own device. */
+/** A new player: their own browser session, as if on their own device. Closed when the test ends. */
 export async function newPlayer(browser: Browser, options?: BrowserContextOptions): Promise<Page> {
-  const context = await browser.newContext({ ...test.info().project.use, ...options, extraHTTPHeaders: ownAddress() });
+  const context = await browser.newContext({ ...test.info().project.use, ...options, extraHTTPHeaders: visitorHeaders() });
+  players.push(context);
   return context.newPage();
 }
 

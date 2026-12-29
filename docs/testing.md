@@ -69,7 +69,7 @@ These test the screens, the rooms (real WebSockets between players) and the Work
 - `home.spec.ts`: the main buttons the live check looks for (`scripts/home-buttons.mjs`), today's dailies in the page itself, Sign in for someone new (who isn't made a guest just by looking), each file asked for once, old addresses, and crash reports.
 - `slow.spec.ts`: rooms on a slow connection (and in each game, that nobody can start alone). With the room's answers held back, each game's settings and ready button, a Ballpark guess and a Betcha bid still show at once; and something the room refuses is taken back, with a message.
 - `dailies.spec.ts`: every game's Daily with right answers, checking that they count and that the total is the same everywhere. `npm run dailies` runs only this, on the live site's dailies for tomorrow, and keeps screenshots and notes ([automation.md](automation.md#tomorrows-dailies)).
-- `helpers.ts`: a new player (their own browser session and IP), picking from a list, starting today's Daily, and choosing a lobby setting.
+- `helpers.ts`: a new player (their own browser session and IP, closed when the test ends: left open, they slow every later test), picking from a list, starting today's Daily, and choosing a lobby setting.
 
 Rooms' countdowns (the 3-2-1s, and Betcha's intro) last half a second here, and Wildcard's reveals play on Faster (`ROOM_COUNTDOWN_MS`, set in `serve.mjs`), so the tests aren't mostly waiting. The live site never sets it.
 
