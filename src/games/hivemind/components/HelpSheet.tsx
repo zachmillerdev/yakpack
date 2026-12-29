@@ -39,7 +39,8 @@ export default function HelpSheet({ onClose }: { onClose: () => void }) {
           <li>Bet on how sure you are. With 10 rounds, your bets are 1 to 10, and each can be used once.</li>
           <li>Right? You score your bet. Wrong? You score nothing.</li>
           <li>
-            In Matching, your bet is multiplied by how many of you said it. A 5 with 3 of you is <strong>15</strong>.
+            In Matching, your bet is multiplied by how many of you said it. If you bet 5 and 3 players said it, including you, you score{" "}
+            <strong>15</strong>.
           </li>
           <li>No answer in time uses up your lowest bet.</li>
         </ol>
