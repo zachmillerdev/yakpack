@@ -1743,8 +1743,8 @@ export const PICK_EXPECTATIONS: Record<string, Expectation> = {
     no: ["Michigan","New Jersey","Virginia","Washington","Arizona"],
   },
   "executive-orders": {
-    ok: {"Franklin D. Roosevelt":"Franklin D. Roosevelt","Woodrow Wilson":"Woodrow Wilson","Calvin Coolidge":"Calvin Coolidge"},
-    no: ["Barack Obama","Joe Biden","Ronald Reagan","Lyndon B. Johnson","Bill Clinton"],
+    ok: {"Franklin D. Roosevelt":"Franklin D. Roosevelt","Woodrow Wilson":"Woodrow Wilson","Calvin Coolidge":"Calvin Coolidge","William Howard Taft":"William Howard Taft"},
+    no: ["Warren G. Harding","Donald Trump","Dwight D. Eisenhower","Barack Obama","Ronald Reagan","Bill Clinton"],
   },
   "super-bowl-wins": {
     ok: {"New England Patriots":"New England Patriots","Pittsburgh Steelers":"Pittsburgh Steelers","San Francisco 49ers":"San Francisco 49ers","Denver Broncos":"Broncos / Raiders / Commanders","Las Vegas Raiders":"Broncos / Raiders / Commanders","Washington Commanders":"Broncos / Raiders / Commanders"},
