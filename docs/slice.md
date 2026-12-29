@@ -38,6 +38,10 @@ In `worker/slice-room.ts`:
 - During a category, the host can skip it with the New category button next to the category count (one tap, no confirmation). It's swapped for a random category this game hasn't used or skipped, points already found in it are taken back, and the turn order starts over. Everyone sees which category was skipped until the first guess in the new one.
 - Disconnected players keep their place and lives and are skipped. With unlimited time, if someone drops out on their turn, they're skipped after 20 seconds (that doesn't cost a life). If the only players with lives left have dropped out, the others wait 20 seconds for them, then the category ends. If everyone drops out, the game pauses, with no clock running, until someone comes back.
 
+## The scenery
+
+On a computer, a pie cooling on a windowsill is behind every page (`components/Windowsill.tsx`, in the shared `lib/ui/Scenery.tsx`; [adding-a-game.md](adding-a-game.md) has its rules).
+
 ## On a TV
 
 The TV shows each category's pie, answers, whose turn it is and the scoreboard; phones leave those to it. Slice's music (`sunnyHop`) plays there the whole time apart from the 3-2-1 countdown, turned down for 3 seconds as a category or the game ends, so its sound stands out.

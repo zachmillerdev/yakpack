@@ -9,6 +9,7 @@ import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import { CODE_PATTERN } from "./protocol";
 import Home from "./components/Home";
 import Room from "./components/Room";
+import Windowsill from "./components/Windowsill";
 import styles from "./Slice.module.css";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 
@@ -83,7 +84,7 @@ export function SliceShell({
   back?: BackLink;
   /** In a room, the room's own bar (code and Leave room) takes the header's place. */
   header?: boolean;
-  /** The ? button, for Slice's How to play. Off on pages that only borrow Slice's look (/tv). */
+  /** The ? button, for Slice's How to play, and the scenery. Off on pages that only borrow Slice's look (/tv). */
   howToPlay?: boolean;
   /** Scale the whole page up this much, in the middle of the screen (/tv on a TV, laid out like a laptop's page). */
   zoom?: number;
@@ -91,7 +92,12 @@ export function SliceShell({
   useFixScrollAfterKeyboard();
   const [help, setHelp] = useState(false);
   return (
-    <div className={`${styles.page} ${zoom ? styles.zoomed : ""}`} style={zoom ? { zoom, minHeight: `${100 / zoom}vh` } : undefined}>
+    <div
+      className={`${styles.page} ${zoom ? styles.zoomed : ""}`}
+      style={zoom ? { zoom, minHeight: `${100 / zoom}vh` } : undefined}
+      data-scenery={howToPlay || undefined}
+    >
+      {howToPlay && <Windowsill />}
       <div className={styles.wrap}>
         {header && (
           <header className={`${styles.top} ${banner ? "" : styles.compact}`}>

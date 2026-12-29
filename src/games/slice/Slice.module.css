@@ -3,6 +3,8 @@
    It reuses Ballpark's components (ui.module.css and friends), which read these same variable names, so the
    names come from Ballpark's night-game theme even though the colors here are light. */
 .page {
+  /* The scenery (Windowsill.tsx) is behind what's on the page, but in front of its colour. */
+  isolation: isolate;
   --night: #fff8ee; /* page background */
   --field: #ffffff; /* panels */
   --field-2: #fffdf9;

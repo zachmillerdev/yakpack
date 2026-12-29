@@ -8,13 +8,36 @@ import styles from "./Scenery.module.css";
  * The drawing's 1440 × 900 and fills the window from the bottom up. The cards cover the middle 860, so what matters most
  * is at the sides or in the bottom 250. The page around it needs `isolation: isolate` and `data-scenery`, which gives
  * text straight on the page (RoomFooter, NextBar) something solid behind it.
+ *
+ * A window that isn't as wide for its height, like a tablet's, cuts off the sides: `left` and `right` are what stays by
+ * its own edge there.
  */
-export default function Scenery({ className, children }: { className: string | undefined; children: ReactNode }) {
+export default function Scenery({
+  className,
+  children,
+  left,
+  right,
+}: {
+  className: string | undefined;
+  children: ReactNode;
+  left?: ReactNode;
+  right?: ReactNode;
+}) {
   return (
     <div className={`${styles.scenery} ${className}`} aria-hidden="true">
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
         {children}
       </svg>
+      {left && (
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMinYMax slice">
+          {left}
+        </svg>
+      )}
+      {right && (
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMax slice">
+          {right}
+        </svg>
+      )}
     </div>
   );
 }
