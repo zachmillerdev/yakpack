@@ -105,7 +105,8 @@ export default function Results() {
                 </span>
                 <span className={styles.gameMain}>
                   {p.name}
-                  {p.isYou && <span className={styles.tag}>You</span>}
+                  {/* (Signed out, your name in a Daily is "You".) */}
+                  {p.isYou && p.name !== "You" && <span className={styles.tag}>You</span>}
                 </span>
                 <span className={`${ui.digits} ${styles.gameScore}`}>
                   {p.score}

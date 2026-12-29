@@ -59,14 +59,14 @@ export default function Home({ message, onEnterRoom }: Props) {
       <section className={`${ui.panel} ${styles.homePlay}`}>
         <h2 className={`${ui.panelTitle} ${styles.plainTitle}`}>Play with friends</h2>
         <div className={styles.ways}>
-          <div className={ui.stack}>
+          <div className={ui.createRow}>
             <div>
               <label className={`${ui.label} ${styles.plainLabel}`} htmlFor="player-name">
                 Your name
               </label>
               <input
                 id="player-name"
-                className={`${ui.input} ${styles.full}`}
+                className={ui.input}
                 maxLength={NAME_MAX_LENGTH}
                 autoComplete="nickname"
                 placeholder="e.g. Alex"
@@ -80,11 +80,9 @@ export default function Home({ message, onEnterRoom }: Props) {
                 }}
               />
             </div>
-            <div>
-              <button className={`${ui.btn} ${ui.primary} ${styles.createBtn}`} type="button" disabled={creating} onClick={create}>
-                {creating ? "Creating…" : "Create a room"}
-              </button>
-            </div>
+            <button className={`${ui.btn} ${ui.primary}`} type="button" disabled={creating} onClick={create}>
+              {creating ? "Creating…" : "Create a room"}
+            </button>
           </div>
           <JoinRoom
             game="slice"

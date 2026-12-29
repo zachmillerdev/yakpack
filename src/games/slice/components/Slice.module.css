@@ -38,11 +38,6 @@
   letter-spacing: 0;
 }
 
-/* Create a room across the card, as in every game. */
-.createBtn {
-  width: 100%;
-}
-
 /* Create a room, then join with a code. */
 .ways {
   display: grid;
@@ -173,10 +168,6 @@
   }
 }
 
-.full {
-  width: 100%;
-}
-
 .rules {
   margin: 8px 0 0;
   padding-left: 1.2em;
@@ -233,7 +224,7 @@
 /* Take turns or Race: two cards above the settings. */
 .modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 11rem));
   gap: 8px;
   margin-bottom: 18px;
 }
@@ -952,6 +943,11 @@
   }
 
   .pieSpot {
+    display: none;
+  }
+
+  /* So a category fits on a phone's screen. Everyone's points show once it's over. */
+  .playBoard {
     display: none;
   }
 

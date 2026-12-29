@@ -47,7 +47,7 @@
   gap: 12px;
 }
 
-/* The guess box: as wide as Lock it in, the number big and centred, the unit right beside it. */
+/* The guess box: the number big and centred, the unit right beside it. */
 .box {
   display: flex;
   justify-content: center;
@@ -138,6 +138,25 @@
 .lock {
   padding-top: 12px;
   padding-bottom: 12px;
+}
+
+/* Wider screens: beside the box, as tall as it. */
+@media (min-width: 681px) {
+  .form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  .lock {
+    grid-area: 1 / 2;
+    padding-inline: 28px;
+    border-radius: 12px;
+  }
+
+  .scaleRow,
+  .form > [role="alert"] {
+    grid-column: 1 / -1;
+  }
 }
 
 .adorn {

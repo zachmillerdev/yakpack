@@ -11,11 +11,7 @@ import HostCrown from "../../../lib/rooms/HostCrown";
 interface Props {
   players: PublicPlayer[];
   you: string | null;
-  /** Total possible points so far, to show "out of". */
-  outOf?: number;
-  title?: string;
-  /** Show who has locked in a guess (during a question). */
-  showAnswered?: boolean;
+  title: string;
   /** In the lobby: what each player's row ends with (RowEnd.tsx). */
   rowEnd?: Omit<RowEndProps, "player">;
   /** In the lobby: list players in join order, without ranks or scores. */
@@ -28,19 +24,8 @@ interface Props {
   ready?: ReadyCheck | null;
 }
 
-/** The scoreboard: everyone's total, highest first. */
-export default function Standings({
-  players,
-  you,
-  outOf,
-  title = "Scoreboard",
-  showAnswered,
-  rowEnd,
-  lobby,
-  medals,
-  onRename,
-  ready = null,
-}: Props) {
+/** Everyone in the room: in the lobby, and with their totals, highest first, at the end. */
+export default function Standings({ players, you, title, rowEnd, lobby, medals, onRename, ready = null }: Props) {
   const sorted = lobby ? players : [...players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   const places = medals ? medalPlaces(sorted.map((p) => p.score)) : [];
   return (
@@ -72,14 +57,8 @@ export default function Standings({
                 {!p.connected && <span className={styles.tag}>Away</span>}
               </span>
             )}
-            {showAnswered && <span className={p.answered ? styles.answered : styles.waiting}>{p.answered ? "✓ In" : "Thinking…"}</span>}
             {!lobby && <ReadyMark check={ready} id={p.id} />}
-            {!lobby && (
-              <span className={`${styles.score} ${ui.digits}`}>
-                {p.score}
-                {outOf ? <span className={styles.outOf}>/{outOf}</span> : null}
-              </span>
-            )}
+            {!lobby && <span className={`${styles.score} ${ui.digits}`}>{p.score}</span>}
             {rowEnd && <RowEnd player={p} {...rowEnd} />}
           </li>
         ))}
