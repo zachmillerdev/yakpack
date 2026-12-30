@@ -85,7 +85,9 @@ export const QUERIES = {
   journalists: occ("Q1930187"),
   comedians: occ("Q245068", "Q18545066"),
   models: occ("Q4610556", "Q3357567", "Q865851"), // model, fashion model, supermodel
-  dancers: occ("Q5716684", "Q805221"),
+  // Dancer, ballet dancer, ballerina, choreographer (all Wikidata has for Shakira), breakdancer, belly dancer, flamenco
+  // dancer, rumbera. Not ice dancers, who are skaters, or strippers.
+  dancers: occ("Q5716684", "Q805221", "Q4070300", "Q2490358", "Q767703", "Q47105711", "Q28843882", "Q116143150"),
   // Composers who aren't also singers: Wikidata calls most singer-songwriters composers too, which made this a list
   // of pop stars.
   composers: `${occ("Q36834")} FILTER NOT EXISTS { ${job("?sung", "?p", "?sungJob")} VALUES ?sung { ${SONGWRITER.map((i) => `wd:${i}`).join(" ")} } }`,
