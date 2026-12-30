@@ -596,6 +596,11 @@ describe("the categories", () => {
     expect(animals.judge("sambar deer", "endangered-of-in").result).toBe("counted");
   });
 
+  it("count the Burmese python where it's from", () => {
+    for (const id of ["snake-of-asia", "animal-of-in", "animal-of-cn", "animal-of-th", "endangered-of-cn"])
+      expect(animals.judge("burmese python", id).result, id).toBe("counted");
+  });
+
   it("count tarantulas only where real tarantulas live", () => {
     expect(animals.judge("tarantula", "animal-of-gb").result).toBe("no-fit");
     expect(animals.judge("tarantula", "animal-of-mx").result).toBe("counted");

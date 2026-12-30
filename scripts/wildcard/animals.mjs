@@ -148,6 +148,7 @@ const EXTRA_PLACES_BY_ANIMAL = {
   Alpaca: "PE BO CL",
   Mouflon: "FR IT ES AT DE CH",
   "Red junglefowl": "IN NP BD MM TH VN KH MY ID PH CN",
+  "Burmese python": "IN NP BD MM TH VN KH LA CN MY ID",
   Camel: "EG MA SA IL ET KE MN KZ CN AU",
   Yak: "CN NP MN",
   "Wild yak": "CN",
