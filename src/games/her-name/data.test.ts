@@ -183,6 +183,7 @@ describe("the categories", () => {
       ["broadcasters", "Megyn Kelly"],
       ["broadcasters", "Erin Andrews"],
       ["broadcasters", "Rachel Maddow"],
+      ["dancers", "Shakira"],
       ["models", "Gigi Hadid"],
       ["law", "Margaret Thatcher"],
       ["activists", "Laverne Cox"],
