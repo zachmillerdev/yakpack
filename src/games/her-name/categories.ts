@@ -6,6 +6,8 @@
 export interface Category {
   id: string;
   title: string;
+  /** The title for one woman, for a round's prompt ("Name a woman who is" + "A scientist"), when it isn't the title itself. */
+  one?: string;
   /**
    * Categories in the same group overlap a lot (Singers, Pop singers), so a day never has two of them. A mix of two
    * (American singers) is in both their groups.
@@ -30,29 +32,29 @@ export const LETTERS = "ABCDEFGHIJKLMNPRSTVY".split("");
 
 export const CATEGORIES: Category[] = [
   // Jobs
-  { id: "politicians", title: "Politicians", field: true, group: "politics" },
-  { id: "actresses", title: "Actresses", field: true, group: "film" },
-  { id: "singers", title: "Singers", field: true, group: "music" },
-  { id: "pop-singers", title: "Pop singers", group: "music" },
-  { id: "writers", title: "Writers", field: true, group: "writing" },
-  { id: "poets", title: "Poets", group: "writing" },
-  { id: "screenwriters", title: "Screenwriters", group: "film", retired: true },
-  { id: "scientists", title: "Scientists", field: true, group: "science" },
-  { id: "medicine", title: "Doctors and nurses", field: true, group: "science" },
-  { id: "thinkers", title: "Thinkers", retired: true, note: "Philosophers, economists, historians and psychologists." },
-  { id: "artists", title: "Artists", field: true, note: "Painters, sculptors, photographers and illustrators." },
-  { id: "film-directors", title: "Film directors", field: true, group: "film" },
-  { id: "journalists", title: "Journalists", field: true, group: "media" },
-  { id: "comedians", title: "Comedians", field: true },
-  { id: "models", title: "Models", field: true, group: "models" },
-  { id: "dancers", title: "Dancers", field: true },
-  { id: "composers", title: "Composers", group: "music", retired: true },
-  { id: "instrumentalists", title: "Musicians who play an instrument", group: "music" },
-  { id: "broadcasters", title: "TV and radio hosts", field: true, group: "media" },
-  { id: "law", title: "Lawyers and judges", field: true, group: "politics" },
-  { id: "business", title: "Businesswomen", field: true, group: "business" },
+  { id: "politicians", title: "Politicians", one: "A politician", field: true, group: "politics" },
+  { id: "actresses", title: "Actresses", one: "An actress", field: true, group: "film" },
+  { id: "singers", title: "Singers", one: "A singer", field: true, group: "music" },
+  { id: "pop-singers", title: "Pop singers", one: "A pop singer", group: "music" },
+  { id: "writers", title: "Writers", one: "A writer", field: true, group: "writing" },
+  { id: "poets", title: "Poets", one: "A poet", group: "writing" },
+  { id: "screenwriters", title: "Screenwriters", one: "A screenwriter", group: "film", retired: true },
+  { id: "scientists", title: "Scientists", one: "A scientist", field: true, group: "science" },
+  { id: "medicine", title: "Doctors and nurses", one: "A doctor or nurse", field: true, group: "science" },
+  { id: "thinkers", title: "Thinkers", one: "A thinker", retired: true, note: "Philosophers, economists, historians and psychologists." },
+  { id: "artists", title: "Artists", one: "An artist", field: true, note: "Painters, sculptors, photographers and illustrators." },
+  { id: "film-directors", title: "Film directors", one: "A film director", field: true, group: "film" },
+  { id: "journalists", title: "Journalists", one: "A journalist", field: true, group: "media" },
+  { id: "comedians", title: "Comedians", one: "A comedian", field: true },
+  { id: "models", title: "Models", one: "A model", field: true, group: "models" },
+  { id: "dancers", title: "Dancers", one: "A dancer", field: true },
+  { id: "composers", title: "Composers", one: "A composer", group: "music", retired: true },
+  { id: "instrumentalists", title: "Musicians who play an instrument", one: "A musician who plays an instrument", group: "music" },
+  { id: "broadcasters", title: "TV and radio hosts", one: "A TV or radio host", field: true, group: "media" },
+  { id: "law", title: "Lawyers and judges", one: "A lawyer or judge", field: true, group: "politics" },
+  { id: "business", title: "Businesswomen", one: "A businesswoman", field: true, group: "business" },
   // Public life
-  { id: "activists", title: "Activists", field: true },
+  { id: "activists", title: "Activists", one: "An activist", field: true },
   { id: "royalty", title: "Royalty", group: "royals" },
   {
     id: "leaders-spouses",
@@ -61,14 +63,20 @@ export const CATEGORIES: Category[] = [
     note: "Presidents' and prime ministers' wives, and queens consort.",
   },
   // Sports
-  { id: "athletes", title: "Athletes", field: true, group: "sport", note: "Any sport." },
-  { id: "tennis", title: "Tennis players", group: "sport" },
-  { id: "soccer", title: "Soccer players", group: "sport" },
-  { id: "swimmers", title: "Swimmers", group: "sport" },
-  { id: "track", title: "Track and field athletes", group: "sport" },
-  { id: "team-sports", title: "Team sport players", group: "sport", note: "Basketball, volleyball, hockey, rugby and more." },
-  { id: "winter-sports", title: "Winter sport athletes", group: "sport" },
-  { id: "gymnastics-skating", title: "Gymnasts and figure skaters", group: "sport" },
+  { id: "athletes", title: "Athletes", one: "An athlete", field: true, group: "sport", note: "Any sport." },
+  { id: "tennis", title: "Tennis players", one: "A tennis player", group: "sport" },
+  { id: "soccer", title: "Soccer players", one: "A soccer player", group: "sport" },
+  { id: "swimmers", title: "Swimmers", one: "A swimmer", group: "sport" },
+  { id: "track", title: "Track and field athletes", one: "A track and field athlete", group: "sport" },
+  {
+    id: "team-sports",
+    title: "Team sport players",
+    one: "A team sport player",
+    group: "sport",
+    note: "Basketball, volleyball, hockey, rugby and more.",
+  },
+  { id: "winter-sports", title: "Winter sport athletes", one: "A winter sport athlete", group: "sport" },
+  { id: "gymnastics-skating", title: "Gymnasts and figure skaters", one: "A gymnast or figure skater", group: "sport" },
   // Eras and lifespans
   { id: "born-before-1500", title: "Born before 1500", group: "era" },
   { id: "born-1500-1799", title: "Born 1500–1799", group: "era" },
@@ -116,110 +124,62 @@ export const CATEGORIES: Category[] = [
     note: "Her first name as it's usually written.",
   })),
   // Mixes
-  { id: "actress-singers", title: "Actresses who also sing", group: ["film", "music"] },
+  { id: "actress-singers", title: "Actresses who also sing", one: "An actress who also sings", group: ["film", "music"] },
   // Too close to Models and to Musicians who play an instrument.
-  { id: "actress-models", title: "Actresses who also model", group: ["film", "models"], retired: true },
-  { id: "singer-instrumentalists", title: "Singers who play an instrument", group: "music", retired: true },
-  { id: "british-actresses", title: "British actresses", group: ["film", "europe"] },
-  { id: "american-singers", title: "American singers", group: ["music", "americas"] },
-  { id: "american-athletes", title: "American athletes", group: ["sport", "americas"] },
+  { id: "actress-models", title: "Actresses who also model", one: "An actress who also models", group: ["film", "models"], retired: true },
+  {
+    id: "singer-instrumentalists",
+    title: "Singers who play an instrument",
+    one: "A singer who plays an instrument",
+    group: "music",
+    retired: true,
+  },
+  { id: "british-actresses", title: "British actresses", one: "A British actress", group: ["film", "europe"] },
+  { id: "american-singers", title: "American singers", one: "An American singer", group: ["music", "americas"] },
+  { id: "american-athletes", title: "American athletes", one: "An American athlete", group: ["sport", "americas"] },
   { id: "royalty-before-1800", title: "Royalty born before 1800", group: ["royals", "era"] },
-  { id: "actresses-1990-later", title: "Actresses born in 1990 or later", group: ["film", "era"] },
-  { id: "singers-1990-later", title: "Singers born in 1990 or later", group: ["music", "era"] },
-  { id: "american-pop-singers", title: "American pop singers", group: ["music", "americas"] },
-  { id: "american-businesswomen", title: "American businesswomen", group: ["business", "americas"] },
-  { id: "american-politicians", title: "American politicians", group: ["politics", "americas"] },
-  { id: "models-1990-later", title: "Models born in 1990 or later", group: ["models", "era"] },
+  { id: "actresses-1990-later", title: "Actresses born in 1990 or later", one: "An actress born in 1990 or later", group: ["film", "era"] },
+  { id: "singers-1990-later", title: "Singers born in 1990 or later", one: "A singer born in 1990 or later", group: ["music", "era"] },
+  { id: "american-pop-singers", title: "American pop singers", one: "An American pop singer", group: ["music", "americas"] },
+  { id: "american-businesswomen", title: "American businesswomen", one: "An American businesswoman", group: ["business", "americas"] },
+  { id: "american-politicians", title: "American politicians", one: "An American politician", group: ["politics", "americas"] },
+  { id: "models-1990-later", title: "Models born in 1990 or later", one: "A model born in 1990 or later", group: ["models", "era"] },
   // Small lists
-  { id: "us-first-ladies", title: "US first ladies", group: "royals" },
-  { id: "oscar-actresses", title: "Oscar-winning actresses", group: "film", note: "Best Actress or Best Supporting Actress." },
+  { id: "us-first-ladies", title: "US first ladies", one: "A US first lady", group: "royals" },
+  {
+    id: "oscar-actresses",
+    title: "Oscar-winning actresses",
+    one: "An Oscar-winning actress",
+    group: "film",
+    note: "Best Actress or Best Supporting Actress.",
+  },
   {
     id: "oscar-nominees",
     title: "Oscar-nominated actresses",
+    one: "An Oscar-nominated actress",
     group: "film",
     note: "Best Actress or Best Supporting Actress, winners too.",
   },
-  { id: "grammy-winners", title: "Grammy winners", group: "music", note: "Any Grammy." },
+  { id: "grammy-winners", title: "Grammy winners", one: "A Grammy winner", group: "music", note: "Any Grammy." },
   { id: "married-actor", title: "Married to an actor", group: "married", note: "At any time, divorced or not." },
 ];
 
-/** How hard a category is: the Daily plays one of each, easy first. */
-export type Level = "easy" | "medium" | "hard";
-export const LEVELS: Level[] = ["easy", "medium", "hard"];
-
 /**
- * Sorted by how many of a category's women are in the top 1,500 (Household name and Familiar), then cut into thirds,
- * about 25 each so each third can go 21 days without a repeat. The first-name letters, and anything not listed, are
- * medium.
+ * What a round asks for, in two parts: "Name a woman who is" + "A scientist", but "Name a woman who" + "Died before 40"
+ * for titles that start with what she did, "Name a woman whose" + "First name starts with M", and "Name a woman with" +
+ * "Matching initials" or "A three-part name".
  */
-const EASY = new Set([
-  "actresses",
-  "american",
-  "born-1960-1979",
-  "married-actor",
-  "singers",
-  "born-1980s",
-  "models",
-  "actress-singers",
-  "american-singers",
-  "british",
-  "born-1990s",
-  "film-directors",
-  "born-1940-1959",
-  "pop-singers",
-  "oscar-nominees",
-  "british-actresses",
-  "american-pop-singers",
-  "instrumentalists",
-  "matching-initials",
-  "dancers",
-  "born-1900-1939",
-  "writers",
-  "business",
-  "broadcasters",
-  "activists",
-]);
-const HARD = new Set([
-  "german",
-  "born-1500-1799",
-  "royalty-before-1800",
-  "poets",
-  "born-in-south-america",
-  "scientists",
-  "born-in-africa",
-  "hyphenated-surnames",
-  "medicine",
-  "team-sports",
-  "korean",
-  "winter-sports",
-  "born-before-1500",
-  "russian",
-  "us-first-ladies",
-  "tennis",
-  "gymnastics-skating",
-  "japanese",
-  "soccer",
-  "track",
-  "swimmers",
-  "royalty",
-  "french",
-  "indian",
-]);
-
-export function levelOf(id: string): Level {
-  return EASY.has(id) ? "easy" : HARD.has(id) ? "hard" : "medium";
+export function promptOf(c: Category): { lead: string; title: string } {
+  return { lead: leadOf(c), title: c.one ?? c.title };
 }
 
-/**
- * What goes before a category's title when it's played: "Name women who are" + "Scientists", but "Name women who" +
- * "Died before 40" for titles that start with what they did, "Name women whose" + "First name starts with M", and
- * "Name women with" + "Matching initials" or "A three-part name".
- */
-export function promptLead(c: Category): string {
-  if (/^(Born|Died|Lived|Married)\b/.test(c.title)) return "Name women who";
-  if (c.title.startsWith("First name")) return "Name women whose";
-  if (/^(Matching|A )/.test(c.title)) return "Name women with";
-  return "Name women who are";
+function leadOf(c: Category): string {
+  if (/^Born\b/.test(c.title)) return "Name a woman who was";
+  if (/^Married\b/.test(c.title)) return "Name a woman who has been";
+  if (/^(Died|Lived)\b/.test(c.title)) return "Name a woman who";
+  if (c.title.startsWith("First name")) return "Name a woman whose";
+  if (/^(Matching|A )/.test(c.title)) return "Name a woman with";
+  return "Name a woman who is";
 }
 
 export function getCategory(id: string): Category | undefined {

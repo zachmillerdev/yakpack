@@ -13,7 +13,7 @@ export interface DailyInfo {
   gameName: string;
   /** "Daily pie #142" */
   name: (number: number) => string;
-  /** The best possible total, or null when there's no limit (Her name: the more names, the more points). */
+  /** The best possible total, or null when there's no limit (Dibs), or nobody gets near it (Wildcard, Her name). */
   max: number | null;
   /** The best possible score for one item (a category or a question), or null when there's no limit. */
   itemMax: number | null;
@@ -30,8 +30,6 @@ export interface DailyInfo {
   bareScore?: boolean;
   /** What the total is counted in, for the results page ("goals"), in place of "points". */
   unit?: (r: Extract<DailyResults, { status: "finished" }>) => string;
-  /** A small label over an item's title on the results page (Her name: how hard its round was), with its own class. */
-  itemLabel?: (id: string) => { text: string; className?: string } | null;
   /** On a phone, leave the item list off the results page (the full game's page has it), so the Extra card is in view. */
   itemsOnDesktopOnly?: boolean;
   /** The results page's button to the full game ("See answers"). */

@@ -41,7 +41,7 @@ The Worker, in `worker/`, with a local D1 database with every migration applied 
 - `page-preloads.test.ts`: what a page tells each browser to download early.
 - `errors.test.ts`: what's logged when a page crashes, and what's turned away.
 - `crash.test.ts`: starting Claude on a new kind of crash: once each, the daily limit, no GitHub token, GitHub failing, and nothing a visitor sent in the issue.
-- `her-name-featured.test.ts`: the Woman of the day's photo and Claude's check.
+- `her-name-featured.test.ts`: the Woman of the day's category, her photo and Claude's check.
 
 ## End-to-end tests
 
@@ -57,7 +57,7 @@ These test the screens, the rooms (real WebSockets between players) and the Work
 - `new-room.spec.ts`: every page that makes a room says so in plain words when it can't.
 - `slice.spec.ts`: two players taking turns in a room (one heart each, so categories end fast) through all 5 categories to the final results, and a Daily pie played to its results. Categories are random, so a guess is a nonsense answer, or a different suggestion each time from a pick list.
 - `dibs.spec.ts`: two players in a room (Bob too slow for Ann's word, Ann taking the best word), the host skipping the reveal, and both seeing who won; and a Daily played to its results. Grids are random, so the tests read each grid's word list from what the server sends (the room's WebSocket, the Daily's `start` response) and type words from it. A room's round runs on the room's own clock, so `serve.mjs` makes it 3 seconds, whatever the host picked (`DIBS_ROUND_SECONDS`); the Daily's 2 minutes run in the browser, so its test moves the page's clock on (`page.clock`).
-- `her-name.spec.ts`: a Daily roll call through all 3 rounds (two women from the round's category, one already named, one from outside it, a made-up name, then Give up) to its results; and Name them all, whose list is still there after a reload. There are no rooms. Categories are random, so the tests read the list of women the browser downloads and name women from it.
+- `her-name.spec.ts`: a Daily roll call through all 5 rounds (a woman from outside the round's category, a made-up name, then one who counts; the last with Give up) to its results; one begun under the old rules; and Name them all, whose list is still there after a reload. There are no rooms. Categories are random, so the tests read the list of women the browser downloads and name women from it.
 - `offside.spec.ts`: two players in a room through 3 rounds (Ann's pick hidden from Bob until both are in, then the reveal) to the final standings and its results page; and a Daily lineup of 5 picks to its results. Rounds are random, so players are picked from the list's suggestions; whether a pick fits the rule is left to the unit tests.
 - `betcha.spec.ts`: two players through a 2-round game (two face-offs): a bid and a "Prove it!", then a raise and the call, each time naming just enough (after an answer that isn't on the list, in a listed category), so it ends early as "Proved it", to the winner. Rooms only. Categories are random, so the test reads each face-off's category from the room's WebSocket and names answers from its list (or, in an open one, answers we know are right, so no judging).
 - `round-results.spec.ts`: a round's answers and then its standings, for 8 players, each fit on one small phone's screen (and a computer's) above the host's button, and open at the top. The rooms are made up in the test (`routeWebSocket`), so the server isn't used. Dibs' final standings too.

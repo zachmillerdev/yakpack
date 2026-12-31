@@ -121,16 +121,11 @@ export default function Room({ code, name, onExit, daily, onFinished, movedBy }:
 
       {/* The room code and Leave room, out of the way at the bottom of the page. */}
       <RoomFooter
-        code={room.phase === "lobby" ? null : room.code}
+        code={room.phase === "lobby" || room.daily ? null : room.code}
         onLeave={exit}
         className={styles.roomFooter}
         codeClass={`${ui.digits} ${ui.code}`}
         {...(room.daily && {
-          label: (
-            <>
-              Daily <span className={ui.digits}>#{room.daily.number}</span>
-            </>
-          ),
           leaveLabel: "Leave",
           leaveTitle: "Come back any time to finish this Daily. The question you leave keeps its clock.",
         })}

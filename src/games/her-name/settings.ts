@@ -4,27 +4,35 @@
 /** The game's name in the daily tables (the `game` column) and in `games.game_type`. */
 export const GAME = "her-name";
 /** Rounds in each day's roll call. */
-export const DAILY_ROUNDS = 3;
+export const DAILY_ROUNDS = 5;
 /** Seconds per round. */
-export const ROUND_SECONDS = 120;
+export const ROUND_SECONDS = 30;
 
 /**
  * Rarity tiers, by fame rank (scripts/her-name/fame.mjs) across the whole list: the top 300 are household names,
- * and so on. A name scores its tier's points in the Daily roll call. `heart` is used in the share text and badges.
+ * and so on. A name scores its tier's points in the Daily roll call (the same points as Wildcard's). `heart` is used
+ * in the share text and badges.
  */
 export const TIERS = [
-  { upTo: 300, points: 1, label: "Household name", group: "Household names", heart: "🤍" },
-  { upTo: 1_500, points: 2, label: "Familiar", group: "Familiar", heart: "🩷" },
-  { upTo: 6_000, points: 3, label: "Under the radar", group: "Under the radar", heart: "❤️" },
-  { upTo: Infinity, points: 5, label: "Deep cut", group: "Deep cuts", heart: "❤️‍🔥" },
+  { upTo: 300, points: 10, label: "Household name", group: "Household names", heart: "🤍" },
+  { upTo: 1_500, points: 20, label: "Familiar", group: "Familiar", heart: "🩷" },
+  { upTo: 6_000, points: 35, label: "Under the radar", group: "Under the radar", heart: "❤️" },
+  { upTo: 20_000, points: 60, label: "Deep cut", group: "Deep cuts", heart: "❤️‍🔥" },
+  { upTo: Infinity, points: 100, label: "Hidden gem", group: "Hidden gems", heart: "💎" },
 ] as const;
 
-export type TierIndex = 0 | 1 | 2 | 3;
+export type TierIndex = 0 | 1 | 2 | 3 | 4;
 
 /** The tier of the woman at this fame rank (0 = the best known). */
 export function tierOf(rank: number): TierIndex {
   return TIERS.findIndex((t) => rank < t.upTo) as TierIndex;
 }
 
-/** The most a round can plausibly score, for the server's sanity check (every name a deep cut, very fast typing). */
-export const MAX_ROUND_POINTS = 2_000;
+/** A round with no answer, in the share text. */
+export const NO_ANSWER = "⬛";
+
+/** The tier of a round's points (each tier scores its own), or null for no answer. */
+export const tierOfPoints = (points: number): TierIndex | null => {
+  const i = TIERS.findIndex((t) => t.points === points);
+  return i < 0 ? null : (i as TierIndex);
+};

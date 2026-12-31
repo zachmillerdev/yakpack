@@ -1,53 +1,92 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import type { ScoreCounts } from "../../../lib/daily/daily";
 import { fetchNamed } from "../lib/list";
+import { standing, type Standing } from "../lib/standing";
+import Garden, { GardenFoot } from "./Garden";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** The home screen's Name them all card: how many you've named so far, and a way back in. */
+/**
+ * The home screen's Name them all card: what it is until you've named someone, then how your list compares with
+ * everyone's, as a garden with a flower for each player.
+ */
 export default function NameThemAllCard() {
-  const [named, setNamed] = useState<Map<number, number> | null>(null);
+  const [lists, setLists] = useState<{ count: number; others: ScoreCounts } | "failed" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     fetchNamed().then(
-      (n) => !cancelled && setNamed(n),
-      () => !cancelled && setNamed(new Map()),
+      ({ named, others }) => !cancelled && setLists({ count: named.size, others }),
+      () => !cancelled && setLists("failed"),
     );
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const count = named?.size ?? 0;
-  const today = named ? [...named.values()].filter((t) => Date.now() - t < DAY_MS).length : 0;
-  const share = count ? (100 * count) / __HER_NAME_WOMEN__ : 0;
+  // Room for the garden, so the page doesn't jump when it's in.
+  if (!lists)
+    return (
+      <section className={`${ui.panel} ${styles.gardenCard}`} aria-busy="true">
+        <h2 className={styles.kicker}>Name them all</h2>
+      </section>
+    );
 
+  const { count, others } = lists === "failed" ? { count: 0, others: [] } : lists;
+  const mine = standing(count, others);
   return (
-    <section className={ui.panel}>
-      <h2 className={styles.cardTitle}>Name them all</h2>
-      <p className={ui.muted}>No timer. Keep adding to your list, any time.</p>
-      <div className={styles.stats}>
-        <div className={styles.stat}>
-          <b>{named ? count.toLocaleString() : "–"}</b>
-          <span>named</span>
-        </div>
-        <div className={styles.stat}>
-          <b>{named ? `+${today}` : "–"}</b>
-          <span>today</span>
-        </div>
-        <div className={styles.stat}>
-          <b>{!count ? "0%" : share < 0.1 ? "<0.1%" : `${share < 1 ? share.toFixed(1) : Math.round(share)}%`}</b>
-          <span>of {__HER_NAME_WOMEN__.toLocaleString()}</span>
-        </div>
-      </div>
+    <section className={`${ui.panel} ${styles.gardenCard}`}>
+      {mine ? (
+        <>
+          <h2 className={styles.kicker}>Name them all</h2>
+          <Headline mine={mine} />
+        </>
+      ) : (
+        <>
+          <h2 className={styles.cardTitle}>Name them all</h2>
+          <p className={styles.gardenSay}>List every famous woman you can think of. No timer, and you can add more any time.</p>
+        </>
+      )}
+      {lists !== "failed" && <Garden count={count} others={others} />}
+      {mine ? (
+        <GardenFoot
+          left={
+            mine.top != null && mine.top <= 50
+              ? [`#${mine.rank}`, `of ${mine.players.toLocaleString()}`]
+              : [count.toLocaleString(), "named"]
+          }
+          gap={mine.gap}
+        />
+      ) : (
+        lists !== "failed" && <p className={styles.note}>The more you name, the taller your flower.</p>
+      )}
       <div className={styles.actions}>
-        <Link className={`${ui.btn} ${count ? "" : ui.primary}`} to="/her-name/all">
-          {count ? "Keep going" : "Start your list"}
+        <Link className={`${ui.btn} ${mine ? "" : ui.primary}`} to="/her-name/all">
+          {mine ? "Keep going" : lists === "failed" ? "Open your list" : "Start your list"}
         </Link>
       </div>
     </section>
+  );
+}
+
+/** The share of players you've passed; your place, in the bottom half or with too few players to say. */
+function Headline({ mine: { rank, players, top, gap } }: { mine: Standing }) {
+  if (top == null || top > 50)
+    return (
+      <>
+        <p className={styles.gardenBig}>#{rank.toLocaleString()}</p>
+        <p className={styles.gardenSay}>
+          of {players.toLocaleString()} {players === 1 ? "player" : "players"}
+        </p>
+      </>
+    );
+  const first = rank === 1 && gap?.label === "ahead of #2";
+  return (
+    <>
+      <p className={styles.gardenSay}>You've named more women than</p>
+      <p className={styles.gardenBig}>{first ? "everyone" : `${100 - top}%`}</p>
+      {!first && <p className={styles.gardenSay}>of players</p>}
+    </>
   );
 }

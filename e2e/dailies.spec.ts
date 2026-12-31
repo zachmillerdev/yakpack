@@ -251,7 +251,7 @@ test("Wildcard: an answer for each round of the Daily hand", async ({ page }) =>
   await play.finish(total);
 });
 
-test("Her name: ten women in each round of the Daily roll call", async ({ page }) => {
+test("Her name: a woman in each round of the Daily roll call", async ({ page }) => {
   const play = new Play(page, "her-name");
   const women = parseWomen(womenFile as unknown as WomenFile);
   const start = started(page, "her-name");
@@ -267,23 +267,22 @@ test("Her name: ten women in each round of the Daily roll call", async ({ page }
         .map((w) => w.name)
         .join(", ")}`,
     );
-    if (round) await page.getByRole("button", { name: `Start round ${round + 1}` }).click();
+    if (round) await page.getByRole("button", { name: "Next round" }).click();
     // (The first starts once the list of women, 6 MB, is in and read.)
-    await expect(page.getByText(`Round ${round + 1} of 3`)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(`Round ${round + 1} of 5`)).toBeVisible({ timeout: 30_000 });
     await play.look(`round-${round + 1}`);
-    // Where two share a name, typing it means the better known one.
-    const named = known.filter((w) => women.find(w.name)?.id === w.id).slice(0, 10);
-    for (const w of named) {
-      const box = page.getByRole("textbox", { name: /^Name a woman/ });
-      await box.fill(w.name);
-      await box.press("Enter");
-      await expect(page.getByRole("listitem").filter({ hasText: w.name }).first()).toBeVisible();
-      total += TIERS[w.tier].points;
-    }
-    await play.look(`round-${round + 1}-named`);
-    await page.getByRole("button", { name: "Give up" }).click();
-    await expect(page.getByText("Round over")).toBeVisible();
-    await play.look(`round-${round + 1}-over`);
+    // The longest name of the best known, to see that it fits. (Where two share a name, typing it means the better known.)
+    const [answer] = known
+      .slice(0, 25)
+      .filter((w) => women.find(w.name)?.id === w.id)
+      .sort((a, b) => b.name.length - a.name.length);
+    total += TIERS[answer.tier].points;
+    const box = page.getByRole("textbox", { name: /^Name a woman/ });
+    await box.fill(answer.name);
+    await box.press("Enter");
+    await expect(page.getByRole("heading", { name: answer.name })).toBeVisible();
+    await expect(page.getByText(`${total} points so far`)).toBeVisible();
+    await play.look(`answer-${round + 1}`);
   }
   await page.getByRole("button", { name: "See your results" }).click();
   await play.finish(total);

@@ -1,6 +1,7 @@
 // "Name them all": your list of every woman you've named, kept on the server (worker/her-name.ts) so it follows you
 // to other devices once you sign in. Names are added here straight away and saved in small batches; anything not
 // yet saved waits in this browser (localStorage) and goes on the next try.
+import type { ScoreCounts } from "../../../lib/daily/daily";
 import { ensureSession } from "../../../lib/session";
 
 const PENDING_KEY = "her-name-pending-v1";
@@ -27,15 +28,16 @@ function writePending(ids: number[]) {
   }
 }
 
-/** Your list: what the server has, plus anything this browser hasn't saved yet. */
-export async function fetchNamed(): Promise<Named> {
+/** Your list (what the server has, plus anything this browser hasn't saved yet), and how long the other players' are. */
+export async function fetchNamed(): Promise<{ named: Named; others: ScoreCounts }> {
   const res = await fetch("/api/her-name/list", { credentials: "same-origin" });
   if (!res.ok) throw new Error(`Couldn't load your list (${res.status})`);
-  const { named } = (await res.json()) as { named: [number, number][] };
+  // (No `others` from a server older than this page, for a moment around a deploy.)
+  const { named, others = [] } = (await res.json()) as { named: [number, number][]; others?: ScoreCounts };
   const map: Named = new Map(named);
   const now = Date.now();
   for (const id of readPending()) if (!map.has(id)) map.set(id, now);
-  return map;
+  return { named: map, others };
 }
 
 /** Remember a newly named woman, to be saved with the next flush. */

@@ -4,6 +4,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, expect, it } from "vitest";
 import { dailyDay } from "../src/lib/daily/daily";
 import { getDailyQuestion, PLAYERS } from "../src/games/offside/data";
+import { forgetMemos } from "./memo";
 import { call, newGuest } from "./test/helpers";
 
 const day = dailyDay();
@@ -73,10 +74,29 @@ it("Wildcard: adds up the rounds, and turns away points no card is worth", async
 
 it("Her name: adds up the rounds by category, whatever order they come in", async () => {
   const finish = await today("her-name", ["journalists", "singers"]);
-  const singers = { category: "singers", points: 4, named: [1, 2] };
+  const singers = { category: "singers", points: 35, named: [1] };
   expect((await finish({ rounds: [singers, singers] })).status).toBe(400);
-  expect((await finish({ rounds: [{ ...singers, points: -1 }] })).status).toBe(400);
-  expect(await finish({ rounds: [singers, { category: "journalists", points: 3, named: [3] }] })).toMatchObject({ total: 7 });
+  // One woman a round, worth what a tier is; nobody is worth nothing.
+  for (const wrong of [{ points: -1 }, { points: 36 }, { points: 0 }, { named: [1, 2] }, { named: [] }])
+    expect((await finish({ rounds: [{ ...singers, ...wrong }] })).status, JSON.stringify(wrong)).toBe(400);
+  expect(await finish({ rounds: [singers, { category: "journalists", points: 100, named: [3] }] })).toMatchObject({ total: 135 });
   const { scores } = (await env.DB.prepare("SELECT scores FROM daily_plays WHERE game = 'her-name'").first<{ scores: string }>())!;
-  expect(JSON.parse(scores)).toEqual([3, 4]);
+  expect(JSON.parse(scores)).toEqual([100, 35]);
+});
+
+it("Name them all: sends how long the other players' lists are, without yours or whose they are", async () => {
+  await env.DB.prepare("DELETE FROM her_name_named").run();
+  forgetMemos();
+  const [one, two] = [await newGuest(), await newGuest()];
+  const add = (cookie: string, ids: number[]) => call("/api/her-name/list", { method: "POST", cookie, body: JSON.stringify({ ids }) });
+  await add(one.cookie, [1, 2, 3]);
+  await add(two.cookie, [4]);
+  const list = async (cookie?: string) =>
+    (await (await call("/api/her-name/list", { cookie })).json()) as { named: number[][]; others: number[][] };
+  const mine = await list(one.cookie);
+  expect(mine.named.map(([id]) => id)).toEqual([1, 2, 3]);
+  expect(mine.others).toEqual([[1, 1]]);
+  expect((await list(two.cookie)).others).toEqual([[3, 1]]);
+  // Nobody yet: everyone's an other.
+  expect((await list()).others).toHaveLength(2);
 });

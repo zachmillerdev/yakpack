@@ -2,6 +2,7 @@
 // all, whose list is saved and still there after a reload. There are no rooms. Categories are random, so the tests
 // read the list of women the browser loads and name women from it.
 import { expect, type Page, type Response } from "@playwright/test";
+import { TIERS, tierOf } from "../src/games/her-name/settings";
 import { normalizeName, type WomenFile } from "../src/games/her-name/women";
 import { startDaily, test } from "./helpers";
 import { checkLayout } from "./layout";
@@ -49,29 +50,34 @@ test("plays today's Daily roll call to its results", async ({ page }) => {
   await startDaily(page, "her-name");
   const { categories } = (await (await started).json()) as { categories: string[] };
   const { names, categories: members } = await list;
-  expect(categories).toHaveLength(3);
+  expect(categories).toHaveLength(5);
 
-  for (let round = 0; round < 3; round++) {
-    if (round > 0) await page.getByRole("button", { name: `Start round ${round + 1}` }).click();
-    await expect(page.getByText(`Round ${round + 1} of 3`)).toBeVisible();
-    const inCategory = new Set(members.get(categories[round]));
-    const [first, second] = [...inCategory].map((rank) => names[rank]).filter((n): n is string => !!n);
-    const outsider = names.find((n, rank) => n && !inCategory.has(rank))!;
-
-    await name(page, first);
-    await name(page, second);
-    const status = page.getByRole("status");
-    await name(page, first);
-    await expect(status).toContainText(`${first} is already on your list`);
-    await name(page, outsider);
-    await expect(status).toContainText(`${outsider} isn't on the list.`);
-    await name(page, "Qwzx Qwzx");
-    await expect(status).toContainText("No one on our list goes by");
-    for (const n of [first, second]) await expect(page.getByRole("listitem").filter({ hasText: n })).toBeVisible();
-
-    await page.getByRole("button", { name: "Give up" }).click();
-    await expect(page.getByText("Round over")).toBeVisible();
-    await expect(page.getByText(/^2 named · /)).toBeVisible();
+  let total = 0;
+  for (let round = 0; round < 5; round++) {
+    if (round > 0) await page.getByRole("button", { name: "Next round" }).click();
+    await expect(page.getByText(`Round ${round + 1} of 5`)).toBeVisible();
+    // The last round goes without an answer.
+    if (round === 4) {
+      await page.getByRole("button", { name: "Give up" }).click();
+      await expect(page.getByRole("heading", { name: "No answer" })).toBeVisible();
+    } else {
+      const inCategory = new Set(members.get(categories[round]));
+      const rank = [...inCategory].find((r) => names[r])!;
+      const outsider = names.find((n, r) => n && !inCategory.has(r))!;
+      const status = page.getByRole("status");
+      // Wrong guesses cost nothing.
+      await name(page, outsider);
+      await expect(status).toContainText(`${outsider} isn't on the list.`);
+      await name(page, "Qwzx Qwzx");
+      await expect(status).toContainText("No one on our list goes by");
+      if (round === 0) await checkLayout(page, "A round");
+      // The first who counts ends the round.
+      await name(page, names[rank]!);
+      await expect(page.getByRole("heading", { name: names[rank]! })).toBeVisible();
+      total += TIERS[tierOf(rank)].points;
+      if (round === 0) await checkLayout(page, "A round's answer");
+    }
+    await expect(page.getByText(`${total} points so far`)).toBeVisible();
   }
 
   // The round stays up until the results are here, however long they take.
@@ -84,13 +90,47 @@ test("plays today's Daily roll call to its results", async ({ page }) => {
   const asked = page.waitForRequest(/\/api\/her-name\/daily\/[\d-]+\/results/);
   await page.getByRole("button", { name: "See your results" }).click();
   await asked;
-  await expect(page.getByText("Round over")).toBeVisible();
+  await expect(page.getByText(`${total} points so far`)).toBeVisible();
   await expect(page.getByRole("button", { name: "See your results" })).toBeDisabled();
   show();
   // Desktop and phone play the same day, so whoever finishes second gets a Top %.
   await expect(page.getByText(/First to play|Top \d+%/).first()).toBeVisible();
+  await page.getByRole("link", { name: "Your answers" }).click();
+  await expect(page.getByText("No answer", { exact: true })).toBeVisible();
+  await checkLayout(page, "Your answers");
   await page.goto("/her-name");
   await expect(page.getByRole("link", { name: "See results" })).toBeVisible();
+});
+
+test("a roll call begun when you named several a round carries on, each round's least known counting", async ({ page }) => {
+  const list = womenLoaded(page);
+  const started = page.waitForResponse((r) => /\/api\/her-name\/daily\/[\d-]+\/start$/.test(r.url()));
+  await startDaily(page, "her-name");
+  const { categories } = (await (await started).json()) as { categories: string[] };
+  const ranks = (await list).categories.get(categories[0])!;
+  const ids = (
+    (await (
+      await page.request.get(
+        await page.evaluate(() => performance.getEntriesByType("resource").find((r) => /women[^/]*\.json$/.test(r.name))!.name),
+      )
+    ).json()) as WomenFile
+  ).women;
+  // As the old page left it: two named in round 1, and round 2's clock running.
+  const named = [[ids[ranks[60]][0], ids[ranks[0]][0]], [], [], [], []];
+  await page.evaluate(
+    ([categories, named]) => {
+      const key = Object.keys(localStorage).find((k) => k.startsWith("her-name-roll-call-"))!;
+      localStorage.setItem(
+        key,
+        JSON.stringify({ categories, round: 1, phase: "play", endsAt: Date.now() + 100_000, gaveUp: false, named }),
+      );
+    },
+    [categories, named] as const,
+  );
+  await page.reload();
+  await expect(page.getByText("Round 2 of 5")).toBeVisible();
+  await page.getByRole("button", { name: "Give up" }).click();
+  await expect(page.getByText(`${TIERS[tierOf(ranks[60])].points} points so far`)).toBeVisible();
 });
 
 test("a page older than one of the day's categories reloads, then saves the rounds it knows, trying twice", async ({ page }) => {
@@ -111,9 +151,9 @@ test("a page older than one of the day's categories reloads, then saves the roun
   await expect(page.getByText("Round 1 of 2")).toBeVisible();
   expect(starts).toBe(2);
   for (let round = 0; round < 2; round++) {
-    if (round > 0) await page.getByRole("button", { name: "Start round 2" }).click();
+    if (round > 0) await page.getByRole("button", { name: "Next round" }).click();
     await page.getByRole("button", { name: "Give up" }).click();
-    await expect(page.getByText("Round over")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No answer" })).toBeVisible();
   }
   expect((await finished).status()).toBe(200);
   expect(saves).toBe(2);
@@ -124,12 +164,16 @@ test("a page older than one of the day's categories reloads, then saves the roun
 test("names women in Name them all, and the list is still there after a reload", async ({ page }) => {
   const list = womenLoaded(page);
   await page.goto("/her-name");
+  await expect(page.getByText(/^List every famous woman/)).toBeVisible();
+  await checkLayout(page, "Home, before a list");
   await page.getByRole("link", { name: "Start your list" }).click();
   const { names } = await list;
   const picked = names.filter((n): n is string => !!n).slice(0, 3);
 
   for (const n of picked) await name(page, n);
   await expect(page.getByRole("button", { name: "All 3" })).toBeVisible();
+  await expect(page.getByText(/^#\d+ (of \d+|· Top \d+%)$/)).toBeVisible();
+  await checkLayout(page, "Name them all");
   await name(page, picked[0]);
   await expect(page.getByRole("status")).toContainText(`${picked[0]} is already on your list`);
 
@@ -137,6 +181,8 @@ test("names women in Name them all, and the list is still there after a reload",
   await expect.poll(() => page.evaluate(() => localStorage.getItem("her-name-pending-v1")), { timeout: 10_000 }).toBeNull();
   await page.goto("/her-name");
   await expect(page.getByRole("link", { name: "Keep going" })).toBeVisible();
+  await expect(page.getByText(/^of \d+ players?$/)).toBeVisible();
+  await checkLayout(page, "Home, with a list");
   await page.getByRole("link", { name: "Keep going" }).click();
   for (const n of picked) await expect(page.getByRole("listitem").filter({ hasText: n })).toBeVisible();
 });

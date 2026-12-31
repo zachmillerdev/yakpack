@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { commonsPhoto, crimesPrompt, saysYes } from "./her-name-featured";
+import FEATURED from "../src/games/her-name/data/featured.json";
+import { categoryToFeature, commonsPhoto, crimesPrompt, saysYes } from "./her-name-featured";
 
 describe("Woman of the day's photo", () => {
   it("takes a Commons photo, from its original file or a thumbnail of it", () => {
@@ -45,4 +46,14 @@ describe("Woman of the day's crimes check", () => {
     expect(prompt).toContain("<text>\nAnn Example ran a scam.\n</text>");
     expect(crimesPrompt({ name: "Ann Example", description: null, extract: "x" })).not.toContain("description:");
   });
+});
+
+it("features a woman from the day's category with the most not featured yet", () => {
+  const singers = (FEATURED as unknown as Record<string, [number, string][]>).singers.map(([id]) => id);
+  expect(categoryToFeature(["swimmers", "singers"], new Set())).toBe("singers");
+  expect(categoryToFeature(["singers", "poets"], new Set())).toBe("singers");
+  expect(categoryToFeature(["singers", "poets"], new Set(singers))).toBe("poets");
+  // One this version doesn't have (or with nobody to feature) is passed over.
+  expect(categoryToFeature(["no-such-category", "swimmers"], new Set())).toBe("swimmers");
+  expect(categoryToFeature(["no-such-category"], new Set())).toBeUndefined();
 });

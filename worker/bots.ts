@@ -9,7 +9,7 @@ import { resolveQuestion } from "../src/games/ballpark/generated";
 import type { Question } from "../src/games/ballpark/questions";
 import { scoreGuess } from "../src/games/ballpark/scoring";
 import { MIN_WORD } from "../src/games/dibs/settings";
-import { levelOf } from "../src/games/her-name/categories";
+import { TIERS as HER_NAME_TIERS } from "../src/games/her-name/settings";
 import { getDailyQuestion, knows, offsidePicks, pickOffside, PLAYERS, statOf, teamResult, type Player } from "../src/games/offside/data";
 import { TEAM_SIZE } from "../src/games/offside/settings";
 import { getCategory } from "../src/games/slice/categories";
@@ -136,36 +136,27 @@ function offside(ids: string[], random: Random): Play | null {
   };
 }
 
-/** Wildcard: an animal a round, a rarer one the better the bot, or none at all. */
-function wildcard(ids: string[], random: Random): Play {
-  const hard = ids.map(() => random());
-  return (skill) =>
-    hard.map((h) => {
-      if (random() < (0.05 + 0.2 * h) * (1.5 - skill)) return 0;
-      const rarity = 1.3 + 1.4 * skill;
-      return TIERS[Math.min(TIERS.length - 1, Math.max(0, Math.round(rarity + normal(random))))].points;
-    });
-}
-
-/** Her name: names for two minutes, fewer in the harder rounds, mostly well-known ones. */
-function herName(ids: string[], random: Random): Play {
-  const pace = ids.map((id) => ({ easy: 9, medium: 6, hard: 3.2 })[levelOf(id)] * Math.exp(normal(random) * 0.25));
-  return (skill) =>
-    pace.map((names) => {
-      const named = Math.round(names * (0.22 + 1.15 * skill) * Math.exp(normal(random) * 0.3));
-      let score = 0;
-      for (let i = 0; i < named; i++) score += [1, 2, 3, 5][weighted([5, 4, 1 + 2 * skill, 0.4 + skill], random)];
-      return score;
-    });
-}
+/** Wildcard and Her name: one answer a round, a rarer one the better the bot (tier `usual` for a beginner), or none at all. */
+const oneAnswer =
+  (tiers: readonly { points: number }[], usual: number) =>
+  (ids: string[], random: Random): Play => {
+    const hard = ids.map(() => random());
+    return (skill) =>
+      hard.map((h) => {
+        if (random() < (0.05 + 0.2 * h) * (1.5 - skill)) return 0;
+        const rarity = usual + 1.4 * skill;
+        return tiers[Math.min(tiers.length - 1, Math.max(0, Math.round(rarity + normal(random))))].points;
+      });
+  };
 
 const GAMES: Record<string, (ids: string[], random: Random) => Play | null> = {
   slice,
   ballpark,
   dibs,
   offside,
-  wildcard,
-  "her-name": herName,
+  wildcard: oneAnswer(TIERS, 1.3),
+  // Lower: the first woman real players thought of was worth 14 on average, their best in two minutes 29.
+  "her-name": oneAnswer(HER_NAME_TIERS, 0.65),
 };
 
 /** Every bot's scores on a day's items, or null if the game's bots can't play them. */
@@ -192,10 +183,10 @@ export function countPlays(plays: number[][]): [slot: number, score: number, n: 
   return [...counts].map(([key, n]) => [...(key.split(" ").map(Number) as [number, number]), n]);
 }
 
-/** How many of a day's `bots` named Her name's Woman of the day: about 1 in 8, as real players do, more on some days than others. */
+/** How many of a day's `bots` named Her name's Woman of the day: about 1 in 30 (you name one woman a round, and she's in one of the five), more on some days than others. */
 export function namedHer(day: string, bots: number): number {
   const random = seeded(`her:${day}`);
-  const known = random() * 0.25;
+  const known = random() * 0.07;
   return Array.from({ length: bots }, random).filter((r) => r < known).length;
 }
 
