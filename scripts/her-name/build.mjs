@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { QUERIES } from "./queries.mjs";
-import { BIRTH_YEARS, CATEGORY_FIXES, EXCLUDE, INCLUDE, WOMEN } from "./people.mjs";
+import { BIRTH_YEARS, CATEGORY_FIXES, EXCLUDE, INCLUDE, NAMES, WOMEN } from "./people.mjs";
 import { DERIVED } from "./derived.mjs";
 import { RATED, byFame } from "./fame.mjs";
 import { GRADED, tiersOf } from "./grade.mjs";
@@ -28,6 +28,9 @@ const CACHE = path.join(HERE, ".cache");
 const OUT = path.join(HERE, "../../src/games/her-name/data/women.json");
 const MIN_SITELINKS = 10;
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(HERE, file), "utf8"));
+/** An article's title that's an event, up to the woman's name. */
+const EVENT = /^(Murder|Death|Suicide|Killing|Kidnapping|Kidnapping and killing|Trial|Disappearance|Assassination|Shooting) of /;
+
 /** The women lists.mjs found for its categories: category → { Q-number: article title }. */
 const LISTS = readJson("lists.json");
 const SPARQL = "https://qlever.dev/api/wikidata";
@@ -97,8 +100,9 @@ for (const r of rows) {
   // Shown as her English Wikipedia article's title (carefully kept, unlike labels, which are sometimes vandalized),
   // without notes like "(musician)"; the Wikidata names all count too.
   const label = r.enLabel?.value ?? r.mulLabel?.value;
-  const title = r.title?.value.replace(/\s*\(.*\)$/, "");
-  const name = title || label;
+  // Some women's article is about what happened to them ("Murder of Polly Klaas"): only the name.
+  const title = r.title?.value.replace(/\s*\(.*\)$/, "").replace(EVENT, "");
+  const name = NAMES[`Q${qid(r.p.value)}`] || title || label;
   if (!name || /^Q\d+$/.test(name)) continue; // No usable name: nobody could type her.
   const aliases = new Set([label, r.mulLabel?.value, ...(r.alts?.value ?? "").split("|")].filter(Boolean));
   aliases.delete(name);

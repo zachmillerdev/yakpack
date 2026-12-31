@@ -84,7 +84,7 @@ export function Round({
               <b className={r.lockedName}>Time's up</b>
             </div>
           ) : !animals ? (
-            <p className={ui.muted}>{failed ? "Couldn't load the animals. Check your connection." : "Shuffling the deck…"}</p>
+            <p className={ui.muted}>{failed ? "Couldn't load the animals. Trying again…" : "Shuffling the deck…"}</p>
           ) : (
             <>
               <form className={styles.answerRow} onSubmit={submit}>

@@ -31,4 +31,9 @@ export const LOGOS: Record<RoomGameSlug, ReactNode> = {
     </>
   ),
   offside: "Offside",
+  "her-name": (
+    <>
+      Her <span>name</span>
+    </>
+  ),
 };

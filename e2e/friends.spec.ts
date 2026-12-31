@@ -136,7 +136,7 @@ test("asking each other at the same moment: both see they're friends", async ({ 
   await expect(bob.getByRole("img", { name: "Ann is your friend" })).toBeVisible();
 });
 
-for (const game of ["hivemind", "betcha", "wildcard", "dibs", "slice", "offside", "ballpark"])
+for (const game of ["hivemind", "betcha", "wildcard", "her-name", "dibs", "slice", "offside", "ballpark"])
   test(`the smallest phones: a long name, and answering a friend request, fit in ${game}'s lobby`, async ({ browser }) => {
     const { ann, bob } = await lobby(browser, game);
     await ann.setViewportSize({ width: 320, height: 640 });

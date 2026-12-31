@@ -28,6 +28,16 @@ export function tierOf(rank: number): TierIndex {
   return TIERS.findIndex((t) => rank < t.upTo) as TierIndex;
 }
 
+/** Rooms with friends: up to this many players. */
+export const MAX_PLAYERS = 8;
+/** Rounds a room's game can have (the host picks). */
+export const ROUND_COUNTS = [5, 10, 15] as const;
+/** Seconds to answer in a room's round (the host picks). */
+export const ANSWER_SECONDS = [30, 45, 60] as const;
+
+/** How many of the categories a browser has played lately are remembered, for a room to pick others. */
+export const SEEN_MAX = 120;
+
 /** A round with no answer, in the share text. */
 export const NO_ANSWER = "⬛";
 

@@ -1,6 +1,6 @@
 # Adding a game
 
-Start by copying the closest game: Dibs or Wildcard (a Daily in the browser, and rooms), Betcha (rooms only), Her name (no rooms) or Think Twice (alone). Shared pieces should look like the other games', not be redesigned.
+Start by copying the closest game: Dibs, Wildcard or Her name (a Daily in the browser, and rooms), Betcha (rooms only) or Think Twice (alone). Shared pieces should look like the other games', not be redesigned.
 
 After step 1, `npm run typecheck` and `npx vitest run src/games/list.test.ts` name most of what's missing.
 

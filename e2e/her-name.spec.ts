@@ -1,10 +1,10 @@
 // Her name, played in a real browser against the real Worker: today's Daily roll call to its results, and Name them
-// all, whose list is saved and still there after a reload. There are no rooms. Categories are random, so the tests
+// all, whose list is saved and still there after a reload; and a room with friends. Categories are random, so the tests
 // read the list of women the browser loads and name women from it.
 import { expect, type Page, type Response } from "@playwright/test";
 import { TIERS, tierOf, type TierIndex } from "../src/games/her-name/settings";
 import { normalizeName, type WomenFile } from "../src/games/her-name/women";
-import { startDaily, test } from "./helpers";
+import { allReady, newPlayer, startDaily, test } from "./helpers";
 import { checkLayout } from "./layout";
 
 interface List {
@@ -241,4 +241,85 @@ test("How to play opens from the ?", async ({ page }) => {
   await checkLayout(page, "How to play");
   await page.getByRole("button", { name: "Got it" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("two players play a room from the lobby to the final points", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const ann = await newPlayer(browser);
+  const bob = await newPlayer(browser);
+  const list = womenLoaded(ann);
+  const asked: string[] = [];
+  ann.on("websocket", (ws) =>
+    ws.on("framereceived", ({ payload }) => {
+      if (!String(payload).startsWith("{")) return;
+      const { type, room } = JSON.parse(String(payload)) as { type: string; room?: { category: string | null; index: number } };
+      if (type === "state" && room?.category) asked[room.index] = room.category;
+    }),
+  );
+  await ann.goto("/her-name");
+  await ann.getByLabel("Your name").fill("Ann");
+  await ann.getByRole("button", { name: "Create a room" }).click();
+  await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
+  await bob.goto(ann.url());
+  await bob.getByRole("button", { name: "Change your name" }).click();
+  await bob.getByRole("textbox", { name: "Your name" }).fill("Bob");
+  await bob.getByRole("button", { name: "Save" }).click();
+  await expect(ann.getByText("Players (2/8)")).toBeVisible();
+  await expect(ann.getByText("Bob", { exact: true })).toBeVisible();
+  for (const page of [ann, bob]) await checkLayout(page, "Lobby");
+  const { names, categories, points } = await list;
+  await allReady(ann, bob);
+
+  const total = { ann: 0, bob: 0 };
+  for (let round = 1; round <= 5; round++) {
+    for (const page of [ann, bob]) await expect(page.getByText(`Round ${round} of 5`)).toBeVisible();
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Round");
+    const category = asked[round - 1]!;
+    const [first, second] = categories.get(category)!.filter((rank) => names[rank]);
+    // Someone who isn't on the list costs nothing.
+    await name(ann, "Nobody Atall");
+    await expect(ann.getByText(/No one on our list/)).toBeVisible();
+    await name(ann, names[first!]!);
+    await expect(ann.getByText("Locked in", { exact: true })).toBeVisible();
+    await expect(bob.getByRole("listitem").filter({ hasText: "Ann" }).getByRole("img", { name: "Answered" })).toBeVisible();
+    await expect(bob.getByText(names[first!]!)).toHaveCount(0);
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Locked in");
+    await name(bob, names[second!]!);
+    total.ann += points(category, first!);
+    total.bob += points(category, second!);
+    // Both flowers grow, then only the host moves on.
+    await expect(bob.getByText("Waiting for Ann…")).toBeVisible({ timeout: 10_000 });
+    const row = (page: Page, who: string) => page.getByRole("listitem").filter({ has: page.getByText(who, { exact: true }) });
+    await expect(row(bob, "Ann")).toContainText(names[first!]!);
+    await expect(row(bob, "Ann")).toContainText(String(total.ann));
+    await expect(row(bob, "You")).toContainText(String(total.bob));
+    if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
+    await ann.getByRole("button", { name: round < 5 ? "Next round" : "See the winner" }).click();
+  }
+
+  for (const page of [ann, bob]) await expect(page.getByText("Final points")).toBeVisible();
+  await expect(ann.getByText("Best answers")).toBeVisible();
+  for (const page of [ann, bob]) await checkLayout(page, "Final");
+  await expect(ann.getByRole("button", { name: "Play again" })).toBeVisible();
+  await ann.getByRole("link", { name: "Every round and answer →" }).click();
+  await expect(ann).toHaveURL(/\/her-name\/results\//);
+  await expect(ann.getByRole("listitem").filter({ hasText: "Bob" }).first()).toContainText(String(total.bob));
+  await checkLayout(ann, "Results");
+  await ann.getByRole("link", { name: /Room [A-Z]{4}/ }).click();
+  await expect(ann.getByText("Final points")).toBeVisible();
+});
+
+test("a player whose list of women didn't load gets it without doing anything", async ({ browser }) => {
+  const ann = await newPlayer(browser);
+  const bob = await newPlayer(browser);
+  let tries = 0;
+  await bob.route(/women[^/]*\.json$/, (route) => (tries++ ? route.continue() : route.abort()));
+  await ann.goto("/her-name");
+  await ann.getByRole("button", { name: "Create a room" }).click();
+  await expect(ann).toHaveURL(/\?room=[A-Z]{4}$/);
+  await bob.goto(ann.url());
+  await expect(ann.getByText("Players (2/8)")).toBeVisible();
+  await allReady(ann, bob);
+  await expect(bob.getByRole("textbox", { name: /^Name a woman/ })).toBeVisible({ timeout: 10_000 });
+  expect(tries).toBeGreaterThan(1);
 });

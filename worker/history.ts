@@ -8,6 +8,7 @@ import type {
   BallparkGameResult,
   DibsGameResult,
   GameResult,
+  HerNameFriendsResult,
   HerNameGameResult,
   WildcardGameResult,
   MyGame,
@@ -394,8 +395,10 @@ function sliceGame({ game, players: playerRows }: Loaded, viewer: User | null): 
   };
 }
 
-/** One Her name roll call (anyone with the link can see it). */
-function herNameGame({ game, players }: Loaded, viewer: User | null): HerNameGameResult | null {
+/** One Her name roll call, or game with friends (anyone with the link can see it). */
+function herNameGame(loaded: Loaded, viewer: User | null): HerNameGameResult | HerNameFriendsResult | null {
+  const { game, players } = loaded;
+  if ((JSON.parse(game.settings) as { mode?: string }).mode === "friends") return herNameFriendsGame(loaded, viewer);
   const player = players[0];
   if (!player) return null;
   const id = game.id;
@@ -413,6 +416,31 @@ function herNameGame({ game, players }: Loaded, viewer: User | null): HerNameGam
     finishedAt: game.finished_at,
     isYou: viewer?.id === player.user_id,
     rounds: settings.rounds.map((r) => ({ ...r, title: getHerNameCategory(r.category)?.title ?? "A retired category" })),
+  };
+}
+
+/** One Her name game with friends: the standings, and each round's answers (saved by name), best first. */
+function herNameFriendsGame({ game, players }: Loaded, viewer: User | null): HerNameFriendsResult {
+  const settings = JSON.parse(game.settings) as {
+    rounds: { category: string; answers: Record<string, { woman: number; name: string; points: number }> }[];
+  };
+  const isYou = (p: PlayerRow) => p.user_id === viewer?.id;
+  return {
+    id: game.id,
+    gameType: GAME,
+    mode: "friends",
+    finishedAt: game.finished_at,
+    players: players.map((p) => ({ name: p.display_name, score: p.score, place: p.place, isYou: isYou(p) })),
+    rounds: settings.rounds.map((r) => ({
+      category: r.category,
+      title: getHerNameCategory(r.category)?.title ?? "A retired category",
+      answers: players
+        .map((p) => {
+          const a = r.answers[p.display_name];
+          return { name: p.display_name, woman: a?.woman ?? null, womanName: a?.name ?? null, points: a?.points ?? 0, isYou: isYou(p) };
+        })
+        .sort((a, b) => b.points - a.points),
+    })),
   };
 }
 

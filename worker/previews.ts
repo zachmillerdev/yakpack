@@ -178,8 +178,8 @@ async function resultsPreview(env: Env, game: Preview & { name: string }, id: st
       place: p.place,
     }));
     if (!players.length) return null;
-    if (game.name === "Her name") {
-      const number = Number((JSON.parse(players[0].settings || "{}") as { number?: number }).number) || null;
+    const { mode, number = null } = JSON.parse(players[0].settings || "{}") as { mode?: string; number?: number };
+    if (game.name === "Her name" && mode !== "friends") {
       return {
         ...game,
         title: `${players[0].score} points in Her name${number ? ` roll call #${number}` : ""}`,

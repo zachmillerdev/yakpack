@@ -20,6 +20,9 @@ import { Reveal } from "./Reveal";
 import { Round } from "./Round";
 import { Over } from "./Standings";
 
+/** If the list of animals doesn't load, it's asked for again after this long. */
+const RETRY_MS = 3_000;
+
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   no_room: "There's no room with that code. Check the code and try again.",
   room_full: `That room is full (${MAX_PLAYERS} players).`,
@@ -58,12 +61,20 @@ export default function Room({ code, name, onExit, movedBy }: Props) {
   const [noAnimals, setNoAnimals] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    loadAnimals().then(
-      (a) => !cancelled && setAnimals(a),
-      () => !cancelled && setNoAnimals(true),
-    );
+    let retry: ReturnType<typeof setTimeout>;
+    const load = () =>
+      loadAnimals().then(
+        (a) => !cancelled && setAnimals(a),
+        () => {
+          if (cancelled) return;
+          setNoAnimals(true);
+          retry = setTimeout(load, RETRY_MS);
+        },
+      );
+    void load();
     return () => {
       cancelled = true;
+      clearTimeout(retry);
     };
   }, []);
   const inRoom = !!room;

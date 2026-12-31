@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
-import { getCategory, promptOf } from "../categories";
+import { getCategory } from "../categories";
 import { ROUND_SECONDS, TIERS } from "../settings";
 import { loadWomen, type Woman, type Women } from "../women";
 import { fetchLeftovers, finishRollCall, startRollCall } from "../lib/dailyApi";
 import { introSeen, rememberIntro } from "../../../lib/daily/intro";
 import { answerOf } from "../lib/answer";
+import { rememberSeen } from "../lib/seen";
 import { pickTagNames, saveTagNames } from "../lib/cardNames";
 import NamingBox from "./NamingBox";
+import PromptCard from "./PromptCard";
 import Reveal from "./Reveal";
 import { preloadMusic, startMusic, stopMusic } from "../../../lib/sound";
 import RoomFooter from "../../../lib/rooms/RoomFooter";
@@ -152,6 +154,12 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
 
   useScrollToTopOn(progress && `${progress.round}:${phase}`);
 
+  // For a room with friends to pick others.
+  const playingNow = phase === "play" ? progress?.categories[progress.round] : undefined;
+  useEffect(() => {
+    if (playingNow) rememberSeen(playingNow);
+  }, [playingNow]);
+
   const save = useCallback(
     (p: Progress, w: Women) => {
       const answers = p.named.map((ids) => answerIn(w, ids));
@@ -284,42 +292,27 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
 
   if (phase === "play") {
     const left = Math.min(ROUND_SECONDS, Math.max(0, Math.ceil(((progress.endsAt ?? now) - now) / 1000)));
-    const prompt = category && promptOf(category);
     const add = (w: Woman) => setProgress({ ...progress, named: progress.named.map((ids, i) => (i === progress.round ? [w.id] : ids)) });
     return (
       <div className={`${styles.wrap} ${styles.full}`}>
         {top}
-        <section className={ui.panel}>
-          <div>
-            <div className={styles.roundHead}>
-              <div>
-                <span className={styles.kicker}>{prompt?.lead}</span>
-                <h2 className={styles.prompt}>{prompt?.title}</h2>
-                {/* Up here rather than under the name box, where messages ("Not on the list") would replace it. */}
-                {category?.note && <p className={styles.promptNote}>{category.note}</p>}
-              </div>
-              <div className={styles.clock}>
-                <span className={`${styles.timer} ${left <= 5 ? styles.low : ""}`} aria-label={`${left} seconds left`}>
-                  {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
-                </span>
-                {/* Out of names: end the round now instead of waiting out the clock. */}
-                <button
-                  className={styles.giveUp}
-                  type="button"
-                  onClick={() => setProgress({ ...progress, endsAt: Date.now() - 1000, gaveUp: true })}
-                >
-                  Give up
-                </button>
-              </div>
-            </div>
-            <div className={styles.bar} aria-hidden="true">
-              <i style={{ width: `${(100 * left) / ROUND_SECONDS}%` }} />
-            </div>
-          </div>
-          <div className={styles.barBox}>
-            <NamingBox women={women} named={NOBODY} allowed={allowed} onName={add} label={`Name a woman: ${category?.title}`} />
-          </div>
-        </section>
+        <PromptCard
+          category={progress.categories[progress.round]}
+          left={left}
+          seconds={ROUND_SECONDS}
+          action={
+            // Out of names: end the round now instead of waiting out the clock.
+            <button
+              className={styles.giveUp}
+              type="button"
+              onClick={() => setProgress({ ...progress, endsAt: Date.now() - 1000, gaveUp: true })}
+            >
+              Give up
+            </button>
+          }
+        >
+          <NamingBox women={women} named={NOBODY} allowed={allowed} onName={add} label={`Name a woman: ${category?.title}`} />
+        </PromptCard>
         {footer}
       </div>
     );

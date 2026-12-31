@@ -70,9 +70,9 @@ export const GAME_LIST = [
     slug: "her-name",
     name: "Her name",
     tagline: "Name a woman. The less famous, the better.",
-    modes: ["daily", "solo"],
+    modes: ["daily", "friends"],
     daily: true,
-    rooms: false,
+    rooms: true,
   },
   {
     slug: "offside",

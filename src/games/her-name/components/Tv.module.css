@@ -1,0 +1,160 @@
+/* Her name on a TV (Tv.tsx), inside the shared TV screen (src/lib/rooms/tv), laid out at 960 × 540. The garden and the end
+   come from Room.module.css. */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 700 1rem var(--f-body);
+  color: var(--muted);
+}
+
+.brand {
+  font: 700 2.1rem / 1 var(--f-display);
+  color: var(--title);
+}
+
+.brand span {
+  color: var(--lilac);
+}
+
+.headRight {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.code {
+  letter-spacing: 0.12em;
+  color: var(--chalk);
+}
+
+.away {
+  opacity: 0.55;
+}
+
+.foot {
+  align-self: center;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+
+.kicker {
+  display: block;
+  font: 700 0.85rem var(--f-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+/* The lobby */
+.center {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  /* The lobby's QR code: dark squares on white, to scan. */
+  --qr-ink: var(--chalk);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #fff;
+  font: 700 1.25rem var(--f-body);
+}
+
+/* A round and its reveal: the garden stays along the bottom, the same in both. */
+.round {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.head2 {
+  text-align: center;
+}
+
+.title {
+  margin: 2px 0 0;
+  font: 700 2.7rem / 1.05 var(--f-display);
+}
+
+.note {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 640px;
+  align-self: center;
+}
+
+.clock > :first-child {
+  flex: 1;
+  margin: 0;
+}
+
+.secs {
+  min-width: 2.2em;
+  font: 700 1.8rem / 1 var(--f-display);
+  color: var(--title);
+}
+
+.secs.low {
+  color: var(--bad);
+}
+
+/* The end */
+.final {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.finalRow {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+/* Eight rows fit, over the "ready" line. */
+.finalRow > section {
+  padding: 14px 20px;
+}
+
+.finalRow ol li {
+  min-height: 33px;
+}

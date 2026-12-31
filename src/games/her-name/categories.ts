@@ -227,3 +227,40 @@ function leadOf(c: Category): string {
 export function getCategory(id: string): Category | undefined {
   return CATEGORIES.find((c) => c.id === id);
 }
+
+const LETTER = "letter";
+/** The first-name letters are one item in a room's game, like in the Daily. */
+const itemOf = (id: string) => (id.startsWith(`${LETTER}-`) ? LETTER : id);
+const groupsOf = (id: string): string[] => [getCategory(id)?.group ?? []].flat();
+
+/**
+ * A room's categories for a game of `count` rounds: ones its players haven't seen lately (`asked`, oldest first), or else
+ * the ones seen longest ago. Never the same one twice or two first letters, and two from one group (Singers, Pop singers)
+ * only once there's nothing else. `random` is for tests.
+ */
+export function roomCategories(count: number, asked: readonly string[], random: () => number = Math.random): string[] {
+  const live = CATEGORIES.filter((c) => !c.retired).map((c) => c.id);
+  const pick = <T>(xs: T[]) => xs[Math.floor(random() * xs.length)]!;
+  const age = (id: string) => asked.lastIndexOf(id);
+  /** The ones seen longest ago (never comes first), by `ageOf`. */
+  const oldest = (ids: string[], ageOf: (id: string) => number) => {
+    const first = Math.min(...ids.map(ageOf));
+    return ids.filter((id) => ageOf(id) === first);
+  };
+  const letters = live.filter((id) => itemOf(id) === LETTER);
+  const lastLetter = Math.max(...letters.map(age));
+  const items = [...new Set(live.map(itemOf))];
+  const itemGroups = (item: string) => groupsOf(item === LETTER ? letters[0]! : item);
+  const picked: string[] = [];
+  const used = new Set<string>();
+  const groups = new Set<string>();
+  while (picked.length < count) {
+    const left = items.filter((item) => !used.has(item));
+    const free = left.filter((item) => !itemGroups(item).some((g) => groups.has(g)));
+    const item = pick(oldest(free.length ? free : left, (i) => (i === LETTER ? lastLetter : age(i))));
+    used.add(item);
+    for (const g of itemGroups(item)) groups.add(g);
+    picked.push(item === LETTER ? pick(oldest(letters, age)) : item);
+  }
+  return picked;
+}
