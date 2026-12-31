@@ -69,7 +69,7 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 
 ## Her name
 
-- Every new category needs over 1,000 women, or, if smaller, about 100 above Deep cut (the top 6,000), so there are plenty of answers people know. US first ladies is the one exception: a closed list Americans learn.
+- Every new category needs over 1,000 women, or, if smaller, about 100 above Deep cut (the top 6,000), so there are plenty of answers people know. Small closed sets people know well are fine too: US first ladies, Harry Potter, James Bond, Star Wars.
 - Skip a category that's mostly the same women as one we have (roughly 70% or more), like Actresses who also model next to Models.
 - Prefer working a category out from the list (`derived.mjs`: years, names, mixes of two categories) over a new Wikidata query.
 - Categories that overlap a lot share a `group`, so a roll call never has two of them on one day. A mix of two categories is in both their groups.
@@ -77,7 +77,7 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 - Retire a category (`retired: true`) instead of deleting it, so past days that used it still work.
 - New ideas: the `her-name-ideas` skill.
 - A roll call is 5 rounds of 30 seconds, one woman each, and a category can't repeat within 12 days.
-- Points are by fame tier (70% Claude's rating of who comes to mind, 30% English Wikipedia page views), the same as Wildcard's: 10/20/35/60/100. Share text shows a heart for each round (🤍 🩷 ❤️ ❤️‍🔥 💎, ⬛ for no answer) and never names the round's topic.
+- Points are by fame tier (70% Claude's rating of who comes to mind, 30% English Wikipedia page views), the same as Wildcard's: 10/20/35/60/100. The 19 categories in `GRADED` (`scripts/her-name/grade.mjs`) go by how easily she comes to mind for that question instead. Share text shows a heart for each round (🤍 🩷 ❤️ ❤️‍🔥 💎, ⬛ for no answer) and never names the round's topic.
 - The women list is built by `scripts/her-name/build.mjs`, never edited by hand. After a rebuild, run the tests: `data.test.ts` checks famous names still match.
 
 ## The Daily pie (Slice's daily mode)
