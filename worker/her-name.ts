@@ -8,6 +8,7 @@
 //   POST /api/her-name/list                Add women to it: { ids: [36153, …] }
 import type { Env } from "./env";
 import { json } from "./http";
+import { botLists } from "./bots";
 import { currentUser, later, type User } from "./session";
 import { COUNTS_TTL_MS, dayCounts, finishPlayStatements, getDay, hasFinished, myPlay, startPlay, startPlayStatement } from "./daily";
 import { NAMED_HER_SLOT, featuredOn } from "./her-name-featured";
@@ -123,7 +124,7 @@ function parseRounds(body: unknown, categories: string[]): { points: number; nam
 /** How many women each player has named in Name them all, by user id. A minute old at most: it reads every list. */
 const listSizes = memo<Map<string, number>>(60_000);
 
-/** How long everyone else's lists are, as [names, players], for your rank. No one is named. */
+/** How long everyone else's lists are, as [names, players], for your rank, the made-up players' (bots.ts) too. No one is named. */
 async function otherLists(env: Env, user: User | null): Promise<ScoreCounts> {
   let sizes = listSizes.get("all");
   if (!sizes) {
@@ -134,7 +135,7 @@ async function otherLists(env: Env, user: User | null): Promise<ScoreCounts> {
     sizes = new Map(results.map((r) => [r.user_id, r.n]));
     listSizes.set("all", sizes);
   }
-  const counts = new Map<number, number>();
+  const counts = new Map<number, number>(botLists());
   for (const [id, n] of sizes) if (id !== user?.id) counts.set(n, (counts.get(n) ?? 0) + 1);
   return [...counts];
 }

@@ -5,6 +5,7 @@ import { beforeEach, expect, it } from "vitest";
 import { dailyDay } from "../src/lib/daily/daily";
 import { getDailyQuestion, PLAYERS } from "../src/games/offside/data";
 import { forgetMemos } from "./memo";
+import { botLists } from "./bots";
 import { call, newGuest } from "./test/helpers";
 
 const day = dailyDay();
@@ -84,7 +85,7 @@ it("Her name: adds up the rounds by category, whatever order they come in", asyn
   expect(JSON.parse(scores)).toEqual([100, 35]);
 });
 
-it("Name them all: sends how long the other players' lists are, without yours or whose they are", async () => {
+it("Name them all: sends how long the other players' lists are (and the bots'), without yours or whose they are", async () => {
   await env.DB.prepare("DELETE FROM her_name_named").run();
   forgetMemos();
   const [one, two] = [await newGuest(), await newGuest()];
@@ -95,8 +96,13 @@ it("Name them all: sends how long the other players' lists are, without yours or
     (await (await call("/api/her-name/list", { cookie })).json()) as { named: number[][]; others: number[][] };
   const mine = await list(one.cookie);
   expect(mine.named.map(([id]) => id)).toEqual([1, 2, 3]);
-  expect(mine.others).toEqual([[1, 1]]);
-  expect((await list(two.cookie)).others).toEqual([[3, 1]]);
+  // The real ones, on top of the bots'.
+  const real = ({ others }: { others: number[][] }) => {
+    const bots = new Map(botLists());
+    return others.map(([names, n]) => [names, n - (bots.get(names) ?? 0)]).filter(([, n]) => n);
+  };
+  expect(real(mine)).toEqual([[1, 1]]);
+  expect(real(await list(two.cookie))).toEqual([[3, 1]]);
   // Nobody yet: everyone's an other.
-  expect((await list()).others).toHaveLength(2);
+  expect(real(await list())).toHaveLength(2);
 });

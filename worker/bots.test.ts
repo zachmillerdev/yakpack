@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DAILY_GAMES } from "../src/games/list";
 import type { DailyResults, DailyToday } from "../src/lib/apiTypes";
 import { addDays, dailyDay } from "../src/lib/daily/daily";
-import { addBots, botPlays, countPlays, FEWEST_BOTS, MOST_BOTS, namedHer } from "./bots";
+import { addBots, botLists, botPlays, countPlays, FEWEST_BOTS, LIST_BOTS, MOST_BOTS, namedHer } from "./bots";
 import { call, newGuest } from "./test/helpers";
 
 /** Days each game's bots can play: the items, the range their middle total should be in, and a total none should pass. */
@@ -98,6 +98,20 @@ describe("adding them", () => {
     const past = await get<{ day: string; play: { top: number } | null }[]>("/api/dibs/daily/leftovers");
     expect(past.find((d) => d.day === today)!.play!.top).toBe(100);
   });
+});
+
+it("makes Name them all lists that are mostly short, with a few very long", () => {
+  const lists = botLists()
+    .flatMap(([names, n]) => Array<number>(n).fill(names))
+    .sort((a, b) => a - b);
+  const at = (share: number) => lists[Math.floor(share * lists.length)];
+  expect(lists).toHaveLength(LIST_BOTS);
+  expect(lists[0]).toBe(1);
+  expect(at(0.5)).toBeLessThan(12);
+  expect(at(0.9)).toBeLessThan(65);
+  expect(lists.at(-1)).toBeGreaterThan(200);
+  // The average is well over the middle one: a long tail.
+  expect(total(lists) / lists.length).toBeGreaterThan(1.7 * at(0.5));
 });
 
 it("names the Woman of the day now and then", () => {

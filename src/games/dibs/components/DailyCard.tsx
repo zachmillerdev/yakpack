@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyToday, DibsGameResult } from "../../../lib/apiTypes";
-import { dailyDay, shortDate, streakLine } from "../../../lib/daily/daily";
+import { dailyDay, shortDate, playedLine } from "../../../lib/daily/daily";
 import TopPill from "../../../lib/daily/TopPill";
 import { DAILY_SECONDS } from "../settings";
 import { findPath } from "../solver";
@@ -164,7 +164,7 @@ export default function DailyCard() {
         </>
       )}
       <div className={styles.foot}>
-        <span className={ui.muted}>{today && streakLine(today)}</span>
+        <span className={ui.muted}>{today && playedLine(today)}</span>
         <Link className={styles.textLink} to="/dibs/past-dailies">
           Past dailies →
         </Link>

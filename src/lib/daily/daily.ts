@@ -227,12 +227,14 @@ export function topPercent(counts: ScoreCounts, score: number): number | null {
   return Math.min(100, Math.max(1, Math.round(100 - (beaten / others) * 100)));
 }
 
-/**
- * The line under a daily's card: your streak and how many have played today ("🔥 3-day streak · 12 played today").
- * Either is left out while it's 0, so a quiet morning doesn't read "0 played".
- */
-export function streakLine({ streak, players }: { streak: number; players: number }): string {
-  return [streak > 0 && `🔥 ${streak}-day streak`, players > 0 && `${players.toLocaleString()} played today`].filter(Boolean).join(" · ");
+/** A number of players, short from a thousand: 987, "2.4k", "13k", "1.2m". */
+export function shortCount(n: number): string {
+  return new Intl.NumberFormat("en-US", { notation: "compact" }).format(n).toLowerCase();
+}
+
+/** The line under a daily's card: "2.4k played today". Empty while it's 0, so a quiet morning doesn't read "0 played". */
+export function playedLine({ players }: { players: number }): string {
+  return players > 0 ? `${shortCount(players)} played today` : "";
 }
 
 /** How many players there are in `counts`. */

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
 import { DAILY_TIMER, QUESTION_MAX, dailyQuestions } from "../dailySettings";
-import { longDate, streakLine } from "../../../lib/daily/daily";
+import { longDate, playedLine } from "../../../lib/daily/daily";
 import { fetchToday, shareResults } from "../lib/dailyApi";
 import TopPill from "../../../lib/daily/TopPill";
 import ui from "../../../lib/ui/ui.module.css";
@@ -97,7 +97,7 @@ export default function DailyCard() {
               )}
             </div>
             <div className={daily.cardFoot}>
-              <span>{today && streakLine(today)}</span>
+              <span>{today && playedLine(today)}</span>
               <Link className={daily.textLink} to="/ballpark/past-lineups">
                 Past lineups →
               </Link>
