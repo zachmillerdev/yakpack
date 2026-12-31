@@ -40,6 +40,8 @@ const SUBOSCINES = [
   "Calyptomenidae",
   "Eurylaimidae",
 ];
+// Snipes and woodcocks. Wikidata doesn't file the snipes under Snipe, so by genus. (Painted-snipes give Snipe some of its places.)
+const SNIPES = ["Snipe", "Woodcock", "Gallinago", "Austral snipe", "Jack snipe", "Painted-snipe"];
 /** @type {[id: string, title: string, rule: (c: any) => any, options?: { prehistoric: boolean }][]} */
 export const GROUP_CATEGORIES = [
   ["mammal", "Mammal", (c) => c.live(c.g("Mammalia"))],
@@ -101,7 +103,8 @@ export const GROUP_CATEGORIES = [
   ],
   ["owl", "Owl", (c) => c.live(c.g("Strigiformes"))],
   ["duck-goose-swan", "Kind of duck, goose or swan", (c) => c.live(c.g("Anatidae"))],
-  ["game-bird", "Game bird", (c) => c.live(c.g("Galliformes"))],
+  // Hunters' game birds too, by family, as US hunting law lists them (50 CFR 20.11), but not its cranes and rails.
+  ["game-bird", "Game bird", (c) => c.live(union(c.g("Galliformes"), c.g("Anatidae"), c.g("Columbidae"), c.below(...SNIPES)))],
   // Wikidata doesn't file the dodo and solitaire under the pigeons, though they are pigeons.
   ["pigeon-dove", "Kind of pigeon or dove", (c) => c.live(union(c.g("Columbidae"), c.titled("Dodo", "Rodrigues solitaire")))],
   ["crow-family", "Member of the crow family", (c) => c.live(c.g("Corvidae"))],
@@ -160,6 +163,7 @@ export const BREED_CATEGORIES = [
 export const OWN_COUNTS = new Set(["penguin"]);
 export const CATEGORY_WORDS = {
   monkey: ["Monkey"],
+  "game-bird": ["Galliformes"],
   snake: ["Snake"],
   lizard: ["Lizard"],
   dinosaur: ["Dinosaur"],
