@@ -7,7 +7,8 @@ import { fetchLeftovers, finishRollCall, startRollCall } from "../lib/dailyApi";
 import { introSeen, rememberIntro } from "../../../lib/daily/intro";
 import { answerOf } from "../lib/answer";
 import { pickTagNames, saveTagNames } from "../lib/cardNames";
-import NamingBox, { TierBadge } from "./NamingBox";
+import NamingBox from "./NamingBox";
+import Reveal from "./Reveal";
 import { preloadMusic, startMusic, stopMusic } from "../../../lib/sound";
 import RoomFooter from "../../../lib/rooms/RoomFooter";
 import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
@@ -179,6 +180,8 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
 
   // After the last round, save (once; "Try again" saves again after a failure).
   const saveStarted = useRef(false);
+  /** The last round whose badge has stopped: until then, nothing else on the screen shows what she scored. */
+  const [landed, setLanded] = useState(-1);
   useEffect(() => {
     if (!lastOver || !women || !progress || saveStarted.current) return;
     saveStarted.current = true;
@@ -228,7 +231,7 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
       {phase !== "intro" && (
         <div className={styles.hearts} aria-hidden="true">
           {tiers.map((t, i) => {
-            const done = i < progress.round || (i === progress.round && phase === "over");
+            const done = i < progress.round || (i === progress.round && phase === "over" && landed === i);
             return (
               <span key={i} className={!done ? (i === progress.round ? styles.now : styles.toCome) : t !== null ? "" : styles.none}>
                 {done ? t !== null ? <b className={styles.heart}>{TIERS[t].heart}</b> : "–" : ""}
@@ -327,13 +330,17 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
     <div className={`${styles.wrap} ${styles.full}`}>
       {top}
       <section className={`${ui.panel} ${styles.center}`}>
-        <span className={styles.kicker}>{category?.title}</span>
-        <h2 className={styles.herName}>{answer ? answer.name : progress.gaveUp ? "No answer" : "Time's up!"}</h2>
-        {/* The levels' names are about fame ("household name"), so not for an easy answer who isn't that famous. */}
-        {tier !== null && <TierBadge tier={tier} named={tier === answer?.tier} />}
-        <p className={styles.soFar}>
-          <b>{points}</b> points so far
-        </p>
+        <Reveal
+          key={progress.round}
+          title={category?.title}
+          name={answer ? answer.name : progress.gaveUp ? "No answer" : "Time's up!"}
+          tier={tier}
+          // The levels' names are about fame ("household name"), so not for an easy answer who isn't that famous.
+          named={tier === answer?.tier}
+          before={points - (tier === null ? 0 : TIERS[tier].points)}
+          after={points}
+          onLanded={() => setLanded(progress.round)}
+        />
       </section>
       {last ? (
         <>

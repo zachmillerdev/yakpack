@@ -50,7 +50,7 @@ async function name(page: Page, typed: string) {
   await box.press("Enter");
 }
 
-test("plays today's Daily roll call to its results", async ({ page }) => {
+test("plays today's Daily roll call to its results", async ({ page, browser }) => {
   const list = womenLoaded(page);
   const started = page.waitForResponse((r) => /\/api\/her-name\/daily\/[\d-]+\/start$/.test(r.url()));
   await startDaily(page, "her-name");
@@ -81,6 +81,8 @@ test("plays today's Daily roll call to its results", async ({ page }) => {
       await name(page, names[rank]!);
       await expect(page.getByRole("heading", { name: names[rank]! })).toBeVisible();
       total += points(categories[round], rank);
+      // Her points show once the badge has climbed to them.
+      await expect(page.getByText(`${total} points so far`)).toBeVisible();
       if (round === 0) await checkLayout(page, "A round's answer");
     }
     await expect(page.getByText(`${total} points so far`)).toBeVisible();
@@ -104,6 +106,32 @@ test("plays today's Daily roll call to its results", async ({ page }) => {
   await page.getByRole("link", { name: "Your answers" }).click();
   await expect(page.getByText("No answer", { exact: true })).toBeVisible();
   await checkLayout(page, "Your answers");
+
+  // Everyone who counted in round 1, with a search.
+  const all = [...members.get(categories[0])!];
+  await page
+    .getByRole("button", { name: /^All [\d,]+ answers/ })
+    .first()
+    .click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("searchbox")).toHaveAttribute("placeholder", `Search ${all.length.toLocaleString("en-US")} answers`);
+  await checkLayout(page, "All the answers");
+  const someone = names[all.find((r) => names[r])!]!;
+  await sheet.getByRole("searchbox").fill(someone.toUpperCase());
+  await expect(sheet.getByRole("listitem").filter({ hasText: someone }).first()).toBeVisible();
+  await sheet.getByRole("searchbox").fill("Qwzx Qwzx");
+  await expect(sheet.getByText("No answer by that name.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+
+  // Someone who hasn't played that day gets no answers from the link.
+  const friend = await (await browser.newContext()).newPage();
+  await friend.goto(page.url());
+  await expect(friend.getByText("Someone's roll call. Can you beat it?")).toBeVisible();
+  await expect(friend.getByText("Round 5")).toBeVisible();
+  await expect(friend.getByRole("button", { name: /answers/ })).toHaveCount(0);
+  await friend.context().close();
+
   await page.goto("/her-name");
   await expect(page.getByRole("link", { name: "See results" })).toBeVisible();
 });

@@ -163,10 +163,14 @@ export function parseWomen(file: WomenFile): Women {
       gaps.map((g, i) => (rank = i ? rank + g : g)),
     );
   }
+  /** Each graded category's tiers by fame rank, worked out the first time they're needed. */
+  const graded = new Map<string, Map<number, TierIndex>>();
   const tierIn = (category: string | undefined, woman: Woman): TierIndex => {
     const grades = category && file.grades?.[category];
-    const at = grades ? categories.get(category)!.indexOf(woman.rank) : -1;
-    return grades && at >= 0 ? (Number(grades[at]) as TierIndex) : woman.tier;
+    if (!grades) return woman.tier;
+    let tiers = graded.get(category);
+    if (!tiers) graded.set(category, (tiers = new Map(categories.get(category)!.map((r, i) => [r, Number(grades[i]) as TierIndex]))));
+    return tiers.get(woman.rank) ?? woman.tier;
   };
   return { built: file.built, all, byId: new Map(all.map((w) => [w.id, w])), categories, tierIn, find };
 }
