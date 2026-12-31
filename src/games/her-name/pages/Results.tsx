@@ -10,6 +10,7 @@ import { fetchGame, fetchResults, rollCallName } from "../lib/dailyApi";
 import { loadWomen, type Woman, type Women } from "../women";
 import { TierBadge, lifespan } from "../components/NamingBox";
 import { answerOf } from "../lib/answer";
+import { tierOfPoints } from "../settings";
 import { HerNameShell } from "../HerName";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
@@ -110,7 +111,8 @@ export default function Results() {
                     <b>{answer.name}</b>
                     {lifespan(answer) && <p className={styles.note}>{lifespan(answer)}</p>}
                   </div>
-                  <TierBadge woman={answer} />
+                  {/* By the points saved then: her tier can change when the list is rebuilt. */}
+                  <TierBadge tier={tierOfPoints(r.points) ?? women.tierIn(undefined, answer)} />
                 </div>
               ) : (
                 <p className={`${styles.emptyRound} ${styles.gap}`}>No answer</p>

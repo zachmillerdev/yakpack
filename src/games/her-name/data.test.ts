@@ -19,8 +19,8 @@ const inCategory = (id: string, name: string) => {
 
 /** A category under 1,000 women needs about 100 above Deep cut (TIERS[2].upTo, the top 6,000) instead. */
 const WELL_KNOWN = 90;
-/** Small on purpose although few are well known: a closed list Americans learn. */
-const CLOSED_LISTS = new Set(["us-first-ladies"]);
+/** Small on purpose although few are well known: a closed list Americans learn, and films and jobs people can place. */
+const CLOSED_LISTS = new Set(["us-first-ladies", "harry-potter", "bond", "star-wars", "rappers"]);
 
 describe("the women list", () => {
   it("has about 72,000 women, best known first", () => {
@@ -199,6 +199,46 @@ describe("the categories", () => {
       ["oscar-nominees", "Meryl Streep"],
       ["oscar-nominees", "Amy Adams"],
       ["grammy-winners", "Beyoncé"],
+      // Wikidata files most Grammys apart from "Grammy Award", which left these out.
+      ["grammy-winners", "Britney Spears"],
+      ["grammy-winners", "Cardi B"],
+      ["grammy-winners", "Carrie Underwood"],
+      ["grammy-winners", "Amy Winehouse"],
+      // From Wikipedia's lists and casts (scripts/her-name/lists.mjs).
+      ["marvel", "Scarlett Johansson"],
+      ["marvel", "Halle Berry"],
+      ["marvel", "Hailee Steinfeld"],
+      ["star-wars", "Carrie Fisher"],
+      ["star-wars", "Daisy Ridley"],
+      ["harry-potter", "Emma Watson"],
+      ["harry-potter", "Evanna Lynch"],
+      ["harry-potter", "Katherine Waterston"],
+      ["bond", "Ursula Andress"],
+      ["bond", "Judi Dench"],
+      ["horror", "Jamie Lee Curtis"],
+      ["horror", "Neve Campbell"],
+      ["christmas", "Zooey Deschanel"],
+      ["christmas", "Candace Cameron Bure"],
+      ["disney", "Idina Menzel"],
+      ["disney", "Ellen DeGeneres"],
+      ["snl", "Tina Fey"],
+      ["snl", "Taylor Swift"],
+      ["simpsons", "Yeardley Smith"],
+      ["simpsons", "Lady Gaga"],
+      ["sesame-street", "Sonia Manzano"],
+      ["dwts", "Zendaya"],
+      ["dwts", "Cheryl Burke"],
+      ["hot-ones", "Jennifer Lawrence"],
+      ["time-cover", "Taylor Swift"],
+      ["walk-of-fame", "Marilyn Monroe"],
+      ["rappers", "Nicki Minaj"],
+      ["job-surnames", "Elizabeth Taylor"],
+      ["job-surnames", "Sabrina Carpenter"],
+      ["place-names", "Paris Hilton"],
+      ["place-names", "Sofía Vergara"],
+      ["place-names", "Catherine of Aragon"],
+      ["color-names", "Betty White"],
+      ["color-names", "Whoopi Goldberg"],
       ["married-actor", "Jennifer Aniston"],
     ];
     expect(cases.filter(([id, name]) => !inCategory(id, name)).map(([id, name]) => `${id} leaves out ${name}`)).toEqual([]);
@@ -251,7 +291,38 @@ describe("the categories", () => {
       ["models-1990-later", "Kate Moss"],
       ["oscar-nominees", "Zendaya"],
       ["grammy-winners", "Meryl Streep"],
+      // Men in Black and Kingsman, whose comics Marvel came to own or print.
+      ["marvel", "Linda Fiorentino"],
+      // Wrote it, wasn't in it.
+      ["harry-potter", "J. K. Rowling"],
+      // A parody (Robot Chicken).
+      ["star-wars", "Mila Kunis"],
+      // A German dub, and a remake with actors on screen.
+      ["disney", "Heidi Klum"],
+      ["disney", "Emma Watson"],
+      // Hosts it.
+      ["dwts", "Tyra Banks"],
+      ["job-surnames", "Taylor Swift"],
+      ["place-names", "Taylor Swift"],
+      ["color-names", "Taylor Swift"],
     ];
     expect(cases.filter(([id, name]) => inCategory(id, name)).map(([id, name]) => `${id} includes ${name}`)).toEqual([]);
+  });
+
+  it("grades the answers by how readily they come to mind for the question", () => {
+    const tier = (id: string, name: string) => women.tierIn(id, women.find(name)!);
+    // Famous for it, whatever her fame overall; and famous, but few would think of her here.
+    expect(tier("harry-potter", "Emma Watson")).toBe(0);
+    expect(tier("harry-potter", "Evanna Lynch")).toBeLessThan(women.find("Evanna Lynch")!.tier);
+    expect(tier("star-wars", "Daisy Ridley")).toBe(0);
+    expect(tier("horror", "Jamie Lee Curtis")).toBe(0);
+    expect(tier("horror", "Meryl Streep")).toBeGreaterThan(0);
+    // Every graded category has answers at all five values, and few of the easiest.
+    for (const id of Object.keys((file as unknown as WomenFile).grades!)) {
+      const grades = women.categories.get(id)!.map((rank) => women.tierIn(id, women.all[rank]));
+      const counts = TIERS.map((_, t) => grades.filter((g) => g === t).length);
+      expect(Math.min(...counts), `${id}: ${counts.join(", ")}`).toBeGreaterThan(2);
+      expect(counts[0], id).toBeLessThanOrEqual(25);
+    }
   });
 });

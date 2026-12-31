@@ -2,7 +2,7 @@
 // all, whose list is saved and still there after a reload. There are no rooms. Categories are random, so the tests
 // read the list of women the browser loads and name women from it.
 import { expect, type Page, type Response } from "@playwright/test";
-import { TIERS, tierOf } from "../src/games/her-name/settings";
+import { TIERS, tierOf, type TierIndex } from "../src/games/her-name/settings";
 import { normalizeName, type WomenFile } from "../src/games/her-name/women";
 import { startDaily, test } from "./helpers";
 import { checkLayout } from "./layout";
@@ -12,6 +12,8 @@ interface List {
   names: (string | null)[];
   /** Each category's women, by rank. */
   categories: Map<string, number[]>;
+  /** What the woman at a rank scores in a category. */
+  points: (category: string, rank: number) => number;
 }
 
 /** The list of women, from the browser's own download of it. */
@@ -32,7 +34,11 @@ async function listFrom(response: Promise<Response>): Promise<List> {
       gaps.map((g, i) => (rank = i ? rank + g : g)),
     );
   }
-  return { names, categories };
+  const points = (category: string, rank: number) => {
+    const grade = file.grades?.[category]?.[categories.get(category)!.indexOf(rank)];
+    return TIERS[grade ? (Number(grade) as TierIndex) : tierOf(rank)].points;
+  };
+  return { names, categories, points };
 }
 
 const womenLoaded = (page: Page) => listFrom(page.waitForResponse((r) => /women[^/]*\.json$/.test(new URL(r.url()).pathname)));
@@ -49,7 +55,7 @@ test("plays today's Daily roll call to its results", async ({ page }) => {
   const started = page.waitForResponse((r) => /\/api\/her-name\/daily\/[\d-]+\/start$/.test(r.url()));
   await startDaily(page, "her-name");
   const { categories } = (await (await started).json()) as { categories: string[] };
-  const { names, categories: members } = await list;
+  const { names, categories: members, points } = await list;
   expect(categories).toHaveLength(5);
 
   let total = 0;
@@ -74,7 +80,7 @@ test("plays today's Daily roll call to its results", async ({ page }) => {
       // The first who counts ends the round.
       await name(page, names[rank]!);
       await expect(page.getByRole("heading", { name: names[rank]! })).toBeVisible();
-      total += TIERS[tierOf(rank)].points;
+      total += points(categories[round], rank);
       if (round === 0) await checkLayout(page, "A round's answer");
     }
     await expect(page.getByText(`${total} points so far`)).toBeVisible();
@@ -107,7 +113,8 @@ test("a roll call begun when you named several a round carries on, each round's 
   const started = page.waitForResponse((r) => /\/api\/her-name\/daily\/[\d-]+\/start$/.test(r.url()));
   await startDaily(page, "her-name");
   const { categories } = (await (await started).json()) as { categories: string[] };
-  const ranks = (await list).categories.get(categories[0])!;
+  const { categories: members, points } = await list;
+  const ranks = members.get(categories[0])!;
   const ids = (
     (await (
       await page.request.get(
@@ -130,7 +137,7 @@ test("a roll call begun when you named several a round carries on, each round's 
   await page.reload();
   await expect(page.getByText("Round 2 of 5")).toBeVisible();
   await page.getByRole("button", { name: "Give up" }).click();
-  await expect(page.getByText(`${TIERS[tierOf(ranks[60])].points} points so far`)).toBeVisible();
+  await expect(page.getByText(`${points(categories[0], ranks[60])} points so far`)).toBeVisible();
 });
 
 test("a page older than one of the day's categories reloads, then saves the rounds it knows, trying twice", async ({ page }) => {

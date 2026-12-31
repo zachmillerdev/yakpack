@@ -117,6 +117,9 @@ export const CATEGORIES: Category[] = [
   { id: "three-names", title: "A three-part name", group: "names", note: "Hyphens and words like “of” count. No initials." },
   { id: "hyphenated-surnames", title: "A hyphenated last name", group: "names" },
   { id: "word-first-names", title: "First name is also a word", group: "names", note: "Like a flower, a gem, a virtue or a month." },
+  { id: "job-surnames", title: "Last name is a job", group: "names", note: "Old-fashioned ones count too." },
+  { id: "place-names", title: "A place in her name", group: "names", note: "A country, a state or a well-known city." },
+  { id: "color-names", title: "A color in her name", group: "names", note: "It can be part of a longer word." },
   ...LETTERS.map((l) => ({
     id: `letter-${l.toLowerCase()}`,
     title: `First name starts with ${l}`,
@@ -161,6 +164,23 @@ export const CATEGORIES: Category[] = [
     note: "Best Actress or Best Supporting Actress, winners too.",
   },
   { id: "grammy-winners", title: "Grammy winners", one: "A Grammy winner", group: "music", note: "Any Grammy." },
+  { id: "rappers", title: "Rappers", one: "A rapper", group: "music" },
+  // On screen, and honors: from Wikipedia's lists and casts (scripts/her-name/lists.mjs). These, Grammy winners, Rappers
+  // and the last three names have points of their own: how easily each woman comes to mind there (grade.mjs).
+  { id: "marvel", title: "Been in a Marvel movie", group: "film", note: "Any studio's, animated ones too." },
+  { id: "star-wars", title: "Been in a Star Wars movie", group: "film" },
+  { id: "harry-potter", title: "Been in a Harry Potter movie", group: "film", note: "Fantastic Beasts counts too." },
+  { id: "bond", title: "Been in a James Bond movie", group: "film" },
+  { id: "horror", title: "Been in a horror movie", group: "film" },
+  { id: "christmas", title: "Been in a Christmas movie", group: "film", note: "Movies set at Christmas and TV specials count too." },
+  { id: "disney", title: "Voiced a Disney or Pixar character", group: "film", note: "In an animated movie." },
+  { id: "snl", title: "Been on Saturday Night Live", group: "tv", note: "Hosts, musical guests, cast and cameos." },
+  { id: "simpsons", title: "Been on The Simpsons", group: "tv", note: "As a guest or a regular voice." },
+  { id: "sesame-street", title: "Been on Sesame Street", group: "tv", note: "As a guest or in the cast." },
+  { id: "dwts", title: "Competed on Dancing with the Stars", group: "tv", note: "The US show, professional dancers too." },
+  { id: "hot-ones", title: "Been on Hot Ones", group: "tv", note: "The interview show with spicy wings." },
+  { id: "time-cover", title: "Been on the cover of Time", group: "honors", note: "The US magazine." },
+  { id: "walk-of-fame", title: "Has a star on the Hollywood Walk of Fame", group: "honors" },
   { id: "married-actor", title: "Married to an actor", group: "married", note: "At any time, divorced or not." },
 ];
 
@@ -176,8 +196,9 @@ export function promptOf(c: Category): { lead: string; title: string } {
 function leadOf(c: Category): string {
   if (/^Born\b/.test(c.title)) return "Name a woman who was";
   if (/^Married\b/.test(c.title)) return "Name a woman who has been";
-  if (/^(Died|Lived)\b/.test(c.title)) return "Name a woman who";
-  if (c.title.startsWith("First name")) return "Name a woman whose";
+  if (/^(Been|Voiced|Competed)\b/.test(c.title)) return "Name a woman who has";
+  if (/^(Died|Lived|Has)\b/.test(c.title)) return "Name a woman who";
+  if (/^(First|Last) name\b/.test(c.title)) return "Name a woman whose";
   if (/^(Matching|A )/.test(c.title)) return "Name a woman with";
   return "Name a woman who is";
 }

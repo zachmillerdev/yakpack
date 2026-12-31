@@ -113,3 +113,11 @@ export const CATEGORY_FIXES = {
   "born-1800s": { remove: ["Q65622109"] },
   "born-1990-later": { add: ["Q65622109"] },
 };
+
+/** The same for the lists read from Wikipedia (lists.mjs), by category: women to add (with her article's title) or remove. */
+export const LIST_FIXES = {
+  // J. K. Rowling wrote the books, and wasn't in the films. Tamara Taylor: Wikidata's mistake.
+  "harry-potter": { remove: ["Q34660", "Q236948"] },
+  // Belle Delphine: known for selling bathwater; only Wikidata says rapper. María Casado: a journalist.
+  rappers: { remove: ["Q65115154", "Q1424420"] },
+};
