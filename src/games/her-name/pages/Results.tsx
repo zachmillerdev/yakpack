@@ -8,6 +8,7 @@ import { noGame } from "../../../lib/noGame";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
 import { fetchGame, fetchResults, rollCallName } from "../lib/dailyApi";
 import { loadWomen, type Woman, type Women } from "../women";
+import AllAnswers from "../components/AllAnswers";
 import { TierBadge, lifespan } from "../components/NamingBox";
 import { answerOf } from "../lib/answer";
 import { tierOfPoints } from "../settings";
@@ -118,6 +119,8 @@ export default function Results() {
                 <p className={`${styles.emptyRound} ${styles.gap}`}>No answer</p>
               )}
               {others.length > 0 && <Names title="Also named" women={others} />}
+              {/* Not on a shared link to a day you haven't played: it'd give you the answers. */}
+              {(game.isYou || day) && <AllAnswers women={women} category={r.category} title={r.title} answer={answer} />}
             </section>
           );
         })}

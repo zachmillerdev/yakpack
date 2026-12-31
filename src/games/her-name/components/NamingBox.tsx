@@ -4,13 +4,13 @@ import type { Woman, Women } from "../women";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
-/** A tier's badge: "🩷 +20", or "💎 +100 hidden gem". The two rarest tiers are named, and with `named` every one is. */
-export function TierBadge({ tier, named = false }: { tier: TierIndex; named?: boolean }) {
+/** A tier's badge: "🩷 +20", or "💎 +100 hidden gem". The two rarest tiers are named, and with `named` every one is; with `plain`, none. */
+export function TierBadge({ tier, named = false, plain = false }: { tier: TierIndex; named?: boolean; plain?: boolean }) {
   const t = TIERS[tier];
   return (
     <span className={`${styles.badge} ${styles[`t${tier}`]}`} title={t.label}>
       <span className={styles.heart}>{t.heart}</span> +{t.points}
-      {named || tier >= 3 ? ` ${t.label.toLowerCase()}` : ""}
+      {!plain && (named || tier >= 3) ? ` ${t.label.toLowerCase()}` : ""}
     </span>
   );
 }

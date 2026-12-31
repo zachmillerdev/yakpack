@@ -1,0 +1,56 @@
+/* A round's answer: her name pops in, the badge climbs to her level, then your points go up (Reveal.tsx). */
+.name {
+  animation: appear 0.38s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+/* The badge's room is there from the start, so nothing moves when it appears. */
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+}
+
+.stage [class*="badge"] {
+  font-size: 1rem;
+  padding: 4px 14px 4px 11px;
+}
+
+.step {
+  animation: step 0.3s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+.land {
+  animation: land 0.55s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+.points {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes appear {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes step {
+  from {
+    transform: scale(0.88);
+  }
+}
+
+@keyframes land {
+  35% {
+    transform: scale(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name,
+  .step,
+  .land {
+    animation: none;
+  }
+}
