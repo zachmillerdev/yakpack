@@ -28,8 +28,8 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { allowedTypos, distance, sameStarts, singulars } from "../../src/games/wildcard/typos.ts";
-import { RATED_VIEWS, TIERS } from "../../src/games/wildcard/settings.ts";
-import { mixFame } from "./fame.mjs";
+import { RATED_VIEWS } from "../../src/games/wildcard/settings.ts";
+import { FAMOUS_VIEWS, KNOWN, mixFame, tiersFor } from "./fame.mjs";
 import { BREEDS, GROUPS, QUERIES, groupQuery } from "./queries.mjs";
 import { RANGE_CATEGORIES, TRAIT_FIXES, TRAIT_KIN } from "./trait-fixes.mjs";
 import {
@@ -72,8 +72,6 @@ import {
   PERSON_NAME_AT,
   OVERLAP_GROUPS,
   BREED_TIER_SHARES,
-  MIN_FAMOUS,
-  MIN_EASY,
   PLACE_BAR,
   PLACE_KINDS,
   NARROW_PLACE_KINDS,
@@ -97,9 +95,7 @@ const AGENT = "yakpack-data-build/1.0 (https://yakpack.fun)";
 const PREFIXES = `PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX schema: <http://schema.org/> `;
-// Lines in views a day: "known" and "famous" in the category counts; below KEEP an animal is left out.
-const KNOWN = 5;
-const FAMOUS_VIEWS = 100;
+// In views a day: below this an animal is left out.
 const KEEP = 1;
 // Taxon ranks too broad to name as an answer.
 const TOO_BROAD_RANKS = [
@@ -1388,21 +1384,11 @@ const categoryList = categories
       // Latin names (Hominidae, Homo sapiens), which no one would list, though fossils go by a genus. As the
       // game's top answers (topIn in src/games/wildcard/animals.ts).
       const fossils = cat.kind === "prehistoric" || /^dino-|^prehistoric-/.test(cat.id);
-      const fames = [...minus(s, placeCategory(cat) ? keptEverywhere : new Set())]
-        .filter((id) => !latinGroup(id) && !notTop.has(id) && (fossils || shown.has(id) || !latinTitle(id)))
-        .map(fameOf)
-        .sort((a, b) => b - a);
-      const at = (n) => fames[Math.min(n, fames.length) - 1] ?? 0;
-      const [famous, common, rare, exotic] = TIERS.slice(0, 4).map((t) => t.minFame);
-      const f = Math.min(famous, at(MIN_FAMOUS));
-      const cm = Math.min(common, f, at(MIN_EASY));
-      // Rare and Exotic start as far down from the new Common line as usual, in proportion (rated animals' fame starts
-      // at 1,000).
-      const down = (from, usual, start) =>
-        Math.min(usual, Math.floor(1000 + ((Math.max(from, 1000) - 1000) * (usual - 1000)) / (start - 1000)));
-      const r = Math.min(down(cm, rare, common), cm);
-      const e = Math.min(down(r, exotic, rare), r);
-      if (f < famous || cm < common) tiers = [f, cm, r, e];
+      tiers = tiersFor(
+        [...minus(s, placeCategory(cat) ? keptEverywhere : new Set())]
+          .filter((id) => !latinGroup(id) && !notTop.has(id) && (fossils || shown.has(id) || !latinTitle(id)))
+          .map(fameOf),
+      );
     }
     const own = [...(ownGroups.get(cat.id) ?? [])].filter((id) => index.has(id)).map((id) => index.get(id));
     return {
