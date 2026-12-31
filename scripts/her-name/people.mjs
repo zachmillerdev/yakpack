@@ -70,6 +70,12 @@ export const EXCLUDE = [
   "Q335397", // Joe Sacco, the cartoonist: recorded as a trans woman, which looks like vandalism.
 ];
 
+/** Names to show for women whose article's title isn't only hers. (build.mjs drops "Murder of" and the like itself.) */
+export const NAMES = {
+  Q16014336: "Marie Van Brittan Brown", // Her article is shared with her husband.
+  Q4802174: "Aruna Shanbaug", // "Aruna Shanbaug case".
+};
+
 /** Birth years Wikidata has wrong, by id. The categories asked of Wikidata by year (born-…) need a CATEGORY_FIXES too. */
 export const BIRTH_YEARS = {
   Q65622109: 1998, // Jane de Leon, a Filipino actress: recorded as born in 1889. https://en.wikipedia.org/wiki/Jane_de_Leon

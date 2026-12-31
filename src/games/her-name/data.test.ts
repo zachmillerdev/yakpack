@@ -101,6 +101,13 @@ describe("the women list", () => {
   it("doesn't count lone surnames, men or vague names", () => {
     const typed = ["Curie", "Williams", "Obama", "Kardashian", "Albert Einstein", "Elvis Presley", "Barack Obama", "Queen", "Joe Sacco"];
     expect(typed.filter((t) => find(t) !== null).map((t) => `${t} → ${find(t)}`)).toEqual([]);
+    // A famous woman's first name isn't someone obscure who goes by it.
+    expect(["Kate", "Taylor", "Hillary", "Jane", "Venus"].map(find)).toEqual([null, null, null, null, null]);
+  });
+
+  it("calls everyone by her name, not her article's title when that's an event", () => {
+    expect(women.all.filter((w) => /^(Murder|Death|Suicide|Killing|Kidnapping|Trial)\b.* of /.test(w.name)).map((w) => w.name)).toEqual([]);
+    for (const name of ["Christine Chubbuck", "Aruna Shanbaug", "Marie Van Brittan Brown"]) expect(find(name)).toBe(name);
   });
 });
 

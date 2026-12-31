@@ -10,7 +10,7 @@ Yak Pack, a herd of games for curious minds, live at [yakpack.fun](https://yakpa
 | Betcha: bid on how many you can name, then prove it                 | `/betcha`      | No    | 2 to 8  | [docs/betcha.md](docs/betcha.md)           |
 | Hivemind: say what your friends will say, and bet on it             | `/hivemind`    | No    | 3 to 8  | [docs/hivemind.md](docs/hivemind.md)       |
 | Wildcard: name an animal that fits; the less known, the more points | `/wildcard`    | Yes   | Up to 8 | [docs/wildcard.md](docs/wildcard.md)       |
-| Her name: name a woman, the less famous the better                  | `/her-name`    | Yes   | No      | [docs/her-name.md](docs/her-name.md)       |
+| Her name: name a woman, the less famous the better                  | `/her-name`    | Yes   | Yes     | [docs/her-name.md](docs/her-name.md)       |
 | Offside: the biggest football numbers without breaking the rule     | `/offside`     | Yes   | Up to 8 | [docs/offside.md](docs/offside.md)         |
 | Think Twice: brain teasers, graded by Claude                        | `/think-twice` | No    | No      | [docs/think-twice.md](docs/think-twice.md) |
 

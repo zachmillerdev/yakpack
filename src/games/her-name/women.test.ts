@@ -61,6 +61,21 @@ describe("finding a woman", () => {
     expect(list.find("Victoria")?.name).toBe("Victoria");
   });
 
+  it("doesn't count a first name for someone less known than another woman with it", () => {
+    const list = parseWomen({
+      built: "",
+      women: [
+        [1, "Hillary Clinton", [], null, null],
+        [2, "Hillary Scott", ["Hillary"], null, null],
+        [3, "Oprah Winfrey", ["Oprah"], null, null],
+        [4, "Oprah Jones", [], null, null],
+      ],
+      categories: {},
+    });
+    expect(list.find("hillary")).toBeNull();
+    expect(list.find("oprah")?.name).toBe("Oprah Winfrey");
+  });
+
   it("takes numbers for roman numerals, and never reads a different number as a typo", () => {
     const list = parseWomen({
       built: "",

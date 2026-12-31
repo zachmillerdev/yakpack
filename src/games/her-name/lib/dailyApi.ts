@@ -1,7 +1,7 @@
 // Her name's Daily roll call, through the shared daily API (src/lib/daily/api.ts), plus starting and saving a day's
 // play (worker/her-name.ts), which the browser does itself since there's no room.
 import { dailyApi, type DailyInfo } from "../../../lib/daily/api";
-import type { HerNameGameResult } from "../../../lib/apiTypes";
+import type { GameResult, HerNameGameResult } from "../../../lib/apiTypes";
 import { reloadForNewVersion } from "../../../lib/reload";
 import { ensureSession } from "../../../lib/session";
 import { withTimeout } from "../../../lib/timeout";
@@ -38,10 +38,11 @@ export const HER_NAME_DAILY_INFO: DailyInfo = {
 
 export const { fetchToday, fetchLeftovers, fetchResults, shareResults } = dailyApi(HER_NAME_DAILY_INFO);
 
-export async function fetchGame(id: string): Promise<HerNameGameResult> {
+/** A saved game: a roll call, unless it could be any (the results page). */
+export async function fetchGame<T extends GameResult = HerNameGameResult>(id: string): Promise<T> {
   const res = await fetch(`/api/games/${id}`, { credentials: "same-origin" });
   if (!res.ok) throw new Error(String(res.status));
-  return (await res.json()) as HerNameGameResult;
+  return (await res.json()) as T;
 }
 
 /**

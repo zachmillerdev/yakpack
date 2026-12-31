@@ -1,27 +1,80 @@
-import { useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { useCallback, useState, type ReactNode } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import FriendsCard from "../../lib/rooms/FriendsCard";
+import { useArrivedByMove, useOpenedFrom } from "../../lib/rooms/GameSwitch";
+import { loadName, roomTickets } from "../../lib/rooms/tickets";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { useFixScrollAfterKeyboard } from "../../lib/viewport";
 import RollCallCard from "./components/RollCallCard";
 import NameThemAllCard from "./components/NameThemAllCard";
+import Room from "./components/Room";
 import Sky from "./components/Sky";
 import HelpSheet from "../../lib/ui/HelpSheet";
 import daily from "../../lib/daily/DailyPages.module.css";
 import styles from "./HerName.module.css";
+import { CODE_PATTERN } from "./protocol";
 import { DAILY_ROUNDS, ROUND_SECONDS, TIERS } from "./settings";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 
+type Screen = { kind: "home"; message?: string } | { kind: "room"; code: string; name: string; movedBy?: string };
+
 /**
  * Her name: name a woman, the less famous the better. The Daily roll call (5 timed rounds, each a category: name one woman in
- * it, scored by how well known she is) and Name them all (no timer, your list just keeps growing). The women are every one with a
+ * it, scored by how well known she is), the same with friends in a room, and Name them all (no timer, your list just keeps
+ * growing). The address is /her-name, or /her-name?room=CODE while you're in a room. The women are every one with a
  * Wikipedia article in 10+ languages (scripts/her-name/build.mjs).
  */
 export default function HerName() {
   useDocumentTitle("Her name · Yak Pack", "/icons/her-name.svg");
+  const [params, setParams] = useSearchParams();
+  const linkedCode = (params.get("room") ?? "").toUpperCase();
+  const arrived = useArrivedByMove();
+  const navigate = useNavigate();
+  const openedFrom = useOpenedFrom();
+  const [screen, setScreen] = useState<Screen>(() => {
+    if (!CODE_PATTERN.test(linkedCode)) return { kind: "home" };
+    if (arrived) return { kind: "room", code: linkedCode, name: arrived.name, movedBy: arrived.movedBy };
+    return { kind: "room", code: linkedCode, name: roomTickets.load(linkedCode)?.name ?? loadName() };
+  });
+  const enterRoom = useCallback(
+    (code: string, name: string) => {
+      setParams({ room: code }, { replace: true });
+      setScreen({ kind: "room", code, name });
+    },
+    [setParams],
+  );
+  const goHome = useCallback(
+    (message?: string) => {
+      // Leaving a room made or joined on Yak Pack's home or Friends page goes back there (problems still show here).
+      if (openedFrom && !message) {
+        void navigate(openedFrom);
+        return;
+      }
+      setParams({}, { replace: true });
+      setScreen({ kind: "home", message });
+    },
+    [setParams, openedFrom, navigate],
+  );
+
+  if (screen.kind === "room")
+    return (
+      <HerNameShell header={false}>
+        <Room key={screen.code} code={screen.code} name={screen.name} movedBy={screen.movedBy} onExit={goHome} />
+      </HerNameShell>
+    );
   return (
     <HerNameShell banner>
       <div className={styles.cards}>
-        <RollCallCard />
+        <div className={styles.cardsLeft}>
+          <RollCallCard />
+          <FriendsCard
+            game="her-name"
+            titleClass={styles.cardTitle}
+            key={screen.message ?? "home"}
+            message={screen.message}
+            onEnterRoom={enterRoom}
+          />
+        </div>
         <NameThemAllCard />
       </div>
     </HerNameShell>
@@ -79,6 +132,9 @@ export function HerNameShell({
               {TIERS[0].points} to {TIERS.at(-1)!.points} points
             </strong>
             .
+          </li>
+          <li>
+            <strong>With friends</strong>: everyone names a woman in secret, and your flower grows by what she's worth.
           </li>
           <li>Her full name or the name she's known by. Small typos are fine.</li>
           <li>

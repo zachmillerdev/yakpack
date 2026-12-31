@@ -141,6 +141,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
       dibs: (room) => (room.deadline = Date.now() - 1),
       offside: (room) => Object.assign(room, { phase: "reveal", index: room.questions.length - 1 }),
       wildcard: (room) => Object.assign(room, { phase: "reveal", index: room.categories.length - 1 }),
+      "her-name": (room) => Object.assign(room, { phase: "reveal", index: room.categories.length - 1 }),
     } as Record<string, (room: Message) => void>
   )[game as string];
 
@@ -594,6 +595,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
       betcha: { rounds: 2 },
       hivemind: { rounds: 5 },
       wildcard: { rounds: 10 },
+      "her-name": { rounds: 10 },
       offside: { questions: 3 },
     }[game as string];
     ann.send({ type: "settings", settings: change });
@@ -647,6 +649,7 @@ describe.each(ROOM_GAMES.map((g) => g.slug))("%s", (game) => {
       ballpark: (room, id) => (room.guesses[id] = 1),
       offside: (room, id) => (room.picks[id] = "x"),
       wildcard: (room, id) => (room.answers[id] = { animal: 1, name: "Cat", points: 1 }),
+      "her-name": (room, id) => (room.answers[id] = { woman: 1, name: "Ada Lovelace", points: 20 }),
       hivemind: (room, id) => room.rounds[0].push({ playerId: id, text: "Cat", bet: 1 }),
     } as Record<string, (room: Message, id: string) => void>
   )[game as string];

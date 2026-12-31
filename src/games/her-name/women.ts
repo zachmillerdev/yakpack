@@ -94,8 +94,8 @@ export function parseWomen(file: WomenFile): Women {
   const all: Woman[] = file.women.map(([id, name, , born, died], rank) => ({ id, rank, name, born, died, tier: tierOf(rank) }));
 
   // Every name a woman goes by → the best-known woman with it. Her own name always counts. Other names count too, but
-  // a one-word one ("Oprah") only if no other woman goes by it ("Victoria", "Queen" are too vague), and never when
-  // it's just her surname ("Curie").
+  // a one-word one ("Oprah") only if no other woman goes by it ("Victoria", "Queen" are too vague), never when it's just
+  // her surname ("Curie"), and never when it's a better-known woman's first name ("Hillary" isn't Hillary Scott).
   const exact = new Map<string, number>();
   const byLength = new Map<number, [string, number][]>();
   const add = (key: string, rank: number) => {
@@ -114,11 +114,18 @@ export function parseWomen(file: WomenFile): Women {
   const oneWordOwners = new Map<string, number>();
   for (const { others } of names)
     for (const n of new Set(others)) if (!n.includes(" ")) oneWordOwners.set(n, (oneWordOwners.get(n) ?? 0) + 1);
+  const bestWithFirstName = new Map<string, number>();
+  names.forEach(({ main }, rank) => {
+    const first = main.split(" ")[0];
+    if (!bestWithFirstName.has(first)) bestWithFirstName.set(first, rank);
+  });
+  /** A one-word name that means her and nobody else. */
+  const hersAlone = (n: string, rank: number) => oneWordOwners.get(n) === 1 && (bestWithFirstName.get(n) ?? rank) >= rank;
   // Real names first, so a woman's own name beats someone else's nickname.
   names.forEach(({ main }, rank) => add(main, rank));
   const ownNames = new Set(names.map(({ main }) => main));
   names.forEach(({ main, others }, rank) => {
-    for (const n of others) if (n.includes(" ") || oneWordOwners.get(n) === 1) add(n, rank);
+    for (const n of others) if (n.includes(" ") || hersAlone(n, rank)) add(n, rank);
     // "Ruth Ginsburg" for "Ruth Bader Ginsburg": first and last word of a longer name.
     const words = main.split(" ");
     if (words.length > 2) add(`${words[0]} ${words[words.length - 1]}`, rank);

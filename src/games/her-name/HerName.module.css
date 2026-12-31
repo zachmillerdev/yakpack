@@ -156,10 +156,15 @@
   display: none;
 }
 
-/* The home screen: the roll call card, then Name them all. */
+/* The home screen: the roll call card and Play with friends, then Name them all. */
 .cards {
   display: grid;
   grid-template-columns: 1fr;
+  gap: var(--card-gap, 12px);
+}
+
+.cardsLeft {
+  display: grid;
   gap: var(--card-gap, 12px);
 }
 

@@ -274,6 +274,21 @@
   color: #ffcc3d;
 }
 
+.her-name {
+  background: linear-gradient(180deg, #ffe3f1, #fffafd);
+  color: #a8789a;
+}
+.her-name .cardTitle {
+  font-family: "Fredoka", "Trebuchet MS", sans-serif;
+  font-weight: 700;
+  /* The space between its two words. */
+  gap: 0.25em;
+  color: #ff4fa3;
+}
+.her-name .cardTitle span {
+  color: #b06cff;
+}
+
 /* A little touch of each game in the card's corner. */
 .deco {
   position: absolute;
@@ -386,6 +401,20 @@
     sans-serif;
   color: #7a5600;
   transform: rotate(-8deg);
+}
+
+/* A name tag. */
+.hello {
+  padding: 1px 7px 12px;
+  border: 2px solid #ff4fa3;
+  border-radius: 7px;
+  background: linear-gradient(#ff4fa3 0 1.25em, #fff 1.25em);
+  font:
+    700 0.6rem "Fredoka",
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: #fff;
+  transform: rotate(-6deg);
 }
 
 .hexBet {

@@ -205,10 +205,26 @@ export interface WildcardFriendsResult {
   }[];
 }
 
+/** One Her name game with friends: the standings, and each round's answers (by name), best first. */
+export interface HerNameFriendsResult {
+  id: string;
+  gameType: "her-name";
+  mode: "friends";
+  finishedAt: number;
+  players: { name: string; score: number; place: number; isYou: boolean }[];
+  rounds: {
+    category: string;
+    title: string;
+    /** `woman`: her Wikidata number, or null for no answer. */
+    answers: { name: string; woman: number | null; womanName: string | null; points: number; isYou: boolean }[];
+  }[];
+}
+
 export type GameResult =
   | BallparkGameResult
   | SliceGameResult
   | HerNameGameResult
+  | HerNameFriendsResult
   | DibsGameResult
   | OffsideGameResult
   | OffsideFriendsResult

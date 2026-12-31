@@ -12,6 +12,7 @@ import { BetchaRoom } from "./betcha-room";
 import { DibsRoom } from "./dibs-room";
 import type { Env } from "./env";
 import { savePlaying, type Here } from "./friends";
+import { HerNameRoom } from "./her-name-room";
 import { HivemindRoom } from "./hivemind-room";
 import { OffsideRoom } from "./offside-room";
 import { GAME_HEADER, openResponse, refuse } from "./room-codes";
@@ -27,6 +28,7 @@ const GAMES = {
   wildcard: WildcardRoom,
   betcha: BetchaRoom,
   hivemind: HivemindRoom,
+  "her-name": HerNameRoom,
 } satisfies Record<RoomGameSlug, unknown>;
 
 /** Any game's room, as this file sees it. */

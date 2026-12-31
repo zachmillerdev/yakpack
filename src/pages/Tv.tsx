@@ -17,6 +17,7 @@ import OffsideTv from "../games/offside/components/Tv";
 import WildcardTv from "../games/wildcard/components/Tv";
 import BetchaTv from "../games/betcha/components/Tv";
 import HivemindTv from "../games/hivemind/components/Tv";
+import HerNameTv from "../games/her-name/components/Tv";
 import ui from "../lib/ui/ui.module.css";
 import sliceStyles from "../games/slice/Slice.module.css";
 import dibsStyles from "../games/dibs/Dibs.module.css";
@@ -25,6 +26,7 @@ import offsideStyles from "../games/offside/Offside.module.css";
 import wildcardStyles from "../games/wildcard/Wildcard.module.css";
 import betchaStyles from "../games/betcha/Betcha.module.css";
 import hivemindStyles from "../games/hivemind/Hivemind.module.css";
+import herNameStyles from "../games/her-name/HerName.module.css";
 import yak from "./YakPack.module.css";
 import { PrayerFlags } from "./PrayerFlags";
 import { Mountains } from "./YakPack";
@@ -40,6 +42,7 @@ const SCREENS: Record<RoomGameSlug, { Screen: typeof SliceTv; page: string }> = 
   hivemind: { Screen: HivemindTv, page: hivemindStyles.page },
   wildcard: { Screen: WildcardTv, page: wildcardStyles.page },
   offside: { Screen: OffsideTv, page: offsideStyles.page },
+  "her-name": { Screen: HerNameTv, page: herNameStyles.page },
 };
 
 /** What each game's card says (shorter than on Yak Pack, to be read across a room), and a bit of its look. */
@@ -69,6 +72,7 @@ const CARDS: Record<RoomGameSlug, { tagline: string; deco: ReactNode }> = {
     tagline: "Pick the biggest numbers without going offside.",
     deco: <span className={`${s.deco} ${s.refCard}`}>MAX 3</span>,
   },
+  "her-name": { tagline: "Name a woman. The less famous, the better.", deco: <span className={`${s.deco} ${s.hello}`}>HELLO</span> },
 };
 
 /** Narrower than this (a phone), the games are listed one above the other instead of scaled up to fill a TV. */
