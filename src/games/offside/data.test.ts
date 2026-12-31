@@ -138,6 +138,13 @@ describe("questions", () => {
     expect(kindOf(getDailyQuestion("goals-only-season-2014")!)).toBe("seasons");
   });
 
+  it("picks no new Daily with a max on clubs, and keeps the past ones", () => {
+    expect(DAILY_QUESTIONS.filter((q) => q.limited === "clubs")).toEqual([]);
+    // 21 and 25 December 2026.
+    for (const id of ["titles-clubs-7", "tenGoalSeasons-clubs-7"]) expect(getDailyQuestion(id)?.best, id).toHaveLength(5);
+    expect(FRIENDS_QUESTIONS.some((q) => q.limited === "clubs")).toBe(true);
+  });
+
   it("skips best-season rounds without a big season to aim for", () => {
     const seasons = DAILY_QUESTIONS.filter((q) => q.most === "bestSeason" && q.filter);
     expect(seasons.length).toBeGreaterThan(50);

@@ -71,7 +71,7 @@ Rounds that wouldn't be fun are skipped too:
 - A nation without enough players people know (10 who were worth €40m+ at their peak for the Daily, which needs five who fit: Spain, England, France, Brazil, Germany, Italy, the Netherlands, Argentina, Portugal, Belgium, Uruguay and Croatia; 6 with friends, adding the likes of Morocco, Senegal and Serbia).
 - A pair of clubs, a star, a manager or a shirt number whose best answer is one club's alone or a whole league's (Liverpool or Everton; Simeone and Atlético).
 
-Rounds can't ask for the most red cards (too few, and little-known players) or the most clubs (journeymen), though clubs is still a max. A room counts each kind of filter (nation, club…) as one pairing.
+Rounds can't ask for the most red cards (too few, and little-known players) or the most clubs (journeymen), though clubs is still a max with friends. The Daily's rounds with a max on clubs are retired (`DAILY_QUESTIONS` in `data.ts`): "Max 7 clubs" added up how many each player had, but read like 7 different ones. They stay in the data, so the past days that used them still play. A room counts each kind of filter (nation, club…) as one pairing.
 
 ## The data
 

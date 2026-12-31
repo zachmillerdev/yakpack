@@ -574,6 +574,7 @@ for (const f of FILTERS)
 
 // Rounds with a limit: [what to get the most of, what's limited, the limits]. A bigger limit that doesn't change the
 // best answer is the same question twice, so it's skipped.
+// Clubs' are retired (DAILY_QUESTIONS in data.ts), but past days still need them.
 /** @type {[most: string, limited: string, limits: number[]][]} */
 const DAILY = [
   ["goals", "titles", [0, 1, 2, 3, 5]],
