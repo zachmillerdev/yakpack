@@ -393,7 +393,7 @@ export default function Hand({ day, onExit, onFinished }: DailyRoomProps) {
           </div>
         </div>
       </div>
-      <RoomFooter code={null} label="Daily hand" onLeave={onExit} leaveLabel="Leave" className={room.footer} buttonClass={room.ghost} />
+      <RoomFooter code={null} onLeave={onExit} leaveLabel="Leave" className={room.footer} buttonClass={room.ghost} />
     </div>
   );
 }

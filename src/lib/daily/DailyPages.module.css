@@ -3,18 +3,28 @@
    colors (--crust, --dough) fall back to Ballpark's amber and lines. */
 
 /* ── The header's help button and sheet ─────────────────────────────── */
+/* The ? in a page's top corner, level with the back link. The ::after widens the tap area. */
 .helpBtn {
   position: absolute;
-  top: 0;
+  top: -2px;
   right: 0;
-  width: 36px;
-  height: 36px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid var(--line);
   background: var(--field);
   color: var(--amber);
-  font: 600 18px var(--f-display);
+  font: 600 15px/1 var(--f-display);
   cursor: pointer;
+}
+
+.helpBtn::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
 }
 
 .helpBtn:hover {
@@ -336,15 +346,6 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 1.3;
-}
-
-/* Over an item's title (Her name: Easy, Medium, Hard). */
-.catLabel {
-  display: block;
-  font: 600 10px/1.4 var(--f-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .catScore {

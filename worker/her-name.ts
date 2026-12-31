@@ -2,9 +2,9 @@
 // and scores names; these save what it reports. Nothing here can check a name is real (the list isn't on the server),
 // only that the request has the right shape, which is all the trust the game needs.
 //   POST /api/her-name/daily/:day/start    Starting a day's roll call (counts toward your streak; once only)
-//   POST /api/her-name/daily/:day/finish   Your points and the women you named, per round
+//   POST /api/her-name/daily/:day/finish   Your points and the woman you named, per round
 //   GET  /api/her-name/daily/:day/woman    The day's Woman of the day, once you've finished it, and how many named her
-//   GET  /api/her-name/list                Every woman you've named in "Name them all"
+//   GET  /api/her-name/list                Every woman you've named in "Name them all", and how many the others have
 //   POST /api/her-name/list                Add women to it: { ids: [36153, …] }
 import type { Env } from "./env";
 import { json } from "./http";
@@ -13,12 +13,12 @@ import { COUNTS_TTL_MS, dayCounts, finishPlayStatements, getDay, hasFinished, my
 import { NAMED_HER_SLOT, featuredOn } from "./her-name-featured";
 import { saveGameSummary } from "./history";
 import { HER_NAME_DAILY } from "./her-name-daily";
-import { GAME, MAX_ROUND_POINTS } from "../src/games/her-name/settings";
-import { DAY_PATTERN, playerCount } from "../src/lib/daily/daily";
+import { GAME, tierOfPoints } from "../src/games/her-name/settings";
+import { DAY_PATTERN, playerCount, type ScoreCounts } from "../src/lib/daily/daily";
+import { memo } from "./memo";
 
-/** The most women one request can add, and the most one round can name. */
+/** The most women one request can add to the list. */
 export const MAX_IDS = 200;
-export const MAX_NAMED_PER_ROUND = 500;
 
 const isWomanId = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) < 1e10;
 
@@ -97,8 +97,8 @@ async function woman(request: Request, env: Env, day: string): Promise<Response>
 }
 
 /**
- * `{ rounds: [{ category, points, named: [ids] }, …] }`, in the day's order (`categories`, DAILY_ROUNDS of them for days
- * picked since it last changed), or null if it isn't that. A day's category missing from the rounds counts as 0 points
+ * `{ rounds: [{ category, points, named: [id] }, …] }`, in the day's order (`categories`, DAILY_ROUNDS of them for days
+ * picked since it last changed), or null if it isn't that. A round is one woman and a tier's points, or nobody and 0. A day's category missing from the rounds counts as 0 points
  * and no names: a page older than the category leaves it out, and its player's roll call still saves. Rounds without
  * their category (from a page before they were sent) must be exactly the day's.
  */
@@ -109,9 +109,9 @@ function parseRounds(body: unknown, categories: string[]): { points: number; nam
   const inOrder = [];
   for (const r of rounds as { category?: unknown; points?: unknown; named?: unknown }[]) {
     const { category, points, named } = r ?? {};
-    if (!Number.isInteger(points) || (points as number) < 0 || (points as number) > MAX_ROUND_POINTS) return null;
-    if (!Array.isArray(named) || named.length > MAX_NAMED_PER_ROUND || !named.every(isWomanId)) return null;
-    const round = { points: points as number, named: [...new Set(named as number[])] };
+    if (!Array.isArray(named) || named.length > 1 || !named.every(isWomanId)) return null;
+    if (typeof points !== "number" || (named.length ? tierOfPoints(points) === null : points !== 0)) return null;
+    const round = { points, named: named as number[] };
     if (category === undefined) inOrder.push(round);
     else if (typeof category !== "string" || !categories.includes(category) || byCategory.has(category)) return null;
     else byCategory.set(category, round);
@@ -120,14 +120,37 @@ function parseRounds(body: unknown, categories: string[]): { points: number; nam
   return categories.map((c) => byCategory.get(c) ?? { points: 0, named: [] });
 }
 
+/** How many women each player has named in Name them all, by user id. A minute old at most: it reads every list. */
+const listSizes = memo<Map<string, number>>(60_000);
+
+/** How long everyone else's lists are, as [names, players], for your rank. No one is named. */
+async function otherLists(env: Env, user: User | null): Promise<ScoreCounts> {
+  let sizes = listSizes.get("all");
+  if (!sizes) {
+    const { results } = await env.DB.prepare("SELECT user_id, COUNT(*) AS n FROM her_name_named GROUP BY user_id").all<{
+      user_id: string;
+      n: number;
+    }>();
+    sizes = new Map(results.map((r) => [r.user_id, r.n]));
+    listSizes.set("all", sizes);
+  }
+  const counts = new Map<number, number>();
+  for (const [id, n] of sizes) if (id !== user?.id) counts.set(n, (counts.get(n) ?? 0) + 1);
+  return [...counts];
+}
+
 async function list(request: Request, env: Env): Promise<Response> {
   const user = await currentUser(request, env);
   if (request.method === "GET") {
-    if (!user) return json({ named: [] });
-    const { results } = await env.DB.prepare("SELECT woman_id, named_at FROM her_name_named WHERE user_id = ? ORDER BY named_at, woman_id")
-      .bind(user.id)
-      .all<{ woman_id: number; named_at: number }>();
-    return json({ named: results.map((r) => [r.woman_id, r.named_at]) });
+    const [others, mine] = await Promise.all([
+      otherLists(env, user),
+      user
+        ? env.DB.prepare("SELECT woman_id, named_at FROM her_name_named WHERE user_id = ? ORDER BY named_at, woman_id")
+            .bind(user.id)
+            .all<{ woman_id: number; named_at: number }>()
+        : null,
+    ]);
+    return json({ named: (mine?.results ?? []).map((r) => [r.woman_id, r.named_at]), others });
   }
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!user) return json({ error: "no_session" }, 401);

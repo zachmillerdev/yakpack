@@ -44,7 +44,7 @@ The browser's side is `src/lib/rooms/`: `useRoomSocket.ts` keeps the connection 
 - When everyone's gone, the room waits 30 minutes for someone to come back. In Ballpark and Slice, it's deleted straight away if the last player used Leave room, unless a TV is showing it.
 - A game played alone in a room isn't saved. Betcha's and Hivemind's games never are.
 - The end of every player's row in a lobby (ready, friend, remove) is `RowEnd.tsx`: see [friends.md](friends.md).
-- The bottom of every game's room, and of a Daily while it's played (the code, sound, Leave), is `RoomFooter.tsx`, which sets the buttons' size; a game only passes its colours. Its Leave room button (`LeaveRoom.tsx`) ignores taps for a moment after it moves: when the page gets shorter, it can land under a finger that's double-tapping something else.
+- The bottom of every game's room, and of a Daily while it's played (the code, sound, Leave; no code in a Daily), is `RoomFooter.tsx`, which sets the buttons' size; a game only passes its colours. Its Leave room button (`LeaveRoom.tsx`) ignores taps for a moment after it moves: when the page gets shorter, it can land under a finger that's double-tapping something else.
 
 ## The ready check
 

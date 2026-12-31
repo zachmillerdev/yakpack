@@ -1,9 +1,10 @@
-// Her name's Woman of the day: after each day's roll call, one woman from its hard round, with a photo and a short
+// Her name's Woman of the day: after each day's roll call, one woman from one of its rounds, with a photo and a short
 // summary, so people learn who she is. The nightly run picks her for each day it picks (today and the week ahead) and
 // saves everything her screen shows (the her_name_featured table), so players never wait on Wikipedia or Claude:
-//   1. Who: the best-known woman from the day's hard category who hasn't been featured yet, from data/featured.json
-//      (Familiar women, +2, made by scripts/her-name/build.mjs; the Worker can't hold the whole list). Not a woman
-//      known mainly for crimes (Ghislaine Maxwell, a serial killer): Claude (Haiku) is asked about each one first.
+//   1. Who: the best-known woman who hasn't been featured yet, from whichever of the day's categories has the most such
+//      women, from data/featured.json (Familiar women, made by scripts/her-name/build.mjs; the Worker can't hold the
+//      whole list). Not a woman known mainly for crimes (Ghislaine Maxwell, a serial killer): Claude (Haiku) is asked
+//      about each one first.
 //   2. Her description, opening paragraph and photo from Wikipedia's page summary, and the photo's author and license
 //      from Wikimedia Commons. Only Commons photos (free to reuse); without one the screen shows her initials.
 //   3. Two plain sentences about her, written by Claude (Haiku) from that paragraph alone; if that fails, Wikipedia's
@@ -12,7 +13,6 @@
 // from before there was a Woman of the day get one too, the first night (with how many of their players named her).
 import Anthropic from "@anthropic-ai/sdk";
 import FEATURED from "../src/games/her-name/data/featured.json";
-import { levelOf } from "../src/games/her-name/categories";
 import type { Env } from "./env";
 import { memo } from "./memo";
 
@@ -107,7 +107,7 @@ export async function ensureFeatured(env: Env, through: string): Promise<void> {
   // Filled in this run: a fallback among them was just tried twice, so it waits for the next night.
   const filled = new Set<string>();
   for (const { day, item_ids } of days) {
-    const category = hardestRound(JSON.parse(item_ids) as string[]);
+    const category = categoryToFeature(JSON.parse(item_ids) as string[], lastFeatured);
     const candidates = category ? CANDIDATES[category] : [];
     if (!candidates.length) continue;
     // Women not featured yet first, best known first; then whoever was featured longest ago.
@@ -190,14 +190,12 @@ export async function ensureFeatured(env: Env, through: string): Promise<void> {
   }
 }
 
-/** The day's hard round, or for a day from before rounds had levels, its hardest one with women to feature. */
-export function hardestRound(categories: string[]): string | undefined {
-  const usable = categories.filter((id) => CANDIDATES[id]?.length);
-  for (const level of ["hard", "medium", "easy"] as const) {
-    const id = usable.find((c) => levelOf(c) === level);
-    if (id) return id;
-  }
-  return undefined;
+/** Which of a day's categories to feature a woman from: the one with the most women not featured yet, the first if tied. */
+export function categoryToFeature(categories: string[], featured: { has(id: number): boolean }): string | undefined {
+  const fresh = (c: string) => CANDIDATES[c].filter(([id]) => !featured.has(id)).length;
+  return categories
+    .filter((c) => CANDIDATES[c]?.length)
+    .reduce<string | undefined>((a, b) => (a && fresh(a) >= fresh(b) ? a : b), undefined);
 }
 
 interface PageSummary {

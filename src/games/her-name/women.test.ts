@@ -2,9 +2,10 @@
 // (data.test.ts).
 import { describe, expect, it } from "vitest";
 import { parseWomen, normalizeName, type WomenFile } from "./women";
-import { TIERS, tierOf } from "./settings";
+import { TIERS, tierOf, tierOfPoints } from "./settings";
+import { answerOf } from "./lib/answer";
 import { FAKE_WOMEN } from "./test/fakeWomen";
-import { getCategory, promptLead } from "./categories";
+import { CATEGORIES, getCategory, promptOf } from "./categories";
 
 const women = parseWomen(FAKE_WOMEN);
 const find = (s: string) => women.find(s)?.name ?? null;
@@ -113,35 +114,49 @@ describe("categories and tiers", () => {
     expect(women.byId.get(7259)).toMatchObject({ rank: 3, born: 1815, died: 1852 });
   });
 
-  it("gives tiers by fame rank: household names, then familiar, under the radar and deep cuts", () => {
-    expect([0, 299, 300, 1499, 1500, 5999, 6000, 70_000].map(tierOf)).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
-    expect(TIERS.map((t) => t.points)).toEqual([1, 2, 3, 5]);
+  it("gives tiers by fame rank, from household names to hidden gems", () => {
+    expect([0, 299, 300, 1499, 1500, 5999, 6000, 19_999, 20_000, 70_000].map(tierOf)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+    expect(TIERS.map((t) => t.points)).toEqual([10, 20, 35, 60, 100]);
+    expect([0, 10, 60, 100, 99].map(tierOfPoints)).toEqual([null, 0, 3, 4, null]);
     const big: WomenFile = {
       built: "",
       women: Array.from({ length: 20_001 }, (_, i) => [i + 1, `Woman ${i}`, [], null, null]),
       categories: {},
     };
-    expect(parseWomen(big).all[20_000].tier).toBe(3);
+    expect(parseWomen(big).all[20_000].tier).toBe(4);
+  });
+
+  it("takes the least known of several as a round's answer (roll calls from when you named as many as you could)", () => {
+    expect(answerOf([])).toBeNull();
+    expect(answerOf([women.all[1], women.all[3], women.all[2]])).toBe(women.all[3]);
   });
 });
 
 describe("a round's prompt", () => {
-  it("starts each round's prompt to fit its category", () => {
-    for (const row of [
-      ["scientists", "Name women who are"],
-      ["american", "Name women who are"],
-      ["died-before-40", "Name women who"],
-      ["born-in-africa", "Name women who"],
-      ["leaders-spouses", "Name women who"],
-      ["lived-to-90", "Name women who"],
-      ["letter-m", "Name women whose"],
-      ["matching-initials", "Name women with"],
-      ["one-name", "Name women who are"],
-      ["three-names", "Name women with"],
-      ["word-first-names", "Name women whose"],
-    ]) {
-      const [id, lead] = row;
-      expect(promptLead(getCategory(id)!), JSON.stringify(row)).toBe(lead);
-    }
+  it("asks for one woman, in words that fit its category", () => {
+    for (const [id, lead, title] of [
+      ["scientists", "Name a woman who is", "A scientist"],
+      ["actress-singers", "Name a woman who is", "An actress who also sings"],
+      ["american", "Name a woman who is", "American"],
+      ["royalty", "Name a woman who is", "Royalty"],
+      ["one-name", "Name a woman who is", "Known by one name"],
+      ["alive-over-80", "Name a woman who is", "Alive and over 80"],
+      ["born-in-africa", "Name a woman who was", "Born in Africa"],
+      ["leaders-spouses", "Name a woman who has been", "Married to a world leader"],
+      ["died-before-40", "Name a woman who", "Died before 40"],
+      ["lived-to-90", "Name a woman who", "Lived to 90 or older"],
+      ["letter-m", "Name a woman whose", "First name starts with M"],
+      ["word-first-names", "Name a woman whose", "First name is also a word"],
+      ["matching-initials", "Name a woman with", "Matching initials"],
+      ["three-names", "Name a woman with", "A three-part name"],
+    ])
+      expect(promptOf(getCategory(id)!), id).toEqual({ lead, title });
+  });
+
+  it("never asks for several (a new category needs its `one`)", () => {
+    const plural = CATEGORIES.filter((c) => promptOf(c).lead.endsWith("who is"))
+      .filter((c) => !/^An? /.test(promptOf(c).title))
+      .map((c) => c.title);
+    expect(plural.filter((t) => /s\b(?!h)/.test(t.replace(/Swiss|Russian/g, "")))).toEqual([]);
   });
 });

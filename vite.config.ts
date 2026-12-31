@@ -2,18 +2,12 @@ import { defineConfig } from "vitest/config";
 import type { Plugin, Rollup } from "vite";
 import react from "@vitejs/plugin-react";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
-// @ts-ignore: Node's types aren't installed (the app runs in browsers); this file runs in Node when building.
-import { readFileSync } from "node:fs";
-
-// How many women Her name knows, for its Name them all card, without the card having to load the whole list.
-const herNameWomen: number = JSON.parse(readFileSync(new URL("./src/games/her-name/data/women.json", import.meta.url), "utf8")).women
-  .length;
 
 // This build's id, in the page (__BUILD_ID__) and in /version.json, which is never cached: a page left open across a
 // deploy sees a different id there and reloads before a daily or a room (src/lib/version.ts).
 const buildId = Date.now().toString(36);
 // The commit Cloudflare is building, in /version.json too: the smoke test waits for it (scripts/smoke.mjs).
-// @ts-ignore: as above, Node's types aren't installed.
+// @ts-ignore: Node's types aren't installed (the app runs in browsers); this file runs in Node when building.
 const commit: string | undefined = process.env.WORKERS_CI_COMMIT_SHA;
 
 /**
@@ -67,7 +61,7 @@ export default defineConfig({
       },
     },
   ],
-  define: { __HER_NAME_WOMEN__: JSON.stringify(herNameWomen), __BUILD_ID__: JSON.stringify(buildId) },
+  define: { __BUILD_ID__: JSON.stringify(buildId) },
   build: {
     // TV browsers are old (LG's are Chromium 87, see docs/testing.md, "Testing on a TV"): keep the CSS fallbacks they need, like
     // `min-height: 100vh` before `100dvh`, which the build drops for newer browsers alone.

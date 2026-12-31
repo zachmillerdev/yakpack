@@ -105,7 +105,7 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
       return {
         ...GAMES["her-name"],
         title: "Her name daily roll call",
-        description: `The roll call${day}: ${DAILY_ROUNDS} rounds, ${ROUND_SECONDS / 60} minutes each, the same for everyone.`,
+        description: `The roll call${day}: ${DAILY_ROUNDS} rounds, ${ROUND_SECONDS} seconds each, the same for everyone.`,
       };
     if (daily[1] === "offside")
       return {
@@ -183,7 +183,7 @@ async function resultsPreview(env: Env, game: Preview & { name: string }, id: st
       return {
         ...game,
         title: `${players[0].score} points in Her name${number ? ` roll call #${number}` : ""}`,
-        description: "Every woman named, round by round. Can you beat it?",
+        description: "One woman a round. Can you beat it?",
       };
     }
     const winners = players.filter((p) => p.place === players[0].place);

@@ -259,10 +259,6 @@ function DailyResultsView({
   const [shared, setShared] = useState<string | null>(null);
   const here = useLocation().pathname;
   const fromState = useFromState();
-  const label = (id: string) => {
-    const l = info.itemLabel?.(id);
-    return l ? <span className={`${styles.catLabel} ${l.className ?? ""}`}>{l.text}</span> : null;
-  };
   const share = async () => {
     const result = await shareResults(r.day);
     setShared(result === "copied" ? "Copied!" : result === "failed" ? "Couldn't share" : null);
@@ -313,10 +309,7 @@ function DailyResultsView({
                 return (
                   <li key={`${i}-${c.id}`} className={styles.cat}>
                     <button className={styles.catBtn} type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
-                      <span className={styles.catTitle}>
-                        {label(c.id)}
-                        {c.title}
-                      </span>
+                      <span className={styles.catTitle}>{c.title}</span>
                       <span className={styles.catScore}>{c.score}</span>
                       {/* "First to play" is already at the top; no need to repeat it on every item. */}
                       {itemTop != null && <TopPill top={itemTop} />}

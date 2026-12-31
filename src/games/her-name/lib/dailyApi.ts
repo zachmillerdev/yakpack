@@ -5,11 +5,8 @@ import type { HerNameGameResult } from "../../../lib/apiTypes";
 import { reloadForNewVersion } from "../../../lib/reload";
 import { ensureSession } from "../../../lib/session";
 import { withTimeout } from "../../../lib/timeout";
-import { getCategory, levelOf } from "../categories";
-import { TIERS } from "../settings";
-import { loadWomen } from "../women";
-
-export const LEVEL_NAMES = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
+import { getCategory } from "../categories";
+import { NO_ANSWER, TIERS, tierOfPoints } from "../settings";
 
 /** "Roll call #12" */
 export const rollCallName = (number: number) => `Roll call #${number}`;
@@ -18,27 +15,25 @@ export const HER_NAME_DAILY_INFO: DailyInfo = {
   slug: "her-name",
   gameName: "Her name",
   name: rollCallName,
+  // "70 points", not "70 / 500": nobody names five hidden gems, so the curve fits the scores.
   max: null,
-  itemMax: null,
+  itemMax: TIERS[4].points,
   noun: "roll call",
   itemWord: "round",
   past: { label: "Past roll calls", path: "/her-name/past-roll-calls" },
-  answersLabel: "Round by round",
+  answersLabel: "Your answers",
   itemsOnDesktopOnly: true,
-  itemLabel: (id) => ({ text: LEVEL_NAMES[levelOf(id)], className: `level-${levelOf(id)}` }),
-  // Two lines: "Her name #12 · 79 points · Top 12%", then how many of each tier you named in all: "🤍9 🩷5 ❤️2 ❤️‍🔥2".
-  // No topics: they'd spoil the surprise for friends who haven't played.
-  shareText: async (r, top) => {
-    const head = `Her name #${r.number} · ${r.total} points${top != null ? ` · Top ${top}%` : ""}`;
-    if (!r.gameId) return [head];
-    const [game, women] = await Promise.all([fetchGame(r.gameId), loadWomen()]);
-    const counts = [0, 0, 0, 0];
-    for (const id of game.rounds.flatMap((round) => round.named)) {
-      const w = women.byId.get(id);
-      if (w) counts[w.tier] += 1;
-    }
-    return [head, TIERS.map((t, k) => `${t.heart}${counts[k]}`).join(" ")];
-  },
+  // Two lines: "Her name #12 · 235 points · Top 12%", then a heart per round by tier: "🤍❤️🩷⬛💎". No topics: they'd spoil
+  // the surprise for friends who haven't played.
+  shareText: async (r, top) => [
+    `Her name #${r.number} · ${r.total} points${top != null ? ` · Top ${top}%` : ""}`,
+    r.items
+      .map((c) => {
+        const t = tierOfPoints(c.score);
+        return t == null ? NO_ANSWER : TIERS[t].heart;
+      })
+      .join(""),
+  ],
 };
 
 export const { fetchToday, fetchLeftovers, fetchResults, shareResults } = dailyApi(HER_NAME_DAILY_INFO);

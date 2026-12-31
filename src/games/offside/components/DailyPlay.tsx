@@ -4,7 +4,7 @@ import RoomFooter from "../../../lib/rooms/RoomFooter";
 import OptionPicker from "../../../lib/ui/OptionPicker";
 import { STATS_SINCE, getPlayer, offsidePicks as offsideOf, questionTitle, roundOptions, teamResult } from "../data";
 import { TEAM_SIZE } from "../settings";
-import { dailyName, finishDaily, loadPicks, savePicks, startDaily, type ShownQuestion } from "../lib/api";
+import { finishDaily, loadPicks, savePicks, startDaily, type ShownQuestion } from "../lib/api";
 import { ordinal } from "../../../lib/ordinal";
 import { EmptyPick, OFFSIDE_TOAST_MS, OffsideToast, PickHead, PickRow, RuleBar } from "./Parts";
 import ui from "../../../lib/ui/ui.module.css";
@@ -164,14 +164,7 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
           </button>
         </div>
       )}
-      <RoomFooter
-        code={null}
-        label={dailyName(game.number)}
-        onLeave={onExit}
-        leaveLabel="Leave"
-        sound={false}
-        className={styles.roomFooter}
-      />
+      <RoomFooter code={null} onLeave={onExit} leaveLabel="Leave" sound={false} className={styles.roomFooter} />
     </div>
   );
 }

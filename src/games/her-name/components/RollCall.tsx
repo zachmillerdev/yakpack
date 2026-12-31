@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { DailyRoomProps } from "../../../lib/daily/DailyPage";
-import { getCategory, levelOf, promptLead } from "../categories";
+import { getCategory, promptOf } from "../categories";
 import { ROUND_SECONDS, TIERS } from "../settings";
 import { loadWomen, type Woman, type Women } from "../women";
-import { LEVEL_NAMES, fetchLeftovers, finishRollCall, startRollCall } from "../lib/dailyApi";
+import { fetchLeftovers, finishRollCall, startRollCall } from "../lib/dailyApi";
 import { introSeen, rememberIntro } from "../../../lib/daily/intro";
+import { answerOf } from "../lib/answer";
 import { pickTagNames, saveTagNames } from "../lib/cardNames";
-import NamingBox, { NamedList, TierBadge, lifespan } from "./NamingBox";
+import NamingBox, { TierBadge } from "./NamingBox";
 import { preloadMusic, startMusic, stopMusic } from "../../../lib/sound";
 import RoomFooter from "../../../lib/rooms/RoomFooter";
+import { useScrollToTopOn } from "../../../lib/rooms/useScrollToTopOn";
+import { focusOnLoad } from "../../../lib/focusOnLoad";
 import BusyButton from "../../../lib/ui/BusyButton";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
@@ -22,9 +25,15 @@ interface Progress {
   endsAt: number | null;
   /** The current round ended with Give up, not the clock. */
   gaveUp?: boolean;
-  /** Each round's women, by id, in the order named. */
+  /**
+   * Each round's answer, by id, once there is one: the first woman who counts ends the round. (Several in a roll call
+   * begun before January 2027, when you named as many as you could: the least known is the answer.)
+   */
   named: number[][];
 }
+
+/** Nobody's named yet in a round: the first woman who counts ends it. */
+const NOBODY = new Set<number>();
 
 const key = (day: string) => `her-name-roll-call-${day}`;
 
@@ -45,8 +54,8 @@ function saveProgress(day: string, p: Progress | null) {
   }
 }
 
-const pointsOf = (women: Woman[]) => women.reduce((sum, w) => sum + TIERS[w.tier].points, 0);
-const womenOf = (w: Women, ids: number[]) => ids.map((id) => w.byId.get(id)).filter((x): x is Woman => !!x);
+const answerIn = (w: Women, ids: number[]) => answerOf(ids.map((id) => w.byId.get(id)).filter((x): x is Woman => !!x));
+const pointsOf = (answers: (Woman | null)[]) => answers.reduce((sum, w) => sum + (w ? TIERS[w.tier].points : 0), 0);
 
 /** The time now (to the quarter second), re-rendering every quarter second while `on`. */
 const tick = (callback: () => void) => {
@@ -59,16 +68,21 @@ function useNow(on: boolean): number {
   return useSyncExternalStore(on ? tick : still, quarterSecond);
 }
 
+/** What this browser remembers you've read: the rules since you name one woman a round, so everyone sees those once. */
+const RULES = "her-name:one-a-round";
+/** The first day whose roll call was played by them (few play an older day after that, and they'd just see them again). */
+const RULES_SINCE = "2026-12-31";
+
 /**
  * Whether to skip "Ready?" (the rules): only before your first roll call. This browser remembers once you've tapped
  * Start, and any roll call you've played before counts too. Not today's: it's started at the same time as this check, so
  * it may already be there.
  */
 async function playedBefore(today: string): Promise<boolean> {
-  if (introSeen("her-name")) return true;
+  if (introSeen(RULES)) return true;
   try {
-    const played = (await fetchLeftovers()).some((d) => d.play && d.day !== today);
-    if (played) rememberIntro("her-name");
+    const played = (await fetchLeftovers()).some((d) => d.play && d.day !== today && d.day >= RULES_SINCE);
+    if (played) rememberIntro(RULES);
     return played;
   } catch {
     return false;
@@ -76,9 +90,9 @@ async function playedBefore(today: string): Promise<boolean> {
 }
 
 /**
- * One day's Daily roll call, played in the browser (the "room" for the shared daily page): 3 rounds of 2 minutes,
- * each a category; name as many women in it as you can, scoring by how well known each is. After each round, the
- * most famous ones you missed. Once the last round ends, it's saved, and the page shows your results.
+ * One day's Daily roll call, played in the browser (the "room" for the shared daily page): 5 rounds of 30 seconds,
+ * each a category. Name one woman in it; the first who counts is your answer, scored by how little known she is. A guess
+ * that doesn't count costs nothing. Once the last round ends, it's saved, and the page shows your results.
  */
 export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
   const [women, setWomen] = useState<Women | null>(null);
@@ -128,18 +142,30 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
   );
 
   const now = useNow(progress?.phase === "play");
-  // A round is over once its time runs out. Worked out here rather than stored, so a reload after the time's up
+  // A round is over once it has its answer, or its time runs out. Worked out here rather than stored, so a reload after the time's up
   // lands on the round's summary too.
-  const phase = progress?.phase === "play" && progress.endsAt != null && now >= progress.endsAt ? "over" : progress?.phase;
+  const phase =
+    progress?.phase === "play" && (progress.named[progress.round].length || (progress.endsAt != null && now >= progress.endsAt))
+      ? "over"
+      : progress?.phase;
   const lastOver = !!progress && phase === "over" && progress.round === progress.categories.length - 1;
+
+  useScrollToTopOn(progress && `${progress.round}:${phase}`);
 
   const save = useCallback(
     (p: Progress, w: Women) => {
-      const rounds = p.named.map((ids, i) => ({ category: p.categories[i], points: pointsOf(womenOf(w, ids)), named: ids }));
+      const answers = p.named.map((ids) => answerIn(w, ids));
+      const rounds = answers.map((a, i) => ({ category: p.categories[i], points: pointsOf([a]), named: a ? [a.id] : [] }));
       return finishRollCall(day, rounds).then(
         () => {
           // For the home card's name tags.
-          saveTagNames(day, pickTagNames(w, p.named.flat()));
+          saveTagNames(
+            day,
+            pickTagNames(
+              w,
+              rounds.flatMap((r) => r.named),
+            ),
+          );
           setSaving("saved");
         },
         () => setSaving("failed"),
@@ -156,9 +182,9 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
     void save(progress, women);
   }, [lastOver, women, progress, save]);
 
-  // Music while a round's clock runs. Its file is fetched now, so it's ready when round 1 starts.
+  // Music from the first round's start until the last one's over, through the moments between. Its file is fetched now, so it's ready when round 1 starts.
   useEffect(() => preloadMusic("barrioBloom"), []);
-  const playing = phase === "play";
+  const playing = phase === "play" || (phase === "over" && !lastOver);
   useEffect(() => {
     if (!playing) return;
     startMusic("barrioBloom");
@@ -178,9 +204,9 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
 
   const category = getCategory(progress.categories[progress.round]);
   const allowed = new Set(women.categories.get(category?.id ?? "") ?? []);
-  const named = womenOf(women, progress.named[progress.round]);
+  const answers = progress.named.map((ids) => answerIn(women, ids));
+  const answer = answers[progress.round];
   const last = progress.round === progress.categories.length - 1;
-  const level = levelOf(progress.categories[progress.round]);
   // This screen stays until the results are here.
   const finish = () => {
     setLeaving(true);
@@ -190,12 +216,23 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
   const top = (
     <div className={styles.topBar}>
       <span className={`${ui.muted} ${styles.roundInfo}`}>
-        <span className={`${styles.levelTag} ${styles[level]}`}>{LEVEL_NAMES[level]}</span> · Round {progress.round + 1} of{" "}
-        {progress.categories.length}
+        Round {progress.round + 1} of {progress.categories.length}
       </span>
+      {phase !== "intro" && (
+        <div className={styles.hearts} aria-hidden="true">
+          {answers.map((a, i) => {
+            const done = i < progress.round || (i === progress.round && phase === "over");
+            return (
+              <span key={i} className={!done ? (i === progress.round ? styles.now : styles.toCome) : a ? "" : styles.none}>
+                {done ? a ? <b className={styles.heart}>{TIERS[a.tier].heart}</b> : "–" : ""}
+              </span>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
-  const footer = <RoomFooter code={null} label="Daily roll call" onLeave={onExit} leaveLabel="Leave" />;
+  const footer = <RoomFooter code={null} onLeave={onExit} leaveLabel="Leave" />;
 
   if (phase === "intro")
     return (
@@ -205,9 +242,10 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
           {/* The topic stays hidden until the clock starts, so nobody gets a head start thinking of names. */}
           <span className={styles.kicker}>Daily roll call</span>
           <h2 className={`${styles.prompt} ${styles.bigPrompt}`}>Ready?</h2>
+          <p className={styles.rules}>Name one woman each round, in {ROUND_SECONDS} seconds. A wrong guess costs nothing.</p>
         </section>
         <section className={ui.panel}>
-          <span className={styles.kicker}>Points</span>
+          <span className={styles.kicker}>The less known, the more points</span>
           <div className={styles.tiers}>
             {TIERS.map((t, i) => (
               <div key={t.label}>
@@ -224,7 +262,7 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
           className={`${ui.btn} ${ui.primary} ${styles.go}`}
           type="button"
           onClick={() => {
-            rememberIntro("her-name");
+            rememberIntro(RULES);
             startRound(progress, progress.round);
           }}
         >
@@ -236,10 +274,8 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
 
   if (phase === "play") {
     const left = Math.min(ROUND_SECONDS, Math.max(0, Math.ceil(((progress.endsAt ?? now) - now) / 1000)));
-    const add = (w: Woman) => {
-      const rounds = progress.named.map((ids, i) => (i === progress.round ? [...ids, w.id] : ids));
-      setProgress({ ...progress, named: rounds });
-    };
+    const prompt = category && promptOf(category);
+    const add = (w: Woman) => setProgress({ ...progress, named: progress.named.map((ids, i) => (i === progress.round ? [w.id] : ids)) });
     return (
       <div className={`${styles.wrap} ${styles.full}`}>
         {top}
@@ -247,13 +283,13 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
           <div>
             <div className={styles.roundHead}>
               <div>
-                <span className={styles.kicker}>{category ? promptLead(category) : "Name women who are"}</span>
-                <h2 className={styles.prompt}>{category?.title}</h2>
+                <span className={styles.kicker}>{prompt?.lead}</span>
+                <h2 className={styles.prompt}>{prompt?.title}</h2>
                 {/* Up here rather than under the name box, where messages ("Not on the list") would replace it. */}
                 {category?.note && <p className={styles.promptNote}>{category.note}</p>}
               </div>
               <div className={styles.clock}>
-                <span className={`${styles.timer} ${left <= 15 ? styles.low : ""}`} aria-label={`${left} seconds left`}>
+                <span className={`${styles.timer} ${left <= 5 ? styles.low : ""}`} aria-label={`${left} seconds left`}>
                   {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
                 </span>
                 {/* Out of names: end the round now instead of waiting out the clock. */}
@@ -271,83 +307,33 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
             </div>
           </div>
           <div className={styles.barBox}>
-            <NamingBox
-              women={women}
-              named={new Set(progress.named[progress.round])}
-              allowed={allowed}
-              onName={add}
-              label={`Name a woman: ${category?.title}`}
-            />
-          </div>
-          <div className={styles.stats}>
-            <div className={styles.stat}>
-              <b>{pointsOf(named)}</b>
-              <span>points</span>
-            </div>
-            <div className={styles.stat}>
-              <b>{named.length}</b>
-              <span>named</span>
-            </div>
-            <div className={styles.stat}>
-              <b>{named.filter((w) => w.tier === 3).length}</b>
-              <span>deep cuts</span>
-            </div>
+            <NamingBox women={women} named={NOBODY} allowed={allowed} onName={add} label={`Name a woman: ${category?.title}`} />
           </div>
         </section>
-        <div>
-          <NamedList women={named.map((_, i) => named[named.length - 1 - i])} wide fresh renderBadge={(w) => <TierBadge woman={w} />} />
-        </div>
         {footer}
       </div>
     );
   }
 
-  // Round over: your score, the most famous ones you missed, and your deepest cut.
-  const namedIds = new Set(progress.named[progress.round]);
-  const misses = [...allowed]
-    .sort((a, b) => a - b)
-    .filter((rank) => !namedIds.has(women.all[rank].id))
-    .slice(0, 5)
-    .map((rank) => women.all[rank]);
-  const deepest = named.reduce<Woman | null>((best, w) => (!best || w.rank > best.rank ? w : best), null);
+  // Round over: who you named and what she scored, and your points so far.
   return (
     <div className={`${styles.wrap} ${styles.full}`}>
       {top}
       <section className={`${ui.panel} ${styles.center}`}>
-        <span className={styles.kicker}>{progress.gaveUp ? "Round over" : "Time's up!"}</span>
-        <p className={styles.bigScore}>{pointsOf(named)} points</p>
-        <p className={ui.muted}>
-          {named.length} named · {category?.title}
+        <span className={styles.kicker}>{category?.title}</span>
+        <h2 className={styles.herName}>{answer ? answer.name : progress.gaveUp ? "No answer" : "Time's up!"}</h2>
+        {answer && <TierBadge woman={answer} named />}
+        <p className={styles.soFar}>
+          <b>{pointsOf(answers)}</b> points so far
         </p>
       </section>
-      {misses.length > 0 && (
-        <section className={ui.panel}>
-          <span className={styles.kicker}>Biggest misses</span>
-          <div className={styles.chips}>
-            {misses.map((w) => (
-              <span key={w.id} className={`${styles.chip} ${styles.miss}`}>
-                {w.name}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
-      {deepest && (
-        <section className={ui.panel}>
-          <span className={styles.kicker}>Your deepest cut</span>
-          <div className={styles.deepest}>
-            <b>{deepest.name}</b>
-            <TierBadge woman={deepest} />
-          </div>
-          {lifespan(deepest) && <p className={styles.note}>{lifespan(deepest)}</p>}
-        </section>
-      )}
       {last ? (
         <>
           {saving === "failed" && <p className={ui.error}>Couldn't save your roll call. Check your connection.</p>}
           <BusyButton
             className={`${ui.btn} ${ui.primary} ${styles.go}`}
             type="button"
+            autoFocus={focusOnLoad()}
             busy={leaving}
             disabled={saving === null}
             onClick={() => {
@@ -364,10 +350,11 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
         <button
           className={`${ui.btn} ${ui.primary} ${styles.go}`}
           type="button"
+          autoFocus={focusOnLoad()}
           // Straight into the next round: the intro (and its points guide) is only before the first.
           onClick={() => startRound(progress, progress.round + 1)}
         >
-          Start round {progress.round + 2}
+          Next round
         </button>
       )}
       {footer}

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import SoundToggle from "../ui/SoundToggle";
 import ui from "../ui/ui.module.css";
 import LeaveRoom from "./LeaveRoom";
@@ -12,20 +11,17 @@ export default function RoomFooter({
   code,
   onLeave,
   sound = true,
-  label,
   leaveLabel,
   leaveTitle,
   className = "",
   codeClass = "",
   buttonClass = "",
 }: {
-  /** Null in the lobby, which shows it big at the top already. */
+  /** Null in the lobby, which shows it big at the top already, and in a Daily, which has none. */
   code: string | null;
   onLeave: () => void;
   /** Off in a game that makes no sound on phones. */
   sound?: boolean;
-  /** In place of the code, in a Daily. */
-  label?: ReactNode;
   leaveLabel?: string;
   leaveTitle?: string;
   className?: string;
@@ -35,12 +31,11 @@ export default function RoomFooter({
   return (
     <div className={`${styles.footer} ${className}`} data-room-footer>
       <span className={styles.label}>
-        {label ??
-          (code && (
-            <>
-              Room <span className={codeClass}>{code}</span>
-            </>
-          ))}
+        {code && (
+          <>
+            Room <span className={codeClass}>{code}</span>
+          </>
+        )}
       </span>
       <span className={styles.buttons}>
         {sound && <SoundToggle className={`${styles.icon} ${buttonClass}`} />}

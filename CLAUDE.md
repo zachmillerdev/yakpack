@@ -76,7 +76,8 @@ Oxlint is used instead of ESLint because `typescript-eslint` doesn't support Typ
 - Birth eras: a decade at a time from 1980, bigger chunks before that.
 - Retire a category (`retired: true`) instead of deleting it, so past days that used it still work.
 - New ideas: the `her-name-ideas` skill.
-- Points are by fame tier (70% Claude's rating of who comes to mind, 30% English Wikipedia page views): 1/2/3/5. Share text shows each tier's count with 🤍 🩷 ❤️ ❤️‍🔥 and never names the round's topic.
+- A roll call is 5 rounds of 30 seconds, one woman each, and a category can't repeat within 12 days.
+- Points are by fame tier (70% Claude's rating of who comes to mind, 30% English Wikipedia page views), the same as Wildcard's: 10/20/35/60/100. Share text shows a heart for each round (🤍 🩷 ❤️ ❤️‍🔥 💎, ⬛ for no answer) and never names the round's topic.
 - The women list is built by `scripts/her-name/build.mjs`, never edited by hand. After a rebuild, run the tests: `data.test.ts` checks famous names still match.
 
 ## The Daily pie (Slice's daily mode)

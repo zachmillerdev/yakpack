@@ -4,6 +4,9 @@ import { CATEGORIES } from "../categories";
 import { TIERS } from "../settings";
 import { loadWomen, type Woman, type Women } from "../women";
 import { fetchNamed, flushNamed, queueNamed, type Named } from "../lib/list";
+import { standing } from "../lib/standing";
+import type { ScoreCounts } from "../../../lib/daily/daily";
+import Garden, { GardenFoot } from "../components/Garden";
 import NamingBox, { NamedList } from "../components/NamingBox";
 import { HerNameShell } from "../HerName";
 import { startMusic, stopMusic } from "../../../lib/sound";
@@ -11,7 +14,6 @@ import SoundToggle from "../../../lib/ui/SoundToggle";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE = 60;
 /** Fields shown as chips before More. */
 const TOP_CHIPS = 3;
@@ -24,6 +26,8 @@ export default function NameThemAll() {
   useDocumentTitle("Name them all · Her name", "/icons/her-name.svg");
   const [women, setWomen] = useState<Women | null>(null);
   const [named, setNamed] = useState<Named | null>(null);
+  /** How long the other players' lists are, for your rank, which climbs as you type. */
+  const [others, setOthers] = useState<ScoreCounts>([]);
   const [failed, setFailed] = useState(false);
   /** The woman you named last on this visit, highlighted at the top of your list. */
   const [lastAdded, setLastAdded] = useState<number | null>(null);
@@ -37,7 +41,8 @@ export default function NameThemAll() {
       ([w, n]) => {
         if (cancelled) return;
         setWomen(w);
-        setNamed(n);
+        setNamed(n.named);
+        setOthers(n.others);
       },
       () => !cancelled && setFailed(true),
     );
@@ -96,7 +101,7 @@ export default function NameThemAll() {
     setNamed(new Map(named).set(w.id, Date.now()));
     setLastAdded(w.id);
   };
-  const today = [...named.values()].filter((t) => Date.now() - t < DAY_MS).length;
+  const mine = standing(named.size, others);
   const allowed = filter ? new Set(women.categories.get(filter) ?? []) : null;
   const filtered = allowed ? list.filter((w) => allowed.has(w.rank)) : list;
   const numberOf = new Map([...named.entries()].sort((a, b) => a[1] - b[1]).map(([id], i) => [id, i + 1]));
@@ -115,35 +120,31 @@ export default function NameThemAll() {
             <div className={styles.roundHead}>
               <div>
                 <h2 className={styles.prompt}>Name them all</h2>
-                <p className={styles.note}>Any woman, any time. Your list keeps growing.</p>
+                <p className={styles.note}>Every famous woman you can name.</p>
               </div>
               <SoundToggle className={styles.sound} />
-            </div>
-          </div>
-          <div className={styles.stats}>
-            <div className={styles.stat}>
-              <b>{named.size.toLocaleString()}</b>
-              <span>named</span>
-            </div>
-            <div className={styles.stat}>
-              <b>+{today}</b>
-              <span>today</span>
-            </div>
-            <div className={styles.stat}>
-              <b>{list.filter((w) => w.tier === 3).length}</b>
-              <span>deep cuts</span>
             </div>
           </div>
           <div className={styles.barBox}>
             <NamingBox women={women} named={new Set(named.keys())} onName={add} label="Name a woman" />
           </div>
+          {/* Under the box, which stays put. Your flower grows as you type. */}
+          <Garden count={named.size} others={others} />
+          {mine ? (
+            <GardenFoot
+              left={[
+                `#${mine.rank.toLocaleString()}`,
+                mine.top != null && mine.top <= 50 ? `· Top ${mine.top}%` : `of ${mine.players.toLocaleString()}`,
+              ]}
+              gap={mine.gap}
+            />
+          ) : (
+            <p className={`${styles.note} ${styles.center}`}>The more you name, the taller your flower.</p>
+          )}
         </section>
 
         {list.length > 0 && (
           <div>
-            <div className={styles.listTop}>
-              <span className={styles.kicker}>Your list</span>
-            </div>
             <div className={styles.chips}>
               <button type="button" className={styles.chip} aria-pressed={filter === null} onClick={() => pick(null)}>
                 All {list.length.toLocaleString()}
@@ -185,9 +186,15 @@ export default function NameThemAll() {
   );
 }
 
-/** Only rare names get a label ("Under the radar", "❤️‍🔥 Deep cut"); the rest show the order you named them. */
+/** Only rare names get a label ("Under the radar", "❤️‍🔥 Deep cut", "💎 Hidden gem"); the rest show the order you named them. */
 function ListBadge({ woman, number }: { woman: Woman; number?: number }) {
-  if (woman.tier === 3) return <span className={`${styles.badge} ${styles.t3} ${styles.deepCut}`}>❤️‍🔥 {TIERS[3].label}</span>;
-  if (woman.tier === 2) return <span className={`${styles.badge} ${styles.radar}`}>{TIERS[2].label}</span>;
+  const t = TIERS[woman.tier];
+  if (woman.tier >= 3)
+    return (
+      <span className={`${styles.badge} ${styles[`t${woman.tier}`]} ${styles.deepCut}`}>
+        {t.heart} {t.label}
+      </span>
+    );
+  if (woman.tier === 2) return <span className={`${styles.badge} ${styles.radar}`}>{t.label}</span>;
   return <span className={styles.order}>#{number}</span>;
 }

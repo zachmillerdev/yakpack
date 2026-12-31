@@ -18,7 +18,7 @@
   --good-soft: rgba(47, 158, 87, 0.12);
   --bad: #d13a2a;
   --bad-soft: rgba(209, 58, 42, 0.1);
-  /* The four tiers' badges: household name, familiar, under the radar, deep cut. */
+  /* The first three tiers' badges: household name, familiar, under the radar. */
   --t1: #ffcfe5;
   --t1-ink: #c22f78;
   --t2: #f1e4ff;
@@ -182,54 +182,6 @@
   gap: var(--card-gap, 12px);
 }
 
-/* A round's header on the results page: tap to open or close its names. */
-.roundBtn {
-  display: grid;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-/* The points, then a round arrow button that turns over when the round is open. */
-.roundEnd {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.chevron {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--amber-soft);
-  color: var(--amber);
-  transition:
-    transform 0.2s,
-    background 0.15s;
-}
-
-.roundBtn:hover .chevron {
-  background: rgba(232, 56, 143, 0.18);
-}
-
-.chevronOpen {
-  transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chevron {
-    transition: none;
-  }
-}
-
 .cardTitle {
   margin: 0;
   font: 700 1.45rem var(--f-display);
@@ -380,37 +332,120 @@
   align-items: center;
   margin-top: 10px;
   font-size: 0.82rem;
+  gap: 12px;
 }
 
 .textLink {
+  flex: none;
   font: 700 0.9rem var(--f-display);
   text-decoration: none;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.stat {
-  background: #fff3f9;
-  border-radius: 16px;
-  padding: 10px 6px;
+/* Name them all's card on the home screen, everything centered over its garden. */
+.gardenCard {
   text-align: center;
 }
 
-.stat b {
-  display: block;
-  font: 700 1.35rem/1.2 var(--f-display);
+.gardenCard[aria-busy] {
+  box-sizing: border-box;
+  min-height: 385px;
 }
 
-.stat span {
-  font: 700 0.66rem var(--f-body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.gardenCard h2 {
+  margin: 0;
+}
+
+.gardenSay {
+  margin: 6px 0 0;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.gardenBig {
+  width: max-content;
+  margin: 2px auto 0;
+  background: linear-gradient(90deg, #ff4fa3, #b45cff);
+  background-clip: text;
+  color: transparent;
+  font: 700 3.4rem/1.05 var(--f-display);
+}
+
+.gardenBig + .gardenSay {
+  margin-top: 0;
+}
+
+/* Everyone's lists as flowers (Garden.tsx). */
+.garden {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  margin: 12px auto 0;
+}
+
+.plant {
+  transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.stem {
+  fill: none;
+  stroke: #a9d8b8;
+}
+
+.petal {
+  fill: #d9b8ff;
+}
+
+.passed .petal {
+  fill: #ff8cc3;
+}
+
+.you .petal,
+.youTag {
+  fill: var(--amber);
+}
+
+.you .stem {
+  stroke: var(--good);
+}
+
+.leaf {
+  fill: var(--good);
+}
+
+.middle {
+  fill: #ffd84d;
+}
+
+.ground {
+  fill: #dff3e4;
+}
+
+.youText {
+  fill: var(--on-amber);
+  font: 600 12px var(--f-display);
+}
+
+.gardenFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  max-width: 380px;
+  margin: 10px auto 0;
   color: var(--muted);
+  font-weight: 600;
+}
+
+.gardenFoot b {
+  color: var(--chalk);
+  font: 700 1.05rem var(--f-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plant {
+    transition: none;
+  }
 }
 
 /* A card's buttons, side by side (See results, Share), or one full-width button. */
@@ -453,13 +488,6 @@
   margin: 4px 0 0;
   font-size: 0.85rem;
   color: var(--muted);
-}
-
-/* A round on the results page: "4 named", then its Top %. */
-.roundNote {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .timer {
@@ -639,6 +667,10 @@
   background: linear-gradient(90deg, #ff4fa3, #b06cff);
   color: #fff;
 }
+.t4 {
+  background: linear-gradient(90deg, #7a35d6, #3f63e8);
+  color: #fff;
+}
 
 /* Name them all's list: only rare names get a label, and a deep cut's card gets a pink ring. */
 .radar {
@@ -741,7 +773,7 @@ button.chip[aria-pressed="true"] {
   font-size: 0.85rem;
 }
 
-/* "Easy · Round 1 of 3", in the back link's small capitals. */
+/* "Round 1 of 5", in the back link's small capitals. */
 .roundInfo {
   font: 500 0.75rem var(--f-mono);
   text-transform: uppercase;
@@ -770,16 +802,87 @@ button.chip[aria-pressed="true"] {
   font: 700 1.2rem var(--f-display);
 }
 
-.gap {
-  margin-top: 14px;
+/* The rounds so far, in the top bar: each one's heart, a dash for no answer, an empty ring to come. */
+.hearts {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
-.listTop {
+.hearts span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.hearts .toCome {
+  border-color: #ffb3d6;
+}
+
+.hearts .now {
+  border-color: var(--title);
+  background: var(--amber-soft);
+}
+
+.hearts .none {
+  color: var(--muted);
+}
+
+/* The rules, under "Ready?". */
+.rules {
+  margin: 8px 0 0;
+  line-height: 1.4;
+}
+
+/* A round's answer, once it's over: her name, big, then what she scored. */
+.herName {
+  margin: 4px 0 10px;
+  font: 700 clamp(2rem, 8.5vw, 2.8rem) / 1.08 var(--f-display);
+  overflow-wrap: break-word;
+}
+
+.herName + .badge {
+  font-size: 1rem;
+  padding: 4px 14px 4px 11px;
+}
+
+.soFar {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.soFar b {
+  color: var(--chalk);
+  font: 700 1.2rem var(--f-display);
+}
+
+/* A round's answer on the results page. */
+.answer {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  margin: 0 4px 2px;
-  font-size: 0.82rem;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: #fff3f9;
+}
+
+.answer b {
+  font: 700 1.1rem var(--f-display);
+}
+
+.answer .note {
+  margin: 0;
+}
+
+.gap {
+  margin-top: 14px;
 }
 
 /* Playing (a round, or Name them all): the title (and timer), the box and the stats stacked in one card, then the
@@ -814,26 +917,6 @@ button.chip[aria-pressed="true"] {
 
 .giveUp:hover {
   text-decoration: underline;
-}
-
-/* ── Daily difficulty (Easy, Medium, Hard), on the round's top bar and the results' Round by round ── */
-.levelTag {
-  font-weight: 700;
-}
-
-.levelTag.easy,
-:global(.level-easy) {
-  color: var(--good);
-}
-
-.levelTag.medium,
-:global(.level-medium) {
-  color: #c97a0c;
-}
-
-.levelTag.hard,
-:global(.level-hard) {
-  color: var(--amber);
 }
 
 /* ── Woman of the day: a card on the results ── */

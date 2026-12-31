@@ -11,7 +11,7 @@ import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
 /**
- * The home screen's Daily roll call card: today's 3 rounds, the same for everyone. A stack of blank "Hello, my name
+ * The home screen's Daily roll call card: today's 5 rounds, the same for everyone. A stack of blank "Hello, my name
  * is" tags (the topics a mystery) until you play; then the tags are filled in with three of the women you named, with
  * your points, Top % and a countdown to tomorrow's. Links to the past roll calls.
  */
@@ -103,9 +103,7 @@ export default function RollCallCard() {
                 <h2 className={styles.cardTitle}>{today ? rollCallName(today.number) : "Daily roll call"}</h2>
               )}
               <span className={ui.muted}>
-                {done && today
-                  ? `Next roll call in ${countdown(today.nextAt - now)}`
-                  : `${DAILY_ROUNDS} rounds, ${ROUND_SECONDS / 60} min each`}
+                {done && today ? `Next roll call in ${countdown(today.nextAt - now)}` : `${DAILY_ROUNDS} rounds, ${ROUND_SECONDS} sec each`}
               </span>
             </div>
           </div>

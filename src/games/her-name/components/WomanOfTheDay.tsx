@@ -13,11 +13,12 @@ const initials = (name: string) =>
     .slice(0, 2)
     .join("");
 
-/** "You missed her · 38% of players named her" (just the first part while you're the only player). */
-function youLine(namedHer: boolean, named: number, players: number): string {
-  const you = namedHer ? "You named her" : "You missed her";
-  if (players < 2) return you;
-  return `${you} · ${Math.round((100 * named) / players)}% of players named her`;
+/**
+ * "You named her! 4% of players did." Nothing if you didn't: you name one woman a round, so hardly anyone does.
+ */
+function youLine(namedHer: boolean, named: number, players: number): string | null {
+  if (!namedHer) return null;
+  return players < 2 ? "You named her!" : `You named her! ${Math.max(1, Math.round((100 * named) / players))}% of players did.`;
 }
 
 interface Props {
@@ -27,8 +28,9 @@ interface Props {
   players: number;
 }
 
-/** The Woman of the day: her photo, what she's known for, and whether you (and everyone else) named her. */
+/** The Woman of the day: her photo, what she's known for, and if you named her, how many others did. */
 export function WomanCard({ woman, namedHer, named, players }: Props) {
+  const you = youLine(namedHer, named, players);
   return (
     <section className={`${ui.panel} ${styles.wotd}`}>
       {/* Her name first, so it shows on a phone without scrolling; on desktop it sits beside the photo. */}
@@ -48,7 +50,7 @@ export function WomanCard({ woman, namedHer, named, players }: Props) {
       </div>
       <div className={styles.wotdText}>
         <p className={styles.wotdSummary}>{woman.summary}</p>
-        <p className={styles.wotdYou}>{youLine(namedHer, named, players)}</p>
+        {you && <p className={styles.wotdYou}>{you}</p>}
         <div className={styles.wotdFoot}>
           {woman.photo && woman.credit ? (
             <a href={woman.photoPage ?? woman.url} target="_blank" rel="noreferrer">

@@ -6,10 +6,10 @@ import TopPill from "../../../lib/daily/TopPill";
 import { useFromState } from "../../../lib/daily/useBackToDaily";
 import { noGame } from "../../../lib/noGame";
 import { useDocumentTitle } from "../../../lib/useDocumentTitle";
-import { levelOf } from "../categories";
-import { LEVEL_NAMES, fetchGame, fetchResults, rollCallName } from "../lib/dailyApi";
+import { fetchGame, fetchResults, rollCallName } from "../lib/dailyApi";
 import { loadWomen, type Woman, type Women } from "../women";
-import { NamedList, TierBadge } from "../components/NamingBox";
+import { TierBadge, lifespan } from "../components/NamingBox";
+import { answerOf } from "../lib/answer";
 import { HerNameShell } from "../HerName";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
@@ -35,8 +35,8 @@ function useDayCounts(day: string | undefined) {
 }
 
 /**
- * /her-name/results/:id: one roll call in full: each round's points and Top %, every woman named in it, and the
- * best-known ones missed.
+ * /her-name/results/:id: one roll call in full: who was named in each round, her points and the round's Top %. Roll calls from before January 2027 had 3 rounds and as many names as you could think of: the least
+ * known is the round's answer, and the others are listed under her.
  */
 export default function Results() {
   useDocumentTitle("Roll call · Her name", "/icons/her-name.svg");
@@ -44,8 +44,6 @@ export default function Results() {
   const [game, setGame] = useState<HerNameGameResult | null>(null);
   const [women, setWomen] = useState<Women | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  // Which rounds you've closed: all open at first.
-  const [closed, setClosed] = useState<Set<number>>(() => new Set());
   const day = useDayCounts(game?.day);
 
   useEffect(() => {
@@ -95,81 +93,29 @@ export default function Results() {
       <div className={styles.rounds}>
         {game.rounds.map((r, i) => {
           const named = r.named.map((wid) => women.byId.get(wid)).filter((w): w is Woman => !!w);
-          const ids = new Set(r.named);
-          const misses = (women.categories.get(r.category) ?? [])
-            .filter((rank) => !ids.has(women.all[rank].id))
-            .slice(0, 8)
-            .map((rank) => women.all[rank]);
-          const isOpen = !closed.has(i);
-          const level = levelOf(r.category);
+          const answer = answerOf(named);
+          const others = named.filter((w) => w !== answer);
           const roundCounts = day?.items[i]?.counts;
           const roundTop = roundCounts ? topPercent(roundCounts, r.points) : null;
           return (
             <section key={i} className={ui.panel}>
-              <button
-                className={styles.roundBtn}
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() =>
-                  setClosed((c) => {
-                    const next = new Set(c);
-                    if (!next.delete(i)) next.add(i);
-                    return next;
-                  })
-                }
-              >
-                <span className={`${styles.kicker} level-${level}`}>
-                  Round {i + 1} · {LEVEL_NAMES[level]}
-                </span>
-                <span className={styles.deepest}>
-                  <b>{r.title}</b>
-                  <span className={styles.roundEnd}>
-                    <b>{r.points}</b>
-                    <span className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`} aria-hidden="true">
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="18"
-                        height="18"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M6 9l6 6 6-6" />
-                      </svg>
-                    </span>
-                  </span>
-                </span>
-                <span className={`${styles.note} ${styles.roundNote}`}>
-                  {named.length} named
-                  {roundTop != null && <TopPill top={roundTop} />}
-                </span>
-              </button>
-              {isOpen && (
-                <>
-                  {named.length > 0 ? (
-                    <>
-                      <p className={`${styles.listHead} ${styles.gap}`}>Named, in order</p>
-                      <NamedList women={named} wide renderBadge={(w) => <TierBadge woman={w} />} />
-                    </>
-                  ) : (
-                    <p className={`${styles.emptyRound} ${styles.gap}`}>No names this round.</p>
-                  )}
-                  {misses.length > 0 && (
-                    <>
-                      <p className={`${styles.listHead} ${styles.gap}`}>Best-known misses</p>
-                      <div className={styles.chips}>
-                        {misses.map((w) => (
-                          <span key={w.id} className={`${styles.chip} ${styles.miss}`}>
-                            {w.name}
-                          </span>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </>
+              <span className={styles.kicker}>Round {i + 1}</span>
+              <div className={styles.deepest}>
+                <b>{r.title}</b>
+                {roundTop != null && <TopPill top={roundTop} />}
+              </div>
+              {answer ? (
+                <div className={`${styles.answer} ${styles.gap}`}>
+                  <div>
+                    <b>{answer.name}</b>
+                    {lifespan(answer) && <p className={styles.note}>{lifespan(answer)}</p>}
+                  </div>
+                  <TierBadge woman={answer} />
+                </div>
+              ) : (
+                <p className={`${styles.emptyRound} ${styles.gap}`}>No answer</p>
               )}
+              {others.length > 0 && <Names title="Also named" women={others} />}
             </section>
           );
         })}
@@ -180,5 +126,21 @@ export default function Results() {
         </Link>
       </div>
     </HerNameShell>
+  );
+}
+
+/** A titled row of names. */
+function Names({ title, women }: { title: string; women: Woman[] }) {
+  return (
+    <>
+      <p className={`${styles.listHead} ${styles.gap}`}>{title}</p>
+      <div className={styles.chips}>
+        {women.map((w) => (
+          <span key={w.id} className={styles.chip}>
+            {w.name}
+          </span>
+        ))}
+      </div>
+    </>
   );
 }

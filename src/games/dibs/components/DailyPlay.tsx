@@ -17,7 +17,6 @@ import styles from "../Dibs.module.css";
  */
 export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
   const [grid, setGrid] = useState<PublicGrid | null>(null);
-  const [number, setNumber] = useState(0);
   const [startedAt, setStartedAt] = useState(0);
   const [found, setFound] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
@@ -39,7 +38,6 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
         const saved = loadProgress(day) ?? { startedAt: Date.now() + COUNTDOWN_SECONDS * 1000, found: [] };
         saveProgress(day, saved);
         setGrid(r.grid);
-        setNumber(r.number);
         setStartedAt(saved.startedAt);
         setFound(saved.found.filter((w) => r.grid.words.includes(w)));
       },
@@ -141,14 +139,9 @@ export default function DailyPlay({ day, onExit, onFinished }: DailyRoomProps) {
         onWord={onWord}
         music
       />
-      {/* The Daily's number, sound on or off, and Leave, at the bottom like a room's. */}
+      {/* Sound on or off, and Leave, at the bottom like a room's. */}
       <RoomFooter
         code={null}
-        label={
-          <>
-            Daily <span className={styles.code}>#{number}</span>
-          </>
-        }
         onLeave={() => leaveRound(onExit)}
         leaveLabel="Leave"
         leaveTitle="The clock keeps running while you're away."
