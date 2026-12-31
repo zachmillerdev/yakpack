@@ -5,6 +5,7 @@ import { ensureDays, getDay } from "./daily";
 import { FAMILY_WINDOW, SLICE_DAILY, familyOf } from "./slice-daily";
 import { getCategory } from "../src/games/slice/categories";
 import { BALLPARK_DAILY, kindOf } from "./ballpark-daily";
+import { HER_NAME_DAILY } from "./her-name-daily";
 import { REPEAT_WINDOW_DAYS, addDays, dailyDay } from "../src/lib/daily/daily";
 
 const today = dailyDay();
@@ -54,6 +55,25 @@ describe("picking days", () => {
     await ensureDays(env, SLICE_DAILY, start, REPEAT_WINDOW_DAYS + 1);
     const ids = (await days("slice")).filter((d) => d.day >= start && d.day <= addDays(start, REPEAT_WINDOW_DAYS)).flatMap((d) => d.ids);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  // Fails too once there are too few categories left for it (a lot of them retired, say).
+  it("doesn't repeat a Her name category within 16 days", async () => {
+    await ensureDays(env, HER_NAME_DAILY, addDays(today, -200), 60);
+    const picked = (await days("her-name")).map((d) => d.ids.map((id) => HER_NAME_DAILY.poolId!(id)));
+    expect(picked).toHaveLength(60);
+    const early = picked.flatMap((ids, i) =>
+      ids.filter((id) => id !== "letter" && picked.slice(Math.max(0, i - 16), i).some((d) => d.includes(id))),
+    );
+    expect(early).toEqual([]);
+  });
+
+  it("gives Her name a first-name letter about once a week, a different one each time", async () => {
+    await ensureDays(env, HER_NAME_DAILY, addDays(today, -200), 60);
+    const letters = (await days("her-name")).flatMap((d, i) => d.ids.filter((id) => id.startsWith("letter-")).map((id) => ({ id, i })));
+    expect(new Set(letters.map((l) => l.id)).size).toBe(letters.length);
+    for (const [n, l] of letters.slice(1).entries()) expect(l.i - letters[n].i).toBeGreaterThan(5);
+    expect(letters.length).toBeGreaterThanOrEqual(5);
   });
 
   it(`gives the Daily pie a family (countries, Spotify songs…) at most once every ${FAMILY_WINDOW + 1} days`, async () => {
