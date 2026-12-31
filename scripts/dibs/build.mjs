@@ -20,6 +20,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { THEMES } from "../../src/games/dibs/themes.ts";
 import { SIZES } from "../../src/games/dibs/settings.ts";
 import { buildTrie, solve } from "../../src/games/dibs/solver.ts";
+import { backUpAtExit } from "../backup.mjs";
+
+backUpAtExit();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "../..");

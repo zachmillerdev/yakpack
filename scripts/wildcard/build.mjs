@@ -84,6 +84,9 @@ import {
   minus,
   union,
 } from "./categories.mjs";
+import { backUpAtExit } from "../backup.mjs";
+
+backUpAtExit();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(HERE, ".cache");
