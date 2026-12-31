@@ -325,38 +325,27 @@
   text-decoration: none;
 }
 
-/* Name them all's card on the home screen, everything centered over its garden. */
-.gardenCard {
+/* Name them all's card on the home screen: its title and a line on the left, like the cards beside it, over its garden. */
+.gardenCard[aria-busy] {
+  box-sizing: border-box;
+  min-height: 350px;
+}
+
+.gardenCard .note {
   text-align: center;
 }
 
-.gardenCard[aria-busy] {
-  box-sizing: border-box;
-  min-height: 385px;
-}
-
-.gardenCard h2 {
-  margin: 0;
-}
-
 .gardenSay {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-weight: 600;
   line-height: 1.35;
+  color: var(--muted);
   text-wrap: balance;
 }
 
-.gardenBig {
-  width: max-content;
-  margin: 2px auto 0;
-  background: linear-gradient(90deg, #ff4fa3, #b45cff);
-  background-clip: text;
-  color: transparent;
-  font: 700 3.4rem/1.05 var(--f-display);
-}
-
-.gardenBig + .gardenSay {
-  margin-top: 0;
+.gardenSay strong {
+  font: 700 1.15em/1 var(--f-display);
+  color: var(--title);
 }
 
 /* Everyone's lists as flowers (Garden.tsx). */

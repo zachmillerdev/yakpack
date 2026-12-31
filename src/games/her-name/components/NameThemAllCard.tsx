@@ -29,7 +29,7 @@ export default function NameThemAllCard() {
   if (!lists)
     return (
       <section className={`${ui.panel} ${styles.gardenCard}`} aria-busy="true">
-        <h2 className={styles.kicker}>Name them all</h2>
+        <h2 className={styles.cardTitle}>Name them all</h2>
       </section>
     );
 
@@ -37,16 +37,11 @@ export default function NameThemAllCard() {
   const mine = standing(count, others);
   return (
     <section className={`${ui.panel} ${styles.gardenCard}`}>
+      <h2 className={styles.cardTitle}>Name them all</h2>
       {mine ? (
-        <>
-          <h2 className={styles.kicker}>Name them all</h2>
-          <Headline mine={mine} />
-        </>
+        <Headline mine={mine} />
       ) : (
-        <>
-          <h2 className={styles.cardTitle}>Name them all</h2>
-          <p className={styles.gardenSay}>List every famous woman you can think of. No timer, and you can add more any time.</p>
-        </>
+        <p className={styles.gardenSay}>List every famous woman you can think of. No timer, and you can add more any time.</p>
       )}
       {lists !== "failed" && <Garden count={count} others={others} />}
       {mine ? (
@@ -74,19 +69,19 @@ export default function NameThemAllCard() {
 function Headline({ mine: { rank, players, top, gap } }: { mine: Standing }) {
   if (top == null || top > 50)
     return (
-      <>
-        <p className={styles.gardenBig}>#{rank.toLocaleString()}</p>
-        <p className={styles.gardenSay}>
-          of {shortCount(players)} {players === 1 ? "player" : "players"}
-        </p>
-      </>
+      <p className={styles.gardenSay}>
+        You're <strong>#{rank.toLocaleString()}</strong> of {shortCount(players)} {players === 1 ? "player" : "players"}
+      </p>
     );
-  const first = rank === 1 && gap?.label === "ahead of #2";
+  if (rank === 1 && gap?.label === "ahead of #2")
+    return (
+      <p className={styles.gardenSay}>
+        You've named more women than <strong>everyone</strong> else
+      </p>
+    );
   return (
-    <>
-      <p className={styles.gardenSay}>You've named more women than</p>
-      <p className={styles.gardenBig}>{first ? "everyone" : `${100 - top}%`}</p>
-      {!first && <p className={styles.gardenSay}>of players</p>}
-    </>
+    <p className={styles.gardenSay}>
+      You've named more women than <strong>{100 - top}%</strong> of players
+    </p>
   );
 }
