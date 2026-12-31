@@ -58,6 +58,10 @@ few sheets. What's left is judgment:
   node scripts/try-guesses.mjs slice spotify-beyonce "crazy in luv" "single ladys" "bad romance"   # or wildcard, her-name
   ```
 
+  A real animal missing from a Wildcard country or trait round needs no rebuild and no issue: find a source, add it to the
+  list the build reads, and run `node scripts/wildcard/patch.mjs` (its header says how). Try the round's other well-known
+  answers too, and add the missing ones together. Which kinds of animal a round is about is Zach's call: that's an issue.
+
 - **The look:** look at every `sheet-*.png`. Long titles and names fit, nothing is cut off or covered. Open a screen's own
   picture only when something on a sheet looks off. (A phone's button bar sticks to the bottom of the screen, so in these
   full-length pictures it can land partway down, over the text. That's fine.)
