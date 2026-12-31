@@ -57,9 +57,14 @@ const BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
 export const getPlayer = (id: string) => BY_ID.get(id);
 
 const QUESTIONS = QUESTIONS_JSON as { daily: Question[]; friends: Question[] };
-export const DAILY_QUESTIONS = QUESTIONS.daily;
+/**
+ * What a new Daily is picked from. Rounds with a max on clubs are retired: "Max 7 clubs" adds up how many each player has
+ * had, but reads like 7 different ones. (With friends you pick one player, so it can only mean one thing.)
+ */
+export const DAILY_QUESTIONS = QUESTIONS.daily.filter((q) => q.limited !== "clubs");
 export const FRIENDS_QUESTIONS = QUESTIONS.friends;
-const DAILY_BY_ID = new Map(DAILY_QUESTIONS.map((q) => [q.id, q]));
+// Retired ones too, so past days that used them still open and play.
+const DAILY_BY_ID = new Map(QUESTIONS.daily.map((q) => [q.id, q]));
 export const getDailyQuestion = (id: string) => DAILY_BY_ID.get(id);
 
 /** What judging a pick needs: what counts, and the rule. */
