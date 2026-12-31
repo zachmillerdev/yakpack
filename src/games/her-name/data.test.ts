@@ -23,9 +23,17 @@ const WELL_KNOWN = 90;
 const CLOSED_LISTS = new Set(["us-first-ladies"]);
 
 describe("the women list", () => {
-  it("has about 72,000 women, most read first", () => {
+  it("has about 72,000 women, best known first", () => {
     expect(women.all.length).toBeGreaterThan(65_000);
     expect(women.all.slice(0, 1000).map((w) => w.name)).toEqual(expect.arrayContaining(["Taylor Swift", "Marie Curie"]));
+  });
+
+  it("goes by who comes to mind, not just who's read about", () => {
+    const tiers = (names: string[]) => names.map((n) => `${n}: ${women.find(n)?.tier}`);
+    const household = ["Oprah Winfrey", "Michelle Obama", "Rosa Parks", "Serena Williams", "Marie Curie", "Taylor Swift"];
+    expect(tiers(household)).toEqual(household.map((n) => `${n}: 0`));
+    // Among the 200 most read in October 2026, for a new film or show or the news.
+    for (const n of ["Neha Bora", "Christa Pike", "Callina Liang", "Linda Cardellini"]) expect(women.find(n)?.tier, n).toBeGreaterThan(0);
   });
 
   it("has each woman once", () => {

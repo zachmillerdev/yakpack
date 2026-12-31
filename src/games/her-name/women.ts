@@ -3,7 +3,7 @@
 // it. Matching is lenient about capitals, accents, punctuation and small typos, but a lone surname never counts.
 import { tierOf, type TierIndex } from "./settings";
 
-/** The file as built: women most read first, and each category's members as gaps between their ranks. */
+/** The file as built: women best known first, and each category's members as gaps between their ranks. */
 export interface WomenFile {
   built: string;
   women: [id: number, name: string, aliases: string[], born: number | null, died: number | null][];
@@ -13,7 +13,7 @@ export interface WomenFile {
 export interface Woman {
   /** Her Wikidata number (36153 for Q36153). */
   id: number;
-  /** Her place in the list, most read first: her fame rank. */
+  /** Her place in the list, best known first: her fame rank. */
   rank: number;
   name: string;
   born: number | null;
@@ -23,10 +23,10 @@ export interface Woman {
 
 export interface Women {
   built: string;
-  /** Most read first, so `all[rank]` is the woman at that rank. */
+  /** Best known first, so `all[rank]` is the woman at that rank. */
   all: Woman[];
   byId: Map<number, Woman>;
-  /** Each category's women, by rank, most read first. */
+  /** Each category's women, by rank, best known first. */
   categories: Map<string, number[]>;
   /** The woman a typed name means, or null. */
   find: (typed: string) => Woman | null;
@@ -89,7 +89,7 @@ function within(a: string, b: string, max: number): boolean {
 export function parseWomen(file: WomenFile): Women {
   const all: Woman[] = file.women.map(([id, name, , born, died], rank) => ({ id, rank, name, born, died, tier: tierOf(rank) }));
 
-  // Every name a woman goes by → the most read woman with it. Her own name always counts. Other names count too, but
+  // Every name a woman goes by → the best-known woman with it. Her own name always counts. Other names count too, but
   // a one-word one ("Oprah") only if no other woman goes by it ("Victoria", "Queen" are too vague), and never when
   // it's just her surname ("Curie").
   const exact = new Map<string, number>();

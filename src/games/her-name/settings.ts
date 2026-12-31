@@ -9,7 +9,7 @@ export const DAILY_ROUNDS = 3;
 export const ROUND_SECONDS = 120;
 
 /**
- * Rarity tiers, by fame rank (English Wikipedia page views) across the whole list: the top 300 are household names,
+ * Rarity tiers, by fame rank (scripts/her-name/fame.mjs) across the whole list: the top 300 are household names,
  * and so on. A name scores its tier's points in the Daily roll call. `heart` is used in the share text and badges.
  */
 export const TIERS = [
@@ -21,7 +21,7 @@ export const TIERS = [
 
 export type TierIndex = 0 | 1 | 2 | 3;
 
-/** The tier of the woman at this fame rank (0 = the most read). */
+/** The tier of the woman at this fame rank (0 = the best known). */
 export function tierOf(rank: number): TierIndex {
   return TIERS.findIndex((t) => rank < t.upTo) as TierIndex;
 }

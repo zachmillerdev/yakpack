@@ -166,7 +166,6 @@ const EASY = new Set([
   "born-1990s",
   "film-directors",
   "born-1940-1959",
-  "actresses-1990-later",
   "pop-singers",
   "oscar-nominees",
   "british-actresses",
@@ -174,15 +173,13 @@ const EASY = new Set([
   "instrumentalists",
   "matching-initials",
   "dancers",
-  "singers-1990-later",
   "born-1900-1939",
-  "oscar-actresses",
+  "writers",
+  "business",
+  "broadcasters",
+  "activists",
 ]);
 const HARD = new Set([
-  "lived-to-90",
-  "american-athletes",
-  "born-1800s",
-  "law",
   "german",
   "born-1500-1799",
   "royalty-before-1800",
@@ -204,6 +201,9 @@ const HARD = new Set([
   "soccer",
   "track",
   "swimmers",
+  "royalty",
+  "french",
+  "indian",
 ]);
 
 export function levelOf(id: string): Level {

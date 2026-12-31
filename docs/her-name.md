@@ -4,7 +4,7 @@ Type as many women as you can. The women are everyone Wikidata records as a woma
 
 ## Fame
 
-The list is sorted by her English Wikipedia article's views on a typical day last month (the median day, so a short news spike counts for little; a whole month in the news still does), so a woman's place in it is her fame rank. Displayed names are the English Wikipedia article titles. The tiers (`TIERS` in `settings.ts`): the top 300 are household names (+1), the next 1,200 familiar (+2), the next 4,500 under the radar (+3), the rest deep cuts (+5). On the Name them all list, only under-the-radar names and deep cuts get a badge; the rest show the order you named them. The share text is two lines: "Her name #12 · 79 points · Top 12%", then how many of each tier you named in all, with 🤍 🩷 ❤️ ❤️‍🔥.
+The list is sorted by how well known she is, so a woman's place in it is her fame rank: 70% Claude's rating (1 to 10) of how readily an American adult thinks of her, 30% her English Wikipedia article's views on a typical day last month (the median day, so a short news spike counts for little) (`scripts/her-name/fame.mjs`). Views alone say who people look up this month, not who comes to mind: more people read about the star of a new show than Michelle Obama. The 10,000 most read are rated; the rest go by views. Displayed names are the English Wikipedia article titles. The tiers (`TIERS` in `settings.ts`): the top 300 are household names (+1), the next 1,200 familiar (+2), the next 4,500 under the radar (+3), the rest deep cuts (+5). On the Name them all list, only under-the-radar names and deep cuts get a badge; the rest show the order you named them. The share text is two lines: "Her name #12 · 79 points · Top 12%", then how many of each tier you named in all, with 🤍 🩷 ❤️ ❤️‍🔥.
 
 ## Daily roll call
 
@@ -24,7 +24,7 @@ Both modes play Barrio Bloom (see [sound.md](sound.md)), with the speaker button
 
 ## Updating the list
 
-Run `node scripts/her-name/build.mjs` (about half an hour from scratch: it streams last month's page views file from Wikimedia, about 6 GB). Downloads are cached in `scripts/her-name/.cache/` (git-ignored); delete it for a fresh pull. Then run the tests, which check the real list (`data.test.ts`).
+Run `node scripts/her-name/build.mjs` (about half an hour from scratch: it streams last month's page views file from Wikimedia, about 6 GB). Downloads are cached in `scripts/her-name/.cache/` (git-ignored); delete it for a fresh pull. When new views bring in women with no rating yet, it says so: `node scripts/her-name/rate.mjs` says how many and what Claude would cost, and with `--pay` adds them to `known.json` (they go by views until then); build again after. Then run the tests, which check the real list (`data.test.ts`).
 
 ## Adding a category
 
