@@ -119,6 +119,10 @@ export const CATEGORIES: Category[] = [
   { id: "job-surnames", title: "Last name is a job", group: "names" },
   { id: "place-names", title: "A place in her name", group: "names" },
   { id: "color-names", title: "A color in her name", group: "names" },
+  { id: "president-surnames", title: "Shares a last name with a US president", group: "names", note: "Family counts too." },
+  { id: "palindrome-first-names", title: "First name is the same backwards", group: "names", note: "Three letters or more." },
+  { id: "named-jennifer", title: "Named Jennifer", group: "names" },
+  { id: "mens-names", title: "First name is often a man's", group: "names" },
   ...LETTERS.map((l) => ({
     id: `letter-${l.toLowerCase()}`,
     title: `First name starts with ${l}`,
@@ -164,6 +168,22 @@ export const CATEGORIES: Category[] = [
   },
   { id: "grammy-winners", title: "Grammy winners", one: "A Grammy winner", group: "music", note: "Any Grammy." },
   { id: "rappers", title: "Rappers", one: "A rapper", group: "music" },
+  // From Wikipedia's lists too, but by fame: the best known come to mind first for these anyway.
+  { id: "child-stars", title: "Was a child star", group: "film", note: "Acted or sang professionally as a child." },
+  {
+    id: "number-ones",
+    title: "Had a US number one song",
+    group: "music",
+    note: "On the Billboard Hot 100, under her own name, not a group's.",
+  },
+  { id: "girl-groups", title: "Been in a girl group", group: "music" },
+  { id: "billionaires", title: "Billionaires", one: "A billionaire", group: "business", note: "Now or in the past, in US dollars." },
+  {
+    id: "ran-for-president",
+    title: "Ran for US president or vice president",
+    group: "politics",
+    note: "Running for a party's nomination counts.",
+  },
   // On screen, and honors: from Wikipedia's lists and casts (scripts/her-name/lists.mjs). These, Grammy winners, Rappers
   // and the last three names have points of their own: how easily each woman comes to mind there (grade.mjs).
   { id: "marvel", title: "Been in a Marvel movie", group: "film", note: "Any studio's, animated ones too." },
@@ -196,7 +216,7 @@ function leadOf(c: Category): string {
   if (/^Born\b/.test(c.title)) return "Name a woman who was";
   if (/^Married\b/.test(c.title)) return "Name a woman who has been";
   if (/^(Been|Voiced|Competed)\b/.test(c.title)) return "Name a woman who has";
-  if (/^(Died|Lived|Has)\b/.test(c.title)) return "Name a woman who";
+  if (/^(Died|Lived|Was|Has|Had|Ran|Shares)\b/.test(c.title)) return "Name a woman who";
   if (/^(First|Last) name\b/.test(c.title)) return "Name a woman whose";
   if (/^(Matching|A )/.test(c.title)) return "Name a woman with";
   return "Name a woman who is";

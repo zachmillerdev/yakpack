@@ -166,6 +166,15 @@ describe("a round's prompt", () => {
       ["walk-of-fame", "Name a woman who", "Has a star on the Hollywood Walk of Fame"],
       ["matching-initials", "Name a woman with", "Matching initials"],
       ["three-names", "Name a woman with", "A three-part name"],
+      ["child-stars", "Name a woman who", "Was a child star"],
+      ["number-ones", "Name a woman who", "Had a US number one song"],
+      ["girl-groups", "Name a woman who has", "Been in a girl group"],
+      ["billionaires", "Name a woman who is", "A billionaire"],
+      ["ran-for-president", "Name a woman who", "Ran for US president or vice president"],
+      ["president-surnames", "Name a woman who", "Shares a last name with a US president"],
+      ["palindrome-first-names", "Name a woman whose", "First name is the same backwards"],
+      ["named-jennifer", "Name a woman who is", "Named Jennifer"],
+      ["mens-names", "Name a woman whose", "First name is often a man's"],
     ])
       expect(promptOf(getCategory(id)!), id).toEqual({ lead, title });
   });

@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { LIST_FIXES, WOMEN } from "./people.mjs";
+import { INCLUDE, LIST_FIXES, WOMEN } from "./people.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(HERE, ".cache/pages");
@@ -240,6 +240,32 @@ const HORROR_YEARS = [
   ...Array.from({ length: 67 }, (_, i) => `${1960 + i}`),
 ];
 
+/** On the list of girl groups, but made up for a game and a film. */
+const NOT_GROUPS = new Set(["K/DA", "Huntr/x"]);
+/** Not on that list, but people think of them as one. */
+const MORE_GROUPS = ["Labelle", "The Go-Go's", "The Bangles", "Sister Sledge", "Exposé (group)", "The Andrews Sisters", "The Runaways"];
+/** An infobox field's text, up to the next field or the end of the box (often at the end of the field's last line). */
+function field(text, start) {
+  let depth = 0;
+  for (let i = start; i < text.length; i++) {
+    if (text.startsWith("{{", i)) {
+      depth++;
+      i++;
+    } else if (text.startsWith("}}", i)) {
+      if (--depth < 0) return text.slice(start, i);
+      i++;
+    } else if (!depth && text[i] === "\n" && /^\s*\|/.test(text.slice(i, i + 40))) return text.slice(start, i);
+  }
+  return "";
+}
+/** A group's members, past ones too: its infobox's, and the first name on each line of its Members section. */
+const membersOf = (text) => [
+  ...[...text.matchAll(/^\s*\|\s*(?:current_|past_)?members\s*=/gim)].flatMap((m) => links(field(text, m.index + m[0].length))),
+  ...sections(text, /^((current|former|past|original|final) )*(members|line-?up)$/i).flatMap((part) =>
+    part.split("\n").flatMap((line) => (/^\s*\*/.test(line) ? links(line).slice(0, 1) : [])),
+  ),
+];
+
 // ── Where each category's women come from ──────────────────────────────
 // Each gives { titles } (Wikipedia articles, men and all: only women are kept) and { ids } (Wikidata numbers).
 const wikidata = async (pattern) => (await sparql(`SELECT DISTINCT ?p WHERE { ${pattern} }`)).map((b) => b.p.value.split("/").at(-1));
@@ -377,6 +403,38 @@ const SOURCES = {
     titles: await inCategory("Women rappers", { depth: 4, skip: /groups|albums|songs/i }),
     ids: await wikidata("?p wdt:P106 wd:Q2252262"),
   }),
+  // Working as a child, not only famous then: Wikipedia files child actors and singers by country.
+  "child-stars": async () => ({
+    titles: (
+      await Promise.all(
+        [
+          ...["American", "British", "English", "Canadian", "Australian", "Irish", "New Zealand"].map((c) => `${c} child actresses`),
+          "American child singers",
+          "Child pop musicians",
+        ].map((c) => inCategory(c, { depth: 1 })),
+      )
+    ).flat(),
+  }),
+  // The artists credited on a number one song: a group's singers aren't on the list for its songs.
+  "number-ones": async () => ({
+    titles: await linkedIn(["List of artists who reached number one in the United States"], (t) =>
+      t.split("\n").filter((l) => /^\s*\*\s*\[\[/.test(l) && /\(\d+/.test(l)),
+    ),
+  }),
+  "girl-groups": async () => {
+    const list = [...(await articles(["List of girl groups"])).values()][0];
+    const groups = [...list.matchAll(/^\*+\s*\[\[([^\]|#]+)/gm)].map(([, t]) => title(t)).filter((t) => !NOT_GROUPS.has(t));
+    return { titles: [...(await articles([...groups, ...MORE_GROUPS])).values()].flatMap(membersOf) };
+  },
+  billionaires: async () => ({ titles: await inCategory("Female billionaires", { depth: 1 }) }),
+  // Everyone who ran for president, and the running mates parties picked: not women who only got a convention vote for
+  // vice president (Gloria Steinem).
+  "ran-for-president": async () => ({
+    titles: await linkedIn(["List of female United States presidential and vice presidential candidates"], (t) => [
+      ...sections(t, /^Presidential candidates$/),
+      ...sections(t, /^Party nominees$/),
+    ]),
+  }),
 };
 
 // ── Keep the women ─────────────────────────────────────────────────────
@@ -394,6 +452,8 @@ for (const id of wanted.length ? wanted : Object.keys(SOURCES)) {
       ?a schema:about ?p ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }`);
     return new Map(rows.map((r) => [r.p.value.split("/").at(-1), r.t.value]));
   });
+  // People people.mjs adds whatever Wikidata records (Miley Cyrus).
+  for (const [t, q] of byTitle) if (q && INCLUDE.includes(q)) women.set(q, women.get(q) ?? t);
   const { add = {}, remove = [] } = LIST_FIXES[id] ?? {};
   const found = Object.fromEntries([...women].filter(([q, t]) => t && !remove.includes(q)));
   lists[id] = Object.fromEntries(Object.entries({ ...found, ...add }).sort(([a], [b]) => Number(a.slice(1)) - Number(b.slice(1))));

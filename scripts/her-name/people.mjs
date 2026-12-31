@@ -120,4 +120,8 @@ export const LIST_FIXES = {
   "harry-potter": { remove: ["Q34660", "Q236948"] },
   // Belle Delphine: known for selling bathwater; only Wikidata says rapper. María Casado: a journalist.
   rappers: { remove: ["Q65115154", "Q1424420"] },
+  // Elizabeth Holmes: on Forbes's list in 2014 and 2015, before Theranos fell apart.
+  billionaires: { add: { Q17503525: "Elizabeth Holmes" } },
+  // Barbara Jordan and Bella Abzug: a stray vote at a convention. Faith Spotted Eagle: an elector's protest vote.
+  "ran-for-president": { remove: ["Q461657", "Q464724", "Q28037026"] },
 };

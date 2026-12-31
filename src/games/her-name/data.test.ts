@@ -19,8 +19,17 @@ const inCategory = (id: string, name: string) => {
 
 /** A category under 1,000 women needs about 100 above Deep cut (TIERS[2].upTo, the top 6,000) instead. */
 const WELL_KNOWN = 90;
-/** Small on purpose although few are well known: a closed list Americans learn, and films and jobs people can place. */
-const CLOSED_LISTS = new Set(["us-first-ladies", "harry-potter", "bond", "star-wars", "rappers"]);
+/** Small on purpose although few are well known: closed lists people learn, films and jobs they can place, a first name. */
+const CLOSED_LISTS = new Set([
+  "us-first-ladies",
+  "harry-potter",
+  "bond",
+  "star-wars",
+  "rappers",
+  "billionaires",
+  "ran-for-president",
+  "named-jennifer",
+]);
 
 describe("the women list", () => {
   it("has about 72,000 women, best known first", () => {
@@ -240,6 +249,45 @@ describe("the categories", () => {
       ["color-names", "Betty White"],
       ["color-names", "Whoopi Goldberg"],
       ["married-actor", "Jennifer Aniston"],
+      ["child-stars", "Shirley Temple"],
+      ["child-stars", "Judy Garland"],
+      ["child-stars", "Emma Watson"],
+      ["child-stars", "Raven-Symoné"],
+      // Added by hand to the women (people.mjs), so the lists have to look for her too.
+      ["child-stars", "Miley Cyrus"],
+      ["number-ones", "Miley Cyrus"],
+      ["number-ones", "Mariah Carey"],
+      ["number-ones", "Adele"],
+      ["number-ones", "Kelly Rowland"],
+      ["girl-groups", "Beyoncé"],
+      ["girl-groups", "Victoria Beckham"],
+      ["girl-groups", "Diana Ross"],
+      ["girl-groups", "Lisa Lopes"],
+      ["girl-groups", "Jennie"],
+      ["girl-groups", "Patti LaBelle"],
+      ["girl-groups", "Belinda Carlisle"],
+      ["billionaires", "Oprah Winfrey"],
+      ["billionaires", "Taylor Swift"],
+      ["billionaires", "Elizabeth Holmes"],
+      ["ran-for-president", "Hillary Clinton"],
+      ["ran-for-president", "Kamala Harris"],
+      ["ran-for-president", "Sarah Palin"],
+      ["ran-for-president", "Geraldine Ferraro"],
+      ["ran-for-president", "Shirley Chisholm"],
+      ["president-surnames", "Janet Jackson"],
+      ["president-surnames", "Marilyn Monroe"],
+      ["president-surnames", "Michelle Obama"],
+      ["president-surnames", "Helena Bonham Carter"],
+      ["president-surnames", "Hannah Van Buren"],
+      ["palindrome-first-names", "Anna Kendrick"],
+      ["palindrome-first-names", "Ava Gardner"],
+      ["palindrome-first-names", "Hannah Waddingham"],
+      ["palindrome-first-names", "Elle Fanning"],
+      ["named-jennifer", "Jennifer Lopez"],
+      ["mens-names", "Drew Barrymore"],
+      ["mens-names", "Billie Eilish"],
+      ["mens-names", "Reese Witherspoon"],
+      ["mens-names", "Stevie Nicks"],
     ];
     expect(cases.filter(([id, name]) => !inCategory(id, name)).map(([id, name]) => `${id} leaves out ${name}`)).toEqual([]);
   });
@@ -305,6 +353,26 @@ describe("the categories", () => {
       ["job-surnames", "Taylor Swift"],
       ["place-names", "Taylor Swift"],
       ["color-names", "Taylor Swift"],
+      ["child-stars", "Meryl Streep"],
+      ["number-ones", "Meryl Streep"],
+      // Fleetwood Mac's number one, not hers.
+      ["number-ones", "Stevie Nicks"],
+      ["girl-groups", "Taylor Swift"],
+      // Linked from a group's article, never in one.
+      ["girl-groups", "Aretha Franklin"],
+      ["girl-groups", "Cher"],
+      ["billionaires", "Meryl Streep"],
+      // Forbes took it back.
+      ["billionaires", "Kylie Jenner"],
+      // Only convention votes for vice president.
+      ["ran-for-president", "Gloria Steinem"],
+      ["ran-for-president", "Barbara Jordan"],
+      ["ran-for-president", "Michelle Obama"],
+      ["president-surnames", "Taylor Swift"],
+      ["palindrome-first-names", "Emma Stone"],
+      ["palindrome-first-names", "Madam C. J. Walker"],
+      ["named-jennifer", "Jenna Ortega"],
+      ["mens-names", "Emma Stone"],
     ];
     expect(cases.filter(([id, name]) => inCategory(id, name)).map(([id, name]) => `${id} includes ${name}`)).toEqual([]);
   });
