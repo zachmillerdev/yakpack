@@ -22,7 +22,7 @@ Up to December 30, 2026, a day had 3 rounds of 2 minutes and you named as many w
 
 ## With friends
 
-Up to 8 players in a room ([rooms.md](rooms.md)), with 5, 10 or 15 rounds of 30, 45 or 60 seconds. Everyone names one woman for the category in secret: the first who counts is locked in, a wrong guess costs nothing, and two players naming the same woman both score. The round ends when everyone's in or time's up. `worker/her-name-room.ts` runs it, and `protocol.ts` has the messages. As in Wildcard, the Worker never loads the list: each browser judges its own answers and sends the first who counts with her points, and nobody else is sent them until the reveal.
+Up to 8 players in a room ([rooms.md](rooms.md)), with 5, 10 or 15 rounds of 30, 45 or 60 seconds. Everyone names one woman for the category in secret: the first who counts is locked in, a wrong guess costs nothing, and two players naming the same woman both score. The round ends when everyone's in or time's up. The lobby says that less famous is better, under the game's name, since whoever came by a link hasn't seen the game's own page. `worker/her-name-room.ts` runs it, and `protocol.ts` has the messages. As in Wildcard, the Worker never loads the list: each browser judges its own answers and sends the first who counts with her points, and nobody else is sent them until the reveal.
 
 **Categories** (`roomCategories`): what the players haven't seen lately, in this room, another or the Daily (each browser keeps its own list, `lib/seen.ts`). Never one twice or two first letters, and none from the same `group` while there's a choice.
 
