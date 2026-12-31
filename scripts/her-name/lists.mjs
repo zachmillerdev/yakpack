@@ -240,6 +240,8 @@ const HORROR_YEARS = [
   ...Array.from({ length: 67 }, (_, i) => `${1960 + i}`),
 ];
 
+/** "Friends season 1", "Friends season 2"… */
+const numbered = (name, count) => Array.from({ length: count }, (_, i) => `${name} ${i + 1}`);
 /** On the list of girl groups, but made up for a game and a film. */
 const NOT_GROUPS = new Set(["K/DA", "Huntr/x"]);
 /** Not on that list, but people think of them as one. */
@@ -403,6 +405,59 @@ const SOURCES = {
     titles: await inCategory("Women rappers", { depth: 4, skip: /groups|albums|songs/i }),
     ids: await wikidata("?p wdt:P106 wd:Q2252262"),
   }),
+  // Each season's cast, recurring and guest lists.
+  friends: async () => ({
+    titles: [...(await articles(numbered("Friends season", 10))).values()].flatMap((t) =>
+      sections(t, /\b(cast|guest|recurring)/i).flatMap((part) =>
+        part.split("\n").flatMap((l) => (/^\s*[*|!]/.test(l) ? links(l).slice(0, 1) : [])),
+      ),
+    ),
+  }),
+  // Who's in it, not who they play (Amelia Earhart): each row's own heading.
+  "horror-story": async () => ({
+    titles: await linkedIn(["List of American Horror Story cast members"], (t) => t.split("\n").filter((l) => /^!\s*scope="?row/.test(l))),
+  }),
+  "white-lotus": async () => ({ titles: await cast(numbered("The White Lotus season", 3)) }),
+  "game-of-thrones": async () => ({
+    titles: sections([...(await articles(["List of Game of Thrones characters"])).values()][0], /^Cast$/).flatMap((part) =>
+      part.split(/^\|-.*$/m).flatMap((row) => links(row.trim().split("\n")[0].split("||")[0]).slice(0, 1)),
+    ),
+  }),
+  batman: async () => ({
+    titles: await cast([
+      "Batman (1966 film)",
+      "Batman (1989 film)",
+      "Batman Returns",
+      "Batman: Mask of the Phantasm",
+      "Batman Forever",
+      "Batman & Robin (film)",
+      "Catwoman (film)",
+      "Batman Begins",
+      "The Dark Knight",
+      "The Dark Knight Rises",
+      "Batman v Superman: Dawn of Justice",
+      "The Lego Batman Movie",
+      "Joker (2019 film)",
+      "The Batman (film)",
+      "Joker: Folie à Deux",
+    ]),
+  }),
+  // The ones he directed.
+  tarantino: async () => ({
+    titles: await cast([
+      "Reservoir Dogs",
+      "Pulp Fiction",
+      "Jackie Brown",
+      "Kill Bill: Volume 1",
+      "Kill Bill: Volume 2",
+      "Death Proof",
+      "Inglourious Basterds",
+      "Django Unchained",
+      "The Hateful Eight",
+      "Once Upon a Time in Hollywood",
+    ]),
+  }),
+  halftime: async () => ({ titles: await linkedIn(["List of Super Bowl halftime shows"], (t) => sections(t, /^History$/)) }),
   // Working as a child, not only famous then: Wikipedia files child actors and singers by country.
   "child-stars": async () => ({
     titles: (

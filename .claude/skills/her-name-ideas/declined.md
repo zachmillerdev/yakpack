@@ -19,11 +19,6 @@ passed over or dropped, with the date.
 - Hyphenated names, any word: mostly Korean given names (Kim Ji-won); built as hyphenated last names instead
   (2026-11-29).
 
-## Picked, waiting for paid ratings
-
-Been on Friends, on American Horror Story, on The White Lotus and on Game of Thrones, been in a Batman movie and in a
-Tarantino movie, performed at a Super Bowl halftime show (picked 2026-12-31). Don't suggest them again.
-
 ## Passed over once (allowed again, marked "(passed before)")
 
 Fourth list, 2026-12-31 (sizes; small ones were welcome):

@@ -29,7 +29,13 @@ const CLOSED_LISTS = new Set([
   "billionaires",
   "ran-for-president",
   "named-jennifer",
+  "horror-story",
+  "batman",
+  "tarantino",
+  "halftime",
 ]);
+/** The shortest of all, as long as people know plenty of them. */
+const CASTS = new Set(["friends", "white-lotus", "game-of-thrones"]);
 
 describe("the women list", () => {
   it("has about 72,000 women, best known first", () => {
@@ -117,6 +123,7 @@ describe("the categories", () => {
     const small = CATEGORIES.filter((c) => !c.retired).filter((c) => {
       const ranks = women.categories.get(c.id) ?? [];
       if (CLOSED_LISTS.has(c.id)) return ranks.length < 40;
+      if (CASTS.has(c.id)) return ranks.filter((r) => r < TIERS[2].upTo).length < 15;
       if (ranks.length < 1000) return ranks.filter((r) => r < TIERS[2].upTo).length < WELL_KNOWN;
       return false;
     });
@@ -288,6 +295,27 @@ describe("the categories", () => {
       ["mens-names", "Billie Eilish"],
       ["mens-names", "Reese Witherspoon"],
       ["mens-names", "Stevie Nicks"],
+      ["friends", "Courteney Cox"],
+      ["friends", "Winona Ryder"],
+      ["friends", "Christina Applegate"],
+      ["horror-story", "Sarah Paulson"],
+      ["horror-story", "Lady Gaga"],
+      ["white-lotus", "Jennifer Coolidge"],
+      ["white-lotus", "Parker Posey"],
+      ["game-of-thrones", "Emilia Clarke"],
+      ["game-of-thrones", "Maisie Williams"],
+      ["batman", "Michelle Pfeiffer"],
+      ["batman", "Halle Berry"],
+      ["batman", "Vivica A. Fox"],
+      ["tarantino", "Uma Thurman"],
+      ["tarantino", "Pam Grier"],
+      ["halftime", "Janet Jackson"],
+      ["halftime", "Rihanna"],
+      // With their groups.
+      ["halftime", "Fergie"],
+      ["halftime", "Gwen Stefani"],
+      ["snl", "Miley Cyrus"],
+      ["walk-of-fame", "Miley Cyrus"],
     ];
     expect(cases.filter(([id, name]) => !inCategory(id, name)).map(([id, name]) => `${id} leaves out ${name}`)).toEqual([]);
   });
@@ -373,6 +401,17 @@ describe("the categories", () => {
       ["palindrome-first-names", "Madam C. J. Walker"],
       ["named-jennifer", "Jenna Ortega"],
       ["mens-names", "Emma Stone"],
+      // Only on Joey.
+      ["friends", "Drea de Matteo"],
+      // Someone the show has a character of.
+      ["horror-story", "Amelia Earhart"],
+      // House of the Dragon.
+      ["game-of-thrones", "Olivia Cooke"],
+      ["batman", "Margot Robbie"],
+      // True Romance, which he only wrote.
+      ["tarantino", "Patricia Arquette"],
+      // The anthem, not the halftime show.
+      ["halftime", "Whitney Houston"],
     ];
     expect(cases.filter(([id, name]) => inCategory(id, name)).map(([id, name]) => `${id} includes ${name}`)).toEqual([]);
   });
@@ -384,6 +423,9 @@ describe("the categories", () => {
     expect(tier("harry-potter", "Evanna Lynch")).toBeLessThan(women.find("Evanna Lynch")!.tier);
     expect(tier("star-wars", "Daisy Ridley")).toBe(0);
     expect(tier("horror", "Jamie Lee Curtis")).toBe(0);
+    expect(tier("friends", "Lisa Kudrow")).toBe(0);
+    expect(tier("game-of-thrones", "Emilia Clarke")).toBe(0);
+    expect(tier("tarantino", "Uma Thurman")).toBe(0);
     expect(tier("horror", "Meryl Streep")).toBeGreaterThan(0);
     // Every graded category has answers at all five values, and few of the easiest.
     for (const id of Object.keys((file as unknown as WomenFile).grades!)) {

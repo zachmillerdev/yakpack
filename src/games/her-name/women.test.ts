@@ -167,6 +167,8 @@ describe("a round's prompt", () => {
       ["matching-initials", "Name a woman with", "Matching initials"],
       ["three-names", "Name a woman with", "A three-part name"],
       ["child-stars", "Name a woman who", "Was a child star"],
+      ["friends", "Name a woman who has", "Been on Friends"],
+      ["halftime", "Name a woman who has", "Performed at a Super Bowl halftime show"],
       ["number-ones", "Name a woman who", "Had a US number one song"],
       ["girl-groups", "Name a woman who has", "Been in a girl group"],
       ["billionaires", "Name a woman who is", "A billionaire"],
