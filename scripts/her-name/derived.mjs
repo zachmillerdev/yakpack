@@ -111,6 +111,28 @@ const COLORS = new Set(
 );
 const COLOR_STARTS = /^(Black|Blue|Brown|Gold|Gray|Green|Grey|Pink|Purple|Red|Rose|Silver|White)/;
 
+/** The US presidents' surnames, first to last ("Buren" is Van Buren). */
+const PRESIDENTS = new Set(
+  `Washington Adams Jefferson Madison Monroe Jackson Buren Harrison Tyler Polk Taylor Fillmore Pierce Buchanan Lincoln
+  Johnson Grant Hayes Garfield Arthur Cleveland McKinley Roosevelt Taft Wilson Harding Coolidge Hoover Truman Eisenhower
+  Kennedy Nixon Ford Carter Reagan Bush Clinton Obama Trump Biden`.split(/\s+/),
+);
+
+/** First names plenty of American men have too, or that sound like one (Billie, Charli). Generous: a fair guess counts. */
+const MENS_NAMES = new Set(
+  `Aaron Adrian Alex Ali Andy Angel Archie Arlo Ash Aubrey Austin Avery Barrett Bill Billie Billy Blair Blake Bobbie Bobby
+  Brett Brody Brooks Bryce Cameron Carey Carson Carter Cary Casey Charley Charli Charlie Chase Chris Christian Clarence
+  Claude Corey Cory Courtney Dakota Dale Dallas Dana Daniel Danny Darcy Darryl Daryl David Devin Devon Dominique Drew
+  Dustin Dusty Dylan Eddie Elliot Elliott Ellis Emerson Evan Finley Francis Frankie Gabriel Gale Gene George Georgie Gerry
+  Gideon Glen Glenn Hadley Harley Hayden Hunter Jackie Jacky Jaden Jaime Jamie Jay Jerrie Jerry Jesse Jessie Jody Joey
+  Johnnie Johnny Jordan Joss Jude Julian Julien Justin Kai Kelly Kendall Kerry Kit Kris Kyle Lee Leigh Lennon Leslie
+  Lindsay Lindsey Lionel Logan Loren Lou Marion Marley Mason Max Maxie Mel Merle Micah Michael Mickey Mickie Mikey Mikie
+  Miles Morgan Moses Nat Nicky Nico Nikki Noah Noel Ollie Parker Pat Payton Perry Peyton Quinn Randy Ray Reagan Reese Remi
+  Remy Rene René Rickie Ricky Riley Robbie Robin Ronnie Rory Rowan Rudy Ryan Sam Sasha Sawyer Scottie Scout Sean Shane
+  Shannon Shawn Shay Shea Shelby Sheridan Sid Sidney Skylar Skyler Spencer Stacey Stacy Steve Stevie Syd Sydney Tate Tatum
+  Taylor Teddy Terry Theo Toby Tommy Tony Tory Tracey Tracy Trinity Troy Tyler Val Wallis Willie Wyatt`.split(/\s+/),
+);
+
 /** The first-name letters with over 1,000 women each, one category apiece ("letter-m"). */
 export const LETTERS = "ABCDEFGHIJKLMNPRSTVY".split("");
 
@@ -189,5 +211,24 @@ export const DERIVED = {
       .replace(/\(.*\)$/, "")
       .split(/[\s,-]+/)
       .some((x) => COLORS.has(x) || COLOR_STARTS.test(x)),
+  // The last word, or either side of a hyphen in it.
+  "president-surnames": (w) => {
+    const ws = words(w.name);
+    return (
+      ws.length >= 2 &&
+      ws
+        .at(-1)
+        .split("-")
+        .some((x) => PRESIDENTS.has(x))
+    );
+  },
+  // Anna, Hannah, Ava: three letters or more, accents aside, and not a title (Madam C. J. Walker, Lil Mama).
+  "palindrome-first-names": (w) => {
+    const first = plain(words(w.name)[0] ?? "").toLowerCase();
+    return /^[a-z]{3,}$/.test(first) && !["madam", "lil"].includes(first) && first === [...first].toReversed().join("");
+  },
+  "named-jennifer": (w) => words(w.name)[0] === "Jennifer",
+  // Not a Korean surname that comes first (Lee Young-ae).
+  "mens-names": (w, inCat) => words(w.name).length >= 2 && MENS_NAMES.has(words(w.name)[0]) && !inCat("korean"),
   "word-first-names": (w) => WORD_NAMES.has(words(w.name)[0]) && words(w.name).length >= 2,
 };

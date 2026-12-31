@@ -19,7 +19,21 @@ passed over or dropped, with the date.
 - Hyphenated names, any word: mostly Korean given names (Kim Ji-won); built as hyphenated last names instead
   (2026-11-29).
 
+## Picked, waiting for paid ratings
+
+Been on Friends, on American Horror Story, on The White Lotus and on Game of Thrones, been in a Batman movie and in a
+Tarantino movie, performed at a Super Bowl halftime show (picked 2026-12-31). Don't suggest them again.
+
 ## Passed over once (allowed again, marked "(passed before)")
+
+Fourth list, 2026-12-31 (sizes; small ones were welcome):
+
+- Wives of Henry VIII (6), US Supreme Court justices (6), Married to a Beatle (8), Named in Madonna's "Vogue" (11),
+  Hosted the Oscars (15), Co-hosted The View (30)
+- Been on Sex and the City (42), Been on Law & Order or SVU (105), Been in a Scream movie (43), Been in the Barbie movie
+  (20), Judged a TV talent show (38), Sang the national anthem at the Super Bowl (50)
+- Executed (69), Has a twin (136), Sports Illustrated Swimsuit cover (55), Victoria's Secret Angels (43)
+- Nature in her name (625), First name is a flower or gem (700)
 
 Third list, 2026-12-30 (how many above Deep cut, roughly):
 
