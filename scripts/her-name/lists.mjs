@@ -268,6 +268,18 @@ const membersOf = (text) => [
   ),
 ];
 
+/** The episodes with articles in these lists of them. */
+const episodesIn = async (pages) =>
+  [...(await articles(pages)).values()].flatMap((t) =>
+    [...t.matchAll(/^\s*\|\s*Title\s*=\s*"?\[\[([^\]|#]+)/gm)].map(([, name]) => title(name)),
+  );
+/** Who's in these episodes: an episode's infobox lists its guests, or a film-length one's stars. */
+const guests = async (episodes) =>
+  [...(await articles(episodes)).values()].flatMap((t) => [
+    ...[...t.matchAll(/^\s*\|\s*guests\s*=/gim)].flatMap((m) => links(field(t, m.index + m[0].length))),
+    ...castOf(t),
+  ]);
+
 // ── Where each category's women come from ──────────────────────────────
 // Each gives { titles } (Wikipedia articles, men and all: only women are kept) and { ids } (Wikidata numbers).
 const wikidata = async (pattern) => (await sparql(`SELECT DISTINCT ?p WHERE { ${pattern} }`)).map((b) => b.p.value.split("/").at(-1));
@@ -422,6 +434,26 @@ const SOURCES = {
     titles: sections([...(await articles(["List of Game of Thrones characters"])).values()][0], /^Cast$/).flatMap((part) =>
       part.split(/^\|-.*$/m).flatMap((row) => links(row.trim().split("\n")[0].split("||")[0]).slice(0, 1)),
     ),
+  }),
+  // Each season's and episode's cast, and who's named beside each character on the list of them: "'''Jo Bennett''' ([[Kathy Bates]])".
+  "the-office": async () => {
+    const seasons = numbered("The Office (American TV series) season", 9);
+    return {
+      titles: [
+        ...(await cast(seasons)),
+        ...(await guests(await episodesIn(seasons))),
+        ...[...(await articles(["List of The Office (American TV series) characters"])).values()].flatMap((t) =>
+          [...t.matchAll(/^\*?\s*'''.+?'''[^([\n]{0,40}\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)/gm)].flatMap(([, who]) => links(who)),
+        ),
+      ],
+    };
+  },
+  "black-mirror": async () => ({
+    titles: await guests([
+      ...(await episodesIn(["List of Black Mirror episodes"])),
+      "White Christmas (Black Mirror)",
+      "Black Mirror: Bandersnatch",
+    ]),
   }),
   batman: async () => ({
     titles: await cast([

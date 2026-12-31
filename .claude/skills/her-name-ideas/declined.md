@@ -21,6 +21,17 @@ passed over or dropped, with the date.
 
 ## Passed over once (allowed again, marked "(passed before)")
 
+Fifth list, 2026-12-31 (sizes, and how many above Deep cut, before any cleanup):
+
+- Been on Seinfeld (47; 33), Grey's Anatomy (140; 77), Gilmore Girls (81; 44), 30 Rock (84; 73), a soap opera (1,134; 311), Been a
+  Real Housewife (49; 39), Been on The Masked Singer (26; 25)
+- Been in a rom-com (5,450; 1,728), a movie musical (5,452; 1,494), a Western (1,892; 533), an Adam Sandler movie (306; 207), a
+  Hitchcock movie (182; 42), a Wes Anderson movie (35; 24), a Fast & Furious movie (33; 22), an Ocean's movie (31; 22)
+- Sang a James Bond theme (14), Played Lilith Fair (107; 66), Done a Tiny Desk concert (309; 156), Jazz singers (322; 43)
+- Has a famous sister (1,699; 450), Left-handed (186; 35), Vegetarian or vegan (148; 99), Fashion designers (325; 103), Wrote a
+  children's book (776; 91), Competed in a beauty pageant (835; 80), Has a crater on Venus named after her (382; 107), Pirates (7; 3)
+- Canadian (2,347; 215), Born in Texas (813; 198), Last name is an animal (293; 42)
+
 Fourth list, 2026-12-31 (sizes; small ones were welcome):
 
 - Wives of Henry VIII (6), US Supreme Court justices (6), Married to a Beatle (8), Named in Madonna's "Vogue" (11),

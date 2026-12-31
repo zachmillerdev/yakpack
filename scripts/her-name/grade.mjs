@@ -39,6 +39,8 @@ export const GRADED = {
   "horror-story": 200,
   "white-lotus": 200,
   "game-of-thrones": 200,
+  "the-office": 200,
+  "black-mirror": 200,
   batman: 200,
   tarantino: 200,
   halftime: 200,

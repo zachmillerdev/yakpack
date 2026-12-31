@@ -102,6 +102,20 @@ const PLACES = `Africa America Asia Europe Afghanistan Albania Andorra Argentina
 const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "");
 const PLACE_WORDS = new Set(PLACES.map(plain));
 
+/**
+ * Katherine as it's spelled around the world, and its short forms, without accents. Not Karen and Karin, which came from it
+ * too but are names of their own to nearly everyone, nor names that only look like it (Kato, Kasey).
+ */
+const KATHERINES = new Set(
+  `Katherine Katharine Kathryn Katheryn Kathrine Kathryne Katharyne Katherina Katharina Katarina Katerina Katarine Katerine Katariina
+  Catherine Catharine Cathryn Cathrine Catharina Catarina Caterina Caterine Catalina Catrina Catrin Catrinel Catherynne Catriona Caitriona
+  Kathleen Cathleen Kathlyn Kathreen Kathellen Kathrin Katrin Katrine Katrina Katri Katriina Katrijn Katarzyna Kateryna Katsiaryna
+  Katsyaryna Ekaterina Yekaterina Ekaterine Ekaterini Katalin Katell Kateri Kathe Kathinka Katinka Cathelijn Kathalijne
+  Kate Cate Katie Catie Katy Caty Katey Katee Kati Kathy Cathy Kathie Cathie Cathi Kath Cath Kat Cat Katt Kitty Katya Catya Katia Catia Katja
+  Katija Katha Kata Katica Katina Katyna Kasia
+  Caitlin Kaitlin Kaitlyn Caitlyn Caitlynne Katelyn Katelin Katlyn Katlin Catlin Kaitlan Cait Caity`.split(/\s+/),
+);
+
 /** Colors as a whole word, and the ones that count at the start of a longer word too (Goldberg, Redgrave, Roseanne). */
 const COLORS = new Set(
   `Amber Auburn Azure Beige Black Blue Bronze Brown Burgundy Cherry Copper Coral Crimson Cyan Ebony Emerald Fuchsia Ginger
@@ -228,6 +242,22 @@ export const DERIVED = {
     return /^[a-z]{3,}$/.test(first) && !["madam", "lil"].includes(first) && first === [...first].toReversed().join("");
   },
   "named-jennifer": (w) => words(w.name)[0] === "Jennifer",
+  // Either side of a hyphen too (Mary-Kate Olsen).
+  "named-katherine": (w) =>
+    plain(words(w.name)[0] ?? "")
+      .split("-")
+      .some((x) => KATHERINES.has(x)),
+  // The last word, or either side of a hyphen in it. Mac isn't Mc (Shirley MacLaine), nor is a middle name's (Mary McLeod Bethune).
+  "mc-o-surnames": (w) => {
+    const ws = words(w.name);
+    return (
+      ws.length >= 2 &&
+      ws
+        .at(-1)
+        .split("-")
+        .some((x) => /^(Mc|O['’])\p{L}/iu.test(x))
+    );
+  },
   // Not a Korean surname that comes first (Lee Young-ae).
   "mens-names": (w, inCat) => words(w.name).length >= 2 && MENS_NAMES.has(words(w.name)[0]) && !inCat("korean"),
   "word-first-names": (w) => WORD_NAMES.has(words(w.name)[0]) && words(w.name).length >= 2,
