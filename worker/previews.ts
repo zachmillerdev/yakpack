@@ -38,8 +38,8 @@ const GAMES: Record<GameSlug, Preview & { name: string }> = {
   "her-name": {
     name: "Her name",
     title: "Her name",
-    description: "How many women can you name? A new roll call every day, and a list that keeps growing.",
-    image: "/og/her-name.png?v=2",
+    description: "Name a woman. The less famous, the better. A new roll call every day, and a list that keeps growing.",
+    image: "/og/her-name.png?v=3",
   },
   dibs: {
     name: "Dibs",
@@ -136,7 +136,7 @@ export async function previewFor(url: URL, env: Env): Promise<Preview | null> {
     return { ...GAMES["her-name"], title: "Her name past roll calls", description: "Every roll call so far. Play any you missed." };
   }
   if (path === "/her-name/all") {
-    return { ...GAMES["her-name"], title: "Name them all · Her name", description: "No timer. How many women can you name?" };
+    return { ...GAMES["her-name"], title: "Name them all · Her name", description: "List every famous woman you can think of. No timer." };
   }
   if (path === "/offside/past-lineups" || path === "/offside/past-dailies") {
     return { ...GAMES.offside, title: "Offside past lineups", description: "Every daily lineup so far. Play any you missed." };

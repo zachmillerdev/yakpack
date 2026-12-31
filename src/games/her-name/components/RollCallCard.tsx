@@ -12,7 +12,7 @@ import styles from "../HerName.module.css";
 
 /**
  * The home screen's Daily roll call card: today's 5 rounds, the same for everyone. A stack of blank "Hello, my name
- * is" tags (the topics a mystery) until you play; then the tags are filled in with three of the women you named, with
+ * is" tags until you play; then the tags are filled in with three of the women you named, with
  * your points, Top % and a countdown to tomorrow's. Links to the past roll calls.
  */
 export default function RollCallCard() {
@@ -80,7 +80,7 @@ export default function RollCallCard() {
   };
 
   return (
-    <section className={`${ui.panel} ${styles.rollCallCard}`} aria-busy={!today && !failed}>
+    <section className={ui.panel} aria-busy={!today && !failed}>
       {failed ? (
         <>
           <h2 className={styles.cardTitle}>Daily roll call</h2>
@@ -88,7 +88,6 @@ export default function RollCallCard() {
         </>
       ) : (
         <>
-          {notDone && <span className={styles.topicsChip}>Topics: ?</span>}
           <div className={styles.rollCallHead}>
             <NameTags names={done || !today ? names : null} />
             <div>

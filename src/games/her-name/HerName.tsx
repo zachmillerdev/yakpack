@@ -12,7 +12,7 @@ import { DAILY_ROUNDS, ROUND_SECONDS, TIERS } from "./settings";
 import type { BackLink } from "../../lib/daily/useBackToDaily";
 
 /**
- * Her name: how many women can you name? The Daily roll call (5 timed rounds, each a category: name one woman in
+ * Her name: name a woman, the less famous the better. The Daily roll call (5 timed rounds, each a category: name one woman in
  * it, scored by how well known she is) and Name them all (no timer, your list just keeps growing). The women are every one with a
  * Wikipedia article in 10+ languages (scripts/her-name/build.mjs).
  */
@@ -61,7 +61,7 @@ export function HerNameShell({
                   💗
                 </span>
               </h1>
-              <p className={styles.tagline}>How many women can you name?</p>
+              <p className={styles.tagline}>Name a woman. The less famous, the better.</p>
             </div>
           </header>
         )}
