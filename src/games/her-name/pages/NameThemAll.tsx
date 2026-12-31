@@ -5,7 +5,7 @@ import { TIERS } from "../settings";
 import { loadWomen, type Woman, type Women } from "../women";
 import { fetchNamed, flushNamed, queueNamed, type Named } from "../lib/list";
 import { standing } from "../lib/standing";
-import type { ScoreCounts } from "../../../lib/daily/daily";
+import { shortCount, type ScoreCounts } from "../../../lib/daily/daily";
 import Garden, { GardenFoot } from "../components/Garden";
 import NamingBox, { NamedList } from "../components/NamingBox";
 import { HerNameShell } from "../HerName";
@@ -134,7 +134,7 @@ export default function NameThemAll() {
             <GardenFoot
               left={[
                 `#${mine.rank.toLocaleString()}`,
-                mine.top != null && mine.top <= 50 ? `· Top ${mine.top}%` : `of ${mine.players.toLocaleString()}`,
+                mine.top != null && mine.top <= 50 ? `· Top ${mine.top}%` : `of ${shortCount(mine.players)}`,
               ]}
               gap={mine.gap}
             />

@@ -15,7 +15,7 @@ import { TEAM_SIZE } from "../src/games/offside/settings";
 import { getCategory } from "../src/games/slice/categories";
 import { DAILY_LIVES } from "../src/games/slice/dailySettings";
 import { TIERS } from "../src/games/wildcard/settings";
-import { addDays, dailyDay } from "../src/lib/daily/daily";
+import { addDays, dailyDay, type ScoreCounts } from "../src/lib/daily/daily";
 import { gridById, publicGrid, wordPoints } from "./dibs-data";
 import type { Env } from "./env";
 import { NAMED_HER_SLOT } from "./her-name-featured";
@@ -188,6 +188,23 @@ export function namedHer(day: string, bots: number): number {
   const random = seeded(`her:${day}`);
   const known = random() * 0.07;
   return Array.from({ length: bots }, random).filter((r) => r < known).length;
+}
+
+/** How many made-up lists Name them all has. */
+export const LIST_BOTS = 412;
+
+/**
+ * How long the made-up players' Name them all lists are, as [names, players]: most try a handful and leave, half stop
+ * by about 9, and a few go on for hundreds. Always the same lists, so your rank only moves when someone names more.
+ */
+export function botLists(): ScoreCounts {
+  const random = seeded("her-name:lists");
+  const counts = new Map<number, number>();
+  for (let i = 0; i < LIST_BOTS; i++) {
+    const names = Math.min(600, Math.max(1, Math.round(9 * Math.exp(1.3 * normal(random)))));
+    counts.set(names, (counts.get(names) ?? 0) + 1);
+  }
+  return [...counts];
 }
 
 /**

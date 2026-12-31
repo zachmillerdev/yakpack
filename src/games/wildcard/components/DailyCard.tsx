@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
+import { playedLine } from "../../../lib/daily/daily";
 import TopPill from "../../../lib/daily/TopPill";
 import type { Suit, TierIndex } from "../settings";
 import { fetchGame, fetchResults, fetchToday, handName, shareResults, tierFromPoints } from "../lib/dailyApi";
@@ -139,8 +140,8 @@ export default function DailyCard() {
           </Link>
         )}
         {/* Past hands on its own is centered under Play. */}
-        <div className={`${styles.cardFoot} ${today && today.streak > 0 ? "" : styles.solo}`}>
-          {today && today.streak > 0 && <span>{`🔥 ${today.streak}-day streak`}</span>}
+        <div className={`${styles.cardFoot} ${today?.players ? "" : styles.solo}`}>
+          {today && today.players > 0 && <span>{playedLine(today)}</span>}
           <Link className={styles.textLink} to="/wildcard/past-hands">
             Past hands
           </Link>

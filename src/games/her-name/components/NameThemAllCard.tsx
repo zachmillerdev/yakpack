@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import type { ScoreCounts } from "../../../lib/daily/daily";
+import { shortCount, type ScoreCounts } from "../../../lib/daily/daily";
 import { fetchNamed } from "../lib/list";
 import { standing, type Standing } from "../lib/standing";
 import Garden, { GardenFoot } from "./Garden";
@@ -53,7 +53,7 @@ export default function NameThemAllCard() {
         <GardenFoot
           left={
             mine.top != null && mine.top <= 50
-              ? [`#${mine.rank}`, `of ${mine.players.toLocaleString()}`]
+              ? [`#${mine.rank.toLocaleString()}`, `of ${shortCount(mine.players)}`]
               : [count.toLocaleString(), "named"]
           }
           gap={mine.gap}
@@ -77,7 +77,7 @@ function Headline({ mine: { rank, players, top, gap } }: { mine: Standing }) {
       <>
         <p className={styles.gardenBig}>#{rank.toLocaleString()}</p>
         <p className={styles.gardenSay}>
-          of {players.toLocaleString()} {players === 1 ? "player" : "players"}
+          of {shortCount(players)} {players === 1 ? "player" : "players"}
         </p>
       </>
     );

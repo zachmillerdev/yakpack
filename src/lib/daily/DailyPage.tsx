@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import type { DailyLeftover, DailyResults } from "../apiTypes";
-import { DAY_PATTERN, dailyDay, longDate, playerCount, shortDate, topPercent } from "./daily";
+import { DAY_PATTERN, dailyDay, longDate, playerCount, shortCount, shortDate, topPercent } from "./daily";
 import { dailyApi, dayMax, scaleMax, type DailyInfo } from "./api";
 import DailyCurve from "./DailyCurve";
 import TopPill from "./TopPill";
@@ -231,7 +231,7 @@ function DailyScore({ r, isToday, info, badge }: { r: Finished; isToday: boolean
       {top != null && <DailyCurve counts={r.counts} score={r.total} max={scaleMax(max, r.counts)} />}
       {top != null && (
         <p className={styles.curveNote}>
-          Top {top}% of {players.toLocaleString()} players{isToday ? " so far" : ""}.
+          Top {top}% of {shortCount(players)} players{isToday ? " so far" : ""}.
         </p>
       )}
     </div>

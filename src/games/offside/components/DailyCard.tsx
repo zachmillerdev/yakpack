@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
-import { longDate } from "../../../lib/daily/daily";
+import { longDate, playedLine } from "../../../lib/daily/daily";
 import TopPill from "../../../lib/daily/TopPill";
 import { dailyName, fetchQuestion, fetchToday, shareResults, type ShownQuestion } from "../lib/api";
 import { QuestionChips } from "./Parts";
@@ -94,8 +94,7 @@ export default function DailyCard() {
           </>
         )}
         <div className={styles.foot}>
-          {/* Just the streak: how many played today took too much room on a phone. */}
-          <span className={ui.muted}>{today && today.streak > 0 ? `🔥 ${today.streak}-day streak` : ""}</span>
+          <span className={ui.muted}>{today && playedLine(today)}</span>
           <Link className={styles.textLink} to="/offside/past-lineups">
             Past lineups →
           </Link>

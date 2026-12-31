@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { DailyToday } from "../../../lib/apiTypes";
 import { DAILY_CATEGORIES, DAILY_TIMER } from "../dailySettings";
-import { longDate, streakLine } from "../../../lib/daily/daily";
+import { longDate, playedLine } from "../../../lib/daily/daily";
 import { fetchToday, shareResults } from "../lib/dailyApi";
 import { PLAYER_COLORS } from "../protocol";
 import ui from "../../../lib/ui/ui.module.css";
@@ -115,7 +115,7 @@ export default function TodaysPie({ className = "" }: { className?: string }) {
       </div>
 
       <div className={`${styles.cardFoot} ${own.heroFoot}`}>
-        <span>{today ? streakLine(today) : <span className={own.skeleton} style={{ width: "7em" }} />}</span>
+        <span>{today ? playedLine(today) : <span className={own.skeleton} style={{ width: "7em" }} />}</span>
         <Link className={styles.textLink} to="/slice/old-pies">
           Old pies →
         </Link>
