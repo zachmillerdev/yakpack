@@ -289,6 +289,43 @@ const ZIMBABWE = [
   "Termite",
   "Gonimbrasia belina",
 ];
+// So has Kazakhstan. From Wikipedia's List of mammals of Kazakhstan, but the Bactrian camel, a farm animal there (its article).
+const KAZAKHSTAN = [
+  "Bactrian camel",
+  "Marmot",
+  "Bobak marmot",
+  "Gray marmot",
+  "Menzbier's marmot",
+  "Caspian seal",
+  "Lynx",
+  "Eurasian lynx",
+  "Caracal",
+  "Jungle cat",
+  "Sand cat",
+  "Asiatic wildcat",
+  "Corsac fox",
+  "Golden jackal",
+  "Wolverine",
+  "Eurasian otter",
+  "Sable",
+  "Stoat",
+  "Least weasel",
+  "Steppe polecat",
+  "Marbled polecat",
+  "Honey badger",
+  "Argali",
+  "Urial",
+  "Onager",
+  "Turkmenian kulan",
+  "Przewalski's horse",
+  "Eurasian beaver",
+  "Siberian chipmunk",
+  "Indian crested porcupine",
+  "Mountain hare",
+  "European hare",
+  "European hamster",
+  "Russian desman",
+];
 // Pets and farm animals kept in every country: they count in every place round, as Famous whatever their views
 // (the game reads `everywhere` in animals.json), and are never a place's top answers.
 export const EVERYWHERE = [
@@ -310,6 +347,7 @@ export const EXTRA_PLACES = {};
 for (const [title, isos] of Object.entries(EXTRA_PLACES_BY_ANIMAL))
   for (const iso of isos.split(" ")) (EXTRA_PLACES[iso] ??= []).push(title);
 (EXTRA_PLACES.ZW ??= []).push(...ZIMBABWE);
+(EXTRA_PLACES.KZ ??= []).push(...KAZAKHSTAN);
 
 // Sightings that are pets or zoo animals, though they pass the bar (title → ISO codes).
 // GBIF files Central African lions under the Barbary lion, which people know as the lost lion of North Africa.
