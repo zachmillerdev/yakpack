@@ -216,7 +216,7 @@ test("names women in Name them all, and the list is still there after a reload",
   await expect.poll(() => page.evaluate(() => localStorage.getItem("her-name-pending-v1")), { timeout: 10_000 }).toBeNull();
   await page.goto("/her-name");
   await expect(page.getByRole("link", { name: "Keep going" })).toBeVisible();
-  await expect(page.getByText(/^of \d+ players?$/)).toBeVisible();
+  await expect(page.getByText(/^You're #\d+ of \d+ players?$/)).toBeVisible();
   await checkLayout(page, "Home, with a list");
   await page.getByRole("link", { name: "Keep going" }).click();
   for (const n of picked) await expect(page.getByRole("listitem").filter({ hasText: n })).toBeVisible();
