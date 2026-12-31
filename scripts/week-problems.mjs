@@ -45,9 +45,11 @@ export function weekProblems(days, games, first) {
         });
       };
       for (const id of ids) {
+        // The very same pick (one Dibs grid) waits the full window, even where its pool (the theme) can come back sooner.
         const last = earlier.find(
           (d) =>
-            (d.apart <= REPEAT_WINDOW_DAYS && d.ids.includes(id)) || (d.apart <= window && d.ids.some((other) => pool(other) === pool(id))),
+            (pool(id) !== id && d.apart <= REPEAT_WINDOW_DAYS && d.ids.includes(id)) ||
+            (d.apart <= window && d.ids.some((other) => pool(other) === pool(id))),
         );
         if (last && couldBeFresh(id)) bad(`"${id}" was used ${last.apart} days before`);
       }
