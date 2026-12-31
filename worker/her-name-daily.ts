@@ -7,6 +7,8 @@ import { DAILY_ROUNDS, GAME } from "../src/games/her-name/settings";
 import type { DailyGame } from "../src/lib/daily/daily";
 
 const LETTER = "letter";
+/** How likely a letter is to be picked, against any other category. */
+const LETTER_WEIGHT = 4;
 const isLetter = (id: string) => id.startsWith(`${LETTER}-`);
 
 export const HER_NAME_DAILY: DailyGame = {
@@ -24,8 +26,10 @@ export const HER_NAME_DAILY: DailyGame = {
     return pool[Math.floor(Math.random() * pool.length)];
   },
   poolId: (id) => (isLetter(id) ? LETTER : id),
-  // About 90 items at 5 a day would run out in 18 days, and groups need some left to choose from.
-  repeatWindow: 12,
-  // Letters come round about every 2 weeks, so remember them long enough to go through all of them.
+  // About 110 items at 5 a day would run out in 21 days, and groups need some left to choose from. The letters stand for 20
+  // categories, so they come back sooner, and more readily once they can: about once a week.
+  repeatWindow: (id) => (id === LETTER ? 5 : 16),
+  weight: (id) => (id === LETTER ? LETTER_WEIGHT : 1),
+  // Remember the letters used long enough to go through all of them.
   concreteRepeatWindow: 500,
 };

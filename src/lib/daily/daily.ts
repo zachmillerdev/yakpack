@@ -84,8 +84,11 @@ export interface DailyGame {
   fits?: (id: string, recent: Map<string, number>) => boolean;
   concreteRepeatWindow?: number;
   poolId?: (id: string) => string;
-  /** Days before an item can come back, if not REPEAT_WINDOW_DAYS (for a game with only a few items, like Dibs' 12 themes). */
-  repeatWindow?: number;
+  /**
+   * Days before an item can come back, if not REPEAT_WINDOW_DAYS (for a game with only a few items, like Dibs' 12 themes).
+   * A function when some items come back sooner than others (by the pool's id, for concrete ones).
+   */
+  repeatWindow?: number | ((id: string) => number);
   /**
    * Which place in the day (0 to perDay - 1) an item goes in, for a game whose days go in a set order (Her name: easy,
    * medium, hard). Each place gets one of its own items. Leave out for any order.
@@ -100,6 +103,12 @@ export interface DailyGame {
    */
   family?: (id: string) => string | undefined;
   familyWindow?: number;
+}
+
+/** Days before an item (a concrete one's pool) can come back, REPEAT_WINDOW_DAYS at most. */
+export function repeatWindowOf(g: DailyGame, id: string): number {
+  const days = typeof g.repeatWindow === "function" ? g.repeatWindow(id) : g.repeatWindow;
+  return Math.min(days ?? REPEAT_WINDOW_DAYS, REPEAT_WINDOW_DAYS);
 }
 
 // ── Picking a day's items ───────────────────────────────────────────────

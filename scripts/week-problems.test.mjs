@@ -43,6 +43,14 @@ test("a game's own shorter wait is for its kinds, not for the very same item", (
   expect(problems(days("x:1"), { repeatWindow: 5 })).toHaveLength(1);
 });
 
+test("an item that isn't from a pool waits the game's own time", () => {
+  const days = [day(0, ["apple", "bread"]), day(8, ["apple", "corn"])];
+  expect(problems(days, { repeatWindow: 5 })).toEqual([]);
+  expect(problems(days, { repeatWindow: 10 })).toHaveLength(1);
+  // Or its own, when they differ by item.
+  expect(problems(days, { repeatWindow: (id) => (id === "apple" ? 5 : 10) })).toEqual([]);
+});
+
 test("an item can come back early when nothing fresh could take its place", () => {
   const days = [day(-10, ["apple", "bread"]), day(0, ["apple", "corn"])];
   expect(problems(days)).toHaveLength(1);

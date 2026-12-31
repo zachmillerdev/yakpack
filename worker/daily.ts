@@ -15,6 +15,7 @@ import {
   pickDailyItems,
   pickDailySlots,
   playerCount,
+  repeatWindowOf,
   topPercent,
   type ScoreCounts,
 } from "../src/lib/daily/daily";
@@ -69,16 +70,14 @@ export async function ensureDays(env: Env, g: DailyGame, from: string, count: nu
   for (const day of missing) {
     const recent = new Map<string, number>(); // item (its pool, for concrete ones) → days to its nearest use
     const recentItems = new Map<string, number>();
-    const window = Math.min(g.repeatWindow ?? REPEAT_WINDOW_DAYS, REPEAT_WINDOW_DAYS);
     const itemWindow = g.concreteRepeatWindow ?? REPEAT_WINDOW_DAYS;
     for (const [d, row] of known) {
       if (d === day) continue;
       const apart = Math.abs(daysBetween(day, d));
-      if (apart <= window)
-        row.itemIds.forEach((id) => {
-          const pool = g.poolId?.(id) ?? id;
-          recent.set(pool, Math.min(apart, recent.get(pool) ?? apart));
-        });
+      row.itemIds.forEach((id) => {
+        const pool = g.poolId?.(id) ?? id;
+        if (apart <= repeatWindowOf(g, pool)) recent.set(pool, Math.min(apart, recent.get(pool) ?? apart));
+      });
       if (apart <= itemWindow) row.itemIds.forEach((id) => recentItems.set(id, Math.min(apart, recentItems.get(id) ?? apart)));
     }
     const fitting = g.fits ? ids.filter((id) => g.fits!(id, recentItems)) : ids;
