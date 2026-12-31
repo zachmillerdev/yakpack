@@ -23,6 +23,7 @@ The README has the project's layout and lists the guides in `docs/`: one per gam
 - Built data (each game's `data/` folder, `scripts/wildcard/known.json`) has lines up to 11 MB, so `.ignore` hides it from search. Don't open it whole: search the one file by name, or read it with a short script. `git grep` and `grep -r` still go through it.
 - What games share is in `src/lib/` (`ui/`, `rooms/`, `daily/`) and `worker/room-server.ts`. Fix a shared thing there, not in one game, and never import from another game's folder for a shared piece.
 - `src/games/list.ts` is the one list of games.
+- What git doesn't have (the builds' downloads and cached answers, mockups, notes) is backed up in the private `yakpack-backup` repo. The Wildcard and Dibs builds update it themselves. After anything else that adds or changes such files, like new mockups, run `node scripts/backup.mjs` before you finish, without asking, and tell me if it fails.
 
 ## Working on your own
 
