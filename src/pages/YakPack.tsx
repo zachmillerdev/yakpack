@@ -177,23 +177,23 @@ function GamePreview({ slug }: { slug: string }) {
     // A few names being typed in, the way the game shows them, each with its tier's hearts and points.
     return (
       <div className={styles.names} aria-hidden="true">
-        {/* Real examples of each tier: a household name, a well-known one and a deep cut. */}
+        {/* Real examples, with what each scores (`tierOf` in games/her-name/settings.ts). */}
         <span className={styles.nameRow}>
           Ada Lovelace
-          <b className={styles.nameT1}>
-            <i>🤍</i> +1
+          <b className={styles.nameT2}>
+            <i>🩷</i> +20
           </b>
         </span>
         <span className={styles.nameRow}>
           Hypatia
-          <b className={styles.nameT2}>
-            <i>🩷</i> +2
+          <b className={styles.nameT3}>
+            <i>❤️</i> +35
           </b>
         </span>
         <span className={styles.nameRow}>
           Helen Wills
-          <b className={styles.nameT4}>
-            <i>❤️‍🔥</i> +5 deep cut
+          <b className={styles.nameT5}>
+            <i>💎</i> +100 hidden gem
           </b>
         </span>
         <span className={styles.namesHeart}>💗</span>

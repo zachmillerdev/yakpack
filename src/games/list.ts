@@ -69,7 +69,7 @@ export const GAME_LIST = [
   {
     slug: "her-name",
     name: "Her name",
-    tagline: "How many women can you name?",
+    tagline: "Name a woman. The less famous, the better.",
     modes: ["daily", "solo"],
     daily: true,
     rooms: false,
