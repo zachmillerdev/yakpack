@@ -121,6 +121,8 @@ export const CATEGORIES: Category[] = [
   { id: "president-surnames", title: "Shares a last name with a US president", group: "names" },
   { id: "palindrome-first-names", title: "First name is the same backwards", group: "names" },
   { id: "named-jennifer", title: "Named Jennifer", group: "names" },
+  { id: "named-katherine", title: "Named Kate or Katherine", group: "names", note: "Any form counts, like Cathy, Kathleen or Caitlin." },
+  { id: "mc-o-surnames", title: "Last name starts with Mc or O'", group: "names" },
   { id: "mens-names", title: "First name is often a man's", group: "names" },
   ...LETTERS.map((l) => ({
     id: `letter-${l.toLowerCase()}`,
@@ -196,6 +198,8 @@ export const CATEGORIES: Category[] = [
   { id: "friends", title: "Been on Friends", group: "tv" },
   { id: "horror-story", title: "Been on American Horror Story", group: "tv" },
   { id: "white-lotus", title: "Been on The White Lotus", group: "tv" },
+  { id: "the-office", title: "Been on The Office", group: "tv", note: "The American one." },
+  { id: "black-mirror", title: "Been on Black Mirror", group: "tv" },
   { id: "game-of-thrones", title: "Been on Game of Thrones", group: "tv" },
   { id: "batman", title: "Been in a Batman movie", group: "film" },
   { id: "tarantino", title: "Been in a Tarantino movie", group: "film" },

@@ -191,6 +191,9 @@ describe("a round's prompt", () => {
       ["president-surnames", "Name a woman who", "Shares a last name with a US president"],
       ["palindrome-first-names", "Name a woman whose", "First name is the same backwards"],
       ["named-jennifer", "Name a woman who is", "Named Jennifer"],
+      ["named-katherine", "Name a woman who is", "Named Kate or Katherine"],
+      ["mc-o-surnames", "Name a woman whose", "Last name starts with Mc or O'"],
+      ["black-mirror", "Name a woman who has", "Been on Black Mirror"],
       ["mens-names", "Name a woman whose", "First name is often a man's"],
     ])
       expect(promptOf(getCategory(id)!), id).toEqual({ lead, title });

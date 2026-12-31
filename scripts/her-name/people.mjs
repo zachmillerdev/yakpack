@@ -135,6 +135,10 @@ export const LIST_FIXES = {
   },
   // Vivica A. Fox: Ms. B. Haven in Batman & Robin, but not in the article's list of the cast.
   batman: { add: { Q220396: "Vivica A. Fox" } },
+  // In the film Andy, Jim and Pam watch ("Stress Relief"), so not listed as guests.
+  "the-office": { add: { Q44077: "Jessica Alba", Q230131: "Cloris Leachman" } },
+  // Uncredited, in the office in "USS Callister".
+  "black-mirror": { add: { Q76478: "Kirsten Dunst" } },
   // Barbara Jordan and Bella Abzug: a stray vote at a convention. Faith Spotted Eagle: an elector's protest vote.
   "ran-for-president": { remove: ["Q461657", "Q464724", "Q28037026"] },
 };
