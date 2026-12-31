@@ -13,7 +13,7 @@ export interface Category {
    * (American singers) is in both their groups.
    */
   group?: string | string[];
-  /** Shown under the title when it needs saying what counts. One short sentence; never names an answer. */
+  /** Shown under the title when it needs saying what counts. One short sentence; never names an answer or says where to look. */
   note?: string;
   /**
    * A broad occupation, used to sort your Name them all list into fields. Only occupations: Wikidata's are the most
@@ -73,7 +73,6 @@ export const CATEGORIES: Category[] = [
     title: "Team sport players",
     one: "A team sport player",
     group: "sport",
-    note: "Basketball, volleyball, hockey, rugby and more.",
   },
   { id: "winter-sports", title: "Winter sport athletes", one: "A winter sport athlete", group: "sport" },
   { id: "gymnastics-skating", title: "Gymnasts and figure skaters", one: "A gymnast or figure skater", group: "sport" },
@@ -114,12 +113,12 @@ export const CATEGORIES: Category[] = [
   // Names
   { id: "one-name", title: "Known by one name", group: "names", note: "One word, no surname." },
   { id: "matching-initials", title: "Matching initials", group: "names", note: "First and last names start with the same letter." },
-  { id: "three-names", title: "A three-part name", group: "names", note: "Hyphens and words like “of” count. No initials." },
+  { id: "three-names", title: "A three-part name", group: "names", note: "Hyphenated names count, initials don't." },
   { id: "hyphenated-surnames", title: "A hyphenated last name", group: "names" },
-  { id: "word-first-names", title: "First name is also a word", group: "names", note: "Like a flower, a gem, a virtue or a month." },
-  { id: "job-surnames", title: "Last name is a job", group: "names", note: "Old-fashioned ones count too." },
-  { id: "place-names", title: "A place in her name", group: "names", note: "A country, a state or a well-known city." },
-  { id: "color-names", title: "A color in her name", group: "names", note: "It can be part of a longer word." },
+  { id: "word-first-names", title: "First name is also a word", group: "names" },
+  { id: "job-surnames", title: "Last name is a job", group: "names" },
+  { id: "place-names", title: "A place in her name", group: "names" },
+  { id: "color-names", title: "A color in her name", group: "names" },
   ...LETTERS.map((l) => ({
     id: `letter-${l.toLowerCase()}`,
     title: `First name starts with ${l}`,
