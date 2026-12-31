@@ -198,6 +198,13 @@ export const CATEGORIES: Category[] = [
   { id: "sesame-street", title: "Been on Sesame Street", group: "tv", note: "As a guest or in the cast." },
   { id: "dwts", title: "Competed on Dancing with the Stars", group: "tv", note: "The US show, professional dancers too." },
   { id: "hot-ones", title: "Been on Hot Ones", group: "tv", note: "The interview show with spicy wings." },
+  { id: "friends", title: "Been on Friends", group: "tv", note: "Guest stars count." },
+  { id: "horror-story", title: "Been on American Horror Story", group: "tv", note: "Any season." },
+  { id: "white-lotus", title: "Been on The White Lotus", group: "tv", note: "Any season." },
+  { id: "game-of-thrones", title: "Been on Game of Thrones", group: "tv", note: "Not House of the Dragon." },
+  { id: "batman", title: "Been in a Batman movie", group: "film", note: "Spin-offs and animated ones count too." },
+  { id: "tarantino", title: "Been in a Tarantino movie", group: "film", note: "Only ones he directed." },
+  { id: "halftime", title: "Performed at a Super Bowl halftime show", group: "music", note: "Headliners and guests." },
   { id: "time-cover", title: "Been on the cover of Time", group: "honors", note: "The US magazine." },
   { id: "walk-of-fame", title: "Has a star on the Hollywood Walk of Fame", group: "honors" },
   { id: "married-actor", title: "Married to an actor", group: "married", note: "At any time, divorced or not." },
@@ -215,7 +222,7 @@ export function promptOf(c: Category): { lead: string; title: string } {
 function leadOf(c: Category): string {
   if (/^Born\b/.test(c.title)) return "Name a woman who was";
   if (/^Married\b/.test(c.title)) return "Name a woman who has been";
-  if (/^(Been|Voiced|Competed)\b/.test(c.title)) return "Name a woman who has";
+  if (/^(Been|Voiced|Competed|Performed)\b/.test(c.title)) return "Name a woman who has";
   if (/^(Died|Lived|Was|Has|Had|Ran|Shares)\b/.test(c.title)) return "Name a woman who";
   if (/^(First|Last) name\b/.test(c.title)) return "Name a woman whose";
   if (/^(Matching|A )/.test(c.title)) return "Name a woman with";

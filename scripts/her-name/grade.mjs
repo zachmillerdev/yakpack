@@ -35,15 +35,22 @@ export const GRADED = {
   "job-surnames": 250,
   "place-names": 200,
   "color-names": 200,
+  friends: 200,
+  "horror-story": 200,
+  "white-lotus": 200,
+  "game-of-thrones": 200,
+  batman: 200,
+  tarantino: 200,
+  halftime: 200,
 };
 
 /**
  * The share of a category's women who score 10, up to 20, up to 35 and up to 60 (the rest score 100), and the most women
- * that can be, so a list of thousands still has only a few easy answers.
+ * that can be, so a list of thousands still has only a few easy answers. A short list has at least 4 worth 10, and 8 worth up to 20.
  */
 const SHARES = [
-  { share: 0.06, most: 25 },
-  { share: 0.18, most: 100 },
+  { share: 0.06, most: 25, least: 4 },
+  { share: 0.18, most: 100, least: 8 },
   { share: 0.4, most: 350 },
   { share: 0.7, most: 1200 },
 ];
@@ -51,7 +58,7 @@ const SHARES = [
 /** Each woman's tier (0 to 4) in a category, from its women best known first and their ratings by Wikidata number. */
 export function tiersOf(ids, ratings = {}) {
   const order = ids.map((id, i) => ({ i, rating: ratings[id] ?? 0 })).sort((a, b) => b.rating - a.rating || a.i - b.i);
-  const upTo = SHARES.map(({ share, most }) => Math.min(Math.round(ids.length * share), most));
+  const upTo = SHARES.map(({ share, most, least = 0 }) => Math.max(least, Math.min(Math.round(ids.length * share), most)));
   const tiers = Array(ids.length);
   order.forEach(({ i }, place) => {
     const tier = upTo.findIndex((n) => place < n);

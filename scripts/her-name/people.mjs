@@ -122,6 +122,13 @@ export const LIST_FIXES = {
   rappers: { remove: ["Q65115154", "Q1424420"] },
   // Elizabeth Holmes: on Forbes's list in 2014 and 2015, before Theranos fell apart.
   billionaires: { add: { Q17503525: "Elizabeth Holmes" } },
+  // Phyllis George and Catherine Crier: only introduced a show. Fergie, Gwen Stefani and Naomi Judd: listed as their groups.
+  halftime: {
+    add: { Q180004: "Fergie (singer)", Q483379: "Gwen Stefani", Q3246911: "Naomi Judd" },
+    remove: ["Q3901730", "Q5052615"],
+  },
+  // Vivica A. Fox: Ms. B. Haven in Batman & Robin, but not in the article's list of the cast.
+  batman: { add: { Q220396: "Vivica A. Fox" } },
   // Barbara Jordan and Bella Abzug: a stray vote at a convention. Faith Spotted Eagle: an elector's protest vote.
   "ran-for-president": { remove: ["Q461657", "Q464724", "Q28037026"] },
 };
