@@ -86,7 +86,8 @@ test("two players play a room from the lobby to the final points", async ({ brow
     await guess(bob, answerFor(category, 1).name);
     // The reveal: everyone's card, then only the host moves on, straight to the next round.
     await expect(bob.getByText("Waiting for Ann…")).toBeVisible();
-    await expect(bob.getByText(mine.name, { exact: true })).toBeVisible();
+    // On the card: a category's title can be its top answer too ("Penguin").
+    await expect(bob.locator("span", { hasText: new RegExp(`^${mine.name}$`) })).toBeVisible();
     await expect(ann.getByRole("button", { name: round < 5 ? "Next round" : "See the winner" })).toBeVisible();
     if (round === 1) for (const page of [ann, bob]) await checkLayout(page, "Reveal");
     await ann.getByRole("button", { name: round < 5 ? "Next round" : "See the winner" }).click();
