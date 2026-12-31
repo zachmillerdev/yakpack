@@ -12,6 +12,7 @@
 // settings.ts).
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
@@ -19,12 +20,16 @@ import { QUERIES } from "./queries.mjs";
 import { BIRTH_YEARS, CATEGORY_FIXES, EXCLUDE, INCLUDE, WOMEN } from "./people.mjs";
 import { DERIVED } from "./derived.mjs";
 import { RATED, byFame } from "./fame.mjs";
+import { GRADED, tiersOf } from "./grade.mjs";
 import { CATEGORIES } from "../../src/games/her-name/categories.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(HERE, ".cache");
 const OUT = path.join(HERE, "../../src/games/her-name/data/women.json");
 const MIN_SITELINKS = 10;
+const readJson = (file) => JSON.parse(fs.readFileSync(path.join(HERE, file), "utf8"));
+/** The women lists.mjs found for its categories: category → { Q-number: article title }. */
+const LISTS = readJson("lists.json");
 const SPARQL = "https://qlever.dev/api/wikidata";
 const AGENT = "yakpack-data-build/1.0 (https://yakpack.fun)";
 const PREFIXES = `PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/>
@@ -51,12 +56,14 @@ async function cached(name, fetcher) {
 
 async function sparql(query) {
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(`${SPARQL}?${new URLSearchParams({ query: PREFIXES + query })}`, {
+    const res = await fetch(SPARQL, {
+      method: "POST",
+      body: new URLSearchParams({ query: PREFIXES + query }),
       headers: { Accept: "application/sparql-results+json", "User-Agent": AGENT },
     });
     if (res.ok) return (await res.json()).results.bindings;
-    if (attempt === 4) throw new Error(`Query failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
-    await sleep(5000 * attempt);
+    if (attempt === 10) throw new Error(`Query failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+    await sleep(1000 * (Number(res.headers.get("retry-after")) || 5 * attempt) + 1000);
   }
 }
 
@@ -65,17 +72,24 @@ const year = (v) => (v ? Number(v.match(/^(-?\d+)/)?.[1]) : null);
 
 // ── 1. The women ───────────────────────────────────────────────────────
 console.log("Women…");
-const rows = await cached("women.json", () =>
+const askWomen = (who) =>
   sparql(`SELECT ?p ?s (SAMPLE(?en) AS ?enLabel) (SAMPLE(?mul) AS ?mulLabel)
     (GROUP_CONCAT(DISTINCT ?alt; SEPARATOR="|") AS ?alts) (MIN(?b) AS ?born) (MIN(?d) AS ?died) (SAMPLE(?t) AS ?title)
-    WHERE { ${WOMAN}
+    WHERE { ${who}
       OPTIONAL { ?p rdfs:label ?en . FILTER(LANG(?en) = "en") }
       OPTIONAL { ?p rdfs:label ?mul . FILTER(LANG(?mul) = "mul") }
       OPTIONAL { ?p skos:altLabel ?alt . FILTER(LANG(?alt) IN ("en", "mul")) }
       OPTIONAL { ?p wdt:P569 ?b } OPTIONAL { ?p wdt:P570 ?d }
       OPTIONAL { ?a schema:about ?p ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t . }
-    } GROUP BY ?p ?s`),
-);
+    } GROUP BY ?p ?s`);
+const rows = await cached("women.json", () => askWomen(WOMAN));
+// The women in lists.mjs's categories that too few Wikipedias cover, kept apart so a new list doesn't refetch the rest.
+const have = new Set(rows.map((r) => r.p.value.slice(r.p.value.lastIndexOf("/") + 1)));
+const extra = [...new Set(Object.values(LISTS).flatMap((l) => Object.keys(l)))].filter((q) => !have.has(q) && !EXCLUDE.includes(q)).sort();
+const extraKey = createHash("sha1").update(extra.join()).digest("hex").slice(0, 10);
+const EXTRA = `VALUES ?p { ${ids(extra)} } `;
+if (extra.length) rows.push(...(await cached(`extra-${extraKey}-women.json`, () => askWomen(`${EXTRA} ?p wikibase:sitelinks ?s .`))));
+console.log(`  ${extra.length} only from lists.json`);
 const women = [];
 // Wikidata sometimes gives a woman two rows (two sitelink counts while an edit settles): keep one, with every name.
 const byId = new Map();
@@ -146,41 +160,36 @@ const views = await cached(`views-median-${month}.json`, async () => {
   console.log(`  ${Object.keys(out).length} of ${wanted.size} articles read`);
   return out;
 });
-// Women new since that file was read (the list grew, or the rules for who counts changed): their views from the API
-// instead, the median of its last 30 days. There are usually few, so its tight rate limit is fine.
+// Women new since that file was read (the list grew, or the rules for who counts changed): the same month's views, an
+// article at a time from Wikimedia's API. Saved as it goes, so a stopped build carries on.
 const missing = women.filter((w) => w.title && !(w.title.replace(/ /g, "_") in views)).map((w) => w.title.replace(/ /g, "_"));
 if (missing.length) {
   console.log(`  ${missing.length} articles not in the cached file; asking the API`);
-  for (let i = 0; i < missing.length; i += 50) {
-    let params = {
-      action: "query",
-      format: "json",
-      formatversion: "2",
-      prop: "pageviews",
-      pvipdays: "30",
-      titles: missing.slice(i, i + 50).join("|"),
-    };
-    for (let page = 0; page < 20; page++) {
-      const res = await fetch(`https://en.wikipedia.org/w/api.php?${new URLSearchParams(params)}`, { headers: { "User-Agent": AGENT } });
-      if (res.status === 429) {
-        await sleep(1000 * (Number(res.headers.get("retry-after")) || 10));
-        continue;
+  const save = () => fs.writeFileSync(path.join(CACHE, `views-median-${month}.json`), JSON.stringify(views));
+  const [y, m] = month.split("-");
+  const days = new Date(Date.UTC(Number(y), Number(m), 0)).getUTCDate();
+  let done = 0;
+  await Promise.all(
+    Array.from({ length: 12 }, async () => {
+      for (let title; (title = missing.pop());) {
+        const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(title)}/daily/${y}${m}01/${y}${m}${days}`;
+        for (let attempt = 1; ; attempt++) {
+          const res = await fetch(url, { headers: { "User-Agent": AGENT } }).catch(() => null);
+          // 404: nobody read it that month. Days without a reader are left out, so they count as 0.
+          if (res?.ok || res?.status === 404) {
+            const perDay = Array(days).fill(0);
+            if (res.ok) (await res.json()).items.forEach((item, i) => (perDay[i] = item.views));
+            views[title] = perDay.sort((p, q) => p - q)[Math.floor(days / 2)];
+            break;
+          }
+          if (attempt === 8) throw new Error(`Page views failed (${res?.status})`);
+          await sleep(1000 * (Number(res?.headers.get("retry-after")) || attempt));
+        }
+        if (++done % 500 === 0) save();
       }
-      if (!res.ok) throw new Error(`Page views failed (${res.status})`);
-      const data = await res.json();
-      for (const p of data.query?.pages ?? []) {
-        if (!p.pageviews) continue;
-        const days = Object.values(p.pageviews)
-          .map((v) => v ?? 0)
-          .sort((a, b) => a - b);
-        views[p.title.replace(/ /g, "_")] = days[Math.floor(days.length / 2)] ?? 0;
-      }
-      if (!data.continue) break;
-      params = { ...params, ...data.continue };
-      await sleep(1000);
-    }
-  }
-  fs.writeFileSync(path.join(CACHE, `views-median-${month}.json`), JSON.stringify(views));
+    }),
+  );
+  save();
 }
 const viewsOf = (w) => (w.title ? (views[w.title.replace(/ /g, "_")] ?? 0) : 0);
 
@@ -201,11 +210,26 @@ for (const [id, pattern] of Object.entries(QUERIES)) {
   const found = await cached(`category-${id}.json`, async () =>
     (await sparql(`SELECT DISTINCT ?p WHERE { ${WOMAN} ${pattern} }`)).map((b) => qid(b.p.value)),
   );
+  if (extra.length)
+    found.push(
+      ...(await cached(`extra-${extraKey}-${id}.json`, async () =>
+        (await sparql(`SELECT DISTINCT ?p WHERE { ${EXTRA} ${pattern} }`)).map((b) => qid(b.p.value)),
+      )),
+    );
+  found.push(...Object.keys(LISTS[id] ?? {}).map((q) => qid(`/${q}`)));
   const fix = CATEGORY_FIXES[id] ?? {};
   const remove = new Set((fix.remove ?? []).map((q) => qid(`/${q}`)));
   const all = [...found.filter((q) => !remove.has(q)), ...(fix.add ?? []).map((q) => qid(`/${q}`))];
   const ranks = [...new Set(all.map((q) => rankOf.get(q)).filter((r) => r !== undefined))].sort((a, b) => a - b);
   // Stored as gaps between ranks (smaller numbers, a much smaller file).
+  categories[id] = ranks.map((r, i) => (i ? r - ranks[i - 1] : r));
+  console.log(`  ${id.padEnd(24)} ${ranks.length}`);
+}
+
+// The ones only lists.mjs knows.
+for (const [id, list] of Object.entries(LISTS)) {
+  if (id in QUERIES) continue;
+  const ranks = [...new Set(Object.keys(list).map((q) => rankOf.get(qid(`/${q}`))))].filter((r) => r !== undefined).sort((a, b) => a - b);
   categories[id] = ranks.map((r, i) => (i ? r - ranks[i - 1] : r));
   console.log(`  ${id.padEnd(24)} ${ranks.length}`);
 }
@@ -224,12 +248,22 @@ for (const [id, belongs] of Object.entries(DERIVED)) {
   console.log(`  ${id.padEnd(24)} ${ranks.length}`);
 }
 
+// The categories with points of their own (grade.mjs): each member's tier, a digit apiece.
+const ratingsIn = readJson("grades.json");
+const grades = {};
+for (const id of Object.keys(GRADED)) {
+  let rank = 0;
+  const members = categories[id].map((g, i) => women[(rank = i ? rank + g : g)].id);
+  grades[id] = tiersOf(members, ratingsIn[id]).join("");
+}
+
 // ── 4. Write ───────────────────────────────────────────────────────────
 const data = {
   built: new Date().toISOString().slice(0, 10),
   // [Wikidata number, name, other names, born, died], best known first.
   women: women.map((w) => [w.id, w.name, w.aliases, w.born, w.died]),
   categories,
+  grades,
 };
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(data));

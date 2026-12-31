@@ -126,6 +126,17 @@ describe("categories and tiers", () => {
     expect(parseWomen(big).all[20_000].tier).toBe(4);
   });
 
+  it("scores a woman by how easy she is to think of in a graded category, and by her fame in the others", () => {
+    const graded = parseWomen({ ...FAKE_WOMEN, grades: { scientists: "0412" } });
+    const lovelace = graded.all[3];
+    expect(graded.tierIn("scientists", lovelace)).toBe(4);
+    expect(graded.tierIn("scientists", graded.all[7])).toBe(2);
+    expect(graded.tierIn("born-1800s", lovelace)).toBe(0);
+    // Not in the category, or no category at all (Name them all).
+    expect(graded.tierIn("scientists", graded.all[1])).toBe(0);
+    expect(graded.tierIn(undefined, lovelace)).toBe(0);
+  });
+
   it("takes the least known of several as a round's answer (roll calls from when you named as many as you could)", () => {
     expect(answerOf([])).toBeNull();
     expect(answerOf([women.all[1], women.all[3], women.all[2]])).toBe(women.all[3]);
@@ -147,6 +158,12 @@ describe("a round's prompt", () => {
       ["lived-to-90", "Name a woman who", "Lived to 90 or older"],
       ["letter-m", "Name a woman whose", "First name starts with M"],
       ["word-first-names", "Name a woman whose", "First name is also a word"],
+      ["job-surnames", "Name a woman whose", "Last name is a job"],
+      ["place-names", "Name a woman with", "A place in her name"],
+      ["marvel", "Name a woman who has", "Been in a Marvel movie"],
+      ["disney", "Name a woman who has", "Voiced a Disney or Pixar character"],
+      ["dwts", "Name a woman who has", "Competed on Dancing with the Stars"],
+      ["walk-of-fame", "Name a woman who", "Has a star on the Hollywood Walk of Fame"],
       ["matching-initials", "Name a woman with", "Matching initials"],
       ["three-names", "Name a woman with", "A three-part name"],
     ])

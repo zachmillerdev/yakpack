@@ -276,7 +276,7 @@ test("Her name: a woman in each round of the Daily roll call", async ({ page }) 
       .slice(0, 25)
       .filter((w) => women.find(w.name)?.id === w.id)
       .sort((a, b) => b.name.length - a.name.length);
-    total += TIERS[answer.tier].points;
+    total += TIERS[women.tierIn(id, answer)].points;
     const box = page.getByRole("textbox", { name: /^Name a woman/ });
     await box.fill(answer.name);
     await box.press("Enter");

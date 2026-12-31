@@ -8,6 +8,8 @@ export interface WomenFile {
   built: string;
   women: [id: number, name: string, aliases: string[], born: number | null, died: number | null][];
   categories: Record<string, number[]>;
+  /** For the categories with points of their own (scripts/her-name/grade.mjs): each member's tier, a digit apiece. */
+  grades?: Record<string, string>;
 }
 
 export interface Woman {
@@ -28,6 +30,8 @@ export interface Women {
   byId: Map<number, Woman>;
   /** Each category's women, by rank, best known first. */
   categories: Map<string, number[]>;
+  /** What she's worth as an answer in a category: how easy she is to think of there, or else her fame. */
+  tierIn: (category: string | undefined, woman: Woman) => TierIndex;
   /** The woman a typed name means, or null. */
   find: (typed: string) => Woman | null;
 }
@@ -159,7 +163,12 @@ export function parseWomen(file: WomenFile): Women {
       gaps.map((g, i) => (rank = i ? rank + g : g)),
     );
   }
-  return { built: file.built, all, byId: new Map(all.map((w) => [w.id, w])), categories, find };
+  const tierIn = (category: string | undefined, woman: Woman): TierIndex => {
+    const grades = category && file.grades?.[category];
+    const at = grades ? categories.get(category)!.indexOf(woman.rank) : -1;
+    return grades && at >= 0 ? (Number(grades[at]) as TierIndex) : woman.tier;
+  };
+  return { built: file.built, all, byId: new Map(all.map((w) => [w.id, w])), categories, tierIn, find };
 }
 
 let loading: Promise<Women> | null = null;

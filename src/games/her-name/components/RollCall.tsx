@@ -55,7 +55,6 @@ function saveProgress(day: string, p: Progress | null) {
 }
 
 const answerIn = (w: Women, ids: number[]) => answerOf(ids.map((id) => w.byId.get(id)).filter((x): x is Woman => !!x));
-const pointsOf = (answers: (Woman | null)[]) => answers.reduce((sum, w) => sum + (w ? TIERS[w.tier].points : 0), 0);
 
 /** The time now (to the quarter second), re-rendering every quarter second while `on`. */
 const tick = (callback: () => void) => {
@@ -155,7 +154,11 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
   const save = useCallback(
     (p: Progress, w: Women) => {
       const answers = p.named.map((ids) => answerIn(w, ids));
-      const rounds = answers.map((a, i) => ({ category: p.categories[i], points: pointsOf([a]), named: a ? [a.id] : [] }));
+      const rounds = answers.map((a, i) => ({
+        category: p.categories[i],
+        points: a ? TIERS[w.tierIn(p.categories[i], a)].points : 0,
+        named: a ? [a.id] : [],
+      }));
       return finishRollCall(day, rounds).then(
         () => {
           // For the home card's name tags.
@@ -206,6 +209,10 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
   const allowed = new Set(women.categories.get(category?.id ?? "") ?? []);
   const answers = progress.named.map((ids) => answerIn(women, ids));
   const answer = answers[progress.round];
+  /** Each answer's tier, in its round's category. */
+  const tiers = answers.map((a, i) => a && women.tierIn(progress.categories[i], a));
+  const tier = tiers[progress.round];
+  const points = tiers.reduce<number>((sum, t) => sum + (t === null ? 0 : TIERS[t].points), 0);
   const last = progress.round === progress.categories.length - 1;
   // This screen stays until the results are here.
   const finish = () => {
@@ -220,11 +227,11 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
       </span>
       {phase !== "intro" && (
         <div className={styles.hearts} aria-hidden="true">
-          {answers.map((a, i) => {
+          {tiers.map((t, i) => {
             const done = i < progress.round || (i === progress.round && phase === "over");
             return (
-              <span key={i} className={!done ? (i === progress.round ? styles.now : styles.toCome) : a ? "" : styles.none}>
-                {done ? a ? <b className={styles.heart}>{TIERS[a.tier].heart}</b> : "–" : ""}
+              <span key={i} className={!done ? (i === progress.round ? styles.now : styles.toCome) : t !== null ? "" : styles.none}>
+                {done ? t !== null ? <b className={styles.heart}>{TIERS[t].heart}</b> : "–" : ""}
               </span>
             );
           })}
@@ -322,9 +329,10 @@ export default function RollCall({ day, onExit, onFinished }: DailyRoomProps) {
       <section className={`${ui.panel} ${styles.center}`}>
         <span className={styles.kicker}>{category?.title}</span>
         <h2 className={styles.herName}>{answer ? answer.name : progress.gaveUp ? "No answer" : "Time's up!"}</h2>
-        {answer && <TierBadge woman={answer} named />}
+        {/* The levels' names are about fame ("household name"), so not for an easy answer who isn't that famous. */}
+        {tier !== null && <TierBadge tier={tier} named={tier === answer?.tier} />}
         <p className={styles.soFar}>
-          <b>{pointsOf(answers)}</b> points so far
+          <b>{points}</b> points so far
         </p>
       </section>
       {last ? (

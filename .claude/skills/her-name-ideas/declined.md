@@ -21,11 +21,19 @@ passed over or dropped, with the date.
 
 ## Passed over once (allowed again, marked "(passed before)")
 
+Third list, 2026-12-30 (how many above Deep cut, roughly):
+
+- Has a wax figure at Madame Tussauds (225), Been on the cover of Vogue (225), Nominated for a Razzie (260), Been on a US
+  stamp (113), Has a Barbie made of her (98)
+- Has her own perfume (120), Married three or more times (170), Went to an Ivy League school (240), Born in New York
+  City (500), Country singers (113)
+- Last name is a man's first name (290)
+
 Second list, 2026-11-29 (sizes, and how many above Deep cut):
 
 - American dancers (500; 198), American TV hosts (272; 137), American journalists (644; 132)
 - Died in the 1990s (1,778)
-- Voiced a Disney character (301; 212), Daughters of an actor or musician (1,294), Married to a musician (1,832)
+- Daughters of an actor or musician (1,294), Married to a musician (1,832)
 - Emmy winners (107; 87), In a James Bond film (120; 57), Presidential Medal of Freedom (107; 60)
 
 First list, 2026-11-29:

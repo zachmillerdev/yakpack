@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { TIERS } from "../settings";
+import { TIERS, type TierIndex } from "../settings";
 import type { Woman, Women } from "../women";
 import ui from "../../../lib/ui/ui.module.css";
 import styles from "../HerName.module.css";
 
 /** A tier's badge: "🩷 +20", or "💎 +100 hidden gem". The two rarest tiers are named, and with `named` every one is. */
-export function TierBadge({ woman, named = false }: { woman: Woman; named?: boolean }) {
-  const t = TIERS[woman.tier];
+export function TierBadge({ tier, named = false }: { tier: TierIndex; named?: boolean }) {
+  const t = TIERS[tier];
   return (
-    <span className={`${styles.badge} ${styles[`t${woman.tier}`]}`} title={t.label}>
+    <span className={`${styles.badge} ${styles[`t${tier}`]}`} title={t.label}>
       <span className={styles.heart}>{t.heart}</span> +{t.points}
-      {named || woman.tier >= 3 ? ` ${t.label.toLowerCase()}` : ""}
+      {named || tier >= 3 ? ` ${t.label.toLowerCase()}` : ""}
     </span>
   );
 }

@@ -58,6 +58,59 @@ const WORD_NAMES = new Set(
   Verity Sable Brook`.split(/\s+/),
 );
 
+/** Surnames that are (or were) a job, in the spelling that became a name too: Clarke, Shepard, Stewart (a steward). */
+const JOBS = new Set(
+  `Abbot Abbott Archer Baker Barber Barker Baxter Bishop Boatman Bowman Bowyer Brewer Brewster Butcher Butler Carder
+  Carpenter Carter Cartwright Carver Chandler Chaplin Chapman Clark Clarke Clerk Coleman Collier Constable Cook Cooke
+  Cooper Currier Cutler Deacon Dean Dexter Doctor Draper Driver Dyer Falconer Farmer Farrier Faulkner Fiddler Fisher
+  Fisherman Fletcher Forester Forrester Foster Fowler Fuller Gardener Gardiner Gardner Glazier Glover Goldsmith Granger
+  Harper Hawker Hayward Hooper Hunter Joiner Judge King Knight Lorimer Major Marshal Marshall Mason Mercer Merchant
+  Miller Milner Miner Minstrel Monk Naylor Nurse Page Paige Painter Palmer Parker Parson Parsons Piper Pitman Player
+  Plummer Pope Porter Potter Priest Prior Proctor Queen Ranger Reeve Reeves Rider Roper Ryder Sadler Saddler Sailor
+  Sargent Sawyer Schoolcraft Seaman Sergeant Sexton Shearer Shepard Shepherd Shepherd Sheppard Sheriff Sherman Shoemaker
+  Singer Skinner Slater Smith Smyth Smythe Spencer Spicer Squire Squires Steward Stewart Stoker Stuart Tailor Tanner
+  Taylor Thatcher Tiller Tinker Trapper Tucker Turner Tyler Usher Wainwright Walker Waller Waterman Weaver Webb Webber
+  Webster Wheeler Wheelwright Woodman Woodward Workman Wright`.split(/\s+/),
+);
+
+/** Countries, US states and cities people know, as they're found in names, with older countries and regions for royals. */
+const PLACES = `Africa America Asia Europe Afghanistan Albania Andorra Argentina Armenia Australia Austria Belgium Bolivia
+  Bosnia Brazil Britain Bulgaria Cambodia Canada Chad Chile China Colombia Croatia Cuba Cyprus Denmark Ecuador Egypt England
+  Estonia Ethiopia Finland France Georgia Germany Ghana Greece Guinea Haiti Holland Hungary Iceland India Indonesia Iran
+  Iraq Ireland Israel Italy Jamaica Japan Jordan Kenya Korea Kuwait Laos Latvia Lebanon Liechtenstein Lithuania Luxembourg
+  Macedonia Malaysia Mali Malta Mexico Monaco Mongolia Montenegro Morocco Nepal Netherlands Nigeria Norway Pakistan Panama
+  Paraguay Peru Philippines Poland Portugal Romania Russia Samoa Scotland Serbia Singapore Slovakia Slovenia Somalia Spain
+  Sudan Sweden Switzerland Syria Thailand Tibet Tunisia Turkey Uganda Ukraine Uruguay Venezuela Vietnam Wales Zambia
+  Alabama Alaska Arizona Arkansas California Carolina Colorado Connecticut Dakota Delaware Florida Hawaii Idaho Illinois
+  Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana
+  Nebraska Nevada Ohio Oklahoma Oregon Pennsylvania Tennessee Texas Utah Vermont Virginia Washington Wisconsin Wyoming
+  Albany Aspen Atlanta Augusta Aurora Austin Baltimore Boston Brooklyn Buffalo Charleston Charlotte Chelsea Cheyenne Chicago
+  Cincinnati Cleveland Columbia Columbus Concord Dallas Denver Detroit Dover Harlem Hartford Helena Hollywood Houston
+  Jackson Jefferson Jersey Lansing Lincoln Madison Malibu Memphis Miami Milwaukee Montgomery Nashville Olympia Omaha Orlando
+  Philadelphia Phoenix Pittsburgh Portland Raleigh Reno Richmond Salem Savannah Seattle Trenton Tulsa
+  Adelaide Alexandria Alicante Amsterdam Ankara Antwerp Assisi Athens Avila Babylon Baghdad Bangkok Barcelona Bath Beijing
+  Beirut Belfast Berlin Bern Bethlehem Birmingham Bologna Brighton Brisbane Bristol Brussels Bucharest Budapest Cairo Calcutta
+  Cambridge Cologne Copenhagen Cordoba Damascus Darwin Delhi Dresden Dubai Dublin Edinburgh Florence Frankfurt Geneva Genoa
+  Glasgow Hamburg Hamilton Hanover Havana Helsinki Istanbul Jerusalem Kiev Kingston Kyiv Kyoto Lancaster Leeds Lima Lisbon
+  Liverpool London Lourdes Lyon Madrid Malaga Manchester Manila Mantua Marseille Medina Melbourne Milan Modena Montreal
+  Moscow Mumbai Munich Naples Nazareth Novgorod Odessa Oslo Ottawa Oxford Padua Palermo Paris Parma Perth Petra Pisa Prague
+  Quebec Riga Rome Rotterdam Salzburg Santiago Seoul Shanghai Siena Sofia Sparta Stockholm Sydney Tokyo Toledo Toronto Troy
+  Turin Valencia Venice Verona Versailles Victoria Vienna Warsaw Wellington Winchester York Zurich
+  Aquitaine Aragon Assyria Austria Baden Bavaria Bohemia Brittany Brunswick Burgundy Castile Catalina Cornwall Devon Essex
+  Flanders Hesse Kent León Mecklenburg Navarre Normandy Palestine Persia Provence Prussia Saxony Savoy Sicily Sussex Tuscany
+  Württemberg`.split(/\s+/);
+const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "");
+const PLACE_WORDS = new Set(PLACES.map(plain));
+
+/** Colors as a whole word, and the ones that count at the start of a longer word too (Goldberg, Redgrave, Roseanne). */
+const COLORS = new Set(
+  `Amber Auburn Azure Beige Black Blue Bronze Brown Burgundy Cherry Copper Coral Crimson Cyan Ebony Emerald Fuchsia Ginger
+  Gold Golden Gray Green Grey Hazel Indigo Ivory Jade Lavender Lilac Magenta Maroon Mauve Olive Orange Peach Pink Plum
+  Purple Red Rosa Rose Ruby Rust Saffron Sage Sapphire Scarlet Scarlett Sienna Silver Tan Teal Turquoise Violet White
+  Yellow`.split(/\s+/),
+);
+const COLOR_STARTS = /^(Black|Blue|Brown|Gold|Gray|Green|Grey|Pink|Purple|Red|Rose|Silver|White)/;
+
 /** The first-name letters with over 1,000 women each, one category apiece ("letter-m"). */
 export const LETTERS = "ABCDEFGHIJKLMNPRSTVY".split("");
 
@@ -113,5 +166,28 @@ export const DERIVED = {
     const ws = words(w.name);
     return ws.length >= 2 && /\p{L}-\p{L}/u.test(ws.at(-1)) && !inCat("korean") && !ws.some((x) => /^(of|bint|binti|ibn)$/i.test(x));
   },
+  // The last word, or either side of a hyphen in it.
+  "job-surnames": (w) => {
+    const ws = words(w.name);
+    return (
+      ws.length >= 2 &&
+      ws
+        .at(-1)
+        .split("-")
+        .some((x) => JOBS.has(x))
+    );
+  },
+  // Any part of her name, a title's too ("Diana, Princess of Wales").
+  "place-names": (w) =>
+    /New York/.test(w.name) ||
+    w.name
+      .replace(/\(.*\)$/, "")
+      .split(/[\s,-]+/)
+      .some((x) => PLACE_WORDS.has(plain(x))),
+  "color-names": (w) =>
+    w.name
+      .replace(/\(.*\)$/, "")
+      .split(/[\s,-]+/)
+      .some((x) => COLORS.has(x) || COLOR_STARTS.test(x)),
   "word-first-names": (w) => WORD_NAMES.has(words(w.name)[0]) && words(w.name).length >= 2,
 };

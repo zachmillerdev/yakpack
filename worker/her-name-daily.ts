@@ -24,7 +24,7 @@ export const HER_NAME_DAILY: DailyGame = {
     return pool[Math.floor(Math.random() * pool.length)];
   },
   poolId: (id) => (isLetter(id) ? LETTER : id),
-  // About 75 items at 5 a day would run out in 15 days, and groups need some left to choose from.
+  // About 90 items at 5 a day would run out in 18 days, and groups need some left to choose from.
   repeatWindow: 12,
   // Letters come round about every 2 weeks, so remember them long enough to go through all of them.
   concreteRepeatWindow: 500,
