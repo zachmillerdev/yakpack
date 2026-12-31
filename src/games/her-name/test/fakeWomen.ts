@@ -1,4 +1,4 @@
-// A small made-up women list for tests, in the built file's shape (most read first; categories as gaps between ranks).
+// A small made-up women list for tests, in the built file's shape (best known first; categories as gaps between ranks).
 import type { WomenFile } from "../women";
 
 export const FAKE_WOMEN: WomenFile = {

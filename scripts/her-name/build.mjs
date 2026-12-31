@@ -6,9 +6,10 @@
 //
 // Who's in: every woman (Wikidata: human, and female, a trans woman and the like; see people.mjs, which also lists
 // people added or left out by hand) with a Wikipedia article in at least MIN_SITELINKS languages, plus anyone people.mjs adds.
-// Fame: her English Wikipedia article's views on a typical day last month (the median day, from Wikimedia's monthly
-// file, so news spikes don't count for much); the list is sorted by it, most read first, so a woman's place in the
-// list is her fame rank (see TIERS in settings.ts).
+// Fame: how readily people think of her (Claude's rating, from rate.mjs) and her English Wikipedia article's views on a
+// typical day last month (the median day, from Wikimedia's monthly file, so news spikes don't count for much), mixed in
+// fame.mjs. The list is sorted by it, best known first, so a woman's place in the list is her fame rank (see TIERS in
+// settings.ts).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +18,7 @@ import { createInterface } from "node:readline";
 import { QUERIES } from "./queries.mjs";
 import { BIRTH_YEARS, CATEGORY_FIXES, EXCLUDE, INCLUDE, WOMEN } from "./people.mjs";
 import { DERIVED } from "./derived.mjs";
+import { RATED, byFame } from "./fame.mjs";
 import { CATEGORIES } from "../../src/games/her-name/categories.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -184,6 +186,12 @@ const viewsOf = (w) => (w.title ? (views[w.title.replace(/ /g, "_")] ?? 0) : 0);
 
 // Most read first; ties (and women without an English article) by how many languages cover her.
 women.sort((a, b) => viewsOf(b) - viewsOf(a) || b.sitelinks - a.sitelinks || a.id - b.id);
+// The most read with no rating yet, for rate.mjs. Then best known first, which is the list's order (fame.mjs).
+const ratings = JSON.parse(fs.readFileSync(path.join(HERE, "known.json"), "utf8"));
+const toRate = women.slice(0, RATED).filter((w) => !(w.id in ratings));
+fs.writeFileSync(path.join(CACHE, "to-rate.json"), JSON.stringify(toRate.map(({ id, name, born }) => ({ id, name, born }))));
+if (toRate.length) console.log(`  ${toRate.length} well-read women have no rating: run rate.mjs, then build again`);
+women.splice(0, women.length, ...byFame(women, ratings));
 const rankOf = new Map(women.map((w, i) => [w.id, i]));
 
 // ── 3. Categories ──────────────────────────────────────────────────────
@@ -219,7 +227,7 @@ for (const [id, belongs] of Object.entries(DERIVED)) {
 // ── 4. Write ───────────────────────────────────────────────────────────
 const data = {
   built: new Date().toISOString().slice(0, 10),
-  // [Wikidata number, name, other names, born, died], most read first.
+  // [Wikidata number, name, other names, born, died], best known first.
   women: women.map((w) => [w.id, w.name, w.aliases, w.born, w.died]),
   categories,
 };
