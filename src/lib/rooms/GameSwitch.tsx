@@ -14,13 +14,15 @@ import styles from "./GameSwitch.module.css";
  * with a tile for each game (the current one marked "Playing"); picking another
  * switches the whole room to it. It's one line however many games there are. `titleClass`: the game's own panel-heading
  * style, for the sheet's title. `name`: the game's name as its logo writes it (its colours), for the bar; its plain name
- * otherwise.
+ * otherwise. `tagline`: how to do well, under the name in place of the "Game" label, for whoever came by a link and hasn't
+ * seen the game's own page.
  */
 export function GameSwitch({
   current,
   isHost,
   titleClass,
   name,
+  tagline,
   switching,
   onSwitch,
 }: {
@@ -28,6 +30,7 @@ export function GameSwitch({
   isHost: boolean;
   titleClass: string;
   name?: ReactNode;
+  tagline?: string;
   /** On the way to another game (what's been sent: useRoomSocket's `pending`). */
   switching: { type: string; game?: SwitchGame }[];
   onSwitch: (game: SwitchGame) => void;
@@ -48,8 +51,9 @@ export function GameSwitch({
       <section className={`${ui.panel} ${styles.bar}`} aria-label="Game">
         <img src={`/icons/${game.slug}.svg`} alt="" />
         <p>
-          <span className={styles.barLabel}>Game</span>
+          {!tagline && <span className={styles.barLabel}>Game</span>}
           <strong>{name ?? game.name}</strong>
+          {tagline && <span className={styles.tagline}>{tagline}</span>}
         </p>
         {isHost && (
           <button className={ui.btn} type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>

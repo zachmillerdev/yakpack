@@ -266,6 +266,8 @@ test("two players play a room from the lobby to the final points", async ({ brow
   await bob.getByRole("button", { name: "Save" }).click();
   await expect(ann.getByText("Players (2/8)")).toBeVisible();
   await expect(ann.getByText("Bob", { exact: true })).toBeVisible();
+  // How to score, for whoever came by the link.
+  await expect(bob.getByText("The less famous, the better")).toBeVisible();
   for (const page of [ann, bob]) await checkLayout(page, "Lobby");
   const { names, categories, points } = await list;
   await allReady(ann, bob);

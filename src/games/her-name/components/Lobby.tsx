@@ -35,6 +35,7 @@ export function Lobby({
         current="her-name"
         isHost={isHost}
         titleClass={styles.kicker}
+        tagline="The less famous, the better."
         switching={pending}
         onSwitch={(game) => send({ type: "switchGame", game })}
       />

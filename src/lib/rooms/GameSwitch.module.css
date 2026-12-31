@@ -28,6 +28,13 @@
   color: var(--muted);
 }
 
+.tagline {
+  margin-top: 2px;
+  font: 600 0.92rem / 1.25 var(--f-body);
+  color: var(--muted);
+  text-wrap: balance;
+}
+
 /* The sheet: up from the bottom on a phone, in the middle on a bigger screen. */
 .sheetBack {
   position: fixed;
