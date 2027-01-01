@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ENDANGERED_ONLY_IN, EVERYWHERE, EXTRA_PLACES, FAMOUS, NO_PLACES, NOT_KIN, NOT_PLACES, normalize } from "./animals.mjs";
+import { ALSO, ENDANGERED_ONLY_IN, EVERYWHERE, EXTRA_PLACES, FAMOUS, NO_PLACES, NOT_KIN, NOT_PLACES, normalize } from "./animals.mjs";
 import { COMBOS, ENDANGERED_PLACE, GROUP_CATEGORIES, NARROW_PLACE_KINDS, PLACE_KINDS, PLACE_PAIRS, PLACES } from "./categories.mjs";
 import { fameOfViews } from "../../src/games/wildcard/settings.ts";
 import { FAMOUS_VIEWS, KNOWN, tiersFor } from "./fame.mjs";
@@ -23,7 +23,8 @@ const CONTINENTS = {
 const word = (title) => title.replace(/\s*\(.*\)$/, "");
 
 /**
- * Puts the lists' missing answers in the data (changes both files' contents), and says which.
+ * Puts the lists' missing answers in the data (changes both files' contents), and says which. A word's missing other
+ * meanings (ALSO) are under "also".
  * @param {any} animals animals.json
  * @param {any} categories categories.json
  * @param {{ places?: Record<string, string[]>, traits?: Record<string, { add?: string[], remove?: string[] }> }} [lists]
@@ -112,6 +113,17 @@ export function patch(animals, categories, { places = EXTRA_PLACES, traits = TRA
   for (const i of touched) follow(i);
 
   for (const id of Object.keys(added)) recount(animals, categories, id);
+
+  // The animals a word also means (the first in ALSO is the one it's already the name of).
+  for (const [typed, [, ...titles]] of Object.entries(ALSO)) {
+    const word = normalize(typed);
+    for (const title of titles) {
+      const i = find(title);
+      if (i == null || animals.also[word]?.includes(i)) continue;
+      (animals.also[word] ??= []).push(i);
+      (added.also ??= []).push(`${typed}: ${title}`);
+    }
+  }
   return { added, unknown: [...unknown] };
 }
 

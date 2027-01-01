@@ -148,6 +148,10 @@ const CASES: [string, string, string | null][] = [
   ["mammal-of-ke", "zebra", "Zebra"],
   ["mammal-of-gb", "hedgehog", "Hedgehog"],
   ["mammal-of-ca", "wolf", "Wolf"],
+  // "T. rex" is the genus's name, which ends in "-saurus": where that doesn't fit, it's the species.
+  ["dino-not-saurus", "T. rex", "Tyrannosaurus rex"],
+  ["dino-not-saurus", "trex", "Tyrannosaurus rex"],
+  ["dino-saurus", "t rex", "Tyrannosaurus"],
   ["mammal-of-ca", "cougar", "Cougar"],
   ["mammal-of-ca", "wolverine", "Wolverine"],
   ["mammal-of-ca", "fisher", "Fisher"],
