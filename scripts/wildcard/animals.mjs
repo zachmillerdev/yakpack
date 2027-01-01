@@ -128,6 +128,16 @@ export const NO_PLACES = [
 // countries with place rounds (PLACES in categories.mjs); wild or feral populations people know, not farms.
 const EXTRA_PLACES_BY_ANIMAL = {
   Dingo: "AU",
+  // Mammals of Canada with too few sightings there (Wikipedia's List of mammals of Canada).
+  Cougar: "CA",
+  Wolverine: "CA",
+  "Fisher (animal)": "CA",
+  "Swift fox": "CA",
+  "Hooded seal": "CA",
+  "Long-tailed weasel": "CA",
+  "Northern fur seal": "CA",
+  "Least weasel": "CA",
+  "Thirteen-lined ground squirrel": "CA",
   // A word for beetles found on every continent but Antarctica (none native to Greenland).
   "Dung beetle":
     "US CA MX CU CR PA BZ CO EC PE BR VE BO AR CL IS GB IE FR ES PT IT DE NL NO SE FI DK CH AT PL GR HR RO TR RU ZA KE TZ UG RW BW NA ZM ZW MG EG MA ET CD CM GA IN CN JP KR TW TH VN MY ID PH LK NP MN IL SA BD MM KH KZ AU NZ PG FJ",
