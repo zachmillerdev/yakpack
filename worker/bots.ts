@@ -3,7 +3,7 @@
 // tomorrow's items, by each game's own rules, and adds their scores to daily_bot_counts. Everything that counts a day's
 // players counts them the same as real ones, and nothing on the site mentions them.
 //
-// They score about a quarter less than real players did up to December 2026, who were mostly keen ones: a newcomer should
+// They score about a third less than real players did up to December 2026, who were mostly keen ones: a newcomer should
 // beat a fair few of them (bots.test.ts has the ranges).
 import { resolveQuestion } from "../src/games/ballpark/generated";
 import type { Question } from "../src/games/ballpark/questions";
@@ -165,8 +165,8 @@ export function botPlays(game: string, day: string, itemIds: string[]): number[]
   const play = GAMES[game]?.(itemIds, random);
   if (!play) return null;
   const bots = FEWEST_BOTS + Math.floor(random() * (MOST_BOTS - FEWEST_BOTS + 1));
-  // Most are beginners, with a few good ones: two random numbers multiplied (0.25 on average).
-  return Array.from({ length: bots }, () => play(random() * random()));
+  // Most are beginners, with a few good ones and no experts: two random numbers multiplied, then cut (0.18 on average).
+  return Array.from({ length: bots }, () => play(0.7 * random() * random()));
 }
 
 /** How many got each score: [slot, score, players], as in daily_counts (slot -1 is the total). */
