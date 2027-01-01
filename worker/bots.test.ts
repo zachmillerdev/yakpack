@@ -10,12 +10,12 @@ import { call, newGuest } from "./test/helpers";
 
 /** Days each game's bots can play: the items, the range their middle total should be in, and a total none should pass. */
 const DAYS: [game: string, itemIds: string[], middle: [number, number], best: number][] = [
-  ["slice", ["populous-countries", "biggest-states", "spoken-languages", "olympic-golds", "visited-countries"], [170, 245], 500],
-  ["ballpark", ["iq:130", "iq:115", "iq:120", "iq:125", "iq:110"], [170, 250], 500],
-  ["dibs", ["5-weather-82"], [50, 85], 400],
-  ["wildcard", ["mammal", "bird", "fish", "reptile", "insect"], [100, 148], 500],
-  ["her-name", ["singers", "letter-m", "scientists", "american", "born-1800s"], [70, 100], 500],
-  ["offside", ["wins-only-defenders"], [500, 800], 2500],
+  ["slice", ["populous-countries", "biggest-states", "spoken-languages", "olympic-golds", "visited-countries"], [165, 210], 500],
+  ["ballpark", ["iq:130", "iq:115", "iq:120", "iq:125", "iq:110"], [165, 206], 500],
+  ["dibs", ["5-weather-82"], [50, 66], 400],
+  ["wildcard", ["mammal", "bird", "fish", "reptile", "insect"], [95, 125], 500],
+  ["her-name", ["singers", "letter-m", "scientists", "american", "born-1800s"], [65, 88], 500],
+  ["offside", ["wins-only-defenders"], [500, 706], 2500],
 ];
 
 const total = (scores: number[]) => scores.reduce((sum, s) => sum + s, 0);
