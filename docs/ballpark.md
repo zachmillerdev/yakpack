@@ -16,7 +16,7 @@ When a question's answer is revealed, your guess plays out as an at-bat (`atBat.
 
 ## The scenery
 
-On a computer, the ballpark across town at night, low and dim, is behind every page (`components/Town.tsx`, in the shared `lib/ui/Scenery.tsx`; [adding-a-game.md](adding-a-game.md) has its rules). There's no field in it: the at-bats are played on one, seen from the side.
+On a computer, the ballpark across town at night, low and dim, is behind every page, at the left, clear of the buttons (`components/Town.tsx`, in the shared `lib/ui/Scenery.tsx`; [adding-a-game.md](adding-a-game.md) has its rules). There's no field in it: the at-bats are played on one, seen from the side.
 
 ## Generated questions
 

@@ -34,15 +34,16 @@ export default function Sky() {
       </g>
       <g fill="#f9ecfa">
         <Cloud x={-10} y={836} size={0.6} />
-        <Cloud x={330} y={872} size={0.5} />
-        <Cloud x={960} y={872} size={0.5} />
+        <Cloud x={320} y={890} size={0.3} />
+        <Cloud x={600} y={892} size={0.28} />
+        <Cloud x={1000} y={890} size={0.3} />
         <Cloud x={1290} y={836} size={0.6} />
       </g>
       <g fill="#ffe8f3">
-        <Cloud x={110} y={880} size={0.5} />
-        <Cloud x={560} y={894} size={0.5} />
-        <Cloud x={800} y={898} size={0.45} />
-        <Cloud x={1160} y={880} size={0.5} />
+        <Cloud x={70} y={880} size={0.5} />
+        <Cloud x={450} y={894} size={0.28} />
+        <Cloud x={820} y={894} size={0.3} />
+        <Cloud x={1262} y={880} size={0.5} />
         <path d="M0 886H1440V900H0Z" />
       </g>
     </Scenery>

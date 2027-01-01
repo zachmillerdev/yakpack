@@ -2,6 +2,7 @@
    sized in --u, a pixel on a phone. Only whole elements move, by transform and opacity, so old TVs can keep up. */
 .jungle {
   --u: 1px;
+  --low: 1; /* how much lower the thicket and its eyes are than on a phone */
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -11,11 +12,13 @@
 @media (min-width: 681px) {
   .jungle {
     --u: 1.45px;
+    --low: 0.66;
   }
 }
 /* As big as the rest of the TV's screen, which is laid out at 960 × 540 and scaled up; a little lower, as it's full. */
 .tv {
   --u: calc(0.78 * min(calc(100vw / 960), calc(100vh / 540)));
+  --low: 1;
 }
 
 .thicket {
@@ -24,7 +27,7 @@
   left: 0;
   width: 100%;
   max-width: none;
-  height: calc(104 * var(--u));
+  height: calc(104 * var(--low) * var(--u));
 }
 .leaf,
 .eyes {
@@ -32,6 +35,9 @@
   bottom: calc(var(--y) * var(--u));
   width: calc(var(--w) * var(--u));
   margin-left: calc(var(--w) * -0.5 * var(--u));
+}
+.eyes {
+  bottom: calc(var(--y) * var(--low) * var(--u));
 }
 .leaf {
   transform: rotate(var(--turn, 0deg));
@@ -44,7 +50,9 @@
   max-width: none;
   overflow: visible;
 }
-.wide {
+.wide,
+.onTv,
+.desktop {
   display: none;
 }
 @media (min-width: 681px) {
@@ -54,6 +62,15 @@
   .phone {
     display: none;
   }
+  .jungle:not(.tv) .middle {
+    display: none;
+  }
+  .jungle:not(.tv) .desktop {
+    display: block;
+  }
+}
+.tv .onTv {
+  display: block;
 }
 
 .rustle,

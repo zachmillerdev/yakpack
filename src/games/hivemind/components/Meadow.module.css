@@ -13,7 +13,7 @@
 @media (min-width: 681px) {
   .meadow {
     --u: 1.45px;
-    --land: 130;
+    --land: 92;
   }
 }
 /* As big as the rest of the TV's screen, which is laid out at 960 × 540 and scaled up. */
@@ -86,7 +86,7 @@
   transform-origin: 50% 100%;
   animation: sway 4.5s ease-in-out var(--late) infinite alternate;
 }
-.wide,
+.desktop,
 .onTv {
   display: none;
 }
@@ -106,18 +106,30 @@
   .meadow:not(.tv) .middle {
     display: none;
   }
-  .wide {
+  .meadow:not(.tv) .desktop {
     display: block;
   }
+  /* Paler, and the sun smaller and at the edge, so the page's buttons stand out. */
+  .meadow:not(.tv) .far {
+    fill: #f8d06e;
+  }
+  .meadow:not(.tv) .mid {
+    fill: #e8d47c;
+  }
+  .meadow:not(.tv) .near {
+    fill: #d0d07c;
+  }
 }
-.tv .wide,
 .tv .onTv {
   display: block;
 }
 @media (min-width: 681px) {
   .sun {
     top: 36%;
-    left: 87%;
+    left: 94%;
+    width: calc(96 * var(--u));
+    height: calc(96 * var(--u));
+    margin: calc(-48 * var(--u)) 0 0 calc(-48 * var(--u));
   }
   .left {
     top: 24%;
@@ -125,18 +137,25 @@
   .right {
     display: block;
     top: 12%;
-    left: 82%;
+    left: 86%;
     width: calc(50 * var(--u));
   }
   .hive {
-    left: 10%;
+    left: 4%;
   }
+}
+.tv .right {
+  left: 82%;
+}
+.tv .hive {
+  left: 10%;
 }
 .tv .sun {
   top: 40%;
   left: 90%;
   width: calc(120 * var(--u));
   height: calc(120 * var(--u));
+  margin: calc(-65 * var(--u)) 0 0 calc(-65 * var(--u));
 }
 .tv .visitor {
   width: calc(27 * var(--u));

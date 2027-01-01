@@ -17,14 +17,16 @@ const CORAL = "#f58a5b";
 const AMBER = "#ffb12e";
 const PINK = "#f2a0a0";
 
-/** Where a flower shows: everywhere, not on a phone (too many), or not on a computer (the cards and footer are there). */
-type Where = "all" | "wide" | "middle" | "tv";
+/** Where a flower shows: everywhere, only on a computer (at the sides, clear of the buttons), anywhere but there, or only on a TV. */
+type Where = "all" | "desktop" | "middle" | "tv";
 /** From the left (%), how far up the hill (0 to 1), its size, its stem's length, its colour, where it shows. */
 const FLOWERS: [x: number, up: number, size: number, stem: number, color: string, where: Where][] = [
-  [2, 0.6, 1.05, 36, CORAL, "all"],
-  [17, 0.2, 0.95, 32, CREAM, "wide"],
-  [22, 0.8, 1, 38, PINK, "wide"],
-  [27, 0.4, 1.05, 33, CORAL, "all"],
+  [2, 0.6, 1.05, 36, CORAL, "middle"],
+  [10.5, 0.2, 0.95, 34, CREAM, "desktop"],
+  [14.5, 0.6, 1, 36, CORAL, "desktop"],
+  [17, 0.2, 0.95, 32, CREAM, "tv"],
+  [22, 0.8, 1, 38, PINK, "tv"],
+  [27, 0.4, 1.05, 33, CORAL, "middle"],
   [32, 0.7, 0.9, 30, CREAM, "tv"],
   [37, 0.6, 1.1, 36, PINK, "middle"],
   [43, 0.1, 0.95, 32, CORAL, "tv"],
@@ -32,13 +34,14 @@ const FLOWERS: [x: number, up: number, size: number, stem: number, color: string
   [55, 0.2, 0.9, 33, PINK, "tv"],
   [62, 0.3, 1, 34, PINK, "middle"],
   [68, 0.7, 0.95, 31, CREAM, "tv"],
-  [74, 0.7, 1, 34, CREAM, "all"],
-  [79, 0.1, 1.05, 32, AMBER, "wide"],
+  [74, 0.7, 1, 34, CREAM, "middle"],
+  [79, 0.1, 1.05, 32, AMBER, "tv"],
   [87, 0.2, 1, 31, CREAM, "all"],
-  [91, 0.8, 1.05, 38, PINK, "wide"],
+  [91, 0.8, 1.05, 38, PINK, "desktop"],
+  [91, 0.8, 1.05, 38, PINK, "tv"],
   [95, 0.7, 1, 35, CORAL, "all"],
 ];
-const WHERE: Record<Where, string> = { all: "", wide: styles.wide!, middle: styles.middle!, tv: styles.onTv! };
+const WHERE: Record<Where, string> = { all: "", desktop: styles.desktop!, middle: styles.middle!, tv: styles.onTv! };
 const PETALS = [0, 60, 120, 180, 240, 300];
 
 function Flower({ stem, color }: { stem: number; color: string }) {
@@ -196,7 +199,7 @@ export default function Meadow({ tv = false }: { tv?: boolean }) {
       <Hill className={styles.near} d="M0 100V82C25 66 40 92 60 82S90 66 100 79V100z" />
       {FLOWERS.map(([x, up, size, stem, color, where]) => (
         <span
-          key={x}
+          key={`${x} ${where}`}
           data-flower
           className={`${styles.flower} ${WHERE[where]}`}
           style={{ left: `${x}%`, "--up": up, "--size": size, "--late": `${(x * -0.7) % 5}s` } as CSSProperties}

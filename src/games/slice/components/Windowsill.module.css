@@ -1,3 +1,9 @@
 .wall {
   background: #fff8ee;
 }
+/* Partly off the edge in a narrower window, clear of Leave. */
+@media (max-width: 1160px) {
+  .pie {
+    transform: translateX(92px);
+  }
+}
