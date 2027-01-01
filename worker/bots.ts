@@ -52,17 +52,46 @@ function weighted(weights: number[], random: Random): number {
 
 // ── How each game's bots play. Each gets a day's items, or gives null if it can't play them (a retired one). ────────
 
+/** Slice categories most people can finish. In any other, a bot hardly ever gets all 100. */
+export const EASY_TO_FINISH = new Set([
+  "planets",
+  "great-lakes",
+  "nyc-boroughs",
+  "new-england-states",
+  "pacific-states",
+  "n-states",
+  "gulf-coast-states",
+  "seven-dwarfs",
+  "friends-main-cast",
+  "mystery-inc",
+  "incredibles-family",
+  "inside-out-emotions",
+  "spice-girls",
+  "one-direction",
+  "harry-potter-films",
+  "mm-colors",
+  "car-colors",
+  "chess-pieces",
+  "basic-tastes",
+  "facebook-reactions",
+]);
+
 /** Slice: name answers until they're out of hearts, the biggest slices first more often than not. */
 function slice(ids: string[], random: Random): Play | null {
-  const pies = ids.map((id) => ({ answers: getCategory(id)?.answers.map((a) => a.points), hard: normal(random) * 0.1 }));
+  const pies = ids.map((id) => ({
+    answers: getCategory(id)?.answers.map((a) => a.points),
+    hard: normal(random) * 0.1,
+    // How much harder the last answer is, and the one before it.
+    last: EASY_TO_FINISH.has(id) ? [1, 1] : [0.12, 0.6],
+  }));
   if (pies.some((p) => !p.answers)) return null;
   return (skill) =>
-    pies.map(({ answers, hard }) => {
+    pies.map(({ answers, hard, last }) => {
       const left = [...answers!];
       let score = 0;
       for (let hearts = DAILY_LIVES; hearts > 0 && left.length;)
         // The answers left get harder to think of.
-        if (random() < 0.42 + 0.36 * skill - hard - 0.03 * (answers!.length - left.length)) {
+        if (random() < (0.42 + 0.36 * skill - hard - 0.03 * (answers!.length - left.length)) * (last[left.length - 1] ?? 1)) {
           score += left.splice(weighted(left, random), 1)[0];
         } else hearts--;
       return score;

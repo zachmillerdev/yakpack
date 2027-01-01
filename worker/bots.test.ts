@@ -3,9 +3,10 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DAILY_GAMES } from "../src/games/list";
+import { CATEGORIES } from "../src/games/slice/categories";
 import type { DailyResults, DailyToday } from "../src/lib/apiTypes";
 import { addDays, dailyDay } from "../src/lib/daily/daily";
-import { addBots, botLists, botPlays, countPlays, FEWEST_BOTS, LIST_BOTS, MOST_BOTS, namedHer } from "./bots";
+import { addBots, botLists, botPlays, countPlays, EASY_TO_FINISH, FEWEST_BOTS, LIST_BOTS, MOST_BOTS, namedHer } from "./bots";
 import { call, newGuest } from "./test/helpers";
 
 /** Days each game's bots can play: the items, the range their middle total should be in, and a total none should pass. */
@@ -44,6 +45,22 @@ describe("bot scores", () => {
     const middle = total(middles) / middles.length;
     expect(middle).toBeGreaterThan(low);
     expect(middle).toBeLessThan(high);
+  });
+
+  it("slice: hardly ever gets all 100, except in the few categories most people can finish", () => {
+    /** The share of ten days' bots who got 100 in a category. */
+    const perfect = (id: string) => {
+      const scores = Array.from({ length: 10 }, (_, i) => botPlays("slice", `day ${i}`, [id])!.flat()).flat();
+      return scores.filter((s) => s === 100).length / scores.length;
+    };
+    const ids = CATEGORIES.map((c) => c.id);
+    const hard = ids.filter((id) => !EASY_TO_FINISH.has(id)).map(perfect);
+    expect(total(hard) / hard.length).toBeLessThan(0.01);
+    expect(Math.max(...hard)).toBeLessThan(0.03);
+    for (const id of EASY_TO_FINISH) {
+      expect(ids).toContain(id);
+      expect(perfect(id)).toBeGreaterThan(0.03);
+    }
   });
 
   it("is the same every time for a day, and different on another", () => {
