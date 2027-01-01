@@ -26,7 +26,7 @@ The reveal flips the cards, no answers first, then lowest points up, the same an
 
 ## The jungle
 
-- It's behind every screen (`components/Jungle.tsx`), on phones and on a TV (`TvStage`'s `backdrop`): leaves along the bottom, fireflies, and eyes that blink in the dark. Not on a Daily's answers, which are long lists straight on the felt.
+- It's behind every screen (`components/Jungle.tsx`), on phones and on a TV (`TvStage`'s `backdrop`): leaves along the bottom, fireflies, and eyes that blink in the dark. Not on a Daily's answers, which are long lists straight on the felt. On a computer it's lower, and the eyes and the brightest leaves are at the sides, clear of the buttons.
 - Only ever eyes: an animal you could name would be an answer.
 - When a wildcard turns face up, on the screen showing the cards, the leaves rustle and every eye opens (`wakeJungle` in `lib/wake.ts`, beside the fanfare).
 - Text straight on the felt near the bottom needs a solid background, to be read over it: the room's code and buttons, "Waiting for…", and the line at the bottom of a TV.

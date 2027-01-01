@@ -74,8 +74,19 @@ const LEAVES = {
   },
 };
 
-/** Where something shows: everywhere, on phones only, or on anything wider (a TV too). */
-type Where = "all" | "phone" | "wide";
+/**
+ * Where something shows: everywhere, on phones only, on anything wider (a TV too), only on a TV, only on a computer (at
+ * the sides, clear of the buttons), or anywhere but there.
+ */
+type Where = "all" | "phone" | "wide" | "tv" | "desktop" | "middle";
+const WHERE: Record<Where, string> = {
+  all: "",
+  phone: styles.phone!,
+  wide: styles.wide!,
+  tv: styles.onTv!,
+  desktop: styles.desktop!,
+  middle: styles.middle!,
+};
 interface Leaf {
   kind: keyof typeof LEAVES;
   /** Its middle across the screen (%), and its foot above the bottom and its width (in --u). */
@@ -92,17 +103,19 @@ const BEHIND: Leaf[] = [
   { kind: "banana", x: 18, y: 30, w: 110, turn: 8, color: DARK },
   { kind: "banana", x: 36, y: 10, w: 96, turn: -6, color: DARK, where: "wide" },
   { kind: "palm", x: 64, y: 8, w: 104, turn: 4, color: DARK, where: "wide" },
-  { kind: "banana", x: 83, y: 26, w: 104, turn: -9, color: DARK },
+  { kind: "banana", x: 83, y: 26, w: 104, turn: -9, color: DARK, where: "middle" },
   { kind: "palm", x: 94, y: 44, w: 130, turn: -10, color: DARK },
 ];
 const IN_FRONT: Leaf[] = [
   { kind: "monstera", x: 1, y: -16, w: 84, turn: -14, color: MID },
-  { kind: "banana", x: 19, y: -34, w: 92, turn: 14, color: LIGHT },
+  { kind: "banana", x: 19, y: -34, w: 92, turn: 14, color: LIGHT, where: "middle" },
+  { kind: "banana", x: 13, y: -54, w: 84, turn: 10, color: LIGHT, where: "desktop" },
   { kind: "monstera", x: 33, y: -34, w: 58, turn: 8, color: LIGHT },
   { kind: "palm", x: 48, y: -46, w: 96, turn: -4, color: MID, where: "wide" },
   { kind: "monstera", x: 59, y: -34, w: 64, turn: -10, color: LIGHT, where: "wide" },
   { kind: "banana", x: 66, y: -52, w: 80, turn: -12, color: MID },
-  { kind: "monstera", x: 81, y: -26, w: 78, turn: 10, color: LIGHT },
+  { kind: "monstera", x: 81, y: -26, w: 78, turn: 10, color: LIGHT, where: "middle" },
+  { kind: "monstera", x: 87, y: -38, w: 66, turn: 8, color: LIGHT, where: "desktop" },
   { kind: "palm", x: 97, y: -20, w: 108, turn: -10, color: MID },
 ];
 
@@ -126,20 +139,24 @@ const EYES: Eyes[] = [
   { x: 54, y: 20, w: 17, color: ORANGE, shy: true, where: "phone" },
   { x: 72, y: 50, w: 24, color: YELLOW, slit: true, where: "phone" },
   { x: 11, y: 62, w: 30, color: YELLOW, where: "wide" },
-  { x: 18, y: 74, w: 17, color: ORANGE, shy: true, where: "wide" },
-  { x: 25, y: 44, w: 20, color: GREEN, shy: true, where: "wide" },
-  { x: 37, y: 30, w: 20, color: YELLOW, where: "wide" },
-  { x: 43.5, y: 28, w: 17, color: ORANGE, shy: true, where: "wide" },
-  { x: 61.5, y: 31, w: 24, color: GREEN, shy: true, where: "wide" },
-  { x: 72.5, y: 46, w: 24, color: YELLOW, slit: true, where: "wide" },
-  { x: 81.5, y: 72, w: 26, color: ORANGE, where: "wide" },
+  { x: 14.5, y: 70, w: 17, color: ORANGE, shy: true, where: "desktop" },
+  { x: 18, y: 74, w: 17, color: ORANGE, shy: true, where: "tv" },
+  { x: 25, y: 44, w: 20, color: GREEN, shy: true, where: "tv" },
+  { x: 37, y: 30, w: 20, color: YELLOW, where: "tv" },
+  { x: 43.5, y: 28, w: 17, color: ORANGE, shy: true, where: "tv" },
+  { x: 61.5, y: 31, w: 24, color: GREEN, shy: true, where: "tv" },
+  { x: 72.5, y: 46, w: 24, color: YELLOW, slit: true, where: "tv" },
+  { x: 81.5, y: 72, w: 26, color: ORANGE, where: "tv" },
   { x: 89, y: 60, w: 19, color: GREEN, shy: true, where: "wide" },
+  { x: 86.5, y: 74, w: 24, color: YELLOW, slit: true, where: "desktop" },
 ];
 
-const FIREFLIES = [
-  { x: 18, y: 130 },
-  { x: 55, y: 96 },
-  { x: 84, y: 150 },
+const FIREFLIES: { x: number; y: number; where: Where }[] = [
+  { x: 18, y: 130, where: "middle" },
+  { x: 55, y: 96, where: "middle" },
+  { x: 84, y: 150, where: "middle" },
+  { x: 12, y: 130, where: "desktop" },
+  { x: 91, y: 150, where: "desktop" },
 ];
 
 /** `late` starts each one's animation at its own point, so they don't all move together. */
@@ -154,7 +171,7 @@ const place = (at: { x: number; y: number; w?: number; turn?: number }, late: nu
 
 const Leaves = ({ leaves }: { leaves: Leaf[] }) =>
   leaves.map((leaf, i) => (
-    <span key={i} className={`${styles.leaf} ${styles[leaf.where ?? "all"]}`} style={place(leaf, (i * 1.7) % 5)}>
+    <span key={i} className={`${styles.leaf} ${WHERE[leaf.where ?? "all"]}`} style={place(leaf, (i * 1.7) % 5)}>
       <span className={styles.rustle}>
         <svg className={styles.sway} viewBox={LEAVES[leaf.kind].box}>
           {LEAVES[leaf.kind].draw(leaf.color)}
@@ -193,7 +210,7 @@ export default function Jungle({ tv = false }: { tv?: boolean }) {
         />
       </svg>
       {EYES.map((e, i) => (
-        <span key={i} className={`${styles.eyes} ${styles[e.where ?? "all"]}`} style={place(e, (i * 3.7) % 11)}>
+        <span key={i} className={`${styles.eyes} ${WHERE[e.where ?? "all"]}`} style={place(e, (i * 3.7) % 11)}>
           <span className={styles.pop}>
             <span className={`${styles.lids} ${e.shy ? styles.shy : ""}`}>
               <svg viewBox="-18 -9 36 18">
@@ -214,7 +231,7 @@ export default function Jungle({ tv = false }: { tv?: boolean }) {
       ))}
       <Leaves leaves={IN_FRONT} />
       {FIREFLIES.map((f, i) => (
-        <i key={i} className={styles.firefly} style={place(f, i * 4)} />
+        <i key={i} className={`${styles.firefly} ${WHERE[f.where]}`} style={place(f, i * 4)} />
       ))}
     </div>
   );

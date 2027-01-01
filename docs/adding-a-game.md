@@ -24,7 +24,7 @@ A drawing behind a game's pages, so a computer's screen isn't mostly empty: `lib
 
 - It's one place, seen from one side: the page's background is its sky or wall, and the drawing is what's in front. Offside's stripes were a pitch from above, which clashed with one seen from the stands.
 - It's quiet: a few shades close to the page's own colour, in a low strip along the bottom, with most of the screen left empty. Brighter, taller ones got in the way of the game.
-- The cards cover the middle, so what matters is at the sides or along the bottom.
+- The cards and the buttons under them cover the middle, so what matters is at the sides. In the middle there's only ground, no higher than the gap under the page's last buttons (48px): anything taller is behind Leave room and Next in a short window.
 - Text straight on the page needs something solid behind it. `checkLayout` looks for that, and `e2e/scenery.spec.ts` tries each game's pages in a short window.
 
 ## With a Daily
