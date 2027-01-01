@@ -968,6 +968,9 @@ export const ALSO = {
   asp: ["Asp (fish)", "Vipera aspis", "Egyptian cobra"],
   // The dog, else the pelican.
   dalmatian: ["Dalmatian dog", "Dalmatian pelican"],
+  // The genus, else the species, where a name ending in "-saurus" doesn't count.
+  "t rex": ["Tyrannosaurus", "Tyrannosaurus rex"],
+  trex: ["Tyrannosaurus", "Tyrannosaurus rex"],
 };
 
 export const NICKNAMES = {
