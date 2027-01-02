@@ -37,6 +37,18 @@ export const TRAIT_FIXES = {
   },
   "daytime-mammal": {
     add: [
+      "Elephant",
+      "African elephant",
+      "African bush elephant",
+      "African forest elephant",
+      "Asian elephant",
+      "Warthog",
+      "Common warthog",
+      "Desert warthog",
+      "Pika",
+      "American pika",
+      "Treeshrew",
+      "Northern treeshrew",
       "Human",
       "Squirrel",
       "Gorilla",
